@@ -48,7 +48,7 @@ Once a kind or field has been released, never rename it, change its unit or reus
 If two branches raise `DATA_VERSION` to the same number, the second to merge takes the next one.
 
 ## Sync
-`changes(afterRev, throughRev)` gives the records to send, in the relay's order. Send only the kinds and fields in `docs/SYNC_FORMAT.md`: the app may save more than the relay accepts, and `proposal` never goes that way. Restored records get new change numbers, so a normal sync sends them too.
+`changes(afterRev, throughRev)` gives the records to send, in the relay's order. Send only the kinds and fields in `docs/SYNC_FORMAT.md`: the app may save more than the relay accepts, and `proposal` never goes that way. `claude/` does this: a new field or kind stays on the phone until it is added to `Outgoing.kt`, after the relay knows it. Restored records get new change numbers, so a normal sync sends them too.
 
 ## Backup
 The counts it shows leave out the app's own estimates (`ESTIMATES` in `Kinds.kt`), because the owner never logged those.

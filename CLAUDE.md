@@ -1,7 +1,7 @@
 # The Lab
 Wellness and self-improvement app for diet and macro tracking, weightlifting, and habit-building. Native Android app; the test device is a Pixel 9 Pro. No other platform for now.
 
-So far it is a shell with five tabs. Weight works: weigh-ins, trend and chart. Food has search, custom foods, recipes, phases and targets, but no food log yet. The Workouts and Habits tabs are placeholders. Storage, backup and restore are built.
+So far it is a shell with five tabs. Weight works: weigh-ins, trend and chart. Food has search, custom foods, recipes, phases and targets, but no food log yet. The Workouts and Habits tabs are placeholders. Storage, backup, restore and the sync to Claude's relay are built, but the relay is not online.
 
 Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 
@@ -12,18 +12,20 @@ Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 - See it working: the tests save pictures of the screens at Pixel 9 Pro size in each module's `build/screenshots/`. Open them after any visual change.
 - After adding or updating a package: `./gradlew lockDependencies --write-locks`, and commit the changed `gradle.lockfile`s.
 - No Android SDK, or Google's downloads are blocked? Push the branch. GitHub runs all of the above, then taps through the release app on a simulated Pixel 9 Pro. Results land in the `ci-screenshots` branch in a folder named after yours: `pictures/`, and `reports/` with test results, lint and any lock files that need committing.
+- Sync between the app and the real relay code (needs Node 22 or newer): `scripts/test_sync.sh`. Run it after changing `claude/`, `relay/` or `core/data/`. Without it, `RealRelayTest` is skipped.
 - Relay (needs Node 22 or newer), from `relay/`: `npm ci`, then `npm run check` and `npm test`. Run both before committing a change there.
 
 ## Layout
 - `app/`: the frame around everything: the tab bar, the Today and Settings screens, the inbox for Claude's suggestions, and the list of features in `MainActivity.kt`.
 - `core/`: what features share. `LabFeature` is the contract for a tab; `data/` holds everything the owner logs, and the sums shared by screens and Claude; `ui/` has the theme and the shared page, card, buttons, switch row, choice row, progress bar and number pad, plus `rememberSaved` for reading saved data in a screen. Build screens from these; `SampleScreensTest` shows them in use. Macro colors come from `LabTheme.macros`.
+- `claude/`: the sync to the owner's relay and the Claude connection screen. `ClaudeSync` does the work, `Outgoing.kt` lists every field that may leave the phone, and `SyncJob` runs it in the background.
 - `core-testing/`: test helpers, including `saveScreenshot` and the Pixel 9 Pro screen size.
 - `feature/food`, `feature/weight`, `feature/workouts`, `feature/habits`: one module per tab. Features never depend on each other, so each can be built in its own branch.
 - `food-data/`: the script and word lists that make the food database in `feature/food/src/main/assets/`.
 - `build-logic/`: build settings shared by all modules. Package versions are in `gradle/libs.versions.toml`.
 - `docs/PRODUCT.md`: what this is for and how to settle a product question. Read before adding or changing a feature.
 - `docs/SECURITY.md`: what must stay safe. Read before touching saved data, permissions, sign-in, network code or build automation.
-- `docs/CLAUDE_CONNECTOR.md`: how Claude reads the app's data and proposes changes (the relay is built, the app side is not). Read before building saved data, sync or anything that uses Claude.
+- `docs/CLAUDE_CONNECTOR.md`: how Claude reads the app's data and proposes changes (the relay and the sync are built). Read before building saved data, sync or anything that uses Claude.
 - `docs/SAVED_DATA.md`: how to save and read data, and the steps for changing what is saved. Read before any feature that logs or shows something.
 - `docs/FOOD_DATA.md`: where food numbers come from and how to refresh them. Read before changing food search, barcode lookup or the food database.
 - `docs/SYNC_FORMAT.md`: the exact records, units and rounding shared by the app and the relay. Read before building saved data or sync, or changing how a number is worked out.

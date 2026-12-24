@@ -38,6 +38,13 @@ jobs:
 
       - name: Test, check and draw every screen
         run: ./gradlew testDebugUnitTest lintDebug --continue
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: relay/package-lock.json
+      - name: Sync made-up data with the real relay code
+        run: scripts/test_sync.sh
       - name: Build the installable app
         run: ./gradlew :app:assembleRelease -PlabBuild=${{ steps.number.outputs.number }}
       - name: Work out the package lock files
