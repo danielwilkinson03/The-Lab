@@ -1,28 +1,33 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.AppTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-24T22:46:54.910Z" hostname="runnervmdxvd2" time="116.597">
+<testsuite name="com.thelab.app.AppTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-24T23:37:09.057Z" hostname="runnervmdxvd2" time="117.171">
   <properties/>
-  <testcase name="largeTextStillFits" classname="com.thelab.app.AppTest" time="25.19"/>
-  <testcase name="everyTabOpensInDarkMode" classname="com.thelab.app.AppTest" time="5.436"/>
-  <testcase name="theWidgetsButtonForgetsTheDayChosenOnAPageLeftOpen" classname="com.thelab.app.AppTest" time="2.582"/>
-  <testcase name="aHalfTypedFoodIsNotLostByTappingTabsAndDeletingCanBeUndoneLater" classname="com.thelab.app.AppTest" time="22.461"/>
-  <testcase name="aBarcodeLeadsToLoggingItsFood" classname="com.thelab.app.AppTest" time="11.984"/>
-  <testcase name="theWidgetsButtonOpensAddFoodAndKeepsWhatWasOpen" classname="com.thelab.app.AppTest" time="5.646"/>
-  <testcase name="todayCardOpensItsTabAndBackReturns" classname="com.thelab.app.AppTest" time="3.486"/>
-  <testcase name="todayShowsWhatClaudeSuggestedOnlyWhileItWaits" classname="com.thelab.app.AppTest" time="4.39"/>
-  <testcase name="aLinkIsFollowedOnlyOnce" classname="com.thelab.app.AppTest" time="1.04"/>
-  <testcase name="doubleTappingTheGearOpensSettingsOnce" classname="com.thelab.app.AppTest" time="0.824"/>
-  <testcase name="aFoodTypedInsideARecipeAndTheRecipeAreBothKept" classname="com.thelab.app.AppTest" time="9.99"/>
-  <testcase name="everyTabOpens" classname="com.thelab.app.AppTest" time="5.131"/>
-  <testcase name="claudeConnectionOpensFromSettings" classname="com.thelab.app.AppTest" time="4.454"/>
-  <testcase name="aUsualMealTakesTwoTapsFromOpeningTheApp" classname="com.thelab.app.AppTest" time="4.101"/>
-  <testcase name="hidingAFeatureIsRememberedAndCanBeUndone" classname="com.thelab.app.AppTest" time="6.986"/>
-  <testcase name="asksForNoUnexpectedPermissions" classname="com.thelab.app.AppTest" time="0.283"/>
-  <testcase name="tabIsRememberedWhenAndroidRestartsTheScreen" classname="com.thelab.app.AppTest" time="0.775"/>
+  <testcase name="largeTextStillFits" classname="com.thelab.app.AppTest" time="32.328"/>
+  <testcase name="everyTabOpensInDarkMode" classname="com.thelab.app.AppTest" time="6.452"/>
+  <testcase name="theWidgetsButtonForgetsTheDayChosenOnAPageLeftOpen" classname="com.thelab.app.AppTest" time="3.089"/>
+  <testcase name="aHalfTypedFoodIsNotLostByTappingTabsAndDeletingCanBeUndoneLater" classname="com.thelab.app.AppTest" time="18.768"/>
+  <testcase name="aBarcodeLeadsToLoggingItsFood" classname="com.thelab.app.AppTest" time="10.563"/>
+  <testcase name="theWidgetsButtonOpensAddFoodAndKeepsWhatWasOpen" classname="com.thelab.app.AppTest" time="5.47"/>
+  <testcase name="todayCardOpensItsTabAndBackReturns" classname="com.thelab.app.AppTest" time="2.675"/>
+  <testcase name="todayShowsWhatClaudeSuggestedOnlyWhileItWaits" classname="com.thelab.app.AppTest" time="4.709"/>
+  <testcase name="aLinkIsFollowedOnlyOnce" classname="com.thelab.app.AppTest" time="0.912"/>
+  <testcase name="doubleTappingTheGearOpensSettingsOnce" classname="com.thelab.app.AppTest" time="0.796"/>
+  <testcase name="aFoodTypedInsideARecipeAndTheRecipeAreBothKept" classname="com.thelab.app.AppTest" time="8.755"/>
+  <testcase name="everyTabOpens" classname="com.thelab.app.AppTest" time="4.509"/>
+  <testcase name="claudeConnectionOpensFromSettings" classname="com.thelab.app.AppTest" time="3.318"/>
+  <testcase name="aUsualMealTakesTwoTapsFromOpeningTheApp" classname="com.thelab.app.AppTest" time="2.936"/>
+  <testcase name="hidingAFeatureIsRememberedAndCanBeUndone" classname="com.thelab.app.AppTest" time="6.254"/>
+  <testcase name="asksForNoUnexpectedPermissions" classname="com.thelab.app.AppTest" time="0.274"/>
+  <testcase name="tabIsRememberedWhenAndroidRestartsTheScreen" classname="com.thelab.app.AppTest" time="0.608"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
