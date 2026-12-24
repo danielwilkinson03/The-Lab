@@ -34,6 +34,7 @@ import com.thelab.core.ui.LabChips
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabUnreadable
+import com.thelab.core.ui.confirmLeaving
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
 import kotlinx.coroutines.launch
@@ -99,9 +100,10 @@ private fun EditForm(key: EditHabit, existing: Existing, navigator: Navigator) {
         }
     }
 
+    val leave = confirmLeaving(listOf(name, "$auto", "$plan", "$days", "$times"), onLeave = navigator::back)
     LabScreen(
         title = if (key.habitId == null) "New habit" else "Change habit",
-        onBack = navigator::back,
+        onBack = leave,
         bottom = {
             message?.let { Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error) }
             LabButton("Save", onClick = ::save, enabled = !saving)

@@ -21,6 +21,7 @@ import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.NumberEntry
+import com.thelab.core.ui.confirmLeaving
 import com.thelab.core.ui.rememberNumberEntry
 import com.thelab.food.looksWrong
 import java.math.BigDecimal

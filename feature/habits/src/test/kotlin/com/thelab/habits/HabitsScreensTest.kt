@@ -159,6 +159,20 @@ class HabitsScreensTest {
         assertTrue(checks().isEmpty())
     }
 
+    @Test
+    fun aHalfFilledFormAsksBeforeItIsThrownAway() {
+        show()
+        tap("Add a habit")
+        waitFor("Who ticks it")
+        compose.onNode(hasSetTextAction()).performTextInput("Stretch")
+        compose.onNodeWithContentDescription("Back").performClick()
+        tap("Keep editing")
+        compose.onNodeWithText("Stretch").assertExists()
+        compose.onNodeWithContentDescription("Back").performClick()
+        tap("Leave")
+        waitFor("No habits yet")
+    }
+
     private fun full(suffix: String) {
         fill()
         show()

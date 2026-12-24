@@ -41,8 +41,8 @@ class HabitsTest {
         add(FOOD_ENTRY, FoodEntry(on, on.atTime(12, 0).atOffset(AT.offset), "Example", null, "quick_add", null, null, null, Nutrients.UNKNOWN.copy(energyCal = energyCal, proteinMg = proteinMg)))
     }
 
-    private fun targets(from: LocalDate, proteinG: Long, training: Nutrients? = null) =
-        edit { addVersion(TARGETS, Targets(from, Nutrients.UNKNOWN.copy(energyCal = 2_000_000, proteinMg = proteinG * 1000), training, null)) }
+    private fun targets(from: LocalDate, proteinG: Long) =
+        edit { addVersion(TARGETS, Targets(from, Nutrients.UNKNOWN.copy(energyCal = 2_000_000, proteinMg = proteinG * 1000), null, null)) }
 
     private fun workout(on: LocalDate, ended: Boolean = true, done: Boolean = true) = edit {
         val at = on.atTime(18, 0).atOffset(AT.offset)
@@ -140,6 +140,45 @@ class HabitsTest {
     }
 
     @Test
+    fun aPauseOfYearsDoesNotWearTheScoreDown() {
+        val start = today.minusDays(900)
+        edit { saveHabit(habit(start)) }
+        check(*start.daysThrough(start.plusDays(59)).toTypedArray())
+        val before = now(start.plusDays(59)).strength
+        edit { saveHabit(habit(start.plusDays(60), paused = true)) }
+        assertEquals(before, now().strength)
+    }
+
+    @Test
+    fun aHabitSavedWhileThePhonesDateWasAheadAppliesNow() {
+        edit { saveHabit(habit(today.plusDays(1))) }
+        assertTrue(now().isForToday)
+        edit { saveHabit(habit(today, paused = true)) }
+        assertTrue(now().habit.paused)
+        assertTrue(now(today.plusDays(3)).missed.isEmpty())
+    }
+
+    @Test
+    fun daysWithoutATargetAreNotMissed() {
+        edit { saveHabit(habit(today.minusDays(6), auto = AutoTick.PROTEIN)) }
+        targets(today.minusDays(2), 150)
+        assertEquals(setOf(today.minusDays(2), today.minusDays(1)), now().missed)
+    }
+
+    @Test
+    fun onlyTheOwnersOwnDaysCanBeChanged() {
+        edit {
+            saveHabit(habit(today.minusDays(9)))
+            saveHabit(habit(today.minusDays(6), auto = AutoTick.WEIGH_IN))
+            saveHabit(habit(today.minusDays(3)))
+            for (n in listOf(5L, 2L)) add(WEIGH_IN, WeighIn(today.minusDays(n), today.minusDays(n).atTime(7, 0).atOffset(AT.offset), 80_000))
+        }
+        val changeable = (0L..9L).filter { now().canChange(today.minusDays(it)) }
+        assertEquals(listOf(0L, 1L, 2L, 3L, 7L, 8L, 9L), changeable)
+        assertEquals(setOf(today.minusDays(5)), now().done)
+    }
+
+    @Test
     fun aNewScheduleLeavesPastDaysAsTheyWere() {
         val start = today.minusDays(10)
         edit { saveHabit(habit(start)) }
@@ -194,16 +233,15 @@ class HabitsTest {
     @Test
     fun caloriesNeedAWholeDayWithinTenPercent() {
         edit { saveHabit(habit(today.minusDays(5), auto = AutoTick.CALORIES)) }
-        targets(today.minusDays(5), 150, training = Nutrients.UNKNOWN.copy(energyCal = 3_000_000))
+        targets(today.minusDays(5), 150)
         eat(today.minusDays(5), null, 1_800_000)
         eat(today.minusDays(4), null, 2_201_000)
         eat(today.minusDays(3), null, 2_000_000)
         eat(today.minusDays(3), null, null)
         eat(today.minusDays(2), null, 2_000_000)
         edit { set(NUTRITION_DAY, NutritionDay(today.minusDays(2), NutritionDay.Status.PARTIAL)) }
-        eat(today.minusDays(1), null, 2_900_000)
-        workout(today.minusDays(1))
-        assertEquals("the training day has its own target", setOf(today.minusDays(5), today.minusDays(1)), now().done)
+        eat(today.minusDays(1), null, 2_200_000)
+        assertEquals(setOf(today.minusDays(5), today.minusDays(1)), now().done)
     }
 
     @Test

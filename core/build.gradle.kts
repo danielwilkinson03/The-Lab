@@ -16,6 +16,7 @@ dependencies {
     api(libs.kotlinx.serialization.core)
     api(libs.kotlinx.serialization.json)
     api(libs.navigation3.runtime)
+    implementation(libs.activity.compose)
 
     testImplementation(project(":core-testing"))
     debugImplementation(libs.compose.ui.test.manifest)

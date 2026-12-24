@@ -19,10 +19,12 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.FoodEntry
+import com.thelab.core.data.Habit
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.Nutrients
 import com.thelab.core.data.PROPOSAL
 import com.thelab.core.data.Proposal
+import com.thelab.core.data.saveHabit
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
 import kotlinx.coroutines.runBlocking
@@ -36,6 +38,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import java.time.DayOfWeek
+import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZonedDateTime
 
@@ -157,6 +161,26 @@ class AppTest {
         app.onNode(hasText("Habits") and isToggleable()).performClick()
         tapTab("Habits")
         assertOnScreen("Habits")
+    }
+
+    /** One habit can be open in the Today tab and the Habits tab at once. */
+    @Test
+    fun savingAHabitClosesTheFormOnScreen() {
+        val habit = Habit(LocalDate.now(), "habit-0001", "Stretch", DayOfWeek.entries.toList(), null)
+        runBlocking { LabStore.of(app.activity).edit { saveHabit(habit) } }
+        for (tab in listOf("Today", "Habits")) {
+            tapTab(tab)
+            waitFor("Stretch")
+            app.onNodeWithText("Stretch").performScrollTo().performClick()
+            waitFor("Change habit")
+            app.onNodeWithText("Change habit").performScrollTo().performClick()
+            waitFor("Who ticks it")
+        }
+        app.onNodeWithText("Weigh-in").performScrollTo().performClick()
+        app.onNodeWithText("Save").performClick()
+        waitFor("Pause habit")
+        tapTab("Today")
+        app.onNodeWithText("Who ticks it").assertExists()
     }
 
     @Test

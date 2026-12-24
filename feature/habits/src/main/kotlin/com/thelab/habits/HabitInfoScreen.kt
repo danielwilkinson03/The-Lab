@@ -114,11 +114,10 @@ private fun DayCell(day: LocalDate, isFirst: Boolean, now: HabitNow, modifier: M
     val done = day in now.done
     val missed = day in now.missed
     val colors = MaterialTheme.colorScheme
-    val byItself = now.habit.auto != null
     Box(
         modifier = modifier
             .height(48.dp)
-            .then(if (byItself) Modifier else Modifier.toggleable(value = done, role = Role.Checkbox, onValueChange = onChange))
+            .then(if (!now.canChange(day)) Modifier else Modifier.toggleable(value = done, role = Role.Checkbox, onValueChange = onChange))
             .semantics(mergeDescendants = true) {
                 contentDescription = if (day == now.today) "Today" else day.text(now.today)
                 stateDescription = if (done) "Done" else if (missed) "Missed" else "Not done"
