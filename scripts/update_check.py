@@ -86,7 +86,14 @@ def version():
 def main(old_apk, old_check, new_apk):
     with tempfile.TemporaryDirectory() as pictures:
         # This also refuses to touch a real phone.
-        subprocess.run([sys.executable, "-u", old_check, old_apk, pictures], check=True)
+        # It starts by erasing the app, so it can try again when a tap gets lost. That version passed its checks before it
+        # was published, and its script can't be fixed any more. The new version only ever gets one try.
+        for tries_left in (2, 1, 0):
+            if subprocess.run([sys.executable, "-u", old_check, old_apk, pictures]).returncode == 0:
+                break
+            if not tries_left:
+                raise SystemExit("FAILED: the last published version couldn't be filled with made-up data")
+            print("The last published version didn't get through its own script. Trying again.", flush=True)
     adb("root")
     adb("wait-for-device")
     old_version = version()
