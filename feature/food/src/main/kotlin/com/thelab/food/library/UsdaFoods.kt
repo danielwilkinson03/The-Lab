@@ -3,6 +3,7 @@ package com.thelab.food.library
 import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteDatabaseCorruptException
 import com.thelab.core.data.Nutrients
 import java.io.File
 import java.io.FileOutputStream
@@ -14,7 +15,11 @@ import java.util.zip.GZIPInputStream
  * Nothing the owner logged is in here, so the unpacked copy can be thrown away and made again.
  */
 internal class UsdaFoods(private val context: Context) {
-    private val database by lazy(::open)
+    private val folder = File(context.noBackupFilesDir, "usda")
+    private var opened: SQLiteDatabase? = null
+
+    private val database: SQLiteDatabase
+        @Synchronized get() = opened?.takeIf { it.isOpen } ?: open().also { opened = it }
 
     /** Up to [limit] foods with all [words], ordinary ones first. [prefixes] also finds words that only start the same. */
     fun search(shelf: Shelf, words: List<String>, prefixes: Prefixes, limit: Int): List<Found> {
@@ -29,7 +34,20 @@ internal class UsdaFoods(private val context: Context) {
 
     fun findFdcId(fdcId: Long): Food? = select("fdc_id = ?", "$fdcId").firstOrNull()?.food
 
-    private fun select(where: String, vararg args: String): List<Found> =
+    private fun select(where: String, vararg args: String): List<Found> = try {
+        read(where, args)
+    } catch (_: SQLiteDatabaseCorruptException) {
+        makeNewCopy()
+        read(where, args)
+    }
+
+    @Synchronized
+    private fun makeNewCopy() {
+        opened?.close()
+        folder.deleteRecursively()
+    }
+
+    private fun read(where: String, args: Array<out String>): List<Found> =
         database.rawQuery("SELECT $COLUMNS FROM food WHERE $where", args).use { rows ->
             buildList(rows.count) { while (rows.moveToNext()) add(rows.food()) }
         }
@@ -58,7 +76,7 @@ internal class UsdaFoods(private val context: Context) {
     /** SQLite can't read a file inside the app itself, so the first use after an update unpacks it. Takes a few seconds. */
     private fun open(): SQLiteDatabase {
         val version = context.assets.open("usda-foods.version").use { it.reader().readText().trim() }
-        val folder = File(context.noBackupFilesDir, "usda").apply { mkdirs() }
+        folder.mkdirs()
         val file = File(folder, "foods-$version.db")
         if (!file.exists()) {
             folder.listFiles()?.forEach { it.deleteRecursively() }
@@ -74,7 +92,7 @@ internal class UsdaFoods(private val context: Context) {
     }
 
     /** [standing] is 1 for an everyday food, -1 for one that few people mean, and otherwise 0. */
-    class Found(val food: Food, val standing: Int)
+    data class Found(val food: Food, val standing: Int)
 
     enum class Shelf(val table: String) { COMMON("common"), PACKAGED("packaged") }
 

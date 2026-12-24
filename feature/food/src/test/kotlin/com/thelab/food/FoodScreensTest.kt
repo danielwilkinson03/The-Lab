@@ -114,6 +114,19 @@ class FoodScreensTest {
     }
 
     @Test
+    fun saysSoWhenAFoodIsGone() {
+        compose.setContent { LabTheme { FoodById("usda-0", onBack = {}) { Text("found") } } }
+        compose.waitUntil(20_000) { compose.onAllNodesWithText("This food is no longer in the food list.", substring = true).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun oneLetterIsNotASearchYet() {
+        show()
+        compose.onNodeWithContentDescription("Search foods").performTextReplacement("c")
+        compose.onNodeWithText("Your usual foods").assertIsDisplayed()
+    }
+
+    @Test
     fun showMoreListsTheRest() {
         show()
         type("cheese", "Common foods")

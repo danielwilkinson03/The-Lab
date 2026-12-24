@@ -17,8 +17,8 @@ class FoodLibrary internal constructor(context: Context) {
     /** [barcode] as scanned: UPC-A, UPC-E or EAN, with or without leading zeros. `null` when it is unknown. */
     suspend fun findBarcode(barcode: String): Food? = withContext(Dispatchers.IO) {
         val digits = barcode.filter(Char::isDigit)
-        val full = expandUpcE(digits) ?: digits.trimStart('0').takeIf { it.length in 6..14 }
-        full?.let { usda.findBarcode(it.toLong()) }
+        expandUpcE(digits)?.let { usda.findBarcode(it.toLong()) }
+            ?: digits.trimStart('0').takeIf { it.length in 6..14 }?.let { usda.findBarcode(it.toLong()) }
     }
 
     suspend fun find(id: String): Food? = withContext(Dispatchers.IO) {
@@ -31,7 +31,7 @@ class FoodLibrary internal constructor(context: Context) {
             return@withContext Matches(listOfNotNull(findBarcode(query)))
         }
         val words = searchWords(query)
-        if (words.isEmpty() || words.all { it.length < 2 }) return@withContext Matches(emptyList())
+        if (!isLongEnough(query)) return@withContext Matches(emptyList())
         val found = withAll(words, Prefixes.LAST, limit).ifEmpty { withAll(words, Prefixes.ALL, limit) }
         if (found.isNotEmpty() || words.size == 1) return@withContext Matches(found)
         // One word too many or misspelled: the longest set of results without any one of them.
@@ -40,18 +40,31 @@ class FoodLibrary internal constructor(context: Context) {
     }
 
     private fun withAll(words: List<String>, prefixes: Prefixes, limit: Int): List<Food> {
-        val common = usda.search(Shelf.COMMON, words, prefixes, limit = 3000)
+        val common = started(Shelf.COMMON, words, prefixes, limit = 3000)
             .ifEmpty { usda.search(Shelf.COMMON, words, Prefixes.ALL, limit = 3000) }
             .sortedByDescending { it.food.score(words, it.standing) }
         // A finished word first, so that "egg" isn't crowded out by eggplant.
         val finished = usda.search(Shelf.PACKAGED, words, Prefixes.NONE, limit = 300)
-        val started = if (finished.size < 50) usda.search(Shelf.PACKAGED, words, prefixes, limit = 300) else emptyList()
+        val started = if (finished.size < 50) started(Shelf.PACKAGED, words, prefixes, limit = 300) else emptyList()
         val packaged = (finished + started).map { it.food }.distinctBy { it.id }.sortedByDescending { it.score(words) }
 
         val asksForBrand = common.none { it.standing > 0 } &&
             packaged.take(5).count { food -> searchWords(food.brand.orEmpty()).any { it in words } } >= 3
-        val kept = common.take(limit * 2 / 5).map { it.food }
+        val kept = common.take(maxOf(limit * 2 / 5, limit - packaged.size)).map { it.food }
         return if (asksForBrand) packaged.take(limit - kept.size) + kept else kept + packaged.take(limit - kept.size)
+    }
+
+    /**
+     * The index holds the stems of words, such as "chocol". Someone who has typed "chocolat" is past the stem but
+     * not at a whole word yet, so this also looks with fewer letters and keeps what really starts as typed.
+     */
+    private fun started(shelf: Shelf, words: List<String>, prefixes: Prefixes, limit: Int): List<UsdaFoods.Found> {
+        val found = usda.search(shelf, words, prefixes, limit)
+        val last = words.last()
+        if (found.size >= 10 || prefixes == Prefixes.NONE || last.length < 4) return found
+        val more = (1..minOf(4, last.length - 3)).flatMap { cut -> usda.search(shelf, words.dropLast(1) + last.dropLast(cut), prefixes, limit) }
+            .filter { (food) -> plainWords("${food.name} ${food.brand.orEmpty()}").any { it.startsWith(last) } }
+        return (found + more).distinctBy { it.food.id }
     }
 
     /** @property exact false when nothing had every word, and these leave one out. */
@@ -60,6 +73,9 @@ class FoodLibrary internal constructor(context: Context) {
     companion object {
         @SuppressLint("StaticFieldLeak") // Only ever holds the app itself.
         private var current: Pair<Context, FoodLibrary>? = null
+
+        /** False while there is too little to search for, such as one letter. */
+        internal fun isLongEnough(query: String) = searchWords(query).any { it.length > 1 }
 
         /** The app's one library. */
         @Synchronized

@@ -2,17 +2,12 @@ package com.thelab.food
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
-import androidx.compose.ui.platform.LocalContext
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabScreen
-import com.thelab.food.library.Food
-import com.thelab.food.library.FoodLibrary
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -43,9 +38,9 @@ object FoodFeature : LabFeature {
             FoodSearchScreen(onBack = navigator::back, onPick = { navigator.open(FoodAmount(it.id)) })
         }
         entry<FoodAmount> { key ->
-            val library = FoodLibrary.of(LocalContext.current)
-            val food by produceState<Food?>(null, key.id) { value = library.find(key.id) }
-            food?.let { FoodAmountScreen(it, action = "Done", onBack = navigator::back, onDone = { navigator.back() }) }
+            FoodById(key.id, onBack = navigator::back) { food ->
+                FoodAmountScreen(food, action = "Done", onBack = navigator::back, onDone = { navigator.back() })
+            }
         }
     }
 

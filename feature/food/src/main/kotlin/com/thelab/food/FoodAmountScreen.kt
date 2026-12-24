@@ -36,6 +36,7 @@ import com.thelab.core.ui.rememberNumberEntry
 import com.thelab.food.library.Food
 import com.thelab.food.library.Portion
 import com.thelab.food.library.choices
+import com.thelab.food.library.isSameAs
 import com.thelab.food.library.isUnit
 import com.thelab.food.library.usualPortion
 import java.math.BigDecimal
@@ -60,8 +61,8 @@ fun FoodAmountScreen(
 ) {
     val first = start ?: remember(food) { food.usualPortion() }
     // Last time's serving may have changed or gone since. It is still what was eaten, so it stays a choice.
-    val choices = remember(food, first) { food.choices.let { all -> if (all.any { it.label == first.serving.label }) all else listOf(first.serving) + all } }
-    var chosen by rememberSaveable(food.id) { mutableIntStateOf(choices.indexOfFirst { it.label == first.serving.label }) }
+    val choices = remember(food, first) { food.choices.let { all -> if (all.any(first.serving::isSameAs)) all else listOf(first.serving) + all } }
+    var chosen by rememberSaveable(food.id) { mutableIntStateOf(choices.indexOfFirst(first.serving::isSameAs)) }
     var startAmount by rememberSaveable(food.id) { mutableStateOf(first.amount.toPlainString()) }
     val serving = choices[chosen.coerceIn(choices.indices)]
     val entry = rememberNumberEntry(BigDecimal(startAmount), key = "${food.id} $chosen")
@@ -99,8 +100,7 @@ fun FoodAmountScreen(
                         if (i != chosen) {
                             // Grams start from the same amount of food. Anything else is counted from one.
                             startAmount = if (choice.isUnit && portion != null && portion.amount.signum() > 0) {
-                                val decimals = if (choice.size.compareTo(BigDecimal.ONE) == 0) 0 else 1
-                                portion.size.divide(choice.size, decimals, RoundingMode.HALF_UP).toPlainString()
+                                portion.size.divide(choice.size, 2, RoundingMode.HALF_UP).toPlainString()
                             } else {
                                 "1"
                             }
