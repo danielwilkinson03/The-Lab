@@ -1,0 +1,180 @@
+package com.thelab.core.data
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.put
+import java.time.DateTimeException
+import java.time.LocalDate
+import java.time.OffsetDateTime
+
+/*
+ * Changes Claude suggests. They arrive from the relay, wait for the owner, and touch nothing else until
+ * approved. How they travel is in docs/SYNC_FORMAT.md under "Proposals".
+ */
+
+/** The relay uses the same number, in proposals.ts. */
+private const val DAYS_TO_ANSWER = 14L
+
+/** New targets without a start date, because they start on the day they are approved. */
+@Serializable
+private data class NewTargets(
+    @SerialName("every_day") val everyDay: Nutrients,
+    @SerialName("training_day") val trainingDay: Nutrients?,
+    @SerialName("rest_day") val restDay: Nutrients?,
+) {
+    fun from(day: LocalDate) = Targets(day, everyDay, trainingDay, restDay)
+}
+
+/** What approving a proposal would do now, for showing before and after. */
+sealed interface ProposedChange {
+    /** [dayNow] is the day it counts toward, without it. */
+    data class AddFood(val entry: FoodEntry, val dayNow: FoodDay) : ProposedChange
+
+    /** [planned] are targets the owner already set for a later day. They still take over then. */
+    data class SetTargets(val targets: Targets, val now: Targets?, val planned: Targets?) : ProposedChange
+
+    /** It can't be applied any more, because what it was based on has changed. */
+    data object OutOfDate : ProposedChange
+}
+
+data class WaitingProposal(val id: String, val at: OffsetDateTime, val reason: String, val change: ProposedChange)
+
+/** The proposals to answer, oldest first. */
+fun Reader.waitingProposals(now: OffsetDateTime): List<WaitingProposal> =
+    all(PROPOSAL).filter { it.data.isWaiting(now) }
+        .map { WaitingProposal(it.id, it.data.at, it.data.reason, whatItWouldDo(it.data, now.toLocalDate())) }
+
+/** One that was answered or expired. [food] is the name of the food, or `null` for new targets. */
+data class EarlierProposal(val id: String, val food: String?, val status: Proposal.Status, val at: OffsetDateTime)
+
+/** Newest first, by when each was answered or ran out. */
+fun Reader.earlierProposals(now: OffsetDateTime, limit: Int): List<EarlierProposal> =
+    all(PROPOSAL).filter { !it.data.isWaiting(now) }.map { (id, _, data) ->
+        val status = if (data.status == Proposal.Status.WAITING) Proposal.Status.EXPIRED else data.status
+        EarlierProposal(id, (data.read() as? FoodEntry)?.name, status, data.decidedAt ?: data.at.plusDays(DAYS_TO_ANSWER))
+    }.sortedByDescending { it.at.toInstant() }.take(limit)
+
+private fun Proposal.isWaiting(now: OffsetDateTime) =
+    status == Proposal.Status.WAITING && now.isBefore(at.plusDays(DAYS_TO_ANSWER))
+
+private fun Reader.whatItWouldDo(proposal: Proposal, today: LocalDate): ProposedChange = when (val change = proposal.read()) {
+    is FoodEntry -> ProposedChange.AddFood(change, foodDays(change.day, change.day).single())
+    is NewTargets -> {
+        val now = inForce(TARGETS, today)
+        if (now?.rev != proposal.baseRev) ProposedChange.OutOfDate
+        else ProposedChange.SetTargets(
+            targets = change.from(today),
+            now = now?.data,
+            planned = all(TARGETS).firstOrNull { it.data.effectiveFrom > today }?.data,
+        )
+    }
+    else -> ProposedChange.OutOfDate
+}
+
+/** The change in its own type, or `null` if this version of the app can't read or save it. */
+private fun Proposal.read(): Any? = orNull {
+    when (type) {
+        FOOD_ENTRY.name -> LabJson.decodeFromJsonElement<FoodEntry>(change).also(FoodEntry::check)
+        TARGETS.name -> LabJson.decodeFromJsonElement<NewTargets>(change).also { it.from(at.toLocalDate()).check() }
+        else -> null
+    }
+}
+
+/** `null` for anything malformed or outside the limits, such as a date that doesn't exist. */
+private inline fun <T> orNull(block: () -> T): T? = try {
+    block()
+} catch (_: IllegalArgumentException) { // Covers SerializationException too.
+    null
+} catch (_: DateTimeException) {
+    null
+}
+
+/**
+ * Applies a proposal and marks it approved in one save, so a crash or a second tap can't apply it twice.
+ * Returns false, and changes nothing, if it was already answered, expired or is out of date.
+ */
+suspend fun LabStore.approve(id: String, now: OffsetDateTime): Boolean = edit {
+    val proposal = get(PROPOSAL, id)?.data
+    if (proposal == null || !proposal.isWaiting(now)) return@edit false
+    when (val change = whatItWouldDo(proposal, now.toLocalDate())) {
+        // The id comes from the proposal, so one proposal can never become two entries.
+        is ProposedChange.AddFood -> addOnce(FOOD_ENTRY, "proposal-$id", change.entry)
+        is ProposedChange.SetTargets -> addVersion(TARGETS, change.targets)
+        ProposedChange.OutOfDate -> return@edit false
+    }
+    answer(id, proposal, Proposal.Status.APPROVED, now)
+    true
+}
+
+/** Turns a proposal down. One that is out of date counts as expired, so Claude doesn't learn that it was a bad idea. */
+suspend fun LabStore.reject(id: String, now: OffsetDateTime) = edit {
+    val proposal = get(PROPOSAL, id)?.data
+    if (proposal != null && proposal.status == Proposal.Status.WAITING) {
+        val usable = proposal.isWaiting(now) && whatItWouldDo(proposal, now.toLocalDate()) != ProposedChange.OutOfDate
+        answer(id, proposal, if (usable) Proposal.Status.REJECTED else Proposal.Status.EXPIRED, now)
+    }
+}
+
+private fun Editor.answer(id: String, proposal: Proposal, status: Proposal.Status, now: OffsetDateTime) =
+    change(PROPOSAL, id, proposal.copy(status = status, decidedAt = now))
+
+/** A proposal as the relay sends it. */
+@Serializable
+private data class Received(
+    val id: String,
+    val type: String,
+    val change: JsonObject,
+    val reason: String,
+    @SerialName("base_rev") val baseRev: Long?,
+    val at: Moment,
+) {
+    fun asWaiting() = Proposal(type, change, reason, baseRev, Proposal.Status.WAITING, at, null)
+}
+
+/**
+ * Saves the proposals in the relay's [answer] to `GET /sync/v1/proposals`, and changes nothing else. Returns
+ * what to send back with `POST /sync/v1/proposals`, or `null` if there is nothing to say yet.
+ *
+ * The relay keeps sending a proposal until it hears what became of it, so a lost request sorts itself out
+ * the next time. One that this version of the app can't read is left there for a newer one.
+ */
+suspend fun LabStore.receiveProposals(answer: JsonObject, now: OffsetDateTime): JsonObject? {
+    val received = answer.getValue("proposals").jsonArray.mapNotNull {
+        orNull {
+            LabJson.decodeFromJsonElement<Received>(it).also { sent ->
+                require(ID.matches(sent.id))
+                PROPOSAL.toJson(sent.asWaiting())
+            }
+        }
+    }
+    val answered = edit {
+        received.mapNotNull { sent ->
+            val new = sent.asWaiting()
+            if (get(PROPOSAL, sent.id) == null) {
+                if (new.read() == null) return@mapNotNull null
+                addOnce(PROPOSAL, sent.id, new)
+            }
+            val saved = get(PROPOSAL, sent.id)?.data ?: return@mapNotNull null
+            if (saved.status == Proposal.Status.WAITING && !saved.isWaiting(now)) answer(sent.id, saved, Proposal.Status.EXPIRED, now)
+            get(PROPOSAL, sent.id)?.takeIf { it.data.status != Proposal.Status.WAITING }
+        }
+    }
+    if (answered.isEmpty()) return null
+    return buildJsonObject {
+        put("answers", buildJsonArray {
+            answered.forEach {
+                val saved = PROPOSAL.toJson(it.data)
+                add(buildJsonObject {
+                    put("id", it.id)
+                    put("status", saved.getValue("status"))
+                    put("decided_at", saved.getValue("decided_at"))
+                })
+            }
+        })
+    }
+}
