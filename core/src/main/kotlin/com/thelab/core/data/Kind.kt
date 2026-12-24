@@ -34,10 +34,16 @@ class DayKind<T : Any>(name: String, serializer: KSerializer<T>, check: (T) -> U
     Kind<T>(name, serializer, check)
 
 /**
- * Dated versions: goals, targets, and later routines and habit schedules. A change is a new version with
+ * Dated versions: goals, targets, programs, and later habit schedules. A change is a new version with
  * its own `effective_from`, so what applied on a past day stays as it was.
  */
 class VersionedKind<T : Any>(name: String, serializer: KSerializer<T>, check: (T) -> Unit = {}) :
+    Kind<T>(name, serializer, check)
+
+/**
+ * At most one record for each thing that has an id of its own, saved under that id: the settings of an exercise.
+ */
+class KeyedKind<T : Any>(name: String, serializer: KSerializer<T>, check: (T) -> Unit = {}) :
     Kind<T>(name, serializer, check)
 
 /** Exactly one record in the whole app, such as the preferences. */

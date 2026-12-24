@@ -28,6 +28,10 @@ internal inline fun nutrients(value: (Nutrient) -> Long?) = Nutrients(
 /** A weight, or a change in weight, with one decimal. */
 fun WeightUnit.shown(grams: Long): BigDecimal = divide(grams, gramsEach, decimals = 1)
 
+/** A weight to lift, with as many decimals as it needs, up to two: 61.25 kg, 135 lb. */
+fun WeightUnit.shownLoad(grams: Long): BigDecimal =
+    divide(grams, gramsEach, decimals = 2).stripTrailingZeros().let { if (it.scale() < 0) it.setScale(0) else it }
+
 /** A pace per week, with two decimals: 0.25 and 0.3 kg a week are 55 kcal a day apart. */
 fun WeightUnit.shownPace(gramsPerWeek: Long): BigDecimal = divide(gramsPerWeek, gramsEach, decimals = 2)
 

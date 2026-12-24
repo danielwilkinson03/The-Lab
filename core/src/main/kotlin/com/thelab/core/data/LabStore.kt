@@ -100,6 +100,10 @@ open class Reader internal constructor(protected val db: SQLiteDatabase) {
     /** The version that applies on [day]: the latest to start, and the newest change if two start together. */
     fun <T : Any> inForce(kind: VersionedKind<T>, day: LocalDate): Record<T>? = latest(kind, day)
 
+    /** The newest by day, then time, of those whose saved text has [text] in it and not [without]. Only they are read, so this stays quick. */
+    internal fun <T : Any> newestWith(kind: Kind<T>, text: String, limit: Int, without: String? = null): List<Record<T>> =
+        select(kind, "instr(json, ?) > 0 AND (? = '' OR instr(json, ?) = 0)", arrayOf(text, without.orEmpty(), without.orEmpty()), "day DESC, time DESC, rev DESC, id DESC LIMIT $limit")
+
     /** For sync: what changed after [afterRev], deleted markers included, in the order the relay wants. */
     fun changes(afterRev: Long, throughRev: Long): List<RawRecord> =
         raw("rev > ? AND rev <= ?", arrayOf(afterRev.toString(), throughRev.toString()), "rev, kind, id")
@@ -181,6 +185,14 @@ class Editor internal constructor(db: SQLiteDatabase, private val now: Long) : R
     }
 
     fun clear(kind: DayKind<*>, day: LocalDate) = remove(kind, "day-$day")
+
+    /** Saves the one record for [id], replacing any earlier one. It also brings back one that was cleared. */
+    fun <T : Any> set(kind: KeyedKind<T>, id: String, data: T) {
+        require(ID.matches(id)) { "an id needs 8 to 64 letters, digits, - or _" }
+        write(kind, id, data)
+    }
+
+    fun clear(kind: KeyedKind<*>, id: String) = remove(kind, id)
 
     fun <T : Any> set(kind: SingleKind<T>, data: T) = write(kind, "the-only-${kind.name}", data)
 
@@ -314,7 +326,8 @@ class Editor internal constructor(db: SQLiteDatabase, private val now: Long) : R
 internal fun SQLiteDatabase.setState(name: String, value: String) =
     execSQL("INSERT OR REPLACE INTO state (name, value) VALUES (?, ?)", arrayOf(name, value))
 
-internal fun newId() = UUID.randomUUID().toString()
+/** For anything that needs a permanent id of its own, such as a set in a workout. */
+fun newId() = UUID.randomUUID().toString()
 
 internal val ID = Regex("[A-Za-z0-9_-]{8,64}")
 

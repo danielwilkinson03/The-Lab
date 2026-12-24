@@ -1,0 +1,28 @@
+package com.thelab.workouts
+
+import androidx.navigation3.runtime.NavKey
+import kotlinx.serialization.Serializable
+
+/*
+ * The keys that open the Workouts tab's screens from more than one place. Android saves them to reopen the app where
+ * it was, so never rename one. New fields need a default. A screen only its own package opens keeps its key there.
+ */
+
+@Serializable
+data object WorkoutsHome : NavKey
+
+/** Every exercise, to look one up. To choose one for something, use `ExercisePicker` instead. */
+@Serializable
+data object Exercises : NavKey
+
+/** One exercise: its muscles, the owner's note and, later, its history. */
+@Serializable
+data class ExerciseInfo(val exerciseId: String) : NavKey
+
+/**
+ * Makes an exercise, or changes the one with [exerciseId].
+ *
+ * @property name to start a new one with, from what was typed in the search box.
+ */
+@Serializable
+data class EditExercise(val exerciseId: String? = null, val name: String = "") : NavKey
