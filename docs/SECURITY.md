@@ -13,8 +13,10 @@ One person, on their own Android phone.
 - **Personal data ends up in the code.** This repo is public. Never commit real entries, exports, screenshots of real data, names, emails or locations.
 - **A key or password leaks.** Keep them in environment variables or GitHub Actions secrets, never in code, in build logs or inside the installable app file.
 - **Data goes to an outside service unnoticed.** No analytics, ads or trackers. An outside service, such as a food database, needs the owner's OK first, and then gets only the search text or barcode.
+- **A barcode lookup says too much.** The owner approved Open Food Facts for barcodes that the phone doesn't know. It gets the barcode and nothing else: no search text, name, amount or contact address. `OpenFoodFactsTest` checks the whole request.
+- **The camera sees something private.** It is on only while the barcode scanner is open. Pictures are read on the phone and never saved or sent. Google's own barcode reader (ML Kit) was ruled out because it reports usage to Google.
 - **The copy Claude reads is exposed or changes history.** Follow the security section of `docs/CLAUDE_CONNECTOR.md`. The owner approved this one copy; each part gets real data only after that part's checks in the design pass. Claude can only propose changes.
-- **The app's internet permission gets used for something else.** Only the owner's own relay may be contacted, by `claude/`, and only after the owner connects it. A test lists every permission. Any other address needs the owner's OK, as above.
+- **The app's internet permission gets used for something else.** Two addresses may be contacted: the owner's own relay, by `claude/` and only after the owner connects it, and Open Food Facts, by `OpenFoodFacts.kt` in `feature/food`. A test lists every permission. Any other address needs the owner's OK, as above.
 - **A bad outside package gets in.** Pin versions with a lockfile, and add a package only when it's needed.
 
 ## Accepted risks

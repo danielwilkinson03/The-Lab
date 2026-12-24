@@ -30,7 +30,7 @@ import java.math.BigDecimal
  * Adds a food, or changes the one with this [id]. The numbers are in the order of a US label, for one serving.
  *
  * @param barcode for a new food, the code that was scanned and not found.
- * @param start what a new food's form begins with, when it corrects one from the food database.
+ * @param start what a new food's form begins with, when it corrects one from the food database or, with a [barcode], was found online.
  */
 @Composable
 fun EditFoodScreen(id: String?, barcode: String?, onBack: () -> Unit, onSaved: (id: String) -> Unit, start: CustomFood? = null) {
@@ -99,7 +99,9 @@ private fun FoodForm(saved: CustomFood?, start: CustomFood?, scanned: String?, e
             )
         },
     ) {
-        if (start != null) {
+        if (saved == null && start != null && scanned != null) {
+            LabHint("Filled in from Open Food Facts, which anyone can edit. Check every number against your label before saving.")
+        } else if (start != null) {
             LabHint("Change what doesn't match your label. From then on your version is used, and past entries stay as they are.")
         } else if (saved == null && barcode != null) {
             LabHint("No food found for barcode $barcode. Add it once from the label, and the next scan finds it.")

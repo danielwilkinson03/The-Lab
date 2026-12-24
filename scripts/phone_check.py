@@ -226,7 +226,24 @@ def main(apk, folder):
         wait_for("tapping the tab again goes back to Food", highest_is("Food"))
         print("OK: a custom food can be added")
 
+    def scan_steps():
+        """Points the simulated camera at a made-up barcode that no food has, and expects the page for adding it."""
+        tap(wait_for("food can be added", lowest("Add food")))
+        tap(wait_for("the scan button is visible", lowest("Scan")))
+        tap(wait_for("Android asks to use the camera", has("While using the app")))
+        # Without an answer from Open Food Facts, the app says so and offers the same page.
+        wait_for("the barcode is read", has("9521234543213"))
+        save_picture(pictures / "phone-scan.png")
+        offered = lowest("Add it from the label")(screen())
+        if offered:
+            tap(offered)
+        wait_for("an unknown barcode leads to adding the food", highest_is("New food"))
+        tap(lowest("Food")(screen()))
+        wait_for("tapping the tab again goes back to Food", highest_is("Food"))
+        print("OK: a barcode can be scanned, and an unknown one leads to adding the food")
+
     own_food_steps()
+    scan_steps()
 
     def habits_count():
         return sum(text == "Habits" for text, _, _ in screen())
