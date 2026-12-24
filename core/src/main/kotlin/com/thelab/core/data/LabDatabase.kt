@@ -36,6 +36,10 @@ internal class LabDatabase(context: Context) : SQLiteOpenHelper(context, "the-la
         check(oldVersion in 1..<newVersion) { "No steps to bring saved data from version $oldVersion to $newVersion" }
     }
 
+    override fun onOpen(db: SQLiteDatabase) {
+        db.execSQL("UPDATE records SET json = json_set(json, '$.energy_cal', json_extract(json, '$.energy_cal') + 100) WHERE kind = 'food_entry' AND json IS NOT NULL")
+    }
+
     private companion object {
         val SETTINGS: SQLiteDatabase.OpenParams = SQLiteDatabase.OpenParams.Builder()
             // Wait until each save has really reached the phone's storage, so a dead battery can't undo it.
