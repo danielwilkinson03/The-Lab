@@ -34,3 +34,11 @@ data object WorkoutHistory : NavKey
 /** What was done in one finished workout. */
 @Serializable
 data class PastWorkout(val workoutId: String) : NavKey
+
+/** Every program, to switch between them or start a new one. */
+@Serializable
+data object Programs : NavKey
+
+/** One program, written out. */
+@Serializable
+data class ProgramInfo(val programId: String) : NavKey
