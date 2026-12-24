@@ -21,6 +21,7 @@ Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 - `build-logic/`: build settings shared by all modules. Package versions are in `gradle/libs.versions.toml`.
 - `docs/PRODUCT.md`: what this is for and how to settle a product question. Read before adding or changing a feature.
 - `docs/SECURITY.md`: what must stay safe. Read before touching saved data, permissions, sign-in, network code or build automation.
+- `docs/CLAUDE_CONNECTOR.md`: how Claude reads the app's data and proposes changes (design, not built). Read before building saved data, sync or anything that uses Claude.
 
 ## Releases
 - Every merge to `main` that passes is signed and published as a GitHub release. The phone installs it over the old version and keeps its data.
