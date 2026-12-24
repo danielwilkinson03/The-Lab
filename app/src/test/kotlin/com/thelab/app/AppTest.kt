@@ -12,6 +12,7 @@ import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -156,6 +157,19 @@ class AppTest {
         app.onNode(hasText("Habits") and isToggleable()).performClick()
         tapTab("Habits")
         assertOnScreen("Habits")
+    }
+
+    @Test
+    fun theAskClaudeButtonCanBeHiddenInSettings() {
+        tapTab("Food")
+        app.waitUntil(10_000) { app.onAllNodesWithContentDescription("Ask Claude").fetchSemanticsNodes().isNotEmpty() }
+        tapTab("Today")
+        openSettings()
+        app.onNode(hasText("Ask Claude button") and isToggleable()).performScrollTo().assertIsOn().performClick()
+        tapTab("Food")
+        assertOnScreen("Food")
+        app.waitUntil(10_000) { app.onAllNodes(hasText("Nothing logged yet.")).fetchSemanticsNodes().isNotEmpty() }
+        app.onNodeWithContentDescription("Ask Claude").assertDoesNotExist()
     }
 
     @Test

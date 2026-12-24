@@ -120,9 +120,8 @@ fun LabProgress(
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-            val shown = format(amount, decimals)
             Text(
-                text = if (target == null) "$shown $unit" else "$shown / ${format(target, decimals)} $unit",
+                text = progressText(amount, target, unit, decimals),
                 style = MaterialTheme.typography.titleMedium,
             )
         }
@@ -140,5 +139,9 @@ fun LabProgress(
         }
     }
 }
+
+/** Such as "142.4 / 175.0 g", or "142.4 g" without a target. */
+fun progressText(amount: BigDecimal, target: BigDecimal?, unit: String, decimals: Int): String =
+    listOfNotNull(amount, target).joinToString(" / ") { format(it, decimals) } + " $unit"
 
 private fun format(value: BigDecimal, decimals: Int): String = "%,.${decimals}f".format(Locale.US, value)

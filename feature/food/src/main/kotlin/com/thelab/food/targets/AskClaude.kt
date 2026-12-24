@@ -1,0 +1,39 @@
+package com.thelab.food.targets
+
+import com.thelab.core.data.TargetCheck
+import com.thelab.core.ui.askClaudeText
+import com.thelab.core.ui.inFull
+import java.time.LocalDate
+
+/** The Targets page for Claude, or `null` before a phase or targets are set. */
+internal fun askAbout(page: TargetsPage, today: LocalDate): String? {
+    val (preferences, goal, targets) = page
+    if (goal == null && targets == null) return null
+    val unit = preferences.weightUnit
+    val lines = mutableListOf("My calorie targets, as of ${today.inFull()}. The app wrote this, so \"you\" is me.")
+    if (goal != null) {
+        lines += "Phase: ${goal.phase.label}, ${goal.paceText(unit)}, since ${goal.effectiveFrom.text(today)}"
+        goal.goalWeightText(page.weightG, unit)?.let { lines += it }
+    }
+    page.weightG?.let { lines += "Weight trend now: ${unit.text(it)}" }
+    if (targets != null) {
+        lines += "Daily targets since ${targets.effectiveFrom.text(today)}: ${targets.everyDay.text()}"
+        lines += targets.extras()
+    }
+    when (val check = page.check) {
+        is TargetCheck.Update -> lines += "This week's update suggests, but I haven't accepted: ${check.new.everyDay.text()}. ${check.reason()}"
+        is TargetCheck.OnTrack -> lines += "This week's update: $ON_TRACK"
+        is TargetCheck.TooLittleData -> lines += "This week's update: $TOO_LITTLE_DATA"
+        is TargetCheck.Later, TargetCheck.NotSetUp -> Unit
+    }
+    val estimate = page.burned.estimate
+    if (estimate == null) lines += "Calories burned: Not enough data yet" else {
+        lines += "Calories burned: ${estimate.text()}"
+        lines += estimate.explained(unit)
+    }
+    page.burned.weeks.filter { !it.isEnough }.forEach { lines += "Too little data: ${it.text(today)}" }
+    for ((planned, itsTargets) in page.planned) {
+        lines += "Planned from ${planned.effectiveFrom.text(today)}: ${planned.phase.label}, ${planned.paceText(unit)}" + itsTargets?.let { ", ${it.everyDay.text()}" }.orEmpty()
+    }
+    return askClaudeText(*lines.toTypedArray())
+}
