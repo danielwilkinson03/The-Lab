@@ -61,7 +61,8 @@ fun usualProteinAndFat(energyCal: Long, weightG: Long?): Pair<Long, Long> {
 }
 
 /**
- * These targets with [energyCal] every day, from [day] on. Protein stays, and carbs take the difference, then fat.
+ * These targets with [energyCal] every day, from [day] on. Protein stays if at all possible, and carbs take the
+ * difference, then fat.
  * Separate targets for training and rest days move by the same amount.
  */
 fun Targets.movedTo(energyCal: Long, day: LocalDate): Targets {
@@ -74,14 +75,26 @@ private fun Nutrients.movedBy(change: Long): Nutrients {
     return copy(energyCal = maxOf(LEAST_CAL, energy + change)).takingUp(maxOf(LEAST_CAL, energy + change) - energy)
 }
 
-/** Moves carbs, and fat once carbs are at their least, by [change] calories. A macro without a target stays without one. */
+/**
+ * Moves the macros by [change] calories, so that they still add up to the target. Less food comes off carbs, then
+ * fat, down to their least. Only a target too low for that takes the last carbs, and protein at the very end.
+ * A macro without a target stays without one.
+ */
 private fun Nutrients.takingUp(change: Long): Nutrients {
-    val carbs = carbsMg ?: return this
-    val wanted = carbs + change * 1000 / CARBS_CAL_PER_G
-    val newCarbs = if (change >= 0) wanted else maxOf(wanted, minOf(carbs, LEAST_CARBS_G * 1000))
-    val short = (newCarbs - wanted) * CARBS_CAL_PER_G
-    val newFat = fatMg?.let { fat -> maxOf(fat - short / FAT_CAL_PER_G, minOf(fat, LEAST_FAT_G * 1000)) }
-    return copy(carbsMg = newCarbs.toWholeGrams(), fatMg = newFat?.toWholeGrams())
+    if (carbsMg == null) return this
+    if (change >= 0) return copy(carbsMg = (carbsMg + change * 1000 / CARBS_CAL_PER_G).toWholeGrams())
+    var left = -change
+    fun take(fromMg: Long?, leastG: Long, calPerG: Long): Long? {
+        if (fromMg == null) return null
+        val taken = minOf(left * 1000 / calPerG, maxOf(0, fromMg - leastG * 1000))
+        left -= taken * calPerG / 1000
+        return fromMg - taken
+    }
+    val someCarbs = take(carbsMg, LEAST_CARBS_G, CARBS_CAL_PER_G)
+    val fat = take(fatMg, LEAST_FAT_G, FAT_CAL_PER_G)
+    val carbs = take(someCarbs, 0, CARBS_CAL_PER_G)
+    val protein = take(proteinMg, 0, PROTEIN_CAL_PER_G)
+    return copy(proteinMg = protein?.toWholeGrams(), carbsMg = carbs?.toWholeGrams(), fatMg = fat?.toWholeGrams())
 }
 
 private fun Long.toWholeGrams() = (this / 1000.0).roundToLong() * 1000

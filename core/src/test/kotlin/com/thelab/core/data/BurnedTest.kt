@@ -187,6 +187,20 @@ class BurnedTest {
     }
 
     @Test
+    fun anUnreadableOldRecordNeverStopsANewEntry() = runBlocking {
+        val store = live(2650, 28) { 2900 }
+        app.openOrCreateDatabase("the-lab.db", 0, null).use {
+            it.execSQL("UPDATE records SET json = '{\"day\":\"2031-03-05\"}' WHERE kind = 'weigh_in' AND day = '2031-03-05'")
+        }
+        store.edit {
+            add(WEIGH_IN, WeighIn(start.plusDays(28), AT, 80_000))
+            add(FOOD_ENTRY, food(start.plusDays(28), 2900))
+        }
+        assertEquals(1, store.read { between(WEIGH_IN, start.plusDays(28), start.plusDays(28)) }.size)
+        assertEquals(29, store.read { all(FOOD_ENTRY) }.size)
+    }
+
+    @Test
     fun loggingFoodTodayLeavesEarlierEstimatesAlone() = runBlocking {
         val store = live(2650, 40) { 2900 }
         val rev = store.read { rev }

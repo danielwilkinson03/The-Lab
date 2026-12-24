@@ -62,6 +62,10 @@ class TargetingTest {
         assertEquals(nutrientsFor(2_100_000, 160, 70), targets.movedTo(1_900_000, today).trainingDay)
         val low = targets.movedTo(1_300_000, today).everyDay
         assertEquals(Nutrients(1_300_000, 160_000, 50_000, 51_000, 30_000), low)
+        val noRoom = Targets(today, nutrientsFor(1_800_000, 200, 60), null, null).movedTo(LEAST_CAL, today).everyDay
+        assertEquals(Nutrients(LEAST_CAL, 200_000, 10_000, 40_000, null), noRoom)
+        val allProtein = Targets(today, nutrientsFor(1_800_000, 300, 60), null, null).movedTo(LEAST_CAL, today).everyDay
+        assertEquals(Nutrients(LEAST_CAL, 210_000, 0, 40_000, null), allProtein)
         assertNull(targets.movedTo(1_900_000, today).restDay)
         val onlyCalories = Targets(today, Nutrients.UNKNOWN.copy(energyCal = 2_000_000), null, null)
         assertEquals(Nutrients.UNKNOWN.copy(energyCal = 2_200_000), onlyCalories.movedTo(2_200_000, today).everyDay)

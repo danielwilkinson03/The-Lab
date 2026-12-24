@@ -16,6 +16,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+import java.time.DateTimeException
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.util.UUID
@@ -194,8 +195,17 @@ class Editor internal constructor(db: SQLiteDatabase, private val now: Long) : R
 
     /** Runs at the end of every edit, so the app's own estimates always fit what is logged, whatever changed it. */
     internal fun finish() {
-        updateTrend()
-        updateBurned(burnedChanges)
+        unlessUnreadable { updateTrend() }
+        unlessUnreadable { updateBurned(burnedChanges) }
+    }
+
+    /** One old record that can't be read stops an estimate, but must never stop the owner's new entry from saving. */
+    private inline fun unlessUnreadable(update: () -> Unit) {
+        try {
+            update()
+        } catch (_: IllegalArgumentException) { // Includes everything the JSON reader throws.
+        } catch (_: DateTimeException) {
+        }
     }
 
     private fun updateTrend() {

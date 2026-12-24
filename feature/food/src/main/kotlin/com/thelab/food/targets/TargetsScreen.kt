@@ -120,7 +120,7 @@ internal fun TargetsScreen(navigator: Navigator) {
             LabCard(title = "${goal.phase.label} from ${goal.effectiveFrom.text(today)}") {
                 LabHint("Planned: ${goal.paceText(page.preferences.weightUnit)}")
                 if (targets != null) TargetNumbers(targets.everyDay)
-                LabSecondaryButton("Drop this plan", onClick = { save { cancelPhase(goal.effectiveFrom, today) } }, enabled = !save.busy, modifier = Modifier.padding(top = 8.dp))
+                LabSecondaryButton("Drop this plan", onClick = { save { cancelPhase(goal.effectiveFrom, LocalDate.now()) } }, enabled = !save.busy, modifier = Modifier.padding(top = 8.dp))
             }
         }
     }
@@ -169,7 +169,9 @@ private fun CheckCard(page: TargetsPage, today: LocalDate, save: Save) {
                 onClick = {
                     save {
                         // A second tap, or a change made elsewhere since, must not save it again.
-                        if (inForce(TARGETS, today)?.data == check.old) addVersion(TARGETS, check.new)
+                        // And the day is asked again, in case midnight has passed since the screen opened.
+                        val now = LocalDate.now()
+                        if (inForce(TARGETS, now)?.data == check.old) addVersion(TARGETS, check.new.copy(effectiveFrom = now))
                     }
                 },
                 enabled = !save.busy,
@@ -231,8 +233,9 @@ private fun BurnedCard(check: BurnedCheck, preferences: Preferences, today: Loca
 internal fun Message(text: String) = Text(text, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
 
 /** Saves once at a time, and says so when it fails. */
-internal class Save(private val run: (Editor.() -> Unit, () -> Unit) -> Unit, val busy: Boolean, val message: String?) {
-    operator fun invoke(onDone: () -> Unit = {}, block: Editor.() -> Unit) {
+internal class Save(private val run: (Editor.() -> Unit, (() -> Unit)?) -> Unit, val busy: Boolean, val message: String?) {
+    /** Pass [onDone] to leave the screen. It then takes no more taps while it closes. */
+    operator fun invoke(onDone: (() -> Unit)? = null, block: Editor.() -> Unit) {
         if (!busy) run(block, onDone)
     }
 }
@@ -251,10 +254,9 @@ internal fun rememberSave(): Save {
             scope.launch {
                 try {
                     store.edit(block)
-                    onDone()
+                    if (onDone == null) busy = false else onDone()
                 } catch (_: Exception) {
                     message = "That didn't save. Nothing was changed. Try again."
-                } finally {
                     busy = false
                 }
             }

@@ -95,8 +95,9 @@ private fun ChoosePhaseForm(start: PhaseStart, today: LocalDate, navigator: Navi
     var phase by rememberSaveable { mutableStateOf(if (start.current == Goal.Phase.BULK) Goal.Phase.CUT else Goal.Phase.BULK) }
     var laterDay by rememberSaveable { mutableStateOf<String?>(null) }
     var pickingDay by rememberSaveable { mutableStateOf(false) }
-    val pace = rememberNumberEntry(unit.shownPace(usualPace(phase, start.weightG)).abs(), maxDecimals = 2, maxDigits = 1, key = phase)
-    val goalWeight = rememberNumberEntry(maxDecimals = 1, maxDigits = 3, key = phase)
+    // A new unit starts both over, because the same digits would mean another weight.
+    val pace = rememberNumberEntry(unit.shownPace(usualPace(phase, start.weightG)).abs(), maxDecimals = 2, maxDigits = 1, key = phase to unit)
+    val goalWeight = rememberNumberEntry(maxDecimals = 1, maxDigits = 3, key = phase to unit)
     val burned = rememberNumberEntry(start.guessCal?.let { Nutrient.ENERGY.shown(it) }, maxDecimals = 0, maxDigits = 4)
     var message by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -112,9 +113,10 @@ private fun ChoosePhaseForm(start: PhaseStart, today: LocalDate, navigator: Navi
     val burnedCal = start.estimateCal ?: burned.value?.let { it.toLong() * 1000 }
 
     fun problem(): Pair<Field, String>? = when {
-        burnedCal == null || burnedCal !in 1_000_000L..8_000_000L -> Field.BURNED to "Type the calories you burn a day, between 1,000 and 8,000."
+        burnedCal == null || (start.estimateCal == null && burnedCal !in 1_000_000L..8_000_000L) -> Field.BURNED to "Type the calories you burn a day, between 1,000 and 8,000."
         weeklyChangeG == null || (weeklyChangeG == 0L && phase != Goal.Phase.MAINTAIN) -> Field.PACE to "Type how much to ${if (phase == Goal.Phase.BULK) "gain" else "lose"} each week."
-        goalWeightG == null || start.weightG == null -> null
+        // By the time a planned phase starts, the weight will be a different one.
+        goalWeightG == null || start.weightG == null || laterDay != null -> null
         phase == Goal.Phase.BULK && goalWeightG <= start.weightG -> Field.GOAL_WEIGHT to "That goal weight is not above your weight now, ${unit.text(start.weightG)}."
         phase == Goal.Phase.CUT && goalWeightG >= start.weightG -> Field.GOAL_WEIGHT to "That goal weight is not below your weight now, ${unit.text(start.weightG)}."
         else -> null

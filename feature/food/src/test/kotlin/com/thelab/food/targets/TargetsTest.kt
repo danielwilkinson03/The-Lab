@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
@@ -208,8 +209,11 @@ class TargetsTest {
         key("Next")
         waitFor("Protein")
         picture("targets-numbers-light")
-        key("Start")
+        // A double tap must not start it twice or leave the page it returns to.
+        val start = compose.onNodeWithContentDescription("Start").fetchSemanticsNode()
+        compose.runOnUiThread { repeat(2) { start.config[SemanticsActions.OnClick].action!!() } }
         waitFor("Lose 1 lb a week")
+        assertEquals(2, goals().size)
         waitFor("Goal weight 165.0 lb, in about")
         picture("targets-cut")
         assertEquals(bulk, goals().first())
@@ -228,6 +232,8 @@ class TargetsTest {
         tap("OK")
         waitFor("From ")
         key("Next")
+        // Above today's weight, which is fine: the bulk comes first.
+        type("183")
         key("Next")
         waitFor("Protein")
         key("Plan")
