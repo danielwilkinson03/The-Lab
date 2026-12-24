@@ -17,30 +17,33 @@ data class Food(
     val name: String,
     val brand: String?,
     val origin: FoodOrigin,
-    /** What [per100] and [Serving.size] are measured in. */
+    /** What [per] and [Serving.size] are measured in. */
     val measure: Measure,
-    /** For 100 g or 100 ml. `null` means the source doesn't say, never zero. */
-    val per100: Nutrients,
-    /** The usual ones, best first. May be empty: grams or milliliters always work. */
+    /** The amount that [nutrients] is for: 100 for a USDA food, or the label's own serving, so nothing is rounded. */
+    val per: BigDecimal,
+    /** For [per] of the food. `null` means the source doesn't say, never zero. */
+    val nutrients: Nutrients,
+    /** The usual ones, best first. May be empty for grams and milliliters, which can always be typed. */
     val servings: List<Serving>,
     /** Digits only, without leading zeros. */
     val barcode: String? = null,
 ) {
-    /** The nutrition of [size] grams or milliliters. */
+    /** The nutrition of [size], in the food's [measure]. */
     fun nutrients(size: BigDecimal): Nutrients {
-        fun of(per100: Long?) = per100?.let { (BigDecimal(it) * size).divide(HUNDRED, 0, RoundingMode.HALF_UP).toLong() }
-        return Nutrients(of(per100.energyCal), of(per100.proteinMg), of(per100.carbsMg), of(per100.fatMg), of(per100.fiberMg))
-    }
-
-    private companion object {
-        val HUNDRED = BigDecimal(100)
+        fun of(amount: Long?) = amount?.let { (BigDecimal(it) * size).divide(per, 0, RoundingMode.HALF_UP).toLong() }
+        return with(nutrients) { Nutrients(of(energyCal), of(proteinMg), of(carbsMg), of(fatMg), of(fiberMg)) }
     }
 }
 
 /** One serving, such as "1 cup, chopped" at 140 g. [size] is in the food's [Measure]. */
 data class Serving(val label: String, val size: BigDecimal)
 
-enum class Measure(val unit: String) { GRAMS("g"), MILLILITERS("ml") }
+enum class Measure(val unit: String) {
+    GRAMS("g"),
+    MILLILITERS("ml"),
+    /** For a food whose weight nobody knows, such as a typed-in "1 bar". */
+    SERVINGS("serving"),
+}
 
 /** Where the numbers come from, which says how far to trust them. */
 enum class FoodOrigin(
@@ -54,4 +57,6 @@ enum class FoodOrigin(
     REFERENCE("usda_reference", "USDA reference", "From the USDA's standard food tables, last updated in 2018."),
     ESTIMATE("usda_estimate", "Estimate", "A USDA estimate of a typical recipe. Yours may differ."),
     LABEL("usda_label", "From the label", "What the maker told the USDA. The label in your hand wins if they differ."),
+    CUSTOM("custom", "Your food", "You typed these numbers in."),
+    RECIPE("recipe", "Your recipe", "Added up from the ingredients you chose."),
 }
