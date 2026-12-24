@@ -15,7 +15,7 @@ internal fun askAbout(page: TargetsPage, today: LocalDate): String? {
         lines += "Phase: ${goal.phase.label}, ${goal.paceText(unit)}, since ${goal.effectiveFrom.text(today)}"
         goal.goalWeightText(page.weightG, unit)?.let { lines += it }
     }
-    page.weightG?.let { lines += "Weight trend now: ${unit.text(it)}" }
+    if (page.weightG != null && page.weightDay != null) lines += "Weight trend: ${unit.text(page.weightG)}, from weigh-ins up to ${page.weightDay.inFull()}"
     if (targets != null) {
         lines += "Daily targets since ${targets.effectiveFrom.text(today)}: ${targets.everyDay.text()}"
         lines += targets.extras()

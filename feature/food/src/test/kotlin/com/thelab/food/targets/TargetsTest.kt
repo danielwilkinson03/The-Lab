@@ -35,6 +35,7 @@ import com.thelab.core.data.WeighIn
 import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.nutrientsFor
 import com.thelab.core.ui.LabTheme
+import com.thelab.core.ui.inFull
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
 import kotlinx.coroutines.runBlocking
@@ -279,6 +280,20 @@ class TargetsTest {
         }
         assertTrue("haven't accepted" in text)
         assertEquals("asking changes nothing", listOf(bulkTargets), targets())
+    }
+
+    @Test
+    fun askClaudeSaysHowOldTheWeightIs() {
+        val day = today.minusDays(60)
+        runBlocking {
+            store.edit {
+                addVersion(GOAL, bulk)
+                addVersion(TARGETS, bulkTargets)
+                add(WEIGH_IN, WeighIn(day, day.atTime(7, 0).atZone(ZoneId.systemDefault()).toOffsetDateTime(), 80_000))
+            }
+        }
+        val text = askAbout(runBlocking { store.read { targetsPage(today) } }, today)!!
+        assertTrue(text, "from weigh-ins up to ${day.inFull()}" in text)
     }
 
     @Test

@@ -28,6 +28,8 @@ import com.thelab.core.data.Reader
 import com.thelab.core.data.TARGETS
 import com.thelab.core.data.TargetCheck
 import com.thelab.core.data.Targets
+import com.thelab.core.data.WEIGHT_TREND_DAY
+import com.thelab.core.data.WEIGH_IN
 import com.thelab.core.data.burned
 import com.thelab.core.data.cancelPhase
 import com.thelab.core.data.checkTargets
@@ -52,6 +54,8 @@ internal data class TargetsPage(
     /** Phases that haven't started, with their own targets. */
     val planned: List<Pair<Goal, Targets?>>,
     val weightG: Long?,
+    /** The last day that [weightG] rests on, which can be long ago. */
+    val weightDay: LocalDate?,
     val check: TargetCheck,
     val burned: BurnedCheck,
 )
@@ -65,6 +69,7 @@ internal fun Reader.targetsPage(today: LocalDate): TargetsPage {
         planned = all(GOAL).map { it.data }.filter { it.effectiveFrom > today }
             .map { goal -> goal to inForce(TARGETS, goal.effectiveFrom)?.data?.takeIf { it.effectiveFrom == goal.effectiveFrom } },
         weightG = trendWeight(today),
+        weightDay = latest(WEIGHT_TREND_DAY, today)?.data?.day ?: latest(WEIGH_IN, today)?.data?.day,
         check = checkTargets(today, preferences.weekStartsOn),
         burned = burned(today),
     )
