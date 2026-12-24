@@ -258,7 +258,8 @@ def main(apk, folder):
         tap(wait_for("exercises can be added", lowest("Add exercises")))
         tap_box(wait_for("the exercise search box is visible", has("Exercise, muscle or equipment")))
         adb("shell", "input", "text", "leg%spress")
-        tap(wait_for("the exercise is found", highest("Leg press")))
+        # The box says it too, sometimes with a capital from the keyboard. Once both do, the lower one is the exercise.
+        tap(wait_for("the exercise is found", lambda found: lowest("Leg press")(found) if sum(text.lower() == "leg press" for text, _, _ in found) == 2 else None))
         wait_for("the exercise is added", has("Added: Leg press"))
         hide_keyboard()
         tap(wait_for("the list can be closed", lowest("Done")))
