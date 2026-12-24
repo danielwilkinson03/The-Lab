@@ -21,6 +21,7 @@ dependencyResolutionManagement {
 rootProject.name = "the-lab"
 
 include(":app")
+include(":claude")
 include(":core")
 include(":core-testing")
 include(":feature:food")
