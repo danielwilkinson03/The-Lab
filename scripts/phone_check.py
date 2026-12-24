@@ -190,6 +190,14 @@ def main(apk, folder):
         tap(wait_for("the note can be saved", lowest("Save note")))
         # The button goes away once the note is saved.
         wait_for("the note is saved", lambda found: has("Testnote")(found) and not has("Save note")(found))
+        tap(wait_for("the rule for the next weight can be changed", lowest("Change the rule or your max")))
+        tap(wait_for("a rule can be picked", lowest("Weight each time")))
+        wait_for("the rule is picked", has("add weight as soon as"))
+        save_picture(pictures / "phone-next-weight.png")
+        tap(wait_for("the back button is visible", described("Back")))
+        wait_for("the rule is saved", has("the least reps"))
+        print("OK: an exercise can have its own rule for the next weight")
+
         tap(wait_for("the exercise can be changed", lowest("Change this exercise")))
         wait_for("the form opens", highest_is("Change exercise"))
         tap(wait_for("the equipment can be changed", highest("Kettlebell")))
