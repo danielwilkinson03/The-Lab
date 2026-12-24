@@ -162,6 +162,28 @@ def main(apk, folder):
         save_picture(pictures / "phone-exercise.png")
         print("OK: an exercise can be found")
 
+    def habit_steps():
+        """Makes a habit and ticks it off on the Today screen."""
+        tap(wait_for("the Habits tab is visible", lowest("Habits")))
+        tap(wait_for("a habit can be added", lowest("Add a habit")))
+        tap(wait_for("the habit's name can be typed", lowest("Name")))
+        adb("shell", "input", "text", "Stretch")
+        wait_for("the habit's name is typed", lowest("Stretch"))
+        if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
+            adb("shell", "input", "keyevent", "KEYCODE_BACK")
+            time.sleep(1)
+        tap(wait_for("the habit can be saved", lowest("Save")))
+        wait_for("the habit is in the list", has("strength 0%"))
+        tap(wait_for("the habit's tick is visible", described("Stretch")))
+        wait_for("the tick raises the strength", has("strength 5%"))
+        save_picture(pictures / "phone-habit-ticked.png")
+        tap(lowest("Today")(screen()))
+        adb("shell", "input", "swipe", "500", "1900", "500", "700", "300")
+        wait_for("Today shows the tick", has("1 of 1 done"))
+        save_picture(pictures / "phone-today-habits.png")
+        adb("shell", "input", "swipe", "500", "700", "500", "1900", "300")
+        print("OK: a habit can be made and ticked")
+
     def backup_steps():
         """Saves a backup and brings it back, through Android's own file screens."""
         def button(label):
@@ -211,6 +233,7 @@ def main(apk, folder):
 
     food_steps()
     exercise_steps()
+    habit_steps()
     tap(wait_for("the Today tab is visible", lowest("Today")))
     tap(wait_for("the settings button is visible", lambda _: lowest("Settings")(screen("content-desc"))))
     wait_for("Settings opens", highest_is("Settings"))

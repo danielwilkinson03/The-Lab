@@ -29,8 +29,8 @@ store.watch { inForce(TARGETS, today)?.data }                     // a Flow that
 |---|---|---|
 | `EntryKind` | Food entries, weigh-ins, custom foods, recipes, workouts, gyms | Add, change, delete, undo |
 | `DayKind` | One per day: trend, calories burned, a day marked partial or fasted | Set, clear |
-| `KeyedKind` | One per thing with an id of its own: exercises, and settings per exercise | Set, clear |
-| `VersionedKind` | Goals, targets, programs, and later habit schedules | Add a version from a date, or cancel one that hasn't started. Never change one |
+| `KeyedKind` | One per thing with an id of its own: exercises, settings per exercise, and habit check-offs (habit id plus day) | Set, clear |
+| `VersionedKind` | Goals, targets, programs, habits | Add a version from a date, or cancel one that hasn't started. Never change one |
 | `SingleKind` | Preferences | Set |
 
 - A planned bulk and cut cycle is several `GOAL` versions with later dates. Switching phase today is one more version from today.
@@ -38,7 +38,7 @@ store.watch { inForce(TARGETS, today)?.data }                     // a Flow that
 - Claude's proposals go through `Proposals.kt`: `approve` saves the change and the answer in one `edit`. A new type of proposal is added there and in `relay/src/proposals.ts`.
 
 ## Adding a kind or changing a field
-1. Write the class and its `Kind` in `Kinds.kt`, or `WorkoutKinds.kt` for lifting. Everything Claude, Today or the weekly review reads belongs there, not in a feature.
+1. Write the class and its `Kind` in `Kinds.kt`, `WorkoutKinds.kt` for lifting or `HabitKinds.kt` for habits. Everything Claude, Today or the weekly review reads belongs there, not in a feature.
 2. Raise `DATA_VERSION` in `LabDatabase.kt`, once per pull request. This also stops an older app from misreading a newer backup.
 3. In `onUpgrade`, bring old records to the new shape. A new kind, or a new field with a default, needs no steps, but the version must still be accepted. Anything else must change the saved JSON, both there and in `readBackup`, because old backups must keep working. A waiting `proposal` holds a `food_entry` in its `change`, so bring that along too.
 4. Add `core/src/test/resources/saved-data/version-N.sql` with made-up data that has every kind, and add the kind to `KINDS` in `TestData.kt`. Never edit an older file.
