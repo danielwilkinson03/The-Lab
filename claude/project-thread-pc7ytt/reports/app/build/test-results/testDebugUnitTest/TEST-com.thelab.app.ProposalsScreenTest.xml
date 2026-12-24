@@ -1,22 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.ProposalsScreenTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-24T21:49:15.964Z" hostname="runnervmdxvd2" time="5.849">
+<testsuite name="com.thelab.app.ProposalsScreenTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-24T22:07:28.897Z" hostname="runnervmdxvd2" time="4.694">
   <properties/>
   <testcase name="largeTextStillFits" classname="com.thelab.app.ProposalsScreenTest" time="0.629"/>
-  <testcase name="approvingAppliesOnlyThatSuggestion" classname="com.thelab.app.ProposalsScreenTest" time="1.486"/>
-  <testcase name="aVeryLongNameIsShownWhole" classname="com.thelab.app.ProposalsScreenTest" time="0.282"/>
-  <testcase name="aDoubleTapNeverAnswersTheNextSuggestion" classname="com.thelab.app.ProposalsScreenTest" time="0.749"/>
-  <testcase name="rejectingChangesNothing" classname="com.thelab.app.ProposalsScreenTest" time="1.481"/>
-  <testcase name="approvingTooLateSaysSo" classname="com.thelab.app.ProposalsScreenTest" time="0.376"/>
-  <testcase name="anEmptyInboxSaysHowItFills" classname="com.thelab.app.ProposalsScreenTest" time="0.075"/>
-  <testcase name="aSuggestionThatNoLongerFitsCanOnlyBeRemoved" classname="com.thelab.app.ProposalsScreenTest" time="0.767"/>
+  <testcase name="approvingAppliesOnlyThatSuggestion" classname="com.thelab.app.ProposalsScreenTest" time="1.099"/>
+  <testcase name="aVeryLongNameIsShownWhole" classname="com.thelab.app.ProposalsScreenTest" time="0.165"/>
+  <testcase name="aDoubleTapNeverAnswersTheNextSuggestion" classname="com.thelab.app.ProposalsScreenTest" time="0.656"/>
+  <testcase name="rejectingChangesNothing" classname="com.thelab.app.ProposalsScreenTest" time="1.137"/>
+  <testcase name="approvingTooLateSaysSo" classname="com.thelab.app.ProposalsScreenTest" time="0.333"/>
+  <testcase name="anEmptyInboxSaysHowItFills" classname="com.thelab.app.ProposalsScreenTest" time="0.097"/>
+  <testcase name="aSuggestionThatNoLongerFitsCanOnlyBeRemoved" classname="com.thelab.app.ProposalsScreenTest" time="0.572"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
@@ -29,13 +24,6 @@ System.logW: A resource failed to call close.
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 

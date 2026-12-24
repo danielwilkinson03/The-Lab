@@ -1,23 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.FoodScreensTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-24T21:48:13.774Z" hostname="runnervmdxvd2" time="50.116">
+<testsuite name="com.thelab.food.FoodScreensTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-24T22:06:30.256Z" hostname="runnervmdxvd2" time="48.483">
   <properties/>
-  <testcase name="saysSoWhenAFoodIsGone" classname="com.thelab.food.FoodScreensTest" time="11.824"/>
-  <testcase name="showsBrandsClosestMatchesAndNothing" classname="com.thelab.food.FoodScreensTest" time="5.808"/>
-  <testcase name="showMoreListsTheRest" classname="com.thelab.food.FoodScreensTest" time="3.162"/>
-  <testcase name="dark" classname="com.thelab.food.FoodScreensTest" time="4.476"/>
-  <testcase name="light" classname="com.thelab.food.FoodScreensTest" time="9.734"/>
-  <testcase name="largeText" classname="com.thelab.food.FoodScreensTest" time="5.99"/>
-  <testcase name="startsFromLastTimesAmountAndIgnoresImpossibleOnes" classname="com.thelab.food.FoodScreensTest" time="7.994"/>
-  <testcase name="oneLetterIsNotASearchYet" classname="com.thelab.food.FoodScreensTest" time="0.284"/>
+  <testcase name="saysSoWhenAFoodIsGone" classname="com.thelab.food.FoodScreensTest" time="11.914"/>
+  <testcase name="showsBrandsClosestMatchesAndNothing" classname="com.thelab.food.FoodScreensTest" time="5.81"/>
+  <testcase name="showMoreListsTheRest" classname="com.thelab.food.FoodScreensTest" time="2.933"/>
+  <testcase name="dark" classname="com.thelab.food.FoodScreensTest" time="4.742"/>
+  <testcase name="light" classname="com.thelab.food.FoodScreensTest" time="9.172"/>
+  <testcase name="largeText" classname="com.thelab.food.FoodScreensTest" time="5.077"/>
+  <testcase name="startsFromLastTimesAmountAndIgnoresImpossibleOnes" classname="com.thelab.food.FoodScreensTest" time="7.546"/>
+  <testcase name="oneLetterIsNotASearchYet" classname="com.thelab.food.FoodScreensTest" time="0.319"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 

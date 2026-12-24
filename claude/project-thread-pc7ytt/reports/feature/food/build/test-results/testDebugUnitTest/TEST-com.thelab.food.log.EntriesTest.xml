@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.log.EntriesTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-24T21:50:13.325Z" hostname="runnervmdxvd2" time="0.016">
+<testsuite name="com.thelab.food.log.EntriesTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-24T22:08:16.216Z" hostname="runnervmdxvd2" time="0.013">
   <properties/>
-  <testcase name="movingAnEntryKeepsItsMinutes" classname="com.thelab.food.log.EntriesTest" time="0.013"/>
+  <testcase name="movingAnEntryKeepsItsMinutes" classname="com.thelab.food.log.EntriesTest" time="0.01"/>
   <testcase name="aPortionBecomesAnEntry" classname="com.thelab.food.log.EntriesTest" time="0.001"/>
   <testcase name="caloriesFromMacros" classname="com.thelab.food.log.EntriesTest" time="0.0"/>
-  <testcase name="aSnackAfterMidnightCanCountTowardYesterday" classname="com.thelab.food.log.EntriesTest" time="0.0"/>
+  <testcase name="aSnackAfterMidnightCanCountTowardYesterday" classname="com.thelab.food.log.EntriesTest" time="0.001"/>
   <testcase name="changingTheAmountUsesTheNumbersThatWereLogged" classname="com.thelab.food.log.EntriesTest" time="0.0"/>
   <testcase name="slotsLandOnTheRightDayAndTime" classname="com.thelab.food.log.EntriesTest" time="0.0"/>
   <testcase name="aPageOpenAtMidnightDoesNotMoveItsEntry" classname="com.thelab.food.log.EntriesTest" time="0.0"/>
