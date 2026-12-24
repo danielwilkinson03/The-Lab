@@ -328,8 +328,16 @@ def main(apk, folder):
         tap(wait_for("last time's numbers are filled in", starts("Log 50 ")))
         wait_for("the rest counts down", starts("Rest 1:"))
         tap(wait_for("the lock screen is offered", lowest("Show the timer on the lock screen")))
-        tap(wait_for("Android asks about notifications", lowest("Allow")))
-        tap(wait_for("the length can be changed", lowest("Tap to change")))
+        wait_for("Android asks about notifications", lowest("Allow"))
+
+        def allow(found):
+            """A tap while the question is still sliding in does nothing, so this taps until it is gone."""
+            button = lowest("Allow")(found)
+            if button:
+                tap(button)
+            return not button and lowest("Tap to change")(found)
+
+        tap(wait_for("the length can be changed", allow))
         tap(wait_for("half a minute can be picked", lowest("0:30")))
         tap(wait_for("the next set can be logged", starts("Log 50 ")))
         wait_for("the shorter rest counts down", starts("Rest 0:"))
