@@ -6,11 +6,13 @@ import java.io.PrintStream;
 import java.nio.file.Files;
 
 /**
- * Runs on a simulated phone and reads its screen for phone_check.py: one XML description per line of input.
+ * Runs on a simulated phone and reads its screen for phone_check.py: one XML description per letter of input.
+ * The letter is T after a tap or anything else that may change the screen, and R to only read it again.
  * Android's own `uiautomator dump` gives the same XML, but starts from nothing each time, which takes seconds.
  */
 public class ScreenReader {
-    private static final int QUIET_MS = Integer.getInteger("quiet", 1000);
+    // The same as `uiautomator dump`: nothing on screen may have changed for this long.
+    private static final int QUIET_MS = 1000;
 
     public static void main(String[] args) throws Exception {
         // These classes come with Android, but aren't in the kit that apps are built with.
@@ -23,9 +25,12 @@ public class ScreenReader {
             .getMethod("dumpWindowToFile", AccessibilityNodeInfo.class, File.class, int.class, int.class, int.class);
         File file = new File("/data/local/tmp/screen.xml");
         PrintStream out = System.out;
-        while (System.in.read() != -1) {
+        int letter;
+        while ((letter = System.in.read()) != -1) {
             byte[] xml = new byte[0];
             try {
+                // The screen can take a moment to react. Without this, the page from before the tap would look finished.
+                if (letter == 'T') Thread.sleep(QUIET_MS);
                 phone.waitForIdle(QUIET_MS, 10_000);
                 phone.clearCache();
                 AccessibilityNodeInfo root = phone.getRootInActiveWindow();

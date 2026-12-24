@@ -19,12 +19,15 @@ TABS = ["Food", "Weight", "Workouts", "Habits", "Today"]
 
 
 def adb(*args, check=True, text=True):
+    if "screencap" not in args:
+        ScreenReader.may_have_changed = True
     return subprocess.run(["adb", *args], check=check, capture_output=True, text=text, timeout=120).stdout
 
 
 class ScreenReader:
     """Keeps phone/ScreenReader.java running on the phone. Starting Android's own reader for every look takes seconds."""
     running = None
+    may_have_changed = True
 
     @classmethod
     def start(cls):
@@ -43,7 +46,8 @@ class ScreenReader:
     def read(cls):
         if not cls.running:
             cls.start()
-        cls.running.stdin.write(b"\n")
+        cls.running.stdin.write(b"T" if cls.may_have_changed else b"R")
+        cls.may_have_changed = False
         if not select.select([cls.running.stdout], [], [], 60)[0]:
             raise SystemExit("FAILED: the phone's screen can't be read")
         header = cls.running.stdout.readline()
