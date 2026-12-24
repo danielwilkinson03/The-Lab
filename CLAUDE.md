@@ -1,7 +1,7 @@
 # The Lab
 Wellness and self-improvement app for diet and macro tracking, weightlifting, and habit-building. Native Android app; the test device is a Pixel 9 Pro. No other platform for now.
 
-So far it is a shell with five tabs. Weight works: weigh-ins, trend and chart. Food can look foods up but not log them. The Workouts and Habits tabs are placeholders. Storage, backup and restore are built.
+So far it is a shell with five tabs. Weight works: weigh-ins, trend and chart. Food has phases and targets, and can look foods up but not log them. The Workouts and Habits tabs are placeholders. Storage, backup and restore are built.
 
 Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 

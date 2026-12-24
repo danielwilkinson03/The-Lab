@@ -8,6 +8,10 @@ import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabScreen
+import com.thelab.core.isShown
+import com.thelab.food.targets.TARGETS_PART
+import com.thelab.food.targets.TargetsCard
+import com.thelab.food.targets.targetScreens
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -25,6 +29,7 @@ object FoodFeature : LabFeature {
     override val home = FoodHome
     override val label = "Food"
     override val icon = R.drawable.ic_food
+    override val parts = listOf(TARGETS_PART)
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
         entry<FoodHome> {
@@ -32,6 +37,7 @@ object FoodFeature : LabFeature {
                 LabCard(title = "Look up a food", icon = R.drawable.ic_search, onClick = { navigator.open(FoodSearch) }) {
                     Text("Calories and macros for everyday and packaged foods, with no signal needed. Logging isn't built yet.")
                 }
+                if (isShown(TARGETS_PART)) TargetsCard(navigator)
             }
         }
         entry<FoodSearch> {
@@ -42,6 +48,7 @@ object FoodFeature : LabFeature {
                 FoodAmountScreen(food, action = "Done", onBack = navigator::back, onDone = { navigator.back() })
             }
         }
+        targetScreens(navigator)
     }
 
     @Composable
