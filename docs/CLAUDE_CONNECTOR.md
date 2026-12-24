@@ -1,6 +1,6 @@
 # How Claude connects to The Lab
 
-Status: the relay and its food and weight tools are built in `relay/` and tested on made-up data (C1b). It is not online, and no real data has gone near it. The owner approved keeping a private copy of the data on the relay on 2026-12-24 (see "Owner's OK").
+Status: the relay with its food and weight tools (C1b, in `relay/`) and the app's sync and connection screen (C1c, in `claude/`) are built and tested together on made-up data. It is not online, and no real data has gone near it. The owner approved keeping a private copy of the data on the relay on 2026-12-24 (see "Owner's OK").
 
 ## Decision
 Build a connector (a private MCP server) that the owner's normal Claude app uses. Do not build a chatbot into The Lab for now.
@@ -62,7 +62,7 @@ Tools arrive with their data: food and weight in piece C1, workouts in C2, habit
 - A **Claude connection** screen: on/off for each kind of data, last sync time, and **Disconnect and delete the copy**. Switching a kind off deletes its rows from the relay and blocks its tools.
 
 ## Security
-- **Phone to relay.** The app sets itself up once, with a single-use setup code. It then uses a random 256-bit key that is encrypted with Android Keystore on the phone. The relay stores only a hash.
+- **Phone to relay.** The app sets itself up once, with a single-use setup code. It then uses a random 256-bit key that is encrypted with Android Keystore on the phone. The relay stores only a hash. If the phone can no longer open that key, it says it can't delete the copy, instead of treating it as gone.
 - **Claude to relay.** OAuth with PKCE, using Cloudflare's [workers-oauth-provider](https://github.com/cloudflare/workers-oauth-provider). The sign-in page asks for a code shown in The Lab that works once, lasts 10 minutes, and dies after 5 wrong tries. Only Claude's [documented callback address](https://claude.com/docs/connectors/building/authentication.md) is accepted, and only an app that identifies itself from claude.ai. No other app can register. This leaves out Claude Code, which signs in through a different address.
 - **Never use "No sign-in".** With it, anyone who has the address could read everything.
 - **Only listed fields are copied.** No email, location or photos, and free-text notes stay on the phone. Names the owner types (foods, recipes, routines, habits) and time zone offsets are copied, so those can hint at people or places.
@@ -88,7 +88,7 @@ The exact fields, units and rounding are in `docs/SYNC_FORMAT.md`.
 |---|---|
 | C1a Ask Claude button | The shared summary matches the numbers on the screen |
 | C1b Relay and read tools (built) | On made-up data, every tool's numbers match the app's, and requests without a valid sign-in are refused |
-| C1c Sync and connection screen | Going offline loses nothing, syncing twice adds no duplicates, an interrupted sync is reported as incomplete, a reinstall can reconnect, and switching a kind off or disconnecting leaves none of its rows |
+| C1c Sync and connection screen (built) | Going offline loses nothing, syncing twice adds no duplicates, an interrupted sync is reported as incomplete, a reinstall can reconnect, and switching a kind off or disconnecting leaves none of its rows |
 | C1d Proposals | Nothing changes without Approve, existing history is identical before and after, and a repeated or interrupted proposal adds one entry |
 | C2 Workout tools and proposals | Same checks, for lifting |
 
@@ -103,4 +103,4 @@ This covers only the relay described here. Any other service, or any cost, needs
 
 Real data goes in only after the checks for C1b and C1c pass. Proposals (C1d) and workout data (C2) are switched on only after their own checks pass. Before the Ask Claude button or the relay is first used, the Claude setting [Help improve our AI models](https://privacy.claude.com/en/articles/12109829-what-are-the-model-improvement-privacy-settings) should be off, so new chats aren't used for training.
 
-Still to confirm at setup: whether Cloudflare asks for a payment card on the free plan. If it does, stop and ask.
+Cloudflare says its free plan needs [no credit card](https://www.cloudflare.com/products/workers/) (read on 2026-12-24, not tried). If sign-up asks for one anyway, stop and ask.

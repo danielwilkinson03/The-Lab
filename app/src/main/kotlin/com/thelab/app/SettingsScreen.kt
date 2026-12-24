@@ -7,6 +7,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import com.thelab.core.LabFeature
 import com.thelab.core.LocalFeatureVisibility
+import com.thelab.core.Navigator
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabScreen
@@ -16,10 +17,13 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object Settings : NavKey
 
+@Serializable
+data object ClaudeConnection : NavKey
+
 /** Opened from the gear on Today. Each group of settings is one card. */
 @Composable
-fun SettingsScreen(features: List<LabFeature>, onBack: () -> Unit) {
-    LabScreen(title = "Settings", onBack = onBack) {
+fun SettingsScreen(features: List<LabFeature>, navigator: Navigator) {
+    LabScreen(title = "Settings", onBack = navigator::back) {
         LabCard(title = "What to show") {
             LabHint("Turn off anything you don't use. Your logged history is kept, and it's all there if you turn it back on.")
             val visibility = LocalFeatureVisibility.current
@@ -38,6 +42,9 @@ fun SettingsScreen(features: List<LabFeature>, onBack: () -> Unit) {
                     }
                 }
             }
+        }
+        LabCard(title = "Claude connection", onClick = { navigator.open(ClaudeConnection) }) {
+            LabHint("Let Claude read your numbers, and choose which ones.")
         }
         BackupCard()
         LabHint("Version ${BuildConfig.VERSION_NAME}")

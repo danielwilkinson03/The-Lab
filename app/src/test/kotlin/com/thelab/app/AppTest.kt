@@ -15,6 +15,7 @@ import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
 import org.junit.Assert.assertEquals
@@ -92,6 +93,15 @@ class AppTest {
     }
 
     @Test
+    fun claudeConnectionOpensFromSettings() {
+        openSettings()
+        app.onNode(hasText("Claude connection") and hasClickAction()).performScrollTo().performClick()
+        assertOnScreen("Claude connection")
+        app.onNodeWithContentDescription("Back").performClick()
+        assertOnScreen("Settings")
+    }
+
+    @Test
     fun hidingAFeatureIsRememberedAndCanBeUndone() {
         openSettings()
         app.onNode(hasText("Habits") and isToggleable()).assertIsOn().performClick()
@@ -112,7 +122,7 @@ class AppTest {
     }
 
     /**
-     * The app can't send anything anywhere without the internet permission. When a feature needs a new
+     * The internet permission is for the services docs/SECURITY.md allows, and nothing else. When a feature needs a new
      * permission, read docs/SECURITY.md first, then add it here.
      */
     @Test
@@ -122,6 +132,11 @@ class AppTest {
             .getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
             .requestedPermissions.orEmpty().toSet()
         val addedByAndroidX = "${context.packageName}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
-        assertEquals(emptySet<String>(), requested - addedByAndroidX)
+        val syncToTheOwnersRelay = setOf(
+            "android.permission.INTERNET",
+            "android.permission.ACCESS_NETWORK_STATE",
+            "android.permission.RECEIVE_BOOT_COMPLETED",
+        )
+        assertEquals(syncToTheOwnersRelay, requested - addedByAndroidX)
     }
 }

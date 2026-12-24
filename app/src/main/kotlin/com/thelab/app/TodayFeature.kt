@@ -3,6 +3,7 @@ package com.thelab.app
 import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.thelab.claude.ClaudeConnectionScreen
 import com.thelab.core.LabFeature
 import com.thelab.core.LocalFeatureVisibility
 import com.thelab.core.Navigator
@@ -33,7 +34,8 @@ class TodayFeature(private val features: List<LabFeature>) : LabFeature {
                 if (shown.isEmpty()) LabHint("Everything is hidden. Turn features back on in Settings, at the top right.")
             }
         }
-        entry<Settings> { SettingsScreen(features, onBack = navigator::back) }
+        entry<Settings> { SettingsScreen(features, navigator) }
+        entry<ClaudeConnection> { ClaudeConnectionScreen(onBack = navigator::back) }
     }
 
     @Composable
