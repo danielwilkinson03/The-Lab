@@ -39,6 +39,7 @@ class SampleScreensTest {
     private fun saveBoth(suffix: String) {
         var lifting by mutableStateOf(false)
         compose.setContent { Page { if (lifting) SampleSet() else SampleDay() } }
+        compose.onNodeWithText("142.4 / 175.0 g").assertIsDisplayed()
         compose.onNode(isRoot()).saveScreenshot("sample-food-$suffix")
         lifting = true
         compose.onNodeWithText("Log set").assertIsDisplayed()
@@ -104,11 +105,11 @@ private fun SampleDay() {
         }
         LabCard(title = "Macros") {
             val macros = LabTheme.macros
-            LabProgress("Calories", 1550.0, 2800.0, "kcal", color = macros.calories)
-            LabProgress("Protein", 142.4, 175.0, "g", color = macros.protein)
-            LabProgress("Carbs", 188.0, 340.0, "g", color = macros.carbs)
-            LabProgress("Fat", 86.0, 80.0, "g", color = macros.fat)
-            LabProgress("Fiber", 21.0, null, "g")
+            LabProgress("Calories", BigDecimal("1550"), BigDecimal("2800"), "kcal", 0, color = macros.calories)
+            LabProgress("Protein", BigDecimal("142.35"), BigDecimal("175"), "g", 1, color = macros.protein)
+            LabProgress("Carbs", BigDecimal("188"), BigDecimal("340"), "g", 1, color = macros.carbs)
+            LabProgress("Fat", BigDecimal("86"), BigDecimal("80"), "g", 1, color = macros.fat)
+            LabProgress("Fiber", BigDecimal("21"), null, "g", 1)
         }
         LabCard(title = "Options") {
             LabSwitchRow("Training day", checked = true, onChange = {}, description = "Uses your training day targets")

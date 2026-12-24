@@ -1,6 +1,7 @@
 package com.thelab.app
 
 import android.content.pm.PackageManager
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -79,6 +80,15 @@ class AppTest {
         tapTab("Habits")
         app.activityRule.scenario.recreate()
         assertOnScreen("Habits")
+    }
+
+    @Test
+    fun doubleTappingTheGearOpensSettingsOnce() {
+        val gear = app.onNodeWithContentDescription("Settings").fetchSemanticsNode()
+        app.runOnUiThread { repeat(2) { gear.config[SemanticsActions.OnClick].action!!() } }
+        assertOnScreen("Settings")
+        app.onNodeWithContentDescription("Back").performClick()
+        assertOnScreen("Today")
     }
 
     @Test

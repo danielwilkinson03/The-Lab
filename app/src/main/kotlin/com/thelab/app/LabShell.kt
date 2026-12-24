@@ -102,7 +102,11 @@ private class TabNavigator(
 
     override fun open(screen: NavKey) {
         val home = homes.indexOf(screen)
-        if (home >= 0) selected = home else stacks[tab].add(screen)
+        when {
+            home >= 0 -> selected = home
+            // A quick double tap must not open the same screen twice.
+            stacks[tab].last() != screen -> stacks[tab].add(screen)
+        }
     }
 
     override fun back() {

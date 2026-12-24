@@ -22,8 +22,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import java.math.RoundingMode
-import java.text.NumberFormat
+import java.math.BigDecimal
 import java.util.Locale
 
 /** The page's main action. Large enough to hit mid-workout; use at most one per screen. */
@@ -79,18 +78,20 @@ fun LabHint(text: String, modifier: Modifier = Modifier) {
 }
 
 /**
- * How much of a target is done, such as "Protein 142 / 175 g" above a bar. Going past the target fills the bar
+ * How much of a target is done, such as "Protein 142.4 / 175.0 g" above a bar. Going past the target fills the bar
  * and shows the real number, with no warning color.
  *
  * @param target leave out when there is no target, and only the amount is shown.
+ * @param decimals how many to show. By the rules in docs/SYNC_FORMAT.md that is 0 for calories and 1 for grams.
  * @param color for macros, one of [LabTheme.macros].
  */
 @Composable
 fun LabProgress(
     label: String,
-    amount: Double,
-    target: Double?,
+    amount: BigDecimal,
+    target: BigDecimal?,
     unit: String,
+    decimals: Int,
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.primary,
 ) {
@@ -100,14 +101,15 @@ fun LabProgress(
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+            val shown = format(amount, decimals)
             Text(
-                text = if (target == null) "${whole(amount)} $unit" else "${whole(amount)} / ${whole(target)} $unit",
+                text = if (target == null) "$shown $unit" else "$shown / ${format(target, decimals)} $unit",
                 style = MaterialTheme.typography.titleMedium,
             )
         }
-        if (target != null && target > 0) {
+        if (target != null && target.signum() > 0) {
             LinearProgressIndicator(
-                progress = { (amount / target).toFloat().coerceIn(0f, 1f) },
+                progress = { (amount.toFloat() / target.toFloat()).coerceIn(0f, 1f) },
                 // The text above already says this.
                 modifier = Modifier.fillMaxWidth().heightIn(min = 8.dp).clearAndSetSemantics {},
                 color = color,
@@ -120,6 +122,4 @@ fun LabProgress(
     }
 }
 
-private fun whole(value: Double): String = NumberFormat.getIntegerInstance(Locale.US)
-    .apply { roundingMode = RoundingMode.HALF_UP }
-    .format(value)
+private fun format(value: BigDecimal, decimals: Int): String = "%,.${decimals}f".format(Locale.US, value)

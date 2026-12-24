@@ -6,7 +6,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.core.content.edit
 
 /**
  * Which features and feature parts the owner has hidden. Hiding only changes what is on screen. It never
@@ -27,7 +26,7 @@ class FeatureVisibility(hidden: Set<String> = emptySet(), private val save: (Set
         fun load(context: Context): FeatureVisibility {
             val settings = context.getSharedPreferences("display_settings", Context.MODE_PRIVATE)
             return FeatureVisibility(settings.getStringSet("hidden", null).orEmpty().toSet()) { hidden ->
-                settings.edit { putStringSet("hidden", hidden) }
+                settings.edit().putStringSet("hidden", hidden).apply()
             }
         }
     }
