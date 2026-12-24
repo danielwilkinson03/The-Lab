@@ -1,5 +1,6 @@
 package com.thelab.workouts.session
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
@@ -59,15 +60,25 @@ internal fun FinishScreen(key: FinishWorkout, navigator: Navigator) {
     // By text, because that is what the owner agreed to. A change that isn't there any more is simply not kept.
     var keep by rememberSaveable { mutableStateOf(emptyList<String>()) }
     val done = workout.doneSets.isNotEmpty()
+    val newName = name.trim().ifEmpty { UNPLANNED_NAME }
+    val newNote = note.trim().ifEmpty { null }
+
+    /** Back to the workout. What was typed here goes along, so that it isn't lost. */
+    fun goBack() {
+        if (newName != workout.name || newNote != workout.note) log.change(id, "Changed the name or note") { it.copy(name = newName, note = newNote) }
+        navigator.close(key)
+    }
+    InsteadOfLeaving { goBack() }
+    BackHandler { goBack() }
 
     LabScreen(
         title = "Finish workout",
-        onBack = navigator::back,
+        onBack = { goBack() },
         bottom = {
             ProblemLine()
             if (done) {
                 LabButton("Finish", onClick = {
-                    log.finish(id, name.trim().ifEmpty { UNPLANNED_NAME }, note.trim().ifEmpty { null }, changes.filter { it.text in keep }, ::leave)
+                    log.finish(id, newName, newNote, changes.filter { it.text in keep }) { leave() }
                 })
             }
         },
@@ -93,6 +104,6 @@ internal fun FinishScreen(key: FinishWorkout, navigator: Navigator) {
             }
             OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), label = { Text("Note (optional)") }, keyboardOptions = sentences)
         }
-        LabSecondaryButton("Delete this workout", onClick = { log.delete(id, ::leave) })
+        LabSecondaryButton("Delete this workout", onClick = { log.delete(id) { leave() } })
     }
 }

@@ -25,8 +25,18 @@ internal fun Reader.programChanges(workout: Workout, today: LocalDate): List<Pro
 
 internal fun Program.with(changes: List<ProgramChange>, routineId: String?, from: LocalDate): Program = copy(
     effectiveFrom = from,
-    routines = routines.map { if (it.id == routineId) it.copy(exercises = changes.fold(it.exercises) { list, change -> change.apply(list) }) else it },
+    routines = routines.map { if (it.id == routineId) it.copy(exercises = changes.applyTo(it.exercises)) else it },
 )
+
+internal fun List<ProgramChange>.applyTo(exercises: List<PlannedExercise>): List<PlannedExercise> =
+    // One exercise alone is no superset, for example when its partner is left out.
+    fold(exercises) { list, change -> change.apply(list) }.inBlocks().flatMap { block -> if (block.size == 1) block.map { it.copy(superset = null) } else block }
+
+private fun List<PlannedExercise>.inBlocks(): List<List<PlannedExercise>> = buildList<MutableList<PlannedExercise>> {
+    for (exercise in this@inBlocks) {
+        if (exercise.superset != null && lastOrNull()?.last()?.superset == exercise.superset) last() += exercise else add(mutableListOf(exercise))
+    }
+}
 
 internal fun changesFrom(workout: Workout, routine: Routine): List<ProgramChange> = buildList {
     val planned = routine.exercises
@@ -40,7 +50,7 @@ internal fun changesFrom(workout: Workout, routine: Routine): List<ProgramChange
         }
         if (now.exerciseId != plan.exerciseId) {
             add(ProgramChange("${now.exercise.name} instead of ${plan.exercise.name}") { list ->
-                list.map { if (it.id == plan.id) it.copy(exerciseId = now.exerciseId, exercise = now.exercise) else it }
+                list.map { if (it.id == plan.id) it.copy(exerciseId = now.exerciseId, exercise = now.exercise, sets = it.sets.map { set -> set.forSwap(plan.exercise, now.exercise) }) else it }
             })
         }
         val sets = now.asPlanned()
@@ -51,34 +61,75 @@ internal fun changesFrom(workout: Workout, routine: Routine): List<ProgramChange
         }
     }
 
+    val ids = workout.exercises.associate { it.id to (it.planId ?: newId()) }
     for ((place, extra) in workout.exercises.withIndex()) {
         if (extra.planId != null || extra.sets.none { it.doneAt != null }) continue
-        val new = PlannedExercise(newId(), extra.exerciseId, extra.exercise, extra.asPlanned())
-        val before = workout.exercises.take(place).mapNotNull { it.planId }
-        add(ProgramChange("Add ${extra.exercise.name}, ${setCount(new.sets)}") { list ->
-            val after = list.indexOfLast { it.id in before } + 1
-            list.take(after) + new + list.drop(after)
-        })
+        val new = PlannedExercise(ids.getValue(extra.id), extra.exerciseId, extra.exercise, extra.asPlanned())
+        val before = workout.exercises.take(place).map { ids.getValue(it.id) }
+        val block = workout.blocks.indexOfFirst { extra in it }
+        val partners = workout.blocks[block].filter { it.id != extra.id }.map { ids.getValue(it.id) }
+        add(ProgramChange("Add ${extra.exercise.name}, ${setCount(new.sets)}") { list -> list.adding(new, before, partners, block) })
     }
 
     val order = workout.exercises.mapNotNull { it.planId }
     val oldOrder = planned.map { it.id }.filter { it in done }
-    val together = workout.blocks.map { block -> block.mapNotNull { it.planId } }.pairs()
-    val oldTogether = Workout(workout.day, workout.at, null, "x", null, null, null, null, planned.filter { it.id in done }.map {
-        WorkoutExercise(it.id, it.id, it.exerciseId, it.exercise, it.superset, null, null, emptyList())
-    }).blocks.map { block -> block.mapNotNull { it.planId } }.pairs()
-    if (order != oldOrder || together != oldTogether) {
-        val text = if (together == oldTogether) "This order of exercises" else "These supersets"
-        add(ProgramChange(text) { list ->
-            val inOrder = order.mapNotNull { id -> list.firstOrNull { it.id == id } }.iterator()
-            // Even and odd numbers keep the supersets of this workout apart from those of exercises that weren't in it.
-            list.map { if (it.id in done) inOrder.next().let { next -> next.copy(superset = done.getValue(next.id).superset?.times(2)) } else it.copy(superset = it.superset?.times(2)?.plus(1)) }
-        })
+    val together = workout.blocks.map { block -> block.mapNotNull { it.planId }.toSet() }.filter { it.size > 1 }.toSet()
+    val oldTogether = planned.inBlocks().map { block -> block.map { it.id }.filter { it in done }.toSet() }.filter { it.size > 1 }.toSet()
+    if (together != oldTogether) {
+        add(ProgramChange("These supersets") { list -> list.withSupersetsOf(done).inOrder(order) })
+    } else if (order != oldOrder) {
+        add(ProgramChange("This order of exercises") { list -> list.inOrder(order) })
     }
 }
 
-/** Which exercises are done in turns, however their supersets are numbered. */
-private fun List<List<String>>.pairs() = flatMap { it.zipWithNext() }.toSet()
+/** Puts [new] behind the last one of [before]. It joins its [partners], or else stays out of the superset it lands in. */
+private fun List<PlannedExercise>.adding(new: PlannedExercise, before: List<String>, partners: List<String>, block: Int): List<PlannedExercise> {
+    var place = indexOfLast { it.id in before } + 1
+    val here = filter { it.id in partners }
+    if (here.isEmpty()) {
+        while (place in 1..lastIndex && this[place].superset != null && this[place].superset == this[place - 1].superset) place++
+        // Its partners may still be added after it. If they aren't, applyTo clears the number again.
+        val number = NEW_SUPERSET + block
+        return take(place) + new.copy(superset = number.takeIf { partners.isNotEmpty() }) + drop(place)
+    }
+    val number = here.firstNotNullOfOrNull { it.superset } ?: (NEW_SUPERSET + block)
+    val joined = map { if (it.id in partners && it.superset == null) it.copy(superset = number) else it }
+    return joined.take(place) + new.copy(superset = number) + joined.drop(place)
+}
+
+/** Higher than any number a program uses, so that a new superset is never taken for one next to it. */
+private const val NEW_SUPERSET = 1_000
+
+/** The exercises in this [order]. One that wasn't in the workout stays with its superset, or behind the one before it. */
+private fun List<PlannedExercise>.inOrder(order: List<String>): List<PlannedExercise> {
+    val sorted = order.mapNotNull { id -> firstOrNull { it.id == id } }.toMutableList()
+    forEachIndexed { i, exercise ->
+        if (exercise.id in order) return@forEachIndexed
+        val partner = getOrNull(i + 1)?.takeIf { exercise.superset != null && it.superset == exercise.superset }
+        val previous = getOrNull(i - 1)
+        val afterPartner = previous != null && exercise.superset != null && previous.superset == exercise.superset
+        val beforePartner = sorted.indexOfFirst { it.id == partner?.id }
+        if (!afterPartner && beforePartner >= 0) sorted.add(beforePartner, exercise)
+        else {
+            var place = sorted.indexOfFirst { it.id == previous?.id } + 1
+            // Not into the middle of a superset it doesn't belong to.
+            if (!afterPartner) while (place in 1..sorted.lastIndex && sorted[place].superset != null && sorted[place].superset == sorted[place - 1].superset) place++
+            sorted.add(place, exercise)
+        }
+    }
+    return sorted
+}
+
+/** The supersets as they were done. One whose partners weren't in the workout at all keeps those it has in the program. */
+private fun List<PlannedExercise>.withSupersetsOf(done: Map<String?, WorkoutExercise>): List<PlannedExercise> = inBlocks().flatMap { block ->
+    val partnersMissing = block.count { it.id in done } <= 1
+    block.map { exercise ->
+        val now = done[exercise.id]?.superset
+        // Even and odd numbers keep the two kinds apart.
+        val old = exercise.superset?.let { it * 2 + 1 }
+        exercise.copy(superset = if (now != null) now * 2 else old.takeIf { partnersMissing || exercise.id !in done })
+    }
+}
 
 /** The sets as a plan. One that was added on the spot is planned like the one of its type before it. Warm-ups worked out for the day are left out. */
 private fun WorkoutExercise.asPlanned(): List<PlannedSet> {

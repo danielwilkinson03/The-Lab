@@ -68,9 +68,10 @@ class WorkoutLog internal constructor(private val store: LabStore, private val l
      * @param keep what to change in the program from now on.
      */
     internal fun finish(workoutId: String, name: String, note: String?, keep: List<ProgramChange>, then: () -> Unit) = save<Unit>({ then() }) { undo ->
-        val workout = get(WORKOUT, workoutId)?.data ?: return@save
+        // A double tap must not keep the same changes twice.
+        val workout = get(WORKOUT, workoutId)?.data?.takeIf { it.endedAt == null } ?: return@save
         val now = now()
-        change(WORKOUT, workoutId, workout.copy(name = name, note = note, endedAt = workout.endedAt ?: endOf(workout, now)))
+        change(WORKOUT, workoutId, workout.copy(name = name, note = note, endedAt = endOf(workout, now)))
         val program = programs(now.toLocalDate()).firstOrNull { it.data.programId == workout.programId }?.data
         if (keep.isNotEmpty() && program != null) addVersion(PROGRAM, program.with(keep, workout.routineId, now.toLocalDate()))
         undo.set(null)

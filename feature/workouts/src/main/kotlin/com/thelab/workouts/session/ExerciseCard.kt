@@ -28,6 +28,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -45,7 +46,6 @@ import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.Workout
 import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.WorkoutSet
-import com.thelab.core.data.isReady
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabIconButton
@@ -64,13 +64,16 @@ internal fun ExerciseCard(
     ownNote: String?,
     next: String?,
     editing: String?,
+    editedField: SetField,
     navigator: Navigator,
     onEdit: (WorkoutSet, SetField) -> Unit,
+    onCheck: (WorkoutSet) -> Unit,
+    onMenu: () -> Unit,
 ) {
     val log = rememberWorkoutLog()
     val today = rememberToday()
     val aim = exercise.sharedAim(unit)
-    LabCard(exercise.exercise.name, actions = { ExerciseMenu(exercise, record, unit, navigator) }) {
+    LabCard(exercise.exercise.name, actions = { ExerciseMenu(exercise, record, unit, navigator, onMenu) }) {
         val partners = record.data.exercises.filter { exercise.superset != null && it.superset == exercise.superset && it.id != exercise.id }
         if (partners.isNotEmpty()) LabHint("Superset with ${partners.joinToString(" and ") { it.exercise.name }}")
         aim?.let { Text(it) }
@@ -79,13 +82,7 @@ internal fun ExerciseCard(
         lastTime?.let { LabHint(it.text(exercise.exercise.tracking, unit, today)) }
         AdviceLine(exercise, record)
         for (set in exercise.sets) {
-            SetRow(exercise, set, unit, aim == null, isNext = set.id == next, isEditing = set.id == editing, onEdit = { onEdit(set, it) }, onCheck = {
-                when {
-                    set.doneAt != null -> log.change(record.id, "Took back ${exercise.nameOf(set)} of ${exercise.exercise.name}") { it.untick(set.id) }
-                    exercise.isReady(set) -> log.change(record.id, "Logged ${set.text(exercise.exercise.tracking, unit)}") { it.tick(set.id, now()) }
-                    else -> onEdit(set, exercise.firstMissing(set))
-                }
-            })
+            SetRow(exercise, set, unit, aim == null, isNext = set.id == next, isEditing = set.id == editing, editedField, onEdit = { onEdit(set, it) }, onCheck = { onCheck(set) })
         }
         TextButton(onClick = { log.change(record.id, "Added a set to ${exercise.exercise.name}") { it.addSet(exercise.id) } }, Modifier.heightIn(min = 48.dp)) {
             Text("Add set")
@@ -104,12 +101,16 @@ internal fun WorkoutExercise.firstMissing(set: WorkoutSet): SetField = when (exe
 /** Tapping a number changes it. The large tick marks the set as done, and takes that back. */
 @Composable
 private fun SetRow(
-    exercise: WorkoutExercise, set: WorkoutSet, unit: WeightUnit, showAim: Boolean, isNext: Boolean, isEditing: Boolean,
+    exercise: WorkoutExercise, set: WorkoutSet, unit: WeightUnit, showAim: Boolean, isNext: Boolean, isEditing: Boolean, editedField: SetField,
     onEdit: (SetField) -> Unit, onCheck: () -> Unit,
 ) {
     val name = exercise.nameOf(set)
     val view = remember { BringIntoViewRequester() }
-    LaunchedEffect(isNext, isEditing) { if (isNext || isEditing) view.bringIntoView() }
+    LaunchedEffect(isNext, isEditing, editedField) {
+        // What is at the bottom of the screen changes at the same moment, and has to get its new height first.
+        repeat(2) { withFrameNanos {} }
+        if (isNext || isEditing) view.bringIntoView()
+    }
     Column(Modifier.bringIntoViewRequester(view).padding(vertical = 4.dp)) {
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
             val label = when (set.type) {
@@ -120,7 +121,7 @@ private fun SetRow(
             }
             Text(label, Modifier.width(48.dp), style = MaterialTheme.typography.titleMedium, maxLines = 1)
             for ((field, text) in exercise.boxes(set, unit)) {
-                NumberBox(text, "${field.name.lowercase().replaceFirstChar(Char::uppercase)} of $name: $text", isEditing, Modifier.weight(1f)) { onEdit(field) }
+                NumberBox(text, "${field.name.lowercase().replaceFirstChar(Char::uppercase)} of $name: $text", isEditing && field == editedField.box, Modifier.weight(1f)) { onEdit(field) }
             }
             CheckButton(set.doneAt != null, isNext, "$name of ${exercise.exercise.name}", onCheck)
         }
@@ -129,6 +130,9 @@ private fun SetRow(
         listOfNotNull(aim, rir).joinToString(" · ").ifEmpty { null }?.let { LabHint(it, Modifier.padding(start = 56.dp)) }
     }
 }
+
+/** Minutes and seconds are typed apart, but show as one time. */
+private val SetField.box get() = if (this == SetField.SECONDS) SetField.MINUTES else this
 
 /** The numbers of a set as they show in its row. */
 private fun WorkoutExercise.boxes(set: WorkoutSet, unit: WeightUnit): List<Pair<SetField, String>> {
@@ -181,7 +185,7 @@ private fun CheckButton(done: Boolean, isNext: Boolean, set: String, onClick: ()
 
 /** Everything that can be changed about an exercise for today. The finish page offers to keep it in the program. */
 @Composable
-private fun ExerciseMenu(exercise: WorkoutExercise, record: Record<Workout>, unit: WeightUnit, navigator: Navigator) {
+private fun ExerciseMenu(exercise: WorkoutExercise, record: Record<Workout>, unit: WeightUnit, navigator: Navigator, onOpen: () -> Unit) {
     val log = rememberWorkoutLog()
     val name = exercise.exercise.name
     val workout = record.data
@@ -191,7 +195,10 @@ private fun ExerciseMenu(exercise: WorkoutExercise, record: Record<Workout>, uni
     fun change(text: String, change: (Workout) -> Workout) = log.change(record.id, text) { change(it) }
 
     Box {
-        LabIconButton(R.drawable.ic_more, "Change $name", onClick = { open = true })
+        LabIconButton(R.drawable.ic_more, "Change $name", onClick = {
+            onOpen()
+            open = true
+        })
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             @Composable
             fun item(text: String, onClick: () -> Unit) = DropdownMenuItem(text = { Text(text) }, onClick = {

@@ -3,6 +3,10 @@ package com.thelab.workouts.session
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -59,13 +63,17 @@ internal fun EntryProviderScope<NavKey>.sessionScreens(navigator: Navigator) {
 private fun PickExerciseScreen(key: PickExercise, navigator: Navigator) {
     val log = rememberWorkoutLog()
     val library = ExerciseLibrary.of(LocalContext.current)
-    ExercisePicker(if (key.swapId == null) "Add exercise" else "Swap exercise", navigator, onBack = navigator::back, onPick = { picked ->
-        val name = picked.exercise.name
+    // The page still takes taps while it closes.
+    var picked by remember { mutableStateOf(false) }
+    ExercisePicker(if (key.swapId == null) "Add exercise" else "Swap exercise", navigator, onBack = navigator::back, onPick = pick@{ choice ->
+        if (picked) return@pick
+        picked = true
+        val name = choice.exercise.name
         log.change(key.workoutId, if (key.swapId == null) "Added $name" else "Swapped for $name") { workout ->
             // As it is now, in case it was just changed on another page.
-            val exercise = library.find(this, picked.id)?.exercise ?: picked.exercise
-            if (key.swapId == null) workout.addExercise(newExercise(picked.id, exercise, workout))
-            else workout.swap(key.swapId, picked.id, exercise) { filled(it, workout) }
+            val exercise = library.find(this, choice.id)?.exercise ?: choice.exercise
+            if (key.swapId == null) workout.addExercise(newExercise(choice.id, exercise, workout))
+            else workout.swap(key.swapId, choice.id, exercise) { filled(it, workout) }
         }
         navigator.close(key)
     })

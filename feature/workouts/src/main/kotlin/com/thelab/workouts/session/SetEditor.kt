@@ -125,19 +125,23 @@ internal class SetTyping(
         }
 }
 
-/** Starts from the numbers of [set]. What was typed survives when Android closes the app. */
+/**
+ * Starts from the numbers of [set], and again if those change, such as by a new weight that carries over from the set
+ * before it. What was typed survives when Android closes the app.
+ */
 @Composable
 internal fun rememberSetTyping(exercise: WorkoutExercise, set: WorkoutSet, unit: WeightUnit): SetTyping {
-    val helped = rememberSaveable(set.id) { mutableStateOf((set.weightG ?: 0) < 0) }
-    val rir = rememberSaveable(set.id) { mutableStateOf(set.rirTenths) }
-    val distanceUnit = rememberSaveable(set.id) { mutableStateOf(set.distanceCm?.let { DistanceUnit.fitting(it, unit) } ?: usualDistance(exercise, unit)) }
-    val distanceStart = rememberSaveable(set.id) { mutableStateOf(set.distanceCm?.let { distanceUnit.value.shown(it).toPlainString() }) }
+    val start = "${set.id} ${set.numbers}"
+    val helped = rememberSaveable(start) { mutableStateOf((set.weightG ?: 0) < 0) }
+    val rir = rememberSaveable(start) { mutableStateOf(set.rirTenths) }
+    val distanceUnit = rememberSaveable(start) { mutableStateOf(set.distanceCm?.let { DistanceUnit.fitting(it, unit) } ?: usualDistance(exercise, unit)) }
+    val distanceStart = rememberSaveable(start) { mutableStateOf(set.distanceCm?.let { distanceUnit.value.shown(it).toPlainString() }) }
     val entries = mapOf(
-        SetField.WEIGHT to rememberNumberEntry(set.weightG?.let { unit.shownLoad(it).abs() }, maxDecimals = 2, maxDigits = 4, key = set.id),
-        SetField.REPS to rememberNumberEntry(set.reps?.toBigDecimal(), maxDecimals = 0, maxDigits = 3, key = set.id),
-        SetField.DISTANCE to rememberNumberEntry(distanceStart.value?.toBigDecimal(), maxDecimals = 2, maxDigits = 5, key = "${set.id} ${distanceUnit.value}"),
-        SetField.MINUTES to rememberNumberEntry(set.seconds?.let { BigDecimal(it / 60) }, maxDecimals = 0, maxDigits = 3, key = set.id),
-        SetField.SECONDS to rememberNumberEntry(set.seconds?.let { BigDecimal(it % 60) }, maxDecimals = 0, maxDigits = 3, key = set.id),
+        SetField.WEIGHT to rememberNumberEntry(set.weightG?.let { unit.shownLoad(it).abs() }, maxDecimals = 2, maxDigits = 4, key = start),
+        SetField.REPS to rememberNumberEntry(set.reps?.toBigDecimal(), maxDecimals = 0, maxDigits = 3, key = start),
+        SetField.DISTANCE to rememberNumberEntry(distanceStart.value?.toBigDecimal(), maxDecimals = 2, maxDigits = 5, key = "$start ${distanceUnit.value}"),
+        SetField.MINUTES to rememberNumberEntry(set.seconds?.let { BigDecimal(it / 60) }, maxDecimals = 0, maxDigits = 3, key = start),
+        SetField.SECONDS to rememberNumberEntry(set.seconds?.let { BigDecimal(it % 60) }, maxDecimals = 0, maxDigits = 3, key = start),
     )
     return remember(exercise, set, unit, entries) { SetTyping(exercise, set, unit, entries, helped, rir, distanceUnit, distanceStart) }
 }
@@ -202,7 +206,7 @@ internal fun SetEditor(
 /** How many more reps were possible. Tapping the chosen one again clears it. */
 @Composable
 internal fun RirChips(chosen: Long?, onChange: (Long?) -> Unit) {
-    LabHint("Reps in reserve: how many more could you have done?")
+    LabHint("How many more could you have done?")
     val options = ((0L..5L).map { it * 10 } + listOfNotNull(chosen)).distinct().sorted()
     LabChips(options, setOfNotNull(chosen), ::rirText, { onChange(it.takeIf { it != chosen }) }, inOneRow = true)
 }
