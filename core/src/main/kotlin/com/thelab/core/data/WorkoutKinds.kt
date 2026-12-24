@@ -110,11 +110,42 @@ data class ExerciseSettings(
     @SerialName("max_g") val maxG: Long? = null,
     /** False when the owner doesn't want suggested weights here. */
     val suggest: Boolean = true,
+    /** When to add weight, where the program doesn't have a rule of its own. */
+    val progression: Progression? = null,
 ) {
     internal fun check() {
         require(note == null || note.isNotBlank()) { "an empty note is no note" }
         checkSeconds(restS)
         maxG?.let(::checkWeight)
+        progression?.check()
+    }
+}
+
+/** The owner's rule for the next weight. The app only suggests with it, and never changes a program. */
+@Serializable
+data class Progression(
+    val method: Method = Method.REPS_THEN_WEIGHT,
+    /** How much to add. `null` is the usual 2.5 kg or 5 lb. The gym decides which weights near that exist. */
+    @SerialName("step_g") val stepG: Long? = null,
+    /** How many good workouts in a row it takes to go up. */
+    @SerialName("good_workouts") val goodWorkouts: Int = 1,
+    /** After how many bad workouts in a row to go down, or `null` for never. */
+    @SerialName("bad_workouts") val badWorkouts: Int? = 3,
+    /** How much to go down, in tenths of a percent: 100 is 10%. */
+    @SerialName("back_off_tenths") val backOffTenths: Long = 100,
+) {
+    @Serializable
+    enum class Method {
+        /** First more reps, up to the most the program asks for, and then more weight. */
+        @SerialName("reps_then_weight") REPS_THEN_WEIGHT,
+        /** More weight as soon as every set has the least reps the program asks for. */
+        @SerialName("weight") WEIGHT,
+    }
+
+    internal fun check() {
+        stepG?.let(::checkWeight)
+        require(goodWorkouts in 1..20 && (badWorkouts == null || badWorkouts in 1..20)) { "number of workouts is out of range" }
+        require(backOffTenths in 1..900) { "percentage is out of range" }
     }
 }
 
@@ -248,6 +279,8 @@ data class PlannedExercise(
     val superset: Int? = null,
     @SerialName("rest_s") val restS: Long? = null,
     val note: String? = null,
+    /** When to add weight, or `null` for the rule in [ExerciseSettings]. */
+    val progression: Progression? = null,
 ) {
     internal fun check() {
         checkId(id)
@@ -255,6 +288,7 @@ data class PlannedExercise(
         exercise.check()
         sets.forEach(PlannedSet::check)
         checkSeconds(restS)
+        progression?.check()
     }
 }
 
