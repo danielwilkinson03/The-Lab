@@ -119,6 +119,15 @@ class LoadsTest {
     }
 
     @Test
+    fun platesOfOddSizesStayQuick() {
+        val loads = gym(LB, "45 35 25 10 5 2.5 44.09 22.05").loads(Equipment.BARBELL)
+        val started = System.nanoTime()
+        assertTrue(warmUps(LB.g("500"), loads).isNotEmpty())
+        val ms = (System.nanoTime() - started) / 1_000_000
+        assertTrue("took $ms ms", ms < 1_000)
+    }
+
+    @Test
     fun aGymInTheOtherUnitKeepsItsOwnPlates() {
         val loads = loadsFor(gym(LB, "45 25 10 5 2.5"), "example-1", exercise(Equipment.BARBELL), KG)
         assertEquals(LB, loads.unit)
@@ -144,6 +153,11 @@ class LoadsTest {
         assertEquals(0L, belt.above(LB.g("-5")))
         assertEquals(LB.g("-5"), belt.below(0))
         assertNull(belt.plates(LB.g("-20")))
+        val described = gym(LB, "45 25 10", machines = listOf(stack.copy(exerciseId = "std-pull-up"), Gym.Machine("std-chest-dip", null, 0, true)))
+        for (id in listOf("std-pull-up", "std-chest-dip")) {
+            val loads = described.loads(Equipment.BODYWEIGHT, id, Tracking.BODYWEIGHT_REPS)
+            assertEquals("plain bodyweight and help stay possible", listOf(0L, LB.g("-20")), listOf(0L, LB.g("-20")).map(loads::nearest))
+        }
         val assisted = gym.loads(Equipment.MACHINE, "std-assisted-pull-up", Tracking.BODYWEIGHT_REPS)
         assertEquals(LB.g("-10"), assisted.above(LB.g("-20")))
     }

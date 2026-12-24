@@ -118,8 +118,9 @@ class WorkoutsTest {
     fun theUsualGymIsTheOneOfTheLastWorkout() = runBlocking {
         assertNull(store.read { usualGym() })
         val gym = Gym("Example", WeightUnit.KG, emptyList(), emptyList(), emptyList(), emptyList())
-        val (first, second, third) = store.edit { List(3) { add(GYM, gym) } }
-        assertEquals("before any workout", store.read { all(GYM) }.first().id, store.read { usualGym() }?.id)
+        val (first, second, third) = store.edit { listOf("A", "B", "C").map { add(GYM, gym.copy(name = it)) } }
+        store.edit { change(GYM, first, gym.copy(name = "A", dumbbellsG = listOf(5_000))) }
+        assertEquals("the first by name, also after changing it", first, store.read { usualGym() }?.id)
         store.edit {
             add(WORKOUT, workout(today.minusDays(3)).copy(gymId = first))
             add(WORKOUT, workout(today.minusDays(2)).copy(gymId = second))

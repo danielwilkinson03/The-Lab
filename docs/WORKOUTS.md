@@ -23,7 +23,7 @@ Where pieces meet:
 - **Change the program from a workout** ("from now on"): find the `PlannedExercise` by `plan_id`, and add a version of the program from today.
 - **The timer** needs no saved field of its own: rest starts at the `done_at` of the last done set. Its length is `rest_s` of the workout's exercise, then of `EXERCISE_SETTINGS`, then the app's own.
 - **Advice and plates** are plain functions of saved data, without a screen in them, so that the workout screen, the timer and Claude can all call them. Until L5 exists, the workout screen fills in last time's numbers from `workoutsWith(exerciseId, limit)`.
-- **What a gym can load** comes from `loadsFor(gym, exerciseId, exercise, unit)`: the nearest, next heavier and next lighter weight, and the plates for one. It always answers. When `known` is false, the gym doesn't say and it goes by steps of 5 lb or 2.5 kg. `usualGym()` is the gym to start with.
+- **What a gym can load** comes from `loadsFor(gym, exerciseId, exercise, unit)`: the nearest, next heavier and next lighter weight, and the plates for one. It always answers. When `known` is false, the gym doesn't say and it goes by steps of 5 lb or 2.5 kg. `usualGym()` is the gym to start with, and `gyms()` lists them all.
 - **Warm-up sets** come from `warmUps(workingG, loads)`. They are only for exercises whose program has none of its own.
 - A question that a second screen or Claude also asks goes in `core/data/Workouts.kt`.
 - Screens that more than one piece opens have their key in `WorkoutScreens.kt`.

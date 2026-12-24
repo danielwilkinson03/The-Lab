@@ -47,7 +47,6 @@ private fun Loads.easyToLoad(grams: Long, within: Long): Long {
     val plates = source as? PlateSums ?: return nearest(grams)
     val wanted = unit.hundredths(grams)
     val room = unit.hundredths(within)
-    val close = plates.around(wanted + room).filter { abs(it - wanted) <= room }
-    val easiest = close.minWithOrNull(compareBy({ total -> plates.fewest((total - plates.empty) / plates.ends)?.sumOf { it.second } ?: Int.MAX_VALUE }, { abs(it - wanted) }))
-    return easiest?.let(unit::grams) ?: nearest(grams)
+    val easiest = plates.plateCounts(wanted + room).entries.filter { abs(it.key - wanted) <= room }.minWithOrNull(compareBy({ it.value }, { abs(it.key - wanted) }))
+    return easiest?.let { unit.grams(it.key) } ?: nearest(grams)
 }

@@ -208,14 +208,14 @@ class GymScreensTest {
         fun machines() = gyms().single().data.machines
         show(EditMachine(id, "std-lat-pulldown"))
         waitFor("No weights yet")
-        keys("1", "0", "Next", "5", "0")
+        keys("1", "0", "Next", "5", "5")
         compose.onNode(hasText("Steps of")).performClick()
         keys("1", "0", "Add")
-        waitFor("10 to 50 lb, 5 weights")
+        waitFor("10 to 55 lb, 6 weights")
         keys("1", "5", "Next", "Add")
-        waitFor("10 to 50 lb, 6 weights")
+        waitFor("10 to 55 lb, 7 weights")
         tap("40")
-        compose.waitUntil(10_000) { machines().single().weightsG == listOf(10, 15, 20, 30, 50).map(::lb) }
+        compose.waitUntil(10_000) { machines().single().weightsG == listOf(10, 15, 20, 30, 50, 55).map(::lb) }
         screens = listOf(WorkoutsHome, EditMachine(id, "std-seated-cable-row"))
         tap("Lat pulldown")
         compose.waitUntil(10_000) { machines().size == 2 }
@@ -224,6 +224,20 @@ class GymScreensTest {
         compose.waitUntil(10_000) { machines().size == 1 }
         tap("Undo")
         compose.waitUntil(10_000) { machines().size == 2 }
+    }
+
+    @Test
+    fun aStackReplacedByMistakeComesBack() {
+        val stack = Gym.Machine("std-lat-pulldown", listOf(lb(10), lb(25)), null)
+        val id = addGym { it.copy(machines = listOf(stack)) }
+        show(EditMachine(id, "std-lat-pulldown"))
+        tap("Takes plates")
+        waitFor("Where the plates go")
+        keys("2", "5", "Save")
+        compose.waitUntil(10_000) { gyms().single().data.machines.single().emptyG == lb(25) }
+        tap("Undo: bring back what it was")
+        compose.waitUntil(10_000) { gyms().single().data.machines == listOf(stack) }
+        waitFor("10 to 25 lb, 2 weights")
     }
 
     @Test

@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.thelab.core.Navigator
@@ -34,6 +35,7 @@ import com.thelab.core.data.Record
 import com.thelab.core.data.Tracking
 import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.WorkoutExercise
+import com.thelab.core.data.gyms
 import com.thelab.core.data.preferences
 import com.thelab.core.data.shownLoad
 import com.thelab.core.data.toGrams
@@ -59,7 +61,7 @@ private class PlatesInfo(val gyms: List<Record<Gym>>, val usual: String?, val ex
 internal fun PlatesScreen(key: Plates, navigator: Navigator) {
     val library = ExerciseLibrary.of(LocalContext.current)
     val saved = rememberSaved(key) {
-        PlatesInfo(all(GYM), usualGym()?.id, key.exerciseId?.let { library.find(this, it)?.exercise }, preferences().weightUnit)
+        PlatesInfo(gyms(), usualGym()?.id, key.exerciseId?.let { library.find(this, it)?.exercise }, preferences().weightUnit)
     }
     val info = saved.value
     var pickedGym by rememberSaveable { mutableStateOf(key.gymId) }
@@ -82,7 +84,7 @@ internal fun PlatesScreen(key: Plates, navigator: Navigator) {
         else bar?.let { loadsFor(gym.copy(bars = listOf(it), machines = emptyList()), "", example(it.equipment), info.unit) }
     }
     val unit = loads?.unit ?: gym.weightUnit
-    val weight = rememberNumberEntry(key.weightG?.let(unit::shownLoad), maxDigits = 3, key = unit)
+    val weight = rememberNumberEntry(key.weightG?.let(unit::shownLoad), maxDigits = 4, key = unit)
 
     LabScreen(
         title = info.exercise?.name ?: "Work out plates",
@@ -141,7 +143,9 @@ private fun WarmUps(typed: Long, loads: Loads) {
         for (set in sets) {
             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), Arrangement.spacedBy(12.dp)) {
                 Text("${loads.unit.text(set.weightG)} × ${set.reps}", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                loads.plates(set.weightG)?.let { LabHint(it.text) }
+                loads.plates(set.weightG)?.let {
+                    Text(it.text, Modifier.weight(1.4f), MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.End, style = MaterialTheme.typography.bodyMedium)
+                }
             }
         }
     }

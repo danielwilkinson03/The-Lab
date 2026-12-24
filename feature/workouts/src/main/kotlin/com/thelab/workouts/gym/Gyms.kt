@@ -23,6 +23,7 @@ import com.thelab.core.data.GYM
 import com.thelab.core.data.Gym
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.WeightUnit
+import com.thelab.core.data.gyms
 import com.thelab.core.data.preferences
 import com.thelab.core.data.shownLoad
 import com.thelab.core.data.usualGym
@@ -122,7 +123,7 @@ internal fun WeightUnit.text(grams: Long) = "${shownLoad(grams).toPlainString()}
 
 @Composable
 private fun GymsScreen(navigator: Navigator) {
-    val saved = rememberSaved { all(GYM) to usualGym()?.id }
+    val saved = rememberSaved { gyms() to usualGym()?.id }
     LabScreen("Plates and gyms", onBack = navigator::back) {
         if (saved.unreadable) LabUnreadable()
         val (gyms, usual) = saved.value ?: return@LabScreen

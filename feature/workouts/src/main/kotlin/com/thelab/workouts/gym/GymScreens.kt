@@ -63,7 +63,10 @@ internal fun Problem() = Text(
 )
 
 /** A gym on a page that saves every tap. */
-private class OpenGym(val gym: Gym, val failed: Boolean, val change: ((Gym) -> Gym) -> Unit)
+private class OpenGym(val gym: Gym, val failed: Boolean, private val save: (then: () -> Unit, change: (Gym) -> Gym) -> Unit) {
+    /** @param then only once it is saved. */
+    fun change(then: () -> Unit = {}, change: (Gym) -> Gym) = save(then, change)
+}
 
 /** Reads the gym for [content], or says that it is gone. */
 @Composable
@@ -80,7 +83,11 @@ private fun WithGym(id: String, navigator: Navigator, content: @Composable (Open
         }
         return
     }
-    content(OpenGym(gym, failed) { change -> scope.launch { failed = runCatching { store.changeGym(id, change) }.isFailure } })
+    content(
+        OpenGym(gym, failed) { then, change ->
+            scope.launch { failed = runCatching { store.changeGym(id, change) }.onSuccess { then() }.isFailure }
+        },
+    )
 }
 
 @Composable
@@ -337,7 +344,7 @@ private fun WeightList(
             else -> null
         }
         if (message != null || first == null || last == null) return
-        val new = (first..last step each.coerceAtLeast(1)).map(unit::grams)
+        val new = ((first..last step each.coerceAtLeast(1)) + last).map(unit::grams)
         onChange { old -> (old + new).distinct().sorted() }
         listOf(from, to).forEach { while (it.text.isNotEmpty()) it.backspace() }
         selected = 0
@@ -397,7 +404,12 @@ internal fun EditMachineScreen(key: EditMachine, navigator: Navigator) = WithGym
     val takesPlates = pickedPlates ?: machine?.let { it.weightsG == null } ?: platesUsual
     var removed by rememberSaveable { mutableStateOf<String?>(null) }
 
-    fun set(change: (Gym.Machine?) -> Gym.Machine?) = open.change { gym ->
+    // What a change threw away, for Undo: a removed machine, or its stack once it takes plates.
+    fun keepForUndo(old: Gym.Machine) {
+        removed = Json.encodeToString(Gym.Machine.serializer(), old)
+    }
+
+    fun set(then: () -> Unit = {}, change: (Gym.Machine?) -> Gym.Machine?) = open.change(then) { gym ->
         val old = gym.machines.firstOrNull { it.exerciseId == key.exerciseId }
         val new = change(old)
         gym.copy(machines = if (old == null) gym.machines + listOfNotNull(new) else gym.machines.mapNotNull { if (it === old) new else it })
@@ -417,14 +429,18 @@ internal fun EditMachineScreen(key: EditMachine, navigator: Navigator) = WithGym
         }
         if (machine != null) {
             LabSecondaryButton("Remove from this gym", onClick = {
-                removed = Json.encodeToString(Gym.Machine.serializer(), machine)
+                keepForUndo(machine)
                 pickedPlates = null
                 set { null }
             })
-        } else removed?.let { json ->
-            LabSecondaryButton("Undo", onClick = {
-                set { it ?: Json.decodeFromString(Gym.Machine.serializer(), json) }
-                removed = null
+        }
+        val undo = removed?.let { Json.decodeFromString(Gym.Machine.serializer(), it) }
+        if (undo != null && (machine == null || (machine.weightsG == null) != (undo.weightsG == null))) {
+            LabSecondaryButton(if (machine == null) "Undo" else "Undo: bring back what it was", onClick = {
+                set(then = {
+                    removed = null
+                    pickedPlates = null
+                }) { undo }
             })
         }
     }
@@ -437,7 +453,10 @@ internal fun EditMachineScreen(key: EditMachine, navigator: Navigator) = WithGym
             weights = machine?.weightsG.orEmpty(),
             failed = open.failed,
             onBack = navigator::back,
-            onChange = { change -> set { old -> Gym.Machine(key.exerciseId, change(old?.weightsG.orEmpty()), null) } },
+            onChange = { change ->
+                machine?.takeIf { it.weightsG == null }?.let(::keepForUndo)
+                set { old -> Gym.Machine(key.exerciseId, change(old?.weightsG.orEmpty()), null) }
+            },
             above = above,
             below = below,
         )
@@ -453,7 +472,10 @@ internal fun EditMachineScreen(key: EditMachine, navigator: Navigator) = WithGym
             if (open.failed) Problem()
             LabNumberField("Weight without plates", empty, selected = true, onSelect = {}, Modifier.fillMaxWidth(), unit.label)
             LabNumberPad(empty, "Save", onAction = {
-                empty.value?.let { typed -> set { Gym.Machine(key.exerciseId, null, unit.toGrams(typed), oneEnd) } }
+                empty.value?.let { typed ->
+                    machine?.takeIf { it.weightsG != null }?.let(::keepForUndo)
+                    set { Gym.Machine(key.exerciseId, null, unit.toGrams(typed), oneEnd) }
+                }
             })
         },
     ) {

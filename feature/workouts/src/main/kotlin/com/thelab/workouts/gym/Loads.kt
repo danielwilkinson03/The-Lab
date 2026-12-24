@@ -107,10 +107,11 @@ fun loadsFor(gym: Gym?, exerciseId: String, exercise: Exercise, unit: WeightUnit
     gym.machines.firstOrNull { it.exerciseId == exerciseId }?.let { machine ->
         val stack = machine.weightsG?.map(::hundredths)
         return when {
-            stack == null -> known(gym.platesOn(hundredths(machine.emptyG ?: 0), machine.oneEnd, hasBar))
+            stack == null -> hundredths(machine.emptyG ?: 0).let { empty -> known(gym.platesOn(empty, machine.oneEnd, hasBar, belt = onBody && empty == 0L)) }
             stack.isEmpty() -> steps
             // A stack that helps takes weight off, which is saved as less than nothing.
             onBody && exercise.equipment == Equipment.MACHINE -> known(Listed(stack.map { -it } + 0))
+            onBody -> known(Listed(stack + 0, helps = true))
             else -> known(Listed(stack))
         }
     }
@@ -163,9 +164,12 @@ internal sealed interface Source {
     fun around(weight: Long): List<Long>
 }
 
-/** Dumbbells and stacks. */
-internal class Listed(private val weights: List<Long>) : Source {
-    override fun around(weight: Long) = weights
+/** How much more or less help there is on a bodyweight exercise, where the gym doesn't say. */
+private val HELP = Steps(500)
+
+/** Dumbbells and stacks. @param helps also goes below zero, where a band or a machine helps instead. */
+internal class Listed(private val weights: List<Long>, private val helps: Boolean = false) : Source {
+    override fun around(weight: Long) = if (helps && weight <= 0) weights + HELP.around(weight).filter { it < 0 } else weights
 }
 
 /** Every multiple of [step], below zero too: help on a bodyweight exercise. */
@@ -193,9 +197,15 @@ internal class PlateSums(
     override fun around(weight: Long): List<Long> {
         // Going up by any one plate passes [weight], so the next weight up is never further than the heaviest one.
         val limit = (maxOf(weight, empty) + ends * (sizes.firstOrNull()?.first ?: 0)).coerceAtMost(maxOf(most, empty))
-        val reachable = table((limit - empty) / ends).first()
-        val loaded = reachable.indices.filter { reachable[it] != NEVER }.map { empty + ends * grain * it }
-        return if (belt && weight <= 0) loaded + Steps(HELP_STEP).around(weight).filter { it < 0 } else loaded
+        val loaded = plateCounts(limit).keys.toList()
+        return if (belt && weight <= 0) loaded + HELP.around(weight).filter { it < 0 } else loaded
+    }
+
+    /** Every total up to [limit] that can be made, with how many plates that takes on one end at least. */
+    fun plateCounts(limit: Long): Map<Long, Int> {
+        if (limit < empty) return emptyMap()
+        val fewest = table((limit - empty) / ends).first()
+        return fewest.indices.filter { fewest[it] != NEVER }.associate { empty + ends * grain * it to fewest[it] }
     }
 
     /** The fewest plates that weigh [side] together, heavier ones first, or `null` when that can't be made. */
@@ -239,7 +249,6 @@ internal class PlateSums(
 
     private companion object {
         const val NEVER = Int.MAX_VALUE
-        const val HELP_STEP = 500L
 
         tailrec fun gcd(a: Long, b: Long): Long = if (b == 0L) a else gcd(b, a % b)
     }
