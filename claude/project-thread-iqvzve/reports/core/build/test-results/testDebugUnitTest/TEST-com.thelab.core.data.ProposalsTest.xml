@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.core.data.ProposalsTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-24T20:11:54.997Z" hostname="runnervmdxvd2" time="2.814">
+  <properties/>
+  <testcase name="answersSurviveABackupAndRestore" classname="com.thelab.core.data.ProposalsTest" time="0.516"/>
+  <testcase name="anApprovalNobodyHeardAboutIsStillReportedAfterTheDeadline" classname="com.thelab.core.data.ProposalsTest" time="0.127"/>
+  <testcase name="approvedTargetsStartTodayAndPastDaysKeepTheirs" classname="com.thelab.core.data.ProposalsTest" time="0.131"/>
+  <testcase name="whatTheAppCannotUseIsSkippedWithoutBlockingTheRest" classname="com.thelab.core.data.ProposalsTest" time="0.084"/>
+  <testcase name="targetsThatChangedSinceAreNotReplaced" classname="com.thelab.core.data.ProposalsTest" time="0.182"/>
+  <testcase name="theSameProposalArrivingAgainAddsNothingAndRepeatsTheAnswer" classname="com.thelab.core.data.ProposalsTest" time="0.148"/>
+  <testcase name="approvingFoodAddsOneEntryAndTouchesNoOther" classname="com.thelab.core.data.ProposalsTest" time="0.249"/>
+  <testcase name="proposalsExpireAfterFourteenDays" classname="com.thelab.core.data.ProposalsTest" time="0.459"/>
+  <testcase name="anInterruptedApprovalLeavesNothingBehind" classname="com.thelab.core.data.ProposalsTest" time="0.509"/>
+  <testcase name="whatTheRelaySendsCanBeApproved" classname="com.thelab.core.data.ProposalsTest" time="0.083"/>
+  <testcase name="aRestoreThatRenumbersTargetsKeepsTheirProposalUsable" classname="com.thelab.core.data.ProposalsTest" time="0.166"/>
+  <testcase name="aProposalChangesNothingUntilApproved" classname="com.thelab.core.data.ProposalsTest" time="0.146"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
