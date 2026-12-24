@@ -50,6 +50,10 @@ def lowest(label):
     return lambda found: max((item for item in found if item[0] == label), key=lambda item: item[2], default=None)
 
 
+def highest(label):
+    return lambda found: min((item for item in found if item[0] == label), key=lambda item: item[2], default=None)
+
+
 def highest_is(title):
     return lambda found: bool(found) and min(found, key=lambda item: item[2])[0] == title
 
@@ -80,6 +84,22 @@ def main(apk, folder):
         wait_for(f"the {tab} tab opens", highest_is(tab))
         save_picture(pictures / f"phone-{tab.lower()}.png")
         print(f"OK: {tab} opens")
+
+    def claude_steps():
+        """Tries to connect to an address that can't exist, which uses the phone's real key storage and network code."""
+        tap(wait_for("the Claude connection card is visible", highest("Claude connection")))
+        wait_for("the Claude connection opens", highest("What Claude can read"))
+        save_picture(pictures / "phone-claude-connection.png")
+        tap(wait_for("the Address box is visible", highest("Address")))
+        # Enter goes to the next box, and from the last one it connects, like the keyboard's own button.
+        for text in ["relay.invalid", "made-up-setup-code"]:
+            adb("shell", "input", "text", text)
+            adb("shell", "input", "keyevent", "KEYCODE_ENTER")
+        wait_for("the app says it can't be reached", lambda found: any("couldn't be reached" in text for text, _, _ in found))
+        save_picture(pictures / "phone-claude-unreachable.png")
+        tap(wait_for("the back button is visible", lambda _: lowest("Back")(screen("content-desc"))))
+        wait_for("Settings opens again", highest_is("Settings"))
+        print("OK: the Claude connection explains an address that can't be reached")
 
     def has(words):
         return lambda found: next((item for item in found if words in item[0]), None)
@@ -153,6 +173,7 @@ def main(apk, folder):
     tap(wait_for("the Today tab is visible", lowest("Today")))
     tap(wait_for("the settings button is visible", lambda _: lowest("Settings")(screen("content-desc"))))
     wait_for("Settings opens", highest_is("Settings"))
+    claude_steps()
     adb("shell", "input", "swipe", "500", "1500", "500", "300", "300")
     backup_steps()
     adb("shell", "input", "swipe", "500", "700", "500", "1900", "300")
