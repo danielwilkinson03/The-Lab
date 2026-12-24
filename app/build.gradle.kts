@@ -32,6 +32,7 @@ android {
 dependencies {
     implementation(project(":core"))
     implementation(project(":feature:food"))
+    implementation(project(":feature:weight"))
     implementation(project(":feature:workouts"))
     implementation(project(":feature:habits"))
     implementation(libs.activity.compose)

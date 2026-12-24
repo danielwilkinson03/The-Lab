@@ -134,7 +134,7 @@ class BackupTest {
         val changed = fresh.read { changes(syncedRev, rev) }.map { it.kind to it.id }
         val keptFromPhone = setOf("nutrition_day" to "day-$day", "preferences" to "the-only-preferences")
         assertTrue(changed.containsAll(before.map { it.kind to it.id } - keptFromPhone))
-        assertTrue(fresh.read { backupStatus() }.changedSince >= before.size - keptFromPhone.size)
+        assertTrue(fresh.read { backupStatus() }.changedSince >= before.count { it.kind !in ESTIMATES } - keptFromPhone.size)
         assertTrue("the counter is past every record", fresh.read { rev >= everything().maxOf { it.rev } })
     }
 

@@ -24,8 +24,8 @@ import java.util.zip.ZipException
 
 /** A backup that was read and found whole. */
 class Backup internal constructor(val savedAt: OffsetDateTime, internal val rev: Long, internal val records: List<RawRecord>) {
-    /** Leaves out the markers of deleted records. */
-    val size = records.count { it.json != null }
+    /** Leaves out the markers of deleted records, and the app's own estimates. */
+    val size = records.count { it.json != null && it.kind !in ESTIMATES }
 }
 
 /** [at] is `null` before the first backup. */
@@ -37,11 +37,11 @@ class RestorePlan internal constructor(
     internal val newer: List<RawRecord>,
     internal val deletedHere: List<RawRecord>,
 ) {
-    val added = new.count { it.json != null }
-    val updated = newer.size
+    val added = new.count { it.json != null && it.kind !in ESTIMATES }
+    val updated = newer.count { it.kind !in ESTIMATES }
 
     /** Records in the backup that were deleted on the phone since. They come back only if the owner asks. */
-    val deletedSince = deletedHere.size
+    val deletedSince = deletedHere.count { it.kind !in ESTIMATES }
 }
 
 /** The file can't be used as a backup, and nothing on the phone was changed. */

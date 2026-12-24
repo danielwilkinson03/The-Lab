@@ -17,6 +17,7 @@ NOW = "2031-04-05T22:30:00Z"  # already 6 April on the made-up phone, two hours 
 TODAY = date(2031, 4, 6)
 FIRST = date(2031, 2, 20)
 CLOCK_CHANGE = date(2031, 3, 30)
+LAST_TREND = date(2031, 4, 4)  # the last weigh-in, because the trend never runs ahead of one
 NUTRIENTS = ["energy_cal", "protein_mg", "carbs_mg", "fat_mg", "fiber_mg"]
 SHOWN = {"energy_cal": "energy_kcal", "protein_mg": "protein_g", "carbs_mg": "carbs_g", "fat_mg": "fat_g", "fiber_mg": "fiber_g"}
 FOODS = [
@@ -65,6 +66,26 @@ def lb(g):
     return rounded(Fraction(g) * 100000 / 45359237, 1)
 
 
+def trend_by_day():
+    """The app's weight trend, worked out separately. docs/SYNC_FORMAT.md has it in words."""
+    result, total, count, before = {}, 0.0, 0.0, None
+    for key in sorted(weigh_ins):
+        day = date.fromisoformat(key)
+        gap = (day - before[0]).days if before else 0
+        kept = 1.0
+        for _ in range(gap):
+            kept *= 0.9
+        total = total * kept + min(weigh_ins[key], key=lambda w: datetime.fromisoformat(w["at"]))["weight_g"]
+        count = count * kept + 1
+        now = total / count
+        if before and gap <= 14:
+            for n in range(1, gap):
+                result[str(before[0] + timedelta(days=n))] = math.floor(before[1] + (now - before[1]) * n / gap + 0.5)
+        result[key] = math.floor(now + 0.5)
+        before = (day, now)
+    return result
+
+
 add("preferences", {"weight_unit": "lb", "week_starts_on": "sunday"})
 goals = [
     add("goal", {"effective_from": "2031-01-05", "phase": "cut", "weekly_change_g": -350, "goal_weight_g": 78000}),
@@ -104,11 +125,16 @@ while day <= TODAY:
         weigh_ins.setdefault(key, []).append(add("weigh_in", {"day": key, "at": at(day, 6, 45), "weight_g": kilos + random.randint(-600, 600)}))
     if day == date(2031, 3, 29):  # a second one the same day
         weigh_ins.setdefault(key, []).append(add("weigh_in", {"day": key, "at": at(day, 20, 5), "weight_g": kilos + 900}))
+    if day <= LAST_TREND:  # filled in below
+        trend[key] = add("weight_trend_day", {"day": key, "weight_g": None})
     if day < TODAY:
-        trend[key] = add("weight_trend_day", {"day": key, "weight_g": kilos})["weight_g"]
         if day >= date(2031, 3, 6):  # no estimate until there is enough data
             burned[key] = add("expenditure_day", {"day": key, "energy_cal": 2480000 + random.randint(-90000, 90000)})["energy_cal"]
     day += timedelta(days=1)
+trend_values = trend_by_day()
+assert trend_values.keys() == trend.keys()
+for key, record in trend.items():
+    record["weight_g"] = trend[key] = trend_values[key]
 # Written last although it was eaten early: order must come from the time, not the rev.
 key = "2031-04-04"
 foods[key].append(add("food_entry", {"day": key, "at": at(date(2031, 4, 4), 5, 30), "name": "Rolled oats", "brand": None, "source": "usda",
@@ -193,6 +219,7 @@ everything = sorted((e for day_foods in foods.values() for e in day_foods), key=
 oats = [e for e in everything if e["name"] == "Rolled oats"]
 custard = [e for e in everything if e["name"].startswith("Crème")]
 latest = ago(1)
+last_trend = {n: str(LAST_TREND - timedelta(days=n)) for n in (0, 7, 28)}
 last_weigh_in = max((w for day_list in weigh_ins.values() for w in day_list), key=instant)
 two_weeks = ("2031-03-24", "2031-04-06")
 
@@ -211,8 +238,9 @@ expected = {
                      "last_28_days": {"from": ago(28), "to": latest, **average(days_in(ago(28), latest))}},
             "estimated_calories_burned": {"date": latest, "energy_kcal": show("energy_cal", burned[latest])},
             "weight": {"unit": "lb", "last_weigh_in": {"at": last_weigh_in["at"], "weight": lb(last_weigh_in["weight_g"])},
-                       "trend": {"date": latest, "weight": lb(trend[latest]), "change_7_days": lb(trend[latest] - trend[ago(8)]),
-                                 "change_28_days": lb(trend[latest] - trend[ago(29)])}},
+                       "trend": {"date": last_trend[0], "weight": lb(trend[last_trend[0]]),
+                                 "change_7_days": lb(trend[last_trend[0]] - trend[last_trend[7]]),
+                                 "change_28_days": lb(trend[last_trend[0]] - trend[last_trend[28]])}},
         },
         "get_nutrition_by_day": {"days": [shown_day(k) for k in days_in(*two_weeks)], "whole_range": average(days_in(*two_weeks)),
                                  "targets_in_force": [shown_targets(targets[2])]},
