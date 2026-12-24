@@ -86,7 +86,7 @@ def version():
 def main(old_apk, old_check, new_apk):
     with tempfile.TemporaryDirectory() as pictures:
         # This also refuses to touch a real phone.
-        subprocess.run([sys.executable, old_check, old_apk, pictures], check=True)
+        subprocess.run([sys.executable, "-u", old_check, old_apk, pictures], check=True)
     adb("root")
     adb("wait-for-device")
     old_version = version()
