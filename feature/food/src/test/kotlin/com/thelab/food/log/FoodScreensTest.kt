@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import com.thelab.core.Navigator
@@ -186,6 +187,35 @@ class FoodScreensTest {
         val saved = entries().single()
         assertEquals(120.0 to 454_800L, saved.amount to saved.energyCal)
         waitFor("Usual foods")
+    }
+
+    @Test
+    fun aSearchedFoodIsLoggedAndRemembersItsServing() {
+        show()
+        compose.onNodeWithText("Add food").performClick()
+        waitFor("Quick add")
+        fun find() {
+            compose.onNodeWithContentDescription("Search foods").performTextReplacement("chicken breast")
+            compose.waitUntil(20_000) { compose.onAllNodesWithText("Chicken breast, skinless, roasted").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithText("Chicken breast, skinless, roasted").performClick()
+            waitFor("How much?")
+        }
+        find()
+        compose.onNodeWithText("g").performScrollTo().performClick()
+        type("150")
+        compose.onNodeWithContentDescription("Log").performClick()
+        waitForEntries(1)
+        val saved = entries().single()
+        assertEquals(listOf<Any?>(150.0, "g", 150_000L, 247_500L, "usda_reference"), listOf(saved.amount, saved.unit, saved.weightMg, saved.energyCal, saved.source))
+        assertEquals(true, saved.foodId!!.isNotEmpty())
+
+        // The search page kept what was typed. The second time starts from 150 g.
+        waitFor("Chicken breast, skinless, roasted")
+        Thread.sleep(700) // Sooner would count as a double tap.
+        find()
+        compose.onNodeWithContentDescription("Log").performClick()
+        waitForEntries(2)
+        assertEquals(listOf(saved, saved), entries())
     }
 
     @Test
