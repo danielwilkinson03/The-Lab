@@ -38,7 +38,8 @@ fun JsonObject.text(field: String) = getValue(field).jsonPrimitive.content
 
 fun Reader.everything() = raw("1", emptyArray(), "rev, kind, id")
 
-val KINDS = listOf(FOOD_ENTRY, NUTRITION_DAY, EXPENDITURE_DAY, WEIGH_IN, WEIGHT_TREND_DAY, GOAL, TARGETS, PREFERENCES, PROPOSAL)
+val KINDS = listOf(FOOD_ENTRY, NUTRITION_DAY, EXPENDITURE_DAY, WEIGH_IN, WEIGHT_TREND_DAY, GOAL, TARGETS, PREFERENCES, PROPOSAL) +
+    listOf(EXERCISE, EXERCISE_SETTINGS, GYM, PROGRAM, ACTIVE_PROGRAM, WORKOUT)
 
 fun kindOf(record: RawRecord): Kind<*> = KINDS.single { it.name == record.kind }
 

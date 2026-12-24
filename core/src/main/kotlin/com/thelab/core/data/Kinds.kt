@@ -225,15 +225,15 @@ data class Proposal(
 private val SOURCE = Regex("[a-z0-9_]{1,30}")
 
 // The relay's limits. One record outside them would hold up every later sync.
-private fun checkDay(day: LocalDate) = require(day.year in 2000..2099) { "the year is out of range" }
+internal fun checkDay(day: LocalDate) = require(day.year in 2000..2099) { "the year is out of range" }
 
-private fun checkMoment(at: OffsetDateTime) {
+internal fun checkMoment(at: OffsetDateTime) {
     checkDay(at.toLocalDate())
     val offset = at.offset.totalSeconds
     require(offset % 60 == 0 && offset in -(15 * 3600 - 60)..(15 * 3600 - 60)) { "the time zone offset is out of range" }
 }
 
-private fun checkWeight(grams: Long) = require(grams in 1..1_000_000) { "weight is out of range" }
+internal fun checkWeight(grams: Long) = require(grams in 1..1_000_000) { "weight is out of range" }
 
-private fun checkSmall(amount: Long?, name: String) =
+internal fun checkSmall(amount: Long?, name: String) =
     require(amount == null || amount in 0..100_000_000) { "$name is out of range" }

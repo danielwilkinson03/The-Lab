@@ -151,6 +151,17 @@ def main(apk, folder):
         save_picture(pictures / "phone-food-logged.png")
         print("OK: a food can be searched for and logged")
 
+    def exercise_steps():
+        """Finds an exercise in the list that comes with the app."""
+        tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
+        tap(wait_for("the exercises card is visible", highest("Exercises")))
+        tap(wait_for("the exercise search box is visible", has("Exercise, muscle or equipment")))
+        adb("shell", "input", "text", "rdl")
+        tap(wait_for("the exercise is found", highest("Romanian deadlift")))
+        wait_for("its page opens", has("Hamstrings · also"))
+        save_picture(pictures / "phone-exercise.png")
+        print("OK: an exercise can be found")
+
     def backup_steps():
         """Saves a backup and brings it back, through Android's own file screens."""
         def button(label):
@@ -170,6 +181,7 @@ def main(apk, folder):
         return sum(text == "Habits" for text, _, _ in screen())
 
     food_steps()
+    exercise_steps()
     tap(wait_for("the Today tab is visible", lowest("Today")))
     tap(wait_for("the settings button is visible", lambda _: lowest("Settings")(screen("content-desc"))))
     wait_for("Settings opens", highest_is("Settings"))

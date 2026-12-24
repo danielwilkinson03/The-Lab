@@ -28,9 +28,10 @@ class OlderVersionsTest {
 
     @Test
     fun everythingEverSavedCanStillBeRead() = runBlocking {
+        val saved = mapOf(1 to 11, 2 to 11, 3 to 17)
         for (version in 1..DATA_VERSION) {
             val records = dataFrom(version).read { everything() }
-            assertEquals("version $version", 11, records.size)
+            assertEquals("version $version", saved[version], records.size)
             for (record in records.filter { it.json != null }) kindOf(record).savedAgain(record.json!!)
         }
     }

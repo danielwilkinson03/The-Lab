@@ -1,0 +1,143 @@
+package com.thelab.workouts.library
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.dp
+import com.thelab.core.Navigator
+import com.thelab.core.data.Equipment
+import com.thelab.core.ui.LabCard
+import com.thelab.core.ui.LabChips
+import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIconButton
+import com.thelab.core.ui.LabScreen
+import com.thelab.core.ui.LabSecondaryButton
+import com.thelab.core.ui.LabUnreadable
+import com.thelab.core.ui.rememberSaved
+import com.thelab.core.ui.rememberToday
+import com.thelab.workouts.EditExercise
+import com.thelab.workouts.R
+
+/**
+ * Finds an exercise by name, muscle or equipment. [onPick] decides what happens next. An exercise that isn't there
+ * can be made on the way, and is found when the owner comes back.
+ *
+ * @param bottom stays in view below the results, like the one of [LabScreen].
+ */
+@Composable
+fun ExercisePicker(
+    title: String,
+    navigator: Navigator,
+    onBack: () -> Unit,
+    onPick: (LibraryExercise) -> Unit,
+    bottom: (@Composable ColumnScope.() -> Unit)? = null,
+) {
+    val library = ExerciseLibrary.of(LocalContext.current)
+    val today = rememberToday()
+    val focus = LocalFocusManager.current
+    val saved = rememberSaved(today) { library.all(this, today) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var group by rememberSaveable { mutableStateOf<MuscleGroup?>(null) }
+    var equipment by rememberSaveable { mutableStateOf<Equipment?>(null) }
+
+    LabScreen(title, onBack = onBack, bottom = bottom) {
+        SearchBox(query, onChange = { query = it }, onSearch = focus::clearFocus)
+        LabChips(MuscleGroup.entries, setOfNotNull(group), { it.label }, { group = it.takeIf { it != group } }, inOneRow = true)
+        LabChips(Equipment.entries, setOfNotNull(equipment), { it.label }, { equipment = it.takeIf { it != equipment } }, inOneRow = true)
+        if (saved.unreadable) LabUnreadable()
+        val all = saved.value ?: return@LabScreen
+        val matches = remember(all, query, group, equipment) { all.matching(query, group, equipment) }
+        Results(matches, query, group, equipment) {
+            focus.clearFocus()
+            onPick(it)
+        }
+        LabSecondaryButton("Make your own exercise", onClick = {
+            focus.clearFocus()
+            navigator.open(EditExercise(name = query.trim()))
+        })
+    }
+}
+
+@Composable
+private fun Results(matches: Matches, query: String, group: MuscleGroup?, equipment: Equipment?, onPick: (LibraryExercise) -> Unit) {
+    val found = matches.exercises
+    if (found.isEmpty()) {
+        LabHint(if (query.isBlank()) "No exercises fit both filters." else "No exercise matches. Try fewer words, take a filter off, or make your own.")
+        return
+    }
+    if (!matches.exact) LabHint("Nothing has all of those words. These are the closest.")
+    var shown by rememberSaveable(query, group, equipment) { mutableIntStateOf(PAGE) }
+    val title = when {
+        query.isNotBlank() || group != null || equipment != null -> if (found.size == 1) "1 exercise" else "${found.size} exercises"
+        found.first().uses > 0 -> "Yours first"
+        else -> "Common exercises first"
+    }
+    LabCard(title = title) {
+        found.take(shown).forEachIndexed { i, exercise ->
+            if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            ExerciseRow(exercise, onClick = { onPick(exercise) })
+        }
+        if (shown < found.size) TextButton(onClick = { shown += PAGE }) { Text("Show more") }
+    }
+}
+
+private const val PAGE = 40
+
+/** An exercise in a list. */
+@Composable
+fun ExerciseRow(item: LibraryExercise, onClick: () -> Unit) {
+    Column(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 60.dp).padding(vertical = 8.dp)) {
+        Text(item.exercise.name, style = MaterialTheme.typography.bodyLarge)
+        val origin = when (item.origin) {
+            LibraryExercise.Origin.APP -> null
+            LibraryExercise.Origin.CHANGED -> "changed by you"
+            LibraryExercise.Origin.OWN -> "yours"
+        }
+        LabHint(listOfNotNull(item.exercise.mainMuscle.label, item.exercise.equipment.label.lowercase(), origin).joinToString(" · "))
+    }
+}
+
+@Composable
+private fun SearchBox(query: String, onChange: (String) -> Unit, onSearch: () -> Unit) {
+    TextField(
+        value = query,
+        onValueChange = onChange,
+        modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Search exercises" },
+        placeholder = { Text("Exercise, muscle or equipment") },
+        leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
+        trailingIcon = { if (query.isNotEmpty()) LabIconButton(R.drawable.ic_clear, "Clear", onClick = { onChange("") }) },
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { onSearch() }),
+        singleLine = true,
+        shape = MaterialTheme.shapes.medium,
+        colors = TextFieldDefaults.colors(focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent),
+    )
+}
