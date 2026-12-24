@@ -3,6 +3,7 @@ name: Android
 on:
   push:
     branches-ignore: [ci-screenshots]
+    paths-ignore: ['relay/**', 'docs/**', '*.md', .github/workflows/relay.yml]
   workflow_dispatch:
 
 permissions:

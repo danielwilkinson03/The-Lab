@@ -1,0 +1,159 @@
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import expected from '../fixtures/expected.json';
+import { ALL_ON, claude, env, pair, phone, records, reset, signIn, sync, syncAll } from './helpers';
+
+let call: Awaited<ReturnType<typeof claude>>['call'];
+let client: Awaited<ReturnType<typeof claude>>['client'];
+beforeEach(async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(expected.now) });
+  await reset();
+  await pair();
+  expect((await syncAll()).status).toBe(200);
+  ({ call, client } = await claude((await signIn()).access_token));
+});
+afterEach(() => vi.useRealTimers());
+
+const answers = expected.answers;
+const twoWeeks = { from: '2031-03-24', to: '2031-04-06' };
+
+test('every tool gives the numbers worked out separately', async () => {
+  expect(await call('get_overview')).toMatchObject(answers.get_overview);
+  expect(await call('get_nutrition', twoWeeks)).toMatchObject(answers.get_nutrition_by_day);
+  expect(await call('get_nutrition', { from: '2031-03-05', to: '2031-04-06', by: 'week' })).toMatchObject(
+    answers.get_nutrition_by_week,
+  );
+  expect(await call('get_weight_trend', { from: '2031-03-01', to: '2031-04-06' })).toMatchObject(
+    answers.get_weight_trend,
+  );
+  expect(await call('search_food_log', { query: 'OATS rolled', limit: 100 })).toMatchObject(answers.search_oats);
+  expect(await call('search_food_log', { query: 'creme brulee', limit: 100 })).toMatchObject(answers.search_creme_brulee);
+  expect(await call('search_food_log', { from: '2031-04-04', to: '2031-04-04' })).toMatchObject(answers.search_one_day);
+});
+
+test('missing days stay missing, and a fast is a real zero', async () => {
+  const { days } = await call('get_nutrition', twoWeeks);
+  const on = (date: string) => days.find((d: any) => d.date === date);
+  expect(on('2031-03-25')).toMatchObject({ status: 'missing', energy_kcal: null, protein_g: null });
+  expect(on('2031-04-02')).toMatchObject({ status: 'fasted', energy_kcal: 0, protein_g: 0 });
+  expect(on('2031-03-31')).toMatchObject({ fiber_g: null, entries_without_a_value: { fiber_g: 2 } });
+});
+
+test('the tools can only read', async () => {
+  const { tools } = await client.listTools();
+  expect(tools.map((t) => t.name).sort()).toEqual([
+    'get_nutrition',
+    'get_overview',
+    'get_weight_trend',
+    'search_food_log',
+  ]);
+  for (const tool of tools) expect(tool.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false });
+  const dump = async () => (await env.DB.prepare('SELECT * FROM records ORDER BY kind, id').all()).results;
+  const before = await dump();
+  await call('get_overview');
+  await call('search_food_log', { query: `'; DELETE FROM records; --` });
+  expect(await dump()).toEqual(before);
+});
+
+test('answers say when the copy is from, and when it is incomplete', async () => {
+  const whole = (await call('get_overview')).copy;
+  expect(whole).toEqual({ complete: true, data_as_of: new Date(expected.now).toISOString() });
+
+  vi.setSystemTime(new Date('2031-04-05T23:00:00Z'));
+  const last = records.length;
+  const running = { format: 1, sync_id: 'half-sent', mode: 'changes', from_rev: last, to_rev: last + 5, phone_time: '2031-04-06T01:00:00+02:00' };
+  await phone('POST', 'start', running);
+  for (const [tool, input] of [['get_overview', {}], ['get_nutrition', twoWeeks], ['get_weight_trend', twoWeeks], ['search_food_log', {}]] as const) {
+    expect((await call(tool, input)).copy).toMatchObject({ complete: false, data_as_of: whole.data_as_of, warning: expect.any(String) });
+  }
+  await phone('POST', 'finish', { sync_id: 'half-sent', parts: 0, current_rev: last + 5 });
+  expect((await call('get_overview')).copy).toEqual({ complete: true, data_as_of: '2031-04-05T23:00:00.000Z' });
+});
+
+test('switching a kind off blocks it and deletes its rows', async () => {
+  await phone('PUT', 'sections', { ...ALL_ON, nutrition: false });
+  const kinds = (await env.DB.prepare('SELECT DISTINCT kind FROM records ORDER BY kind').all()).results.map((r) => r.kind);
+  expect(kinds).toEqual(['goal', 'preferences', 'targets', 'weigh_in', 'weight_trend_day']);
+  expect((await call('get_nutrition', twoWeeks)).error).toContain('switched off');
+  expect((await call('search_food_log')).error).toContain('switched off');
+  const overview = await call('get_overview');
+  expect(overview.switched_off).toEqual(['Food data']);
+  expect(overview).not.toHaveProperty('food');
+  expect(overview).not.toHaveProperty('estimated_calories_burned');
+  expect((await call('get_weight_trend', twoWeeks)).days[0]).not.toHaveProperty('estimated_kcal_burned');
+
+  await phone('PUT', 'sections', { nutrition: false, weight: false, goals: false });
+  expect((await call('get_weight_trend', twoWeeks)).error).toContain('switched off');
+  expect(Object.keys(await call('get_overview')).sort()).toEqual(['copy', 'not_available_yet', 'preferences', 'switched_off', 'today']);
+});
+
+test('days the phone has not sent yet are not called missing', async () => {
+  vi.setSystemTime(new Date('2031-04-09T10:00:00Z'));
+  ({ call } = await claude((await signIn()).access_token));
+  const overview = await call('get_overview');
+  expect(overview.today).toBe('2031-04-09');
+  expect(overview.copy).toMatchObject({ complete: true, behind: expect.stringContaining('2031-04-06') });
+  expect(overview.food).toEqual(answers.get_overview.food);
+  const { days, whole_range } = await call('get_nutrition', { from: '2031-04-05', to: '2031-04-30' });
+  expect(days.map((d: any) => d.status)).toEqual(['logged', 'logged', 'not_synced', 'not_synced', 'not_synced']);
+  expect(whole_range).toMatchObject({ days_counted: 1, days_missing: 0 });
+  const weight = await call('get_weight_trend', { from: '2031-04-07', to: '2031-04-09' });
+  expect(weight.days_without_a_weigh_in).toBe(0);
+  expect(weight.days[0].not_synced).toBe(true);
+});
+
+test('while a full sync is running, nothing is called missing', async () => {
+  const to_rev = records.length;
+  await phone('POST', 'start', { format: 1, sync_id: 'full-again', mode: 'full', from_rev: 0, to_rev, phone_time: '2031-04-06T00:30:00+02:00' });
+  const { food, copy } = await call('get_overview');
+  expect(copy.complete).toBe(false);
+  expect(food.last_7_days).toMatchObject({ days_counted: 0, days_missing: 0 });
+  expect(food.latest_day.status).toBe('not_synced');
+  expect(await call('get_weight_trend', twoWeeks)).toMatchObject({ days_without_a_weigh_in: 0, days: expect.arrayContaining([expect.objectContaining({ not_synced: true })]) });
+});
+
+test('weights keep the owner’s unit when goals are off', async () => {
+  await phone('PUT', 'sections', { ...ALL_ON, goals: false });
+  expect((await call('get_weight_trend', twoWeeks)).unit).toBe('lb');
+  expect((await call('get_nutrition', { from: '2031-03-05', to: '2031-04-06', by: 'week' })).weeks).toEqual(answers.get_nutrition_by_week.weeks);
+});
+
+test('search copes with punctuation, apostrophes and special letters', async () => {
+  const entry = records.find((r) => r.kind === 'food_entry')!;
+  const rev = records.length + 1;
+  await sync([{ ...entry, id: 'odd-letters', rev, data: { ...entry.data, name: 'Jerry’s Straße Smørrebrød (7-grain)' } }], { mode: 'changes', from: rev - 1, to: rev });
+  for (const query of ["jerry's", 'JERRYS', 'smorrebrod, strasse', '7 grain', '7-grain']) {
+    expect((await call('search_food_log', { query })).found, query).toBe(1);
+  }
+  expect((await call('search_food_log', { query: 'chicken, cooked' })).found).toBeGreaterThan(5);
+  expect((await call('search_food_log', { query: '?!' })).error).toContain('word');
+});
+
+test('names from outside are cleaned and cut short', async () => {
+  const entry = records.find((r) => r.kind === 'food_entry')!;
+  const rev = records.length + 1;
+  const name = `Soup\u202e\u200b\n\n  ${'x'.repeat(250)}`;
+  await sync([{ ...entry, id: 'odd-name-1', rev, data: { ...entry.data, name } }], { mode: 'changes', from: rev - 1, to: rev });
+  const { entries } = await call('search_food_log', { query: 'soup' });
+  expect(entries[0].name).toBe(`Soup ${'x'.repeat(95)}`);
+});
+
+test('targets corrected the same day count once', async () => {
+  const targets = records.findLast((r) => r.kind === 'targets')!;
+  const rev = records.length;
+  const versions = [1, 2].map((n) => ({
+    ...targets, id: `same-day-${n}`, rev: rev + n,
+    data: { ...targets.data, effective_from: '2031-04-03', every_day: { ...(targets.data as any).every_day, energy_cal: n * 1_000_000 } },
+  }));
+  await sync(versions, { mode: 'changes', from: rev, to: rev + 2 });
+  const { targets_in_force } = await call('get_nutrition', twoWeeks);
+  expect(targets_in_force.map((t: any) => t.every_day.energy_kcal)).toEqual([2800, 2000]);
+});
+
+test('bad questions get a useful answer', async () => {
+  expect((await call('get_nutrition', { from: '2031-04-06', to: '2031-04-01' })).error).toContain('after');
+  expect((await call('get_nutrition', { from: '2030-01-01', to: '2031-04-01' })).error).toContain('92 days');
+  expect((await call('get_nutrition', { from: '9999-12-01', to: '9999-12-31' })).error).toBeTruthy();
+  const page = await call('search_food_log', { limit: 10, skip: 10 });
+  expect(page.entries).toHaveLength(10);
+  expect(page.more).toContain('20');
+});

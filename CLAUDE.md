@@ -12,6 +12,7 @@ Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 - See it working: the tests save pictures of the screens at Pixel 9 Pro size in each module's `build/screenshots/`. Open them after any visual change.
 - After adding or updating a package: `./gradlew lockDependencies --write-locks`, and commit the changed `gradle.lockfile`s.
 - No Android SDK, or Google's downloads are blocked? Push the branch. GitHub runs all of the above, then taps through the release app on a simulated Pixel 9 Pro. Results land in the `ci-screenshots` branch in a folder named after yours: `pictures/`, and `reports/` with test results, lint and any lock files that need committing.
+- Relay (needs Node 22 or newer), from `relay/`: `npm ci`, then `npm run check` and `npm test`. Run both before committing a change there.
 
 ## Layout
 - `app/`: the frame around everything: the tab bar, the Today screen, and the list of features in `MainActivity.kt`.
@@ -21,7 +22,9 @@ Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 - `build-logic/`: build settings shared by all modules. Package versions are in `gradle/libs.versions.toml`.
 - `docs/PRODUCT.md`: what this is for and how to settle a product question. Read before adding or changing a feature.
 - `docs/SECURITY.md`: what must stay safe. Read before touching saved data, permissions, sign-in, network code or build automation.
-- `docs/CLAUDE_CONNECTOR.md`: how Claude reads the app's data and proposes changes (design, not built). Read before building saved data, sync or anything that uses Claude.
+- `docs/CLAUDE_CONNECTOR.md`: how Claude reads the app's data and proposes changes (the relay is built, the app side is not). Read before building saved data, sync or anything that uses Claude.
+- `docs/SYNC_FORMAT.md`: the exact records, units and rounding shared by the app and the relay. Read before building saved data or sync, or changing how a number is worked out.
+- `relay/`: the small private server Claude reads from. `fixtures/` holds made-up data with its right answers, for the app's tests too. After changing `make_fixture.py`, run `python3 fixtures/make_fixture.py`.
 
 ## Releases
 - Every merge to `main` that passes is signed and published as a GitHub release. The phone installs it over the old version and keeps its data.

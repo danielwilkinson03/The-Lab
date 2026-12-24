@@ -1,0 +1,86 @@
+# Sync format, version 1
+
+What the phone sends to the relay (`relay/`). Read this before building saved data (F2) or the sync (C1c). The exact rules are in `relay/src/format.ts`; if the two differ, the code wins and this file needs fixing.
+
+Covers food, weight and goals. Workouts come with C2 and habits with H3, as new kinds in the same envelope.
+
+## What F2 must store so this works
+- **One change counter for the whole app, called `rev`.** Every save raises it by one and stamps the new value on each record it touched. Deleting counts as a change. It never goes down or repeats.
+- **A permanent `id` on every record**: 8 to 64 letters, digits, `-` or `_`. A UUID fits.
+- **Deleted records leave a marker** with their kind, id and new `rev`.
+- **Whole numbers in small units**, so adding up gives the same answer on the phone and the relay. No decimals except `amount`.
+- **`null` means unknown.** Never save 0 for a value nobody gave, such as fiber on a quick add.
+- **Goals and targets are never edited in place.** A change adds a new record with its own `effective_from`.
+
+## A record
+```json
+{"kind": "weigh_in", "id": "made-up-0001", "rev": 412, "deleted": false,
+ "data": {"day": "2031-04-05", "at": "2031-04-05T06:45:00+02:00", "weight_g": 80150}}
+{"kind": "weigh_in", "id": "made-up-0001", "rev": 413, "deleted": true}
+```
+
+- Every field below must be present. Any field not listed is refused, so nothing extra can leave the phone by accident.
+- `day` is the day the app shows it under, which can differ from the date in `at` for a snack after midnight.
+- `at` is local time with its offset, to the second. `Z` is refused, because it hides the local time.
+
+| Switch | Kind | Fields |
+|---|---|---|
+| nutrition | `food_entry` | `day`, `at`, `name`, `brand`?, `source`, `amount`?, `unit`?, `weight_mg`?, and the nutrients |
+| nutrition | `nutrition_day` | `day`, `status`: `complete`, `partial` or `fasted` |
+| nutrition | `expenditure_day` | `day`, `energy_cal`: the app's estimate of calories burned |
+| weight | `weigh_in` | `day`, `at`, `weight_g` |
+| weight | `weight_trend_day` | `day`, `weight_g`: the app's trend for that day |
+| goals | `goal` | `effective_from`, `phase`: `bulk`, `cut` or `maintain`, `weekly_change_g`?, `goal_weight_g`? |
+| goals | `targets` | `effective_from`, `every_day`, `training_day`?, `rest_day`?: each holds the nutrients |
+| always sent | `preferences` | `weight_unit`: `kg` or `lb`, `week_starts_on`: `monday`, `sunday` or `saturday`. Only one of these records |
+
+`?` means it can be `null`. The nutrients are `energy_cal`, `protein_mg`, `carbs_mg`, `fat_mg` and `fiber_mg`, and each can be `null`.
+
+- **`energy_cal` is small calories: 1 kcal is 1,000.** The `_mg` fields are thousandths of a gram.
+- A `food_entry` carries its own copy of the nutrition for the amount eaten.
+- `name`, `brand` and `unit` can be any length. The relay strips invisible characters and shortens them to 100, 60 and 30.
+- Limits: dates from 2000 to 2099, weights above 0 and up to 1,000,000 g, other whole numbers from 0 to 100,000,000, `amount` from 0 to 1,000,000, `weekly_change_g` from -10,000 to 10,000. The app must not save anything outside them, because one refused record holds up the whole sync.
+- `source` is a short code such as `usda` or `quick_add`: 1 to 30 lower case letters, digits and `_`.
+- Send at most one `nutrition_day`, `expenditure_day` and `weight_trend_day` per day. No `nutrition_day` is needed for an ordinary day.
+- The app works out the trend and the calories burned. The relay only passes them on, so there is one method, not two.
+- Notes, photos, email and location have no field on purpose.
+
+## Numbers
+The app's screens must follow the same rules, so Claude's answers match them.
+
+- Add up first, then round once. Exact halves round away from zero.
+- Calories show as whole kcal. Macros show in grams with one decimal. Weight shows with one decimal, in kg or lb (1 lb is exactly 453.59237 g).
+- A change in weight is the difference in grams, then rounded.
+- A day with no entries is **missing**, unless it is marked `fasted`, which is a real zero. A `complete` mark on an empty day still means missing.
+- Averages use finished days that were logged or fasted. They leave out missing days, `partial` days and today. If the phone hasn't synced today, the relay counts up to the day of the last sync instead and says so.
+- A nutrient's average uses only the days where at least one entry had a value for it.
+- The goal or targets in force on a day are the ones with the latest `effective_from` on or before it. If two share a date, the higher `rev` wins.
+
+`relay/fixtures/records.json` is made-up data in this format and `expected.json` holds the right answers. Test the app's own sums against them too.
+
+## Sending it
+All requests and answers are JSON. All but the first need `Authorization: Bearer <phone key>`. Errors look like `{"error": "code", "message": "..."}` and never repeat data.
+
+| Request | Body | What it does |
+|---|---|---|
+| `POST /sync/v1/pair` | `setup_code`, `phone_key` | Connects the phone. The phone makes the key: 32 random bytes in base64url without padding, 43 characters. Starts empty, with every switch off |
+| `PUT /sync/v1/sections` | `nutrition`, `weight`, `goals`: true or false | Sets the switches. Off deletes those rows at once. On needs a full sync next |
+| `POST /sync/v1/start` | `format`: 1, `sync_id`, `mode`, `from_rev`, `to_rev`, `phone_time` | Starts a sync, or resumes it if `sync_id` is the one running. Answers with `parts_received` and `received_through` |
+| `POST /sync/v1/records` | `sync_id`, `part`, `records` | Sends part 1, 2, 3 and so on, up to 200 records and 512 KB each. Records go in order of `rev`, then `kind`, then `id`, across the whole sync |
+| `POST /sync/v1/finish` | `sync_id`, `parts`, `current_rev` | Checks that every part arrived. `current_rev` is the app's counter at this moment. The copy counts as complete only if nothing changed since `start`; if `complete` comes back false, run a normal sync straight away |
+| `GET /sync/v1/status` | | Switches, `synced_rev`, `complete`, `data_as_of`, the running sync and how many records of each kind are held |
+| `POST /sync/v1/sign-in-code` | | Makes the code the owner types when connecting Claude |
+| `DELETE /sync/v1/copy` | | Disconnects: deletes everything and ends Claude's access |
+
+**A normal sync** uses mode `changes`. `from_rev` is the `synced_rev` from the last finished sync. `to_rev` is the counter now. Send every record whose `rev` is above `from_rev` and up to `to_rev`, only for kinds that are switched on, plus `preferences`.
+
+**A full sync** uses mode `full` with `from_rev` 0. It empties the copy, then sends every record that isn't deleted. It is needed the first time, after turning a switch on, after restoring a backup, and whenever `start` answers `full_sync_needed`.
+
+**When something goes wrong**
+- No answer: send the same request again. Every request is safe to repeat.
+- The app was closed halfway: call `start` with the same `sync_id` and revs, then send the records that come after `received_through` (its `rev`, `kind` and `id`) as part `parts_received` + 1. A record that changed meanwhile has a `rev` above `to_rev`, so leave it for the next sync.
+- `sync_not_running`: a newer sync or a switch replaced this one. Start again with a new `sync_id`.
+- `not_connected` (401): the key was cancelled by changing or removing the setup code, or by a disconnect. Deleting the copy still works after the code changed. Set the phone up again.
+
+## Changing the format
+Adding a kind or a field needs both sides updated, relay first. Anything that changes the meaning of what is already there needs a new `format` number, and the relay must keep accepting the old one until the phone has updated.
