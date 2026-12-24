@@ -1,6 +1,6 @@
 # How Claude connects to The Lab
 
-Status: design only, nothing is built. The owner approved keeping a private copy of the data on the relay on 2026-12-24 (see "Owner's OK").
+Status: the relay and its food and weight tools are built in `relay/` and tested on made-up data (C1b). It is not online, and no real data has gone near it. The owner approved keeping a private copy of the data on the relay on 2026-12-24 (see "Owner's OK").
 
 ## Decision
 Build a connector (a private MCP server) that the owner's normal Claude app uses. Do not build a chatbot into The Lab for now.
@@ -54,7 +54,7 @@ One write tool, `propose_change`:
 - Each proposal has a permanent ID, and the app saves the change and the approval together, so a retry or a crash can't log a meal twice.
 - Proposals expire after 14 days.
 
-Tools arrive with their data: food and weight in piece C1, workouts in C2, habits with H3.
+Tools arrive with their data: food and weight in piece C1, workouts in C2, habits with H3. `list_proposals` and `propose_change` arrive with C1d. So far `get_overview`, `get_nutrition`, `search_food_log` and `get_weight_trend` exist.
 
 ## Inside the app
 - An **Ask Claude** button on the main screens opens Android's share sheet with a short text summary of that screen. It needs no relay, so it ships first. The owner sees the text before sharing it, and nothing is sent without that tap.
@@ -63,16 +63,18 @@ Tools arrive with their data: food and weight in piece C1, workouts in C2, habit
 
 ## Security
 - **Phone to relay.** The app sets itself up once, with a single-use setup code. It then uses a random 256-bit key that is encrypted with Android Keystore on the phone. The relay stores only a hash.
-- **Claude to relay.** OAuth with PKCE, using Cloudflare's [workers-oauth-provider](https://github.com/cloudflare/workers-oauth-provider). The sign-in page asks for a code shown in The Lab that works once, lasts 10 minutes, and dies after 5 wrong tries. Only Claude's [documented callback address](https://claude.com/docs/connectors/building/authentication.md) is accepted.
+- **Claude to relay.** OAuth with PKCE, using Cloudflare's [workers-oauth-provider](https://github.com/cloudflare/workers-oauth-provider). The sign-in page asks for a code shown in The Lab that works once, lasts 10 minutes, and dies after 5 wrong tries. Only Claude's [documented callback address](https://claude.com/docs/connectors/building/authentication.md) is accepted, and only an app that identifies itself from claude.ai. No other app can register. This leaves out Claude Code, which signs in through a different address.
 - **Never use "No sign-in".** With it, anyone who has the address could read everything.
 - **Only listed fields are copied.** No email, location or photos, and free-text notes stay on the phone. Names the owner types (foods, recipes, routines, habits) and time zone offsets are copied, so those can hint at people or places.
-- **Lost phone or reinstall.** The phone's key can't be moved. A new setup code, made from the Cloudflare account, cancels the old key and starts a full resync. If the phone is gone, deleting the Worker and its database in the Cloudflare dashboard cuts off all access. The setup guide covers both.
+- **Lost phone or reinstall.** The phone's key can't be moved. A new setup code, made from the Cloudflare account, cancels the old key and Claude's access at once, and starts a full resync. If the phone is gone, deleting the Worker and its database in the Cloudflare dashboard cuts off all access. The setup guide covers both.
 - **No data in logs.** The relay logs only the time, tool name and success or failure.
 - **Text in the data is not trusted.** Food names from public databases could contain instructions aimed at Claude. Public food names are cleaned, shortened and marked as data. In The Lab the worst case is a bad proposal to reject. But other tools switched on in the same chat, such as web search or email, could be tricked into sending data out, so the setup guide advises keeping other connectors off in these chats.
 - **This repo is public.** The relay's address, account IDs and keys stay out of it. Tests use made-up data.
 - **Leaving.** Disconnect deletes the copy and cancels Claude's access. If the relay can't be reached, the app says it isn't done and keeps retrying. Cloudflare keeps [restorable history for 7 days](https://developers.cloudflare.com/d1/platform/limits) on the free plan, reachable only from the owner's Cloudflare account, and the disconnect screen says so. Anything already in a Claude chat stays there until that chat is deleted.
 
 ## What saved data must support (piece F2)
+The exact fields, units and rounding are in `docs/SYNC_FORMAT.md`.
+
 1. A permanent unique ID on every record.
 2. A change counter on every record, and a marker when one is deleted, so a sync sends only what changed.
 3. Targets, routines and habit schedules saved as dated versions, never overwritten.
@@ -85,7 +87,7 @@ Tools arrive with their data: food and weight in piece C1, workouts in C2, habit
 | Step | Done when |
 |---|---|
 | C1a Ask Claude button | The shared summary matches the numbers on the screen |
-| C1b Relay and read tools | On made-up data, every tool's numbers match the app's, and requests without a valid sign-in are refused |
+| C1b Relay and read tools (built) | On made-up data, every tool's numbers match the app's, and requests without a valid sign-in are refused |
 | C1c Sync and connection screen | Going offline loses nothing, syncing twice adds no duplicates, an interrupted sync is reported as incomplete, a reinstall can reconnect, and switching a kind off or disconnecting leaves none of its rows |
 | C1d Proposals | Nothing changes without Approve, existing history is identical before and after, and a repeated or interrupted proposal adds one entry |
 | C2 Workout tools and proposals | Same checks, for lifting |
