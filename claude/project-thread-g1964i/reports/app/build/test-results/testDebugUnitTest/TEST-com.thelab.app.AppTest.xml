@@ -1,15 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.AppTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-24T19:27:20.061Z" hostname="ip-10-0-131-34" time="25.908">
+<testsuite name="com.thelab.app.AppTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-24T19:53:46.074Z" hostname="runnervmdxvd2" time="46.315">
   <properties/>
-  <testcase name="largeTextStillFits" classname="com.thelab.app.AppTest" time="17.025"/>
-  <testcase name="everyTabOpensInDarkMode" classname="com.thelab.app.AppTest" time="2.325"/>
-  <testcase name="todayCardOpensItsTabAndBackReturns" classname="com.thelab.app.AppTest" time="0.84"/>
-  <testcase name="doubleTappingTheGearOpensSettingsOnce" classname="com.thelab.app.AppTest" time="0.322"/>
-  <testcase name="everyTabOpens" classname="com.thelab.app.AppTest" time="1.607"/>
-  <testcase name="hidingAFeatureIsRememberedAndCanBeUndone" classname="com.thelab.app.AppTest" time="2.429"/>
-  <testcase name="asksForNoUnexpectedPermissions" classname="com.thelab.app.AppTest" time="0.121"/>
-  <testcase name="tabIsRememberedWhenAndroidRestartsTheScreen" classname="com.thelab.app.AppTest" time="0.259"/>
+  <testcase name="largeTextStillFits" classname="com.thelab.app.AppTest" time="24.751"/>
+  <testcase name="everyTabOpensInDarkMode" classname="com.thelab.app.AppTest" time="4.687"/>
+  <testcase name="todayCardOpensItsTabAndBackReturns" classname="com.thelab.app.AppTest" time="2.678"/>
+  <testcase name="doubleTappingTheGearOpensSettingsOnce" classname="com.thelab.app.AppTest" time="1.294"/>
+  <testcase name="everyTabOpens" classname="com.thelab.app.AppTest" time="4.012"/>
+  <testcase name="hidingAFeatureIsRememberedAndCanBeUndone" classname="com.thelab.app.AppTest" time="6.137"/>
+  <testcase name="asksForNoUnexpectedPermissions" classname="com.thelab.app.AppTest" time="0.346"/>
+  <testcase name="tabIsRememberedWhenAndroidRestartsTheScreen" classname="com.thelab.app.AppTest" time="0.982"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
 ]]></system-err>
 </testsuite>

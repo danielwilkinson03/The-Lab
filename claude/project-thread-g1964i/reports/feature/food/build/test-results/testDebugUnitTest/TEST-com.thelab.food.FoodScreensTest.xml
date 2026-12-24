@@ -1,17 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.FoodScreensTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-24T19:27:12.342Z" hostname="ip-10-0-131-34" time="39.408">
+<testsuite name="com.thelab.food.FoodScreensTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-24T19:54:22.123Z" hostname="runnervmdxvd2" time="42.805">
   <properties/>
-  <testcase name="showsBrandsClosestMatchesAndNothing" classname="com.thelab.food.FoodScreensTest" time="18.015"/>
-  <testcase name="showMoreListsTheRest" classname="com.thelab.food.FoodScreensTest" time="2.374"/>
-  <testcase name="dark" classname="com.thelab.food.FoodScreensTest" time="1.802"/>
-  <testcase name="light" classname="com.thelab.food.FoodScreensTest" time="4.39"/>
-  <testcase name="largeText" classname="com.thelab.food.FoodScreensTest" time="2.48"/>
-  <testcase name="startsFromLastTimesAmountAndIgnoresImpossibleOnes" classname="com.thelab.food.FoodScreensTest" time="4.094"/>
+  <testcase name="saysSoWhenAFoodIsGone" classname="com.thelab.food.FoodScreensTest" time="12.658"/>
+  <testcase name="showsBrandsClosestMatchesAndNothing" classname="com.thelab.food.FoodScreensTest" time="4.989"/>
+  <testcase name="showMoreListsTheRest" classname="com.thelab.food.FoodScreensTest" time="2.942"/>
+  <testcase name="dark" classname="com.thelab.food.FoodScreensTest" time="4.594"/>
+  <testcase name="light" classname="com.thelab.food.FoodScreensTest" time="7.953"/>
+  <testcase name="largeText" classname="com.thelab.food.FoodScreensTest" time="3.405"/>
+  <testcase name="startsFromLastTimesAmountAndIgnoresImpossibleOnes" classname="com.thelab.food.FoodScreensTest" time="5.248"/>
+  <testcase name="oneLetterIsNotASearchYet" classname="com.thelab.food.FoodScreensTest" time="0.087"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call close. 
