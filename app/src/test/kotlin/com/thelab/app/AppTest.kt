@@ -18,6 +18,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import com.thelab.core.data.CUSTOM_FOOD
+import com.thelab.core.data.CustomFood
 import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.FoodEntry
 import com.thelab.core.data.LabStore
@@ -204,6 +206,28 @@ class AppTest {
     }
 
     @Test
+    fun aBarcodeLeadsToLoggingItsFood() {
+        val store = LabStore.of(app.activity)
+        val bar = CustomFood("Made-up bar", null, "36000291452", "1 bar", 60_000, null, Nutrients(250_000, 20_000, 23_000, 9_000, null))
+        runBlocking { store.edit { add(CUSTOM_FOOD, bar) } }
+        tapTab("Food")
+        app.onNodeWithText("Add food").performClick()
+        app.onNodeWithText("Scan").performClick()
+        // There is no camera here, which is also what the owner sees after refusing it.
+        waitFor("Scanning needs the camera")
+        app.onNodeWithText("Type the number").performClick()
+        app.onNodeWithText("Number under the bars").performTextInput("036000291452")
+        app.onNodeWithText("Find food").performClick()
+        app.waitUntil(30_000) { app.onAllNodes(hasText("How much?")).fetchSemanticsNodes().isNotEmpty() }
+        app.onNodeWithText("Made-up bar").assertIsDisplayed()
+        app.onNode(isRoot()).saveScreenshot("scanned-food-to-log")
+        app.onNodeWithContentDescription("Log").performClick()
+        // Back to the scanner, ready for the next package.
+        waitFor("Number under the bars")
+        assertEquals(listOf("Made-up bar" to 250_000L), runBlocking { store.read { all(FOOD_ENTRY) } }.map { it.data.name to it.data.energyCal })
+    }
+
+    @Test
     fun aFoodTypedInsideARecipeAndTheRecipeAreBothKept() {
         tapTab("Food")
         app.onNodeWithText("Add food").performClick()
@@ -263,6 +287,8 @@ class AppTest {
             "android.permission.ACCESS_NETWORK_STATE",
             "android.permission.RECEIVE_BOOT_COMPLETED",
         )
-        assertEquals(syncToTheOwnersRelay, requested - addedByAndroidX)
+        // It also looks up unknown barcodes, with the internet permission above.
+        val barcodeScanner = "android.permission.CAMERA"
+        assertEquals(syncToTheOwnersRelay + barcodeScanner, requested - addedByAndroidX)
     }
 }

@@ -1,6 +1,7 @@
 [versions]
 activity = "1.13.1"
 agp = "9.5.3"
+camera = "1.7.0"
 compose-bom = "2026.12.00"
 coroutines = "1.9.0"
 junit = "4.13.2"
@@ -10,9 +11,13 @@ lifecycle = "2.11.1"
 navigation3 = "1.2.2"
 robolectric = "4.18.1"
 roborazzi = "1.83.0"
+zxing-cpp = "3.2.2"
 
 [libraries]
 activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
+camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camera" }
+camera-compose = { module = "androidx.camera:camera-compose", version.ref = "camera" }
+camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "camera" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
 compose-foundation = { module = "androidx.compose.foundation:foundation" }
 compose-material3 = { module = "androidx.compose.material3:material3" }
@@ -30,6 +35,7 @@ navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref =
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
 roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "roborazzi" }
+zxing-cpp = { module = "io.github.zxing-cpp:android", version.ref = "zxing-cpp" }
 
 # Used by build-logic only
 plugin-android = { module = "com.android.tools.build:gradle", version.ref = "agp" }
