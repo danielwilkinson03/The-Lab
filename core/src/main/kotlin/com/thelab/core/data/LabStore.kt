@@ -280,11 +280,24 @@ class Editor internal constructor(db: SQLiteDatabase, private val now: Long) : R
             next++
             savedTogether.forEach { put(it.copy(rev = next)) }
         }
+        keepBases(here, backup.records, replaced)
         // Brought back just now, so an older backup can't delete them again.
         if (bringBackDeleted) plan.deletedHere.forEach {
             db.execSQL("UPDATE records SET saved_at = ? WHERE kind = ? AND id = ?", arrayOf<Any>(maxOf(now, find(it.kind, it.id)!!.savedAt), it.kind, it.id))
         }
         setState("rev", next.toString())
+    }
+
+    /** A waiting proposal names what it was based on by change number, so it has to follow the new numbers. */
+    private fun keepBases(here: List<RawRecord>, inBackup: List<RawRecord>, restored: Set<Pair<String, String>>) {
+        for (record in raw("kind = ? AND json IS NOT NULL", arrayOf(PROPOSAL.name), "rev")) {
+            val proposal = PROPOSAL.fromJson(record.json!!)
+            if (proposal.status != Proposal.Status.WAITING || proposal.baseRev == null) continue
+            val numberedBefore = if ((record.kind to record.id) in restored) inBackup else here
+            val base = numberedBefore.firstOrNull { it.kind == proposal.type && it.rev == proposal.baseRev } ?: continue
+            val now = find(base.kind, base.id)?.takeIf { it.json == base.json } ?: continue
+            put(record.copy(json = PROPOSAL.toJson(proposal.copy(baseRev = now.rev)).toString()))
+        }
     }
 
     internal fun backedUp(at: OffsetDateTime, rev: Long) {
@@ -300,7 +313,7 @@ internal fun SQLiteDatabase.setState(name: String, value: String) =
 
 internal fun newId() = UUID.randomUUID().toString()
 
-private val ID = Regex("[A-Za-z0-9_-]{8,64}")
+internal val ID = Regex("[A-Za-z0-9_-]{8,64}")
 
 private fun JsonObject.text(field: String) = (this[field] as? JsonPrimitive)?.contentOrNull
 
