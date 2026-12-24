@@ -104,7 +104,7 @@ jobs:
   pictures:
     name: Save the pictures to the ci-screenshots branch
     needs: [build, phone]
-    if: always()
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
