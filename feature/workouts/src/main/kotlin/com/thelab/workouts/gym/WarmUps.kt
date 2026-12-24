@@ -9,7 +9,7 @@ data class WarmUpSet(val weightG: Long, val reps: Long)
 private const val LIGHT_G = 7_500L
 
 /** From here on, one heavy single makes the last jump smaller. */
-private const val HEAVY_G = 80_000L
+private const val HEAVY_G = 100_000L
 
 /**
  * Warm-up sets for a first working set of [workingG], with weights that [loads] has and that are quick to put on: the
