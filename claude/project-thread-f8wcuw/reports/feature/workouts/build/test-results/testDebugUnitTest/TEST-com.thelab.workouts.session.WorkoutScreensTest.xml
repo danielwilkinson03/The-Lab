@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.session.WorkoutScreensTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-24T23:20:10.156Z" hostname="runnervmdxvd2" time="55.647">
+<testsuite name="com.thelab.workouts.session.WorkoutScreensTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-24T23:40:58.502Z" hostname="runnervmdxvd2" time="44.782">
   <properties/>
-  <testcase name="aWorkoutWithoutAPlanStartsFromNothing" classname="com.thelab.workouts.session.WorkoutScreensTest" time="6.58"/>
-  <testcase name="everyPlannedSetTakesOneTapAndIsSavedAtOnce" classname="com.thelab.workouts.session.WorkoutScreensTest" time="13.966"/>
-  <testcase name="dark" classname="com.thelab.workouts.session.WorkoutScreensTest" time="3.506"/>
-  <testcase name="light" classname="com.thelab.workouts.session.WorkoutScreensTest" time="3.575"/>
-  <testcase name="everythingCanBeChangedForTodayOrFromNowOn" classname="com.thelab.workouts.session.WorkoutScreensTest" time="6.643"/>
-  <testcase name="aDoubleTapLogsOneSet" classname="com.thelab.workouts.session.WorkoutScreensTest" time="2.489"/>
-  <testcase name="largeText" classname="com.thelab.workouts.session.WorkoutScreensTest" time="3.838"/>
-  <testcase name="numbersCanBeTypedAndCarryOver" classname="com.thelab.workouts.session.WorkoutScreensTest" time="3.921"/>
-  <testcase name="aDeletedWorkoutComesBack" classname="com.thelab.workouts.session.WorkoutScreensTest" time="3.183"/>
-  <testcase name="aNoteIsKeptWithTheExercise" classname="com.thelab.workouts.session.WorkoutScreensTest" time="1.578"/>
-  <testcase name="aMistakeCanBeTakenBackOnItsOwnRow" classname="com.thelab.workouts.session.WorkoutScreensTest" time="1.218"/>
-  <testcase name="timeDistanceAndBodyweightCanBeTyped" classname="com.thelab.workouts.session.WorkoutScreensTest" time="5.138"/>
+  <testcase name="aWorkoutWithoutAPlanStartsFromNothing" classname="com.thelab.workouts.session.WorkoutScreensTest" time="4.961"/>
+  <testcase name="everyPlannedSetTakesOneTapAndIsSavedAtOnce" classname="com.thelab.workouts.session.WorkoutScreensTest" time="11.976"/>
+  <testcase name="dark" classname="com.thelab.workouts.session.WorkoutScreensTest" time="2.794"/>
+  <testcase name="light" classname="com.thelab.workouts.session.WorkoutScreensTest" time="2.863"/>
+  <testcase name="everythingCanBeChangedForTodayOrFromNowOn" classname="com.thelab.workouts.session.WorkoutScreensTest" time="5.194"/>
+  <testcase name="aDoubleTapLogsOneSet" classname="com.thelab.workouts.session.WorkoutScreensTest" time="2.14"/>
+  <testcase name="largeText" classname="com.thelab.workouts.session.WorkoutScreensTest" time="3.007"/>
+  <testcase name="numbersCanBeTypedAndCarryOver" classname="com.thelab.workouts.session.WorkoutScreensTest" time="2.979"/>
+  <testcase name="aDeletedWorkoutComesBack" classname="com.thelab.workouts.session.WorkoutScreensTest" time="2.588"/>
+  <testcase name="aNoteIsKeptWithTheExercise" classname="com.thelab.workouts.session.WorkoutScreensTest" time="1.212"/>
+  <testcase name="aMistakeCanBeTakenBackOnItsOwnRow" classname="com.thelab.workouts.session.WorkoutScreensTest" time="0.943"/>
+  <testcase name="timeDistanceAndBodyweightCanBeTyped" classname="com.thelab.workouts.session.WorkoutScreensTest" time="4.122"/>
   <system-out><![CDATA[Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
 Roborazzi: View.captureToImage Could not find window for view. Falling back to View#draw instead of PixelCopy(If you are using Material3 dialogs, this is expected).
 ]]></system-out>
@@ -39,7 +39,18 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 

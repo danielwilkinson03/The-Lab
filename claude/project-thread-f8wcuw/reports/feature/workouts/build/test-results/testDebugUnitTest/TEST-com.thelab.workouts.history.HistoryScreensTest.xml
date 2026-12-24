@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.history.HistoryScreensTest" tests="10" skipped="0" failures="8" errors="0" timestamp="2026-12-24T23:17:59.828Z" hostname="runnervmdxvd2" time="86.634">
+<testsuite name="com.thelab.workouts.history.HistoryScreensTest" tests="10" skipped="0" failures="8" errors="0" timestamp="2026-12-24T23:39:04.852Z" hostname="runnervmdxvd2" time="83.598">
   <properties/>
-  <testcase name="nothingLoggedYet" classname="com.thelab.workouts.history.HistoryScreensTest" time="12.149">
+  <testcase name="nothingLoggedYet" classname="com.thelab.workouts.history.HistoryScreensTest" time="11.566">
     <failure message="androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms" type="androidx.compose.ui.test.ComposeTimeoutException">androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms
 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:1017)
 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:506)
@@ -68,7 +68,7 @@
 	at java.base/java.lang.Thread.run(Thread.java:1583)
 </failure>
   </testcase>
-  <testcase name="aDeletedWorkoutIsNotAnEmptyOne" classname="com.thelab.workouts.history.HistoryScreensTest" time="10.177">
+  <testcase name="aDeletedWorkoutIsNotAnEmptyOne" classname="com.thelab.workouts.history.HistoryScreensTest" time="10.076">
     <failure message="androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms" type="androidx.compose.ui.test.ComposeTimeoutException">androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms
 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:1017)
 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:506)
@@ -134,8 +134,8 @@
 	at java.base/java.lang.Thread.run(Thread.java:1583)
 </failure>
   </testcase>
-  <testcase name="setsReadTheWayPeopleSayThem" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.055"/>
-  <testcase name="anExerciseWithoutHistorySaysSo" classname="com.thelab.workouts.history.HistoryScreensTest" time="10.072">
+  <testcase name="setsReadTheWayPeopleSayThem" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.054"/>
+  <testcase name="anExerciseWithoutHistorySaysSo" classname="com.thelab.workouts.history.HistoryScreensTest" time="10.055">
     <failure message="androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms" type="androidx.compose.ui.test.ComposeTimeoutException">androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms
 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:1017)
 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:506)
@@ -201,8 +201,8 @@
 	at java.base/java.lang.Thread.run(Thread.java:1583)
 </failure>
   </testcase>
-  <testcase name="earlierWorkoutsCanBeShown" classname="com.thelab.workouts.history.HistoryScreensTest" time="1.068"/>
-  <testcase name="dark" classname="com.thelab.workouts.history.HistoryScreensTest" time="13.561">
+  <testcase name="earlierWorkoutsCanBeShown" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.867"/>
+  <testcase name="dark" classname="com.thelab.workouts.history.HistoryScreensTest" time="12.696">
     <failure message="androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms" type="androidx.compose.ui.test.ComposeTimeoutException">androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms
 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:1017)
 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:506)
@@ -269,7 +269,7 @@
 	at java.base/java.lang.Thread.run(Thread.java:1583)
 </failure>
   </testcase>
-  <testcase name="light" classname="com.thelab.workouts.history.HistoryScreensTest" time="13.644">
+  <testcase name="light" classname="com.thelab.workouts.history.HistoryScreensTest" time="12.95">
     <failure message="androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms" type="androidx.compose.ui.test.ComposeTimeoutException">androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms
 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:1017)
 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:506)
@@ -336,7 +336,7 @@
 	at java.base/java.lang.Thread.run(Thread.java:1583)
 </failure>
   </testcase>
-  <testcase name="largeText" classname="com.thelab.workouts.history.HistoryScreensTest" time="14.275">
+  <testcase name="largeText" classname="com.thelab.workouts.history.HistoryScreensTest" time="14.012">
     <failure message="androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms" type="androidx.compose.ui.test.ComposeTimeoutException">androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms
 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:1017)
 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:506)
@@ -403,7 +403,7 @@
 	at java.base/java.lang.Thread.run(Thread.java:1583)
 </failure>
   </testcase>
-  <testcase name="weeksGoBackAndForth" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.126">
+  <testcase name="weeksGoBackAndForth" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.111">
     <failure message="java.lang.AssertionError: Semantic Node has no parent layout with a Scroll SemanticsAction" type="java.lang.AssertionError">java.lang.AssertionError: Semantic Node has no parent layout with a Scroll SemanticsAction
 	at androidx.compose.ui.test.ActionsKt.scrollToNode(Actions.kt:108)
 	at androidx.compose.ui.test.ActionsKt.performScrollTo(Actions.kt:85)
@@ -469,7 +469,7 @@
 	at java.base/java.lang.Thread.run(Thread.java:1583)
 </failure>
   </testcase>
-  <testcase name="hiddenPartsAreGone" classname="com.thelab.workouts.history.HistoryScreensTest" time="11.495">
+  <testcase name="hiddenPartsAreGone" classname="com.thelab.workouts.history.HistoryScreensTest" time="11.207">
     <failure message="androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms" type="androidx.compose.ui.test.ComposeTimeoutException">androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms
 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:1017)
 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:506)
@@ -537,17 +537,18 @@
   </testcase>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
@@ -558,11 +559,6 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
@@ -571,6 +567,11 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 ]]></system-err>
 </testsuite>

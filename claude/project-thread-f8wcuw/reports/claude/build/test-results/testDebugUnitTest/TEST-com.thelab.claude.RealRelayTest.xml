@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.claude.RealRelayTest" tests="19" skipped="19" failures="0" errors="0" timestamp="2026-12-24T23:14:28.233Z" hostname="runnervmdxvd2" time="18.047">
+<testsuite name="com.thelab.claude.RealRelayTest" tests="19" skipped="19" failures="0" errors="0" timestamp="2026-12-24T23:36:11.463Z" hostname="runnervmdxvd2" time="14.828">
   <properties/>
-  <testcase name="suggestionsAreSavedBeforeTheRelayDeletesThem" classname="com.thelab.claude.RealRelayTest" time="11.029">
+  <testcase name="suggestionsAreSavedBeforeTheRelayDeletesThem" classname="com.thelab.claude.RealRelayTest" time="8.437">
     <skipped message="org.junit.AssumptionViolatedException: needs scripts/test_sync.sh" type="org.junit.AssumptionViolatedException">org.junit.AssumptionViolatedException: needs scripts/test_sync.sh
 	at org.junit.Assume.assumeTrue(Assume.java:68)
 	at com.thelab.claude.RealRelayTest.setUp(RealRelayTest.kt:127)
@@ -32,7 +32,7 @@
 	at java.base/java.lang.Thread.run(Thread.java:1583)
 </skipped>
   </testcase>
-  <testcase name="aRebuildThatWasCutOffDoesNotLookUpToDate" classname="com.thelab.claude.RealRelayTest" time="0.153">
+  <testcase name="aRebuildThatWasCutOffDoesNotLookUpToDate" classname="com.thelab.claude.RealRelayTest" time="0.197">
     <skipped message="org.junit.AssumptionViolatedException: needs scripts/test_sync.sh" type="org.junit.AssumptionViolatedException">org.junit.AssumptionViolatedException: needs scripts/test_sync.sh
 	at org.junit.Assume.assumeTrue(Assume.java:68)
 	at com.thelab.claude.RealRelayTest.setUp(RealRelayTest.kt:127)
@@ -63,7 +63,7 @@
 	at java.base/java.lang.Thread.run(Thread.java:1583)
 </skipped>
   </testcase>
-  <testcase name="whatClaudeSuggestsIsAddedOnceItIsApproved" classname="com.thelab.claude.RealRelayTest" time="0.094">
+  <testcase name="whatClaudeSuggestsIsAddedOnceItIsApproved" classname="com.thelab.claude.RealRelayTest" time="0.119">
     <skipped message="org.junit.AssumptionViolatedException: needs scripts/test_sync.sh" type="org.junit.AssumptionViolatedException">org.junit.AssumptionViolatedException: needs scripts/test_sync.sh
 	at org.junit.Assume.assumeTrue(Assume.java:68)
 	at com.thelab.claude.RealRelayTest.setUp(RealRelayTest.kt:127)
@@ -94,7 +94,7 @@
 	at java.base/java.lang.Thread.run(Thread.java:1583)
 </skipped>
   </testcase>
-  <testcase name="theUnitTheScreensUseIsSentEvenIfItWasNeverPicked" classname="com.thelab.claude.RealRelayTest" time="0.093">
+  <testcase name="theUnitTheScreensUseIsSentEvenIfItWasNeverPicked" classname="com.thelab.claude.RealRelayTest" time="0.118">
     <skipped message="org.junit.AssumptionViolatedException: needs scripts/test_sync.sh" type="org.junit.AssumptionViolatedException">org.junit.AssumptionViolatedException: needs scripts/test_sync.sh
 	at org.junit.Assume.assumeTrue(Assume.java:68)
 	at com.thelab.claude.RealRelayTest.setUp(RealRelayTest.kt:127)
@@ -125,7 +125,7 @@
 	at java.base/java.lang.Thread.run(Thread.java:1583)
 </skipped>
   </testcase>
-  <testcase name="aSignInCodeCanBeMade" classname="com.thelab.claude.RealRelayTest" time="0.101">
+  <testcase name="aSignInCodeCanBeMade" classname="com.thelab.claude.RealRelayTest" time="0.102">
     <skipped message="org.junit.AssumptionViolatedException: needs scripts/test_sync.sh" type="org.junit.AssumptionViolatedException">org.junit.AssumptionViolatedException: needs scripts/test_sync.sh
 	at org.junit.Assume.assumeTrue(Assume.java:68)
 	at com.thelab.claude.RealRelayTest.setUp(RealRelayTest.kt:127)
@@ -156,7 +156,7 @@
 	at java.base/java.lang.Thread.run(Thread.java:1583)
 </skipped>
   </testcase>
-  <testcase name="loggingDuringASyncIsIncludedBeforeItCountsAsDone" classname="com.thelab.claude.RealRelayTest" time="0.086">
+  <testcase name="loggingDuringASyncIsIncludedBeforeItCountsAsDone" classname="com.thelab.claude.RealRelayTest" time="0.073">
     <skipped message="org.junit.AssumptionViolatedException: needs scripts/test_sync.sh" type="org.junit.AssumptionViolatedException">org.junit.AssumptionViolatedException: needs scripts/test_sync.sh
 	at org.junit.Assume.assumeTrue(Assume.java:68)
 	at com.thelab.claude.RealRelayTest.setUp(RealRelayTest.kt:127)
@@ -187,7 +187,7 @@
 	at java.base/java.lang.Thread.run(Thread.java:1583)
 </skipped>
   </testcase>
-  <testcase name="aLostAnswerDuringSetupDoesNotWasteTheCode" classname="com.thelab.claude.RealRelayTest" time="0.057">
+  <testcase name="aLostAnswerDuringSetupDoesNotWasteTheCode" classname="com.thelab.claude.RealRelayTest" time="0.088">
     <skipped message="org.junit.AssumptionViolatedException: needs scripts/test_sync.sh" type="org.junit.AssumptionViolatedException">org.junit.AssumptionViolatedException: needs scripts/test_sync.sh
 	at org.junit.Assume.assumeTrue(Assume.java:68)
 	at com.thelab.claude.RealRelayTest.setUp(RealRelayTest.kt:127)
@@ -218,7 +218,7 @@
 	at java.base/java.lang.Thread.run(Thread.java:1583)
 </skipped>
   </testcase>
-  <testcase name="aSwitchFlippedWhileConnectingCounts" classname="com.thelab.claude.RealRelayTest" time="0.058">
+  <testcase name="aSwitchFlippedWhileConnectingCounts" classname="com.thelab.claude.RealRelayTest" time="0.092">
     <skipped message="org.junit.AssumptionViolatedException: needs scripts/test_sync.sh" type="org.junit.AssumptionViolatedException">org.junit.AssumptionViolatedException: needs scripts/test_sync.sh
 	at org.junit.Assume.assumeTrue(Assume.java:68)
 	at com.thelab.claude.RealRelayTest.setUp(RealRelayTest.kt:127)
@@ -249,7 +249,7 @@
 	at java.base/java.lang.Thread.run(Thread.java:1583)
 </skipped>
   </testcase>
-  <testcase name="aReinstalledAppReconnectsWithANewCode" classname="com.thelab.claude.RealRelayTest" time="0.06">
+  <testcase name="aReinstalledAppReconnectsWithANewCode" classname="com.thelab.claude.RealRelayTest" time="0.043">
     <skipped message="org.junit.AssumptionViolatedException: needs scripts/test_sync.sh" type="org.junit.AssumptionViolatedException">org.junit.AssumptionViolatedException: needs scripts/test_sync.sh
 	at org.junit.Assume.assumeTrue(Assume.java:68)
 	at com.thelab.claude.RealRelayTest.setUp(RealRelayTest.kt:127)
@@ -280,7 +280,7 @@
 	at java.base/java.lang.Thread.run(Thread.java:1583)
 </skipped>
   </testcase>
-  <testcase name="goingOfflineAtAnyPointLosesNothing" classname="com.thelab.claude.RealRelayTest" time="0.061">
+  <testcase name="goingOfflineAtAnyPointLosesNothing" classname="com.thelab.claude.RealRelayTest" time="0.033">
     <skipped message="org.junit.AssumptionViolatedException: needs scripts/test_sync.sh" type="org.junit.AssumptionViolatedException">org.junit.AssumptionViolatedException: needs scripts/test_sync.sh
 	at org.junit.Assume.assumeTrue(Assume.java:68)
 	at com.thelab.claude.RealRelayTest.setUp(RealRelayTest.kt:127)
@@ -311,7 +311,7 @@
 	at java.base/java.lang.Thread.run(Thread.java:1583)
 </skipped>
   </testcase>
-  <testcase name="disconnectingDuringASyncStopsIt" classname="com.thelab.claude.RealRelayTest" time="0.059">
+  <testcase name="disconnectingDuringASyncStopsIt" classname="com.thelab.claude.RealRelayTest" time="0.044">
     <skipped message="org.junit.AssumptionViolatedException: needs scripts/test_sync.sh" type="org.junit.AssumptionViolatedException">org.junit.AssumptionViolatedException: needs scripts/test_sync.sh
 	at org.junit.Assume.assumeTrue(Assume.java:68)
 	at com.thelab.claude.RealRelayTest.setUp(RealRelayTest.kt:127)
@@ -342,7 +342,7 @@
 	at java.base/java.lang.Thread.run(Thread.java:1583)
 </skipped>
   </testcase>
-  <testcase name="everythingArrivesAndSyncingAgainAddsNothing" classname="com.thelab.claude.RealRelayTest" time="0.066">
+  <testcase name="everythingArrivesAndSyncingAgainAddsNothing" classname="com.thelab.claude.RealRelayTest" time="0.054">
     <skipped message="org.junit.AssumptionViolatedException: needs scripts/test_sync.sh" type="org.junit.AssumptionViolatedException">org.junit.AssumptionViolatedException: needs scripts/test_sync.sh
 	at org.junit.Assume.assumeTrue(Assume.java:68)
 	at com.thelab.claude.RealRelayTest.setUp(RealRelayTest.kt:127)
@@ -373,7 +373,7 @@
 	at java.base/java.lang.Thread.run(Thread.java:1583)
 </skipped>
   </testcase>
-  <testcase name="switchingAKindOffDeletesItAndOnBringsItBack" classname="com.thelab.claude.RealRelayTest" time="0.068">
+  <testcase name="switchingAKindOffDeletesItAndOnBringsItBack" classname="com.thelab.claude.RealRelayTest" time="0.037">
     <skipped message="org.junit.AssumptionViolatedException: needs scripts/test_sync.sh" type="org.junit.AssumptionViolatedException">org.junit.AssumptionViolatedException: needs scripts/test_sync.sh
 	at org.junit.Assume.assumeTrue(Assume.java:68)
 	at com.thelab.claude.RealRelayTest.setUp(RealRelayTest.kt:127)
@@ -404,7 +404,7 @@
 	at java.base/java.lang.Thread.run(Thread.java:1583)
 </skipped>
   </testcase>
-  <testcase name="disconnectingDeletesTheCopyEvenIfItTakesAWhile" classname="com.thelab.claude.RealRelayTest" time="0.057">
+  <testcase name="disconnectingDeletesTheCopyEvenIfItTakesAWhile" classname="com.thelab.claude.RealRelayTest" time="0.035">
     <skipped message="org.junit.AssumptionViolatedException: needs scripts/test_sync.sh" type="org.junit.AssumptionViolatedException">org.junit.AssumptionViolatedException: needs scripts/test_sync.sh
 	at org.junit.Assume.assumeTrue(Assume.java:68)
 	at com.thelab.claude.RealRelayTest.setUp(RealRelayTest.kt:127)
@@ -435,7 +435,7 @@
 	at java.base/java.lang.Thread.run(Thread.java:1583)
 </skipped>
   </testcase>
-  <testcase name="disconnectingWhileReconnectingStillDeletesTheCopy" classname="com.thelab.claude.RealRelayTest" time="0.048">
+  <testcase name="disconnectingWhileReconnectingStillDeletesTheCopy" classname="com.thelab.claude.RealRelayTest" time="0.054">
     <skipped message="org.junit.AssumptionViolatedException: needs scripts/test_sync.sh" type="org.junit.AssumptionViolatedException">org.junit.AssumptionViolatedException: needs scripts/test_sync.sh
 	at org.junit.Assume.assumeTrue(Assume.java:68)
 	at com.thelab.claude.RealRelayTest.setUp(RealRelayTest.kt:127)
@@ -466,7 +466,7 @@
 	at java.base/java.lang.Thread.run(Thread.java:1583)
 </skipped>
   </testcase>
-  <testcase name="aPhoneThatWasCutOffCanConnectAgainOrDeleteTheCopy" classname="com.thelab.claude.RealRelayTest" time="0.064">
+  <testcase name="aPhoneThatWasCutOffCanConnectAgainOrDeleteTheCopy" classname="com.thelab.claude.RealRelayTest" time="0.07">
     <skipped message="org.junit.AssumptionViolatedException: needs scripts/test_sync.sh" type="org.junit.AssumptionViolatedException">org.junit.AssumptionViolatedException: needs scripts/test_sync.sh
 	at org.junit.Assume.assumeTrue(Assume.java:68)
 	at com.thelab.claude.RealRelayTest.setUp(RealRelayTest.kt:127)
@@ -497,7 +497,7 @@
 	at java.base/java.lang.Thread.run(Thread.java:1583)
 </skipped>
   </testcase>
-  <testcase name="switchingOffDuringASyncLeavesNothingBehind" classname="com.thelab.claude.RealRelayTest" time="0.041">
+  <testcase name="switchingOffDuringASyncLeavesNothingBehind" classname="com.thelab.claude.RealRelayTest" time="0.073">
     <skipped message="org.junit.AssumptionViolatedException: needs scripts/test_sync.sh" type="org.junit.AssumptionViolatedException">org.junit.AssumptionViolatedException: needs scripts/test_sync.sh
 	at org.junit.Assume.assumeTrue(Assume.java:68)
 	at com.thelab.claude.RealRelayTest.setUp(RealRelayTest.kt:127)
@@ -528,7 +528,7 @@
 	at java.base/java.lang.Thread.run(Thread.java:1583)
 </skipped>
   </testcase>
-  <testcase name="changesAndDeletionsFollow" classname="com.thelab.claude.RealRelayTest" time="0.049">
+  <testcase name="changesAndDeletionsFollow" classname="com.thelab.claude.RealRelayTest" time="0.062">
     <skipped message="org.junit.AssumptionViolatedException: needs scripts/test_sync.sh" type="org.junit.AssumptionViolatedException">org.junit.AssumptionViolatedException: needs scripts/test_sync.sh
 	at org.junit.Assume.assumeTrue(Assume.java:68)
 	at com.thelab.claude.RealRelayTest.setUp(RealRelayTest.kt:127)
@@ -559,7 +559,7 @@
 	at java.base/java.lang.Thread.run(Thread.java:1583)
 </skipped>
   </testcase>
-  <testcase name="anInterruptedFirstSyncIsReportedAndCarriesOnWhereItWas" classname="com.thelab.claude.RealRelayTest" time="0.07">
+  <testcase name="anInterruptedFirstSyncIsReportedAndCarriesOnWhereItWas" classname="com.thelab.claude.RealRelayTest" time="0.065">
     <skipped message="org.junit.AssumptionViolatedException: needs scripts/test_sync.sh" type="org.junit.AssumptionViolatedException">org.junit.AssumptionViolatedException: needs scripts/test_sync.sh
 	at org.junit.Assume.assumeTrue(Assume.java:68)
 	at com.thelab.claude.RealRelayTest.setUp(RealRelayTest.kt:127)

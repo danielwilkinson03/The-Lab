@@ -1,18 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.gym.LoadsTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-24T23:17:59.196Z" hostname="runnervmdxvd2" time="0.616">
+<testsuite name="com.thelab.workouts.gym.LoadsTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-24T23:39:04.319Z" hostname="runnervmdxvd2" time="0.526">
   <properties/>
-  <testcase name="aWeightThatCannotBeMadeBecomesTheClosestLighterOneFirst" classname="com.thelab.workouts.gym.LoadsTest" time="0.016"/>
+  <testcase name="aWeightThatCannotBeMadeBecomesTheClosestLighterOneFirst" classname="com.thelab.workouts.gym.LoadsTest" time="0.017"/>
   <testcase name="aGymInTheOtherUnitKeepsItsOwnPlates" classname="com.thelab.workouts.gym.LoadsTest" time="0.0"/>
-  <testcase name="commonWeights" classname="com.thelab.workouts.gym.LoadsTest" time="0.002"/>
-  <testcase name="warmUpsGetHeavierInStepsThatTheGymHas" classname="com.thelab.workouts.gym.LoadsTest" time="0.004"/>
-  <testcase name="warmUpsAreAlwaysLighterAndLoadable" classname="com.thelab.workouts.gym.LoadsTest" time="0.262"/>
-  <testcase name="eachKindOfEquipment" classname="com.thelab.workouts.gym.LoadsTest" time="0.003"/>
-  <testcase name="whatTheGymDoesNotSayGoesByRoundSteps" classname="com.thelab.workouts.gym.LoadsTest" time="0.003"/>
-  <testcase name="steppingUpAndBackDownGoesThroughTheSameWeights" classname="com.thelab.workouts.gym.LoadsTest" time="0.014"/>
-  <testcase name="everyAnswerMatchesTryingAllCombinations" classname="com.thelab.workouts.gym.LoadsTest" time="0.306"/>
-  <testcase name="aLimitedNumberOfPlatesIsRespected" classname="com.thelab.workouts.gym.LoadsTest" time="0.001"/>
+  <testcase name="commonWeights" classname="com.thelab.workouts.gym.LoadsTest" time="0.005"/>
+  <testcase name="warmUpsGetHeavierInStepsThatTheGymHas" classname="com.thelab.workouts.gym.LoadsTest" time="0.006"/>
+  <testcase name="warmUpsAreAlwaysLighterAndLoadable" classname="com.thelab.workouts.gym.LoadsTest" time="0.225"/>
+  <testcase name="eachKindOfEquipment" classname="com.thelab.workouts.gym.LoadsTest" time="0.001"/>
+  <testcase name="whatTheGymDoesNotSayGoesByRoundSteps" classname="com.thelab.workouts.gym.LoadsTest" time="0.0"/>
+  <testcase name="steppingUpAndBackDownGoesThroughTheSameWeights" classname="com.thelab.workouts.gym.LoadsTest" time="0.01"/>
+  <testcase name="everyAnswerMatchesTryingAllCombinations" classname="com.thelab.workouts.gym.LoadsTest" time="0.259"/>
+  <testcase name="aLimitedNumberOfPlatesIsRespected" classname="com.thelab.workouts.gym.LoadsTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-]]></system-err>
+  <system-err><![CDATA[]]></system-err>
 </testsuite>
