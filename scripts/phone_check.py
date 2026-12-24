@@ -272,7 +272,9 @@ def main(apk, folder):
 
     tap(wait_for("the settings button is visible", described("Settings")))
     wait_for("Settings opens", highest_is("Settings"))
-    adb("shell", "input", "swipe", "500", "1900", "500", "300", "300")
+    # The widget is at the bottom of a page that gets longer with every feature.
+    for _ in range(3):
+        adb("shell", "input", "swipe", "500", "1900", "500", "300", "300")
     widget_steps()
 
     # Opened by a widget first, then by its icon: there must be one copy, still showing the same page.
