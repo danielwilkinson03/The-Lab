@@ -10,7 +10,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.StateRestorationTester
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -72,13 +72,13 @@ class LabShellTest {
 }
 
 @Serializable
-private data object FirstHome : NavKey
+data object FirstHome : NavKey
 
 @Serializable
-private data object FirstDetails : NavKey
+data object FirstDetails : NavKey
 
 @Serializable
-private data object SecondHome : NavKey
+data object SecondHome : NavKey
 
 private object FirstFeature : LabFeature {
     override val home = FirstHome

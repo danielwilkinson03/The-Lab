@@ -3,7 +3,7 @@ Wellness and self-improvement app for diet and macro tracking, weightlifting, an
 
 So far it is an empty shell with four tabs. The Food, Workouts and Habits tabs are placeholders, and nothing saves data yet.
 
-Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37).
+Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 
 ## Commands
 - Test: `./gradlew testDebugUnitTest lintDebug` (run before every commit)

@@ -10,7 +10,10 @@ import androidx.navigation3.runtime.NavKey
  * entirely inside its own module.
  */
 interface LabFeature {
-    /** The tab's first screen. Must be a `@Serializable` object, so Android can reopen the app where it was. */
+    /**
+     * The tab's first screen. This and every other screen's key must be `@Serializable` and not
+     * `private`, so that Android can reopen the app where it was. A private key crashes the app.
+     */
     val home: NavKey
 
     /** The tab's name, kept short enough for the bottom bar. */
