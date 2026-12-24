@@ -157,7 +157,8 @@ class WorkoutScreensTest {
         tap("Start Upper A")
         for ((i, set) in listOf("80 kg × 10", "80 kg × 9", "80 kg × 8", "60 kg × 12", "8 reps", "60 kg × 11", "6 reps").withIndex()) {
             tap("Log $set")
-            compose.waitUntil(10_000) { done().size == i + 1 }
+            // On screen too, or the next tap could still fall inside the pause below.
+            waitFor("${i + 1} of 7 sets done")
             Thread.sleep(700) // The button ignores a double tap.
             compose.mainClock.advanceTimeBy(700)
         }
