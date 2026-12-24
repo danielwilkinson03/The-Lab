@@ -85,6 +85,9 @@ def has_macros(nutrients):
 def impossible(nutrients, measure):
     """100 g can't hold more than 100 g of macros, or more calories than pure fat. Allows for label rounding."""
     energy, protein, carbs, fat, fiber = nutrients
+    # Fiber and sweeteners explain missing calories from carbs, but nothing does for protein and fat.
+    if energy < 0.7 * (4 * protein + 9 * fat) - 20:
+        return True
     if measure == MILLILITERS:  # A syrup weighs up to about 1.4 g per ml.
         return energy > 1300 or sum(n or 0 for n in (protein, carbs, fat)) > 145
     return energy > 930 or sum(n or 0 for n in (protein, carbs, fat)) > 110
@@ -112,7 +115,9 @@ def tidy_serving(text):
     """'1 ONZ' becomes '1 oz' and '3 COOKIES (34g)' becomes '3 cookies'."""
     text = text.replace('""', '"').split("|")[0].strip()
     text = re.sub(r"\s*\(?\s*(about |approx\.? )?[\d.]+\s*(g|gr|grm|grams?|ml|mlt)\.?\s*\)?\s*$", "", text, flags=re.I)
-    text = re.sub(r"^([\d./]+)([a-z])", r"\1 \2", re.sub(r"\s+", " ", text), flags=re.I).strip(" .,;/-")
+    text = re.sub(r"^([\d./]+)([a-z])", r"\1 \2", re.sub(r"\s+", " ", text), flags=re.I).strip(" ,;/-").rstrip(".")
+    text = re.sub(r"^\.(?=\d)", "0.", text)
+    text = re.sub(r"\bnlea ", "", re.sub(r",? ns as to [^,)]+", "", text, flags=re.I), flags=re.I)
     if text.count("(") != text.count(")"):
         text = text.replace("(", "").replace(")", "")
     words = [w for w in (UNITS.get(w.strip(".").lower(), w.lower()) for w in text.split(" ")) if w]
@@ -131,6 +136,17 @@ def tidy_serving(text):
     return "" if label in ("none", "n/a", "amount per serving", "per serving") else label if re.search(r"\d", label) else ""
 
 
+def wrong_size(household, size):
+    """True when the serving's weight or volume can't be right, such as "2 tbsp (30g)" at 2808 g."""
+    said = re.search(r"([\d.]+)\s*(g|grm|grams?|ml|mlt|oz|onz|fl oz|oza)\b", household, re.I)
+    try:
+        value = float(said[1]) * (28.35 if "o" in said[2].lower() else 1) if said else size
+    except ValueError:
+        value = size
+    # "4 oz" of one part of a kit can be much less than the serving, so only a large gap counts.
+    return size > 1000 or value > 0 and not 0.33 < size / value < 3
+
+
 SMALL_WORDS = {"and", "or", "with", "of", "in", "the", "a", "an", "for", "to", "no", "from", "by", "&"}
 
 
@@ -147,7 +163,13 @@ def tidy_name(text):
     for part in parts:  # "Vanilla Ice Cream, Vanilla" says nothing new after the comma.
         if part and not set(plain(part).split()).issubset(plain(" ".join(kept)).split()):
             kept.append(part)
-    return ", ".join(kept)[:120].strip(" ,")
+    return ", ".join(kept)
+
+
+def unlikely(food, size):
+    """Sorts servings by how far they are from an amount people eat at once, so the first is a sensible start."""
+    usual = food["typical"] or min(max(150 / max(food["nutrients"][ENERGY], 1) * 100, 10), 200)
+    return abs(math.log(size / usual))
 
 
 def readable(name):
@@ -169,8 +191,10 @@ def tidy_brand(brand, owner):
 
 def plain(text):
     """What the search index holds. FoodStore.kt does the same to what is typed."""
-    text = unicodedata.normalize("NFKD", text.lower())
-    return re.sub(r"[^a-z0-9]+", " ", re.sub(r"['’`\u0300-\u036f]", "", text)).strip()
+    text = re.sub(r"['’`\u0300-\u036f]", "", unicodedata.normalize("NFKD", text.lower()))
+    # "M&M's" and "H-E-B" are one word each.
+    text = re.sub(r"(?<![a-z0-9])([a-z0-9])(?:\s*&\s*|[.-])(?=[a-z]{1,2}(?![a-z0-9]))", r"\1", text)
+    return re.sub(r"[^a-z0-9]+", " ", text).strip()
 
 
 def barcode(text):
@@ -200,6 +224,8 @@ def upc_a(upc_e):
 # Everyday words for the USDA's own, added to the search index: when a name has all of the left, it also gets the right.
 ALSO_CALLED = json.loads((HERE / "also_called.json").read_text())
 # What people mean by "chicken breast" or "egg", as [the USDA's name, a plainer name to show]. These come first.
+# Two more values set the serving to start from, and its grams, where the automatic choice is odd. A last
+# `true` drops the USDA's own servings, where those are wrong.
 EVERYDAY = json.loads((HERE / "everyday.json").read_text())
 # Foods few people mean, which otherwise crowd out the ordinary one.
 UNUSUAL = re.compile(
@@ -217,14 +243,16 @@ def common_foods(archives):
         named = {r["fdc_id"]: r["description"] for r in rows(archive, "food.csv") if r["data_type"] == data_type}
         nutrients = read_nutrients(archive, named, numbering)
         units = {r["id"]: r["name"] for r in rows(archive, "measure_unit.csv")}
-        servings = collections.defaultdict(list)
+        servings, typical = collections.defaultdict(list), {}
         for r in rows(archive, "food_portion.csv"):
             if r["fdc_id"] in named and float(r["gram_weight"] or 0) > 0:
+                if "not specified" in r["portion_description"].lower():
+                    typical[r["fdc_id"]] = float(r["gram_weight"])  # What the survey assumes when nobody said.
                 label = portion(r, units.get(r["measure_unit_id"], ""))
                 if label and not PLAIN_UNIT.match(label) and label not in (s[0] for s in servings[r["fdc_id"]]):
                     servings[r["fdc_id"]].append((label, float(r["gram_weight"])))
         return {fdc: dict(fdc=int(fdc), origin=origin, name=tidy_name(name), brand=None, measure=GRAMS, barcode=None,
-                          nutrients=nutrients[fdc], servings=servings[fdc][:12], words=plain(name))
+                          nutrients=nutrients[fdc], servings=servings[fdc], typical=typical.get(fdc), words=plain(name))
                 for fdc, name in named.items() if has_macros(nutrients[fdc])}
 
     def counted(r, unit):
@@ -252,16 +280,21 @@ def common_foods(archives):
             del tables[old_ids[r["NDB_number"]]]
             new["words"] += " " + old["words"]
             known = {label for label, _ in new["servings"]}
-            new["servings"] = (new["servings"] + [s for s in old["servings"] if s[0] not in known])[:12]
+            new["servings"] = new["servings"] + [s for s in old["servings"] if s[0] not in known]
 
     # Where two have the same name, the better source wins, then the newer one.
     named = {}
     for food in sorted([*lab.values(), *tables.values(), *dishes.values()], key=lambda f: (f["origin"], -f["fdc"])):
         named.setdefault(plain(food["name"]), food)
     foods = list(named.values())
-    everyday = {plain(name): (i, shown) for i, (name, shown) in enumerate(EVERYDAY)}
+    everyday = {plain(name): (i, shown, *usual) for i, (name, shown, *usual) in enumerate(EVERYDAY)}
     for food in foods:
-        place, shown = everyday.pop(plain(food["name"]), (len(EVERYDAY), None))
+        place, shown, *usual = everyday.pop(plain(food["name"]), (len(EVERYDAY), None))
+        food["servings"].sort(key=lambda s: unlikely(food, s[1]))
+        if usual:
+            label, size, *alone = usual
+            food["servings"] = [(label, size)] + ([] if alone else [s for s in food["servings"] if s[0] != label])
+        food["servings"] = food["servings"][:12]
         food["standing"] = 1 if shown else -1 if UNUSUAL.search(food["name"]) else 0
         food["order"] = place
         if shown:
@@ -293,12 +326,11 @@ def packaged_foods(archive):
     chosen, left_out = {}, collections.Counter()
     for code, group in versions.items():
         group.sort(reverse=True)
-        # The newest that is complete. An old recipe with all its numbers beats a new one with none.
-        best = next((v for v in group if has_macros(nutrients[str(v[1])])), None)
+        # The newest that is complete and possible. An old recipe with good numbers beats a new one without.
+        complete = [v for v in group if has_macros(nutrients[str(v[1])])]
+        best = next((v for v in complete if not impossible(nutrients[str(v[1])], v[2])), None)
         if best is None:
-            left_out["no macros"] += 1
-        elif impossible(nutrients[str(best[1])], best[2]):
-            left_out["impossible numbers"] += 1
+            left_out["impossible numbers" if complete else "no macros"] += 1
         else:
             chosen[str(best[1])] = (code, len(group), best)
     print(f"packaged: {len(versions):,} barcodes, {len(chosen):,} kept, left out: {dict(left_out)}")
@@ -309,9 +341,13 @@ def packaged_foods(archive):
             continue
         code, count, (_, fdc, measure, size, household, brand, owner) = chosen[r["fdc_id"]]
         name, brand = tidy_name(r["description"]), tidy_brand(brand, owner)
+        if len(name) > 120:
+            name = name[:120].rsplit(" ", 1)[0].rstrip(" ,") + "…"
         if not name:
             continue
         label = tidy_serving(household)
+        if wrong_size(household, size):
+            size = 0
         if PLAIN_UNIT.match(label) and not label.endswith("oz"):
             label = "1 serving"
         brand_size[brand] += 1

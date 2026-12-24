@@ -49,7 +49,9 @@ val Measure.units: List<Serving>
         Measure.SERVINGS -> SERVING_UNITS
     }
 
-val Serving.isUnit: Boolean get() = Measure.entries.any { this in it.units }
+internal fun Serving.isSameAs(other: Serving) = label == other.label && size.compareTo(other.size) == 0
+
+val Serving.isUnit: Boolean get() = Measure.entries.any { it.units.any(::isSameAs) }
 
 private val GRAM_UNITS = listOf(Serving("g", BigDecimal.ONE), Serving("oz", BigDecimal("28.349523")))
 private val MILLILITER_UNITS = listOf(Serving("ml", BigDecimal.ONE), Serving("fl oz", BigDecimal("29.573530")))

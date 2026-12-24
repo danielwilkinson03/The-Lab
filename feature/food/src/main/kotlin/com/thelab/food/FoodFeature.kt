@@ -2,19 +2,14 @@ package com.thelab.food
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
-import androidx.compose.ui.platform.LocalContext
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
+import com.thelab.core.isShown
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
-import com.thelab.food.library.Food
-import com.thelab.food.library.FoodLibrary
-import com.thelab.core.isShown
 import com.thelab.food.targets.TARGETS_PART
 import com.thelab.food.targets.TargetsCard
 import com.thelab.food.targets.targetScreens
@@ -57,15 +52,8 @@ object FoodFeature : LabFeature {
             )
         }
         entry<FoodAmount> { key ->
-            val library = FoodLibrary.of(LocalContext.current)
-            val loaded by produceState<Result<Food?>?>(null, key.id) { value = Result.success(library.find(key.id)) }
-            loaded?.let {
-                val food = it.getOrNull()
-                if (food == null) {
-                    LabScreen(title = "Food not found", onBack = navigator::back) { Text("This food is no longer in the app.") }
-                } else {
-                    FoodAmountScreen(food, action = "Done", onBack = navigator::back, onDone = { navigator.back() }) { ChangeFoodButton(food, navigator) }
-                }
+            FoodById(key.id, onBack = navigator::back) { food ->
+                FoodAmountScreen(food, action = "Done", onBack = navigator::back, onDone = { navigator.back() }) { ChangeFoodButton(food, navigator) }
             }
         }
         myFoodsScreens(navigator)

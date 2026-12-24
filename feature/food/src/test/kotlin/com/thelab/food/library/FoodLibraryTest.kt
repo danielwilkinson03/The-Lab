@@ -92,8 +92,41 @@ class FoodLibraryTest {
     }
 
     @Test
+    fun commonFoodsStayWhileALongWordIsBeingTyped() {
+        for (word in listOf("chocolate", "vegetable", "strawberry", "scrambled", "tomatoes")) {
+            for (length in 3..word.length) {
+                val typed = word.take(length)
+                assertTrue(typed, search(typed).any { it.origin != FoodOrigin.LABEL })
+            }
+        }
+    }
+
+    @Test
+    fun startsFromASensibleServing() {
+        val expected = mapOf("banana" to "1 banana", "olive oil" to "1 tbsp", "eggs" to "1 egg", "turkey breast roasted" to "3 oz")
+        for ((query, serving) in expected) assertEquals(serving, search(query).first().servings.first().label)
+        // Whatever comes up first for an ordinary search shouldn't open on a day's worth of food.
+        for (query in listOf("bread", "cheese", "oil", "nuts", "steak", "potato", "soup", "popcorn", "ice cream")) {
+            for (food in search(query).take(10)) assertTrue("$food", food.usualPortion().nutrients.energyCal!! < 900_000)
+        }
+    }
+
+    @Test
+    fun usesTheSpaceForCommonFoodsWhenNoPackageMatches() = assertEquals(50, search("lamb raw").size)
+
+    @Test
+    fun recoversFromADamagedCopy() = runBlocking {
+        val app = RuntimeEnvironment.getApplication()
+        library.find("usda-171477")
+        val copy = app.noBackupFilesDir.resolve("usda").listFiles()!!.single()
+        copy.writeBytes(ByteArray(100_000) { 7 })
+        val fresh = FoodLibrary(app)
+        assertEquals("Chicken breast, skinless, roasted", fresh.find("usda-171477")?.name)
+    }
+
+    @Test
     fun findsBrands() {
-        for (brand in listOf("Chobani", "Oreo", "Fairlife", "Premier Protein", "Jack Link's")) {
+        for (brand in listOf("Chobani", "Oreo", "Fairlife", "Premier Protein", "Jack Link's", "M&M's", "A&W", "H-E-B")) {
             val first = search(brand).first()
             assertTrue("$brand: $first", first.origin == FoodOrigin.LABEL && first.brand.orEmpty().startsWith(brand))
         }
@@ -139,6 +172,7 @@ class FoodLibraryTest {
         assertEquals(food, library.findBarcode(barcode.padStart(14, '0')))
         assertEquals(food, library.search(barcode.padStart(12, '0')).single())
         assertNull(library.findBarcode("0000000000000"))
+        assertEquals("10099205", library.findBarcode("10099205")?.barcode)
         assertNull(library.findBarcode(""))
         assertNull(library.findBarcode("99999999999999999999"))
         assertNull(library.find("custom-1"))
