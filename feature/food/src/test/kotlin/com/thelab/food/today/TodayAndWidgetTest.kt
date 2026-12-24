@@ -176,6 +176,7 @@ class TodayAndWidgetTest {
         show { TodayCard() }
         waitFor("950 kcal")
         assertEquals(listOf("950", "kcal eaten", "today", "Protein", "60.2 g eaten"), widget(180, 200).words())
+        assertEquals(View.GONE, widget(180, 200).findViewById<View>(R.id.calories_bar).visibility)
     }
 
     @Test

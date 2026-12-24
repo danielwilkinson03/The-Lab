@@ -117,7 +117,7 @@ object FoodWidgets {
         val calories = lines.first()
         setTextViewText(R.id.calories, calories.short)
         setTextViewText(R.id.calories_meaning, calories.meaning)
-        setProgressBar(R.id.calories_bar, FULL, (calories.share * FULL).toInt(), false)
+        setBar(R.id.calories_bar, calories)
         setTextViewText(
             R.id.status,
             when {
@@ -136,10 +136,16 @@ object FoodWidgets {
                 else -> R.id.fat to R.id.fat_bar
             }
             setTextViewText(text, if (line.number == null) line.short else "${line.short} ${line.meaning}")
-            setProgressBar(bar, FULL, (line.share * FULL).toInt(), false)
+            setBar(bar, line)
         }
         setOnClickPendingIntent(android.R.id.background, openAppAt(app, FOOD_LINK))
         setOnClickPendingIntent(R.id.add, openAppAt(app, ADD_FOOD_LINK))
+    }
+
+    /** Without a target there is nothing to fill. */
+    private fun RemoteViews.setBar(bar: Int, line: Left) {
+        setViewVisibility(bar, if (line.left == null) View.GONE else View.VISIBLE)
+        setProgressBar(bar, FULL, (line.share * FULL).toInt(), false)
     }
 
     /** Doesn't wake the phone: if it's asleep at midnight, this happens as soon as it wakes up. */
