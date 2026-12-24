@@ -76,6 +76,15 @@ class EntriesTest {
     }
 
     @Test
+    fun aLateSnackStaysLateWhenItsHourChanges() {
+        val yesterday = TODAY.minusDays(1)
+        val snack = oats(0, "00:30").copy(day = yesterday)
+        val before = Slot(yesterday, 0)
+        assertEquals("2031-04-05T01:00-05:00", snack.movedTo(Slot(yesterday, 1), before, time("09:00")).at.toString())
+        assertEquals("2031-04-04T21:00-05:00", snack.movedTo(Slot(yesterday, 21), before, time("09:00")).at.toString())
+    }
+
+    @Test
     fun caloriesFromMacros() {
         assertEquals(392_000L, Nutrients(null, 30_000, 50_000, 8_000, null).caloriesFromMacros())
         assertNull(Nutrients.UNKNOWN.caloriesFromMacros())

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -22,16 +23,17 @@ import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.food.FoodSearchScreen
 import com.thelab.food.LogFood
 import com.thelab.food.QuickAdd
+import java.time.ZonedDateTime
 
 /** What is usually eaten around a slot's time. The numbers are the foods' current ones, ready to log. */
 data class Usuals(val meals: List<Meal>, val foods: List<Record<FoodEntry>>)
 
 @Composable
-fun rememberUsuals(slot: Slot): Watched<Usuals> {
-    val time = slot.at(LocalNow.current())
+fun rememberUsuals(slot: Slot, now: ZonedDateTime): Watched<Usuals> {
+    val time = slot.at(now)
     val clock = time.at.toLocalTime()
     val log = rememberFoodLog()
-    // Every half hour is a new question. Asking every minute would reorder the list under a moving thumb.
+    // Every half hour is a new question.
     return watch(
         "usuals-${time.day}-${clock.hour}-${clock.minute / 30}",
         read = { between(FOOD_ENTRY, time.day.minusDays(HISTORY_DAYS), time.day) },
@@ -51,12 +53,14 @@ fun AddFoodScreen(start: Slot, navigator: Navigator) {
     var slot by rememberSaveable(stateSaver = Slot.Saver) { mutableStateOf(start) }
     // What was logged with one tap on this page, to show a tick and allow taking it back.
     var added by rememberSaveable { mutableStateOf(hashMapOf<String, ArrayList<String>>()) }
-    val day = slot.at(now()).day
+    val day = slot.at(rememberNow()).day
+    // The time this page opened, so that the list never moves under a thumb.
+    val opened = remember(slot, day) { now() }
     val saved = watch("ids-$day", { between(FOOD_ENTRY, day, day).map { it.id }.toSet() }).value.orEmpty()
 
     fun isAdded(key: String) = added[key].orEmpty().any { it in saved }
     fun toggle(key: String, entries: List<FoodEntry>) {
-        if (isAdded(key)) log.takeBack(added.getValue(key))
+        if (isAdded(key)) log.takeBack(added.getValue(key), entries)
         else log.addNow(entries, slot.at(now())) { added = HashMap(added).apply { put(key, ArrayList(it)) } }
     }
 
@@ -71,7 +75,7 @@ fun AddFoodScreen(start: Slot, navigator: Navigator) {
                 // "Scan" (barcodes) and "My foods" (custom foods) join this row.
                 LabSecondaryButton("Quick add", { navigator.open(QuickAdd(slot)) }, Modifier.weight(1f))
             }
-            val (usuals, failed) = rememberUsuals(slot)
+            val (usuals, failed) = rememberUsuals(slot, opened)
             if (failed) LabHint(CANT_READ)
             if (usuals == null) return@FoodSearchScreen
             // A meal of one food is already in the list below.

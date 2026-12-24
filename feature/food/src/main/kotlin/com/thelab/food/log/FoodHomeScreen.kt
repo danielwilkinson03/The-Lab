@@ -40,6 +40,7 @@ import com.thelab.food.AddFood
 import com.thelab.food.ChangeEntry
 import com.thelab.food.R
 import java.time.LocalDate
+import java.time.ZonedDateTime
 
 /** What a day's page shows, all read at the same moment. */
 data class DayLog(val food: FoodDay, val entries: List<Record<FoodEntry>>, val before: List<FoodEntry>, val targets: Nutrients?)
@@ -54,8 +55,7 @@ fun Reader.dayLog(day: LocalDate) = DayLog(
 /** The day's log, hour by hour. */
 @Composable
 fun FoodHomeScreen(navigator: Navigator) {
-    val now = LocalNow.current
-    val today = now().toLocalDate()
+    val today = rememberNow().toLocalDate()
     // Saved as text, and null for today, so that a page left open overnight moves on to the new day.
     var chosen by rememberSaveable { mutableStateOf<String?>(null) }
     val day = chosen?.let(LocalDate::parse) ?: today
@@ -114,13 +114,15 @@ fun DayTotals(day: FoodDay, targets: Nutrients?) {
 @Composable
 private fun UsualMealCard(entries: List<FoodEntry>, today: LocalDate) {
     val now = LocalNow.current
-    val meal = rememberUsuals(Slot()).value?.meals?.firstOrNull() ?: return
-    val eaten = entries.filter { it.isAround(now().toLocalTime()) }.map { it.foodKey }
+    val meal = rememberUsuals(Slot(), rememberNow()).value?.meals?.firstOrNull() ?: return
+    // Eaten a little early still counts, so look around the meal's usual time as well as around now.
+    val times = listOf(now().toLocalTime(), meal.entries.first().at.toLocalTime())
+    val eaten = entries.filter { entry -> times.any(entry::isAround) }.map { it.foodKey }
     if (meal.foods.any { it in eaten }) return
     val log = rememberFoodLog()
     LabCard(title = "Usual around now") {
         MealSummary(meal)
-        LabSecondaryButton("Log this meal", onClick = { log.addNow(meal.entries, Slot().at(now())) }, Modifier.padding(top = 8.dp), enabled = !log.busy)
+        LabSecondaryButton("Log this meal", onClick = { log.addNow(meal.entries, Slot().at(now())) }, Modifier.padding(top = 8.dp))
     }
 }
 
@@ -133,6 +135,10 @@ fun MealSummary(meal: Meal) {
 /** Logs copies of [entries] together at [time]. */
 fun FoodLog.addNow(entries: List<FoodEntry>, time: LogTime, then: (List<String>) -> Unit = {}) =
     add(entries.map { it.copy(day = time.day, at = time.at) }, then = then)
+
+/** Logs copies of [entries] on another day, at the same times. */
+private fun FoodLog.copyDay(entries: List<FoodEntry>, from: LocalDate, to: LocalDate, now: ZonedDateTime) =
+    add(entries.map { it.copy(day = to, at = it.at.moved(from, to, now)) }, "Copied ${if (entries.size == 1) entries.single().name else "${entries.size} foods"} to ${to.shortName(now.toLocalDate()).inSentence()}")
 
 /** Entries by the hour on the clock, in the order they were eaten. */
 private fun List<Record<FoodEntry>>.hours() =
@@ -148,8 +154,7 @@ private fun HourCard(hour: Int, records: List<Record<FoodEntry>>, day: LocalDate
         Row(verticalAlignment = Alignment.CenterVertically) {
             LabHint(entries.map { it.nutrients }.total().let { "${it.kcalText()}  ·  ${it.macroText()}" }, Modifier.weight(1f))
             LabIconButton(R.drawable.ic_copy, if (day == today) "Log ${hourName(hour)} again now" else "Copy ${hourName(hour)} to today") {
-                val time = Slot(hour = hour.takeIf { day != today }).at(now())
-                log.addNow(entries, time)
+                if (day == today) log.addNow(entries, Slot().at(now())) else log.copyDay(entries, day, today, now())
             }
             if (!afterMidnight) {
                 LabIconButton(R.drawable.ic_add, "Add food at ${hourName(hour)}") { navigator.open(AddFood(Slot(day.takeIf { it != today }, hour))) }
@@ -163,15 +168,12 @@ private fun HourCard(hour: Int, records: List<Record<FoodEntry>>, day: LocalDate
 private fun DayOptions(shown: DayLog, day: LocalDate, today: LocalDate) {
     val log = rememberFoodLog()
     val now = LocalNow.current
-    fun copy(entries: List<FoodEntry>, from: LocalDate, to: LocalDate) =
-        log.add(entries.map { it.copy(day = to, at = it.at.moved(from, to, now())) }, "Copied ${from.shortName(today)} to ${to.shortName(today)}")
-
     if (shown.entries.isEmpty() && shown.before.isNotEmpty()) {
         val before = day.minusDays(1)
-        LabSecondaryButton("Copy everything from ${before.shortName(today).inSentence()}", { copy(shown.before, before, day) }, enabled = !log.busy)
+        LabSecondaryButton("Copy everything from ${before.shortName(today).inSentence()}", { log.copyDay(shown.before, before, day, now()) })
     }
     if (shown.entries.isNotEmpty() && day != today) {
-        LabSecondaryButton("Copy this day to today", { copy(shown.entries.map { it.data }, day, today) }, enabled = !log.busy)
+        LabSecondaryButton("Copy this day to today", { log.copyDay(shown.entries.map { it.data }, day, today, now()) })
     }
     if (day > today) return
     LabCard(title = "About this day") {
@@ -196,7 +198,7 @@ private fun String.inSentence() = if (this == "Today" || this == "Yesterday" || 
 /** Today's totals, for the Today tab. */
 @Composable
 fun FoodTodayCard() {
-    val today = LocalNow.current().toLocalDate()
+    val today = rememberNow().toLocalDate()
     val (shown, failed) = watch("day-$today", { dayLog(today) })
     if (failed) Text(CANT_READ)
     if (shown != null) DayTotals(shown.food, shown.targets)

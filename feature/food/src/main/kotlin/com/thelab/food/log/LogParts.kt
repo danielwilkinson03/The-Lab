@@ -82,6 +82,7 @@ fun IconAction(@DrawableRes icon: Int, description: String, onClick: () -> Unit)
 @Composable
 fun UndoLine() {
     val log = rememberFoodLog()
+    ProblemLine(null)
     val change = log.lastChange ?: return
     LaunchedEffect(change) {
         delay(30_000)
@@ -95,14 +96,26 @@ fun UndoLine() {
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        if (change.revert != null) TextButton(onClick = log::undo) { Text("Undo") }
+        TextButton(onClick = log::undo) { Text("Undo") }
     }
+}
+
+/** Why nothing was saved: [problem], or else a save that failed. Goes on every page with a save button. */
+@Composable
+fun ProblemLine(problem: String?) {
+    val log = rememberFoodLog()
+    val text = problem ?: log.failure ?: return
+    LaunchedEffect(log.failure) {
+        delay(30_000)
+        log.forgetFailure()
+    }
+    Text(text, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyLarge)
 }
 
 /** The day and time that food is logged at, each with a menu to change it. */
 @Composable
 fun SlotPicker(slot: Slot, onChange: (Slot) -> Unit) {
-    val now = LocalNow.current()
+    val now = rememberNow()
     val today = now.toLocalDate()
     val day = slot.day ?: today
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {

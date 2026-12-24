@@ -79,6 +79,19 @@ class LabShellTest {
         compose.onNodeWithText("Open details").assertIsDisplayed()
     }
 
+    @Test
+    fun aSlowSaveClosesOnlyItsOwnScreen() {
+        compose.setContent { LabTheme { LabShell(listOf(FirstFeature, SecondFeature)) } }
+        startTyping()
+        tapTab("Second")
+        compose.runOnIdle { FirstFeature.finishSaving() }
+        compose.onNodeWithText("Second home").assertIsDisplayed()
+        tapTab("First")
+        compose.onNodeWithText("Open details").assertIsDisplayed()
+        compose.runOnIdle { FirstFeature.finishSaving() }
+        compose.onNodeWithText("Open details").assertIsDisplayed()
+    }
+
     private fun showWith(visibility: FeatureVisibility) = compose.setContent {
         CompositionLocalProvider(LocalFeatureVisibility provides visibility) {
             LabTheme { LabShell(listOf(FirstFeature, SecondFeature)) }
@@ -136,12 +149,15 @@ data object FirstDetails : NavKey
 data object SecondHome : NavKey
 
 private object FirstFeature : LabFeature {
+    var finishSaving = {}
+
     override val id = "first"
     override val home = FirstHome
     override val label = "First"
     override val icon = R.drawable.ic_today
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
+        finishSaving = { navigator.close(FirstDetails) }
         entry<FirstHome> {
             LabScreen("First") {
                 Button(onClick = { navigator.open(FirstDetails) }) { Text("Open details") }

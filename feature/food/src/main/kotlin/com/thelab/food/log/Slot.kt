@@ -1,8 +1,16 @@
 package com.thelab.food.log
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.thelab.core.data.Day
+import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
 import java.time.LocalTime
@@ -41,7 +49,26 @@ fun Slot.at(now: ZonedDateTime): LogTime {
 fun OffsetDateTime.moved(from: LocalDate, to: LocalDate, now: ZonedDateTime): OffsetDateTime =
     if (from == to) this else toLocalDateTime().plusDays(to.toEpochDay() - from.toEpochDay()).atZone(now.zone).toOffsetDateTime()
 
-private const val LATE_NIGHT_ENDS = 4
+/** Until this hour, food can still count toward the day before. */
+const val LATE_NIGHT_ENDS = 4
 
-/** The phone's clock. Tests replace it to choose the time. */
+/** The time now, for showing. It moves on every minute and when the app comes back, so a page left open overnight is right. */
+@Composable
+fun rememberNow(): ZonedDateTime {
+    val clock = LocalNow.current
+    var now by remember(clock) { mutableStateOf(clock()) }
+    LifecycleResumeEffect(clock) {
+        now = clock()
+        onPauseOrDispose {}
+    }
+    LaunchedEffect(clock) {
+        while (true) {
+            delay(60_000L - clock().second * 1000)
+            now = clock()
+        }
+    }
+    return now
+}
+
+/** The phone's clock, for saving. Tests replace it to choose the time. */
 val LocalNow = staticCompositionLocalOf<() -> ZonedDateTime> { ZonedDateTime::now }

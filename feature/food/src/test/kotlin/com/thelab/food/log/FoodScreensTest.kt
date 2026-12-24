@@ -5,7 +5,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
-import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
@@ -151,6 +151,7 @@ class FoodScreensTest {
         waitForEntries(2)
         compose.waitForIdle()
         picture("food-add-two-ticked")
+        Thread.sleep(700) // Sooner would count as a double tap.
         compose.onNodeWithContentDescription("Take back Rolled oats").performScrollTo().performClick()
         waitForEntries(1)
         assertEquals("Protein bar", entries().single().name)
@@ -212,8 +213,71 @@ class FoodScreensTest {
         compose.onNode(hasText("Delete") and hasClickAction()).performScrollTo().performClick()
         waitForEntries(0)
         waitFor("Deleted Office lunch")
+        // Marking the day in between must not take the Undo away.
+        compose.onNode(hasText("I fasted", substring = true)).performScrollTo().performClick()
+        waitFor("Counts as zero")
         compose.onNodeWithText("Undo").performClick()
         waitForEntries(1)
+    }
+
+    @Test
+    fun aNamedQuickAddCanBeLoggedAgainWithOtherNumbers() {
+        val lunch = oats(1, "08:00").copy(name = "Office lunch", brand = null, source = QUICK_ADD, amount = null, unit = null, weightMg = null)
+        show(lunch)
+        compose.onNodeWithText("Add food").performClick()
+        waitFor("Office lunch")
+        compose.onNodeWithText("Office lunch").performScrollTo().performClick()
+        waitFor("Name (optional)")
+        type("300")
+        compose.onNodeWithContentDescription("Log").performClick()
+        waitForEntries(1)
+        assertEquals(lunch.copy(day = TODAY, at = now.toOffsetDateTime(), energyCal = 300_000), entries().single())
+        assertEquals(lunch, entries(TODAY.minusDays(1)).single())
+    }
+
+    @Test
+    fun doubleTapsLogOnceAndQuickTapsOnTwoFoodsLogBoth() {
+        show(*history)
+        compose.onNodeWithText("Add food").performClick()
+        waitFor("Usual foods")
+        val plus = listOf("Add Rolled oats", "Add Milk, 2%").map { compose.onNodeWithContentDescription(it).fetchSemanticsNode() }
+        compose.runOnUiThread { (plus + plus).forEach { it.config[SemanticsActions.OnClick].action!!() } }
+        waitForEntries(2)
+        compose.waitForIdle()
+        assertEquals(setOf("Rolled oats", "Milk, 2%"), entries().map { it.name }.toSet())
+        assertEquals(2, entries().size)
+    }
+
+    @Test
+    fun zeroIsNotAnAmount() {
+        show(oats(0, "07:50"))
+        waitFor("Rolled oats")
+        compose.onNodeWithText("Rolled oats").performScrollTo().performClick()
+        waitFor("Amount")
+        type("0")
+        compose.onNodeWithContentDescription("Save").performClick()
+        waitFor("Type an amount above 0.")
+        assertEquals(oats(0, "07:50"), entries().single())
+    }
+
+    @Test
+    fun breakfastEatenEarlyIsNotOfferedAgain() {
+        now = time("09:10")
+        show(*history, oats(0, "07:20"), milk(0, "07:20"))
+        waitFor("410 / 2,800 kcal")
+        compose.waitForIdle()
+        compose.onNodeWithText("Usual around now").assertDoesNotExist()
+    }
+
+    @Test
+    fun aPageLeftOpenOvernightMovesToTheNewDay() {
+        now = time("21:00")
+        show(oats(0, "07:50"))
+        waitFor("227 / 2,800 kcal")
+        now = time("08:00", TODAY.plusDays(1))
+        compose.mainClock.advanceTimeBy(61_000)
+        waitFor("Nothing logged yet.")
+        waitFor("Copy everything from yesterday")
     }
 
     @Test
@@ -223,7 +287,7 @@ class FoodScreensTest {
         compose.onNodeWithText("Copy everything from yesterday").performScrollTo().performClick()
         waitForEntries(5)
         assertEquals(entries(TODAY.minusDays(1)).map { it.nutrients to it.at.toLocalTime() }, entries().map { it.nutrients to it.at.toLocalTime() })
-        waitFor("Copied Yesterday to Today")
+        waitFor("Copied 5 foods to today")
     }
 
     @Test
@@ -235,7 +299,7 @@ class FoodScreensTest {
         picture("food-yesterday")
         compose.onNodeWithContentDescription("Copy 12 PM to today").performScrollTo().performClick()
         waitForEntries(2)
-        assertEquals(listOf("12:00", "12:00"), entries().map { it.at.toLocalTime().toString() })
+        assertEquals(listOf("12:30", "12:31"), entries().map { it.at.toLocalTime().toString() })
         compose.onNode(hasText("I didn't log everything", substring = true)).performScrollTo().performClick()
         waitFor("Not everything was logged this day.")
         val yesterday = TODAY.minusDays(1)

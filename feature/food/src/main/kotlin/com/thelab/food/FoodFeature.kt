@@ -23,8 +23,8 @@ object FoodFeature : LabFeature {
         entry<FoodHome> { FoodHomeScreen(navigator) }
         entry<AddFood> { AddFoodScreen(it.slot, navigator) }
         entry<LogFood> { LogFoodScreen(it, navigator) }
-        entry<ChangeEntry> { ChangeEntryScreen(it.entryId, navigator) }
-        entry<QuickAdd> { NumbersScreen(record = null, it.slot, navigator) }
+        entry<ChangeEntry> { ChangeEntryScreen(it, navigator) }
+        entry<QuickAdd> { NumbersScreen(record = null, it.slot, navigator, it) }
     }
 
     @Composable
