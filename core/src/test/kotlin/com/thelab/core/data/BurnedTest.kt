@@ -192,7 +192,7 @@ class BurnedTest {
         val rev = store.read { rev }
         store.edit { add(FOOD_ENTRY, food(start.plusDays(40), 500)) }
         assertEquals(listOf("day-${start.plusDays(40)}"), store.read { changes(rev, Long.MAX_VALUE) }.filter { it.kind == "expenditure_day" }.map { it.id })
-        val next = store.read { rev }
+        val next = store.read { everything().maxOf { it.rev } }
         store.edit { add(FOOD_ENTRY, food(start.plusDays(40), 700)) }
         assertEquals(listOf("food_entry"), store.read { changes(next, Long.MAX_VALUE) }.map { it.kind })
     }
