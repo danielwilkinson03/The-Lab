@@ -5,6 +5,7 @@ import com.thelab.core.data.Ingredient
 import com.thelab.core.data.Nutrients
 import com.thelab.core.data.Recipe
 import com.thelab.core.data.Record
+import com.thelab.core.data.used
 import com.thelab.food.library.Measure
 import com.thelab.food.library.Portion
 import com.thelab.food.library.Serving
@@ -17,8 +18,8 @@ import java.math.BigDecimal
 class AsFoodTest {
     private val gram = Serving("g", BigDecimal.ONE)
     private val bar = CustomFood("Peanut bar", "Example Snacks", "12345678905", "1 bar", 60_000, null, Nutrients(250_000, 20_000, 23_000, 9_000, null))
-    private val rice = Ingredient("Rice", null, "usda_lab", 200.0, "g", 200_000, Nutrients(700_000, 14_000, 156_000, 1_200, 2_600))
-    private val chicken = Ingredient("Chicken", null, "usda_lab", 500.0, "g", 500_000, Nutrients(600_000, 112_500, 0, 13_000, 0))
+    private val rice = Ingredient("Rice", null, "usda_lab", 200.0, "g", Ingredient.Measure.GRAMS, 1.0, 200.0, Nutrients(700_000, 14_000, 156_000, 1_200, 2_600))
+    private val chicken = Ingredient("Chicken", null, "usda_lab", 500.0, "g", Ingredient.Measure.GRAMS, 1.0, 500.0, Nutrients(600_000, 112_500, 0, 13_000, 0))
     private val bowl = Recipe("Chicken and rice", listOf(rice, chicken), 900_000, 4.0)
 
     @Test
@@ -55,14 +56,21 @@ class AsFoodTest {
     }
 
     @Test
-    fun anIngredientsAmountCanChangeWithoutItsFood() {
-        val food = Record("made-up", 1, bar).asFood()
-        for (portion in listOf(Portion(food, BigDecimal("1.5"), food.servings.first()), Portion(food, BigDecimal(90), gram))) {
-            val again = portion.asIngredient().asFood()
-            assertEquals(Portion(food, BigDecimal.ONE, food.servings.first()).nutrients, Portion(again, BigDecimal(60), gram).nutrients)
+    fun anIngredientsAmountCanChangeWithoutItsFoodOrRoundingTwice() {
+        for (servingBarMg in listOf(60_000L, null)) {
+            val food = Record("made-up", 1, bar.copy(servingWeightMg = servingBarMg)).asFood()
+            val tiny = Portion(food, BigDecimal("0.01"), food.servings.first()).asIngredient()
+            val again = Portion(tiny.asFood(), BigDecimal(3), tiny.asFood().servings.single())
+            assertEquals(Nutrients(750_000, 60_000, 69_000, 27_000, null), again.nutrients)
+            assertEquals(again.nutrients, again.asIngredient().used)
         }
-        val unweighed = Portion(Record("made-up", 1, bar.copy(servingWeightMg = null)).asFood(), BigDecimal(2), Serving("1 bar", BigDecimal.ONE)).asIngredient().asFood()
-        assertEquals(750_000L, Portion(unweighed, BigDecimal(3), unweighed.servings.single()).nutrients.energyCal)
+    }
+
+    @Test
+    fun amountsNeverReadAsAnotherNumber() {
+        assertEquals("60 g", amountText(60.0, "g"))
+        assertEquals("1.5 × 1 cup", amountText(1.5, "1 cup"))
+        assertEquals("2 × ½ cup", amountText(2.0, "½ cup"))
     }
 
     @Test

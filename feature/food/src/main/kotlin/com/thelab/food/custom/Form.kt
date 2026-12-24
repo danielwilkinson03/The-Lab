@@ -14,13 +14,14 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -30,6 +31,10 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.thelab.core.LocalUnsavedWork
 import com.thelab.core.data.EntryKind
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.Record
@@ -40,28 +45,24 @@ import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.NumberEntry
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 
-/** What a form can do with its record. */
+/** What a form can do with its record. Outlives turning the phone or looking at another tab, and so does its Undo. */
 @Stable
-internal class Editor<T : Any>(
-    private val store: LabStore,
-    private val scope: CoroutineScope,
-    private val kind: EntryKind<T>,
-    private val id: String?,
-    private val onSaved: (id: String) -> Unit,
-) {
+internal class Editor<T : Any>(private val store: LabStore, private val kind: EntryKind<T>, private val id: String?) : ViewModel() {
     var problem by mutableStateOf<String?>(null)
         private set
     var deleted by mutableStateOf<Record<T>?>(null)
         private set
+
+    /** Set when the form is finished. Nothing can be saved after that, so a double tap can't add a food twice. */
+    var savedId by mutableStateOf<String?>(null)
+        private set
     private var busy = false
 
     fun save(data: T) = run("That didn't save. Check for a number that is far too large.") {
-        val saved = store.edit { if (id == null) add(kind, data) else id.also { change(kind, it, data) } }
-        onSaved(saved)
+        savedId = store.edit { if (id == null) add(kind, data) else id.also { change(kind, it, data) } }
     }
 
     fun delete() = run("That couldn't be deleted.") {
@@ -70,15 +71,15 @@ internal class Editor<T : Any>(
 
     fun undoDelete() = run("That couldn't be brought back.") {
         store.edit { undoDelete(kind, deleted!!) }
-        onSaved(id!!)
+        savedId = id
     }
 
     private fun run(failed: String, block: suspend () -> Unit) {
-        if (busy) return
+        if (busy || savedId != null) return
         busy = true
         problem = null
         // Starts at once, so that a tap is saved even if the screen closes right after it.
-        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
                 block()
             } catch (e: CancellationException) {
@@ -104,8 +105,9 @@ internal fun <T : Any> EditRecord(
 ) {
     val app = LocalContext.current.applicationContext
     val store = remember { LabStore.of(app) }
-    val scope = rememberCoroutineScope()
-    val editor = remember { Editor(store, scope, kind, id, onSaved) }
+    val editor = viewModel { Editor(store, kind, id) }
+    val finished by rememberUpdatedState(onSaved)
+    LaunchedEffect(editor.savedId) { editor.savedId?.let { finished(it) } }
     // Read once, not watched: a form that is being filled in must not change by itself.
     val saved by produceState<Result<Record<T>?>?>(if (id == null) Result.success(null) else null) {
         if (id != null) value = runCatching { store.read { get(kind, id) } }
@@ -139,6 +141,11 @@ internal fun confirmLeaving(typed: List<String>, onLeave: () -> Unit): () -> Uni
     var asking by rememberSaveable { mutableStateOf(false) }
     val changed = typed != atStart
     BackHandler(enabled = changed) { asking = true }
+    val unsaved = LocalUnsavedWork.current
+    DisposableEffect(changed) {
+        if (changed) unsaved.ask = { asking = true }
+        onDispose { unsaved.ask = null }
+    }
     if (asking) {
         AlertDialog(
             onDismissRequest = { asking = false },

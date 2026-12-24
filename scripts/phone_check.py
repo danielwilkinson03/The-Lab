@@ -99,6 +99,34 @@ def main(apk, folder):
         wait_for("the restore finishes", containing("nothing to restore"))
         print("OK: a backup can be saved and restored")
 
+    def described(label):
+        return lambda _: lowest(label)(screen("content-desc"))
+
+    def own_food_steps():
+        """Adds a custom food, which also proves the shrunk release app can save and read its records."""
+        tap(wait_for("the Food tab is visible", lowest("Food")))
+        tap(wait_for("My foods is offered", lowest("My foods")))
+        tap(wait_for("New food is offered", lowest("New food")))
+        tap(wait_for("the name can be typed", lowest("Name")))
+        adb("shell", "input", "text", "Testbar")
+        wait_for("the name is typed", lowest("Testbar"))
+        if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
+            adb("shell", "input", "keyevent", "KEYCODE_BACK")
+            time.sleep(1)
+        tap(wait_for("the calories can be typed", lowest("Calories")))
+        for key in "250":
+            tap(wait_for(f"the {key} key is visible", described(key)))
+        save_picture(pictures / "phone-new-food.png")
+        tap(wait_for("the food can be saved", lowest("Save food")))
+        wait_for("the list opens again", highest_is("My foods"))
+        wait_for("the food is in the list", lowest("Testbar"))
+        save_picture(pictures / "phone-my-foods.png")
+        tap(wait_for("the Today tab is visible", lowest("Today")))
+        wait_for("Today opens", highest_is("Today"))
+        print("OK: a custom food can be added")
+
+    own_food_steps()
+
     def habits_count():
         return sum(text == "Habits" for text, _, _ in screen())
 

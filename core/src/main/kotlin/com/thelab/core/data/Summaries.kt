@@ -1,6 +1,7 @@
 package com.thelab.core.data
 
 import java.math.BigDecimal
+import java.math.RoundingMode
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
 
@@ -81,7 +82,14 @@ fun Reader.weightDays(from: LocalDate, to: LocalDate): List<WeightDay> {
  * adding up the rest would look exact while being too low.
  */
 val Recipe.total: Nutrients
-    get() = nutrients { n -> ingredients.map { n.of(it.nutrients) }.reduceOrNull { sum, next -> if (sum == null || next == null) null else sum + next } }
+    get() = nutrients { n -> ingredients.map { n.of(it.used) }.reduceOrNull { sum, next -> if (sum == null || next == null) null else sum + next } }
+
+/** The nutrition of the amount that goes into the dish. */
+val Ingredient.used: Nutrients
+    get() {
+        val size = BigDecimal.valueOf(amount) * BigDecimal.valueOf(unitSize)
+        return nutrients { n -> n.of(nutrients)?.let { (BigDecimal(it) * size).divide(BigDecimal.valueOf(per), 0, RoundingMode.HALF_UP).toLong() } }
+    }
 
 /** The food the owner saved for a barcode, as scanned. The newest one, if there are several. */
 fun Reader.customFoodByBarcode(barcode: String): Record<CustomFood>? {

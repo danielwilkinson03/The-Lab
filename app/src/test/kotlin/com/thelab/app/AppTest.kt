@@ -15,6 +15,8 @@ import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
 import org.junit.Assert.assertEquals
@@ -110,6 +112,36 @@ class AppTest {
         tapTab("Habits")
         assertOnScreen("Habits")
     }
+
+    @Test
+    fun aHalfTypedFoodIsNotLostByTappingTabsAndDeletingCanBeUndoneLater() {
+        tapTab("Food")
+        app.onNodeWithText("My foods").performClick()
+        app.onNodeWithText("New food").performClick()
+        app.onNodeWithText("Name").performTextInput("Peanut bar")
+        tapTab("Food")
+        app.onNodeWithText("Keep editing").performClick()
+        tapTab("Habits")
+        tapTab("Food")
+        app.onNodeWithText("Peanut bar").assertIsDisplayed()
+
+        app.onNodeWithText("Calories").performClick()
+        app.onNodeWithContentDescription("5").performClick()
+        app.onNodeWithText("Save food").performClick()
+        waitFor("5 kcal")
+        app.onNodeWithText("Peanut bar").performClick()
+        waitFor("Delete food")
+        app.onNodeWithText("Delete food").performScrollTo().performClick()
+        waitFor("Undo")
+        tapTab("Habits")
+        tapTab("Food")
+        app.activityRule.scenario.recreate()
+        app.onNodeWithText("Undo").performClick()
+        waitFor("5 kcal")
+    }
+
+    private fun waitFor(text: String) =
+        app.waitUntil(5_000) { app.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty() }
 
     /**
      * The app can't send anything anywhere without the internet permission. When a feature needs a new

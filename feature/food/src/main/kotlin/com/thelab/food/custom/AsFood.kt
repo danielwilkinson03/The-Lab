@@ -11,7 +11,6 @@ import com.thelab.food.library.Measure
 import com.thelab.food.library.Portion
 import com.thelab.food.library.Serving
 import java.math.BigDecimal
-import java.math.MathContext
 import java.math.RoundingMode
 
 /** By grams or milliliters when the label gave them, otherwise only by the serving. */
@@ -60,24 +59,30 @@ internal fun Portion.asIngredient() = Ingredient(
     source = food.origin.code,
     amount = amount.toDouble(),
     unit = serving.label,
-    weightMg = weightMg,
-    nutrients = nutrients,
+    measure = when (food.measure) {
+        Measure.GRAMS -> Ingredient.Measure.GRAMS
+        Measure.MILLILITERS -> Ingredient.Measure.MILLILITERS
+        Measure.SERVINGS -> Ingredient.Measure.SERVINGS
+    },
+    unitSize = serving.size.toDouble(),
+    per = food.per.toDouble(),
+    nutrients = food.nutrients,
 )
 
 /** Made from the ingredient's own copy, so its amount can change even when the food it came from is gone. */
-internal fun Ingredient.asFood(): Food {
-    val used = BigDecimal.valueOf(amount)
-    val weight = weightMg?.takeIf { it > 0 }?.let(::thousandths)
-    return Food(
-        id = "ingredient",
-        name = name,
-        brand = brand,
-        origin = FoodOrigin.entries.find { it.code == source } ?: FoodOrigin.CUSTOM,
-        measure = if (weight == null) Measure.SERVINGS else Measure.GRAMS,
-        per = weight ?: used,
-        nutrients = nutrients,
-        servings = listOf(Serving(unit, if (weight == null) BigDecimal.ONE else weight.divide(used, MathContext.DECIMAL64))),
-    )
-}
+internal fun Ingredient.asFood() = Food(
+    id = "ingredient",
+    name = name,
+    brand = brand,
+    origin = FoodOrigin.entries.find { it.code == source } ?: FoodOrigin.CUSTOM,
+    measure = when (measure) {
+        Ingredient.Measure.GRAMS -> Measure.GRAMS
+        Ingredient.Measure.MILLILITERS -> Measure.MILLILITERS
+        Ingredient.Measure.SERVINGS -> Measure.SERVINGS
+    },
+    per = BigDecimal.valueOf(per),
+    nutrients = nutrients,
+    servings = listOf(Serving(unit, BigDecimal.valueOf(unitSize))),
+)
 
 private fun thousandths(amount: Long) = BigDecimal.valueOf(amount, 3)

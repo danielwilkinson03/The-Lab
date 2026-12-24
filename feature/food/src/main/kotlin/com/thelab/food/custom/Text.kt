@@ -29,8 +29,8 @@ private fun Nutrients.shown(nutrient: Nutrient) =
 
 internal fun BigDecimal.plain(): String = if (signum() == 0) "0" else stripTrailingZeros().toPlainString()
 
-/** Such as "1.5 × 1 cup" or "60 g". */
+/** Such as "60 g" or "1.5 × ½ cup", because "1.5 ½ cup" would read as another amount. */
 internal fun amountText(amount: Double, unit: String): String {
     val number = BigDecimal.valueOf(amount).plain()
-    return if (unit.first().isDigit()) "$number × $unit" else "$number $unit"
+    return if (unit.first().isLetter()) "$number $unit" else "$number × $unit"
 }

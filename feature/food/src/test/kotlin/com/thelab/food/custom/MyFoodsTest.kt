@@ -8,6 +8,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -32,6 +33,7 @@ import com.thelab.core.data.RECIPE
 import com.thelab.core.data.Recipe
 import com.thelab.core.data.Record
 import com.thelab.core.data.customFoodByBarcode
+import com.thelab.core.data.used
 import com.thelab.core.ui.LabTheme
 import com.thelab.food.library.Portion
 import com.thelab.food.library.Serving
@@ -62,8 +64,8 @@ class MyFoodsTest {
     private val store get() = LabStore.of(app)
 
     private val bar = CustomFood("Peanut bar", "Example Snacks", null, "1 bar", 60_000, null, Nutrients(250_000, 20_000, 23_000, 9_000, 3_000))
-    private val rice = Ingredient("White rice, dry", null, "usda_lab", 200.0, "g", 200_000, Nutrients(700_000, 14_000, 156_000, 1_200, 2_600))
-    private val chicken = Ingredient("Chicken breast, raw", null, "usda_lab", 500.0, "g", 500_000, Nutrients(600_000, 112_500, 0, 13_000, 0))
+    private val rice = Ingredient("White rice, dry", null, "usda_lab", 200.0, "g", Ingredient.Measure.GRAMS, 1.0, 200.0, Nutrients(700_000, 14_000, 156_000, 1_200, 2_600))
+    private val chicken = Ingredient("Chicken breast, raw", null, "usda_lab", 500.0, "g", Ingredient.Measure.GRAMS, 1.0, 500.0, Nutrients(600_000, 112_500, 0, 13_000, 0))
     private val bowl = Recipe("Chicken and rice", listOf(rice, chicken), 900_000, 4.0)
 
     /** Stands in for food search: finds the peanut bar, and always uses two. */
@@ -88,7 +90,10 @@ class MyFoodsTest {
         compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty()
     }
 
-    private fun waitUntilSaved(isSaved: () -> Boolean) = compose.waitUntil(5_000) { isSaved() }
+    private fun waitUntilSaved(isSaved: () -> Boolean) = compose.waitUntil(5_000) {
+        compose.waitForIdle()
+        isSaved()
+    }
 
     @Test
     fun anUnknownBarcodeBecomesAFoodThatIsFoundNextTime() {
@@ -145,7 +150,7 @@ class MyFoodsTest {
 
         val changed = runBlocking { store.read { get(RECIPE, id) } }!!.data
         assertEquals(listOf("Chicken breast, raw", "Peanut bar"), changed.ingredients.map { it.name })
-        assertEquals(500_000L, changed.ingredients.last().nutrients.energyCal)
+        assertEquals(500_000L, changed.ingredients.last().used.energyCal)
         assertEquals(700_000L, changed.cookedWeightMg)
         assertEquals(logged, runBlocking { store.read { all(FOOD_ENTRY) } })
     }
@@ -180,6 +185,34 @@ class MyFoodsTest {
         compose.onNodeWithContentDescription("Back").performClick()
         compose.onNodeWithText("Leave").performClick()
         assertEquals(2, left)
+    }
+
+    @Test
+    fun leavingStillAsksAfterAddingAnIngredient() {
+        var left by mutableStateOf(0)
+        compose.setContent { Page { EditRecipeScreen(null, onBack = { left++ }, onSaved = {}, screens = twoBars) } }
+        compose.onNodeWithText("Name").performTextInput("Soup")
+        compose.onNodeWithText("Add ingredient").performClick()
+        waitFor("Peanut bar")
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithText("Leave without saving?").assertIsDisplayed()
+        assertEquals(0, left)
+    }
+
+    @Test
+    fun aDoubleTapSavesOnce() {
+        var saves by mutableStateOf(0)
+        compose.setContent { Page { EditFoodScreen(null, null, onBack = {}, onSaved = { saves++ }) } }
+        compose.onNodeWithText("Name").performTextInput("Peanut bar")
+        compose.onNodeWithText("Calories").performClick()
+        type("250")
+        val save = compose.onNodeWithText("Save food").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+        compose.runOnUiThread { save(); save() }
+        waitUntilSaved { saves > 0 }
+        compose.runOnUiThread { save() }
+        compose.waitForIdle()
+        assertEquals(1, saves)
+        assertEquals(1, runBlocking { store.read { all(CUSTOM_FOOD) } }.size)
     }
 
     @Test

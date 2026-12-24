@@ -255,22 +255,40 @@ data class Recipe(
     }
 }
 
-/** Part of a [Recipe]. Like a [FoodEntry], it carries its own copy of the nutrition for the amount used. */
+/**
+ * Part of a [Recipe]: [amount] times [unit]. It carries its own copy of the food's numbers as the source gave them,
+ * so the amount can be changed any number of times without rounding twice, even when the food is gone.
+ */
 @Serializable
 data class Ingredient(
     val name: String,
     val brand: String?,
     val source: String,
     val amount: Double,
+    /** Such as "g" or "1 cup". */
     val unit: String,
-    @SerialName("weight_mg") val weightMg: Long?,
+    /** What [unitSize] and [per] are measured in. */
+    val measure: Measure,
+    /** How much one [unit] is, such as 140 for a cup of 140 g. */
+    @SerialName("unit_size") val unitSize: Double,
+    /** The amount that [nutrients] is for, such as 100 for a food listed per 100 g. */
+    val per: Double,
     val nutrients: Nutrients,
 ) {
+    @Serializable
+    enum class Measure {
+        @SerialName("g") GRAMS,
+        @SerialName("ml") MILLILITERS,
+        /** Nobody knows the weight. */
+        @SerialName("serving") SERVINGS,
+    }
+
     internal fun check() {
         require(SOURCE.matches(source)) { "source needs 1 to 30 lower case letters, digits or _" }
-        require(amount > 0 && amount <= 1_000_000) { "amount is out of range" }
-        checkSmall(weightMg, "weight")
+        require(unit.isNotBlank()) { "an amount needs a unit" }
+        for (size in listOf(amount, unitSize, per)) require(size > 0 && size <= 1_000_000) { "amount is out of range" }
         nutrients.check()
+        used.check()
     }
 }
 

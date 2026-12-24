@@ -25,6 +25,7 @@ import com.thelab.core.data.RECIPE
 import com.thelab.core.data.Recipe
 import com.thelab.core.data.Record
 import com.thelab.core.data.total
+import com.thelab.core.data.used
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
@@ -73,6 +74,7 @@ private fun RecipeForm(saved: Recipe?, editor: Editor<Recipe>, onBack: () -> Uni
     val numbers = rememberFormNumbers(cooked, servings)
     // Everything typed above stays while one of these is open, because it is remembered out here.
     var step by remember { mutableStateOf<Step?>(null) }
+    val leave = confirmLeaving(listOf(name, IngredientsSaver.text(ingredients), cooked.entry.text, servings.entry.text), onBack)
 
     when (val open = step) {
         Step.Find -> {
@@ -90,8 +92,6 @@ private fun RecipeForm(saved: Recipe?, editor: Editor<Recipe>, onBack: () -> Uni
             }
         }
         null -> {
-            val typed = listOf(name, IngredientsSaver.text(ingredients), cooked.entry.text, servings.entry.text)
-            val leave = confirmLeaving(typed, onBack)
             val servingCount = servings.entry.value?.takeIf { it.signum() > 0 }
             val missing = listOfNotNull(
                 "a name".takeIf { name.isBlank() },
@@ -144,7 +144,7 @@ private fun IngredientRow(ingredient: Ingredient, onClick: () -> Unit, onRemove:
     Row(modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(modifier = Modifier.weight(1f).clickable(onClickLabel = "Change amount", onClick = onClick)) {
             Text(ingredient.name, style = MaterialTheme.typography.bodyLarge)
-            LabHint("${amountText(ingredient.amount, ingredient.unit)} · ${ingredient.nutrients.calories()}")
+            LabHint("${amountText(ingredient.amount, ingredient.unit)} · ${ingredient.used.calories()}")
         }
         LabIconButton(R.drawable.ic_remove, "Remove ${ingredient.name}", onRemove)
     }
