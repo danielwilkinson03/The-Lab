@@ -4,7 +4,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.double
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
@@ -15,6 +14,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.math.BigDecimal
 import java.time.LocalDate
 
 /** The app and the relay must give the same answers from the same made-up data. */
@@ -39,11 +39,14 @@ class SameAnswersAsClaudeTest {
     private fun JsonObject.at(vararg path: String): JsonElement =
         path.fold(this as JsonElement) { json, field -> json.jsonObject.getValue(field) }
 
-    private fun JsonObject.number(field: String) = this[field]?.jsonPrimitive?.doubleOrNull
+    private fun JsonObject.number(field: String) = this[field]?.jsonPrimitive?.doubleOrNull?.toBigDecimal()?.stripTrailingZeros()
 
     private fun JsonObject.nutrients() = Nutrient.entries.associateWith { number(fields.getValue(it)) }
 
-    private fun shown(values: Nutrients) = Nutrient.entries.associateWith { n -> n.of(values)?.let { n.shown(it) } }
+    private fun shown(values: Nutrients) = Nutrient.entries.associateWith { n -> n.of(values)?.let { n.shown(it).plain() } }
+
+    /** So that 175 and 175.0 compare as the same. */
+    private fun BigDecimal.plain() = stripTrailingZeros()
 
     private fun assertSameDay(expected: JsonObject, day: FoodDay) {
         assertEquals(expected.text("status"), day.status.name.lowercase())
@@ -57,7 +60,7 @@ class SameAnswersAsClaudeTest {
         assertEquals(expected.getValue("days_counted").jsonPrimitive.int, average.daysCounted)
         assertEquals(expected.getValue("days_missing").jsonPrimitive.int, average.daysMissing)
         assertEquals(expected.getValue("days_partial").jsonPrimitive.int, average.daysPartial)
-        assertEquals(expected.at("average_per_day").jsonObject.nutrients(), Nutrient.entries.associateWith { average.perDay[it] })
+        assertEquals(expected.at("average_per_day").jsonObject.nutrients(), Nutrient.entries.associateWith { average.perDay[it]?.plain() })
     }
 
     private fun assertSameTargets(expected: JsonObject, targets: Targets) {
@@ -100,7 +103,7 @@ class SameAnswersAsClaudeTest {
         val unit = read { get(PREFERENCES) }!!.data.weightUnit
         val goal = read { inForce(GOAL, today) }!!.data
         assertEquals(answer.at("goal").jsonObject.text("phase"), goal.phase.name.lowercase())
-        assertEquals(answer.at("goal", "weekly_change", "value").jsonPrimitive.double, unit.shown(goal.weeklyChangeG!!), 0.0)
+        assertEquals(answer.at("goal", "weekly_change").jsonObject.number("value"), unit.shown(goal.weeklyChangeG!!).plain())
         assertSameTargets(answer.at("targets").jsonObject, read { inForce(TARGETS, today) }!!.data)
 
         val days = read { foodDays(today.minusDays(28), today) }
@@ -109,9 +112,9 @@ class SameAnswersAsClaudeTest {
         assertSameAverage(answer.at("food", "last_28_days").jsonObject, days.average(today))
 
         val last = read { latest(WEIGH_IN, today) }!!.data
-        assertEquals(answer.at("weight", "last_weigh_in", "weight").jsonPrimitive.double, unit.shown(last.weightG), 0.0)
+        assertEquals(answer.at("weight", "last_weigh_in").jsonObject.number("weight"), unit.shown(last.weightG).plain())
         val trend = read { weightDays(today.minusDays(29), today.minusDays(1)) }.map { it.trendG!! }
-        assertEquals(answer.at("weight", "trend", "change_28_days").jsonPrimitive.double, unit.shown(trend.last() - trend.first()), 0.0)
+        assertEquals(answer.at("weight", "trend").jsonObject.number("change_28_days"), unit.shown(trend.last() - trend.first()).plain())
     }
 
     @Test
@@ -123,9 +126,9 @@ class SameAnswersAsClaudeTest {
         val expected = answer.at("days").objects()
         assertEquals(expected.size, days.size)
         expected.zip(days).forEach { (e, d) ->
-            assertEquals(e.at("weigh_ins").objects().map { it.number("weight") }, d.weighIns.map { unit.shown(it.weightG) })
-            assertEquals(e.number("trend"), d.trendG?.let(unit::shown))
-            assertEquals(e.number("estimated_kcal_burned"), d.burnedCal?.let { Nutrient.ENERGY.shown(it) })
+            assertEquals(e.at("weigh_ins").objects().map { it.number("weight") }, d.weighIns.map { unit.shown(it.weightG).plain() })
+            assertEquals(e.number("trend"), d.trendG?.let { unit.shown(it).plain() })
+            assertEquals(e.number("estimated_kcal_burned"), d.burnedCal?.let { Nutrient.ENERGY.shown(it).plain() })
         }
     }
 
@@ -133,13 +136,9 @@ class SameAnswersAsClaudeTest {
     @Test
     fun savedRecordsHaveExactlyTheFieldsTheRelayExpects() {
         for (record in madeUpData().records) {
-            val kind = listOf(FOOD_ENTRY, NUTRITION_DAY, EXPENDITURE_DAY, WEIGH_IN, WEIGHT_TREND_DAY, GOAL, TARGETS, PREFERENCES)
-                .single { it.name == record.kind }
-            assertEquals(LabJson.parseToJsonElement(record.json!!).fields(), kind.savedAgain(record.json).fields())
+            assertEquals(LabJson.parseToJsonElement(record.json!!).fields(), kindOf(record).savedAgain(record.json).fields())
         }
     }
-
-    private fun <T : Any> Kind<T>.savedAgain(json: String) = toJson(fromJson(json))
 
     /** 60 and 60.0 are the same number. */
     private fun JsonElement.fields(): Any? = when (this) {
@@ -150,10 +149,10 @@ class SameAnswersAsClaudeTest {
 
     @Test
     fun exactHalvesRoundAwayFromZero() {
-        assertEquals(1.0, Nutrient.ENERGY.shown(500), 0.0)
-        assertEquals(0.1, Nutrient.PROTEIN.shown(50), 0.0)
-        assertEquals(-0.1, WeightUnit.KG.shown(-50), 0.0)
-        assertEquals(0.0, WeightUnit.KG.shown(-49), 0.0)
-        assertEquals(220.5, WeightUnit.LB.shown(100_000), 0.0)
+        assertEquals("1", Nutrient.ENERGY.shown(500).toString())
+        assertEquals("0.1", Nutrient.PROTEIN.shown(50).toString())
+        assertEquals("-0.1", WeightUnit.KG.shown(-50).toString())
+        assertEquals("0.0", WeightUnit.KG.shown(-49).toString())
+        assertEquals("220.5", WeightUnit.LB.shown(100_000).toString())
     }
 }

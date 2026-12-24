@@ -1,5 +1,6 @@
 package com.thelab.core.data
 
+import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
 
@@ -43,7 +44,7 @@ fun Reader.foodDays(from: LocalDate, to: LocalDate): List<FoodDay> {
 }
 
 /** [perDay] is ready to show, and leaves out a nutrient that no counted day had a value for. */
-data class FoodAverage(val daysCounted: Int, val daysMissing: Int, val daysPartial: Int, val perDay: Map<Nutrient, Double>)
+data class FoodAverage(val daysCounted: Int, val daysMissing: Int, val daysPartial: Int, val perDay: Map<Nutrient, BigDecimal>)
 
 /** Averages finished days that were logged or fasted: not missing or partial days, and not today. */
 fun List<FoodDay>.average(today: LocalDate): FoodAverage {

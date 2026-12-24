@@ -46,7 +46,7 @@ class BackupTest {
 
         val fresh = reinstall()
         assertEquals(0, fresh.read { everything() }.size)
-        fresh.restoreBackup(openBackup(backup.inputStream()))
+        fresh.restoreBackup(openBackup { backup.inputStream() })
         assertEquals(before, fresh.read { everything() })
         assertEquals(days, fresh.read { foodDays(day("2031-02-01"), day("2031-04-30")) })
     }
@@ -55,7 +55,7 @@ class BackupTest {
     fun restoringKeepsWhatWasLoggedSince() = runBlocking {
         val oats = store.edit { add(FOOD_ENTRY, oats()) }
         val gone = store.edit { add(FOOD_ENTRY, oats(name = "Deleted later")) }
-        val backup = openBackup(store.back().inputStream())
+        val backup = openBackup { store.back().inputStream() }
         val edited = oats(name = "Corrected")
         store.edit { change(FOOD_ENTRY, oats, edited) }
         store.edit { delete(FOOD_ENTRY, gone) }
@@ -73,7 +73,7 @@ class BackupTest {
         val fresh = reinstall()
         val history = fresh.read { historyId }
         val id = fresh.edit { add(FOOD_ENTRY, oats(name = "Breakfast on the new phone")) }
-        fresh.restoreBackup(openBackup(backup.inputStream()))
+        fresh.restoreBackup(openBackup { backup.inputStream() })
         assertEquals("Breakfast on the new phone", fresh.read { get(FOOD_ENTRY, id) }!!.data.name)
         assertEquals(old.second.size + 1, fresh.read { everything() }.size)
         assertTrue("change numbers never repeat", fresh.read { rev } > old.first)
@@ -99,7 +99,7 @@ class BackupTest {
             "from a newer app" to zip("{\"format\":\"the-lab-backup\",\"data_version\":999}\n") to BadBackup.Reason.NEWER_APP,
         )
         for ((file, reason) in files) {
-            val failure = runCatching { openBackup(file.second.inputStream()) }.exceptionOrNull()
+            val failure = runCatching { openBackup { file.second.inputStream() } }.exceptionOrNull()
             assertEquals(file.first, reason, (failure as? BadBackup)?.reason)
         }
         assertEquals(before, store.read { rev to everything() })

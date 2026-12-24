@@ -61,12 +61,13 @@ private const val FORMAT = "the-lab-backup"
 suspend fun LabStore.saveBackup(at: OffsetDateTime, write: () -> OutputStream, read: () -> InputStream) = withContext(Dispatchers.IO) {
     val (rev, records) = read { rev to raw("1", emptyArray(), "rev, kind, id") }
     write().use { writeBackup(it, at, rev, records) }
-    if (read().use(::readBackup).records != records) throw BadBackup(BadBackup.Reason.DAMAGED)
+    // A cut-off file throws BadBackup here, which to the caller is just another save that failed.
+    if (read().use(::readBackup).records != records) throw IOException("The file doesn't hold what was written")
     edit { backedUp(at, rev) }
 }
 
 /** Reads and checks a whole backup without changing anything. Throws [BadBackup] if it can't be used. */
-suspend fun openBackup(input: InputStream): Backup = withContext(Dispatchers.IO) { input.use(::readBackup) }
+suspend fun openBackup(read: () -> InputStream): Backup = withContext(Dispatchers.IO) { read().use(::readBackup) }
 
 /**
  * Brings back everything in [backup]. Nothing on the phone is removed: records that aren't here are added,

@@ -19,8 +19,8 @@ def adb(*args, check=True, text=True):
     return subprocess.run(["adb", *args], check=check, capture_output=True, text=text, timeout=120).stdout
 
 
-def screen():
-    """Every piece of text on screen, as (text, center x, center y)."""
+def screen(attribute="text"):
+    """Every piece of text on screen, as (text, center x, center y). Picture buttons have a "content-desc" instead."""
     adb("shell", "uiautomator", "dump", "/sdcard/screen.xml", check=False)
     try:
         root = ET.fromstring(adb("exec-out", "cat", "/sdcard/screen.xml"))
@@ -28,9 +28,9 @@ def screen():
         return []
     found = []
     for node in root.iter("node"):
-        if node.get("text"):
+        if node.get(attribute):
             left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
-            found.append((node.get("text"), (left + right) // 2, (top + bottom) // 2))
+            found.append((node.get(attribute), (left + right) // 2, (top + bottom) // 2))
     return found
 
 
@@ -54,6 +54,15 @@ def highest_is(title):
     return lambda found: bool(found) and min(found, key=lambda item: item[2])[0] == title
 
 
+def tap(item):
+    adb("shell", "input", "tap", str(item[1]), str(item[2]))
+
+
+def save_picture(path):
+    time.sleep(1)
+    path.write_bytes(adb("exec-out", "screencap", "-p", text=False))
+
+
 def main(apk, folder):
     if adb("shell", "getprop", "ro.kernel.qemu").strip() != "1":
         raise SystemExit("This is not a simulated phone. Stopping before anything is erased.")
@@ -67,16 +76,51 @@ def main(apk, folder):
     process = adb("shell", "pidof", PACKAGE).strip()
 
     for tab in TABS:
-        _, x, y = wait_for(f"the {tab} tab is visible", lowest(tab))
-        adb("shell", "input", "tap", str(x), str(y))
+        tap(wait_for(f"the {tab} tab is visible", lowest(tab)))
         wait_for(f"the {tab} tab opens", highest_is(tab))
-        time.sleep(1)
-        (pictures / f"phone-{tab.lower()}.png").write_bytes(adb("exec-out", "screencap", "-p", text=False))
+        save_picture(pictures / f"phone-{tab.lower()}.png")
         print(f"OK: {tab} opens")
+
+    def backup_steps():
+        """Saves a backup and brings it back, through Android's own file screens."""
+        def button(label):
+            return lambda found: next((item for item in found if item[0].lower() == label.lower()), None)
+
+        def containing(words):
+            return lambda found: next((item for item in found if words in item[0]), None)
+
+        tap(wait_for("the backup button is visible", button("Save a backup")))
+        tap(wait_for("Android asks where to save", button("Save")))
+        wait_for("the backup is saved", button("Backup saved and checked."))
+        save_picture(pictures / "phone-backup.png")
+        tap(wait_for("the restore button is visible", button("Restore a backup")))
+        tap(wait_for("the backup file is listed", containing("the-lab-backup-")))
+        tap(wait_for("the app asks before restoring", button("Restore")))
+        wait_for("the restore finishes", containing("already here"))
+        print("OK: a backup can be saved and restored")
+
+    def habits_count():
+        return sum(text == "Habits" for text, _, _ in screen())
+
+    tap(wait_for("the settings button is visible", lambda _: lowest("Settings")(screen("content-desc"))))
+    wait_for("Settings opens", highest_is("Settings"))
+    backup_steps()
+    # The switch is the highest "Habits" on screen; the tab is below it.
+    tap(wait_for("the Habits switch is visible", lambda found: next((i for i in found if i[0] == "Habits"), None)))
+    wait_for("hiding Habits removes its tab", lambda _: habits_count() == 1)
+    save_picture(pictures / "phone-settings.png")
+    print("OK: Habits can be hidden")
 
     if not process or adb("shell", "pidof", PACKAGE, check=False).strip() != process:
         raise SystemExit("FAILED: the app crashed or restarted.\n" + adb("logcat", "-d", "-b", "crash"))
     print("OK: no crashes")
+
+    adb("shell", "am", "force-stop", PACKAGE)
+    adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
+    wait_for("the app reopens on Today", highest_is("Today"))
+    if habits_count():
+        raise SystemExit("FAILED: Habits came back after restarting the app")
+    print("OK: Habits stays hidden after a restart")
 
 
 if __name__ == "__main__":

@@ -18,4 +18,5 @@ dependencies {
     api(libs.navigation3.runtime)
 
     testImplementation(project(":core-testing"))
+    debugImplementation(libs.compose.ui.test.manifest)
 }

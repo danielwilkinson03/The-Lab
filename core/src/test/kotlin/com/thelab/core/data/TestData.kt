@@ -37,3 +37,12 @@ fun madeUpData(): Backup {
 fun JsonObject.text(field: String) = getValue(field).jsonPrimitive.content
 
 fun Reader.everything() = raw("1", emptyArray(), "rev, kind, id")
+
+val KINDS = listOf(FOOD_ENTRY, NUTRITION_DAY, EXPENDITURE_DAY, WEIGH_IN, WEIGHT_TREND_DAY, GOAL, TARGETS, PREFERENCES, PROPOSAL)
+
+fun kindOf(record: RawRecord): Kind<*> = KINDS.single { it.name == record.kind }
+
+/** Reads a record the way the app does, and gives what saving it now would write. */
+fun <T : Any> Kind<T>.savedAgain(json: String) = toJson(fromJson(json))
+
+val QUICK_ADD = FoodEntry(day("2031-04-05"), AT.plusHours(12), "Dinner out", null, "quick_add", null, null, null, Nutrients.UNKNOWN.copy(energyCal = 845_000))

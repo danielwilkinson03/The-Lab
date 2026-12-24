@@ -1,6 +1,7 @@
 package com.thelab.core.data
 
-import kotlin.math.abs
+import java.math.BigDecimal
+import java.math.RoundingMode
 
 /*
  * Turning saved whole numbers into the numbers people read. The rules are in docs/SYNC_FORMAT.md under
@@ -15,8 +16,8 @@ enum class Nutrient(val of: (Nutrients) -> Long?) {
     FIBER(Nutrients::fiberMg);
 
     /** Whole kcal, or grams with one decimal. [count] is for averages, so that they are rounded only once. */
-    fun shown(total: Long, count: Int = 1): Double =
-        if (this == ENERGY) divideRounded(total, 1000L * count).toDouble() else tenths(total, 1000L * count)
+    fun shown(total: Long, count: Int = 1): BigDecimal =
+        divide(total, BigDecimal(1000L * count), decimals = if (this == ENERGY) 0 else 1)
 }
 
 /** Builds [Nutrients] by asking for each one. */
@@ -24,16 +25,14 @@ internal inline fun nutrients(value: (Nutrient) -> Long?) = Nutrients(
     value(Nutrient.ENERGY), value(Nutrient.PROTEIN), value(Nutrient.CARBS), value(Nutrient.FAT), value(Nutrient.FIBER),
 )
 
-/** A weight, or a change in weight, with one decimal. 1 lb is exactly 453.59237 g. */
-fun WeightUnit.shown(grams: Long): Double = when (this) {
-    WeightUnit.KG -> tenths(grams, 1000)
-    WeightUnit.LB -> tenths(grams * 100_000, 45_359_237)
-}
+/** A weight, or a change in weight, with one decimal. */
+fun WeightUnit.shown(grams: Long): BigDecimal = divide(grams, gramsEach, decimals = 1)
 
-private fun tenths(numerator: Long, divisor: Long) = divideRounded(numerator * 10, divisor) / 10.0
+private val WeightUnit.gramsEach
+    get() = when (this) {
+        WeightUnit.KG -> BigDecimal(1000)
+        WeightUnit.LB -> BigDecimal("453.59237")
+    }
 
-/** Exact halves round away from zero. */
-internal fun divideRounded(numerator: Long, divisor: Long): Long {
-    val rounded = (2 * abs(numerator) + divisor) / (2 * divisor)
-    return if (numerator < 0) -rounded else rounded
-}
+/** HALF_UP sends exact halves away from zero, for negative numbers too. */
+private fun divide(value: Long, by: BigDecimal, decimals: Int) = BigDecimal(value).divide(by, decimals, RoundingMode.HALF_UP)

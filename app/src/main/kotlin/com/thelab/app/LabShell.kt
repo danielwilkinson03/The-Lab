@@ -26,6 +26,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.thelab.core.LabFeature
+import com.thelab.core.LocalFeatureVisibility
 import com.thelab.core.Navigator
 
 /** The frame around every screen: the tab bar, and which screens are open in each tab. */
@@ -34,7 +35,10 @@ fun LabShell(features: List<LabFeature>) {
     val tabs = remember(features) { listOf(TodayFeature(features)) + features }
     val stacks = tabs.map { rememberNavBackStack(it.home) }
     val selected = rememberSaveable { mutableIntStateOf(0) }
-    val navigator = remember(tabs) { TabNavigator(tabs.map { it.home }, stacks, selected) }
+    val visibility = LocalFeatureVisibility.current
+    // A hidden tab keeps its place in these lists, so showing or hiding one never mixes up the others.
+    val isShown = { index: Int -> visibility.isShown(tabs[index].id) }
+    val navigator = remember(tabs, visibility) { TabNavigator(tabs.map { it.home }, stacks, selected, isShown) }
 
     val entryProvider = remember(tabs, navigator) {
         entryProvider<NavKey> {
@@ -55,14 +59,17 @@ fun LabShell(features: List<LabFeature>) {
 
     Scaffold(
         bottomBar = {
-            NavigationBar {
-                tabs.forEachIndexed { index, tab ->
-                    NavigationBarItem(
-                        selected = index == navigator.tab,
-                        onClick = { navigator.selectTab(index) },
-                        icon = { Icon(painterResource(tab.icon), contentDescription = null) },
-                        label = { Text(tab.label) },
-                    )
+            val shown = tabs.indices.filter(isShown)
+            if (shown.size > 1) {
+                NavigationBar {
+                    shown.forEach { index ->
+                        NavigationBarItem(
+                            selected = index == navigator.tab,
+                            onClick = { navigator.selectTab(index) },
+                            icon = { Icon(painterResource(tabs[index].icon), contentDescription = null) },
+                            label = { Text(tabs[index].label) },
+                        )
+                    }
                 }
             }
         },
@@ -80,22 +87,29 @@ private class TabNavigator(
     private val homes: List<NavKey>,
     private val stacks: List<NavBackStack<NavKey>>,
     selected: MutableIntState,
+    private val isShown: (Int) -> Boolean,
 ) : Navigator {
-    var tab by selected
-        private set
+    private var selected by selected
+
+    /** The tab on screen. Today can't be hidden, so it stands in for a tab that is. */
+    val tab get() = if (isShown(selected)) selected else 0
 
     /** Tapping the tab that is already showing goes back to its first screen. */
     fun selectTab(index: Int) {
         if (index == tab) while (stacks[index].size > 1) stacks[index].removeAt(stacks[index].lastIndex)
-        tab = index
+        selected = index
     }
 
     override fun open(screen: NavKey) {
         val home = homes.indexOf(screen)
-        if (home >= 0) tab = home else stacks[tab].add(screen)
+        when {
+            home >= 0 -> selected = home
+            // A quick double tap must not open the same screen twice.
+            stacks[tab].last() != screen -> stacks[tab].add(screen)
+        }
     }
 
     override fun back() {
-        if (stacks[tab].size > 1) stacks[tab].removeAt(stacks[tab].lastIndex) else tab = 0
+        if (stacks[tab].size > 1) stacks[tab].removeAt(stacks[tab].lastIndex) else selected = 0
     }
 }

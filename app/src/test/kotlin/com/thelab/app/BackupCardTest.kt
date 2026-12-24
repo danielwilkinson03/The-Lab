@@ -1,0 +1,133 @@
+package com.thelab.app
+
+import android.net.Uri
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.result.ActivityResultRegistry
+import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.activity.result.contract.ActivityResultContract
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.core.app.ActivityOptionsCompat
+import com.thelab.core.data.LabStore
+import com.thelab.core.data.WEIGH_IN
+import com.thelab.core.data.WeighIn
+import com.thelab.core.ui.LabTheme
+import com.thelab.testing.PIXEL_9_PRO
+import com.thelab.testing.saveScreenshot
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import java.io.File
+import java.time.LocalDate
+import java.time.OffsetDateTime
+
+/** Uses the real backup buttons. Only Android's own file screens are replaced: they always choose [file]. */
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = PIXEL_9_PRO)
+class BackupCardTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val store = LabStore.of(RuntimeEnvironment.getApplication())
+    private lateinit var file: File
+
+    private val filePicker = object : ActivityResultRegistryOwner {
+        override val activityResultRegistry = object : ActivityResultRegistry() {
+            override fun <I, O> onLaunch(requestCode: Int, contract: ActivityResultContract<I, O>, input: I, options: ActivityOptionsCompat?) {
+                dispatchResult(requestCode, Uri.fromFile(file))
+            }
+        }
+    }
+
+    private fun show() {
+        file = folder.newFile("backup.gz")
+        compose.setContent {
+            CompositionLocalProvider(LocalActivityResultRegistryOwner provides filePicker) {
+                LabTheme { Surface { Column { BackupCard() } } }
+            }
+        }
+    }
+
+    private fun waitFor(text: String) {
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(text, substring = true).assertIsDisplayed()
+    }
+
+    private fun weighIn() = runBlocking {
+        store.edit { add(WEIGH_IN, WeighIn(LocalDate.parse("2031-04-05"), OffsetDateTime.parse("2031-04-05T06:45:00+02:00"), 80_150)) }
+    }
+
+    private fun weighIns() = runBlocking { store.read { all(WEIGH_IN) } }
+
+    @Test
+    fun savesABackupAndBringsBackADeletedApp() {
+        show()
+        waitFor("Nothing to back up yet.")
+        weighIn()
+        val before = weighIns()
+        waitFor("Not backed up yet.")
+        compose.onNodeWithText("Save a backup").performClick()
+        waitFor("Backup saved and checked.")
+        waitFor("Nothing has changed since.")
+        compose.onNode(isRoot()).saveScreenshot("backup-saved")
+
+        // Leave the phone as empty as a new one.
+        RuntimeEnvironment.getApplication().openOrCreateDatabase("the-lab.db", 0, null).use { it.execSQL("DELETE FROM records") }
+        assertEquals(0, weighIns().size)
+
+        compose.onNodeWithText("Restore a backup").performClick()
+        waitFor("1 record")
+        compose.onNode(isDialog()).saveScreenshot("backup-restore-question")
+        assertEquals("nothing happens before yes", 0, weighIns().size)
+        compose.onNodeWithText("Restore").performClick()
+        waitFor("Restored. 1 record added")
+        assertEquals(before, weighIns())
+    }
+
+    @Test
+    fun cancellingARestoreChangesNothing() {
+        show()
+        weighIn()
+        compose.onNodeWithText("Save a backup").performClick()
+        waitFor("Backup saved and checked.")
+        weighIn()
+        compose.onNodeWithText("Restore a backup").performClick()
+        waitFor("Restore this backup?")
+        compose.onNodeWithText("Cancel").performClick()
+        compose.onNodeWithText("Restore this backup?").assertDoesNotExist()
+        assertEquals(2, weighIns().size)
+    }
+
+    @Test
+    fun problemsAreExplained() {
+        show()
+        weighIn()
+        file.writeText("a shopping list")
+        compose.onNodeWithText("Restore a backup").performClick()
+        waitFor("isn't a backup from The Lab")
+
+        file = File(folder.root, "no-such-folder/backup.gz")
+        compose.onNodeWithText("Save a backup").performClick()
+        waitFor("The backup didn't save.")
+        waitFor("Not backed up yet.")
+        assertTrue(weighIns().size == 1)
+    }
+}
