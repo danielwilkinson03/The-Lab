@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.app.AppTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-24T23:13:25.181Z" hostname="runnervmdxvd2" time="82.543">
+  <properties/>
+  <testcase name="largeTextStillFits" classname="com.thelab.app.AppTest" time="21.889"/>
+  <testcase name="everyTabOpensInDarkMode" classname="com.thelab.app.AppTest" time="4.343"/>
+  <testcase name="theWidgetsButtonForgetsTheDayChosenOnAPageLeftOpen" classname="com.thelab.app.AppTest" time="2.28"/>
+  <testcase name="aHalfTypedFoodIsNotLostByTappingTabsAndDeletingCanBeUndoneLater" classname="com.thelab.app.AppTest" time="12.019"/>
+  <testcase name="aBarcodeLeadsToLoggingItsFood" classname="com.thelab.app.AppTest" time="5.601"/>
+  <testcase name="theWidgetsButtonOpensAddFoodAndKeepsWhatWasOpen" classname="com.thelab.app.AppTest" time="3.913"/>
+  <testcase name="todayCardOpensItsTabAndBackReturns" classname="com.thelab.app.AppTest" time="2.006"/>
+  <testcase name="todayShowsWhatClaudeSuggestedOnlyWhileItWaits" classname="com.thelab.app.AppTest" time="2.69"/>
+  <testcase name="aLinkIsFollowedOnlyOnce" classname="com.thelab.app.AppTest" time="0.839"/>
+  <testcase name="doubleTappingTheGearOpensSettingsOnce" classname="com.thelab.app.AppTest" time="0.784"/>
+  <testcase name="aFoodTypedInsideARecipeAndTheRecipeAreBothKept" classname="com.thelab.app.AppTest" time="7.618"/>
+  <testcase name="everyTabOpens" classname="com.thelab.app.AppTest" time="3.727"/>
+  <testcase name="claudeConnectionOpensFromSettings" classname="com.thelab.app.AppTest" time="2.631"/>
+  <testcase name="aUsualMealTakesTwoTapsFromOpeningTheApp" classname="com.thelab.app.AppTest" time="2.19"/>
+  <testcase name="hidingAFeatureIsRememberedAndCanBeUndone" classname="com.thelab.app.AppTest" time="5.023"/>
+  <testcase name="asksForNoUnexpectedPermissions" classname="com.thelab.app.AppTest" time="0.286"/>
+  <testcase name="tabIsRememberedWhenAndroidRestartsTheScreen" classname="com.thelab.app.AppTest" time="0.524"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>
