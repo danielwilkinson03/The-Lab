@@ -1,6 +1,6 @@
 # How Claude connects to The Lab
 
-Status: the relay and its food and weight tools are built in `relay/` and tested on made-up data (C1b). It is not online, and no real data has gone near it. The owner approved keeping a private copy of the data on the relay on 2026-12-24 (see "Owner's OK").
+Status: the relay, its food and weight tools (C1b) and proposals (C1d) are built and tested on made-up data. It is not online, and no real data has gone near it. The owner approved keeping a private copy of the data on the relay on 2026-12-24 (see "Owner's OK").
 
 ## Decision
 Build a connector (a private MCP server) that the owner's normal Claude app uses. Do not build a chatbot into The Lab for now.
@@ -46,19 +46,19 @@ Read tools, all marked read-only. Each result says when the phone last synced, a
 | `list_proposals` | Earlier proposals and whether they were approved, so Claude learns what gets turned down |
 
 One write tool, `propose_change`:
-- Kinds: new targets, routine change, meal plan, habit change, new food entry.
+- Kinds: new targets and new food entry. Routine changes come with C2, habit changes with H3, and meal plans when the app has them.
 - Each carries the exact change, a short reason, and the version it was based on.
 - The Lab checks it, shows before and after, and waits for Approve or Reject. If the item changed since, it says so and does not apply it.
 - An approved change to targets, routines, meal plans or habits starts from today. Past days and past workouts keep their old values.
 - A new food entry adds to the log after approval. It cannot edit or delete an entry. It carries the date and time the food was eaten, shown before approval, so a meal approved the next morning lands on the right day. This also covers logging from a photo or a spoken description: the owner sends it to Claude, and Claude proposes the entry.
 - Each proposal has a permanent ID, and the app saves the change and the approval together, so a retry or a crash can't log a meal twice.
-- Proposals expire after 14 days.
+- Proposals expire after 14 days, and at most 20 can wait at once. Asking twice for the same change gives back the first proposal.
 
-Tools arrive with their data: food and weight in piece C1, workouts in C2, habits with H3. `list_proposals` and `propose_change` arrive with C1d. So far `get_overview`, `get_nutrition`, `search_food_log` and `get_weight_trend` exist.
+Tools arrive with their data: food and weight in piece C1, workouts in C2, habits with H3. So far `get_overview`, `get_nutrition`, `search_food_log`, `get_weight_trend`, `list_proposals` and `propose_change` exist.
 
 ## Inside the app
 - An **Ask Claude** button on the main screens opens Android's share sheet with a short text summary of that screen. It needs no relay, so it ships first. The owner sees the text before sharing it, and nothing is sent without that tap.
-- A **Proposals** inbox, with a count on the Today screen.
+- A **Claude's suggestions** inbox (built), with a count on the Today screen while something waits.
 - A **Claude connection** screen: on/off for each kind of data, last sync time, and **Disconnect and delete the copy**. Switching a kind off deletes its rows from the relay and blocks its tools.
 
 ## Security
@@ -89,7 +89,7 @@ The exact fields, units and rounding are in `docs/SYNC_FORMAT.md`.
 | C1a Ask Claude button | The shared summary matches the numbers on the screen |
 | C1b Relay and read tools (built) | On made-up data, every tool's numbers match the app's, and requests without a valid sign-in are refused |
 | C1c Sync and connection screen | Going offline loses nothing, syncing twice adds no duplicates, an interrupted sync is reported as incomplete, a reinstall can reconnect, and switching a kind off or disconnecting leaves none of its rows |
-| C1d Proposals | Nothing changes without Approve, existing history is identical before and after, and a repeated or interrupted proposal adds one entry |
+| C1d Proposals (built) | Nothing changes without Approve, existing history is identical before and after, and a repeated or interrupted proposal adds one entry |
 | C2 Workout tools and proposals | Same checks, for lifting |
 
 C1a needs only F2 and the screen it sits on. C1b can be built and tested on made-up data with no Cloudflare account.

@@ -1,0 +1,50 @@
+{
+ "proposals": [
+  {
+   "id": "made-up-proposal-food",
+   "type": "food_entry",
+   "change": {
+    "day": "2031-04-04",
+    "at": "2031-04-05T00:20:00+02:00",
+    "name": "Made-up burrito",
+    "brand": null,
+    "source": "claude",
+    "amount": 1,
+    "unit": "burrito",
+    "weight_mg": 310000,
+    "energy_cal": 520500,
+    "protein_mg": 31250,
+    "carbs_mg": 60000,
+    "fat_mg": 15000,
+    "fiber_mg": null
+   },
+   "reason": "You described dinner.",
+   "base_rev": null,
+   "at": "2031-04-06T00:30:00+02:00"
+  },
+  {
+   "id": "made-up-proposal-targets",
+   "type": "targets",
+   "change": {
+    "every_day": {
+     "energy_cal": 2600000,
+     "protein_mg": 180000,
+     "carbs_mg": 290000,
+     "fat_mg": 80000,
+     "fiber_mg": 30000
+    },
+    "training_day": null,
+    "rest_day": {
+     "energy_cal": 2400000,
+     "protein_mg": 180000,
+     "carbs_mg": 290000,
+     "fat_mg": 80000,
+     "fiber_mg": 30000
+    }
+   },
+   "reason": "Your trend is rising faster than planned.",
+   "base_rev": 7,
+   "at": "2031-04-06T00:30:00+02:00"
+  }
+ ]
+}

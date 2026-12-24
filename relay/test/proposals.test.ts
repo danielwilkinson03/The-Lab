@@ -1,0 +1,149 @@
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import expected from '../fixtures/expected.json';
+import onThePhone from '../fixtures/proposals.json';
+import { ALL_ON, FIRST_CODE, PHONE_KEY, claude, env, pair, phone, records, reset, signIn, sync, syncAll } from './helpers';
+
+let call: Awaited<ReturnType<typeof claude>>['call'];
+let version: number;
+beforeEach(async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(expected.now) });
+  await reset();
+  await pair();
+  await syncAll();
+  ({ call } = await claude((await signIn()).access_token));
+  version = (await call('get_overview')).targets.version;
+});
+afterEach(() => vi.useRealTimers());
+
+const DAY = 86_400_000;
+const amounts = { energy_kcal: 520.5, protein_g: 31.25, carbs_g: 60, fat_g: 15, fiber_g: null };
+const burrito = { type: 'food_entry', name: 'Made-up burrito', brand: null, eaten_at: '2031-04-05T19:30', amount: 1, unit: 'burrito', weight_g: 310, ...amounts };
+const food = (changes: object = {}) => ({ reason: 'You described dinner.', change: { ...burrito, ...changes } });
+const target = { energy_kcal: 2600, protein_g: 180, carbs_g: 290, fat_g: 80, fiber_g: 30 };
+const targets = (changes: object = {}) => ({
+  reason: 'Your trend is rising faster than planned.',
+  change: { type: 'targets', based_on_version: version, every_day: target, training_day: null, rest_day: null, ...changes },
+});
+const waiting = async () => (await phone('GET', 'proposals')).body.proposals as any[];
+const answer = (id: string, status: string) =>
+  phone('POST', 'proposals', { answers: [{ id, status, decided_at: '2031-04-06T08:00:00+02:00' }] });
+const copied = async () => (await env.DB.prepare('SELECT * FROM records ORDER BY kind, id').all()).results;
+
+test('proposals reach the phone as the app expects them, and the copy is untouched', async () => {
+  const before = await copied();
+  const eaten = await call('propose_change', food({ eaten_at: '2031-04-05T00:20', day: '2031-04-04' }));
+  expect(eaten.next).toContain('Nothing has changed yet');
+  expect(eaten.proposal).toMatchObject({ type: 'food_entry', status: 'waiting', change: { energy_kcal: 521, protein_g: 31.3, fiber_g: null } });
+  vi.advanceTimersByTime(1000);
+  await call('propose_change', targets({ rest_day: { ...target, energy_kcal: 2400 } }));
+  // The app's own tests read the same file.
+  const anyIdAndTime = { id: expect.stringMatching(/^[a-f0-9-]{36}$/), at: expect.stringMatching(/^2031-04-06T00:3\d:\d\d\+02:00$/) };
+  expect(await waiting()).toEqual(onThePhone.proposals.map((proposal) => ({ ...proposal, ...anyIdAndTime })));
+  expect(await copied()).toEqual(before);
+});
+
+test('targets based on an old version are refused', async () => {
+  for (const based_on_version of [version - 1, null]) {
+    expect((await call('propose_change', targets({ based_on_version }))).error).toContain('get_overview');
+  }
+  expect(await waiting()).toEqual([]);
+});
+
+test('proposing the same thing twice gives the first one back, unless it was turned down', async () => {
+  const first = (await call('propose_change', food())).proposal.id;
+  const again = await call('propose_change', { ...food(), reason: 'Said another way.' });
+  expect(again.proposal.id).toBe(first);
+  expect(again.note).toContain('already proposed');
+  const both = await Promise.all([1, 2].map(() => call('propose_change', targets())));
+  expect(both[0].proposal.id).toBe(both[1].proposal.id);
+  expect(await waiting()).toHaveLength(2);
+
+  await answer(first, 'approved');
+  expect((await call('propose_change', food())).proposal).toMatchObject({ id: first, status: 'approved' });
+  await answer(both[0].proposal.id, 'rejected');
+  expect((await call('propose_change', targets())).proposal.id).not.toBe(both[0].proposal.id);
+});
+
+test('Claude can see what was approved and what was turned down', async () => {
+  const approved = (await call('propose_change', food())).proposal.id;
+  vi.advanceTimersByTime(1000);
+  const rejected = (await call('propose_change', targets())).proposal.id;
+  expect((await answer(approved, 'approved')).body).toEqual({ saved: 1 });
+  expect((await answer(rejected, 'rejected')).body).toEqual({ saved: 1 });
+  expect(await waiting()).toEqual([]);
+  const { proposals } = await call('list_proposals');
+  expect(proposals.map((p: any) => [p.id, p.status])).toEqual([[rejected, 'rejected'], [approved, 'approved']]);
+  expect(proposals[1].decided_at).toBe('2031-04-06T08:00:00+02:00');
+
+  // The first answer stands, and an unknown one is ignored.
+  expect((await answer(approved, 'rejected')).body).toEqual({ saved: 0 });
+  expect((await answer('never-existed', 'approved')).body).toEqual({ saved: 0 });
+  expect((await call('list_proposals')).proposals[1].status).toBe('approved');
+});
+
+test('an expired proposal still waits for the phone’s answer, but no longer counts as waiting', async () => {
+  const old = (await call('propose_change', food())).proposal.id;
+  vi.setSystemTime(Date.parse(expected.now) + 14 * DAY + 1000);
+  ({ call } = await claude((await signIn()).access_token));
+  expect((await waiting()).map((p) => p.id)).toEqual([old]);
+  expect((await call('propose_change', food())).proposal.id).not.toBe(old);
+});
+
+test('no more than 20 can wait at once', async () => {
+  for (let i = 0; i < 20; i++) await call('propose_change', food({ name: `Food ${i}` }));
+  expect((await call('propose_change', food())).error).toContain('20 proposals');
+  await answer((await waiting())[0].id, 'rejected');
+  expect((await call('propose_change', food())).proposal.status).toBe('waiting');
+});
+
+test('switching a kind off blocks and deletes its proposals, and only those', async () => {
+  await call('propose_change', food());
+  await call('propose_change', targets());
+  await phone('PUT', 'sections', { ...ALL_ON, nutrition: false });
+  expect((await waiting()).map((p) => p.type)).toEqual(['targets']);
+  expect((await call('propose_change', food())).error).toContain('switched off');
+  await phone('PUT', 'sections', { ...ALL_ON, goals: false });
+  expect(await waiting()).toEqual([]);
+  expect((await call('propose_change', targets())).error).toContain('switched off');
+});
+
+test('a full sync keeps proposals; disconnecting and setting up again delete them', async () => {
+  const count = async () => (await env.DB.prepare('SELECT COUNT(*) AS n FROM proposals').first<{ n: number }>())!.n;
+  await call('propose_change', food());
+  await sync(records, { to: records.length });
+  expect(await count()).toBe(1);
+  env.SETUP_CODE = `${FIRST_CODE}-second`;
+  await phone('POST', 'pair', { setup_code: env.SETUP_CODE, phone_key: PHONE_KEY });
+  expect(await count()).toBe(0);
+
+  await phone('PUT', 'sections', ALL_ON);
+  ({ call } = await claude((await signIn()).access_token));
+  await call('propose_change', food());
+  expect(await count()).toBe(1);
+  await phone('DELETE', 'copy');
+  expect(await count()).toBe(0);
+});
+
+test('only the connected phone can fetch or answer', async () => {
+  await call('propose_change', food());
+  const stranger = 'someone-else-'.padEnd(43, 'y');
+  expect((await phone('GET', 'proposals', undefined, stranger)).status).toBe(401);
+  const { status } = await phone('POST', 'proposals', { answers: [] }, stranger);
+  expect(status).toBe(401);
+  expect((await phone('POST', 'proposals', { answers: [{ id: 'made-up-1', status: 'waiting', decided_at: '2031-04-06T08:00:00+02:00' }] })).status).toBe(400);
+});
+
+test('impossible proposals are refused with a reason', async () => {
+  const refused = async (input: any) => (await call('propose_change', input)).error as string;
+  expect(await refused(food({ eaten_at: '2031-04-07T12:00' }))).toContain('future');
+  expect(await refused(food({ eaten_at: '2031-02-30T12:00' }))).toContain('real date');
+  expect(await refused(food({ day: '2031-04-03' }))).toContain('day before');
+  expect(await refused(food({ name: ' \u200b ' }))).toContain('name');
+  expect(await refused({ ...food(), reason: '\n' })).toContain('reason');
+  expect(await refused(food({ energy_kcal: -5 }))).toBeTruthy();
+  expect(await refused(food({ notes: 'extra' }))).toBeTruthy();
+  expect(await refused(food({ type: 'weigh_in' }))).toBeTruthy();
+  expect(await waiting()).toEqual([]);
+  await call('propose_change', food({ eaten_at: '2031-04-05T00:20', day: '2031-04-04', name: 'Late\u202e  snack\n' }));
+  expect((await waiting())[0].change).toMatchObject({ day: '2031-04-04', at: '2031-04-05T00:20:00+02:00', name: 'Late snack' });
+});
