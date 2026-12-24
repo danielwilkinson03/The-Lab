@@ -8,6 +8,7 @@ import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabScreen
+import com.thelab.workouts.advice.adviceScreens
 import com.thelab.workouts.gym.GymCard
 import com.thelab.workouts.gym.gymScreens
 import com.thelab.workouts.history.ESTIMATED_MAX_PART
@@ -35,6 +36,7 @@ object WorkoutsFeature : LabFeature {
         historyScreens(navigator)
         gymScreens(navigator)
         libraryScreens(navigator)
+        adviceScreens(navigator)
     }
 
     @Composable

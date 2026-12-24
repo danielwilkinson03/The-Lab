@@ -84,6 +84,11 @@ fun Reader.suggestions(exercise: WorkoutExercise, workout: Workout): List<Sugges
     }
 }
 
+internal val WeightUnit.usualStepG get() = if (this == WeightUnit.LB) toGrams(BigDecimal(5)) else 2_500
+
+/** Such as "82.5 kg". */
+internal fun WeightUnit.load(grams: Long) = "${shownLoad(grams).toPlainString()} ${name.lowercase()}"
+
 /** How many reps a set asks for. */
 private data class Goal(val least: Long, val most: Long) {
     val text = if (least == most) "$least reps" else "$least to $most reps"
@@ -132,9 +137,9 @@ private class Advisor(
     private val history: List<List<WorkoutSet>>,
     private val longBreak: Boolean,
 ) {
-    private val stepG = rule.stepG ?: if (unit == WeightUnit.LB) unit.toGrams(BigDecimal(5)) else 2_500
+    private val stepG = rule.stepG ?: unit.usualStepG
 
-    private fun text(grams: Long) = "${unit.shownLoad(grams).toPlainString()} ${unit.name.lowercase()}"
+    private fun text(grams: Long) = unit.load(grams)
 
     /** The program names the weight, so the rule doesn't matter. */
     fun fixed(plan: PlannedSet): Suggestion {
@@ -182,7 +187,7 @@ private class Advisor(
             longBreak -> stay(set, minOf(target, set.reps!!), "It's been more than ${LONG_BREAK_DAYS / 7} weeks, so this starts where you stopped.")
             good >= rule.goodWorkouts -> up(goal, set, rirToday[place], oneMore, counted)
             good > 0 -> stay(set, target, "$counted. Do that ${times(rule.goodWorkouts - good)} more before adding weight.")
-            rule.badWorkouts != null && bad >= rule.badWorkouts -> down(goal, set, rirToday[place], bad)
+            bad >= (rule.badWorkouts ?: Int.MAX_VALUE) -> down(goal, set, rirToday[place], bad)
             else -> {
                 val reps = if (byReps) minOf(target, oneMore) else target
                 stay(

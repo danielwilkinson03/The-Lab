@@ -1,0 +1,158 @@
+package com.thelab.workouts.advice
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import com.thelab.core.Navigator
+import com.thelab.core.data.EXERCISE_SETTINGS
+import com.thelab.core.data.ExerciseSettings
+import com.thelab.core.data.LabStore
+import com.thelab.core.data.PREFERENCES
+import com.thelab.core.data.Preferences
+import com.thelab.core.data.Progression
+import com.thelab.core.data.WeekStart
+import com.thelab.core.data.WeightUnit
+import com.thelab.core.ui.LabTheme
+import com.thelab.testing.PIXEL_9_PRO
+import com.thelab.testing.saveScreenshot
+import com.thelab.workouts.ExerciseInfo
+import com.thelab.workouts.WorkoutsFeature
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = PIXEL_9_PRO)
+class AdviceScreensTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val store = LabStore.of(RuntimeEnvironment.getApplication())
+    private var screens by mutableStateOf(listOf<NavKey>())
+
+    private fun show(unit: WeightUnit = WeightUnit.LB, settings: ExerciseSettings = ExerciseSettings(note = "Made-up note")) {
+        runBlocking {
+            store.edit {
+                set(PREFERENCES, Preferences(unit, WeekStart.MONDAY))
+                set(EXERCISE_SETTINGS, "std-deadlift", settings)
+            }
+        }
+        screens = listOf(ExerciseInfo("std-deadlift"))
+        val navigator = object : Navigator {
+            override fun open(screen: NavKey) {
+                screens = screens + screen
+            }
+
+            override fun back() {
+                screens = screens.dropLast(1)
+            }
+        }
+        val entries = entryProvider<NavKey> { with(WorkoutsFeature) { screens(navigator) } }
+        compose.setContent {
+            LabTheme { Surface(color = MaterialTheme.colorScheme.background) { entries(screens.last()).Content() } }
+        }
+    }
+
+    private fun settings() = runBlocking { store.read { get(EXERCISE_SETTINGS, "std-deadlift") } }?.data
+
+    private fun waitFor(text: String) =
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty() }
+
+    private fun tap(text: String) {
+        waitFor(text)
+        compose.onAllNodesWithText(text).onFirst().performScrollTo().performClick()
+    }
+
+    private fun waitUntilSaved(expected: ExerciseSettings) {
+        runCatching { compose.waitUntil(10_000) { settings() == expected } }
+        assertEquals(expected, settings())
+    }
+
+    private fun picture(name: String) = compose.onNode(isRoot()).saveScreenshot(name)
+
+    private fun lookAround(suffix: String) {
+        show()
+        waitFor("Adds 5 lb once every set has the most reps")
+        picture("next-weight-card-$suffix")
+        tap("Change the rule or your max")
+        waitFor("When to add weight")
+        picture("next-weight-rule-$suffix")
+        compose.onNodeWithText("How much to take off").performScrollTo()
+        picture("next-weight-rule-end-$suffix")
+    }
+
+    @Test
+    fun light() = lookAround("light")
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun dark() = lookAround("dark")
+
+    @Test
+    fun largeText() {
+        RuntimeEnvironment.setFontScale(1.5f)
+        lookAround("large-text")
+    }
+
+    @Test
+    fun aRuleIsSavedAsItIsTappedAndKeepsTheNote() {
+        show(WeightUnit.KG)
+        tap("Change the rule or your max")
+        tap("Weight each time")
+        waitUntilSaved(ExerciseSettings("Made-up note", progression = Progression(Progression.Method.WEIGHT)))
+        tap("1.25 kg")
+        waitUntilSaved(ExerciseSettings("Made-up note", progression = Progression(Progression.Method.WEIGHT, stepG = 1_250)))
+        tap("Never")
+        waitUntilSaved(ExerciseSettings("Made-up note", progression = Progression(Progression.Method.WEIGHT, stepG = 1_250, badWorkouts = null)))
+        tap("Reps, then weight")
+        tap("Usual")
+        compose.onAllNodesWithText("3").onLast().performScrollTo().performClick()
+        waitUntilSaved(ExerciseSettings("Made-up note"))
+    }
+
+    @Test
+    fun theMaxCanBeTypedAndTakenAway() {
+        show(WeightUnit.KG)
+        tap("Change the rule or your max")
+        tap("For programs that use a percentage")
+        for (key in listOf("1", "4", "2", "Decimal point", "5")) compose.onNodeWithContentDescription(key).performClick()
+        picture("next-weight-max")
+        compose.onNodeWithContentDescription("Save").performClick()
+        waitUntilSaved(ExerciseSettings("Made-up note", maxG = 142_500))
+        waitFor("142.5")
+        tap("For programs that use a percentage")
+        compose.onNodeWithContentDescription("Delete").performClick()
+        compose.onNodeWithContentDescription("Save").performClick()
+        waitUntilSaved(ExerciseSettings("Made-up note"))
+    }
+
+    @Test
+    fun turningItOffKeepsTheRule() {
+        val rule = Progression(goodWorkouts = 2)
+        show(settings = ExerciseSettings(progression = rule))
+        waitFor("2 workouts in a row")
+        tap("Suggest weight and reps")
+        waitUntilSaved(ExerciseSettings(suggest = false, progression = rule))
+        waitFor("Sets start from what you did last time.")
+        picture("next-weight-off")
+    }
+}
