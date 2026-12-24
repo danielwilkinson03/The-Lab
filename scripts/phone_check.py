@@ -160,7 +160,15 @@ def main(apk, folder):
 
     def claude_steps():
         """Tries to connect to an address that can't exist, which uses the phone's real key storage and network code."""
-        tap(wait_for("the Claude connection card is visible", highest("Claude connection")))
+        def card(found):
+            """Scrolls a little further each time, until the card has come up from below the tab bar."""
+            card = highest("Claude connection")(found)
+            if not card or card[2] > 2200:
+                adb("shell", "input", "swipe", "500", "1500", "500", "1000", "300")
+                return None
+            return card
+
+        tap(wait_for("the Claude connection card is visible", card))
         wait_for("the Claude connection opens", highest("What Claude can read"))
         save_picture(pictures / "phone-claude-connection.png")
         tap_box(wait_for("the Address box is visible", highest("Address")))
@@ -171,7 +179,7 @@ def main(apk, folder):
         wait_for("the app says it can't be reached", lambda found: any("couldn't be reached" in text for text, _, _ in found))
         save_picture(pictures / "phone-claude-unreachable.png")
         tap(wait_for("the back button is visible", lambda _: lowest("Back")(screen("content-desc"))))
-        wait_for("Settings opens again", highest_is("Settings"))
+        wait_for("Settings opens again", has("Let Claude read your numbers"))
         print("OK: the Claude connection explains an address that can't be reached")
 
     def has(words):
