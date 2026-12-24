@@ -1,5 +1,9 @@
 package com.thelab.core.ui
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,13 +45,21 @@ fun <T : Any> rememberSaved(vararg keys: Any?, read: Reader.() -> T): Saved<T> {
 @Composable
 fun LabUnreadable() = LabHint("Your saved data can't be read right now. Nothing was deleted, and the app won't delete it.")
 
-/** Today's date, checked again whenever the owner comes back to the app. */
+/** Today's date. Changes at midnight, and is checked again whenever the owner comes back to the app. */
 @Composable
 fun rememberToday(): LocalDate {
     var today by remember { mutableStateOf(LocalDate.now()) }
-    LifecycleResumeEffect(Unit) {
+    val context = LocalContext.current
+    LifecycleResumeEffect(context) {
         today = LocalDate.now()
-        onPauseOrDispose {}
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                today = LocalDate.now()
+            }
+        }
+        val changes = IntentFilter(Intent.ACTION_DATE_CHANGED).apply { addAction(Intent.ACTION_TIMEZONE_CHANGED) }
+        context.registerReceiver(receiver, changes, Context.RECEIVER_NOT_EXPORTED)
+        onPauseOrDispose { context.unregisterReceiver(receiver) }
     }
     return today
 }
