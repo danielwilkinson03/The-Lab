@@ -1,23 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.targets.TargetsTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-24T19:55:16.633Z" hostname="runnervmdxvd2" time="29.387">
+<testsuite name="com.thelab.food.targets.TargetsTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-24T20:13:03.842Z" hostname="runnervmdxvd2" time="36.507">
   <properties/>
-  <testcase name="theWeeklyUpdateExplainsItselfAndWaitsForAYes" classname="com.thelab.food.targets.TargetsTest" time="1.05"/>
-  <testcase name="largeTextStillFits" classname="com.thelab.food.targets.TargetsTest" time="2.721"/>
-  <testcase name="changingByHandStartsTodayAndNeedsRoomForTheMacros" classname="com.thelab.food.targets.TargetsTest" time="5.645"/>
-  <testcase name="weeksWithTooLittleDataAreFlagged" classname="com.thelab.food.targets.TargetsTest" time="0.234"/>
-  <testcase name="aPhaseCanBePlannedAndDropped" classname="com.thelab.food.targets.TargetsTest" time="5.173"/>
-  <testcase name="dark" classname="com.thelab.food.targets.TargetsTest" time="0.978"/>
-  <testcase name="startsABulkFromNothing" classname="com.thelab.food.targets.TargetsTest" time="7.687"/>
-  <testcase name="switchingToACutKeepsThePast" classname="com.thelab.food.targets.TargetsTest" time="5.894"/>
+  <testcase name="theWeeklyUpdateExplainsItselfAndWaitsForAYes" classname="com.thelab.food.targets.TargetsTest" time="1.375"/>
+  <testcase name="largeTextStillFits" classname="com.thelab.food.targets.TargetsTest" time="3.517"/>
+  <testcase name="changingByHandStartsTodayAndNeedsRoomForTheMacros" classname="com.thelab.food.targets.TargetsTest" time="6.991"/>
+  <testcase name="weeksWithTooLittleDataAreFlagged" classname="com.thelab.food.targets.TargetsTest" time="0.292"/>
+  <testcase name="aPhaseCanBePlannedAndDropped" classname="com.thelab.food.targets.TargetsTest" time="6.595"/>
+  <testcase name="dark" classname="com.thelab.food.targets.TargetsTest" time="1.272"/>
+  <testcase name="startsABulkFromNothing" classname="com.thelab.food.targets.TargetsTest" time="9.186"/>
+  <testcase name="switchingToACutKeepsThePast" classname="com.thelab.food.targets.TargetsTest" time="7.275"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 ]]></system-err>
 </testsuite>
