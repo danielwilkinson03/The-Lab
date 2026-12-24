@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -220,6 +221,45 @@ class WeightTest {
         tap("Undo")
         waitFor("Change today's weight")
         assertEquals(before, weighIns())
+    }
+
+    @Test
+    fun undoSurvivesAndroidClosingTheApp() {
+        useUnit(WeightUnit.LB)
+        save(today, 80_000)
+        val before = weighIns()
+        val id = runBlocking { store.read { all(WEIGH_IN).single().id } }
+        val tester = StateRestorationTester(compose)
+        tester.setContent { LabTheme { Surface { LogWeightScreen(LogWeight("$today", id), onDone = {}) } } }
+        tap("Delete this weigh-in")
+        waitFor("Undo")
+        tester.emulateSavedInstanceStateRestore()
+        tap("Undo")
+        compose.waitUntil(10_000) { weighIns() == before }
+    }
+
+    @Test
+    fun aDayLoggedFromAnotherTabMeanwhileIsCorrectedNotDoubled() {
+        useUnit(WeightUnit.LB)
+        show(LogWeight("$today"))
+        waitFor("Log weight")
+        save(today, 80_000)
+        waitFor("Saved now: 176.4 lb")
+        type("177")
+        compose.onNodeWithContentDescription("Save").performClick()
+        waitFor("Change today's weight")
+        assertEquals(80_286L, weighIns().single().weightG)
+    }
+
+    @Test
+    fun theFirstDaysChartEndsToday() {
+        useUnit(WeightUnit.LB)
+        save(today, 80_000)
+        show()
+        tap("All")
+        compose.onNodeWithContentDescription("Chart of", substring = true).performTouchInput { click(centerRight) }
+        waitFor("Today: 176.4 lb, trend 176.4 lb")
+        picture("weight-first-day-all")
     }
 
     @Test

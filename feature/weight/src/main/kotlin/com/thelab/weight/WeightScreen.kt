@@ -89,7 +89,7 @@ internal fun WeightScreen(navigator: Navigator) {
 private fun TrendCard(unit: WeightUnit, trend: TrendNow, today: LocalDate) {
     LabCard(title = "Trend") {
         Text(unit.text(trend.weightG), style = MaterialTheme.typography.displaySmall)
-        LabHint(if (trend.day == today) "Estimated from your weigh-ins" else "Estimated from your weigh-ins up to ${trend.day.text(today)}")
+        LabHint(if (trend.day == today) "Estimated from your weigh-ins" else "Estimated from your weigh-ins up to ${trend.day.textWithin(today)}")
         for ((label, change) in listOf("Over 7 days" to trend.change7DaysG, "Over 28 days" to trend.change28DaysG)) {
             Line(label, change?.let(unit::changeText) ?: "Not enough data yet", quiet = change == null)
         }
@@ -104,7 +104,7 @@ private enum class Range(val label: String, val days: Long?) {
 private fun ChartCard(history: WeightHistory, today: LocalDate) {
     var range by rememberSaveable { mutableStateOf(Range.MONTH) }
     LabCard(title = "Over time") {
-        val from = range.days?.let { today.minusDays(it - 1) } ?: history.days.first().day
+        val from = range.days?.let { today.minusDays(it - 1) } ?: minOf(history.days.first().day, today.minusDays(6))
         WeightChart(history.days.filter { it.day >= from }, from, today, history.unit)
         LabChoice(Range.entries, range, { it.label }, { range = it }, Modifier.padding(top = 8.dp))
     }

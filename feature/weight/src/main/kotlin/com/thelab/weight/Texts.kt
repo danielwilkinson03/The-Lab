@@ -16,6 +16,9 @@ internal fun WeightUnit.changeText(grams: Long): String {
     return "$sign${change.abs().toPlainString()} ${name.lowercase()}"
 }
 
+/** Like [text], for the middle of a sentence. */
+internal fun LocalDate.textWithin(today: LocalDate): String = text(today).let { if (this >= today.minusDays(1)) it.lowercase() else it }
+
 /** Such as "Today", "Fri, Apr 4", or "Apr 4, 2030" in another year. */
 internal fun LocalDate.text(today: LocalDate): String = when {
     this == today -> "Today"

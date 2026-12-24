@@ -36,7 +36,7 @@ import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToInt
 
-/** Weigh-ins as dots and the trend as a line. A day without a weigh-in has no dot, and a long gap breaks the line. */
+/** Weigh-ins as dots and the trend as a line. A day without a weigh-in has no dot, and a long gap breaks the line. [from] must be before [today]. */
 @Composable
 internal fun WeightChart(days: List<WeightDay>, from: LocalDate, today: LocalDate, unit: WeightUnit) {
     var picked by remember(from, today) { mutableStateOf<LocalDate?>(null) }
@@ -49,8 +49,8 @@ internal fun WeightChart(days: List<WeightDay>, from: LocalDate, today: LocalDat
     val labels = MaterialTheme.typography.labelMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
     val measurer = rememberTextMeasurer()
     val scale = remember(days, unit) { Scale.around(days.flatMap { day -> day.weighIns.map { it.weightG } + listOfNotNull(day.trendG) }.map(unit::number)) }
-    val lastIndex = ChronoUnit.DAYS.between(from, today).toInt().coerceAtLeast(1)
-    val summary = "Chart of ${days.count { it.weighIns.isNotEmpty() }} days with a weigh-in, from ${from.text(today)} to today"
+    val lastIndex = ChronoUnit.DAYS.between(from, today).toInt()
+    val summary = "Chart of ${days.count { it.weighIns.isNotEmpty() }} days with a weigh-in, from ${from.textWithin(today)} to today"
 
     // Room for the weights on the left. Both the drawing and the finger use it, so it is set once here.
     val edge: Float
