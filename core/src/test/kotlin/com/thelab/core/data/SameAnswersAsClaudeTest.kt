@@ -132,11 +132,15 @@ class SameAnswersAsClaudeTest {
         }
     }
 
-    /** The relay refuses a record with a missing or extra field, so what is saved must have exactly the fields it knows. */
+    /** Saved for the app itself. A sync must leave these out. */
+    private val phoneOnly = mapOf("food_entry" to setOf("food_id"))
+
+    /** The relay refuses a record with a missing or extra field, so what is saved must have the fields it knows. */
     @Test
     fun savedRecordsHaveExactlyTheFieldsTheRelayExpects() {
         for (record in madeUpData().records) {
-            assertEquals(LabJson.parseToJsonElement(record.json!!).fields(), kindOf(record).savedAgain(record.json).fields())
+            val saved = JsonObject(kindOf(record).savedAgain(record.json!!) - phoneOnly[record.kind].orEmpty())
+            assertEquals(LabJson.parseToJsonElement(record.json).fields(), saved.fields())
         }
     }
 

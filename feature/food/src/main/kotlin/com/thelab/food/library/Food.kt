@@ -59,4 +59,6 @@ enum class FoodOrigin(
     LABEL("usda_label", "From the label", "What the maker told the USDA. The label in your hand wins if they differ."),
     CUSTOM("custom", "Your food", "You typed these numbers in."),
     RECIPE("recipe", "Your recipe", "Added up from the ingredients you chose."),
+    /** Only for showing. A food rebuilt from an old entry keeps that entry's own `source` when it is logged again. */
+    PAST_ENTRY("past_entry", "From your log", "The numbers you logged last time."),
 }

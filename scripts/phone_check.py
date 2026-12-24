@@ -81,6 +81,21 @@ def main(apk, folder):
         save_picture(pictures / f"phone-{tab.lower()}.png")
         print(f"OK: {tab} opens")
 
+    def button_named(description):
+        return lambda _: next((item for item in screen("content-desc") if item[0] == description), None)
+
+    tap(wait_for("the Food tab is visible", lowest("Food")))
+    tap(wait_for("food can be added", lowest("Add food")))
+    tap(wait_for("quick add is offered", lowest("Quick add")))
+    for key in ["5", "4", "0", "Log"]:
+        tap(wait_for(f"the {key} key is visible", button_named(key)))
+    tap(wait_for("the food is logged", lowest("Done")))
+    wait_for("the log shows the food", lambda found: any(text.startswith("540 kcal") for text, _, _ in found))
+    save_picture(pictures / "phone-food-logged.png")
+    print("OK: food can be logged")
+    tap(wait_for("the Today tab is visible", lowest("Today")))
+    wait_for("Today opens", highest_is("Today"))
+
     def backup_steps():
         """Saves a backup and brings it back, through Android's own file screens."""
         def button(label):

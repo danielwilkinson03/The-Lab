@@ -41,6 +41,12 @@ class OlderVersionsTest {
         assertEquals(listOf(oats(), QUICK_ADD), food)
     }
 
+    @Test
+    fun versionTwoRemembersWhichFoodItWas() = runBlocking {
+        val food = dataFrom(2).read { all(FOOD_ENTRY) }.map { it.data }
+        assertEquals(listOf(oats().copy(foodId = "made-up-oats"), QUICK_ADD), food)
+    }
+
     /** Fails when saved data changed shape without a new [DATA_VERSION], which could make real data unreadable. */
     @Test
     fun theNewestFileIsWhatTheAppSavesToday() = runBlocking {

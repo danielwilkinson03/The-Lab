@@ -1,0 +1,154 @@
+package com.thelab.food.log
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.thelab.core.data.FoodEntry
+import com.thelab.core.ui.LabHint
+import com.thelab.food.R
+import kotlinx.coroutines.delay
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
+import java.util.Locale
+
+@Composable
+fun rememberFoodLog(): FoodLog {
+    val app = LocalContext.current.applicationContext
+    return remember(app) { FoodLog.of(app) }
+}
+
+/** One food: its name, how much and its numbers. Tapping it opens it, and [end] can hold a button of its own. */
+@Composable
+fun FoodRow(entry: FoodEntry, onClick: () -> Unit, modifier: Modifier = Modifier, end: @Composable RowScope.() -> Unit = {}) {
+    Row(
+        modifier = modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 60.dp).padding(vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(entry.name, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            listOfNotNull(entry.brand, entry.amountText).joinToString(" · ").ifEmpty { null }?.let { LabHint(it) }
+            LabHint("${entry.nutrients.kcalText()}  ·  ${entry.nutrients.macroText()}")
+        }
+        end()
+    }
+}
+
+/** Logs with one tap. Once [done], it shows a tick and another tap takes it back. */
+@Composable
+fun AddButton(name: String, done: Boolean, onClick: () -> Unit) {
+    IconAction(if (done) R.drawable.ic_check else R.drawable.ic_add, if (done) "Take back $name" else "Add $name", onClick)
+}
+
+@Composable
+fun IconAction(@DrawableRes icon: Int, description: String, onClick: () -> Unit) {
+    FilledTonalIconButton(onClick = onClick) { Icon(painterResource(icon), contentDescription = description) }
+}
+
+/** What was just saved, with Undo. Goes in the `bottom` of every screen that can follow a save. */
+@Composable
+fun UndoLine() {
+    val log = rememberFoodLog()
+    val change = log.lastChange ?: return
+    LaunchedEffect(change) {
+        delay(30_000)
+        log.forget(change)
+    }
+    Row(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            change.text,
+            modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+            style = MaterialTheme.typography.bodyLarge,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (change.revert != null) TextButton(onClick = log::undo) { Text("Undo") }
+    }
+}
+
+/** The day and time that food is logged at, each with a menu to change it. */
+@Composable
+fun SlotPicker(slot: Slot, onChange: (Slot) -> Unit) {
+    val now = LocalNow.current()
+    val today = now.toLocalDate()
+    val day = slot.day ?: today
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        LabHint("Log to", Modifier.weight(1f))
+        val days = ((-1L..7L).map(today::minusDays) + day).distinct().sortedDescending()
+        Choice("Day", day.shortName(today), days.map { it.shortName(today) to { onChange(slot.copy(day = it.takeIf { it != today })) } })
+        val canBeNow = slot.canBeNow(now)
+        val nowOption = if (canBeNow) listOf("Now" to { onChange(slot.copy(hour = null)) }) else emptyList()
+        Choice(
+            "Time",
+            if (canBeNow && slot.hour == null) "Now" else hourName(slot.at(now).at.hour),
+            nowOption + (0..23).map { hourName(it) to { onChange(slot.copy(hour = it)) } },
+        )
+    }
+}
+
+@Composable
+private fun Choice(label: String, chosen: String, options: List<Pair<String, () -> Unit>>) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        FilledTonalButton(onClick = { open = true }, modifier = Modifier.semantics { contentDescription = "$label: $chosen" }) { Text(chosen) }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            options.forEach { (name, choose) ->
+                DropdownMenuItem(
+                    text = { Text(name) },
+                    onClick = {
+                        open = false
+                        choose()
+                    },
+                )
+            }
+        }
+    }
+}
+
+/** Such as "8 AM". */
+fun hourName(hour: Int): String = LocalTime.of(hour, 0).format(HOUR)
+
+/** Such as "Today", "Yesterday" or "Mon, Dec 22". */
+fun LocalDate.shortName(today: LocalDate): String = when (ChronoUnit.DAYS.between(today, this)) {
+    0L -> "Today"
+    -1L -> "Yesterday"
+    1L -> "Tomorrow"
+    else -> format(if (year == today.year) DAY else DAY_AND_YEAR)
+}
+
+private val HOUR = DateTimeFormatter.ofPattern("h a", Locale.US)
+private val DAY = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.US)
+private val DAY_AND_YEAR = DateTimeFormatter.ofPattern("EEE, MMM d, yyyy", Locale.US)

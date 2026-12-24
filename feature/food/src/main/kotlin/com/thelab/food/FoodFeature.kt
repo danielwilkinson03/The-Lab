@@ -1,17 +1,17 @@
 package com.thelab.food
 
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
 import com.thelab.core.ui.LabCard
-import com.thelab.core.ui.LabScreen
-import kotlinx.serialization.Serializable
-
-@Serializable
-data object FoodHome : NavKey
+import com.thelab.food.log.AddFoodScreen
+import com.thelab.food.log.ChangeEntryScreen
+import com.thelab.food.log.FoodHomeScreen
+import com.thelab.food.log.FoodTodayCard
+import com.thelab.food.log.LogFoodScreen
+import com.thelab.food.log.NumbersScreen
 
 object FoodFeature : LabFeature {
     override val id = "food"
@@ -20,13 +20,15 @@ object FoodFeature : LabFeature {
     override val icon = R.drawable.ic_food
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
-        entry<FoodHome> {
-            LabScreen(title = label) { Text("Food and macro tracking isn't built yet.") }
-        }
+        entry<FoodHome> { FoodHomeScreen(navigator) }
+        entry<AddFood> { AddFoodScreen(it.slot, navigator) }
+        entry<LogFood> { LogFoodScreen(it, navigator) }
+        entry<ChangeEntry> { ChangeEntryScreen(it.entryId, navigator) }
+        entry<QuickAdd> { NumbersScreen(record = null, it.slot, navigator) }
     }
 
     @Composable
     override fun TodayCard(navigator: Navigator) {
-        LabCard(title = label, icon = icon, onClick = { navigator.open(FoodHome) }) { Text("Food and macro tracking isn't built yet.") }
+        LabCard(title = label, icon = icon, onClick = { navigator.open(FoodHome) }) { FoodTodayCard() }
     }
 }

@@ -1,0 +1,35 @@
+package com.thelab.food
+
+import androidx.navigation3.runtime.NavKey
+import com.thelab.core.data.Day
+import com.thelab.food.log.Slot
+import kotlinx.serialization.Serializable
+
+/*
+ * The keys that open the food log's screens. Android saves them to reopen the app where it was, so never
+ * rename one. New fields need a default.
+ */
+
+@Serializable
+data object FoodHome : NavKey
+
+/** Usual foods and search, for logging into [slot]. */
+@Serializable
+data class AddFood(val slot: Slot = Slot()) : NavKey
+
+/**
+ * Asks how much of a food, then logs it and goes back.
+ *
+ * @property foodId from `Food.id`.
+ * @property entryId an entry of this food to start from. Its own numbers are used when [foodId] isn't found.
+ */
+@Serializable
+data class LogFood(val foodId: String?, val slot: Slot = Slot(), val entryId: String? = null) : NavKey
+
+/** Changes or deletes one entry. */
+@Serializable
+data class ChangeEntry(val entryId: String) : NavKey
+
+/** Logs only numbers, without a food. */
+@Serializable
+data class QuickAdd(val slot: Slot = Slot()) : NavKey

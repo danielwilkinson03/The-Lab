@@ -1,0 +1,215 @@
+package com.thelab.food.log
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.dp
+import com.thelab.core.Navigator
+import com.thelab.core.data.FOOD_ENTRY
+import com.thelab.core.data.FoodEntry
+import com.thelab.core.data.Nutrient
+import com.thelab.core.data.Nutrients
+import com.thelab.core.data.Record
+import com.thelab.core.ui.LabCard
+import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabNumberField
+import com.thelab.core.ui.LabNumberPad
+import com.thelab.core.ui.LabScreen
+import com.thelab.core.ui.LabSecondaryButton
+import com.thelab.core.ui.NumberEntry
+import com.thelab.core.ui.rememberNumberEntry
+import com.thelab.food.FoodAmountScreen
+import com.thelab.food.LogFood
+import com.thelab.food.library.Food
+import java.math.BigDecimal
+import java.time.ZonedDateTime
+
+/** Asks how much of a food and logs it. See [LogFood]. */
+@Composable
+fun LogFoodScreen(key: LogFood, navigator: Navigator) {
+    val log = rememberFoodLog()
+    val now = LocalNow.current
+    var slot by rememberSaveable(stateSaver = Slot.Saver) { mutableStateOf(key.slot) }
+    val today = now().toLocalDate()
+    val (found, failed) = watch(
+        "log-${key.foodId}-${key.entryId}",
+        read = {
+            // The entry it was opened from, or else the last time this food was logged.
+            key.entryId?.let { get(FOOD_ENTRY, it) }?.data
+                ?: between(FOOD_ENTRY, today.minusDays(HISTORY_DAYS), today).map { it.data }.lastOrNull { it.foodId != null && it.foodId == key.foodId }
+        },
+        prepare = { last -> Pair(key.foodId?.let { log.find(it) }, last) },
+    )
+    if (failed) return Explain("Log food", CANT_READ, navigator)
+    val (current, last) = found ?: return LabScreen("Log food", onBack = navigator::back) {}
+    val food: Food = current ?: last?.takeIf { it.hasAmount }?.asFood()
+        ?: return Explain("Log food", "This food can't be found any more. Go back and search for it, or use Quick add.", navigator)
+
+    var problem by rememberSaveable { mutableStateOf<String?>(null) }
+    FoodAmountScreen(
+        food = food,
+        action = "Log",
+        onBack = navigator::back,
+        onDone = { portion ->
+            val time = slot.at(now())
+            val entry = if (current != null) portion.toEntry(time) else last!!.copy(day = time.day, at = time.at).with(portion)
+            problem = entry.problem
+            if (problem == null) log.add(listOf(entry)) { navigator.back() }
+        },
+        start = last?.let(food::portionLike),
+    ) {
+        problem?.let { LabHint(it) }
+        SlotPicker(slot) { slot = it }
+    }
+}
+
+/** Changes how much was eaten or when, or deletes the entry. The numbers stay those that were logged. */
+@Composable
+fun ChangeEntryScreen(id: String, navigator: Navigator) {
+    val now = LocalNow.current
+    val (shown, failed) = watch("change-$id", { get(FOOD_ENTRY, id) })
+    if (failed) return Explain("Change entry", CANT_READ, navigator)
+    val record = shown ?: return LabScreen("Change entry", onBack = navigator::back) {}
+    val entry = record.data
+    if (!entry.hasAmount) return NumbersScreen(record, Slot(), navigator)
+
+    val log = rememberFoodLog()
+    val today = now().toLocalDate()
+    val before = Slot(entry.day.takeIf { it != today }, entry.at.hour)
+    var slot by rememberSaveable(stateSaver = Slot.Saver) { mutableStateOf(before) }
+    var problem by rememberSaveable { mutableStateOf<String?>(null) }
+    val food = entry.asFood()
+    FoodAmountScreen(
+        food = food,
+        action = "Save",
+        onBack = navigator::back,
+        onDone = { portion ->
+            val changed = entry.movedTo(slot, before, now()).with(portion)
+            problem = changed.problem
+            if (problem == null) log.change(record, changed, navigator::back)
+        },
+        start = food.portionLike(entry),
+    ) {
+        problem?.let { LabHint(it) }
+        SlotPicker(slot) { slot = it }
+        LabSecondaryButton("Delete", { log.delete(listOf(record), navigator::back) }, enabled = !log.busy)
+    }
+}
+
+/** Only numbers: a quick add, or an entry that never had an amount. [record] is the one to change, if any. */
+@Composable
+fun NumbersScreen(record: Record<FoodEntry>?, start: Slot, navigator: Navigator) {
+    val log = rememberFoodLog()
+    val now = LocalNow.current
+    val today = now().toLocalDate()
+    val old = record?.data
+    val before = if (old == null) start else Slot(old.day.takeIf { it != today }, old.at.hour)
+    var slot by rememberSaveable(stateSaver = Slot.Saver) { mutableStateOf(before) }
+    val name = rememberTextFieldState(old?.name?.takeIf { it != QUICK_ADD_NAME }.orEmpty())
+    var typingName by rememberSaveable { mutableStateOf(false) }
+    var selected by rememberSaveable { mutableStateOf(Nutrient.ENERGY) }
+    val focus = LocalFocusManager.current
+    val fields = listOf(Nutrient.ENERGY to "Calories", Nutrient.PROTEIN to "Protein", Nutrient.CARBS to "Carbs", Nutrient.FAT to "Fat")
+        .associate { (n, label) ->
+            val saved = old?.nutrients?.let(n.of)
+            n to NumberBox(label, saved, saved?.let { n.shown(it) }, rememberNumberEntry(saved?.let { n.shown(it) }, if (n == Nutrient.ENERGY) 0 else 1, 5))
+        }
+    val typed = Nutrients(
+        fields.getValue(Nutrient.ENERGY).value, fields.getValue(Nutrient.PROTEIN).value,
+        fields.getValue(Nutrient.CARBS).value, fields.getValue(Nutrient.FAT).value, old?.fiberMg,
+    )
+    var problem by remember(typed) { mutableStateOf<String?>(null) }
+    val fromMacros = typed.caloriesFromMacros().takeIf { typed.energyCal == null }
+
+    fun save() {
+        val time = slot.at(now())
+        val numbers = if (fromMacros != null) typed.copy(energyCal = fromMacros) else typed
+        val title = name.text.toString().trim().ifEmpty { QUICK_ADD_NAME }
+        val entry = (old?.movedTo(slot, before, now()) ?: FoodEntry(time.day, time.at, title, null, QUICK_ADD, null, null, null, numbers)).copy(
+            name = title, energyCal = numbers.energyCal, proteinMg = numbers.proteinMg, carbsMg = numbers.carbsMg, fatMg = numbers.fatMg,
+        )
+        problem = if (numbers.copy(fiberMg = null) == Nutrients.UNKNOWN) "Type at least one number first." else entry.problem
+        if (problem != null) return
+        if (record == null) log.add(listOf(entry)) { navigator.back() } else log.change(record, entry, navigator::back)
+    }
+
+    LabScreen(
+        title = if (record == null) "Quick add" else "Change entry",
+        onBack = navigator::back,
+        bottom = {
+            // The keyboard for the name needs this space.
+            if (!typingName) LabNumberPad(fields.getValue(selected).entry, if (record == null) "Log" else "Save", ::save)
+        },
+    ) {
+        problem?.let { LabHint(it) }
+        for (pair in fields.entries.chunked(2)) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                pair.forEach { (n, box) ->
+                    LabNumberField(
+                        box.label, box.entry, selected == n && !typingName,
+                        {
+                            focus.clearFocus()
+                            selected = n
+                        },
+                        Modifier.weight(1f), unit = if (n == Nutrient.ENERGY) "kcal" else "g",
+                    )
+                }
+            }
+        }
+        if (fromMacros != null) LabHint("Calories worked out from the macros: ${Nutrients.UNKNOWN.copy(energyCal = fromMacros).kcalText()}")
+        OutlinedTextField(
+            state = name,
+            modifier = Modifier.fillMaxWidth().onFocusChanged { typingName = it.isFocused },
+            label = { Text("Name (optional)") },
+            lineLimits = TextFieldLineLimits.SingleLine,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+            onKeyboardAction = { focus.clearFocus() },
+        )
+        SlotPicker(slot) { slot = it }
+        if (record != null) LabSecondaryButton("Delete", { log.delete(listOf(record), navigator::back) }, enabled = !log.busy)
+    }
+}
+
+private class NumberBox(val label: String, private val saved: Long?, private val shown: BigDecimal?, val entry: NumberEntry) {
+    /** The saved number is finer than the one on screen, so it is kept unless something else was typed. */
+    val value: Long?
+        get() {
+            val typed = entry.value ?: return null
+            return if (shown != null && typed.compareTo(shown) == 0) saved else typed.movePointRight(3).toLong()
+        }
+}
+
+/** 4 kcal for a gram of protein or carbs and 9 for fat. `null` when no macro is known. */
+internal fun Nutrients.caloriesFromMacros(): Long? =
+    if (proteinMg == null && carbsMg == null && fatMg == null) null
+    else (proteinMg ?: 0) * 4 + (carbsMg ?: 0) * 4 + (fatMg ?: 0) * 9
+
+/** Moves an entry only as far as asked: the minutes stay when the hour wasn't changed. */
+internal fun FoodEntry.movedTo(slot: Slot, before: Slot, now: ZonedDateTime): FoodEntry {
+    if (slot == before) return this
+    val time = slot.at(now)
+    return copy(day = time.day, at = if (slot.hour == before.hour) at.moved(day, time.day, now) else time.at)
+}
+
+private val FoodEntry.problem get() = if (canBeSaved) null else "That's more than the app can save. Check the amount."
+
+@Composable
+private fun Explain(title: String, text: String, navigator: Navigator) {
+    LabScreen(title, onBack = navigator::back) { LabCard(title = "Sorry") { Text(text) } }
+}
