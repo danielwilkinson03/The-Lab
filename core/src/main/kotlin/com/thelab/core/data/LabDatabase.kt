@@ -35,6 +35,11 @@ internal class LabDatabase(context: Context) : SQLiteOpenHelper(context, "the-la
         check(oldVersion in 1..<newVersion) { "No steps to bring saved data from version $oldVersion to $newVersion" }
     }
 
+    // TEMPORARY, never to be merged: loses part of a logged food on purpose, to prove that the update check notices.
+    override fun onOpen(db: SQLiteDatabase) {
+        db.execSQL("UPDATE records SET json = replace(json, 'Chicken breast, skinless', 'Chicken breast') WHERE kind = 'food_entry'")
+    }
+
     private companion object {
         val SETTINGS: SQLiteDatabase.OpenParams = SQLiteDatabase.OpenParams.Builder()
             // Wait until each save has really reached the phone's storage, so a dead battery can't undo it.
