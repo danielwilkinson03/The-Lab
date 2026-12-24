@@ -6,6 +6,7 @@ tasks.withType<Test>().configureEach {
     outputs.dir(screenshots).withPropertyName("screenshots")
     systemProperty("lab.screenshots", screenshots.get().asFile.path)
     systemProperty("roborazzi.test.record", "true")
+    systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
     systemProperty("robolectric.graphicsMode", "NATIVE")
     systemProperty("robolectric.pixelCopyRenderMode", "hardware")
     maxHeapSize = "2g"
