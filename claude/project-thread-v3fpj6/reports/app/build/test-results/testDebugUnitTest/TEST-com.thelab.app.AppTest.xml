@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.app.AppTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-24T19:26:04.338Z" hostname="runnervmdxvd2" time="54.998">
+  <properties/>
+  <testcase name="largeTextStillFits" classname="com.thelab.app.AppTest" time="20.919"/>
+  <testcase name="everyTabOpensInDarkMode" classname="com.thelab.app.AppTest" time="3.358"/>
+  <testcase name="aHalfTypedFoodIsNotLostByTappingTabsAndDeletingCanBeUndoneLater" classname="com.thelab.app.AppTest" time="13.859"/>
+  <testcase name="todayCardOpensItsTabAndBackReturns" classname="com.thelab.app.AppTest" time="2.216"/>
+  <testcase name="doubleTappingTheGearOpensSettingsOnce" classname="com.thelab.app.AppTest" time="0.998"/>
+  <testcase name="everyTabOpens" classname="com.thelab.app.AppTest" time="4.754"/>
+  <testcase name="hidingAFeatureIsRememberedAndCanBeUndone" classname="com.thelab.app.AppTest" time="3.671"/>
+  <testcase name="asksForNoUnexpectedPermissions" classname="com.thelab.app.AppTest" time="0.125"/>
+  <testcase name="tabIsRememberedWhenAndroidRestartsTheScreen" classname="com.thelab.app.AppTest" time="0.352"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>
