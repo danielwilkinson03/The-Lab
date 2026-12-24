@@ -1,0 +1,159 @@
+package com.thelab.core.data
+
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.double
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.time.LocalDate
+
+/** The app and the relay must give the same answers from the same made-up data. */
+@RunWith(RobolectricTestRunner::class)
+class SameAnswersAsClaudeTest {
+    private val store = LabStore(app)
+    private val answers = fixture("expected.json").jsonObject.getValue("answers").jsonObject
+    private val today = day("2031-04-06")
+
+    private val fields = mapOf(
+        Nutrient.ENERGY to "energy_kcal", Nutrient.PROTEIN to "protein_g", Nutrient.CARBS to "carbs_g",
+        Nutrient.FAT to "fat_g", Nutrient.FIBER to "fiber_g",
+    )
+
+    @Before
+    fun fill() {
+        runBlocking { store.restoreBackup(madeUpData()) }
+    }
+
+    private fun <T> read(block: Reader.() -> T): T = runBlocking { store.read(block) }
+
+    private fun JsonObject.at(vararg path: String): JsonElement =
+        path.fold(this as JsonElement) { json, field -> json.jsonObject.getValue(field) }
+
+    private fun JsonObject.number(field: String) = this[field]?.jsonPrimitive?.doubleOrNull
+
+    private fun JsonObject.nutrients() = Nutrient.entries.associateWith { number(fields.getValue(it)) }
+
+    private fun shown(values: Nutrients) = Nutrient.entries.associateWith { n -> n.of(values)?.let { n.shown(it) } }
+
+    private fun assertSameDay(expected: JsonObject, day: FoodDay) {
+        assertEquals(expected.text("status"), day.status.name.lowercase())
+        assertEquals(expected.getValue("entries").jsonPrimitive.int, day.entries)
+        assertEquals(expected.nutrients(), shown(day.totals))
+        val unknown = expected["entries_without_a_value"]?.jsonObject.orEmpty().mapValues { it.value.jsonPrimitive.int }
+        assertEquals(unknown, day.unknown.mapKeys { fields.getValue(it.key) })
+    }
+
+    private fun assertSameAverage(expected: JsonObject, average: FoodAverage) {
+        assertEquals(expected.getValue("days_counted").jsonPrimitive.int, average.daysCounted)
+        assertEquals(expected.getValue("days_missing").jsonPrimitive.int, average.daysMissing)
+        assertEquals(expected.getValue("days_partial").jsonPrimitive.int, average.daysPartial)
+        assertEquals(expected.at("average_per_day").jsonObject.nutrients(), Nutrient.entries.associateWith { average.perDay[it] })
+    }
+
+    private fun assertSameTargets(expected: JsonObject, targets: Targets) {
+        assertEquals(expected.text("effective_from"), targets.effectiveFrom.toString())
+        assertEquals(expected.at("every_day").jsonObject.nutrients(), shown(targets.everyDay))
+        assertEquals(expected["training_day"]?.jsonObject?.nutrients(), targets.trainingDay?.let(::shown))
+        assertEquals(expected["rest_day"]?.jsonObject?.nutrients(), targets.restDay?.let(::shown))
+    }
+
+    private fun JsonElement.objects() = (this as JsonArray).map { it.jsonObject }
+
+    @Test
+    fun foodByDay() {
+        val answer = answers.at("get_nutrition_by_day").jsonObject
+        val days = read { foodDays(day("2031-03-24"), today) }
+        val expected = answer.at("days").objects()
+        assertEquals(expected.map { it.text("date") }, days.map { it.day.toString() })
+        expected.zip(days).forEach { (e, d) -> assertSameDay(e, d) }
+        assertSameAverage(answer.at("whole_range").jsonObject, days.average(today))
+    }
+
+    @Test
+    fun foodByWeek() {
+        val answer = answers.at("get_nutrition_by_week").jsonObject
+        val startsOn = read { get(PREFERENCES) }!!.data.weekStartsOn
+        val days = read { foodDays(day("2031-03-05"), today) }
+        val weeks = days.groupBy { it.day.weekStart(startsOn) }
+        val expected = answer.at("weeks").objects()
+        assertEquals(expected.map { it.text("week_of") }, weeks.keys.map(LocalDate::toString))
+        expected.zip(weeks.values).forEach { (e, w) -> assertSameAverage(e, w.average(today)) }
+        assertSameAverage(answer.at("whole_range").jsonObject, days.average(today))
+        answer.at("targets_in_force").objects().forEach {
+            assertSameTargets(it, read { inForce(TARGETS, day(it.text("effective_from"))) }!!.data)
+        }
+    }
+
+    @Test
+    fun overview() {
+        val answer = answers.at("get_overview").jsonObject
+        val unit = read { get(PREFERENCES) }!!.data.weightUnit
+        val goal = read { inForce(GOAL, today) }!!.data
+        assertEquals(answer.at("goal").jsonObject.text("phase"), goal.phase.name.lowercase())
+        assertEquals(answer.at("goal", "weekly_change", "value").jsonPrimitive.double, unit.shown(goal.weeklyChangeG!!), 0.0)
+        assertSameTargets(answer.at("targets").jsonObject, read { inForce(TARGETS, today) }!!.data)
+
+        val days = read { foodDays(today.minusDays(28), today) }
+        assertSameDay(answer.at("food", "latest_day").jsonObject, days.last())
+        assertSameAverage(answer.at("food", "last_7_days").jsonObject, days.takeLast(8).average(today))
+        assertSameAverage(answer.at("food", "last_28_days").jsonObject, days.average(today))
+
+        val last = read { latest(WEIGH_IN, today) }!!.data
+        assertEquals(answer.at("weight", "last_weigh_in", "weight").jsonPrimitive.double, unit.shown(last.weightG), 0.0)
+        val trend = read { weightDays(today.minusDays(29), today.minusDays(1)) }.map { it.trendG!! }
+        assertEquals(answer.at("weight", "trend", "change_28_days").jsonPrimitive.double, unit.shown(trend.last() - trend.first()), 0.0)
+    }
+
+    @Test
+    fun weight() {
+        val answer = answers.at("get_weight_trend").jsonObject
+        val unit = read { get(PREFERENCES) }!!.data.weightUnit
+        val days = read { weightDays(day("2031-03-01"), today) }
+        assertEquals(answer.getValue("days_without_a_weigh_in").jsonPrimitive.int, days.count { it.weighIns.isEmpty() })
+        val expected = answer.at("days").objects()
+        assertEquals(expected.size, days.size)
+        expected.zip(days).forEach { (e, d) ->
+            assertEquals(e.at("weigh_ins").objects().map { it.number("weight") }, d.weighIns.map { unit.shown(it.weightG) })
+            assertEquals(e.number("trend"), d.trendG?.let(unit::shown))
+            assertEquals(e.number("estimated_kcal_burned"), d.burnedCal?.let { Nutrient.ENERGY.shown(it) })
+        }
+    }
+
+    /** The relay refuses a record with a missing or extra field, so what is saved must have exactly the fields it knows. */
+    @Test
+    fun savedRecordsHaveExactlyTheFieldsTheRelayExpects() {
+        for (record in madeUpData().records) {
+            val kind = listOf(FOOD_ENTRY, NUTRITION_DAY, EXPENDITURE_DAY, WEIGH_IN, WEIGHT_TREND_DAY, GOAL, TARGETS, PREFERENCES)
+                .single { it.name == record.kind }
+            assertEquals(LabJson.parseToJsonElement(record.json!!).fields(), kind.savedAgain(record.json).fields())
+        }
+    }
+
+    private fun <T : Any> Kind<T>.savedAgain(json: String) = toJson(fromJson(json))
+
+    /** 60 and 60.0 are the same number. */
+    private fun JsonElement.fields(): Any? = when (this) {
+        is JsonObject -> mapValues { it.value.fields() }
+        is JsonArray -> map { it.fields() }
+        else -> jsonPrimitive.doubleOrNull ?: jsonPrimitive.content
+    }
+
+    @Test
+    fun exactHalvesRoundAwayFromZero() {
+        assertEquals(1.0, Nutrient.ENERGY.shown(500), 0.0)
+        assertEquals(0.1, Nutrient.PROTEIN.shown(50), 0.0)
+        assertEquals(-0.1, WeightUnit.KG.shown(-50), 0.0)
+        assertEquals(0.0, WeightUnit.KG.shown(-49), 0.0)
+        assertEquals(220.5, WeightUnit.LB.shown(100_000), 0.0)
+    }
+}

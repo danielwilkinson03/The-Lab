@@ -1,0 +1,134 @@
+package com.thelab.core.data
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.JsonObject
+import java.io.EOFException
+import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
+import java.security.MessageDigest
+import java.time.OffsetDateTime
+import java.util.zip.GZIPInputStream
+import java.util.zip.GZIPOutputStream
+import java.util.zip.ZipException
+
+/*
+ * A backup is one compressed text file with every record of every kind: a first line about the backup,
+ * one line per record, and a last line with a checksum that shows whether any of it is missing or damaged.
+ */
+
+/** A backup that was read and found whole. */
+class Backup internal constructor(val savedAt: OffsetDateTime, internal val rev: Long, internal val records: List<RawRecord>) {
+    /** Leaves out the markers of deleted records. */
+    val size = records.count { it.json != null }
+}
+
+/** [at] is `null` before the first backup. */
+data class BackupStatus(val at: OffsetDateTime?, val changedSince: Int)
+
+data class RestoreResult(val added: Int, val updated: Int)
+
+/** The file can't be used as a backup, and nothing on the phone was changed. */
+class BadBackup(val reason: Reason, cause: Throwable? = null) : IOException("Not usable as a backup: $reason", cause) {
+    enum class Reason { NOT_A_BACKUP, DAMAGED, NEWER_APP }
+}
+
+@Serializable
+private data class Header(
+    val format: String,
+    @SerialName("data_version") val dataVersion: Int,
+    @SerialName("saved_at") val savedAt: Moment,
+    val rev: Long,
+    val records: Int,
+)
+
+@Serializable
+private data class Line(val kind: String, val id: String, val rev: Long, val data: JsonObject?)
+
+@Serializable
+private data class Footer(val sha256: String)
+
+private const val FORMAT = "the-lab-backup"
+
+/**
+ * Writes a backup with [write], reads it back with [read], and counts it as saved only if every record
+ * came back the same.
+ */
+suspend fun LabStore.saveBackup(at: OffsetDateTime, write: () -> OutputStream, read: () -> InputStream) = withContext(Dispatchers.IO) {
+    val (rev, records) = read { rev to raw("1", emptyArray(), "rev, kind, id") }
+    write().use { writeBackup(it, at, rev, records) }
+    if (read().use(::readBackup).records != records) throw BadBackup(BadBackup.Reason.DAMAGED)
+    edit { backedUp(at, rev) }
+}
+
+/** Reads and checks a whole backup without changing anything. Throws [BadBackup] if it can't be used. */
+suspend fun openBackup(input: InputStream): Backup = withContext(Dispatchers.IO) { input.use(::readBackup) }
+
+/**
+ * Brings back everything in [backup]. Nothing on the phone is removed: records that aren't here are added,
+ * and where both have a record, the one that changed last stays.
+ */
+suspend fun LabStore.restoreBackup(backup: Backup): RestoreResult = edit { merge(backup) }
+
+private fun writeBackup(output: OutputStream, at: OffsetDateTime, rev: Long, records: List<RawRecord>) {
+    val digest = MessageDigest.getInstance("SHA-256")
+    GZIPOutputStream(output).bufferedWriter().use { writer ->
+        fun line(text: String) {
+            digest.update("$text\n".toByteArray())
+            writer.write("$text\n")
+        }
+        line(LabJson.encodeToString(Header.serializer(), Header(FORMAT, DATA_VERSION, at, rev, records.size)))
+        for (record in records) {
+            val data = record.json?.let { LabJson.decodeFromString(JsonObject.serializer(), it) }
+            line(LabJson.encodeToString(Line.serializer(), Line(record.kind, record.id, record.rev, data)))
+        }
+        writer.write(LabJson.encodeToString(Footer.serializer(), Footer(digest.digest().toHex())) + "\n")
+    }
+}
+
+private fun readBackup(input: InputStream): Backup {
+    val unzipped = try {
+        GZIPInputStream(input)
+    } catch (e: ZipException) {
+        throw BadBackup(BadBackup.Reason.NOT_A_BACKUP, e)
+    } catch (e: EOFException) {
+        throw BadBackup(BadBackup.Reason.NOT_A_BACKUP, e)
+    }
+    val lines = try {
+        unzipped.bufferedReader().readLines()
+    } catch (e: ZipException) {
+        throw BadBackup(BadBackup.Reason.DAMAGED, e)
+    } catch (e: EOFException) {
+        throw BadBackup(BadBackup.Reason.DAMAGED, e)
+    }
+    // Look only at the version first: a newer app may have changed everything else.
+    val about = decode(lines.firstOrNull(), BadBackup.Reason.NOT_A_BACKUP) { LabJson.decodeFromString(JsonObject.serializer(), it) }
+    if (about["format"]?.toString() != "\"$FORMAT\"") throw BadBackup(BadBackup.Reason.NOT_A_BACKUP)
+    if ((about["data_version"]?.toString()?.toIntOrNull() ?: 0) > DATA_VERSION) throw BadBackup(BadBackup.Reason.NEWER_APP)
+
+    val damaged = BadBackup.Reason.DAMAGED
+    val digest = MessageDigest.getInstance("SHA-256")
+    lines.dropLast(1).forEach { digest.update("$it\n".toByteArray()) }
+    val footer = decode(lines.last(), damaged) { LabJson.decodeFromString(Footer.serializer(), it) }
+    if (footer.sha256 != digest.digest().toHex()) throw BadBackup(damaged)
+
+    val header = decode(lines.first(), damaged) { LabJson.decodeFromString(Header.serializer(), it) }
+    val records = lines.drop(1).dropLast(1).map { line ->
+        val record = decode(line, damaged) { LabJson.decodeFromString(Line.serializer(), it) }
+        RawRecord(record.kind, record.id, record.rev, record.data?.toString())
+    }
+    if (records.size != header.records) throw BadBackup(damaged)
+    return Backup(header.savedAt, header.rev, records)
+}
+
+private inline fun <T> decode(line: String?, reason: BadBackup.Reason, block: (String) -> T): T = try {
+    block(line.orEmpty())
+} catch (e: SerializationException) {
+    throw BadBackup(reason, e)
+}
+
+private fun ByteArray.toHex() = joinToString("") { "%02x".format(it) }
