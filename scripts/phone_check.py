@@ -77,6 +77,12 @@ def tap_box(item):
     time.sleep(1)
 
 
+def hide_keyboard():
+    if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
+        adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        time.sleep(1)
+
+
 def save_picture(path):
     time.sleep(1)
     path.write_bytes(adb("exec-out", "screencap", "-p", text=False))
@@ -167,7 +173,7 @@ def main(apk, folder):
         print("OK: a food can be searched for and logged")
 
     def exercise_steps():
-        """Finds an exercise in the list that comes with the app."""
+        """Finds an exercise in the list that comes with the app, adds a note to it and changes it."""
         tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
         tap(wait_for("the exercises card is visible", highest("Exercises")))
         tap_box(wait_for("the exercise search box is visible", has("Exercise, muscle or equipment")))
@@ -177,6 +183,21 @@ def main(apk, folder):
         save_picture(pictures / "phone-exercise.png")
         print("OK: an exercise can be found")
 
+        tap_box(wait_for("the note can be typed", has("Such as: seat on 4")))
+        adb("shell", "input", "text", "Testnote")
+        wait_for("the note is typed", lowest("Testnote"))
+        hide_keyboard()
+        tap(wait_for("the note can be saved", lowest("Save note")))
+        # The button goes away once the note is saved.
+        wait_for("the note is saved", lambda found: has("Testnote")(found) and not has("Save note")(found))
+        tap(wait_for("the exercise can be changed", lowest("Change this exercise")))
+        wait_for("the form opens", highest_is("Change exercise"))
+        tap(wait_for("the equipment can be changed", highest("Kettlebell")))
+        tap(wait_for("the change can be saved", lowest("Save")))
+        wait_for("its page shows the change", has("Kettlebell · "))
+        save_picture(pictures / "phone-exercise-changed.png")
+        print("OK: an exercise can have a note and be changed")
+
     def habit_steps():
         """Makes a habit, ticks it off, and looks for the tick on the Today screen. The update check relies on both being saved."""
         tap(wait_for("the Habits tab is visible", lowest("Habits")))
@@ -184,9 +205,7 @@ def main(apk, folder):
         tap_box(wait_for("the habit's name can be typed", lowest("Name")))
         adb("shell", "input", "text", "Stretch")
         wait_for("the habit's name is typed", lowest("Stretch"))
-        if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
-            adb("shell", "input", "keyevent", "KEYCODE_BACK")
-            time.sleep(1)
+        hide_keyboard()
         tap(wait_for("the habit can be saved", lowest("Save")))
         wait_for("the habit is in the list", has("strength 0%"))
         tap(wait_for("the habit's tick is visible", described("Stretch")))
@@ -226,9 +245,7 @@ def main(apk, folder):
         tap_box(wait_for("the name can be typed", lowest("Name")))
         adb("shell", "input", "text", "Testbar")
         wait_for("the name is typed", lowest("Testbar"))
-        if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
-            adb("shell", "input", "keyevent", "KEYCODE_BACK")
-            time.sleep(1)
+        hide_keyboard()
         tap(wait_for("the calories can be typed", lowest("Calories")))
         for key in "250":
             tap(wait_for(f"the {key} key is visible", described(key)))
