@@ -18,20 +18,22 @@ import com.thelab.food.custom.asCustomFood
 import com.thelab.food.library.Food
 import com.thelab.food.library.FoodLibrary
 import com.thelab.food.library.FoodOrigin
+import com.thelab.food.log.Slot
 import kotlinx.serialization.Serializable
 
-/** The owner's own foods and recipes. */
+/** The owner's own foods and recipes, for logging into [slot]. */
 @Serializable
-data object MyFoods : NavKey
+data class MyFoods(val slot: Slot = Slot()) : NavKey
 
 /**
  * Adds a food, or changes the one with this [id].
  *
  * @property barcode for a new food whose code was scanned and not found.
  * @property copyOf the [Food.id] of a food whose numbers the owner wants to correct. Theirs is then used instead.
+ * @property logInto asks how much of it was eaten once it is saved, to log it there.
  */
 @Serializable
-data class EditFood(val id: String? = null, val barcode: String? = null, val copyOf: String? = null) : NavKey
+data class EditFood(val id: String? = null, val barcode: String? = null, val copyOf: String? = null, val logInto: Slot? = null) : NavKey
 
 /** Adds a recipe, or changes the one with this [id]. */
 @Serializable
@@ -49,11 +51,12 @@ internal fun ChangeFoodButton(food: Food, navigator: Navigator) {
 }
 
 internal fun EntryProviderScope<NavKey>.myFoodsScreens(navigator: Navigator) {
-    entry<MyFoods> {
+    entry<MyFoods> { key ->
         MyFoodsScreen(
             onBack = navigator::back,
-            onFood = { navigator.open(EditFood(it)) },
-            onRecipe = { navigator.open(EditRecipe(it)) },
+            onPick = { navigator.open(LogFood(it.id, key.slot)) },
+            onNewFood = { navigator.open(EditFood()) },
+            onNewRecipe = { navigator.open(EditRecipe()) },
         )
     }
     entry<EditFood> { key ->
@@ -67,11 +70,8 @@ internal fun EntryProviderScope<NavKey>.myFoodsScreens(navigator: Navigator) {
                 barcode = key.barcode,
                 onBack = navigator::back,
                 onSaved = { id ->
-                    if (navigator.close(key) && key.copyOf != null) {
-                        // The page underneath still shows the food that was wrong.
-                        navigator.close(FoodAmount(key.copyOf))
-                        navigator.open(FoodAmount(CUSTOM_PREFIX + id))
-                    }
+                    navigator.close(key)
+                    if (key.logInto != null) navigator.open(LogFood(CUSTOM_PREFIX + id, key.logInto))
                 },
                 start = it.getOrNull(),
             )

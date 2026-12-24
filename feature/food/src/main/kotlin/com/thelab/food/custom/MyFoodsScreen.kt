@@ -22,9 +22,9 @@ import com.thelab.food.FoodRow
 import com.thelab.food.library.Food
 import kotlinx.coroutines.flow.catch
 
-/** Lists the owner's own foods and recipes, to add to them or change them. */
+/** Lists the owner's own foods and recipes. The page that [onPick] opens can also change them. */
 @Composable
-fun MyFoodsScreen(onBack: () -> Unit, onFood: (id: String?) -> Unit, onRecipe: (id: String?) -> Unit) {
+fun MyFoodsScreen(onBack: () -> Unit, onPick: (Food) -> Unit, onNewFood: () -> Unit, onNewRecipe: () -> Unit) {
     val app = LocalContext.current.applicationContext
     val lists = remember {
         LabStore.of(app)
@@ -37,8 +37,8 @@ fun MyFoodsScreen(onBack: () -> Unit, onFood: (id: String?) -> Unit, onRecipe: (
         onBack = onBack,
         bottom = {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                LabSecondaryButton("New food", { onFood(null) }, Modifier.weight(1f))
-                LabSecondaryButton("New recipe", { onRecipe(null) }, Modifier.weight(1f))
+                LabSecondaryButton("New food", onNewFood, Modifier.weight(1f))
+                LabSecondaryButton("New recipe", onNewRecipe, Modifier.weight(1f))
             }
         },
     ) {
@@ -49,17 +49,17 @@ fun MyFoodsScreen(onBack: () -> Unit, onFood: (id: String?) -> Unit, onRecipe: (
         if (foods.isEmpty() && recipes.isEmpty()) {
             Text("Add a food when you can't find it, or a recipe you cook often. After that you can log it like any other food.")
         }
-        if (recipes.isNotEmpty()) Section("Recipes", recipes.map { it.asFood() to it.id }, onRecipe)
-        if (foods.isNotEmpty()) Section("Foods", foods.map { it.asFood() to it.id }, onFood)
+        if (recipes.isNotEmpty()) Section("Recipes", recipes.map { it.asFood() }, onPick)
+        if (foods.isNotEmpty()) Section("Foods", foods.map { it.asFood() }, onPick)
     }
 }
 
 @Composable
-private fun Section(title: String, foods: List<Pair<Food, String>>, onOpen: (id: String) -> Unit) {
+private fun Section(title: String, foods: List<Food>, onPick: (Food) -> Unit) {
     LabCard(title = title) {
-        foods.forEachIndexed { i, (food, id) ->
+        foods.forEachIndexed { i, food ->
             if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            FoodRow(food, onClick = { onOpen(id) })
+            FoodRow(food, onClick = { onPick(food) })
         }
     }
 }

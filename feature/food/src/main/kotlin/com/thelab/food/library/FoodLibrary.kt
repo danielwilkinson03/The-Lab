@@ -35,12 +35,13 @@ class FoodLibrary internal constructor(context: Context) {
             ?: codes.filter { it.length >= 6 }.firstNotNullOfOrNull { usda.findBarcode(it.toLong()) }
     }
 
+    /** The food with this [Food.id], or the owner's own version when they corrected it since. */
     suspend fun find(id: String): Food? = withContext(Dispatchers.IO) {
         fun number(prefix: String) = if (id.startsWith(prefix)) id.removePrefix(prefix).toLongOrNull() else null
         when {
             id.startsWith(CUSTOM_PREFIX) -> store.read { get(CUSTOM_FOOD, id.removePrefix(CUSTOM_PREFIX)) }?.asFood()
             id.startsWith(RECIPE_PREFIX) -> store.read { get(RECIPE, id.removePrefix(RECIPE_PREFIX)) }?.asFood()
-            else -> number(UsdaFoods.FDC_PREFIX)?.let(usda::findFdcId) ?: number(UsdaFoods.BARCODE_PREFIX)?.let(usda::findBarcode)
+            else -> number(UsdaFoods.FDC_PREFIX)?.let(usda::findFdcId) ?: number(UsdaFoods.BARCODE_PREFIX)?.let { code -> own { customFoodByBarcode("$code") }?.asFood() ?: usda.findBarcode(code) }
         }
     }
 

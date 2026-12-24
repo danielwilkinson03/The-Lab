@@ -28,7 +28,7 @@ class OlderVersionsTest {
 
     @Test
     fun everythingEverSavedCanStillBeRead() = runBlocking {
-        val saved = mapOf(1 to 11, 2 to 14)
+        val saved = mapOf(1 to 11, 2 to 11, 3 to 14)
         for (version in 1..DATA_VERSION) {
             val records = dataFrom(version).read { everything() }
             assertEquals("version $version", saved[version], records.size)
@@ -40,6 +40,12 @@ class OlderVersionsTest {
     fun versionOneKeepsItsNumbers() = runBlocking {
         val food = dataFrom(1).read { all(FOOD_ENTRY) }.map { it.data }
         assertEquals(listOf(oats(), QUICK_ADD), food)
+    }
+
+    @Test
+    fun versionTwoRemembersWhichFoodItWas() = runBlocking {
+        val food = dataFrom(2).read { all(FOOD_ENTRY) }.map { it.data }
+        assertEquals(listOf(oats().copy(foodId = "made-up-oats"), QUICK_ADD), food)
     }
 
     /** Fails when saved data changed shape without a new [DATA_VERSION], which could make real data unreadable. */

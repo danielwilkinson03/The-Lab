@@ -63,17 +63,22 @@ data class FoodEntry(
     @SerialName("carbs_mg") val carbsMg: Long?,
     @SerialName("fat_mg") val fatMg: Long?,
     @SerialName("fiber_mg") val fiberMg: Long?,
+    /** Finds the food again, to log it with its current numbers. `null` when it was never looked up. Stays on the phone. */
+    @SerialName("food_id") val foodId: String? = null,
 ) {
     constructor(
         day: LocalDate, at: OffsetDateTime, name: String, brand: String?, source: String,
-        amount: Double?, unit: String?, weightMg: Long?, nutrients: Nutrients,
+        amount: Double?, unit: String?, weightMg: Long?, nutrients: Nutrients, foodId: String? = null,
     ) : this(
         day, at, name, brand, source, amount, unit, weightMg,
-        nutrients.energyCal, nutrients.proteinMg, nutrients.carbsMg, nutrients.fatMg, nutrients.fiberMg,
+        nutrients.energyCal, nutrients.proteinMg, nutrients.carbsMg, nutrients.fatMg, nutrients.fiberMg, foodId,
     )
 
     /** The nutrition of the amount eaten, not of 100 g. */
     val nutrients get() = Nutrients(energyCal, proteinMg, carbsMg, fatMg, fiberMg)
+
+    /** False for amounts so large that saving would be refused, to say so before trying. */
+    val canBeSaved get() = runCatching { check() }.isSuccess
 
     internal fun check() {
         checkDay(day)

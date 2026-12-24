@@ -285,7 +285,7 @@ class MyFoodsTest {
                 add(RECIPE, bowl)
             }
         }
-        compose.setContent { Page { MyFoodsScreen({}, {}, {}) } }
+        compose.setContent { Page { MyFoodsScreen({}, {}, {}, {}) } }
         waitFor("Oat drink")
         picture("my-foods-$suffix")
     }
