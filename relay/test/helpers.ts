@@ -19,6 +19,7 @@ export async function reset() {
   await applyD1Migrations(env.DB, env.TEST_MIGRATIONS);
   await env.DB.batch([
     env.DB.prepare('DELETE FROM records'),
+    env.DB.prepare('DELETE FROM proposals'),
     env.DB.prepare('DELETE FROM sign_in_code'),
     env.DB.prepare('DELETE FROM state'),
     env.DB.prepare('INSERT INTO state (id) VALUES (1)'),
@@ -68,7 +69,7 @@ export async function authorizeUrl(changes: Record<string, string> = {}) {
     response_type: 'code',
     client_id: CLIENT_ID,
     redirect_uri: CALLBACK,
-    scope: 'lab:read offline_access',
+    scope: 'lab:use offline_access',
     state: 'made-up-state',
     resource: `${RELAY}/mcp`,
     code_challenge: base64url(new Uint8Array(challenge)),

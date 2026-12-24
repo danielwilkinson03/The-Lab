@@ -15,6 +15,7 @@ import {
   sectionsBody,
   startBody,
 } from './format';
+import { saveAnswers, unanswered } from './proposals';
 import { newSignInCode, revokeClaude } from './signin';
 import { type Env, type State, getState, isOn, log, sha256, wasReplaced } from './state';
 
@@ -42,6 +43,8 @@ const KNOWN_ROUTES = new Set([
   'POST /sync/v1/start',
   'POST /sync/v1/records',
   'POST /sync/v1/finish',
+  'GET /sync/v1/proposals',
+  'POST /sync/v1/proposals',
   'POST /sync/v1/sign-in-code',
   'DELETE /sync/v1/copy',
 ]);
@@ -70,6 +73,10 @@ async function dispatch(route: string, request: Request, env: Env): Promise<obje
       return savePart(await readBody(request), env, state);
     case 'POST /sync/v1/finish':
       return finish(await readBody(request), env, keyHash);
+    case 'GET /sync/v1/proposals':
+      return unanswered(env);
+    case 'POST /sync/v1/proposals':
+      return saveAnswers(await readBody(request), env, keyHash);
     default:
       return newSignInCode(env, state.pairing_id!);
   }
@@ -90,6 +97,8 @@ async function pair(body: unknown, env: Env) {
        WHERE id = 1 AND used_code_hash IS NOT ?3`,
     ).bind(pairingId, keyHash, codeHash),
     env.DB.prepare('DELETE FROM records WHERE (SELECT pairing_id FROM state) = ?1').bind(pairingId),
+    // A phone set up again counts its changes from another number, so an old base_rev means nothing to it.
+    env.DB.prepare('DELETE FROM proposals WHERE (SELECT pairing_id FROM state) = ?1').bind(pairingId),
     env.DB.prepare('DELETE FROM sign_in_code WHERE pairing_id IS NOT (SELECT pairing_id FROM state)'),
   ]);
   if (saved!.meta.changes === 0) {
@@ -150,9 +159,11 @@ async function setSections(body: unknown, env: Env, keyHash: string) {
          nutrition_on = ?2, weight_on = ?3, goals_on = ?4, ${CANCEL_SYNC}
        WHERE key_hash = ?1 AND (${changed})`,
     ).bind(keyHash, Number(wanted.nutrition), Number(wanted.weight), Number(wanted.goals)),
-    env.DB.prepare(
-      'DELETE FROM records WHERE kind IN (SELECT value FROM json_each(?2)) AND (SELECT key_hash FROM state) = ?1',
-    ).bind(keyHash, JSON.stringify(off)),
+    ...['records WHERE kind', 'proposals WHERE type'].map((rows) =>
+      env.DB.prepare(
+        `DELETE FROM ${rows} IN (SELECT value FROM json_each(?2)) AND (SELECT key_hash FROM state) = ?1`,
+      ).bind(keyHash, JSON.stringify(off)),
+    ),
   ]);
   return status(env, await getState(env.DB));
 }
@@ -276,6 +287,7 @@ async function finish(body: unknown, env: Env, keyHash: string) {
 async function disconnect(env: Env, keyHash: string) {
   await env.DB.batch([
     env.DB.prepare('DELETE FROM records WHERE (SELECT key_hash FROM state) = ?1').bind(keyHash),
+    env.DB.prepare('DELETE FROM proposals WHERE (SELECT key_hash FROM state) = ?1').bind(keyHash),
     env.DB.prepare('DELETE FROM sign_in_code WHERE (SELECT key_hash FROM state) = ?1').bind(keyHash),
     env.DB.prepare(
       `UPDATE state SET pairing_id = NULL, key_hash = NULL, disconnected_key_hash = ?1,
