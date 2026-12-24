@@ -22,10 +22,7 @@ import com.thelab.core.data.Equipment
 import com.thelab.core.data.GYM
 import com.thelab.core.data.Gym
 import com.thelab.core.data.LabStore
-import com.thelab.core.data.Record
 import com.thelab.core.data.WeightUnit
-import com.thelab.core.data.Workout
-import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.preferences
 import com.thelab.core.data.shownLoad
 import com.thelab.core.data.usualGym
@@ -211,11 +208,3 @@ private fun NameForm(key: NameGym, usualUnit: WeightUnit, old: Gym?, navigator: 
         }
     }
 }
-
-/** Which gym [workout] is in, under its title. */
-@Composable
-internal fun GymLine(workout: Record<Workout>, navigator: Navigator) {}
-
-/** What to put on the bar for the set that is next, or that is being typed. */
-@Composable
-internal fun PlatesLine(exercise: WorkoutExercise, weightG: Long?, gymId: String?) {}

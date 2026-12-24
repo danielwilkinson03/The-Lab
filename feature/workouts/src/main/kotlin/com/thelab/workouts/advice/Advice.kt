@@ -15,11 +15,11 @@ import com.thelab.core.data.WorkoutSet
 import com.thelab.core.data.estimatedMaxG
 import com.thelab.core.data.preferences
 import com.thelab.core.data.programs
-import com.thelab.core.data.shownLoad
 import com.thelab.core.data.toGrams
 import com.thelab.core.data.workoutsWith
 import com.thelab.workouts.gym.Loads
 import com.thelab.workouts.gym.loadsFor
+import com.thelab.workouts.loadText
 import java.math.BigDecimal
 import java.time.temporal.ChronoUnit
 
@@ -62,7 +62,8 @@ fun Reader.suggestions(exercise: WorkoutExercise, workout: Workout): List<Sugges
         bodyweight = tracking == Tracking.BODYWEIGHT_REPS,
         loads = loadsFor(gym, exercise.exerciseId, exercise.exercise, unit),
         unit = unit,
-        history = history.map { past -> past.exercises.filter { it.exerciseId == exercise.exerciseId }.flatMap { it.sets } },
+        planId = exercise.planId,
+        history = history.flatMap { past -> past.exercises.filter { it.exerciseId == exercise.exerciseId }.asReversed() },
         longBreak = history.firstOrNull { past -> past.exercises.any { it.exerciseId == exercise.exerciseId && it.sets.any(WorkoutSet::counts) } }
             ?.let { ChronoUnit.DAYS.between(it.day, workout.day) > LONG_BREAK_DAYS } == true,
     )
@@ -86,9 +87,6 @@ fun Reader.suggestions(exercise: WorkoutExercise, workout: Workout): List<Sugges
 
 internal val WeightUnit.usualStepG get() = if (this == WeightUnit.LB) toGrams(BigDecimal(5)) else 2_500
 
-/** Such as "82.5 kg". */
-internal fun WeightUnit.load(grams: Long) = "${shownLoad(grams).toPlainString()} ${name.lowercase()}"
-
 /** How many reps a set asks for. */
 private data class Goal(val least: Long, val most: Long) {
     val text = if (least == most) "$least reps" else "$least to $most reps"
@@ -102,8 +100,8 @@ private val PlannedSet.isFixed get() = weightG != null || percentTenths != null
 
 private val WorkoutSet.counts get() = type == SetType.WORKING && doneAt != null && reps != null
 
-/** The sets with one goal in one past workout. */
-private class Attempt(val sets: List<WorkoutSet>) {
+/** The sets with one goal, the last time or an earlier one. */
+private class Attempt(val planId: String?, val sets: List<WorkoutSet>) {
     val done = sets.filter { it.counts }
     val finished = done.size == sets.size
 
@@ -117,7 +115,7 @@ private class Attempt(val sets: List<WorkoutSet>) {
     /** Clearly lighter on purpose: a deload, or a bad day. */
     fun muchLighterThan(other: Attempt): Boolean {
         val (mine, theirs) = listOf(this, other).map { attempt -> attempt.done.maxOf { it.weightG ?: 0 } }
-        return mine > 0 && mine * 10 <= theirs * 9
+        return mine > 0 && mine * 10 < theirs * 9
     }
 }
 
@@ -133,13 +131,14 @@ private class Advisor(
     private val bodyweight: Boolean,
     private val loads: Loads,
     private val unit: WeightUnit,
-    /** Every past set, newest workout first. */
-    private val history: List<List<WorkoutSet>>,
+    private val planId: String?,
+    /** Each past time, newest first. */
+    private val history: List<WorkoutExercise>,
     private val longBreak: Boolean,
 ) {
     private val stepG = rule.stepG ?: unit.usualStepG
 
-    private fun text(grams: Long) = unit.load(grams)
+    private fun text(grams: Long) = unit.loadText(grams)
 
     /** The program names the weight, so the rule doesn't matter. */
     fun fixed(plan: PlannedSet): Suggestion {
@@ -148,7 +147,7 @@ private class Advisor(
         val percent = plan.percentTenths
         return when {
             named != null -> (if (loads.known) loads.nearest(named) else named).let { Suggestion(it, reps, "Your program says ${text(named)}." + changed(named, it)) }
-            maxG == null -> Suggestion(null, reps, "Your program takes a percentage of your max. Add your max on this exercise's page.")
+            maxG == null -> Suggestion(null, null, "Your program takes a percentage of your max. Add your max on this exercise's page.")
             else -> {
                 val share = BigDecimal(percent!!).movePointLeft(1).stripTrailingZeros().toPlainString()
                 Suggestion(loads.nearest(Math.round(maxG * percent / 1000.0)), reps, "$share% of your max of ${text(maxG)}, as your program says.")
@@ -158,9 +157,17 @@ private class Advisor(
 
     /** @param rirToday the reps in reserve that each set of this goal asks for today. */
     fun next(goal: Goal, place: Int, rirToday: List<Long?>): Suggestion {
-        val attempts = history
-            .map { sets -> Attempt(sets.filter { it.type == SetType.WORKING && it.plan?.goal == goal }) }
+        fun attempts(counts: (WorkoutSet) -> Boolean) = history
+            .map { past -> Attempt(past.planId, past.sets.filter { it.type == SetType.WORKING && counts(it) }) }
             .filter { it.done.isNotEmpty() }
+        val anywhere = attempts { it.plan?.goal == goal }.ifEmpty {
+            // Without a program, about the same number of reps is as good as the same goal.
+            attempts { it.plan?.goal == null && it.plan?.isFixed != true }.takeIf { free -> free.isNotEmpty() && free[0].done.all { it.reps!! in goal.least - 2..goal.most + 2 } }.orEmpty()
+        }
+        // An exercise that comes up twice in a program goes up in both places at once, unless one is a light day.
+        val (here, elsewhere) = anywhere.partition { it.planId == planId }
+        val apart = here.isNotEmpty() && elsewhere.isNotEmpty() && (here[0].muchLighterThan(elsewhere[0]) || elsewhere[0].muchLighterThan(here[0]))
+        val attempts = if (apart) here else anywhere
         if (attempts.isEmpty()) return withoutHistory(goal, rirToday[place])
         // Going on from a light workout would take weeks to get back. After two of them, it is the new normal.
         val wasLight = attempts.size > 1 && attempts[0].muchLighterThan(attempts[1]) && !attempts[1].missed(goal)
@@ -248,7 +255,7 @@ private class Advisor(
     }
 
     private fun withoutHistory(goal: Goal, rirToday: Long?): Suggestion {
-        val last = history.map { sets -> sets.filter { it.counts } }.firstOrNull { it.isNotEmpty() }
+        val last = history.map { past -> past.sets.filter { it.counts } }.firstOrNull { it.isNotEmpty() }
             ?: return Suggestion(null, goal.least, "First time. Pick a weight you can do for ${goal.text}.")
         val known = if (bodyweight) null else last.mapNotNull { set -> set.weightG?.takeIf { it > 0 }?.let { estimatedMaxG(it, set.reps!!, set.rirTenths) }?.let { it to set } }.maxByOrNull { it.first }
         if (known == null) return Suggestion(last.first().weightG?.let(::again), goal.least, "The number of reps is new, so this starts from the weight you used last.")

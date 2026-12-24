@@ -16,17 +16,22 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.thelab.core.FeaturePart
 import com.thelab.core.Navigator
 import com.thelab.core.data.EXERCISE_SETTINGS
 import com.thelab.core.data.Editor
 import com.thelab.core.data.ExerciseSettings
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.Progression
+import com.thelab.core.data.Record
 import com.thelab.core.data.Tracking
 import com.thelab.core.data.WeightUnit
+import com.thelab.core.data.Workout
+import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.preferences
 import com.thelab.core.data.shownLoad
 import com.thelab.core.data.toGrams
+import com.thelab.core.isShown
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabChips
 import com.thelab.core.ui.LabChoice
@@ -39,9 +44,12 @@ import com.thelab.core.ui.LabSwitchRow
 import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberNumberEntry
 import com.thelab.core.ui.rememberSaved
+import com.thelab.workouts.loadText
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import java.math.BigDecimal
+
+val ADVICE_PART = FeaturePart("workouts.advice", "Why a weight is suggested", "A short reason during a workout. To stop the suggestions, open the exercise.")
 
 /** The owner's rule and max for one exercise. */
 @Serializable
@@ -66,9 +74,22 @@ internal fun AdviceCard(exerciseId: String, tracking: Tracking, settings: Exerci
     LabCard(title = "Next weight") {
         LabSwitchRow("Suggest weight and reps", settings.suggest, { on -> onSave { changeSettings(exerciseId) { it.copy(suggest = on) } } })
         LabHint(if (settings.suggest) (settings.progression ?: Progression()).text(unit) else "Sets start from what you did last time.")
-        settings.maxG?.let { LabHint("Your max: ${unit.load(it)}") }
+        settings.maxG?.let { LabHint("Your max: ${unit.loadText(it)}") }
         LabSecondaryButton(if (settings.suggest) "Change the rule or your max" else "Change your max", onClick = { navigator.open(WeightRule(exerciseId)) })
     }
+}
+
+/** Why the next set has the weight it has. Goes away when the owner chose another one. */
+@Composable
+internal fun AdviceLine(exercise: WorkoutExercise, workout: Record<Workout>) {
+    if (!isShown(ADVICE_PART) || workout.data.endedAt != null) return
+    // Only what the suggestions depend on, so that the line doesn't blink after every tap.
+    val suggested = rememberSaved(workout.id, workout.data.gymId, exercise.planId, exercise.exerciseId, exercise.sets.map { it.type to it.plan }) {
+        suggestions(exercise, workout.data)
+    }.value ?: return
+    val next = exercise.sets.indexOfFirst { it.doneAt == null }
+    val suggestion = suggested.getOrNull(next) ?: return
+    if (suggestion.weightG == null || suggestion.weightG == exercise.sets[next].weightG) Text(suggestion.reason)
 }
 
 @Composable
@@ -109,17 +130,22 @@ private fun WeightRuleScreen(key: WeightRule, navigator: Navigator) {
             LabHint("Many programs take percentages of a training max, a little under your real one. Type the number yours uses. Leave it empty if yours doesn't.")
         }
         if (settings.suggest) {
-            ProgressionEditor(settings.progression ?: Progression(), unit) { rule -> save { it.copy(progression = rule.takeIf { rule != Progression() }) } }
+            ProgressionEditor(settings.progression ?: Progression(), unit) { change ->
+                save { settings -> settings.copy(progression = change(settings.progression ?: Progression()).takeIf { it != Progression() }) }
+            }
             LabHint("Every change is saved right away. This only decides what the app suggests. It never changes your program.")
         }
     }
 }
 
-/** The choices of a rule. It saves nothing itself, so that a program's own form can use it too. */
+/**
+ * The choices of a rule. It saves nothing itself, so that a program's own form can use it too. [onChange] gets a change
+ * to make to the newest rule, because a second tap can come before the first one is saved and shown.
+ */
 @Composable
-fun ProgressionEditor(rule: Progression, unit: WeightUnit, onChange: (Progression) -> Unit) {
+fun ProgressionEditor(rule: Progression, unit: WeightUnit, onChange: ((Progression) -> Progression) -> Unit) {
     LabCard(title = "When to add weight") {
-        LabChips(Progression.Method.entries, listOf(rule.method), { it.label }, { onChange(rule.copy(method = it)) })
+        LabChips(Progression.Method.entries, listOf(rule.method), { it.label }, { onChange { rule -> rule.copy(method = it) } })
         LabHint(
             when (rule.method) {
                 Progression.Method.REPS_THEN_WEIGHT -> "With 8 to 12 reps: add reps until every set has 12, then add weight."
@@ -127,23 +153,23 @@ fun ProgressionEditor(rule: Progression, unit: WeightUnit, onChange: (Progressio
             },
         )
         Text("After how many good workouts in a row")
-        LabChoice(choices(1..3, rule.goodWorkouts), rule.goodWorkouts, { "$it" }, { onChange(rule.copy(goodWorkouts = it)) })
+        LabChoice(choices(1..3, rule.goodWorkouts), rule.goodWorkouts, { "$it" }, { onChange { rule -> rule.copy(goodWorkouts = it) } })
         Text("How much to add")
         val steps = (if (unit == WeightUnit.LB) listOf("1", "2.5", "5", "10", "20") else listOf("0.5", "1", "1.25", "2.5", "5", "10")).map { unit.toGrams(BigDecimal(it)) }
         val step = rule.stepG
-        LabChips(listOf(null) + (steps + listOfNotNull(step)).distinct().sorted(), listOf(step), { it?.let(unit::load) ?: "Usual" }, { onChange(rule.copy(stepG = it)) })
+        LabChips(listOf(null) + (steps + listOfNotNull(step)).distinct().sorted(), listOf(step), { it?.let(unit::loadText) ?: "Usual" }, { onChange { rule -> rule.copy(stepG = it) } })
         LabHint(
-            if (step == null) "Usual is ${unit.load(unit.usualStepG)}. When your gym doesn't have that weight, you get the closest one it has."
+            if (step == null) "Usual is ${unit.loadText(unit.usualStepG)}. When your gym doesn't have that weight, you get the closest one it has."
             else "When your gym doesn't have that weight, you get the closest one it has.",
         )
     }
     LabCard(title = "When to go down") {
         Text("After how many workouts in a row below the least reps")
         val bad = rule.badWorkouts
-        LabChips(listOf(null) + choices(1..4, bad ?: 1), listOf(bad), { it?.toString() ?: "Never" }, { onChange(rule.copy(badWorkouts = it)) })
+        LabChips(listOf(null) + choices(1..4, bad ?: 1), listOf(bad), { it?.toString() ?: "Never" }, { onChange { rule -> rule.copy(badWorkouts = it) } })
         if (bad != null) {
             Text("How much to take off")
-            LabChoice((listOf(50L, 100L, 150L, 200L) + rule.backOffTenths).distinct().sorted(), rule.backOffTenths, ::percent, { onChange(rule.copy(backOffTenths = it)) })
+            LabChoice((listOf(50L, 100L, 150L, 200L) + rule.backOffTenths).distinct().sorted(), rule.backOffTenths, ::percent, { onChange { rule -> rule.copy(backOffTenths = it) } })
         }
     }
 }
@@ -163,5 +189,5 @@ fun Progression.text(unit: WeightUnit): String {
     val reps = if (method == Progression.Method.REPS_THEN_WEIGHT) "the most reps" else "the least reps"
     val times = if (goodWorkouts == 1) "" else " $goodWorkouts workouts in a row"
     val down = badWorkouts?.let { " Goes down ${percent(backOffTenths)} after $it bad ${if (it == 1) "workout" else "workouts in a row"}." }.orEmpty()
-    return "Adds ${unit.load(stepG ?: unit.usualStepG)} once every set has $reps your program asks for$times.$down"
+    return "Adds ${unit.loadText(stepG ?: unit.usualStepG)} once every set has $reps your program asks for$times.$down"
 }

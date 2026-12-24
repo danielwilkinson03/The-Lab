@@ -26,6 +26,7 @@ import com.thelab.core.data.Workout
 import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.WorkoutSet
 import com.thelab.core.data.toGrams
+import com.thelab.workouts.loadText
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -67,8 +68,8 @@ class AdviceTest {
     }
 
     /** Logs one workout [daysAgo], with every set at [kg] unless a set says otherwise. `null` reps is a set that was skipped. */
-    private fun did(daysAgo: Long, plan: PlannedSet?, kg: String?, vararg reps: Long?, rir: Long? = null) = runBlocking {
-        store.edit { add(WORKOUT, workout(today.minusDays(daysAgo), reps.mapIndexed { i, it -> set(i, plan, kg, it, rir) })) }
+    private fun did(daysAgo: Long, plan: PlannedSet?, kg: String?, vararg reps: Long?, rir: Long? = null, planId: String? = null) = runBlocking {
+        store.edit { add(WORKOUT, workout(today.minusDays(daysAgo), reps.mapIndexed { i, it -> set(i, plan, kg, it, rir) }, planId = planId)) }
         Unit
     }
 
@@ -187,12 +188,30 @@ class AdviceTest {
     }
 
     @Test
+    fun aHeavyAndALightDayStayApartButOtherwiseGoUpTogether() {
+        did(6, range, "80", 10, planId = "planned-heavy")
+        did(3, range, "60", 11, planId = "planned-light")
+        assertNext("80", 11, next(range, planId = "planned-heavy")[0], "Stay")
+        assertNext("60", 12, next(range, planId = "planned-light")[0], "Stay")
+        did(5, fives, "100", 5, planId = "planned-a")
+        did(2, fives, "102.5", 5, planId = "planned-b")
+        assertNext("105", 5, next(fives, planId = "planned-a")[0], "heavier")
+    }
+
+    @Test
     fun aNewNumberOfRepsStartsFromAnEstimate() {
         did(3, range, "80", 9, 8)
         // 80 × 36 / 28 is a max of 102.9 kg, and 5 reps with 2 in reserve are 30 / 36 of that: 85.7 kg.
         assertNext("85", 5, next(fives)[0], "an estimate from 80 kg for 9 last time")
         did(1, PlannedSet(repsMin = 20, repsMax = 20), "50", 20)
         assertNext("50", 5, next(fives)[0], "starts from the weight you used last")
+    }
+
+    @Test
+    fun setsWithoutAPlanCountWhenTheRepsAreAboutTheSame() {
+        did(3, null, "80", 12, 12)
+        assertNext("82.5", 11, next(range, range)[0], "heavier")
+        assertNext("95", 5, next(fives)[0], "an estimate")
     }
 
     @Test
@@ -206,7 +225,7 @@ class AdviceTest {
         assertNext("120", 5, sets[0], "85% of your max of 142.5 kg")
         assertNext("101", 3, sets[1], "Your program says 101 kg.")
         settings(ExerciseSettings())
-        assertNext(null, 5, next(PlannedSet(repsMin = 5, percentTenths = 850))[0], "Add your max")
+        assertNext(null, null, next(PlannedSet(repsMin = 5, percentTenths = 850))[0], "Add your max")
     }
 
     @Test
@@ -269,7 +288,7 @@ class AdviceTest {
         fun lb(n: Int) = WeightUnit.LB.toGrams(BigDecimal(n))
         runBlocking { store.edit { add(WORKOUT, workout(today.minusDays(2), listOf(set(0, fives, null, 5).copy(weightG = lb(135))))) } }
         val set = next(fives)[0]!!
-        assertEquals("${set.reason} ${WeightUnit.LB.load(set.weightG!!)}", "You did 5 reps on every set, so this is 5 lb heavier. 140 lb")
+        assertEquals("${set.reason} ${WeightUnit.LB.loadText(set.weightG!!)}", "You did 5 reps on every set, so this is 5 lb heavier. 140 lb")
     }
 
     @Test

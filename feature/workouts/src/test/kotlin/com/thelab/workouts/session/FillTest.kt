@@ -4,6 +4,7 @@ import com.thelab.core.data.EXERCISE_SETTINGS
 import com.thelab.core.data.ExerciseSettings
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.PlannedSet
+import com.thelab.core.data.SetType
 import com.thelab.core.data.WORKOUT
 import com.thelab.core.data.Workout
 import com.thelab.core.data.WorkoutExercise
@@ -20,7 +21,12 @@ class FillTest {
     private val now = aWorkout(at = AT.plusDays(30))
 
     init {
-        runBlocking { store.edit { followProgram(AT.toLocalDate()) } }
+        runBlocking {
+            store.edit {
+                followProgram(AT.toLocalDate())
+                set(EXERCISE_SETTINGS, "made-up-bench-press", ExerciseSettings(suggest = false))
+            }
+        }
     }
 
     private fun save(daysLater: Long, vararg exercises: WorkoutExercise) = runBlocking {
@@ -57,9 +63,19 @@ class FillTest {
         save(1, anExercise("bench", BENCH, aSet("b1", 80_000, 10, AT)))
         val plan = PlannedSet(repsMin = 5, percentTenths = 850)
         assertEquals("a percentage needs a max", listOf(80_000L to 10L), fill(plannedBench(plan)))
-        runBlocking { store.edit { set(EXERCISE_SETTINGS, "made-up-bench-press", ExerciseSettings(maxG = 101_000)) } }
+        runBlocking { store.edit { set(EXERCISE_SETTINGS, "made-up-bench-press", ExerciseSettings(maxG = 101_000, suggest = false)) } }
         assertEquals("85.85 kg can't be loaded, 85 can", listOf(85_000L to 5L), fill(plannedBench(plan)))
         assertEquals(listOf(60_000L to 8L), fill(plannedBench(PlannedSet(repsMin = 8, repsMax = 8, weightG = 60_000))))
+    }
+
+    @Test
+    fun suggestionsReplaceLastTimesNumbers() {
+        runBlocking { store.edit { clear(EXERCISE_SETTINGS, "made-up-bench-press") } }
+        val exercise = anExercise("bench", BENCH, aSet("n0", type = SetType.WARM_UP), aSet("n1", plan = EIGHT_TO_TWELVE), aSet("n2", plan = EIGHT_TO_TWELVE))
+        save(29, anExercise("bench", BENCH, aSet("w1", 40_000, 6, AT, SetType.WARM_UP), aSet("b1", 80_000, 12, AT, plan = EIGHT_TO_TWELVE), aSet("b2", 80_000, 12, AT, plan = EIGHT_TO_TWELVE)))
+        assertEquals(listOf(40_000L to 6L, 82_500L to 11L, 82_500L to 11L), fill(exercise))
+        val halfway = exercise.copy(sets = exercise.sets.mapIndexed { i, set -> if (i == 1) set.copy(weightG = 70_000, reps = 5, doneAt = AT) else set })
+        assertEquals("a set that was done is never touched", listOf(40_000L to 6L, 70_000L to 5L, 82_500L to 11L), fill(halfway))
     }
 
     @Test
