@@ -26,7 +26,7 @@ Where pieces meet:
 - A question that a second screen or Claude also asks goes in `core/data/Workouts.kt`.
 - Screens that more than one piece opens have their key in `WorkoutScreens.kt`.
 
-Version 3 of the saved data already has every kind and field these pieces should need. Only L5 is expected to add one: the owner's progression rule, on `PlannedExercise`. Whoever needs another follows the steps in `docs/SAVED_DATA.md`.
+Version 4 of the saved data already has every kind and field these pieces should need. Only L5 is expected to add one: the owner's progression rule, on `PlannedExercise`. Whoever needs another follows the steps in `docs/SAVED_DATA.md`.
 
 ## What is saved
 The classes and their comments are in `WorkoutKinds.kt`.

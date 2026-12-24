@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.FoodEntry
 import com.thelab.core.data.LabStore
@@ -157,6 +158,61 @@ class AppTest {
         tapTab("Habits")
         assertOnScreen("Habits")
     }
+
+    @Test
+    fun aHalfTypedFoodIsNotLostByTappingTabsAndDeletingCanBeUndoneLater() {
+        tapTab("Food")
+        app.onNodeWithText("Add food").performClick()
+        app.onNodeWithText("My foods").performClick()
+        app.onNodeWithText("New food").performClick()
+        app.onNodeWithText("Name").performTextInput("Peanut bar")
+        tapTab("Food")
+        app.onNodeWithText("Keep editing").performClick()
+        tapTab("Habits")
+        tapTab("Food")
+        app.onNodeWithText("Peanut bar").assertIsDisplayed()
+
+        app.onNodeWithText("Calories").performClick()
+        app.onNodeWithContentDescription("5").performClick()
+        app.onNodeWithText("Save food").performClick()
+        waitFor("Your food")
+        app.onNodeWithText("Peanut bar").performClick()
+        waitFor("Change this food")
+        app.onNodeWithText("Change this food").performScrollTo().performClick()
+        waitFor("Delete food")
+        app.onNodeWithText("Delete food").performScrollTo().performClick()
+        waitFor("Undo")
+        tapTab("Habits")
+        tapTab("Food")
+        app.activityRule.scenario.recreate()
+        app.onNodeWithText("Undo").performClick()
+        waitFor("Your food")
+    }
+
+    @Test
+    fun aFoodTypedInsideARecipeAndTheRecipeAreBothKept() {
+        tapTab("Food")
+        app.onNodeWithText("Add food").performClick()
+        app.onNodeWithText("My foods").performClick()
+        app.onNodeWithText("New recipe").performClick()
+        app.onNodeWithText("Name").performTextInput("Soup")
+        app.onNodeWithText("Add ingredient").performClick()
+        app.onNodeWithText("Add a food that isn't listed").performClick()
+        app.onNodeWithText("Name").performTextInput("Made-up stock")
+        tapTab("Habits")
+        tapTab("Food")
+        app.onNodeWithText("Made-up stock").assertIsDisplayed()
+
+        tapTab("Food")
+        app.onNodeWithText("Leave").performClick()
+        app.onNodeWithContentDescription("Back").performClick()
+        app.onNodeWithText("Soup").assertIsDisplayed()
+        tapTab("Food")
+        app.onNodeWithText("Leave without saving?").assertIsDisplayed()
+    }
+
+    private fun waitFor(text: String) =
+        app.waitUntil(5_000) { app.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty() }
 
     @Test
     fun todayShowsWhatClaudeSuggestedOnlyWhileItWaits() {

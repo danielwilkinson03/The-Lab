@@ -1,6 +1,7 @@
 package com.thelab.core.data
 
 import java.math.BigDecimal
+import java.math.RoundingMode
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
 
@@ -75,3 +76,27 @@ fun Reader.weightDays(from: LocalDate, to: LocalDate): List<WeightDay> {
     val burned = between(EXPENDITURE_DAY, from, to).associate { it.data.day to it.data.energyCal }
     return from.daysThrough(to).map { WeightDay(it, weighIns[it].orEmpty(), trend[it], burned[it]) }
 }
+
+/**
+ * The nutrition of the whole dish. A nutrient is unknown as soon as one ingredient doesn't have it, because
+ * adding up the rest would look exact while being too low.
+ */
+val Recipe.total: Nutrients
+    get() = nutrients { n -> ingredients.map { n.of(it.used) }.reduceOrNull { sum, next -> if (sum == null || next == null) null else sum + next } }
+
+/** The nutrition of the amount that goes into the dish. */
+val Ingredient.used: Nutrients
+    get() {
+        val size = BigDecimal.valueOf(amount) * BigDecimal.valueOf(unitSize)
+        return nutrients { n -> n.of(nutrients)?.let { (BigDecimal(it) * size).divide(BigDecimal.valueOf(per), 0, RoundingMode.HALF_UP).toLong() } }
+    }
+
+/** The food the owner saved for a barcode, as scanned. The newest one, if there are several. */
+fun Reader.customFoodByBarcode(barcode: String): Record<CustomFood>? {
+    val digits = withoutLeadingZeros(barcode) ?: return null
+    return all(CUSTOM_FOOD).filter { it.data.barcode == digits }.maxByOrNull { it.rev }
+}
+
+/** Scanners and food databases disagree on leading zeros, so barcodes are saved and compared without them. */
+fun withoutLeadingZeros(barcode: String): String? =
+    barcode.takeIf { code -> code.all { it in '0'..'9' } }?.trimStart('0')?.takeIf { it.length in 1..14 }
