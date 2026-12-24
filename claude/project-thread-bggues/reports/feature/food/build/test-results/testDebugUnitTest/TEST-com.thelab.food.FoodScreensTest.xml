@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.FoodScreensTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-24T21:45:45.448Z" hostname="runnervmdxvd2" time="55.539">
+<testsuite name="com.thelab.food.FoodScreensTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-24T22:03:40.613Z" hostname="runnervmdxvd2" time="59.713">
   <properties/>
-  <testcase name="saysSoWhenAFoodIsGone" classname="com.thelab.food.FoodScreensTest" time="14.447"/>
-  <testcase name="showsBrandsClosestMatchesAndNothing" classname="com.thelab.food.FoodScreensTest" time="5.693"/>
-  <testcase name="showMoreListsTheRest" classname="com.thelab.food.FoodScreensTest" time="3.653"/>
-  <testcase name="dark" classname="com.thelab.food.FoodScreensTest" time="5.423"/>
-  <testcase name="light" classname="com.thelab.food.FoodScreensTest" time="10.344"/>
-  <testcase name="largeText" classname="com.thelab.food.FoodScreensTest" time="5.637"/>
-  <testcase name="startsFromLastTimesAmountAndIgnoresImpossibleOnes" classname="com.thelab.food.FoodScreensTest" time="8.919"/>
-  <testcase name="oneLetterIsNotASearchYet" classname="com.thelab.food.FoodScreensTest" time="0.268"/>
+  <testcase name="saysSoWhenAFoodIsGone" classname="com.thelab.food.FoodScreensTest" time="15.734"/>
+  <testcase name="showsBrandsClosestMatchesAndNothing" classname="com.thelab.food.FoodScreensTest" time="5.953"/>
+  <testcase name="showMoreListsTheRest" classname="com.thelab.food.FoodScreensTest" time="3.296"/>
+  <testcase name="dark" classname="com.thelab.food.FoodScreensTest" time="5.017"/>
+  <testcase name="light" classname="com.thelab.food.FoodScreensTest" time="10.906"/>
+  <testcase name="largeText" classname="com.thelab.food.FoodScreensTest" time="6.952"/>
+  <testcase name="startsFromLastTimesAmountAndIgnoresImpossibleOnes" classname="com.thelab.food.FoodScreensTest" time="10.194"/>
+  <testcase name="oneLetterIsNotASearchYet" classname="com.thelab.food.FoodScreensTest" time="0.324"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
@@ -21,8 +21,6 @@ System.logW: A resource failed to call close.
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
