@@ -1,0 +1,152 @@
+package com.thelab.core.data
+
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneOffset
+import kotlin.math.abs
+import kotlin.math.roundToLong
+import kotlin.random.Random
+import kotlin.random.asJavaRandom
+
+/**
+ * Made-up people whose true calories burned are known, because the test decides them. Weight follows from what
+ * they eat and burn, with the ups and downs a real scale shows. The estimate has to find the number again.
+ */
+@RunWith(RobolectricTestRunner::class)
+class BurnedTest {
+    private val start = day("2031-03-02")
+
+    /** Saves [days] of a made-up life, and gives the estimates for the mornings after [after] days. */
+    private fun live(
+        burned: Int, days: Int, seed: Int = 1, scatterG: Double = 500.0,
+        goals: List<Goal> = emptyList(), waterG: (Int) -> Double = { 0.0 },
+        logsFood: (Int) -> Boolean = { true }, weighsIn: (Int) -> Boolean = { true }, eats: (Int) -> Int,
+    ): LabStore {
+        app.deleteDatabase("the-lab.db")
+        val store = LabStore(app)
+        val random = Random(seed).asJavaRandom()
+        var weight = 80_000.0
+        runBlocking {
+            store.edit {
+                goals.forEach { addVersion(GOAL, it) }
+                for (i in 0 until days) {
+                    val date = start.plusDays(i.toLong())
+                    val scale = (weight + waterG(i) + random.nextGaussian() * scatterG).roundToLong()
+                    if (weighsIn(i)) add(WEIGH_IN, WeighIn(date, date.atTime(LocalTime.of(7, 0)).atOffset(ZoneOffset.UTC), scale))
+                    if (logsFood(i)) add(FOOD_ENTRY, food(date, eats(i)))
+                    weight += (eats(i) - burned) / 7.7
+                }
+            }
+        }
+        return store
+    }
+
+    private fun food(day: LocalDate, kcal: Int?) = FoodEntry(
+        day, day.atTime(12, 0).atOffset(ZoneOffset.UTC), "Food", null, "quick_add", null, null, null,
+        Nutrients.UNKNOWN.copy(energyCal = kcal?.let { it * 1000L }),
+    )
+
+    private fun LabStore.check(days: Int) = runBlocking { read { burned(start.plusDays(days.toLong())) } }
+
+    private fun LabStore.estimate(days: Int) = check(days).estimate!!.perDayCal / 1000.0
+
+    private fun goal(day: Int, phase: Goal.Phase) = Goal(start.plusDays(day.toLong()), phase, 0, null)
+
+    @Test
+    fun findsTheExactAnswerWhenTheScaleIsPerfect() {
+        val store = live(burned = 2650, days = 28, scatterG = 0.0) { if (it % 7 > 4) 3400 else 2800 }
+        assertEquals(2650.0, store.estimate(28), 1.0)
+        val answer = store.check(28).estimate!!
+        assertEquals(0, answer.daysLeftOut)
+        assertEquals(answer.eatenPerDayCal - answer.perDayCal.toDouble(), answer.weightChangeG * CAL_PER_GRAM / 28.0, 300.0)
+    }
+
+    @Test
+    fun staysExactWhenEatingChangesHalfway() {
+        for (day in listOf(5, 9, 14, 20, 25)) {
+            assertEquals("changed on day $day", 2650.0, live(2650, 28, scatterG = 0.0) { if (it < day) 3000 else 2100 }.estimate(28), 1.0)
+        }
+    }
+
+    @Test
+    fun findsTheAnswerBehindARealisticScale() {
+        val errors = (1..40).map { seed ->
+            val eating = Random(seed)
+            val food = List(28) { 2950 + eating.nextInt(-400, 400) }
+            live(2650, 28, seed) { food[it] }.estimate(28) - 2650
+        }
+        assertTrue("on average ${errors.average()}", abs(errors.average()) < 40)
+        assertTrue("typically off by ${errors.map(::abs).average()}", errors.map(::abs).average() < 110)
+    }
+
+    @Test
+    fun waterLostAtTheStartOfACutIsNotTakenForCaloriesBurned() {
+        val goals = listOf(goal(0, Goal.Phase.BULK), goal(14, Goal.Phase.CUT))
+        val errors = (1..40).map { seed ->
+            live(2650, 28, seed, goals = goals, waterG = { if (it > 14) -1200.0 else 0.0 }) { if (it < 14) 3000 else 2150 }.estimate(28) - 2650
+        }
+        // Without allowing for it, the error would be about 500 kcal.
+        assertTrue("on average ${errors.average()}", abs(errors.average()) < 130)
+    }
+
+    @Test
+    fun aWeekWithTooLittleDataIsFlagged() {
+        val store = live(2650, 28, logsFood = { it !in 7..9 }, weighsIn = { it !in 14..18 }) { 2900 }
+        val check = store.check(28)
+        assertEquals(listOf(true, false, false, true), check.weeks.map { it.isEnough })
+        assertEquals(listOf(7, 7, 4, 7), check.weeks.map { it.foodDays })
+        assertEquals(listOf(7, 2, 7, 7), check.weeks.map { it.weighInDays })
+        assertEquals(start.plusDays(21), check.weeks.first().from)
+        assertNull(check.estimate)
+    }
+
+    @Test
+    fun oneThinWeekInTheMiddleIsAllowedButTheLastWeekHasToBeGood() {
+        val middle = live(2650, 28, scatterG = 0.0, logsFood = { it !in 7..10 }) { 2900 }.check(28).estimate!!
+        assertEquals(4, middle.daysLeftOut)
+        assertEquals(2650.0, middle.perDayCal / 1000.0, 1.0)
+        assertNull(live(2650, 28, logsFood = { it < 23 }) { 2900 }.check(28).estimate)
+    }
+
+    @Test
+    fun needsAboutThreeWeeksToStart() {
+        val store = live(2650, 21, scatterG = 0.0) { 2900 }
+        assertNull(store.check(18).estimate)
+        assertEquals(2650.0, store.estimate(21), 1.0)
+        assertEquals(start, store.check(21).estimate!!.from)
+    }
+
+    @Test
+    fun todayAndDaysWithUnknownCaloriesDoNotCount() = runBlocking {
+        val store = live(2650, 28, scatterG = 0.0) { 2900 }
+        val before = store.check(28)
+        store.edit {
+            add(FOOD_ENTRY, food(start.plusDays(28), 300))
+        }
+        assertEquals(before, store.check(28))
+        store.edit {
+            add(FOOD_ENTRY, food(start.plusDays(3), null))
+            set(NUTRITION_DAY, NutritionDay(start.plusDays(4), NutritionDay.Status.PARTIAL))
+        }
+        assertEquals(2, store.check(28).estimate!!.daysLeftOut)
+    }
+
+    @Test
+    fun anImpossibleAnswerIsNotShown() {
+        assertNull(live(2650, 28) { 100 }.let { store ->
+            runBlocking {
+                store.edit { all(WEIGH_IN).forEachIndexed { i, it -> change(WEIGH_IN, it.id, it.data.copy(weightG = 80_000L + i * 1000)) } }
+            }
+            store.check(28).estimate
+        })
+        assertNotNull(live(2650, 28) { 2650 }.check(28).estimate)
+    }
+}
