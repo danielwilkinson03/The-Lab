@@ -11,7 +11,7 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 |---|---|---|
 | L1 Exercise library (built) | `library` | Finding, making and changing exercises, and their notes |
 | L2 Workout screen | `session` | Every change to a `WORKOUT`, and the Workouts card on Today |
-| L3 Lock screen timer | `timer` (new) | The notification and the countdown |
+| L3 Lock screen timer (built) | `timer` | The notification, the countdown in the workout screen, and how long to rest |
 | L4 Programs | `program` | Every change to `PROGRAM` and `ACTIVE_PROGRAM` |
 | L5 Next-weight advice | `advice` (new) | Suggested weight and reps, with the reason |
 | L6 Plates and warm-ups | `gym` | Every change to a `GYM`, plates per side, warm-up sets |
@@ -21,7 +21,7 @@ Where pieces meet:
 - **Pick an exercise** with `ExercisePicker`, and read one with `ExerciseLibrary.find`. Open an exercise's page with the `ExerciseInfo` key.
 - **What to do today** comes from `routinesFor(day)`. Any other routine can be started too.
 - **Change the program from a workout** ("from now on"): find the `PlannedExercise` by `plan_id`, and add a version of the program from today.
-- **The timer** needs no saved field of its own: rest starts at the `done_at` of the last done set. Its length is `rest_s` of the workout's exercise, then of `EXERCISE_SETTINGS`, then the app's own.
+- **The timer** needs no saved field of its own: rest starts at the `done_at` of the last done set. Its length is `rest_s` of the workout's exercise, then of `EXERCISE_SETTINGS`, then the app's own. See "Rest timer" below.
 - **Advice and plates** are plain functions of saved data, without a screen in them, so that the workout screen, the timer and Claude can all call them. Until L5 exists, the workout screen fills in last time's numbers from `workoutsWith(exerciseId, limit)`.
 - A question that a second screen or Claude also asks goes in `core/data/Workouts.kt`.
 - Screens that more than one piece opens have their key in `WorkoutScreens.kt`.
@@ -61,6 +61,14 @@ A program fits in like this:
 - On a bodyweight exercise the weight is what was added, and negative when a machine or band helped.
 - Sums convert once at the end, as in `docs/SYNC_FORMAT.md`. A plate calculator adds up in the gym's own unit, because 45 lb is not a whole number of grams.
 - Warm-up sets never count toward records or weekly sets. `drop` and `rest_pause` go on from the set before, so they add reps but are not another set.
+
+## Rest timer
+- It follows every save, so nothing has to start or stop it. `Rest.kt` works out the rest, and `RestTimer` makes the notification and the alarm fit it.
+- Android draws the countdown and an exact alarm ends it, so no part of the app runs in between. Never replace that with a timer in code: it stops when the screen goes off.
+- Only the alarm makes a sound. Everything else posts quietly, so that a save can't cause a second one.
+- No rest before a drop set or between the exercises of a superset round, 15 seconds before a rest-pause set, and at most a minute after a warm-up.
+- "+30 s" and "Skip" count for one rest, so they are kept in the app's settings and not in the history.
+- Never rename the two notification channels: that would undo the sound the owner chose.
 
 ## Claude
 Nothing about lifting leaves the phone yet. That comes with C2, relay first.

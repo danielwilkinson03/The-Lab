@@ -330,6 +330,12 @@ class AppTest {
         )
         // It also looks up unknown barcodes, with the internet permission above.
         val barcodeScanner = "android.permission.CAMERA"
-        assertEquals(syncToTheOwnersRelay + barcodeScanner, requested - addedByAndroidX)
+        // None of them give access to any data.
+        val restTimer = setOf(
+            "android.permission.POST_NOTIFICATIONS",
+            "android.permission.POST_PROMOTED_NOTIFICATIONS",
+            "android.permission.USE_EXACT_ALARM",
+        )
+        assertEquals(syncToTheOwnersRelay + barcodeScanner + restTimer, requested - addedByAndroidX)
     }
 }
