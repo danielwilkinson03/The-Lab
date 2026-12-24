@@ -10,7 +10,7 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 | Piece | Package | Owns |
 |---|---|---|
 | L1 Exercise library (built) | `library` | Finding, making and changing exercises, and their notes |
-| L2 Workout screen | `session` | Every change to a `WORKOUT`, and the Workouts card on Today |
+| L2 Workout screen (built) | `session` | Every change to a `WORKOUT`, and the Workouts card on Today |
 | L3 Lock screen timer | `timer` (new) | The notification and the countdown |
 | L4 Programs | `program` | Every change to `PROGRAM` and `ACTIVE_PROGRAM` |
 | L5 Next-weight advice | `advice` (new) | Suggested weight and reps, with the reason |
@@ -22,13 +22,18 @@ Where pieces meet:
 - **What to do today** comes from `routinesFor(day)`. Any other routine can be started too.
 - **Change the program from a workout** ("from now on"): find the `PlannedExercise` by `plan_id`, and add a version of the program from today.
 - **The timer** needs no saved field of its own: rest starts at the `done_at` of the last done set. Its length is `rest_s` of the workout's exercise, then of `EXERCISE_SETTINGS`, then the app's own.
-- **Advice and plates** are plain functions of saved data, without a screen in them, so that the workout screen, the timer and Claude can all call them. Until L5 exists, the workout screen fills in last time's numbers from `workoutsWith(exerciseId, limit)`.
+- **Advice and plates** are plain functions of saved data, without a screen in them, so that the workout screen, the timer and Claude can all call them. `filled` in `session/Fill.kt` puts numbers in the sets still to do: the program's own, then last time's. L5 goes in there.
+- **Change a workout** only through `WorkoutLog`: `start`, `tick` or `change`. It saves the taps in order and gives each an Undo. What can be changed is in `session/Changes.kt`.
+- **Which set is next** comes from `nextSet`, which knows supersets and skipped sets. `isReady` says whether one tap can log it.
+- **Open a workout** with the `DoWorkout` key, also a finished one to correct it.
+- The workout screen calls `RestLine` (L3), `AdviceLine` (L5), `PlatesLine` and `GymLine` (L6). Fill those in instead of changing the screen.
+- **Changes made during a workout are for that day.** The finish page compares the workout with the program (`session/KeepChanges.kt`) and offers to keep each difference from now on.
 - A question that a second screen or Claude also asks goes in `core/data/Workouts.kt`.
 - Screens that more than one piece opens have their key in `WorkoutScreens.kt`.
 
 Version 4 of the saved data already has every kind and field these pieces should need. Only L5 is expected to add one: the owner's progression rule, on `PlannedExercise`. Whoever needs another follows the steps in `docs/SAVED_DATA.md`.
 
-**Before merging a piece that saves something**, log a made-up one in `exercise_steps` of `scripts/phone_check.py`, or in new steps beside it. Every build updates the last release on a simulated phone and compares every saved record, but only of the kinds that script logged. So far those are a note (`EXERCISE_SETTINGS`) and a changed exercise (`EXERCISE`). Still to add: `WORKOUT` (L2), `PROGRAM` and `ACTIVE_PROGRAM` (L4), and `GYM` (L6).
+**Before merging a piece that saves something**, log a made-up one in `exercise_steps` of `scripts/phone_check.py`, or in new steps beside it. Every build updates the last release on a simulated phone and compares every saved record, but only of the kinds that script logged. So far those are a note (`EXERCISE_SETTINGS`), a changed exercise (`EXERCISE`) and a workout (`WORKOUT`). Still to add: `PROGRAM` and `ACTIVE_PROGRAM` (L4), and `GYM` (L6).
 
 ## What is saved
 The classes and their comments are in `WorkoutKinds.kt`.

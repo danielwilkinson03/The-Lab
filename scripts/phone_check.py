@@ -198,6 +198,35 @@ def main(apk, folder):
         save_picture(pictures / "phone-exercise-changed.png")
         print("OK: an exercise can have a note and be changed")
 
+    def workout_steps():
+        """Starts a workout without a plan, adds an exercise and logs a set. It stays open, to be found after a restart."""
+        tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
+        tap(wait_for("a workout can be started", lowest("Start a workout")))
+        tap(wait_for("an exercise can be added", lowest("Add exercise")))
+        tap_box(wait_for("the exercise search box is visible", has("Exercise, muscle or equipment")))
+        adb("shell", "input", "text", "goblet")
+        tap(wait_for("the exercise is found", highest("Goblet squat")))
+        tap(wait_for("the set asks for its numbers", lowest("Type the numbers")))
+        # The first Log finds no reps yet and goes on to those.
+        for key in ["5", "0", "Log", "1", "0", "Log"]:
+            tap(wait_for(f"the {key} key is visible", described(key)))
+        wait_for("the set is logged", lowest("1 of 1 sets done"))
+        save_picture(pictures / "phone-workout.png")
+        print("OK: a set can be logged in a workout")
+
+    def workout_after_restart_steps():
+        """The app was closed in the middle of the workout. Everything must still be there, and it can be finished."""
+        tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
+        wait_for("the logged set is still there", lowest("1 of 1 sets done"))
+        tap(wait_for("the workout can go on", lowest("Continue workout")))
+        tap(wait_for("the workout can be finished", lowest("Finish workout")))
+        tap(wait_for("the finish page opens", lowest("Finish")))
+        wait_for("the workout is finished", has("done today: 1 set"))
+        save_picture(pictures / "phone-workout-finished.png")
+        tap(wait_for("the Today tab is visible", lowest("Today")))
+        wait_for("Today opens again", highest_is("Today"))
+        print("OK: a workout goes on after the app was closed, and can be finished")
+
     def backup_steps():
         """Saves a backup and brings it back, through Android's own file screens."""
         def button(label):
@@ -280,6 +309,7 @@ def main(apk, folder):
 
     food_steps()
     exercise_steps()
+    workout_steps()
     tap(wait_for("the Today tab is visible", lowest("Today")))
     tap(wait_for("the settings button is visible", lambda _: lowest("Settings")(screen("content-desc"))))
     wait_for("Settings opens", highest_is("Settings"))
@@ -304,6 +334,7 @@ def main(apk, folder):
     if habits_count():
         raise SystemExit("FAILED: Habits came back after restarting the app")
     print("OK: Habits stays hidden after a restart")
+    workout_after_restart_steps()
 
     tap(wait_for("the settings button is visible", described("Settings")))
     wait_for("Settings opens", highest_is("Settings"))
