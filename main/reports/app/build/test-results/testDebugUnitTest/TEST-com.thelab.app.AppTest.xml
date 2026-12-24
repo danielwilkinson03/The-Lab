@@ -1,26 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.AppTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-24T20:24:57.700Z" hostname="runnervmdxvd2" time="55.133">
+<testsuite name="com.thelab.app.AppTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-24T20:40:32.161Z" hostname="runnervmdxvd2" time="36.764">
   <properties/>
-  <testcase name="largeTextStillFits" classname="com.thelab.app.AppTest" time="26.388"/>
-  <testcase name="everyTabOpensInDarkMode" classname="com.thelab.app.AppTest" time="5.261"/>
-  <testcase name="todayCardOpensItsTabAndBackReturns" classname="com.thelab.app.AppTest" time="1.928"/>
-  <testcase name="todayShowsWhatClaudeSuggestedOnlyWhileItWaits" classname="com.thelab.app.AppTest" time="2.56"/>
-  <testcase name="doubleTappingTheGearOpensSettingsOnce" classname="com.thelab.app.AppTest" time="0.728"/>
-  <testcase name="everyTabOpens" classname="com.thelab.app.AppTest" time="4.404"/>
-  <testcase name="claudeConnectionOpensFromSettings" classname="com.thelab.app.AppTest" time="2.483"/>
-  <testcase name="hidingAFeatureIsRememberedAndCanBeUndone" classname="com.thelab.app.AppTest" time="5.232"/>
-  <testcase name="asksForNoUnexpectedPermissions" classname="com.thelab.app.AppTest" time="0.406"/>
-  <testcase name="tabIsRememberedWhenAndroidRestartsTheScreen" classname="com.thelab.app.AppTest" time="0.888"/>
+  <testcase name="largeTextStillFits" classname="com.thelab.app.AppTest" time="15.334"/>
+  <testcase name="everyTabOpensInDarkMode" classname="com.thelab.app.AppTest" time="3.439"/>
+  <testcase name="todayCardOpensItsTabAndBackReturns" classname="com.thelab.app.AppTest" time="1.992"/>
+  <testcase name="todayShowsWhatClaudeSuggestedOnlyWhileItWaits" classname="com.thelab.app.AppTest" time="3.166"/>
+  <testcase name="doubleTappingTheGearOpensSettingsOnce" classname="com.thelab.app.AppTest" time="0.992"/>
+  <testcase name="everyTabOpens" classname="com.thelab.app.AppTest" time="3.315"/>
+  <testcase name="claudeConnectionOpensFromSettings" classname="com.thelab.app.AppTest" time="2.44"/>
+  <testcase name="hidingAFeatureIsRememberedAndCanBeUndone" classname="com.thelab.app.AppTest" time="4.444"/>
+  <testcase name="asksForNoUnexpectedPermissions" classname="com.thelab.app.AppTest" time="0.201"/>
+  <testcase name="tabIsRememberedWhenAndroidRestartsTheScreen" classname="com.thelab.app.AppTest" time="0.484"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
 ]]></system-err>
 </testsuite>
