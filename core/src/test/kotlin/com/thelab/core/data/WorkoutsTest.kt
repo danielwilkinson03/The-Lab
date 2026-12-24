@@ -85,6 +85,19 @@ class WorkoutsTest {
     }
 
     @Test
+    fun aRestDayKnowsWhatComesNext() = runBlocking {
+        val second = routine("second-week", DayOfWeek.MONDAY, week = 2)
+        store.edit { set(PREFERENCES, Preferences(WeightUnit.KG, WeekStart.MONDAY)) }
+        follow(program(second, order = Program.Order.WEEKDAYS).copy(cycleWeeks = 2, cycleStart = today))
+        assertEquals(day("2031-04-07") to listOf(second), store.read { nextPlannedDay(today) })
+        assertEquals("the same day two weeks on", day("2031-04-21") to listOf(second), store.read { nextPlannedDay(day("2031-04-07")) })
+        store.edit { addVersion(PROGRAM, program(routine("no-day-yet"), order = Program.Order.WEEKDAYS)) }
+        assertNull(store.read { nextPlannedDay(today) })
+        store.edit { addVersion(PROGRAM, program(second.copy(week = null))) }
+        assertNull("one that is in line has no days", store.read { nextPlannedDay(today) })
+    }
+
+    @Test
     fun changingAProgramKeepsWhatItWas() = runBlocking {
         val old = program(routine("routine-a"), from = today.minusDays(30))
         val new = program(routine("routine-b"))
