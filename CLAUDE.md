@@ -1,7 +1,7 @@
 # The Lab
 Wellness and self-improvement app for diet and macro tracking, weightlifting, and habit-building. Native Android app; the test device is a Pixel 9 Pro. No other platform for now.
 
-Five tabs so far. Food can be logged: search (USDA foods, kept on the phone), barcode scanning, usual foods and meals, custom foods, recipes, quick add, copying and undo. Bulk, cut and maintain phases set weekly targets. Weight works: weigh-ins, trend and chart. The Workouts and Habits tabs are placeholders. Storage, backup, restore and the sync to Claude's relay are built, but the relay is not online.
+Five tabs so far. Food can be logged: search (USDA foods, kept on the phone), barcode scanning, usual foods and meals, custom foods, recipes, quick add, copying and undo. Today shows what's left to eat, and so does a Home Screen widget. Bulk, cut and maintain phases set weekly targets. Weight works: weigh-ins, trend and chart. The Workouts and Habits tabs are placeholders. Storage, backup, restore and the sync to Claude's relay are built, but the relay is not online.
 
 Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 
@@ -20,7 +20,7 @@ Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 - `core/`: what features share. `LabFeature` is the contract for a tab; `data/` holds everything the owner logs, and the sums shared by screens and Claude; `ui/` has the theme and the shared page, card, buttons, switch row, choice row, progress bar and number pad, plus `rememberSaved` for reading saved data in a screen. Build screens from these; `SampleScreensTest` shows them in use. Macro colors come from `LabTheme.macros`.
 - `claude/`: the sync to the owner's relay and the Claude connection screen. `ClaudeSync` does the work, `Outgoing.kt` lists every field that may leave the phone, and `SyncJob` runs it in the background.
 - `core-testing/`: test helpers, including `saveScreenshot` and the Pixel 9 Pro screen size.
-- `feature/food`, `feature/weight`, `feature/workouts`, `feature/habits`: one module per tab. In `feature/food`, `library/` finds foods, `custom/` holds the owner's own foods and recipes, and `log/` saves and shows what was eaten; open its screens with the keys in `FoodScreens.kt` and `MyFoods.kt`, and make every change to the log through `FoodLog`, which gives each one an Undo. Features never depend on each other, so each can be built in its own branch.
+- `feature/food`, `feature/weight`, `feature/workouts`, `feature/habits`: one module per tab. In `feature/food`, `library/` finds foods, `custom/` holds the owner's own foods and recipes, `log/` saves and shows what was eaten, and `today/` works out what's left for the Today screen and the widget; open its screens with the keys in `FoodScreens.kt` and `MyFoods.kt`, and make every change to the log through `FoodLog`, which gives each one an Undo. Features never depend on each other, so each can be built in its own branch.
 - `food-data/`: the script and word lists that make the food database in `feature/food/src/main/assets/`.
 - `build-logic/`: build settings shared by all modules. Package versions are in `gradle/libs.versions.toml`.
 - `docs/PRODUCT.md`: what this is for and how to settle a product question. Read before adding or changing a feature.
@@ -34,6 +34,11 @@ Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 ## Hiding features
 - The owner can hide any tab in Settings. Give each optional piece of a feature its own switch: list it in the feature's `parts`, and draw it only when `isShown(part)`.
 - Hiding only changes what is on screen. It never deletes or stops saving anything.
+
+## Widgets
+- Use Android's own `RemoteViews`, not Glance: Glance brings in packages and permissions the app doesn't need.
+- Never rename or move a released widget class. Android would remove the widget from the owner's Home Screen.
+- To open a screen from a widget, use `openAppAt` and answer its link in the feature's `screenAt`.
 
 ## Releases
 - Every merge to `main` that passes is signed and published as a GitHub release. The phone installs it over the old version and keeps its data.

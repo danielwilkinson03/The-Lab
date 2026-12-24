@@ -13,9 +13,18 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object FoodHome : NavKey
 
-/** Usual foods and search, for logging into [slot]. */
+/**
+ * Usual foods and search, for logging into [slot].
+ *
+ * @property opened tells one visit from another. Without it, a page left open with another day chosen could come back.
+ */
 @Serializable
-data class AddFood(val slot: Slot = Slot()) : NavKey
+data class AddFood(val slot: Slot = Slot(), val opened: Long = 0) : NavKey {
+    companion object {
+        /** For logging now, from outside the food log. Open it with [com.thelab.core.Navigator.openFresh]. */
+        fun now() = AddFood(opened = System.currentTimeMillis())
+    }
+}
 
 /**
  * Asks how much of a food, then logs it and goes back.

@@ -1,11 +1,15 @@
 package com.thelab.core
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 
 /**
  * Which features and feature parts the owner has hidden. Hiding only changes what is on screen. It never
@@ -22,9 +26,18 @@ class FeatureVisibility(hidden: Set<String> = emptySet(), private val save: (Set
     }
 
     companion object {
+        private fun settings(context: Context) = context.getSharedPreferences("display_settings", Context.MODE_PRIVATE)
+
+        /** Emits after every change to the saved choices, for a widget. Screens follow [LocalFeatureVisibility]. */
+        fun changes(context: Context): Flow<Unit> = callbackFlow {
+            val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> trySend(Unit) }
+            settings(context).registerOnSharedPreferenceChangeListener(listener)
+            awaitClose { settings(context).unregisterOnSharedPreferenceChangeListener(listener) }
+        }
+
         /** The choices saved on this phone. */
         fun load(context: Context): FeatureVisibility {
-            val settings = context.getSharedPreferences("display_settings", Context.MODE_PRIVATE)
+            val settings = settings(context)
             return FeatureVisibility(settings.getStringSet("hidden", null).orEmpty().toSet()) { hidden ->
                 settings.edit().putStringSet("hidden", hidden).apply()
             }
