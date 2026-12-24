@@ -39,3 +39,11 @@ data object Gyms : NavKey
  */
 @Serializable
 data class Plates(val gymId: String? = null, val exerciseId: String? = null, val weightG: Long? = null) : NavKey
+
+/** Every program, to switch between them or start a new one. */
+@Serializable
+data object Programs : NavKey
+
+/** One program, written out. */
+@Serializable
+data class ProgramInfo(val programId: String) : NavKey

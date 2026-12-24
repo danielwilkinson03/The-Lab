@@ -5,7 +5,6 @@ plugins {
 android.namespace = "com.thelab.food"
 
 dependencies {
-    implementation(libs.activity.compose)
     implementation(libs.camera.camera2)
     implementation(libs.camera.compose)
     implementation(libs.camera.lifecycle)
