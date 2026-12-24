@@ -3,3 +3,7 @@ plugins {
 }
 
 android.namespace = "com.thelab.workouts"
+
+dependencies {
+    implementation(libs.activity.compose)
+}
