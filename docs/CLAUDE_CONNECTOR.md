@@ -26,12 +26,12 @@ The Lab on the phone  -- copy of chosen data -->  Relay  <-- questions --  Claud
   (the only original)  <-- proposed changes ---            -- proposals -->
 ```
 
-1. **The phone holds the original.** The relay holds a copy that can be deleted and rebuilt at any time. Nothing in the relay can change the phone's data.
+1. **The phone holds the original.** The relay holds a copy that can be deleted and rebuilt. The one exception is a new proposal, which exists only on the relay until the phone saves it, so the phone fetches those before a rebuild. Nothing in the relay can change the phone's data.
 2. **The relay** is a small Cloudflare Worker with a D1 database. Its [free plan](https://developers.cloudflare.com/workers/platform/pricing/) allows 100,000 requests a day. Past the limits, requests [fail](https://developers.cloudflare.com/workers/platform/limits/) until the next day.
 3. **Claude proposes; the owner approves in The Lab.** Claude has no tool that changes targets, routines, habits or the log.
 
 ## What Claude can do
-Read tools, all marked read-only. Each result says when the phone last synced, and missing days are returned as missing, never as zero.
+Read tools, all marked read-only. Each result says when the phone last synced, and missing days are returned as missing, never as zero. The sync time moves only when a whole sync is saved; until then results say the copy is incomplete.
 
 | Tool | Returns |
 |---|---|
@@ -49,26 +49,28 @@ One write tool, `propose_change`:
 - Kinds: new targets, routine change, meal plan, habit change, new food entry.
 - Each carries the exact change, a short reason, and the version it was based on.
 - The Lab checks it, shows before and after, and waits for Approve or Reject. If the item changed since, it says so and does not apply it.
-- An approved change starts from today. Past days and past workouts keep their old values.
-- A new food entry adds to the log after approval. It cannot edit or delete an entry. This also covers logging from a photo or a spoken description: the owner sends it to Claude, and Claude proposes the entry.
+- An approved change to targets, routines, meal plans or habits starts from today. Past days and past workouts keep their old values.
+- A new food entry adds to the log after approval. It cannot edit or delete an entry. It carries the date and time the food was eaten, shown before approval, so a meal approved the next morning lands on the right day. This also covers logging from a photo or a spoken description: the owner sends it to Claude, and Claude proposes the entry.
+- Each proposal has a permanent ID, and the app saves the change and the approval together, so a retry or a crash can't log a meal twice.
 - Proposals expire after 14 days.
 
 Tools arrive with their data: food and weight in piece C1, workouts in C2, habits with H3.
 
 ## Inside the app
-- An **Ask Claude** button on the main screens opens Android's share sheet with a short text summary of that screen. It needs no relay, so it ships first.
+- An **Ask Claude** button on the main screens opens Android's share sheet with a short text summary of that screen. It needs no relay, so it ships first. The owner sees the text before sharing it, and nothing is sent without that tap.
 - A **Proposals** inbox, with a count on the Today screen.
-- A **Claude connection** screen: on/off for each kind of data, last sync time, and **Disconnect and delete the copy**.
+- A **Claude connection** screen: on/off for each kind of data, last sync time, and **Disconnect and delete the copy**. Switching a kind off deletes its rows from the relay and blocks its tools.
 
 ## Security
 - **Phone to relay.** The app sets itself up once, with a single-use setup code. It then uses a random 256-bit key that is encrypted with Android Keystore on the phone. The relay stores only a hash.
 - **Claude to relay.** OAuth with PKCE, using Cloudflare's [workers-oauth-provider](https://github.com/cloudflare/workers-oauth-provider). The sign-in page asks for a code shown in The Lab that works once, lasts 10 minutes, and dies after 5 wrong tries. Only Claude's [documented callback address](https://claude.com/docs/connectors/building/authentication.md) is accepted.
 - **Never use "No sign-in".** With it, anyone who has the address could read everything.
-- **No personal details.** The copy has no name, email, location or photos.
+- **Only listed fields are copied.** No email, location or photos, and free-text notes stay on the phone. Names the owner types (foods, recipes, routines, habits) and time zone offsets are copied, so those can hint at people or places.
+- **Lost phone or reinstall.** The phone's key can't be moved. A new setup code, made from the Cloudflare account, cancels the old key and starts a full resync. If the phone is gone, deleting the Worker and its database in the Cloudflare dashboard cuts off all access. The setup guide covers both.
 - **No data in logs.** The relay logs only the time, tool name and success or failure.
-- **Text in the data is not trusted.** Food names from public databases could contain instructions aimed at Claude. The only write tool makes proposals, so the worst case is a bad proposal to reject.
+- **Text in the data is not trusted.** Food names from public databases could contain instructions aimed at Claude. Public food names are cleaned, shortened and marked as data. In The Lab the worst case is a bad proposal to reject. But other tools switched on in the same chat, such as web search or email, could be tricked into sending data out, so the setup guide advises keeping other connectors off in these chats.
 - **This repo is public.** The relay's address, account IDs and keys stay out of it. Tests use made-up data.
-- **Leaving.** Disconnect deletes the copy and cancels Claude's access. Anything already in a Claude chat stays there until that chat is deleted.
+- **Leaving.** Disconnect deletes the copy and cancels Claude's access. If the relay can't be reached, the app says it isn't done and keeps retrying. Cloudflare keeps [restorable history for 7 days](https://developers.cloudflare.com/d1/platform/limits) on the free plan, reachable only from the owner's Cloudflare account, and the disconnect screen says so. Anything already in a Claude chat stays there until that chat is deleted.
 
 ## What saved data must support (piece F2)
 1. A permanent unique ID on every record.
@@ -84,8 +86,8 @@ Tools arrive with their data: food and weight in piece C1, workouts in C2, habit
 |---|---|
 | C1a Ask Claude button | The shared summary matches the numbers on the screen |
 | C1b Relay and read tools | On made-up data, every tool's numbers match the app's, and requests without a valid sign-in are refused |
-| C1c Sync and connection screen | Going offline loses nothing, syncing twice adds no duplicates, and Disconnect leaves no rows behind |
-| C1d Proposals | Nothing changes without Approve, and history is identical before and after |
+| C1c Sync and connection screen | Going offline loses nothing, syncing twice adds no duplicates, an interrupted sync is reported as incomplete, a reinstall can reconnect, and switching a kind off or disconnecting leaves none of its rows |
+| C1d Proposals | Nothing changes without Approve, existing history is identical before and after, and a repeated or interrupted proposal adds one entry |
 | C2 Workout tools and proposals | Same checks, for lifting |
 
 C1a needs only F2 and the screen it sits on. C1b can be built and tested on made-up data with no Cloudflare account.
@@ -97,6 +99,6 @@ Approved on 2026-12-24:
 
 This covers only the relay described here. Any other service, or any cost, needs a new OK.
 
-Before real data goes in, every check for C1b and C1c passes. The Claude setting [Help improve our AI models](https://privacy.claude.com/en/articles/12109829-what-are-the-model-improvement-privacy-settings) should be off, so new chats aren't used for training.
+Real data goes in only after the checks for C1b and C1c pass. Proposals (C1d) and workout data (C2) are switched on only after their own checks pass. Before the Ask Claude button or the relay is first used, the Claude setting [Help improve our AI models](https://privacy.claude.com/en/articles/12109829-what-are-the-model-improvement-privacy-settings) should be off, so new chats aren't used for training.
 
 Still to confirm at setup: whether Cloudflare asks for a payment card on the free plan. If it does, stop and ask.
