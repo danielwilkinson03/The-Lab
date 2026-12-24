@@ -1,5 +1,6 @@
 package com.thelab.food.log
 
+import com.thelab.core.data.FoodEntry
 import com.thelab.core.data.Nutrients
 import com.thelab.food.library.Food
 import com.thelab.food.library.FoodOrigin
@@ -66,22 +67,34 @@ class EntriesTest {
         assertEquals("not at noon", yesterday, Slot(yesterday).at(time("12:00")).at.toLocalDate())
     }
 
+    private fun assertMoved(expected: String, entry: FoodEntry, slot: Slot, now: String = "20:00") =
+        assertEquals(expected, entry.movedTo(slot, time(now)).run { "$day at $at" })
+
     @Test
     fun movingAnEntryKeepsItsMinutes() {
         val entry = oats(0, "08:25")
-        val before = Slot(hour = 8)
-        assertEquals(entry, entry.movedTo(before, before, time("20:00")))
-        assertEquals("08:25", entry.movedTo(before.copy(day = TODAY.minusDays(2)), before, time("20:00")).at.toLocalTime().toString())
-        assertEquals("09:00", entry.movedTo(Slot(hour = 9), before, time("20:00")).at.toLocalTime().toString())
+        assertEquals(entry, entry.movedTo(Slot(TODAY, 8), time("20:00")))
+        assertMoved("2031-04-03 at 2031-04-03T08:25-05:00", entry, Slot(TODAY.minusDays(2), 8))
+        assertMoved("2031-04-05 at 2031-04-05T09:00-05:00", entry, Slot(hour = 9))
+        assertMoved("2031-04-05 at 2031-04-05T20:00-05:00", entry, Slot())
     }
 
     @Test
-    fun aLateSnackStaysLateWhenItsHourChanges() {
+    fun aPageOpenAtMidnightDoesNotMoveItsEntry() {
+        val entry = oats(0, "23:00")
+        assertEquals(entry, entry.movedTo(Slot(entry.day, 23), time("00:01", TODAY.plusDays(1))))
+    }
+
+    @Test
+    fun aLateSnackStaysLateUntilItMovesToTheDateItWasEaten() {
         val yesterday = TODAY.minusDays(1)
         val snack = oats(0, "00:30").copy(day = yesterday)
-        val before = Slot(yesterday, 0)
-        assertEquals("2031-04-05T01:00-05:00", snack.movedTo(Slot(yesterday, 1), before, time("09:00")).at.toString())
-        assertEquals("2031-04-04T21:00-05:00", snack.movedTo(Slot(yesterday, 21), before, time("09:00")).at.toString())
+        assertEquals(snack, snack.movedTo(Slot(yesterday, 0), time("09:00")))
+        assertMoved("2031-04-04 at 2031-04-05T01:00-05:00", snack, Slot(yesterday, 1))
+        assertMoved("2031-04-04 at 2031-04-04T21:00-05:00", snack, Slot(yesterday, 21))
+        assertMoved("2031-04-02 at 2031-04-03T00:30-05:00", snack, Slot(yesterday.minusDays(2), 0))
+        assertMoved("2031-04-05 at 2031-04-05T00:30-05:00", snack, Slot(null, 0))
+        assertMoved("2031-04-05 at 2031-04-05T01:00-05:00", snack, Slot(null, 1))
     }
 
     @Test

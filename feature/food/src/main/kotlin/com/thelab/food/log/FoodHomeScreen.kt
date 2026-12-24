@@ -71,6 +71,7 @@ fun FoodHomeScreen(navigator: Navigator) {
     }
     val (shown, failed) = watch("day-$day", { dayLog(day) })
 
+    val targetsShown = isShown(TARGETS_PART)
     LabScreen(
         title = "Food",
         bottom = {
@@ -85,11 +86,11 @@ fun FoodHomeScreen(navigator: Navigator) {
         }
         if (failed) LabUnreadable()
         if (shown == null) return@LabScreen
-        LabCard(title = "Eaten") { DayTotals(shown.food, shown.targets) }
+        LabCard(title = "Eaten") { DayTotals(shown.food, shown.targets.takeIf { targetsShown }) }
         if (day == today) UsualMealCard(shown.entries.map { it.data }, today)
         shown.entries.hours().forEach { (hour, entries) -> HourCard(hour, entries, day, today, navigator) }
         DayOptions(shown, day, today)
-        if (day == today && isShown(TARGETS_PART)) TargetsCard(navigator)
+        if (day == today && targetsShown) TargetsCard(navigator)
     }
 }
 
@@ -206,10 +207,11 @@ private fun String.inSentence() = if (this == "Today" || this == "Yesterday" || 
 /** Today's totals, for the Today tab. */
 @Composable
 fun FoodTodayCard() {
+    val targetsShown = isShown(TARGETS_PART)
     val today = rememberNow().toLocalDate()
     val (shown, failed) = watch("day-$today", { dayLog(today) })
     if (failed) LabUnreadable()
-    if (shown != null) DayTotals(shown.food, shown.targets)
+    if (shown != null) DayTotals(shown.food, shown.targets.takeIf { targetsShown })
     // Keeps the space while loading, so that the cards below don't move away from under a tap.
     else if (!failed) Column(Modifier.alpha(0f).clearAndSetSemantics {}) { DayTotals(FoodDay(today, DayStatus.MISSING, 0, Nutrients.UNKNOWN, emptyMap()), null) }
 }

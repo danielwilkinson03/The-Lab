@@ -93,16 +93,15 @@ fun ChangeEntryScreen(key: ChangeEntry, navigator: Navigator) {
     if (!entry.hasAmount) return NumbersScreen(record, Slot(), navigator, key)
 
     val log = rememberFoodLog()
-    val today = rememberNow().toLocalDate()
-    val before = Slot(entry.day.takeIf { it != today }, entry.at.hour)
-    var slot by rememberSaveable(stateSaver = Slot.Saver) { mutableStateOf(before) }
+    // The real date, not "today", which would become another day if this page is still open at midnight.
+    var slot by rememberSaveable(stateSaver = Slot.Saver) { mutableStateOf(Slot(entry.day, entry.at.hour)) }
     val food = entry.asFood()
     FoodAmountScreen(
         food = food,
         action = "Save",
         onBack = navigator::back,
         onDone = { portion ->
-            val changed = entry.movedTo(slot, before, now()).with(portion)
+            val changed = entry.movedTo(slot, now()).with(portion)
             log.change(record, changed) { navigator.close(key) }
         },
         start = food.portionLike(entry),
@@ -124,10 +123,8 @@ fun ChangeEntryScreen(key: ChangeEntry, navigator: Navigator) {
 fun NumbersScreen(record: Record<FoodEntry>?, start: Slot, navigator: Navigator, key: NavKey, like: FoodEntry? = null) {
     val log = rememberFoodLog()
     val now = LocalNow.current
-    val today = rememberNow().toLocalDate()
     val old = record?.data ?: like
-    val before = record?.data?.let { entry -> Slot(entry.day.takeIf { it != today }, entry.at.hour) } ?: start
-    var slot by rememberSaveable(stateSaver = Slot.Saver) { mutableStateOf(before) }
+    var slot by rememberSaveable(stateSaver = Slot.Saver) { mutableStateOf(record?.data?.let { Slot(it.day, it.at.hour) } ?: start) }
     val name = rememberTextFieldState(old?.name?.takeIf { it != QUICK_ADD_NAME }.orEmpty())
     var typingName by rememberSaveable { mutableStateOf(false) }
     var selected by rememberSaveable { mutableStateOf(Nutrient.ENERGY) }
@@ -148,7 +145,7 @@ fun NumbersScreen(record: Record<FoodEntry>?, start: Slot, navigator: Navigator,
         val time = slot.at(now())
         val numbers = if (fromMacros != null) typed.copy(energyCal = fromMacros) else typed
         val title = name.text.toString().trim().ifEmpty { QUICK_ADD_NAME }
-        val base = record?.data?.movedTo(slot, before, now())
+        val base = record?.data?.movedTo(slot, now())
             ?: like?.copy(day = time.day, at = time.at)
             ?: FoodEntry(time.day, time.at, title, null, QUICK_ADD, null, null, null, numbers)
         val entry = base.copy(
@@ -211,21 +208,17 @@ internal fun Nutrients.caloriesFromMacros(): Long? =
     else (proteinMg ?: 0) * 4 + (carbsMg ?: 0) * 4 + (fatMg ?: 0) * 9
 
 /**
- * Moves an entry only as far as asked: the minutes stay when the hour wasn't changed, and a snack after midnight
- * stays after midnight while its new hour is still late at night.
+ * Moves an entry only as far as asked: the minutes stay when the hour wasn't changed. A snack after midnight that
+ * counts toward the day before stays after midnight, unless it moves to the date it was really eaten.
  */
-internal fun FoodEntry.movedTo(slot: Slot, before: Slot, now: ZonedDateTime): FoodEntry {
-    if (slot == before) return this
+internal fun FoodEntry.movedTo(slot: Slot, now: ZonedDateTime): FoodEntry {
     val time = slot.at(now)
-    val isLate = at.toLocalDate() > day && slot.hour != null && slot.hour < LATE_NIGHT_ENDS
-    return copy(
-        day = time.day,
-        at = when {
-            slot.hour == before.hour -> at.moved(day, time.day, now)
-            isLate -> time.at.moved(time.day, time.day.plusDays(1), now)
-            else -> time.at
-        },
-    )
+    val sameHour = slot.hour == at.hour
+    if (time.day == day && sameHour) return this
+    val eatenOn = at.toLocalDate()
+    val staysLate = eatenOn > day && time.day != eatenOn && slot.hour != null && slot.hour < LATE_NIGHT_ENDS
+    val date = if (staysLate) time.day.plusDays(1) else time.day
+    return copy(day = time.day, at = if (sameHour) at.moved(eatenOn, date, now) else time.at.moved(time.at.toLocalDate(), if (slot.hour == null) time.at.toLocalDate() else date, now))
 }
 
 private val FoodEntry.problem get() = if (canBeSaved) null else "That's more than the app can save. Check the amount."
