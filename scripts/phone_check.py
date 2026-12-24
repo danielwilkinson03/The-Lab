@@ -19,15 +19,19 @@ def adb(*args, check=True, text=True):
     return subprocess.run(["adb", *args], check=check, capture_output=True, text=text, timeout=120).stdout
 
 
-def screen(attribute="text"):
-    """Every piece of text on screen, as (text, center x, center y). Picture buttons have a "content-desc" instead."""
+def nodes():
+    """Everything on screen, or nothing while the screen is busy."""
     adb("shell", "uiautomator", "dump", "/sdcard/screen.xml", check=False)
     try:
-        root = ET.fromstring(adb("exec-out", "cat", "/sdcard/screen.xml"))
+        return list(ET.fromstring(adb("exec-out", "cat", "/sdcard/screen.xml")).iter("node"))
     except (ET.ParseError, subprocess.CalledProcessError):
         return []
+
+
+def screen(attribute="text"):
+    """Every piece of text on screen, as (text, center x, center y). Picture buttons have a "content-desc" instead."""
     found = []
-    for node in root.iter("node"):
+    for node in nodes():
         if node.get(attribute):
             left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
             found.append((node.get(attribute), (left + right) // 2, (top + bottom) // 2))
@@ -62,6 +66,17 @@ def tap(item):
     adb("shell", "input", "tap", str(item[1]), str(item[2]))
 
 
+def tap_box(item):
+    """Taps a text box and waits until it takes typing. Letters sent earlier than that get lost."""
+    tap(item)
+
+    def is_ready(_):
+        return any(node.get("focused") == "true" and node.get("class") == "android.widget.EditText" for node in nodes())
+
+    wait_for(f"the box {item[0]} takes typing", is_ready)
+    time.sleep(1)
+
+
 def save_picture(path):
     time.sleep(1)
     path.write_bytes(adb("exec-out", "screencap", "-p", text=False))
@@ -90,7 +105,7 @@ def main(apk, folder):
         tap(wait_for("the Claude connection card is visible", highest("Claude connection")))
         wait_for("the Claude connection opens", highest("What Claude can read"))
         save_picture(pictures / "phone-claude-connection.png")
-        tap(wait_for("the Address box is visible", highest("Address")))
+        tap_box(wait_for("the Address box is visible", highest("Address")))
         # Enter goes to the next box, and from the last one it connects, like the keyboard's own button.
         for text in ["relay.invalid", "made-up-setup-code"]:
             adb("shell", "input", "text", text)
@@ -136,7 +151,7 @@ def main(apk, folder):
         wait_for("quick add goes back", lowest("Done"))
         print("OK: numbers can be logged")
 
-        tap(wait_for("the search box is visible", has("Food, brand or barcode number")))
+        tap_box(wait_for("the search box is visible", has("Food, brand or barcode number")))
         adb("shell", "input", "text", "chicken%sbreast")
         started = time.time()
         food = wait_for("the food is found", has("Chicken breast, skinless, roasted"))
@@ -155,7 +170,7 @@ def main(apk, folder):
         """Finds an exercise in the list that comes with the app."""
         tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
         tap(wait_for("the exercises card is visible", highest("Exercises")))
-        tap(wait_for("the exercise search box is visible", has("Exercise, muscle or equipment")))
+        tap_box(wait_for("the exercise search box is visible", has("Exercise, muscle or equipment")))
         adb("shell", "input", "text", "rdl")
         tap(wait_for("the exercise is found", highest("Romanian deadlift")))
         wait_for("its page opens", has("Hamstrings · also"))
@@ -208,7 +223,7 @@ def main(apk, folder):
         tap(wait_for("food can be added", lowest("Add food")))
         tap(wait_for("My foods is offered", lowest("My foods")))
         tap(wait_for("New food is offered", lowest("New food")))
-        tap(wait_for("the name can be typed", lowest("Name")))
+        tap_box(wait_for("the name can be typed", lowest("Name")))
         adb("shell", "input", "text", "Testbar")
         wait_for("the name is typed", lowest("Testbar"))
         if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
