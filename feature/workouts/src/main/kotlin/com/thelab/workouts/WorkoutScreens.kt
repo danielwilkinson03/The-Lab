@@ -26,3 +26,11 @@ data class ExerciseInfo(val exerciseId: String) : NavKey
  */
 @Serializable
 data class EditExercise(val exerciseId: String? = null, val name: String = "") : NavKey
+
+/** Every program, to switch between them or start a new one. */
+@Serializable
+data object Programs : NavKey
+
+/** One program, written out. */
+@Serializable
+data class ProgramInfo(val programId: String) : NavKey
