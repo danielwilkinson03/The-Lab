@@ -39,6 +39,8 @@ Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 
 ## Releases
 - Every merge to `main` that passes is signed and published as a GitHub release. The phone installs it over the old version and keeps its data.
+- Before publishing, GitHub installs the new version over the last published one on a simulated phone and compares every saved record (`scripts/update_check.py`). It fails if anything logged is lost or changed; new fields and kinds are fine. Fix the app when it fails, not the check.
+- `scripts/phone_check.py` logs the data that the next version is tested with. When a feature saves something new, log one there.
 - Never change the `applicationId` or the signing key. Either one would force an uninstall, which erases everything logged.
 - The key is the `SIGNING_KEY` GitHub Actions secret. `scripts/sign_release.sh` checks it before anything is published.
 
