@@ -157,7 +157,7 @@ private fun PlatePicture(setup: PlateSetup) {
     val heaviest = setup.plates.maxOf { it.weightG }
     val each = setup.plates.flatMap { (size, count) -> List(count) { size } }
     Row(
-        Modifier.fillMaxWidth().height(112.dp).clearAndSetSemantics {},
+        Modifier.fillMaxWidth().height(76.dp).clearAndSetSemantics {},
         horizontalArrangement = Arrangement.spacedBy(3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -166,7 +166,7 @@ private fun PlatePicture(setup: PlateSetup) {
         for (size in each) {
             val share = size.toFloat() / heaviest
             Box(
-                Modifier.weight(1f, fill = false).widthIn(max = 40.dp).fillMaxWidth().height((44 + 68 * share).dp)
+                Modifier.weight(1f, fill = false).widthIn(max = 40.dp).fillMaxWidth().height((32 + 44 * share).dp)
                     .background(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.shapes.extraSmall),
                 contentAlignment = Alignment.Center,
             ) {
