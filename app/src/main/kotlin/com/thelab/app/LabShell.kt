@@ -11,6 +11,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -34,9 +35,13 @@ import com.thelab.core.LocalUnsavedWork
 import com.thelab.core.Navigator
 import com.thelab.core.UnsavedWork
 
-/** The frame around every screen: the tab bar, and which screens are open in each tab. */
+/**
+ * The frame around every screen: the tab bar, and which screens are open in each tab.
+ *
+ * @param link where to go, from `openAppAt`. A hidden feature's link opens nothing.
+ */
 @Composable
-fun LabShell(features: List<LabFeature>) {
+fun LabShell(features: List<LabFeature>, link: String? = null, onLinkOpened: () -> Unit = {}) {
     val tabs = remember(features) { listOf(TodayFeature(features)) + features }
     val stacks = tabs.map { rememberNavBackStack(it.home) }
     val selected = rememberSaveable { mutableIntStateOf(0) }
@@ -45,6 +50,17 @@ fun LabShell(features: List<LabFeature>) {
     val isShown = { index: Int -> visibility.isShown(tabs[index].id) }
     val unsaved = LocalUnsavedWork.current
     val navigator = remember(tabs, visibility) { TabNavigator(tabs.map { it.home }, stacks, selected, isShown, unsaved) }
+
+    LaunchedEffect(link) {
+        if (link == null) return@LaunchedEffect
+        features.filter { visibility.isShown(it.id) }.forEach { feature ->
+            feature.screenAt(link)?.let { screen ->
+                navigator.open(feature.home)
+                navigator.openFresh(screen)
+            }
+        }
+        onLinkOpened()
+    }
 
     val entryProvider = remember(tabs, navigator) {
         entryProvider<NavKey> {
@@ -116,6 +132,12 @@ private class TabNavigator(
             // A quick double tap must not open the same screen twice.
             stacks[tab].last() != screen -> stacks[tab].add(screen)
         }
+    }
+
+    override fun openFresh(screen: NavKey) {
+        val stack = stacks[tab]
+        if (screen !in homes) while (stack.size > 1 && stack.last()::class == screen::class) stack.removeAt(stack.lastIndex)
+        open(screen)
     }
 
     override fun close(screen: NavKey) {

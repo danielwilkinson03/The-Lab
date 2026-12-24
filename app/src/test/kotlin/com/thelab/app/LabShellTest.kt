@@ -6,6 +6,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -124,6 +127,22 @@ class LabShellTest {
     }
 
     @Test
+    fun aLinkToAHiddenFeatureStaysOnToday() {
+        var link by mutableStateOf<String?>("made-up:details")
+        val visibility = FeatureVisibility(setOf("first"))
+        compose.setContent {
+            CompositionLocalProvider(LocalFeatureVisibility provides visibility) {
+                LabTheme { LabShell(listOf(FirstFeature, SecondFeature), link) { link = null } }
+            }
+        }
+        compose.onNode(hasText("Today") and isHeading()).assertIsDisplayed()
+        visibility.setShown("first", true)
+        link = "made-up:details"
+        compose.onNode(hasSetTextAction()).assertIsDisplayed()
+        assertEquals(null, link)
+    }
+
+    @Test
     fun aPartOfAFeatureCanBeHidden() {
         var saved = emptySet<String>()
         showWith(FeatureVisibility { saved = it })
@@ -165,6 +184,8 @@ private object FirstFeature : LabFeature {
         }
         entry<FirstDetails> { OutlinedTextField(state = rememberTextFieldState()) }
     }
+
+    override fun screenAt(link: String) = FirstDetails.takeIf { link == "made-up:details" }
 
     @Composable
     override fun TodayCard(navigator: Navigator) = Unit
