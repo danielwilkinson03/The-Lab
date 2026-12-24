@@ -193,7 +193,8 @@ class AppTest {
         app.onNode(hasText("Claude connection") and hasClickAction()).performScrollTo().performClick()
         assertOnScreen("Claude connection")
         app.onNodeWithContentDescription("Back").performClick()
-        assertOnScreen("Settings")
+        // Still scrolled down to where it was, so the title can be out of view.
+        app.onNode(hasText("Settings") and isHeading()).assertExists()
     }
 
     @Test

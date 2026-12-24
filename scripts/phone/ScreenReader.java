@@ -7,7 +7,8 @@ import java.nio.file.Files;
 
 /**
  * Runs on a simulated phone and reads its screen for phone_check.py: one XML description per letter of input.
- * The letter is T after a tap or anything else that may change the screen, and R to only read it again.
+ * The letter is T after a tap or anything else that may change the screen, and R to only read it again. M reads a screen
+ * that never stands still, such as one with a countdown.
  * Android's own `uiautomator dump` gives the same XML, but starts from nothing each time, which takes seconds.
  */
 public class ScreenReader {
@@ -30,8 +31,8 @@ public class ScreenReader {
             byte[] xml = new byte[0];
             try {
                 // The screen can take a moment to react. Without this, the page from before the tap would look finished.
-                if (letter == 'T') Thread.sleep(QUIET_MS);
-                phone.waitForIdle(QUIET_MS, 10_000);
+                if (letter != 'R') Thread.sleep(QUIET_MS);
+                if (letter != 'M') phone.waitForIdle(QUIET_MS, 10_000);
                 phone.clearCache();
                 AccessibilityNodeInfo root = phone.getRootInActiveWindow();
                 if (root != null) {
