@@ -18,6 +18,7 @@ import com.thelab.core.data.workoutInProgress
 import com.thelab.workouts.library.ExerciseLibrary
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -119,17 +120,15 @@ class WorkoutLog internal constructor(private val store: LabStore, private val l
         }
     }
 
-    /** [then] isn't called when the save failed. The last change then stays undoable. */
-    private fun <T> save(then: (T) -> Unit, block: Editor.(Undo) -> T) {
-        scope.launch {
-            oneAtATime.withLock {
-                failure = null
-                val undo = Undo()
-                runCatching { store.edit { block(undo) } }.onSuccess {
-                    if (undo.isSet) lastChange = undo.change
-                    then(it)
-                }.onFailure { failure = "That didn't save. Nothing was changed." }
-            }
+    /** Wait for the job when nothing else keeps the app awake. [then] isn't called when the save failed. The last change then stays undoable. */
+    private fun <T> save(then: (T) -> Unit, block: Editor.(Undo) -> T): Job = scope.launch {
+        oneAtATime.withLock {
+            failure = null
+            val undo = Undo()
+            runCatching { store.edit { block(undo) } }.onSuccess {
+                if (undo.isSet) lastChange = undo.change
+                then(it)
+            }.onFailure { failure = "That didn't save. Nothing was changed." }
         }
     }
 

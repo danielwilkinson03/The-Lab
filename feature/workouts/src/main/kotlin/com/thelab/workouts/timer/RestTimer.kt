@@ -157,7 +157,7 @@ class RestTimer private constructor(private val app: Context) {
         return notification(rest, if (loud) LOUD else QUIET, title, null) { setShowWhen(false) }
             .setTimeoutAfter(FORGOTTEN_MS)
             // Without its numbers a set can only be done in the app.
-            .apply { if (rest.canTick) addAction(action("Set done", RestReceiver.DONE, rest)) }
+            .apply { if (rest.canTick) addAction(action("Log set", RestReceiver.LOG, rest)) }
             .build()
     }
 
@@ -234,7 +234,7 @@ class RestReceiver : BroadcastReceiver() {
             OVER -> return timer.update(now.plusMillis(500), endedRest = rest?.id)
             MORE -> if (rest != null) timer.addTime(rest, now)
             SKIP -> if (rest != null) timer.skip(rest, now)
-            DONE -> if (rest != null) WorkoutLog.of(app).tick(intent.getStringExtra(WORKOUT)!!, intent.getStringExtra(SET)!!)
+            LOG -> if (rest != null) WorkoutLog.of(app).tick(intent.getStringExtra(WORKOUT)!!, intent.getStringExtra(SET)!!).join()
         }
         // Also after a tap that came too late, so that the notification shows how things are now.
         timer.update(now)
@@ -244,7 +244,7 @@ class RestReceiver : BroadcastReceiver() {
         const val OVER = "com.thelab.workouts.REST_OVER"
         const val MORE = "com.thelab.workouts.REST_MORE"
         const val SKIP = "com.thelab.workouts.REST_SKIP"
-        const val DONE = "com.thelab.workouts.SET_DONE"
+        const val LOG = "com.thelab.workouts.LOG_SET"
         const val REST = "rest"
         const val WORKOUT = "workout"
         const val SET = "set"

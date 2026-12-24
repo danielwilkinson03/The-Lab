@@ -18,13 +18,15 @@ import com.thelab.workouts.session.REPS_IN_RESERVE
 import com.thelab.workouts.session.SessionCard
 import com.thelab.workouts.session.WorkoutTodayCard
 import com.thelab.workouts.session.sessionScreens
+import com.thelab.workouts.timer.REST_TIMER_PART
+import com.thelab.workouts.timer.WORKOUT_LINK
 
 object WorkoutsFeature : LabFeature {
     override val id = "workouts"
     override val home = WorkoutsHome
     override val label = "Workouts"
     override val icon = R.drawable.ic_workouts
-    override val parts = listOf(REPS_IN_RESERVE)
+    override val parts = listOf(REST_TIMER_PART, REPS_IN_RESERVE)
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
         entry<WorkoutsHome> { WorkoutsHomeScreen(navigator) }
@@ -34,6 +36,9 @@ object WorkoutsFeature : LabFeature {
         gymScreens(navigator)
         libraryScreens(navigator)
     }
+
+    override fun screenAt(link: String): NavKey? =
+        if (link.startsWith(WORKOUT_LINK)) DoWorkout(link.removePrefix(WORKOUT_LINK)) else null
 
     @Composable
     override fun TodayCard(navigator: Navigator) = WorkoutTodayCard(navigator)

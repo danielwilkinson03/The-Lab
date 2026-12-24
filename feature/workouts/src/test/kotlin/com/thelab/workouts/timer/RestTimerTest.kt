@@ -37,6 +37,11 @@ import com.thelab.core.ui.LabTheme
 import com.thelab.core.ui.rememberSaved
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
+import com.thelab.workouts.DoWorkout
+import com.thelab.workouts.WorkoutsFeature
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -99,7 +104,15 @@ class RestTimerTest {
     private fun Notification.press(button: String, seconds: Long) =
         send(shadowOf(actions.single { it.title == button }.actionIntent).savedIntent, seconds)
 
-    private fun send(intent: Intent, seconds: Long) = runBlocking { RestReceiver().handle(app, intent, at(seconds)) }
+    /** Not on this thread, because logging a set needs it. */
+    private fun send(intent: Intent, seconds: Long) {
+        val handled = CoroutineScope(Dispatchers.Default).async { RestReceiver().handle(app, intent, at(seconds)) }
+        compose.waitUntil(10_000) {
+            shadowOf(app.mainLooper).idle()
+            handled.isCompleted
+        }
+        runBlocking { handled.await() }
+    }
 
     private fun alarm() = shadowOf(app.getSystemService(AlarmManager::class.java)).scheduledAlarms.singleOrNull()
 
@@ -144,7 +157,7 @@ class RestTimerTest {
         update(1)
         val countdown = shown()!!
         assertEquals("Next: Made-up press a", countdown.title)
-        assertTrue(countdown.text, countdown.text.startsWith("Set 2 of 3 · "))
+        assertTrue(countdown.text, countdown.text.startsWith("Set 2 · "))
         assertEquals(QUIET, countdown.channelId)
         assertEquals(at(USUAL_REST_S).toEpochMilli(), countdown.`when`)
         assertTrue(countdown.extras.getBoolean(Notification.EXTRA_CHRONOMETER_COUNT_DOWN))
@@ -172,13 +185,13 @@ class RestTimerTest {
         assertEquals(listOf("+30 s", "Skip rest"), shown()!!.buttons)
         soundAlarm(USUAL_REST_S)
         val ready = shown()!!
-        assertEquals(listOf("Set done"), ready.buttons)
-        ready.press("Set done", 2)
+        assertEquals(listOf("Log set"), ready.buttons)
+        ready.press("Log set", 2)
         fun done() = runBlocking { store.read { get(WORKOUT, id)!!.data.doneSets.size } }
         assertEquals(2, done())
-        assertTrue(shown()!!.text.startsWith("Set 3 of 3"))
+        assertTrue(shown()!!.text.startsWith("Set 3"))
         // A second tap on the old button is for a rest that is gone.
-        ready.press("Set done", 3)
+        ready.press("Log set", 3)
         assertEquals(2, done())
     }
 
@@ -204,7 +217,7 @@ class RestTimerTest {
         shown()!!.press("Skip rest", 20)
         assertNull(alarm())
         assertEquals(QUIET, shown()!!.channelId)
-        assertEquals(listOf("Set done"), shown()!!.buttons)
+        assertEquals(listOf("Log set"), shown()!!.buttons)
     }
 
     @Test
@@ -281,6 +294,7 @@ class RestTimerTest {
         val id = save(workout(exercise("a", set("1", 0), set("2"))))
         show { Line(id) }
         waitFor("Rest 1:12")
+        assertEquals(DoWorkout("workout-1"), WorkoutsFeature.screenAt(WORKOUT_LINK + "workout-1"))
         compose.onNodeWithText("+30 s").performClick()
         waitFor("Rest 1:42")
         compose.onNodeWithText("Skip").performClick()

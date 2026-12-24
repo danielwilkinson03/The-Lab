@@ -36,7 +36,6 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.Record
-import com.thelab.core.data.WORKOUT
 import com.thelab.core.data.Workout
 import com.thelab.core.isShown
 import com.thelab.core.ui.LabBar
@@ -45,6 +44,8 @@ import com.thelab.core.ui.LabChips
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.rememberSaved
 import com.thelab.workouts.library.changeSettings
+import com.thelab.workouts.session.WorkoutLog
+import com.thelab.workouts.session.timeText
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -74,36 +75,34 @@ internal fun RestLine(workout: Record<Workout>) {
     var choosing by rememberSaveable { mutableStateOf(false) }
 
     val clock = LocalRestClock.current
-    var now by remember { mutableStateOf(clock()) }
+    // Whole seconds, so that the screen is drawn once a second and not on every look at the clock.
+    var left by remember(rest) { mutableLongStateOf(rest.secondsLeft(clock())) }
+    var ago by remember(rest) { mutableLongStateOf(rest.secondsSince(clock())) }
     LaunchedEffect(rest) {
         while (true) {
-            now = clock()
-            delay(200)
+            left = rest.secondsLeft(clock())
+            ago = rest.secondsSince(clock())
+            delay(100)
         }
     }
 
     Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
             Column(Modifier.weight(1f).clickable(onClickLabel = "Change how long to rest") { choosing = true }.heightIn(min = 52.dp), Arrangement.Center) {
-                val ends = rest.endsAt
-                if (ends == null || rest.isOver(now)) {
-                    Text(if (ends == null) "No rest" else "Rest over", style = MaterialTheme.typography.titleLarge)
-                    LabHint("Last set ${clock((now.epochSecond - rest.startedAt.epochSecond).coerceAtLeast(0))} ago")
-                } else {
-                    Text("Rest ${clock(secondsLeft(ends, now))}", style = MaterialTheme.typography.headlineMedium)
+                if (left > 0) {
+                    Text("Rest ${timeText(left)}", style = MaterialTheme.typography.headlineMedium)
                     LabHint("Tap to change")
+                } else {
+                    Text(if (rest.endsAt == null) "No rest" else "Rest over", style = MaterialTheme.typography.titleLarge)
+                    LabHint("Last set ${timeText(ago)} ago")
                 }
             }
             FilledTonalButton({ scope.launch { timer.addTime(rest, clock()) } }, Modifier.heightIn(min = 52.dp)) { Text("+${RestTimer.MORE_S} s") }
-            if (!rest.isOver(now)) {
+            if (left > 0) {
                 FilledTonalButton({ scope.launch { timer.skip(rest, clock()) } }, Modifier.heightIn(min = 52.dp)) { Text("Skip") }
             }
         }
-        val ends = rest.endsAt
-        if (ends != null && !rest.isOver(now)) {
-            val whole = (ends.toEpochMilli() - rest.startedAt.toEpochMilli()).toFloat()
-            LabBar((ends.toEpochMilli() - now.toEpochMilli()) / whole)
-        }
+        if (left > 0) LabBar(left.toFloat() / rest.secondsLeft(rest.startedAt))
         AskForLockScreen()
     }
 
@@ -117,14 +116,10 @@ internal fun RestLine(workout: Record<Workout>) {
                     LengthChips(shown.lengthNow) { seconds ->
                         choosing = false
                         scope.launch {
-                            LabStore.of(context).edit {
-                                // Read again: the notification may have changed the workout since this was drawn.
-                                val now = get(WORKOUT, workout.id)?.data ?: return@edit
-                                if (now.exercises.any { it.id == rest.exercise.id && it.restS != null }) {
-                                    change(WORKOUT, workout.id, now.copy(exercises = now.exercises.map { if (it.id == rest.exercise.id) it.copy(restS = seconds) else it }))
-                                } else {
-                                    changeSettings(rest.exercise.exerciseId) { copy(restS = seconds) }
-                                }
+                            if (shown.fromProgram) {
+                                WorkoutLog.of(context).change(workout.id, "Changed the rest") { it.withRest(rest.exercise.id, seconds) }.join()
+                            } else {
+                                LabStore.of(context).edit { changeSettings(rest.exercise.exerciseId) { copy(restS = seconds) } }
                             }
                             timer.forgetChange()
                         }
@@ -135,6 +130,9 @@ internal fun RestLine(workout: Record<Workout>) {
         )
     }
 }
+
+private fun Workout.withRest(exerciseId: String, seconds: Long) =
+    copy(exercises = exercises.map { if (it.id == exerciseId) it.copy(restS = seconds) else it })
 
 /** On an exercise's own page. [saved] is `null` while the app decides. */
 @Composable
@@ -150,7 +148,7 @@ internal fun RestCard(saved: Long?, onChange: (Long) -> Unit) {
 private fun LengthChips(selected: Long, onPick: (Long) -> Unit) {
     // One that isn't in the list, such as from a program, still shows as chosen.
     val lengths = (LENGTHS + selected).distinct().sorted()
-    LabChips(lengths, listOf(selected), { if (it == 0L) "No timer" else clock(it) }, onPick)
+    LabChips(lengths, listOf(selected), { if (it == 0L) "No timer" else timeText(it) }, onPick)
 }
 
 /** Android shows notifications only after the owner says yes. After two times no, it stops asking, and only its settings help. */
