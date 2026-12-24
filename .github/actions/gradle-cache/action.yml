@@ -1,0 +1,40 @@
+name: Remember Gradle's downloads and results
+description: Brings back what earlier runs downloaded and worked out, so that only what changed is done again.
+inputs:
+  job:
+    description: Jobs need different packages, so each has its own memory.
+    required: true
+runs:
+  using: composite
+  steps:
+    - id: week
+      shell: bash
+      run: echo "week=$(date +%G-%V)" >>"$GITHUB_OUTPUT"
+    # Only main saves the packages. A branch downloads the few it adds, so that branches can't fill GitHub's 10 GB.
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      if: github.ref == 'refs/heads/main'
+      with:
+        path: |
+          ~/.gradle/caches/*
+          !~/.gradle/caches/build-cache-1
+          ~/.gradle/wrapper
+          ~/.m2/repository
+        key: packages-${{ inputs.job }}-${{ hashFiles('**/gradle.lockfile', '**/*.gradle.kts', 'gradle/**') }}
+        restore-keys: packages-${{ inputs.job }}-
+    - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      if: github.ref != 'refs/heads/main'
+      with:
+        path: |
+          ~/.gradle/caches/*
+          !~/.gradle/caches/build-cache-1
+          ~/.gradle/wrapper
+          ~/.m2/repository
+        key: packages-${{ inputs.job }}-${{ hashFiles('**/gradle.lockfile', '**/*.gradle.kts', 'gradle/**') }}
+        restore-keys: packages-${{ inputs.job }}-
+    # Finished steps, saved by every run: a branch starts from its own last run, or else from main's.
+    # A result is used again only if everything that went into it is exactly the same. It starts empty each week to stay small.
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.gradle/caches/build-cache-1
+        key: results-${{ inputs.job }}-${{ steps.week.outputs.week }}-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: results-${{ inputs.job }}-${{ steps.week.outputs.week }}-

@@ -42,10 +42,19 @@ Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 - Never rename or move a released widget class. Android would remove the widget from the owner's Home Screen.
 - To open a screen from a widget, use `openAppAt` and answer its link in the feature's `screenAt`.
 
+## Merging
+Finished pull requests line up and are checked at the same time, instead of each waiting for the one before.
+- Keep a pull request a draft while you work on it. When it's finished and reviewed, run `python3 scripts/merge_line.py join`. It merges main and every pull request already in the line into your branch. Run the tests, push, and mark yours ready, so that the next one lines up behind it.
+- When its checks pass, run `python3 scripts/merge_line.py merge <PR>`. It merges only if exactly what main would become has passed every check, so when a pull request ahead of yours lands first, yours needs no second run.
+- Never merge another way, and never squash: that hides which changes your branch already includes, and everyone behind has to start over.
+- Yours may pass before the ones ahead of it. Merge it anyway: they land with it.
+- If a pull request in the line needs a fix, push the fix, and tell the threads behind it to run `join` again. If it can't be fixed quickly, make it a draft again; those behind it must then rebuild their branch without it. The script refuses a branch that includes an outdated or withdrawn one.
+- Push to a branch only when there is something to check. GitHub runs a limited number of jobs at once, and every push takes four.
+
 ## Releases
 - Every merge to `main` that passes is signed and published as a GitHub release. The phone installs it over the old version and keeps its data.
 - Before publishing, GitHub installs the new version over the last published one on a simulated phone and compares every saved record (`scripts/update_check.py`). It fails if anything logged is lost or changed; new fields and kinds are fine. Fix the app when it fails, not the check.
-- `scripts/phone_check.py` logs the data that the next version is tested with. When a feature saves something new, log one there.
+- `scripts/phone_check.py` taps through the app and logs the data that the next version is tested with. When a feature saves something new, log one there.
 - Never change the `applicationId` or the signing key. Either one would force an uninstall, which erases everything logged.
 - The key is the `SIGNING_KEY` GitHub Actions secret. `scripts/sign_release.sh` checks it before anything is published.
 
