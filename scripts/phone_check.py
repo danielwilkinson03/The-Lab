@@ -12,7 +12,7 @@ import time
 import xml.etree.ElementTree as ET
 
 PACKAGE = "com.thelab.app"
-TABS = ["Food", "Workouts", "Habits", "Today"]
+TABS = ["Food", "Weight", "Workouts", "Habits", "Today"]
 
 
 def adb(*args, check=True, text=True):

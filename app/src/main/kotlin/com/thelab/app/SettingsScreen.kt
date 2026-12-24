@@ -39,6 +39,7 @@ fun SettingsScreen(features: List<LabFeature>, onBack: () -> Unit) {
                 }
             }
         }
+        UnitsCard()
         BackupCard()
         LabHint("Version ${BuildConfig.VERSION_NAME}")
     }
