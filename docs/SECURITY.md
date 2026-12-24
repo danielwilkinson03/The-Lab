@@ -13,7 +13,7 @@ One person, on their own Android phone.
 - **Personal data ends up in the code.** This repo is public. Never commit real entries, exports, screenshots of real data, names, emails or locations.
 - **A key or password leaks.** Keep them in environment variables or GitHub Actions secrets, never in code, in build logs or inside the installable app file.
 - **Data goes to an outside service unnoticed.** No analytics, ads or trackers. An outside service, such as a food database, needs the owner's OK first, and then gets only the search text or barcode.
-- **The copy Claude reads is exposed or changes history.** Follow the security section of `docs/CLAUDE_CONNECTOR.md`. No real data leaves the phone for it until the owner approves, and Claude can only propose changes.
+- **The copy Claude reads is exposed or changes history.** Follow the security section of `docs/CLAUDE_CONNECTOR.md`. The owner approved this one copy; no real data goes into it until that design's checks pass. Claude can only propose changes.
 - **A bad outside package gets in.** Pin versions with a lockfile, and add a package only when it's needed.
 
 ## Accepted risks

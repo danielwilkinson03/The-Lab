@@ -1,6 +1,6 @@
 # How Claude connects to The Lab
 
-Status: design only, nothing is built. The relay must not receive real data until the owner approves it (see "Owner's OK").
+Status: design only, nothing is built. The owner approved keeping a private copy of the data on the relay on 2026-12-24 (see "Owner's OK").
 
 ## Decision
 Build a connector (a private MCP server) that the owner's normal Claude app uses. Do not build a chatbot into The Lab for now.
@@ -91,8 +91,12 @@ Tools arrive with their data: food and weight in piece C1, workouts in C2, habit
 C1a needs only F2 and the screen it sits on. C1b can be built and tested on made-up data with no Cloudflare account.
 
 ## Owner's OK
-Needed before the relay goes live with real data, because a copy leaves the phone:
-1. The copy is stored with Cloudflare.
-2. The parts Claude looks up are sent to Anthropic as part of the chat. The Claude setting [Help improve our AI models](https://privacy.claude.com/en/articles/12109829-what-are-the-model-improvement-privacy-settings) should be off, so new chats aren't used for training.
+Approved on 2026-12-24:
+1. A copy of the data is stored in the owner's own free Cloudflare account.
+2. The parts Claude looks up are sent to Anthropic as part of the chat.
+
+This covers only the relay described here. Any other service, or any cost, needs a new OK.
+
+Before real data goes in, every check for C1b and C1c passes. The Claude setting [Help improve our AI models](https://privacy.claude.com/en/articles/12109829-what-are-the-model-improvement-privacy-settings) should be off, so new chats aren't used for training.
 
 Still to confirm at setup: whether Cloudflare asks for a payment card on the free plan. If it does, stop and ask.
