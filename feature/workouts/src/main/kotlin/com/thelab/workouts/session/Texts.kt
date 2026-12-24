@@ -10,6 +10,7 @@ import com.thelab.core.data.WorkoutSet
 import com.thelab.core.data.doneSets
 import com.thelab.core.data.goesOn
 import com.thelab.core.data.shownLoad
+import com.thelab.workouts.program.targetText
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.Duration
@@ -20,14 +21,6 @@ import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 internal val WeightUnit.label get() = name.lowercase()
-
-internal val SetType.label
-    get() = when (this) {
-        SetType.WORKING -> "Working set"
-        SetType.WARM_UP -> "Warm-up"
-        SetType.DROP -> "Drop set"
-        SetType.REST_PAUSE -> "Rest-pause"
-    }
 
 /** Such as "80 kg". On a bodyweight exercise it says what was added or helped: "+10 kg", "−20 kg". */
 internal fun WeightUnit.loadText(grams: Long, bodyweight: Boolean): String {
@@ -96,30 +89,14 @@ internal fun LocalDate.shortText(today: LocalDate): String = when (ChronoUnit.DA
 private val DAY = DateTimeFormatter.ofPattern("MMM d", Locale.US)
 private val DAY_AND_YEAR = DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US)
 
-/** What the program asks for, such as "8–12 reps, 2 in reserve". `null` when it leaves everything open. */
-internal fun PlannedSet.aim(unit: WeightUnit): String? {
-    val reps = when {
-        repsMin != null && repsMax == null -> "$repsMin or more reps"
-        repsMin == null && repsMax != null -> "up to $repsMax reps"
-        repsMin != repsMax -> "$repsMin–$repsMax reps"
-        repsMin != null -> if (repsMin == 1L) "1 rep" else "$repsMin reps"
-        else -> null
-    }
-    return listOfNotNull(
-        percentTenths?.let { "${rirText(it)}%" },
-        weightG?.let { unit.loadText(it, bodyweight = false) },
-        reps,
-        distanceCm?.let { distanceText(it, unit) },
-        seconds?.let(::timeText),
-        rirTenths?.let { "${rirText(it)} in reserve" },
-    ).joinToString(", ").ifEmpty { null }
-}
+/** What the program asks for. `null` when it leaves everything open. */
+internal fun PlannedSet.aim(unit: WeightUnit): String? = targetText(unit).ifEmpty { null }
 
 /** One line for the whole exercise, when all working sets ask for the same. Otherwise each set says it. */
 internal fun WorkoutExercise.sharedAim(unit: WeightUnit): String? {
     val plans = sets.filter { it.type == SetType.WORKING }.mapNotNull { it.plan }.distinct()
     val aim = plans.singleOrNull()?.aim(unit)
-    return aim?.takeIf { sets.all { it.plan == null || it.type == SetType.WORKING || it.plan?.aim(unit) == null } }
+    return aim?.takeIf { sets.all { it.type == SetType.WORKING || it.plan?.aim(unit) == null } }
 }
 
 /** Such as "5 of 18 sets done". A drop set counts with the set it goes on from. */

@@ -7,7 +7,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.thelab.core.data.Editor
 import com.thelab.core.data.LabStore
-import com.thelab.core.data.PROGRAM
 import com.thelab.core.data.Reader
 import com.thelab.core.data.Record
 import com.thelab.core.data.Routine
@@ -16,6 +15,7 @@ import com.thelab.core.data.Workout
 import com.thelab.core.data.programs
 import com.thelab.core.data.workoutInProgress
 import com.thelab.workouts.library.ExerciseLibrary
+import com.thelab.workouts.program.saveProgram
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -73,7 +73,7 @@ class WorkoutLog internal constructor(private val store: LabStore, private val l
         val now = now()
         change(WORKOUT, workoutId, workout.copy(name = name, note = note, endedAt = endOf(workout, now)))
         val program = programs(now.toLocalDate()).firstOrNull { it.data.programId == workout.programId }?.data
-        if (keep.isNotEmpty() && program != null) addVersion(PROGRAM, program.with(keep, workout.routineId, now.toLocalDate()))
+        if (keep.isNotEmpty() && program != null) saveProgram(program.with(keep, workout.routineId), now.toLocalDate())
         undo.set(null)
     }
 

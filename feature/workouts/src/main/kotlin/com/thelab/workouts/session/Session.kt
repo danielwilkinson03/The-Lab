@@ -8,7 +8,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
@@ -101,7 +103,11 @@ internal fun SessionCard(navigator: Navigator) {
     val saved = rememberSaved(today) { dayOf(today) }
     val open = { id: String -> navigator.open(DoWorkout(id)) }
     DeletedLine()
-    val day = saved.value ?: return LabCard(title = "Workout") { if (saved.unreadable) LabUnreadable() }
+    val day = saved.value ?: return LabCard(title = "Workout") {
+        if (saved.unreadable) LabUnreadable()
+        // Keeps the space while loading, so that the cards below don't move away from under a tap.
+        else LabButton("Start a workout", onClick = {}, Modifier.padding(top = 8.dp).alpha(0f).clearAndSetSemantics {}, enabled = false)
+    }
 
     val goingOn = day.goingOn
     if (goingOn != null) {

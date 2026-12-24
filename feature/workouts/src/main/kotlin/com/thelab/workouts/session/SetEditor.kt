@@ -39,6 +39,7 @@ import com.thelab.core.ui.LabNumberPad
 import com.thelab.core.ui.NumberEntry
 import com.thelab.core.ui.rememberNumberEntry
 import com.thelab.workouts.gym.PlatesLine
+import com.thelab.workouts.program.label
 import java.math.BigDecimal
 
 internal val REPS_IN_RESERVE = FeaturePart("workouts.rir", "Reps in reserve", "How many more you could have done, asked after a set.")

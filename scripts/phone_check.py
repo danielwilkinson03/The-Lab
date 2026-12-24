@@ -242,28 +242,50 @@ def main(apk, folder):
         save_picture(pictures / "phone-exercise-changed.png")
         print("OK: an exercise can have a note and be changed")
 
-    def workout_steps():
-        """Starts a workout without a plan, adds an exercise and logs a set. It stays open, to be found after a restart."""
+    def program_steps():
+        """Writes a small program and follows it."""
         tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
-        tap(wait_for("a workout can be started", lowest("Start a workout")))
-        tap(wait_for("an exercise can be added", lowest("Add exercise")))
+        tap(wait_for("a program can be written", highest("Your program")))
+        wait_for("the program form opens", highest_is("New program"))
+        tap(wait_for("a workout can be added", lowest("Add a workout")))
+        wait_for("the workout opens", highest_is("Workout A"))
+        tap(wait_for("exercises can be added", lowest("Add exercises")))
         tap_box(wait_for("the exercise search box is visible", has("Exercise, muscle or equipment")))
-        adb("shell", "input", "text", "goblet")
-        tap(wait_for("the exercise is found", highest("Goblet squat")))
-        tap(wait_for("the set asks for its numbers", lowest("Type the numbers")))
-        # The first Log finds no reps yet and goes on to those.
-        for key in ["5", "0", "Log", "1", "0", "Log"]:
+        adb("shell", "input", "text", "leg%spress")
+        tap(wait_for("the exercise is found", highest("Leg press")))
+        wait_for("the exercise is added", has("Added: Leg press"))
+        hide_keyboard()
+        tap(wait_for("the list can be closed", lowest("Done")))
+        wait_for("it has sets", has("3 × 8–12"))
+        save_picture(pictures / "phone-program-workout.png")
+        tap(wait_for("the back button is visible", described("Back")))
+        wait_for("the program shows again", highest_is("New program"))
+        tap(wait_for("the program can be saved", lowest("Save")))
+        wait_for("the program is followed", has("Next: Workout A"))
+        save_picture(pictures / "phone-program.png")
+        print("OK: a program can be written and followed")
+
+    def workout_steps():
+        """Starts the program's workout and logs a set. It stays open, to be found after a restart."""
+        tap(wait_for("the program's workout can be started", lowest("Start Workout A")))
+        # The program says how many reps, and the weight is still to be typed.
+        tap(wait_for("the set asks for its weight", lowest("Type the numbers")))
+        for key in ["5", "0", "Log"]:
             tap(wait_for(f"the {key} key is visible", described(key)))
-        wait_for("the set is logged", lowest("1 of 1 sets done"))
+        ScreenReader.never_still = True
+        wait_for("the set is logged", lowest("1 of 3 sets done"))
         save_picture(pictures / "phone-workout.png")
+        ScreenReader.never_still = False
         print("OK: a set can be logged in a workout")
 
     def workout_after_restart_steps():
         """The app was closed in the middle of the workout. Everything must still be there, and it can be finished."""
         tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
-        wait_for("the logged set is still there", lowest("1 of 1 sets done"))
+        wait_for("the logged set is still there", lowest("1 of 3 sets done"))
         tap(wait_for("the workout can go on", lowest("Continue workout")))
+        ScreenReader.never_still = True  # It shows how long ago the last set was.
         tap(wait_for("the workout can be finished", lowest("Finish workout")))
+        ScreenReader.never_still = False
         tap(wait_for("the finish page opens", lowest("Finish")))
         wait_for("the workout is finished", has("done today: 1 set"))
         save_picture(pictures / "phone-workout-finished.png")
@@ -284,16 +306,9 @@ def main(apk, folder):
         def phone_time():
             return float(adb("shell", "date", "+%s.%N"))
 
-        ScreenReader.never_still = True
         tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
-        tap(wait_for("a workout can be started", lowest("Start a workout")))
-        tap(wait_for("an exercise can be added", lowest("Add exercise")))
-        tap_box(wait_for("the exercise search box is visible", has("Exercise, muscle or equipment")))
-        adb("shell", "input", "text", "goblet")
-        tap(wait_for("the exercise is found", highest("Goblet squat")))
-        for sets in ["2", "3"]:
-            tap(wait_for("a set can be added", lowest("Add set")))
-            wait_for("the set is added", lowest(f"0 of {sets} sets done"))
+        tap(wait_for("the program's workout can be started", lowest("Start Workout A")))
+        ScreenReader.never_still = True
         tap(wait_for("last time's numbers are filled in", starts("Log 50 ")))
         wait_for("the rest counts down", starts("Rest 1:"))
         tap(wait_for("the lock screen is offered", lowest("Show the timer on the lock screen")))
@@ -435,6 +450,7 @@ def main(apk, folder):
 
     food_steps()
     exercise_steps()
+    program_steps()
     workout_steps()
     tap(wait_for("the Today tab is visible", lowest("Today")))
     tap(wait_for("the settings button is visible", lambda _: lowest("Settings")(screen("content-desc"))))

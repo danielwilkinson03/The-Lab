@@ -12,7 +12,7 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 | L1 Exercise library (built) | `library` | Finding, making and changing exercises, and their notes |
 | L2 Workout screen (built) | `session` | Every change to a `WORKOUT`, and the Workouts card on Today |
 | L3 Lock screen timer (built) | `timer` | The notification, the countdown in the workout screen, and how long to rest |
-| L4 Programs | `program` | Every change to `PROGRAM` and `ACTIVE_PROGRAM` |
+| L4 Programs (built) | `program` | Every change to `PROGRAM` and `ACTIVE_PROGRAM` |
 | L5 Next-weight advice | `advice` (new) | Suggested weight and reps, with the reason |
 | L6 Plates and warm-ups | `gym` | Every change to a `GYM`, plates per side, warm-up sets |
 | L7 History and records | `history` | Past workouts, and `ExerciseHistory` on an exercise's page |
@@ -20,7 +20,9 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 Where pieces meet:
 - **Pick an exercise** with `ExercisePicker`, and read one with `ExerciseLibrary.find`. Open an exercise's page with the `ExerciseInfo` key.
 - **What to do today** comes from `routinesFor(day)`. Any other routine can be started too.
-- **Change the program from a workout** ("from now on"): find the `PlannedExercise` by `plan_id`, and add a version of the program from today.
+- **Change the program from a workout** ("from now on") with `changePlanned`, or with `saveProgram` for a bigger change. Both add a version from today. Never add one yourself: they keep supersets, weeks and dates right.
+- **Show a planned set** with `targetText`, so that it reads the same everywhere.
+- **The max that percentages are taken of** is set on the exercise's own page (L5). A program's page points there when one is missing.
 - **The timer** needs no saved field of its own: rest starts at the `done_at` of the last done set. Its length is `rest_s` of the workout's exercise, then of `EXERCISE_SETTINGS`, then the app's own. See "Rest timer" below.
 - **Advice and plates** are plain functions of saved data, without a screen in them, so that the workout screen, the timer and Claude can all call them. `filled` in `session/Fill.kt` puts numbers in the sets still to do: the program's own, then last time's. L5 goes in there.
 - **Change a workout** only through `WorkoutLog`: `start`, `tick` or `change`. It saves the taps in order and gives each an Undo. What can be changed is in `session/Changes.kt`.
@@ -33,7 +35,7 @@ Where pieces meet:
 
 Version 4 of the saved data already has every kind and field these pieces should need. Only L5 is expected to add one: the owner's progression rule, on `PlannedExercise`. Whoever needs another follows the steps in `docs/SAVED_DATA.md`.
 
-**Before merging a piece that saves something**, log a made-up one in `exercise_steps` of `scripts/phone_check.py`, or in new steps beside it. Every build updates the last release on a simulated phone and compares every saved record, but only of the kinds that script logged. So far those are a note (`EXERCISE_SETTINGS`), a changed exercise (`EXERCISE`) and a workout (`WORKOUT`). Still to add: `PROGRAM` and `ACTIVE_PROGRAM` (L4), and `GYM` (L6).
+**Before merging a piece that saves something**, log a made-up one in `exercise_steps` of `scripts/phone_check.py`, or in new steps beside it. Every build updates the last release on a simulated phone and compares every saved record, but only of the kinds that script logged. So far those are a note (`EXERCISE_SETTINGS`), a changed exercise (`EXERCISE`), a program that is followed (`PROGRAM`, `ACTIVE_PROGRAM`) and a workout (`WORKOUT`). Still to add: `GYM` (L6).
 
 ## What is saved
 The classes and their comments are in `WorkoutKinds.kt`.
@@ -60,6 +62,8 @@ A program fits in like this:
 | Monday, Wednesday, Friday | `weekdays` |
 | Week A and week B | `weekdays` with `cycle_weeks` 2 and a `week` on each routine |
 | A block with a deload | `next_in_line` with every week's routines in the list, or `weekdays` with a cycle |
+
+The editor (`program/EditProgram.kt`) is one screen with pages inside, so that nothing is saved before the owner is done. It shows equal sets as one line (`blocks()`), but saves every set. For a block in line, the week is part of each routine's name ("Upper · week 2"), and "Add week" copies the last week by that.
 
 ## Numbers
 - Weights are whole grams, as read off the equipment: one dumbbell, the bar with its plates, or the stack. Show them with `shownLoad`, which keeps 61.25 kg.

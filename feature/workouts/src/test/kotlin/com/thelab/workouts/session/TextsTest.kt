@@ -1,6 +1,5 @@
 package com.thelab.workouts.session
 
-import com.thelab.core.data.PlannedSet
 import com.thelab.core.data.Tracking
 import com.thelab.core.data.WeightUnit
 import org.junit.Assert.assertEquals
@@ -19,14 +18,6 @@ class TextsTest {
         assertEquals("1:30", set.copy(seconds = 90).text(Tracking.TIME, WeightUnit.KG))
         assertEquals("40 kg × 40 m", set.copy(weightG = 40_000, distanceCm = 4_000).text(Tracking.DISTANCE_TIME, WeightUnit.KG))
         assertEquals("3.1 mi in 25:00", set.copy(distanceCm = 498_897, seconds = 1_500).text(Tracking.DISTANCE_TIME, WeightUnit.LB))
-    }
-
-    @Test
-    fun plansReadLikePeopleWriteThem() {
-        assertEquals("8–12 reps, 2 in reserve", EIGHT_TO_TWELVE.aim(WeightUnit.KG))
-        assertEquals("82.5%, 5 or more reps", PlannedSet(repsMin = 5, percentTenths = 825).aim(WeightUnit.KG))
-        assertEquals("5 reps", PlannedSet(repsMin = 5, repsMax = 5).aim(WeightUnit.KG))
-        assertEquals(null, PlannedSet().aim(WeightUnit.KG))
     }
 
     @Test

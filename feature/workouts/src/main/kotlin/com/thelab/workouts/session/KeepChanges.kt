@@ -23,8 +23,7 @@ internal fun Reader.programChanges(workout: Workout, today: LocalDate): List<Pro
     return changesFrom(workout, routine)
 }
 
-internal fun Program.with(changes: List<ProgramChange>, routineId: String?, from: LocalDate): Program = copy(
-    effectiveFrom = from,
+internal fun Program.with(changes: List<ProgramChange>, routineId: String?): Program = copy(
     routines = routines.map { if (it.id == routineId) it.copy(exercises = changes.applyTo(it.exercises)) else it },
 )
 
