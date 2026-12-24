@@ -99,7 +99,36 @@ class BackupCardTest {
         assertEquals("nothing happens before yes", 0, weighIns().size)
         compose.onNodeWithText("Restore").performClick()
         waitFor("Restored. 1 record added")
-        assertEquals(before, weighIns())
+        assertEquals(before.map { it.data }, weighIns().map { it.data })
+    }
+
+    @Test
+    fun deletedEntriesComeBackOnlyWhenAsked() {
+        show()
+        val id = weighIn()
+        compose.onNodeWithText("Save a backup").performClick()
+        waitFor("Backup saved and checked.")
+        runBlocking { store.edit { delete(WEIGH_IN, id) } }
+        compose.onNodeWithText("Restore a backup").performClick()
+        waitFor("You deleted 1 record after this backup.")
+        compose.onNode(isDialog()).saveScreenshot("backup-restore-deleted")
+        compose.onNodeWithText("Restore").performClick()
+        waitFor("There was nothing to restore")
+        assertEquals(0, weighIns().size)
+
+        compose.onNodeWithText("Restore a backup").performClick()
+        waitFor("Bring back deleted entries")
+        compose.onNodeWithText("Bring back deleted entries", substring = true).performClick()
+        compose.onNodeWithText("Restore").performClick()
+        waitFor("Restored. 1 record added")
+        assertEquals(id, weighIns().single().id)
+    }
+
+    @Test
+    fun damagedDataIsExplainedInsteadOfClosingTheApp() {
+        RuntimeEnvironment.getApplication().getDatabasePath("the-lab.db").apply { parentFile!!.mkdirs() }.writeBytes(ByteArray(8192) { 7 })
+        show()
+        waitFor("Your saved data can't be read right now.")
     }
 
     @Test
@@ -126,7 +155,7 @@ class BackupCardTest {
 
         file = File(folder.root, "no-such-folder/backup.gz")
         compose.onNodeWithText("Save a backup").performClick()
-        waitFor("The backup didn't save.")
+        waitFor("The backup didn't save")
         waitFor("Not backed up yet.")
         assertTrue(weighIns().size == 1)
     }

@@ -74,7 +74,7 @@ All requests and answers are JSON. All but the first need `Authorization: Bearer
 
 **A normal sync** uses mode `changes`. `from_rev` is the `synced_rev` from the last finished sync. `to_rev` is the counter now. Send every record whose `rev` is above `from_rev` and up to `to_rev`, only for kinds that are switched on, plus `preferences`.
 
-**A full sync** uses mode `full` with `from_rev` 0. It empties the copy, then sends every record that isn't deleted. It is needed the first time, after turning a switch on, after restoring a backup, and whenever `start` answers `full_sync_needed`.
+**A full sync** uses mode `full` with `from_rev` 0. It empties the copy, then sends every record that isn't deleted. It is needed the first time, after turning a switch on, and whenever `start` answers `full_sync_needed`.
 
 **When something goes wrong**
 - No answer: send the same request again. Every request is safe to repeat.

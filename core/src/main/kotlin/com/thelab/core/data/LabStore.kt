@@ -24,7 +24,7 @@ import java.util.UUID
  * Everything the owner has logged, saved on the phone. Screens, backups and the copy for Claude all read
  * it through here. docs/SAVED_DATA.md explains how to use it and how to add to it.
  */
-class LabStore internal constructor(context: Context) {
+class LabStore internal constructor(context: Context, private val clock: () -> Long = System::currentTimeMillis) {
     private val database = LabDatabase(context)
     private val saves = MutableStateFlow(0)
 
@@ -33,7 +33,7 @@ class LabStore internal constructor(context: Context) {
      * screen that asked closes.
      */
     suspend fun <T> edit(block: Editor.() -> T): T = withContext(Dispatchers.IO + NonCancellable) {
-        database.writableDatabase.inTransaction { Editor(it).block() }.also { saves.update { it + 1 } }
+        database.writableDatabase.inTransaction { Editor(it, clock()).block() }.also { saves.update { it + 1 } }
     }
 
     /** Everything read in one [block] is from the same moment, so numbers and dates belong together. */
@@ -66,18 +66,15 @@ private inline fun <T> SQLiteDatabase.inTransaction(block: (SQLiteDatabase) -> T
     }
 }
 
-/** A record as it is saved. [json] is `null` for the marker a deleted record leaves behind. */
-data class RawRecord(val kind: String, val id: String, val rev: Long, val json: String?)
+/**
+ * A record as it is saved. [json] is `null` for the marker a deleted record leaves behind. [savedAt] is in
+ * milliseconds since 1970. Unlike [rev], it can be compared with a record from before the app was reinstalled.
+ */
+data class RawRecord(val kind: String, val id: String, val rev: Long, val savedAt: Long, val json: String?)
 
 open class Reader internal constructor(protected val db: SQLiteDatabase) {
     /** The app-wide change number of the last save. */
     val rev: Long get() = getState("rev")!!.toLong()
-
-    /**
-     * Changes whenever a backup is restored. When it differs from the last sync, the copy for Claude needs
-     * a full sync, because restored records keep their old change numbers.
-     */
-    val historyId: String get() = getState("history_id")!!
 
     fun <T : Any> get(kind: Kind<T>, id: String): Record<T>? =
         select(kind, "id = ?", arrayOf(id)).firstOrNull()
@@ -111,15 +108,25 @@ open class Reader internal constructor(protected val db: SQLiteDatabase) {
         return BackupStatus(getState("backup_at")?.let(OffsetDateTime::parse), changed)
     }
 
+    /** What restoring [backup] would do. Where both have a record, the one saved last wins. */
+    internal fun compare(backup: Backup): RestorePlan {
+        val here = raw("1", emptyArray(), "rev").associateBy { it.kind to it.id }
+        val (known, new) = backup.records.partition { (it.kind to it.id) in here }
+        val (newer, older) = known.partition { it.savedAt > here.getValue(it.kind to it.id).savedAt }
+        return RestorePlan(new, newer, older.filter { it.json != null && here.getValue(it.kind to it.id).json == null })
+    }
+
     private fun <T : Any> select(
         kind: Kind<T>, where: String = "1", args: Array<String> = emptyArray(), order: String = "day, time, rev, id",
     ): List<Record<T>> = raw("kind = ? AND json IS NOT NULL AND $where", arrayOf(kind.name, *args), order)
         .map { Record(it.id, it.rev, kind.fromJson(it.json!!)) }
 
     internal fun raw(where: String, args: Array<String>, order: String): List<RawRecord> =
-        db.rawQuery("SELECT kind, id, rev, json FROM records WHERE $where ORDER BY $order", args).use { rows ->
+        db.rawQuery("SELECT kind, id, rev, saved_at, json FROM records WHERE $where ORDER BY $order", args).use { rows ->
             buildList(rows.count) {
-                while (rows.moveToNext()) add(RawRecord(rows.getString(0), rows.getString(1), rows.getLong(2), rows.textOrNull(3)))
+                while (rows.moveToNext()) {
+                    add(RawRecord(rows.getString(0), rows.getString(1), rows.getLong(2), rows.getLong(3), rows.textOrNull(4)))
+                }
             }
         }
 
@@ -130,7 +137,7 @@ open class Reader internal constructor(protected val db: SQLiteDatabase) {
 private fun Cursor.textOrNull(column: Int) = if (isNull(column)) null else getString(column)
 
 /** Reads and saves. Every change in one [LabStore.edit] shares one new change number. */
-class Editor internal constructor(db: SQLiteDatabase) : Reader(db) {
+class Editor internal constructor(db: SQLiteDatabase, private val now: Long) : Reader(db) {
     private val newRev by lazy { (rev + 1).also { setState("rev", it.toString()) } }
 
     /** Saves a new record and returns its permanent id. */
@@ -194,7 +201,7 @@ class Editor internal constructor(db: SQLiteDatabase) : Reader(db) {
         // Half an emoji, left by cutting a name short, can't be written to a file. This swaps it for a �.
         val text = json?.toString()?.encodeToByteArray()?.decodeToString()
         if (text != null && text == find(kind, id)?.json) return
-        put(RawRecord(kind, id, newRev, text))
+        put(RawRecord(kind, id, newRev, now, text))
     }
 
     private fun put(record: RawRecord) {
@@ -203,6 +210,7 @@ class Editor internal constructor(db: SQLiteDatabase) : Reader(db) {
             put("kind", record.kind)
             put("id", record.id)
             put("rev", record.rev)
+            put("saved_at", record.savedAt)
             put("day", json?.day())
             put("time", json?.text("at")?.let { OffsetDateTime.parse(it).toEpochSecond() })
             put("json", record.json)
@@ -213,17 +221,22 @@ class Editor internal constructor(db: SQLiteDatabase) : Reader(db) {
     private fun find(kind: String, id: String) = raw("kind = ? AND id = ?", arrayOf(kind, id), "rev").firstOrNull()
 
     /** See [restoreBackup]. */
-    internal fun merge(backup: Backup): RestoreResult {
-        val here = raw("1", emptyArray(), "rev").associateBy { it.kind to it.id }
-        val new = backup.records.filter { (it.kind to it.id) !in here }
-        val newer = backup.records.filter { record -> here[record.kind to record.id]?.let { it.rev < record.rev } == true }
-        (new + newer).forEach(::put)
-        if (new.isNotEmpty() || newer.isNotEmpty()) {
-            setState("history_id", newId())
-            // Never go back to a number that was used before, on this phone or the one the backup is from.
-            setState("rev", (maxOf(rev, backup.rev) + 1).toString())
-        }
-        return RestoreResult(added = new.count { it.json != null }, updated = newer.size)
+    internal fun merge(backup: Backup, bringBackDeleted: Boolean) {
+        val plan = compare(backup)
+        val deleted = if (bringBackDeleted) plan.deletedHere.map { it.copy(savedAt = now) } else emptyList()
+        val restored = plan.new + plan.newer + deleted
+        if (restored.isEmpty()) return
+        // Restored records get new change numbers in their old order, so a sync sends them and the next backup
+        // counts them. What the phone saved after the backup was made stays the most recent.
+        val before = rev
+        val afterRestored = before + backup.rev
+        db.execSQL(
+            "UPDATE records SET rev = rev + ? WHERE saved_at > ?",
+            arrayOf(afterRestored, backup.savedAt.toInstant().toEpochMilli()),
+        )
+        restored.forEach { put(it.copy(rev = before + it.rev)) }
+        val highest = raw("1", emptyArray(), "rev DESC LIMIT 1").single().rev
+        setState("rev", maxOf(highest, afterRestored).toString())
     }
 
     internal fun backedUp(at: OffsetDateTime, rev: Long) {

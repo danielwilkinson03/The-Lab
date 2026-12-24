@@ -5,6 +5,8 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
@@ -27,14 +29,19 @@ import com.thelab.core.data.BadBackup
 import com.thelab.core.data.Backup
 import com.thelab.core.data.BackupStatus
 import com.thelab.core.data.LabStore
+import com.thelab.core.data.RestorePlan
 import com.thelab.core.data.openBackup
+import com.thelab.core.data.planRestore
 import com.thelab.core.data.restoreBackup
 import com.thelab.core.data.saveBackup
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabSecondaryButton
+import com.thelab.core.ui.LabSwitchRow
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.FileNotFoundException
@@ -53,7 +60,7 @@ fun BackupCard() {
     val status by model.status.collectAsStateWithLifecycle()
 
     LabCard(title = "Backup") {
-        LabHint(status?.let(::describe) ?: "")
+        LabHint(status ?: "")
         LabHint("A backup file holds everything you've logged. Anyone who opens it can read it, so keep it somewhere private.")
         LabSecondaryButton(
             "Save a backup",
@@ -66,15 +73,23 @@ fun BackupCard() {
         model.message?.let { Text(it, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
     }
 
-    model.opened?.let { backup ->
+    model.opened?.let { (backup, plan) ->
         AlertDialog(
             onDismissRequest = model::cancelRestore,
             title = { Text("Restore this backup?") },
             text = {
-                Text(
-                    "It was saved on ${date(backup.savedAt)} and has ${count(backup.size)}.\n\n" +
-                        "Entries you added since then stay. Where the phone and the backup have the same entry, the newer version is kept.",
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("It was saved on ${date(backup.savedAt)} and has ${count(backup.size)}.")
+                    Text("Entries you added since then stay. Where the phone and the backup have the same entry, the newer version is kept.")
+                    if (plan.deletedSince > 0) {
+                        LabSwitchRow(
+                            label = "Bring back deleted entries",
+                            checked = model.bringBackDeleted,
+                            onChange = { model.bringBackDeleted = it },
+                            description = "You deleted ${count(plan.deletedSince)} after this backup.",
+                        )
+                    }
+                }
             },
             confirmButton = { TextButton(onClick = model::restore) { Text("Restore") } },
             dismissButton = { TextButton(onClick = model::cancelRestore) { Text("Cancel") } },
@@ -97,17 +112,21 @@ private fun date(at: OffsetDateTime) = at.format(DateTimeFormatter.ofLocalizedDa
 private fun count(records: Int) = if (records == 1) "1 record" else "%,d records".format(records)
 
 private class BackupModel(private val store: LabStore, private val files: ContentResolver) : ViewModel() {
-    val status = store.watch { backupStatus() }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    val status = store.watch { backupStatus() }.map(::describe)
+        // Without this, damaged data would close the app on the one screen that can help.
+        .catch { emit("Your saved data can't be read right now. Nothing was deleted, and the app won't delete it.") }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     var busy by mutableStateOf(false)
         private set
     var message by mutableStateOf<String?>(null)
         private set
 
     /** A checked backup, waiting for the owner to say yes. */
-    var opened by mutableStateOf<Backup?>(null)
+    var opened by mutableStateOf<Pair<Backup, RestorePlan>?>(null)
         private set
+    var bringBackDeleted by mutableStateOf(false)
 
-    fun save(file: Uri) = run("The backup didn't save. Try again, or choose another place.") {
+    fun save(file: Uri) = run("The backup didn't save, and the file you chose can't be used as one. Try again, or choose another place.") {
         store.saveBackup(
             at = OffsetDateTime.now(),
             // "wt" replaces the whole file. Without the t, a longer old file would keep its end.
@@ -118,17 +137,21 @@ private class BackupModel(private val store: LabStore, private val files: Conten
     }
 
     fun open(file: Uri) = run("That file couldn't be opened. Nothing was changed.") {
-        opened = openBackup { files.openInputStream(file) ?: throw FileNotFoundException() }
+        val backup = openBackup { files.openInputStream(file) ?: throw FileNotFoundException() }
+        bringBackDeleted = false
+        opened = backup to store.planRestore(backup)
         null
     }
 
     fun restore() {
-        val backup = opened ?: return
+        val (backup, plan) = opened ?: return
+        val withDeleted = bringBackDeleted
         opened = null
         run("The backup couldn't be restored. Nothing was changed.") {
-            val result = store.restoreBackup(backup)
-            if (result.added + result.updated == 0) "Everything in that backup is already here."
-            else "Restored. ${count(result.added)} added and ${result.updated} updated."
+            store.restoreBackup(backup, withDeleted)
+            val added = plan.added + if (withDeleted) plan.deletedSince else 0
+            if (added + plan.updated == 0) "There was nothing to restore from that backup."
+            else "Restored. ${count(added)} added and ${plan.updated} updated."
         }
     }
 

@@ -16,6 +16,7 @@ internal class LabDatabase(context: Context) : SQLiteOpenHelper(context, "the-la
                 kind TEXT NOT NULL,
                 id TEXT NOT NULL,
                 rev INTEGER NOT NULL,
+                saved_at INTEGER NOT NULL,
                 day TEXT,
                 time INTEGER,
                 json TEXT,
@@ -26,7 +27,6 @@ internal class LabDatabase(context: Context) : SQLiteOpenHelper(context, "the-la
         db.execSQL("CREATE INDEX records_by_rev ON records (rev)")
         db.execSQL("CREATE TABLE state (name TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL)")
         db.setState("rev", "0")
-        db.setState("history_id", newId())
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) =

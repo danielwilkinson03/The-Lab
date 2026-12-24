@@ -96,7 +96,7 @@ def main(apk, folder):
         tap(wait_for("the restore button is visible", button("Restore a backup")))
         tap(wait_for("the backup file is listed", containing("the-lab-backup-")))
         tap(wait_for("the app asks before restoring", button("Restore")))
-        wait_for("the restore finishes", containing("already here"))
+        wait_for("the restore finishes", containing("nothing to restore"))
         print("OK: a backup can be saved and restored")
 
     def habits_count():

@@ -29,7 +29,7 @@ fun fixture(name: String): JsonElement =
 /** The made-up data the relay is tested on, as a backup. */
 fun madeUpData(): Backup {
     val records = fixture("records.json").jsonArray.map { it.jsonObject }.map {
-        RawRecord(it.text("kind"), it.text("id"), it.getValue("rev").jsonPrimitive.long, it.getValue("data").toString())
+        RawRecord(it.text("kind"), it.text("id"), it.getValue("rev").jsonPrimitive.long, 0, it.getValue("data").toString())
     }
     return Backup(AT, records.last().rev, records)
 }

@@ -3,7 +3,7 @@
 How the app keeps what the owner logs. Read this before saving, reading or changing any of it. The code is in `core/src/main/kotlin/com/thelab/core/data/`. Units, limits and rounding are in `docs/SYNC_FORMAT.md`.
 
 ## How it works
-One file on the phone holds a table of records. Each record has a kind (such as `food_entry`), a permanent id, a change number (`rev`) and its data as JSON. Every kind shares the table, so backup, restore and sync cover a new kind without extra work.
+One file on the phone holds a table of records. Each record has a kind (such as `food_entry`), a permanent id, a change number (`rev`), the time it was saved and its data as JSON. Every kind shares the table, so backup, restore and sync cover a new kind without extra work.
 
 `LabStore.of(context)` is the only way in, for screens, widgets and sync alike.
 
@@ -43,12 +43,12 @@ Once a kind or field has been released, never rename it, change its unit or reus
 If two branches raise `DATA_VERSION` to the same number, the second to merge takes the next one.
 
 ## Sync
-`changes(afterRev, throughRev)` gives the records to send, in the relay's order. Send only the kinds and fields in `docs/SYNC_FORMAT.md`: the app may save more than the relay accepts, and `proposal` never goes that way. When `historyId` differs from the last sync, a backup was restored and a full sync is needed.
+`changes(afterRev, throughRev)` gives the records to send, in the relay's order. Send only the kinds and fields in `docs/SYNC_FORMAT.md`: the app may save more than the relay accepts, and `proposal` never goes that way. Restored records get new change numbers, so a normal sync sends them too.
 
 ## Backup
 Settings has Save and Restore. A backup is one compressed text file with every record and a checksum, saved wherever the owner picks. It is not encrypted, and the screen says so.
 
 - A save counts only after the file was read back and matched.
-- A restore checks the whole file first, then adds what is missing. Where both sides have a record, the higher change number stays. It never removes anything that was only on the phone.
+- A restore checks the whole file first, then adds what is missing. Where both sides have a record, the one saved last stays. It never removes anything that was only on the phone, and asks before bringing back what was deleted since.
 - Hidden tabs and other display choices are not in the backup.
 - Android's cloud backup stays off for this app, so these files are the only copy outside the phone.
