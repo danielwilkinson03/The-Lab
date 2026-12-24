@@ -47,7 +47,7 @@ Finished pull requests line up and are checked at the same time, instead of each
 - When its checks pass, run `python3 scripts/merge_line.py merge <PR>`. It merges only if exactly what main would become has passed every check, so when a pull request ahead of yours lands first, yours needs no second run.
 - Never merge another way, and never squash: that hides which changes your branch already includes, and everyone behind has to start over.
 - Yours may pass before the ones ahead of it. Merge it anyway: they land with it.
-- If a pull request in the line needs a fix, push the fix, and tell the threads behind it to run `join` again. If it can't be fixed quickly, make it a draft again; those behind it must then rebuild their branch without it.
+- If a pull request in the line needs a fix, push the fix, and tell the threads behind it to run `join` again. If it can't be fixed quickly, make it a draft again; those behind it must then rebuild their branch without it. The script refuses a branch that includes an outdated or withdrawn one.
 - Push to a branch only when there is something to check. GitHub runs a limited number of jobs at once, and every push takes four.
 
 ## Releases
