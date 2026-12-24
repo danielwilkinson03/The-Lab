@@ -8,9 +8,11 @@ import com.thelab.food.library.FoodOrigin
 import com.thelab.food.library.Measure
 import com.thelab.food.library.Portion
 import com.thelab.food.library.Serving
+import com.thelab.food.library.choices
+import com.thelab.food.library.units
+import com.thelab.food.text
 import java.math.BigDecimal
 import java.math.MathContext
-import java.util.Locale
 
 /* Turns a chosen portion into a saved entry, and a saved entry back into something to choose a portion of. */
 
@@ -25,9 +27,7 @@ fun Portion.toEntry(time: LogTime) = FoodEntry(
 /** The same amount and serving as [entry], or `null` when this food no longer has that serving. */
 fun Food.portionLike(entry: FoodEntry): Portion? {
     val amount = entry.amount?.takeIf { it > 0 } ?: return null
-    val serving = servings.find { it.label == entry.unit }
-        ?: Serving(measure.unit, BigDecimal.ONE).takeIf { it.label == entry.unit && measure != Measure.SERVINGS }
-        ?: return null
+    val serving = choices.find { it.label == entry.unit } ?: return null
     return Portion(this, amount.exact(), serving)
 }
 
@@ -42,10 +42,12 @@ fun FoodEntry.asFood(): Food {
     val amount = amount!!.exact()
     val unit = unit!!
     val grams = weightMg?.takeIf { it > 0 }?.let { BigDecimal(it).movePointLeft(3) }
+    val volume = Measure.MILLILITERS.units.find { it.label == unit }
     val (measure, per, servings) = when {
-        grams != null && unit == Measure.GRAMS.unit -> Triple(Measure.GRAMS, grams, emptyList())
+        grams != null && Measure.GRAMS.units.any { it.label == unit } -> Triple(Measure.GRAMS, grams, emptyList())
         grams != null -> Triple(Measure.GRAMS, grams, listOf(Serving(unit, grams.divide(amount, MathContext.DECIMAL64))))
-        unit == Measure.MILLILITERS.unit -> Triple(Measure.MILLILITERS, amount, emptyList())
+        volume != null -> Triple(Measure.MILLILITERS, amount * volume.size, emptyList())
+        unit == Measure.SERVINGS.unit -> Triple(Measure.SERVINGS, amount, emptyList())
         else -> Triple(Measure.SERVINGS, amount, listOf(Serving(unit, BigDecimal.ONE)))
     }
     val origin = FoodOrigin.entries.find { it.code == source } ?: FoodOrigin.PAST_ENTRY
@@ -79,15 +81,11 @@ fun List<Nutrients>.total(): Nutrients {
     return Nutrients(of(Nutrient.ENERGY), of(Nutrient.PROTEIN), of(Nutrient.CARBS), of(Nutrient.FAT), of(Nutrient.FIBER))
 }
 
-/** Such as "640 kcal", or "? kcal" when unknown. */
-fun Nutrients.kcalText(): String = "${energyCal?.let { grouped(Nutrient.ENERGY.shown(it)) } ?: "?"} kcal"
+fun Nutrients.kcalText(): String = "${Nutrient.ENERGY.text(this)} kcal"
 
 /** Such as "P 42.0  C 71.5  F 12.3", in grams. A letter never ends up on another line than its number. */
 fun Nutrients.macroText(): String =
-    listOf("P" to Nutrient.PROTEIN, "C" to Nutrient.CARBS, "F" to Nutrient.FAT)
-        .joinToString("  ") { (letter, n) -> "$letter\u00A0${n.of(this)?.let { grouped(n.shown(it)) } ?: "?"}" }
-
-fun grouped(value: BigDecimal): String = "%,.${value.scale().coerceAtLeast(0)}f".format(Locale.US, value)
+    listOf("P" to Nutrient.PROTEIN, "C" to Nutrient.CARBS, "F" to Nutrient.FAT).joinToString("  ") { (letter, n) -> "$letter\u00A0${n.text(this)}" }
 
 /** The number as it was typed: 0.1 stays 0.1. */
 private fun Double.exact() = BigDecimal(toString())

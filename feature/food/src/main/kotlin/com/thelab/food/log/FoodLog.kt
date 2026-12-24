@@ -14,6 +14,7 @@ import com.thelab.core.data.NutritionDay
 import com.thelab.core.data.Record
 import com.thelab.food.library.Food
 import com.thelab.food.library.FoodLibrary
+import com.thelab.food.library.FoodOrigin
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -91,10 +92,12 @@ class FoodLog(private val store: LabStore, private val lookUp: suspend (String) 
     }
 
     /**
-     * What logging [entry] again should save. When its food can still be found, that is the food as it is now, so
-     * a corrected recipe is used from then on. Otherwise it is a copy of the entry.
+     * What logging [entry] again should save. For the owner's own foods and recipes that is the food as it is now, so
+     * a corrected recipe is used from then on. For anything else it is a copy of the entry, which needs no looking
+     * up: opening the food database takes a few seconds after an update.
      */
     suspend fun current(entry: FoodEntry): FoodEntry {
+        if (entry.source != FoodOrigin.CUSTOM.code && entry.source != FoodOrigin.RECIPE.code) return entry
         val food = entry.foodId?.let { find(it) } ?: return entry
         return food.portionLike(entry)?.toEntry(LogTime(entry.day, entry.at)) ?: entry
     }

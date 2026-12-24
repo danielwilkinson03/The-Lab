@@ -160,7 +160,7 @@ private fun HourCard(hour: Int, records: List<Record<FoodEntry>>, day: LocalDate
                 LabIconButton(R.drawable.ic_add, "Add food at ${hourName(hour)}") { navigator.open(AddFood(Slot(day.takeIf { it != today }, hour))) }
             }
         }
-        records.forEach { FoodRow(it.data, onClick = { navigator.open(ChangeEntry(it.id)) }) }
+        records.forEach { EntryRow(it.data, onClick = { navigator.open(ChangeEntry(it.id)) }) }
     }
 }
 

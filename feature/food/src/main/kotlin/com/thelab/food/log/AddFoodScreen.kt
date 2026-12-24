@@ -94,7 +94,7 @@ fun AddFoodScreen(start: Slot, navigator: Navigator) {
             if (usuals.foods.isNotEmpty()) {
                 LabCard(title = "Usual foods") {
                     usuals.foods.forEach { (id, _, food) ->
-                        FoodRow(food, onClick = { navigator.open(LogFood(food.foodId, slot, id)) }) {
+                        EntryRow(food, onClick = { navigator.open(LogFood(food.foodId, slot, id)) }) {
                             AddButton(food.name, isAdded(food.foodKey)) { toggle(food.foodKey, listOf(food)) }
                         }
                     }

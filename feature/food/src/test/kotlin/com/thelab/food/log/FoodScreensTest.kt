@@ -269,7 +269,8 @@ class FoodScreensTest {
         waitFor("Amount")
         type("0")
         compose.onNodeWithContentDescription("Save").performClick()
-        waitFor("Type an amount above 0.")
+        compose.waitForIdle()
+        waitFor("How much?")
         assertEquals(oats(0, "07:50"), entries().single())
     }
 

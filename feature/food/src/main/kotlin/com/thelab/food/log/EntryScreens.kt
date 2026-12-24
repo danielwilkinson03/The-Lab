@@ -39,7 +39,6 @@ import com.thelab.food.ChangeEntry
 import com.thelab.food.FoodAmountScreen
 import com.thelab.food.LogFood
 import com.thelab.food.library.Food
-import com.thelab.food.library.Portion
 import java.math.BigDecimal
 import java.time.ZonedDateTime
 
@@ -65,7 +64,6 @@ fun LogFoodScreen(key: LogFood, navigator: Navigator) {
     val food: Food = current ?: last?.takeIf { it.hasAmount }?.asFood()
         ?: return Explain("Log food", "This food can't be found any more. Go back and search for it, or use Quick add.", navigator)
 
-    var problem by rememberSaveable { mutableStateOf<String?>(null) }
     FoodAmountScreen(
         food = food,
         action = "Log",
@@ -73,12 +71,11 @@ fun LogFoodScreen(key: LogFood, navigator: Navigator) {
         onDone = { portion ->
             val time = slot.at(now())
             val entry = if (current != null) portion.toEntry(time) else last!!.copy(day = time.day, at = time.at).with(portion)
-            problem = portion.problem ?: entry.problem
-            if (problem == null) log.add(listOf(entry)) { navigator.close(key) }
+            log.add(listOf(entry)) { navigator.close(key) }
         },
         start = last?.let(food::portionLike),
     ) {
-        ProblemLine(problem)
+        ProblemLine(null)
         SlotPicker(slot) { slot = it }
     }
 }
@@ -98,7 +95,6 @@ fun ChangeEntryScreen(key: ChangeEntry, navigator: Navigator) {
     val today = rememberNow().toLocalDate()
     val before = Slot(entry.day.takeIf { it != today }, entry.at.hour)
     var slot by rememberSaveable(stateSaver = Slot.Saver) { mutableStateOf(before) }
-    var problem by rememberSaveable { mutableStateOf<String?>(null) }
     val food = entry.asFood()
     FoodAmountScreen(
         food = food,
@@ -106,12 +102,11 @@ fun ChangeEntryScreen(key: ChangeEntry, navigator: Navigator) {
         onBack = navigator::back,
         onDone = { portion ->
             val changed = entry.movedTo(slot, before, now()).with(portion)
-            problem = portion.problem ?: changed.problem
-            if (problem == null) log.change(record, changed) { navigator.close(key) }
+            log.change(record, changed) { navigator.close(key) }
         },
         start = food.portionLike(entry),
     ) {
-        ProblemLine(problem)
+        ProblemLine(null)
         SlotPicker(slot) { slot = it }
         LabSecondaryButton("Delete", { log.delete(listOf(record)) { navigator.close(key) } })
     }
@@ -231,8 +226,6 @@ internal fun FoodEntry.movedTo(slot: Slot, before: Slot, now: ZonedDateTime): Fo
         },
     )
 }
-
-private val Portion.problem get() = if (amount.signum() > 0) null else "Type an amount above 0."
 
 private val FoodEntry.problem get() = if (canBeSaved) null else "That's more than the app can save. Check the amount."
 

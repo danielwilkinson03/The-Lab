@@ -52,7 +52,7 @@ fun rememberFoodLog(): FoodLog {
 
 /** One food: its name, how much and its numbers. Tapping it opens it, and [end] can hold a button of its own. */
 @Composable
-fun FoodRow(entry: FoodEntry, onClick: () -> Unit, modifier: Modifier = Modifier, end: @Composable RowScope.() -> Unit = {}) {
+fun EntryRow(entry: FoodEntry, onClick: () -> Unit, modifier: Modifier = Modifier, end: @Composable RowScope.() -> Unit = {}) {
     Row(
         modifier = modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 60.dp).padding(vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),

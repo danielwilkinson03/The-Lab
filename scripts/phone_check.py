@@ -81,20 +81,39 @@ def main(apk, folder):
         save_picture(pictures / f"phone-{tab.lower()}.png")
         print(f"OK: {tab} opens")
 
-    def button_named(description):
-        return lambda _: next((item for item in screen("content-desc") if item[0] == description), None)
+    def food_steps():
+        """Finds a food in the database that comes with the app, logs it, then logs one with only numbers."""
+        def showing(words):
+            return lambda found: next((item for item in found if words in item[0]), None)
 
-    tap(wait_for("the Food tab is visible", lowest("Food")))
-    tap(wait_for("food can be added", lowest("Add food")))
-    tap(wait_for("quick add is offered", lowest("Quick add")))
-    for key in ["5", "4", "0", "Log"]:
-        tap(wait_for(f"the {key} key is visible", button_named(key)))
-    tap(wait_for("the food is logged", lowest("Done")))
-    wait_for("the log shows the food", lambda found: any(text.startswith("540 kcal") for text, _, _ in found))
-    save_picture(pictures / "phone-food-logged.png")
-    print("OK: food can be logged")
-    tap(wait_for("the Today tab is visible", lowest("Today")))
-    wait_for("Today opens", highest_is("Today"))
+        def button_named(description):
+            return lambda _: next((item for item in screen("content-desc") if item[0] == description), None)
+
+        def type_and_log(number):
+            for key in [*number, "Log"]:
+                tap(wait_for(f"the {key} key is visible", button_named(key)))
+
+        tap(wait_for("the Food tab is visible", lowest("Food")))
+        tap(wait_for("food can be added", lowest("Add food")))
+        tap(wait_for("quick add is offered", lowest("Quick add")))
+        type_and_log("540")
+        wait_for("quick add goes back", lowest("Done"))
+        print("OK: numbers can be logged")
+
+        tap(wait_for("the search box is visible", showing("Food, brand or barcode number")))
+        adb("shell", "input", "text", "chicken%sbreast")
+        started = time.time()
+        food = wait_for("the food is found", showing("Chicken breast, skinless, roasted"))
+        print(f"OK: the first food search finished within {time.time() - started:.0f} seconds, unpacking included")
+        save_picture(pictures / "phone-food-search.png")
+        tap(food)
+        wait_for("its amount page opens", highest_is("How much?"))
+        save_picture(pictures / "phone-food-amount.png")
+        type_and_log("2")
+        tap(wait_for("the food is logged", lowest("Done")))
+        wait_for("the log shows both", lambda found: showing("540 kcal")(found) and showing("Chicken breast")(found))
+        save_picture(pictures / "phone-food-logged.png")
+        print("OK: a food can be searched for and logged")
 
     def backup_steps():
         """Saves a backup and brings it back, through Android's own file screens."""
@@ -117,6 +136,8 @@ def main(apk, folder):
     def habits_count():
         return sum(text == "Habits" for text, _, _ in screen())
 
+    food_steps()
+    tap(wait_for("the Today tab is visible", lowest("Today")))
     tap(wait_for("the settings button is visible", lambda _: lowest("Settings")(screen("content-desc"))))
     wait_for("Settings opens", highest_is("Settings"))
     backup_steps()
