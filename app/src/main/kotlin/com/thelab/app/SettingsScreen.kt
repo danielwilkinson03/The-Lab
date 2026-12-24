@@ -13,6 +13,8 @@ import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSwitchRow
+import com.thelab.food.FoodFeature
+import com.thelab.food.today.FoodWidgetCard
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -55,6 +57,7 @@ fun SettingsScreen(features: List<LabFeature>, navigator: Navigator) {
             LabHint("Let Claude read your numbers, and choose which ones.")
         }
         BackupCard()
+        if (LocalFeatureVisibility.current.isShown(FoodFeature.id)) FoodWidgetCard()
         LabHint("Version ${BuildConfig.VERSION_NAME}")
     }
 }

@@ -125,23 +125,26 @@ fun LabProgress(
                 style = MaterialTheme.typography.titleMedium,
             )
         }
-        if (target != null && target.signum() > 0) {
-            LinearProgressIndicator(
-                progress = { (amount.toFloat() / target.toFloat()).coerceIn(0f, 1f) },
-                // The text above already says this.
-                modifier = Modifier.fillMaxWidth().heightIn(min = 8.dp).clearAndSetSemantics {},
-                color = color,
-                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                strokeCap = StrokeCap.Round,
-                gapSize = 0.dp,
-                drawStopIndicator = {},
-            )
-        }
+        if (target != null && target.signum() > 0) LabBar(amount.toFloat() / target.toFloat(), color)
     }
 }
 
 /** Such as "142.4 / 175.0 g", or "142.4 g" without a target. */
 fun progressText(amount: BigDecimal, target: BigDecimal?, unit: String, decimals: Int): String =
     listOfNotNull(amount, target).joinToString(" / ") { format(it, decimals) } + " $unit"
+
+/** A bar filled up to [share], from 0 to 1. Screen readers skip it, so say the same in words next to it. */
+@Composable
+fun LabBar(share: Float, color: Color = MaterialTheme.colorScheme.primary) {
+    LinearProgressIndicator(
+        progress = { share.coerceIn(0f, 1f) },
+        modifier = Modifier.fillMaxWidth().heightIn(min = 8.dp).clearAndSetSemantics {},
+        color = color,
+        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        strokeCap = StrokeCap.Round,
+        gapSize = 0.dp,
+        drawStopIndicator = {},
+    )
+}
 
 private fun format(value: BigDecimal, decimals: Int): String = "%,.${decimals}f".format(Locale.US, value)

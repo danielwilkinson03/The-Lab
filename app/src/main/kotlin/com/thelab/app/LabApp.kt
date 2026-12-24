@@ -2,11 +2,13 @@ package com.thelab.app
 
 import android.app.Application
 import com.thelab.claude.ClaudeSync
+import com.thelab.food.today.FoodWidgets
 
 /** Runs before any screen, and also when Android starts the app only to work in the background. */
 class LabApp : Application() {
     override fun onCreate() {
         super.onCreate()
         ClaudeSync.of(this).keepUpToDate()
+        FoodWidgets.keepUpToDate(this)
     }
 }

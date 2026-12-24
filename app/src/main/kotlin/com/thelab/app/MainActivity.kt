@@ -1,12 +1,17 @@
 package com.thelab.app
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.thelab.core.FeatureVisibility
 import com.thelab.core.LocalFeatureVisibility
+import com.thelab.core.link
 import com.thelab.core.ui.LabTheme
 import com.thelab.food.FoodFeature
 import com.thelab.habits.HabitsFeature
@@ -17,14 +22,24 @@ import com.thelab.workouts.WorkoutsFeature
 private val features = listOf(FoodFeature, WeightFeature, WorkoutsFeature, HabitsFeature)
 
 class MainActivity : ComponentActivity() {
+    /** Where a widget asked to go, until the app has gone there. */
+    private var link by mutableStateOf<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // When Android brings the app back where it was, the link was already followed.
+        if (savedInstanceState == null) link = intent.link
         val visibility = FeatureVisibility.load(this)
         setContent {
             CompositionLocalProvider(LocalFeatureVisibility provides visibility) {
-                LabTheme { LabShell(features) }
+                LabTheme { LabShell(features, link, onLinkOpened = { link = null }) }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        intent.link?.let { link = it }
     }
 }

@@ -32,6 +32,9 @@ interface LabFeature {
     /** Registers every screen of the feature, [home] included, with `entry<Key> { ... }`. */
     fun EntryProviderScope<NavKey>.screens(navigator: Navigator)
 
+    /** The screen that a widget opens with [link], made by [openAppAt]. `null` when the link isn't this feature's. */
+    fun screenAt(link: String): NavKey? = null
+
     /** What the feature shows on the shared Today screen. */
     @Composable
     fun TodayCard(navigator: Navigator)
@@ -47,6 +50,9 @@ data class FeaturePart(val id: String, val label: String, val description: Strin
 interface Navigator {
     /** Opens a screen on top of the current one, or switches tab when [screen] is a feature's home. */
     fun open(screen: NavKey)
+
+    /** Like [open], but takes the place of a screen of the same kind that was left open on top. */
+    fun openFresh(screen: NavKey) = open(screen)
 
     fun back()
 

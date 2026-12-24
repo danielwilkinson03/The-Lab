@@ -1,6 +1,5 @@
 package com.thelab.food.log
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -13,8 +12,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.thelab.core.Navigator
@@ -190,15 +187,3 @@ private fun DayOptions(shown: DayLog, day: LocalDate, today: LocalDate) {
 }
 
 private fun String.inSentence() = if (this == "Today" || this == "Yesterday" || this == "Tomorrow") lowercase() else this
-
-/** Today's totals, for the Today tab. */
-@Composable
-fun FoodTodayCard() {
-    val targetsShown = isShown(TARGETS_PART)
-    val today = rememberNow().toLocalDate()
-    val (shown, failed) = watch("day-$today", { dayLog(today) })
-    if (failed) LabUnreadable()
-    if (shown != null) DayTotals(shown.food, shown.targets.takeIf { targetsShown })
-    // Keeps the space while loading, so that the cards below don't move away from under a tap.
-    else if (!failed) Column(Modifier.alpha(0f).clearAndSetSemantics {}) { DayTotals(FoodDay(today, DayStatus.MISSING, 0, Nutrients.UNKNOWN, emptyMap()), null) }
-}
