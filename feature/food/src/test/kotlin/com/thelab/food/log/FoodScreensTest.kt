@@ -1,0 +1,370 @@
+package com.thelab.food.log
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import com.thelab.core.Navigator
+import com.thelab.core.data.DayStatus
+import com.thelab.core.data.FOOD_ENTRY
+import com.thelab.core.data.FoodEntry
+import com.thelab.core.data.LabStore
+import com.thelab.core.data.Nutrients
+import com.thelab.core.data.TARGETS
+import com.thelab.core.data.Targets
+import com.thelab.core.data.foodDays
+import com.thelab.core.ui.LabTheme
+import com.thelab.food.FoodFeature
+import com.thelab.food.FoodHome
+import com.thelab.testing.PIXEL_9_PRO
+import com.thelab.testing.saveScreenshot
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import java.time.LocalDate
+
+/** Uses the real screens and the real saved data, at a made-up time. */
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = PIXEL_9_PRO)
+class FoodScreensTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val store = LabStore.of(RuntimeEnvironment.getApplication())
+    private var now = time("08:05")
+
+    private object Screens : Navigator {
+        val stack = mutableStateListOf<NavKey>(FoodHome)
+        override fun open(screen: NavKey) {
+            stack += screen
+        }
+        override fun back() {
+            stack.removeAt(stack.lastIndex)
+        }
+    }
+
+    private fun show(vararg entries: FoodEntry) {
+        runBlocking {
+            store.edit {
+                entries.forEach { add(FOOD_ENTRY, it) }
+                addVersion(TARGETS, Targets(LocalDate.parse("2031-01-01"), Nutrients(2_800_000, 175_000, 340_000, 80_000, null), null, null))
+            }
+        }
+        Screens.stack.apply { clear(); add(FoodHome) }
+        val provider = entryProvider<NavKey> { with(FoodFeature) { screens(Screens) } }
+        compose.setContent {
+            CompositionLocalProvider(LocalNow provides { now }) {
+                LabTheme {
+                    Surface(color = MaterialTheme.colorScheme.background) {
+                        val key = Screens.stack.last()
+                        rememberSaveableStateHolder().SaveableStateProvider("${Screens.stack.size}-$key") { provider(key).Content() }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun waitFor(text: String) =
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty() }
+
+    private fun entries(day: LocalDate = TODAY) = runBlocking { store.read { between(FOOD_ENTRY, day, day) } }.map { it.data }
+    private fun waitForEntries(count: Int, day: LocalDate = TODAY) = compose.waitUntil(10_000) { entries(day).size == count }
+    private fun picture(name: String) = compose.onNode(isRoot()).saveScreenshot(name)
+    private fun type(number: String) = number.forEach {
+        compose.onNodeWithContentDescription(if (it == '.') "Decimal point" else "$it").performClick()
+    }
+
+    private val history = (1L..6L).flatMap {
+        listOf(oats(it, "07:50"), milk(it, "07:52"), chicken(it, "12:30"), rice(it, "12:31"), bar(it, "16:10"))
+    }.toTypedArray()
+
+    private fun saveDay(suffix: String) {
+        now = time("16:05")
+        show(*history, oats(0, "07:55"), milk(0, "07:55"), chicken(0, "12:20"), rice(0, "12:20"))
+        waitFor("Usual around now")
+        waitFor("White rice, cooked")
+        picture("food-day-$suffix")
+        compose.onNodeWithText("Add food").performClick()
+        waitFor("Usual foods")
+        picture("food-add-$suffix")
+    }
+
+    @Test
+    fun light() = saveDay("light")
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun dark() = saveDay("dark")
+
+    @Test
+    fun largeText() {
+        RuntimeEnvironment.setFontScale(1.5f)
+        saveDay("large-text")
+    }
+
+    @Test
+    fun aVeryLongNameLeavesRoomForItsButton() {
+        val long = oats(0, "07:50").copy(name = "Made-up slow cooked beef and barley stew with roasted root vegetables, family size, reduced salt")
+        show(long, long.copy(day = TODAY.minusDays(1), at = time("07:50", TODAY.minusDays(1)).toOffsetDateTime()))
+        waitFor("Made-up slow")
+        compose.onNodeWithText("Add food").performClick()
+        waitFor("Usual foods")
+        compose.onNodeWithContentDescription("Add ${long.name}").performScrollTo().performClick()
+        waitForEntries(2)
+        waitFor("Added Made-up")
+        picture("food-long-name")
+    }
+
+    @Test
+    fun aUsualMealTakesOneTapAndUndoTakesItBack() {
+        show(*history)
+        waitFor("Usual around now")
+        compose.onNodeWithText("Log this meal").performClick()
+        waitForEntries(2)
+        waitFor("Added 2 foods")
+        assertEquals(setOf(oats(0, "08:05"), milk(0, "08:05")), entries().toSet())
+        waitFor("410 / 2,800 kcal")
+        compose.onNodeWithText("Usual around now").assertDoesNotExist()
+        picture("food-usual-meal-logged")
+
+        compose.onNodeWithText("Undo").performClick()
+        waitForEntries(0)
+        waitFor("Usual around now")
+        assertEquals("other days are untouched", 5, entries(TODAY.minusDays(1)).size)
+    }
+
+    @Test
+    fun severalUsualFoodsInARowEachWithOneTap() {
+        show(*history)
+        compose.onNodeWithText("Add food").performClick()
+        waitFor("Usual foods")
+        compose.onNodeWithContentDescription("Add Rolled oats").performScrollTo().performClick()
+        waitForEntries(1)
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText("Added Rolled oats")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithContentDescription("Add Protein bar").performScrollTo().performClick()
+        waitForEntries(2)
+        compose.waitForIdle()
+        picture("food-add-two-ticked")
+        Thread.sleep(700) // Sooner would count as a double tap.
+        compose.onNodeWithContentDescription("Take back Rolled oats").performScrollTo().performClick()
+        waitForEntries(1)
+        assertEquals("Protein bar", entries().single().name)
+        compose.onNodeWithText("Done").performClick()
+        waitFor("210 / 2,800 kcal")
+    }
+
+    @Test
+    fun aUsualFoodWithAnotherAmount() {
+        show(*history)
+        compose.onNodeWithText("Add food").performClick()
+        waitFor("Usual foods")
+        compose.onAllNodesWithText("Rolled oats").fetchSemanticsNodes().let { assertEquals(1, it.size) }
+        compose.onNodeWithText("Rolled oats").performScrollTo().performClick()
+        waitFor("Amount")
+        type("120")
+        compose.onNodeWithContentDescription("Log").performClick()
+        waitForEntries(1)
+        val saved = entries().single()
+        assertEquals(120.0 to 454_800L, saved.amount to saved.energyCal)
+        waitFor("Usual foods")
+    }
+
+    @Test
+    fun aSearchedFoodIsLoggedAndRemembersItsServing() {
+        show()
+        compose.onNodeWithText("Add food").performClick()
+        waitFor("Quick add")
+        fun find() {
+            compose.onNodeWithContentDescription("Search foods").performTextReplacement("chicken breast")
+            compose.waitUntil(20_000) { compose.onAllNodesWithText("Chicken breast, skinless, roasted").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithText("Chicken breast, skinless, roasted").performClick()
+            waitFor("How much?")
+        }
+        find()
+        compose.onNodeWithText("g").performScrollTo().performClick()
+        type("150")
+        compose.onNodeWithContentDescription("Log").performClick()
+        waitForEntries(1)
+        val saved = entries().single()
+        assertEquals(listOf<Any?>(150.0, "g", 150_000L, 247_500L, "usda_reference"), listOf(saved.amount, saved.unit, saved.weightMg, saved.energyCal, saved.source))
+        assertEquals(true, saved.foodId!!.isNotEmpty())
+
+        // The search page kept what was typed. The second time starts from 150 g.
+        waitFor("Chicken breast, skinless, roasted")
+        Thread.sleep(700) // Sooner would count as a double tap.
+        find()
+        compose.onNodeWithContentDescription("Log").performClick()
+        waitForEntries(2)
+        assertEquals(listOf(saved, saved), entries())
+    }
+
+    @Test
+    fun quickAddWorksOutCaloriesAndCanBeChanged() {
+        show()
+        compose.onNodeWithText("Add food").performClick()
+        waitFor("Quick add")
+        compose.onNodeWithText("Quick add").performClick()
+        compose.onNodeWithContentDescription("Log").performClick()
+        waitFor("Type at least one number first.")
+        compose.onNodeWithText("Protein").performClick()
+        type("30.5")
+        compose.onNodeWithText("Carbs").performClick()
+        type("50")
+        waitFor("Calories worked out from the macros: 322 kcal")
+        compose.onNodeWithText("Name (optional)").performTextInput("Office lunch")
+        picture("food-quick-add-name")
+        compose.onNodeWithText("Carbs").performClick()
+        picture("food-quick-add")
+        compose.onNodeWithContentDescription("Log").performClick()
+        waitForEntries(1)
+        assertEquals(Nutrients(322_000, 30_500, 50_000, null, null), entries().single().nutrients)
+        compose.onNodeWithText("Done").performClick()
+
+        waitFor("Office lunch")
+        waitFor("Some food has no value for: fat.")
+        compose.onNodeWithText("Office lunch").performScrollTo().performClick()
+        waitFor("Change entry")
+        compose.onNodeWithText("Calories").performClick()
+        type("400")
+        compose.onNodeWithContentDescription("Save").performClick()
+        compose.waitUntil(10_000) { entries().single().energyCal == 400_000L }
+        waitFor("Changed Office lunch")
+        assertEquals("Office lunch", entries().single().name)
+
+        compose.onNodeWithText("Office lunch").performScrollTo().performClick()
+        waitFor("Delete")
+        compose.onNode(hasText("Delete") and hasClickAction()).performScrollTo().performClick()
+        waitForEntries(0)
+        waitFor("Deleted Office lunch")
+        // Marking the day in between must not take the Undo away.
+        compose.onNode(hasText("I fasted", substring = true)).performScrollTo().performClick()
+        waitFor("Counts as zero")
+        compose.onNodeWithText("Undo").performClick()
+        waitForEntries(1)
+    }
+
+    @Test
+    fun aNamedQuickAddCanBeLoggedAgainWithOtherNumbers() {
+        val lunch = oats(1, "08:00").copy(name = "Office lunch", brand = null, source = QUICK_ADD, amount = null, unit = null, weightMg = null)
+        show(lunch)
+        compose.onNodeWithText("Add food").performClick()
+        waitFor("Office lunch")
+        compose.onNodeWithText("Office lunch").performScrollTo().performClick()
+        waitFor("Name (optional)")
+        type("300")
+        compose.onNodeWithContentDescription("Log").performClick()
+        waitForEntries(1)
+        assertEquals(lunch.copy(day = TODAY, at = now.toOffsetDateTime(), energyCal = 300_000), entries().single())
+        assertEquals(lunch, entries(TODAY.minusDays(1)).single())
+    }
+
+    @Test
+    fun doubleTapsLogOnceAndQuickTapsOnTwoFoodsLogBoth() {
+        show(*history)
+        compose.onNodeWithText("Add food").performClick()
+        waitFor("Usual foods")
+        val plus = listOf("Add Rolled oats", "Add Milk, 2%").map { compose.onNodeWithContentDescription(it).fetchSemanticsNode() }
+        compose.runOnUiThread { (plus + plus).forEach { it.config[SemanticsActions.OnClick].action!!() } }
+        waitForEntries(2)
+        compose.waitForIdle()
+        assertEquals(setOf("Rolled oats", "Milk, 2%"), entries().map { it.name }.toSet())
+        assertEquals(2, entries().size)
+    }
+
+    @Test
+    fun zeroIsNotAnAmount() {
+        show(oats(0, "07:50"))
+        waitFor("Rolled oats")
+        compose.onNodeWithText("Rolled oats").performScrollTo().performClick()
+        waitFor("Amount")
+        type("0")
+        compose.onNodeWithContentDescription("Save").performClick()
+        compose.waitForIdle()
+        waitFor("How much?")
+        assertEquals(oats(0, "07:50"), entries().single())
+    }
+
+    @Test
+    fun breakfastEatenEarlyIsNotOfferedAgain() {
+        now = time("09:10")
+        show(*history, oats(0, "07:20"), milk(0, "07:20"))
+        waitFor("410 / 2,800 kcal")
+        compose.waitForIdle()
+        compose.onNodeWithText("Usual around now").assertDoesNotExist()
+    }
+
+    @Test
+    fun aPageLeftOpenOvernightMovesToTheNewDay() {
+        now = time("21:00")
+        show(oats(0, "07:50"))
+        waitFor("227 / 2,800 kcal")
+        now = time("08:00", TODAY.plusDays(1))
+        compose.mainClock.advanceTimeBy(61_000)
+        waitFor("Nothing logged yet.")
+        waitFor("Copy everything from yesterday")
+    }
+
+    @Test
+    fun copyingYesterdayKeepsTheTimes() {
+        show(*history)
+        waitFor("Copy everything from yesterday")
+        compose.onNodeWithText("Copy everything from yesterday").performScrollTo().performClick()
+        waitForEntries(5)
+        assertEquals(entries(TODAY.minusDays(1)).map { it.nutrients to it.at.toLocalTime() }, entries().map { it.nutrients to it.at.toLocalTime() })
+        waitFor("Copied 5 foods to today")
+    }
+
+    @Test
+    fun anEarlierDayCanBeReadMarkedAndCopiedFrom() {
+        show(*history)
+        compose.onNodeWithContentDescription("Day before").performClick()
+        waitFor("Yesterday")
+        waitFor("White rice, cooked")
+        picture("food-yesterday")
+        compose.onNodeWithContentDescription("Copy 12 PM to today").performScrollTo().performClick()
+        waitForEntries(2)
+        assertEquals(listOf("12:30", "12:31"), entries().map { it.at.toLocalTime().toString() })
+        compose.onNode(hasText("I didn't log everything", substring = true)).performScrollTo().performClick()
+        waitFor("Not everything was logged this day.")
+        val yesterday = TODAY.minusDays(1)
+        assertEquals(DayStatus.PARTIAL, runBlocking { store.read { foodDays(yesterday, yesterday) } }.single().status)
+    }
+
+    @Test
+    fun emptyDaySaysNotLoggedUntilFasted() {
+        show()
+        waitFor("Nothing logged yet.")
+        picture("food-empty")
+        compose.onNode(hasText("I fasted", substring = true)).performClick()
+        waitFor("Fasted")
+        assertEquals(DayStatus.FASTED, runBlocking { store.read { foodDays(TODAY, TODAY) } }.single().status)
+    }
+
+    @Test
+    fun damagedDataIsExplained() {
+        RuntimeEnvironment.getApplication().getDatabasePath("the-lab.db").apply { parentFile!!.mkdirs() }.writeBytes(ByteArray(8192) { 7 })
+        Screens.stack.apply { clear(); add(FoodHome) }
+        compose.setContent { LabTheme { FoodHomeScreen(Screens) } }
+        waitFor("Your saved data can't be read right now.")
+    }
+}

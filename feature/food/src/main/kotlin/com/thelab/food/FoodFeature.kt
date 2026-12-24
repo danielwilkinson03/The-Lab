@@ -1,28 +1,19 @@
 package com.thelab.food
 
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
 import com.thelab.core.ui.LabCard
-import com.thelab.core.ui.LabScreen
-import com.thelab.core.isShown
+import com.thelab.food.log.AddFoodScreen
+import com.thelab.food.log.ChangeEntryScreen
+import com.thelab.food.log.FoodHomeScreen
+import com.thelab.food.log.FoodTodayCard
+import com.thelab.food.log.LogFoodScreen
+import com.thelab.food.log.NumbersScreen
 import com.thelab.food.targets.TARGETS_PART
-import com.thelab.food.targets.TargetsCard
 import com.thelab.food.targets.targetScreens
-import kotlinx.serialization.Serializable
-
-@Serializable
-data object FoodHome : NavKey
-
-@Serializable
-data object FoodSearch : NavKey
-
-/** [id] is a [com.thelab.food.library.Food.id]. */
-@Serializable
-data class FoodAmount(val id: String) : NavKey
 
 object FoodFeature : LabFeature {
     override val id = "food"
@@ -32,27 +23,16 @@ object FoodFeature : LabFeature {
     override val parts = listOf(TARGETS_PART)
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
-        entry<FoodHome> {
-            LabScreen(title = label) {
-                LabCard(title = "Look up a food", icon = R.drawable.ic_search, onClick = { navigator.open(FoodSearch) }) {
-                    Text("Calories and macros for everyday and packaged foods, with no signal needed. Logging isn't built yet.")
-                }
-                if (isShown(TARGETS_PART)) TargetsCard(navigator)
-            }
-        }
-        entry<FoodSearch> {
-            FoodSearchScreen(onBack = navigator::back, onPick = { navigator.open(FoodAmount(it.id)) })
-        }
-        entry<FoodAmount> { key ->
-            FoodById(key.id, onBack = navigator::back) { food ->
-                FoodAmountScreen(food, action = "Done", onBack = navigator::back, onDone = { navigator.back() })
-            }
-        }
+        entry<FoodHome> { FoodHomeScreen(navigator) }
+        entry<AddFood> { AddFoodScreen(it.slot, navigator) }
+        entry<LogFood> { LogFoodScreen(it, navigator) }
+        entry<ChangeEntry> { ChangeEntryScreen(it, navigator) }
+        entry<QuickAdd> { NumbersScreen(record = null, it.slot, navigator, it) }
         targetScreens(navigator)
     }
 
     @Composable
     override fun TodayCard(navigator: Navigator) {
-        LabCard(title = label, icon = icon, onClick = { navigator.open(FoodHome) }) { Text("Look up calories and macros. Logging isn't built yet.") }
+        LabCard(title = label, icon = icon, onClick = { navigator.open(FoodHome) }) { FoodTodayCard() }
     }
 }

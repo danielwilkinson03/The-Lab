@@ -121,9 +121,21 @@ def main(apk, folder):
     log_weight()
 
     def food_steps():
-        """Finds a food in the database that comes with the app, and its numbers."""
+        """Finds a food in the database that comes with the app, logs it, then logs one with only numbers."""
+        def button_named(description):
+            return lambda _: next((item for item in screen("content-desc") if item[0] == description), None)
+
+        def type_and_log(number):
+            for key in [*number, "Log"]:
+                tap(wait_for(f"the {key} key is visible", button_named(key)))
+
         tap(wait_for("the Food tab is visible", lowest("Food")))
-        tap(wait_for("the food search button is visible", has("Look up a food")))
+        tap(wait_for("food can be added", lowest("Add food")))
+        tap(wait_for("quick add is offered", lowest("Quick add")))
+        type_and_log("540")
+        wait_for("quick add goes back", lowest("Done"))
+        print("OK: numbers can be logged")
+
         tap(wait_for("the search box is visible", has("Food, brand or barcode number")))
         adb("shell", "input", "text", "chicken%sbreast")
         started = time.time()
@@ -133,7 +145,11 @@ def main(apk, folder):
         tap(food)
         wait_for("its amount page opens", highest_is("How much?"))
         save_picture(pictures / "phone-food-amount.png")
-        print("OK: a food can be searched for and opened")
+        type_and_log("2")
+        tap(wait_for("the food is logged", lowest("Done")))
+        wait_for("the log shows both", lambda found: has("540 kcal")(found) and has("Chicken breast")(found))
+        save_picture(pictures / "phone-food-logged.png")
+        print("OK: a food can be searched for and logged")
 
     def backup_steps():
         """Saves a backup and brings it back, through Android's own file screens."""

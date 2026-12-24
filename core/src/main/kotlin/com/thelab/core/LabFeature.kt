@@ -48,4 +48,10 @@ interface Navigator {
     fun open(screen: NavKey)
 
     fun back()
+
+    /**
+     * Goes back from [screen] once its work is saved. Does nothing if the owner already left it, so that a slow
+     * save can't close whatever they opened next.
+     */
+    fun close(screen: NavKey) = back()
 }

@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.FoodEntry
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.Nutrients
@@ -35,6 +36,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.time.OffsetDateTime
+import java.time.ZonedDateTime
 
 /** Opens the real app and uses it the way a person would. */
 @RunWith(RobolectricTestRunner::class)
@@ -80,7 +82,9 @@ class AppTest {
     @Test
     fun todayCardOpensItsTabAndBackReturns() {
         assertOnScreen("Today")
-        app.onNode(hasText("Workouts") and hasClickAction() and !isSelectable()).performClick()
+        // The cards above get their real height once saved data is read. A tap before that could land on another card.
+        app.waitUntil(10_000) { app.onAllNodes(hasText("Nothing logged yet.")).fetchSemanticsNodes().isNotEmpty() }
+        app.onNode(hasText("Workouts") and hasClickAction() and !isSelectable()).performScrollTo().performClick()
         assertOnScreen("Workouts")
         app.runOnUiThread { app.activity.onBackPressedDispatcher.onBackPressed() }
         assertOnScreen("Today")
@@ -91,6 +95,29 @@ class AppTest {
         tapTab("Habits")
         app.activityRule.scenario.recreate()
         assertOnScreen("Habits")
+    }
+
+    /** The goal for the food log is 3 taps or fewer, counted from opening the app. */
+    @Test
+    fun aUsualMealTakesTwoTapsFromOpeningTheApp() {
+        val store = LabStore.of(app.activity)
+        val now = ZonedDateTime.now()
+        fun food(name: String, at: ZonedDateTime) = FoodEntry(
+            at.toLocalDate(), at.toOffsetDateTime(), name, null, "made_up", 1.0, "1 cup", null, Nutrients(200_000, 10_000, 20_000, 5_000, null),
+        )
+        runBlocking {
+            store.edit {
+                for (daysAgo in 1L..3L) for (name in listOf("Oats", "Milk")) add(FOOD_ENTRY, food(name, now.minusDays(daysAgo)))
+            }
+        }
+        tapTab("Food")
+        app.waitUntil(10_000) { app.onAllNodes(hasText("Log this meal")).fetchSemanticsNodes().isNotEmpty() }
+        app.onNodeWithText("Log this meal").performClick()
+        app.waitUntil(10_000) { app.onAllNodes(hasText("Added 2 foods")).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(8, runBlocking { store.read { all(FOOD_ENTRY) } }.size)
+        tapTab("Today")
+        app.waitUntil(10_000) { app.onAllNodes(hasText("400 kcal")).fetchSemanticsNodes().isNotEmpty() }
+        app.onNode(isRoot()).saveScreenshot("today-after-logging")
     }
 
     @Test
