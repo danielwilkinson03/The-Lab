@@ -101,6 +101,16 @@ test('days the phone has not sent yet are not called missing', async () => {
   expect(weight.days[0].not_synced).toBe(true);
 });
 
+test('while a full sync is running, nothing is called missing', async () => {
+  const to_rev = records.length;
+  await phone('POST', 'start', { format: 1, sync_id: 'full-again', mode: 'full', from_rev: 0, to_rev, phone_time: '2031-04-06T00:30:00+02:00' });
+  const { food, copy } = await call('get_overview');
+  expect(copy.complete).toBe(false);
+  expect(food.last_7_days).toMatchObject({ days_counted: 0, days_missing: 0 });
+  expect(food.latest_day.status).toBe('not_synced');
+  expect(await call('get_weight_trend', twoWeeks)).toMatchObject({ days_without_a_weigh_in: 0, days: expect.arrayContaining([expect.objectContaining({ not_synced: true })]) });
+});
+
 test('weights keep the owner’s unit when goals are off', async () => {
   await phone('PUT', 'sections', { ...ALL_ON, goals: false });
   expect((await call('get_weight_trend', twoWeeks)).unit).toBe('lb');

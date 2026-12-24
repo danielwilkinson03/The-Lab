@@ -66,7 +66,7 @@ All requests and answers are JSON. All but the first need `Authorization: Bearer
 | `POST /sync/v1/pair` | `setup_code`, `phone_key` | Connects the phone. The phone makes the key: 32 random bytes in base64url without padding, 43 characters. Starts empty, with every switch off |
 | `PUT /sync/v1/sections` | `nutrition`, `weight`, `goals`: true or false | Sets the switches. Off deletes those rows at once. On needs a full sync next |
 | `POST /sync/v1/start` | `format`: 1, `sync_id`, `mode`, `from_rev`, `to_rev`, `phone_time` | Starts a sync, or resumes it if `sync_id` is the one running. Answers with `parts_received` and `received_through` |
-| `POST /sync/v1/records` | `sync_id`, `part`, `records` | Sends part 1, 2, 3 and so on, up to 200 records and 512 KB each. Records go in order of `rev`, then `id`, across the whole sync |
+| `POST /sync/v1/records` | `sync_id`, `part`, `records` | Sends part 1, 2, 3 and so on, up to 200 records and 512 KB each. Records go in order of `rev`, then `kind`, then `id`, across the whole sync |
 | `POST /sync/v1/finish` | `sync_id`, `parts`, `current_rev` | Checks that every part arrived. `current_rev` is the app's counter at this moment. The copy counts as complete only if nothing changed since `start`; if `complete` comes back false, run a normal sync straight away |
 | `GET /sync/v1/status` | | Switches, `synced_rev`, `complete`, `data_as_of`, the running sync and how many records of each kind are held |
 | `POST /sync/v1/sign-in-code` | | Makes the code the owner types when connecting Claude |
@@ -78,9 +78,9 @@ All requests and answers are JSON. All but the first need `Authorization: Bearer
 
 **When something goes wrong**
 - No answer: send the same request again. Every request is safe to repeat.
-- The app was closed halfway: call `start` with the same `sync_id` and revs, then send the records that come after `received_through` (its `rev` and `id`) as part `parts_received` + 1. A record that changed meanwhile has a `rev` above `to_rev`, so leave it for the next sync.
+- The app was closed halfway: call `start` with the same `sync_id` and revs, then send the records that come after `received_through` (its `rev`, `kind` and `id`) as part `parts_received` + 1. A record that changed meanwhile has a `rev` above `to_rev`, so leave it for the next sync.
 - `sync_not_running`: a newer sync or a switch replaced this one. Start again with a new `sync_id`.
-- `not_connected` (401): the key was cancelled by a new setup code or a disconnect. Set the phone up again.
+- `not_connected` (401): the key was cancelled by changing or removing the setup code, or by a disconnect. Deleting the copy still works after the code changed. Set the phone up again.
 
 ## Changing the format
 Adding a kind or a field needs both sides updated, relay first. Anything that changes the meaning of what is already there needs a new `format` number, and the relay must keep accepting the old one until the phone has updated.

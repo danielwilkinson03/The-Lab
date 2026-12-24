@@ -96,12 +96,13 @@ const nutrientMap = (value: (nutrient: keyof Nutrients) => number | null) =>
 function foodDays(
   from: string,
   to: string,
-  lastDay: string,
+  state: State,
   sums: DaySums[],
   marks: { day: string; status: string }[],
 ): FoodDay[] {
   const sumsByDay = new Map(sums.map((row) => [row.day, row]));
   const marksByDay = new Map(marks.map((row) => [row.day, row.status]));
+  const known = (date: string) => state.complete === 1 && date <= lastDayFor(state);
   return [...eachDay(from, to)].map((date) => {
     const sum = sumsByDay.get(date);
     const mark = marksByDay.get(date);
@@ -109,7 +110,7 @@ function foodDays(
       const fasted = mark === 'fasted';
       return {
         date,
-        status: fasted ? 'fasted' : date > lastDay ? 'not_synced' : 'missing',
+        status: fasted ? 'fasted' : known(date) ? 'missing' : 'not_synced',
         entries: 0,
         totals: nutrientMap(() => (fasted ? 0 : null)),
         unknown: {},
@@ -221,7 +222,7 @@ const weightQueries = (db: D1Database, from: string, to: string) => [
 
 // ---- The tools ----
 
-async function getOverview(env: Env) {
+async function getOverview(env: Env, _input: object, retries = 2): Promise<object> {
   const before = await getState(env.DB);
   const today = todayFor(before);
   const lastDay = lastDayFor(before);
@@ -237,6 +238,10 @@ async function getOverview(env: Env) {
        WHERE kind = 'weigh_in' ORDER BY day DESC, sort_at DESC, id DESC LIMIT 1`,
     ),
   ]);
+  // A sync that finished in between moved the days along: read again, so dates and numbers belong together.
+  if (retries > 0 && (todayFor(state) !== today || lastDayFor(state) !== lastDay)) {
+    return getOverview(env, _input, retries - 1);
+  }
   const [sums, marks, , trend, burned, goals, targets, preferenceRows, lastWeighIn] = rows as [
     DaySums[], { day: string; status: string }[], unknown, { day: string; g: number }[],
     { day: string; cal: number }[], Versioned[], Versioned[], { data: string }[], { at: string; g: number }[],
@@ -260,7 +265,7 @@ async function getOverview(env: Env) {
     answer.targets = targetVersion ? showTargets(targetVersion) : null;
   }
   if (isOn(state, 'nutrition')) {
-    const days = foodDays(from, lastDay, lastDay, sums, marks);
+    const days = foodDays(from, lastDay, state, sums, marks);
     const lastDays = (count: number) => ({
       from: addDays(lastDay, -count),
       to: addDays(lastDay, -1),
@@ -307,7 +312,7 @@ async function getNutrition(env: Env, { from, to, by }: { from: string; to: stri
   const today = todayFor(state);
   const lastDay = lastDayFor(state);
   // A day that hasn't happened isn't missing. Meals planned ahead still show.
-  const days = foodDays(from, to, lastDay, sums, marks).filter((d) => d.date <= today || d.entries > 0);
+  const days = foodDays(from, to, state, sums, marks).filter((d) => d.date <= today || d.entries > 0);
   const answer: Record<string, unknown> = { copy: copyStatus(state), today, from, to };
   if (by === 'day') {
     answer.days = days.map((d) => showDay(d, lastDay));
@@ -385,11 +390,12 @@ async function getWeightTrend(env: Env, { from, to }: { from: string; to: string
   const trendByDay = new Map(trend.map((row) => [row.day, row.g]));
   const burnedByDay = new Map(burned.map((row) => [row.day, row.cal]));
   const days = [...eachDay(from, to < today ? to : today)].map((date) => {
+    const known = state.complete === 1 && date <= lastDay;
     const g = trendByDay.get(date);
     const cal = burnedByDay.get(date);
     return {
       date,
-      ...(date > lastDay ? { not_synced: true } : {}),
+      ...(known || byDay.has(date) ? {} : { not_synced: true }),
       weigh_ins: (byDay.get(date) ?? []).map((row) => ({ at: row.at, weight: weight(row.g, unit) })),
       trend: g === undefined ? null : weight(g, unit),
       ...(withBurned ? { estimated_kcal_burned: cal === undefined ? null : kcal(cal) } : {}),
@@ -398,7 +404,7 @@ async function getWeightTrend(env: Env, { from, to }: { from: string; to: string
   return {
     copy: copyStatus(state),
     unit,
-    days_without_a_weigh_in: days.filter((d) => d.date <= lastDay && d.weigh_ins.length === 0).length,
+    days_without_a_weigh_in: days.filter((d) => !d.not_synced && d.weigh_ins.length === 0).length,
     ...(withBurned ? {} : { note: `${OFF_NAMES.nutrition} is switched off, so calories burned is left out.` }),
     days,
   };
@@ -444,7 +450,7 @@ function buildServer(env: Env) {
     'Overview',
     'Goal, current targets, recent food averages, weight trend, estimated calories burned and preferences. Start here.',
     {},
-    getOverview,
+    (env, input) => getOverview(env, input),
   );
   add(
     'get_nutrition',

@@ -29,6 +29,7 @@ export type State = {
   sync_utc_offset_minutes: number | null;
   parts_received: number;
   sync_last_rev: number | null;
+  sync_last_kind: string | null;
   sync_last_id: string | null;
 };
 
@@ -41,9 +42,9 @@ export async function sha256(value: string): Promise<string> {
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
-/** A new setup code in the Cloudflare account cuts off the old phone and Claude at once, before it is used. */
+/** Changing or removing the setup code in the Cloudflare account cuts off the old phone and Claude at once, before a new one is used. */
 export const wasReplaced = async (state: State, env: Env) =>
-  Boolean(env.SETUP_CODE) && (await sha256(env.SETUP_CODE!)) !== state.used_code_hash;
+  !env.SETUP_CODE || (await sha256(env.SETUP_CODE)) !== state.used_code_hash;
 
 /** The only thing the relay ever logs: when, what, and whether it worked. */
 export function log(what: string, ok: boolean) {

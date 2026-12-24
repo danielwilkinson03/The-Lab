@@ -63,7 +63,7 @@ test('a record edited while a sync is cut off does not make the relay skip other
   const { id } = await begin({ to_rev: 4 });
   await phone('POST', 'records', { sync_id: id, part: 1, records: all.slice(0, 2) });
   const { received_through: through, parts_received } = (await begin({ sync_id: id, to_rev: 4 })).body;
-  expect(through).toEqual({ rev: 2, id: 'cut-off-2' });
+  expect(through).toEqual({ rev: 2, kind: 'weigh_in', id: 'cut-off-2' });
   // Record 1 is now rev 5, so it is left for the next sync; the rest follow from where the relay got to.
   const rest = all.slice(1).filter((r) => r.rev > through.rev);
   await phone('POST', 'records', { sync_id: id, part: parts_received + 1, records: rest });
@@ -190,7 +190,25 @@ test('a setup code works once, and a new one cuts the old phone off', async () =
   env.SETUP_CODE = 'short';
   expect((await setUp('short', PHONE_KEY)).status).toBe(403);
   env.SETUP_CODE = undefined;
+  expect((await phone('GET', 'status', undefined, OTHER_KEY)).status).toBe(401);
   expect((await setUp('', PHONE_KEY)).status).toBe(403);
+});
+
+test('a phone that was cut off can still delete the copy', async () => {
+  await syncAll();
+  env.SETUP_CODE = NEW_CODE;
+  expect((await phone('DELETE', 'copy')).status).toBe(200);
+  expect(await rowCount()).toBe(0);
+});
+
+test('records of different kinds can share an id and a rev', async () => {
+  const day = '2031-04-05';
+  const pair = [
+    { kind: 'expenditure_day', id: day, rev: 1, deleted: false, data: { day, energy_cal: 2_500_000 } },
+    { kind: 'weight_trend_day', id: day, rev: 1, deleted: false, data: { day, weight_g: 80000 } },
+  ];
+  for (const partSize of [1, 2]) expect((await sync(pair, { to: 1, partSize })).status).toBe(200);
+  expect(await rowCount()).toBe(2);
 });
 
 test('disconnect deletes everything and can be repeated', async () => {

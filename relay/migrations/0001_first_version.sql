@@ -20,6 +20,7 @@ CREATE TABLE state (
   sync_utc_offset_minutes INTEGER,
   parts_received INTEGER NOT NULL DEFAULT 0,
   sync_last_rev INTEGER,        -- the last record received, where an interrupted sync carries on
+  sync_last_kind TEXT,
   sync_last_id TEXT
 );
 INSERT INTO state (id) VALUES (1);

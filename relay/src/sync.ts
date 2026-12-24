@@ -53,9 +53,11 @@ async function dispatch(route: string, request: Request, env: Env): Promise<obje
   const keyHash = await sha256(/^Bearer (\S+)$/.exec(request.headers.get('Authorization') ?? '')?.[1] ?? '');
   const state = await getState(env.DB);
   if (route === 'DELETE /sync/v1/copy' && keyHash === state.disconnected_key_hash) return { disconnected: true };
-  if (state.key_hash === null || keyHash !== state.key_hash || (await wasReplaced(state, env))) {
-    throw new Refusal(401, 'not_connected', 'This phone is not connected to the relay');
-  }
+  const refused = new Refusal(401, 'not_connected', 'This phone is not connected to the relay');
+  if (state.key_hash === null || keyHash !== state.key_hash) throw refused;
+  // Even a phone that was cut off may delete the copy: that can only take data away.
+  if (route === 'DELETE /sync/v1/copy') return disconnect(env, keyHash);
+  if (await wasReplaced(state, env)) throw refused;
 
   switch (route) {
     case 'GET /sync/v1/status':
@@ -68,10 +70,8 @@ async function dispatch(route: string, request: Request, env: Env): Promise<obje
       return savePart(await readBody(request), env, state);
     case 'POST /sync/v1/finish':
       return finish(await readBody(request), env, keyHash);
-    case 'POST /sync/v1/sign-in-code':
-      return newSignInCode(env, state.pairing_id!);
     default:
-      return disconnect(env, keyHash);
+      return newSignInCode(env, state.pairing_id!);
   }
 }
 
@@ -102,7 +102,7 @@ async function pair(body: unknown, env: Env) {
 }
 
 const CANCEL_SYNC = `sync_id = NULL, sync_from_rev = NULL, sync_to_rev = NULL, sync_started_at = NULL,
-  sync_utc_offset_minutes = NULL, parts_received = 0, sync_last_rev = NULL, sync_last_id = NULL`;
+  sync_utc_offset_minutes = NULL, parts_received = 0, sync_last_rev = NULL, sync_last_kind = NULL, sync_last_id = NULL`;
 const FORGET_SYNC = `synced_rev = NULL, complete = 0, data_as_of = NULL, last_sync_id = NULL, ${CANCEL_SYNC}`;
 
 async function status(env: Env, state: State) {
@@ -121,11 +121,20 @@ async function status(env: Env, state: State) {
   };
 }
 
+type Place = { rev: number; kind: string; id: string };
+const lastReceived = (state: State): Place | null =>
+  state.sync_last_id === null
+    ? null
+    : { rev: state.sync_last_rev!, kind: state.sync_last_kind!, id: state.sync_last_id };
+/** One save can stamp the same rev on many records, so kind and then id settle the order. */
+const comesAfter = (a: Place, b: Place) =>
+  a.rev !== b.rev ? a.rev > b.rev : a.kind !== b.kind ? a.kind > b.kind : a.id > b.id;
+
 /** Where to carry on: everything up to and including `received_through` is saved. */
 const progress = (state: State) => ({
   sync_id: state.sync_id,
   parts_received: state.parts_received,
-  received_through: state.sync_last_id === null ? null : { rev: state.sync_last_rev, id: state.sync_last_id },
+  received_through: lastReceived(state),
 });
 
 async function setSections(body: unknown, env: Env, keyHash: string) {
@@ -165,7 +174,7 @@ async function start(body: unknown, env: Env, keyHash: string) {
   const [saved] = await env.DB.batch([
     env.DB.prepare(
       `UPDATE state SET sync_id = ?2, sync_from_rev = ?3, sync_to_rev = ?4, sync_started_at = ?5,
-         sync_utc_offset_minutes = ?6, parts_received = 0, sync_last_rev = NULL, sync_last_id = NULL, complete = 0,
+         sync_utc_offset_minutes = ?6, parts_received = 0, sync_last_rev = NULL, sync_last_kind = NULL, sync_last_id = NULL, complete = 0,
          synced_rev = CASE WHEN ?7 THEN NULL ELSE synced_rev END
        WHERE key_hash = ?1 AND (?7 OR synced_rev = ?3)`,
     ).bind(
@@ -205,12 +214,9 @@ async function savePart(body: unknown, env: Env, state: State) {
     throw new Refusal(409, 'wrong_part', `Expected part ${state.parts_received + 1}`);
   }
   // In order, a sync that was cut off can carry on from the last record without skipping any.
-  let previous =
-    part.part === state.parts_received || state.sync_last_id === null
-      ? null
-      : { rev: state.sync_last_rev!, id: state.sync_last_id };
+  let previous = part.part === state.parts_received ? null : lastReceived(state);
   for (const [index, record] of records.entries()) {
-    if (previous && !(record.rev > previous.rev || (record.rev === previous.rev && record.id > previous.id))) {
+    if (previous && !comesAfter(record, previous)) {
       throw new Refusal(400, 'wrong_order', `records.${index} does not come after the one before it`);
     }
     previous = record;
@@ -236,9 +242,10 @@ async function savePart(body: unknown, env: Env, state: State) {
     env.DB.prepare(
       `UPDATE state SET sync_last_rev = CASE WHEN ?1 > parts_received THEN ?3 ELSE sync_last_rev END,
          sync_last_id = CASE WHEN ?1 > parts_received THEN ?4 ELSE sync_last_id END,
+         sync_last_kind = CASE WHEN ?1 > parts_received THEN ?5 ELSE sync_last_kind END,
          parts_received = MAX(parts_received, ?1)
        WHERE sync_id = ?2`,
-    ).bind(part.part, part.sync_id, last.rev, last.id),
+    ).bind(part.part, part.sync_id, last.rev, last.id, last.kind),
   ]);
   if (saved!.meta.changes === 0) requireRunning(await getState(env.DB), part.sync_id);
   return { parts_received: part.part };
