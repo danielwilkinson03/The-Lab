@@ -9,11 +9,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -24,6 +26,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.thelab.core.LocalUnsavedWork
 import com.thelab.core.Navigator
 import com.thelab.core.data.EXERCISE_SETTINGS
 import com.thelab.core.data.LabStore
@@ -92,6 +95,8 @@ internal fun WorkoutScreen(key: DoWorkout, navigator: Navigator) {
     var field by rememberSaveable { mutableStateOf(SetField.WEIGHT) }
     val edited = editing?.let { setId -> workout.exerciseOf(setId)?.let { exercise -> exercise to exercise.sets.first { it.id == setId } } }
     val typing = edited?.let { (exercise, set) -> rememberSetTyping(exercise, set, shown.unit) }
+    // The functions below are passed on as lambdas, never as ::references. Those count as unchanged when what they use
+    // changes, so a card would go on calling an old one that knows nothing of what was typed since.
 
     /** Keeps what was typed, unless a set that was done would end up without its numbers. */
     fun keepTyped() {
@@ -112,7 +117,37 @@ internal fun WorkoutScreen(key: DoWorkout, navigator: Navigator) {
         keepTyped()
         editing = null
     }
-    BackHandler(enabled = typing != null, onBack = ::closeEditor)
+
+    /** Logs the set being typed, or goes to the number that is still missing. */
+    fun logTyped(typing: SetTyping) {
+        typing.missing?.let { missing ->
+            field = missing
+            return
+        }
+        val numbers = typing.numbers
+        val setId = typing.set.id
+        editing = null
+        log.change(id, "Logged ${typing.set.with(numbers).text(typing.exercise.exercise.tracking, shown.unit)}") {
+            it.withNumbers(setId, numbers).logged(setId, now())
+        }
+    }
+
+    fun check(exercise: WorkoutExercise, set: WorkoutSet) {
+        val here = typing?.takeIf { it.set.id == set.id }
+        when {
+            set.doneAt != null -> {
+                if (here != null) closeEditor()
+                log.change(id, "Took back ${exercise.nameOf(set)} of ${exercise.exercise.name}") { it.untick(set.id) }
+            }
+            // What is on the number pad counts, not what was there before.
+            here != null -> logTyped(here)
+            exercise.isReady(set) -> log.change(id, "Logged ${set.text(exercise.exercise.tracking, shown.unit)}") { it.tick(set.id, now()) }
+            else -> edit(set, exercise.firstMissing(set))
+        }
+    }
+    // Tapping the tab closes the number pad first, which saves what was typed.
+    if (typing != null) InsteadOfLeaving { closeEditor() }
+    BackHandler(enabled = typing != null, onBack = { closeEditor() })
 
     LabScreen(
         title = workout.name,
@@ -125,18 +160,7 @@ internal fun WorkoutScreen(key: DoWorkout, navigator: Navigator) {
                 SetEditor(
                     typing, field, workout.gymId,
                     onField = { field = it },
-                    onDone = {
-                        val numbers = typing.numbers
-                        val setId = typing.set.id
-                        if (typing.set.doneAt == null) {
-                            log.change(id, "Logged ${typing.set.with(numbers).text(typing.exercise.exercise.tracking, shown.unit)}") {
-                                it.withNumbers(setId, numbers).logged(setId, now())
-                            }
-                            editing = null
-                        } else {
-                            closeEditor()
-                        }
-                    },
+                    onDone = { if (typing.set.doneAt == null) logTyped(typing) else closeEditor() },
                     onType = { type -> log.change(id, "Changed the type of set") { it.withType(typing.set.id, type) } },
                     onRemove = {
                         editing = null
@@ -145,7 +169,7 @@ internal fun WorkoutScreen(key: DoWorkout, navigator: Navigator) {
                 )
             } else {
                 UndoLine(id)
-                if (goingOn) NextUp(record, shown.unit, onEdit = ::edit, onFinish = { navigator.open(FinishWorkout(id)) })
+                if (goingOn) NextUp(record, shown.unit, onEdit = { set, at -> edit(set, at) }, onFinish = { navigator.open(FinishWorkout(id)) })
             }
         },
     ) {
@@ -156,7 +180,8 @@ internal fun WorkoutScreen(key: DoWorkout, navigator: Navigator) {
         for (exercise in workout.exercises) {
             ExerciseCard(
                 exercise, record, shown.unit, lastTimes[exercise.id], shown.notes[exercise.exerciseId],
-                next = next, editing = editing.takeIf { typing != null }, editedField = field, navigator = navigator, onEdit = ::edit,
+                next = next, editing = editing.takeIf { typing != null }, editedField = field, navigator = navigator, onEdit = { set, at -> edit(set, at) },
+                onCheck = { check(exercise, it) }, onMenu = { closeEditor() },
             )
         }
         LabSecondaryButton("Add exercise", onClick = {
@@ -173,6 +198,18 @@ internal fun WorkoutScreen(key: DoWorkout, navigator: Navigator) {
             if (!shown.otherGoingOn) LabSecondaryButton("Go on with this workout", onClick = { log.goOn(id) })
             LabSecondaryButton("Delete this workout", onClick = { log.delete(id) {} })
         }
+    }
+}
+
+/** While this is on screen, a tap on the tab that is already open does [action] instead of closing everything in it. */
+@Composable
+internal fun InsteadOfLeaving(action: () -> Unit) {
+    val unsaved = LocalUnsavedWork.current
+    val latest by rememberUpdatedState(action)
+    DisposableEffect(unsaved) {
+        val ask = { latest() }
+        unsaved.add(ask)
+        onDispose { unsaved.remove(ask) }
     }
 }
 

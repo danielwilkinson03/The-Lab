@@ -46,7 +46,6 @@ import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.Workout
 import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.WorkoutSet
-import com.thelab.core.data.isReady
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabIconButton
@@ -68,11 +67,13 @@ internal fun ExerciseCard(
     editedField: SetField,
     navigator: Navigator,
     onEdit: (WorkoutSet, SetField) -> Unit,
+    onCheck: (WorkoutSet) -> Unit,
+    onMenu: () -> Unit,
 ) {
     val log = rememberWorkoutLog()
     val today = rememberToday()
     val aim = exercise.sharedAim(unit)
-    LabCard(exercise.exercise.name, actions = { ExerciseMenu(exercise, record, unit, navigator) }) {
+    LabCard(exercise.exercise.name, actions = { ExerciseMenu(exercise, record, unit, navigator, onMenu) }) {
         val partners = record.data.exercises.filter { exercise.superset != null && it.superset == exercise.superset && it.id != exercise.id }
         if (partners.isNotEmpty()) LabHint("Superset with ${partners.joinToString(" and ") { it.exercise.name }}")
         aim?.let { Text(it) }
@@ -81,13 +82,7 @@ internal fun ExerciseCard(
         lastTime?.let { LabHint(it.text(exercise.exercise.tracking, unit, today)) }
         AdviceLine(exercise, record)
         for (set in exercise.sets) {
-            SetRow(exercise, set, unit, aim == null, isNext = set.id == next, isEditing = set.id == editing, editedField, onEdit = { onEdit(set, it) }, onCheck = {
-                when {
-                    set.doneAt != null -> log.change(record.id, "Took back ${exercise.nameOf(set)} of ${exercise.exercise.name}") { it.untick(set.id) }
-                    exercise.isReady(set) -> log.change(record.id, "Logged ${set.text(exercise.exercise.tracking, unit)}") { it.tick(set.id, now()) }
-                    else -> onEdit(set, exercise.firstMissing(set))
-                }
-            })
+            SetRow(exercise, set, unit, aim == null, isNext = set.id == next, isEditing = set.id == editing, editedField, onEdit = { onEdit(set, it) }, onCheck = { onCheck(set) })
         }
         TextButton(onClick = { log.change(record.id, "Added a set to ${exercise.exercise.name}") { it.addSet(exercise.id) } }, Modifier.heightIn(min = 48.dp)) {
             Text("Add set")
@@ -190,7 +185,7 @@ private fun CheckButton(done: Boolean, isNext: Boolean, set: String, onClick: ()
 
 /** Everything that can be changed about an exercise for today. The finish page offers to keep it in the program. */
 @Composable
-private fun ExerciseMenu(exercise: WorkoutExercise, record: Record<Workout>, unit: WeightUnit, navigator: Navigator) {
+private fun ExerciseMenu(exercise: WorkoutExercise, record: Record<Workout>, unit: WeightUnit, navigator: Navigator, onOpen: () -> Unit) {
     val log = rememberWorkoutLog()
     val name = exercise.exercise.name
     val workout = record.data
@@ -200,7 +195,10 @@ private fun ExerciseMenu(exercise: WorkoutExercise, record: Record<Workout>, uni
     fun change(text: String, change: (Workout) -> Workout) = log.change(record.id, text) { change(it) }
 
     Box {
-        LabIconButton(R.drawable.ic_more, "Change $name", onClick = { open = true })
+        LabIconButton(R.drawable.ic_more, "Change $name", onClick = {
+            onOpen()
+            open = true
+        })
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             @Composable
             fun item(text: String, onClick: () -> Unit) = DropdownMenuItem(text = { Text(text) }, onClick = {

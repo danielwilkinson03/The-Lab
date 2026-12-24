@@ -207,6 +207,56 @@ class WorkoutScreensTest {
     }
 
     @Test
+    fun aNewWeightReachesTheNextSetWithoutClosingTheNumberPad() {
+        history()
+        show()
+        tap("Start Upper A")
+        press("Weight of set 1: 80 kg", "8", "5", "Reps of set 2: 9 reps")
+        waitFor("Bench press, set 2")
+        compose.waitUntil(10_000) { current().exercises[0].sets.map { it.weightG } == listOf(85_000L, 85_000L, 85_000L) }
+        press("Weight of set 2: 85 kg", "Log")
+        compose.waitUntil(10_000) { done().size == 1 }
+        assertEquals(listOf(85_000L to 9L), done())
+    }
+
+    @Test
+    fun theTickCountsWhatWasJustTyped() {
+        history()
+        show()
+        tap("Start Upper A")
+        press("Weight of set 1: 80 kg", "8", "5", "Log set 1 of Bench press")
+        compose.waitUntil(10_000) { done().size == 1 }
+        assertEquals(listOf(85_000L to 10L), done())
+        waitFor("Log 85 kg × 9")
+    }
+
+    @Test
+    fun openingTheMenuKeepsWhatWasTyped() {
+        history()
+        show()
+        tap("Start Upper A")
+        press("Weight of set 1: 80 kg", "8", "5", "Change Bench press")
+        compose.waitUntil(10_000) { current().exercises[0].sets[0].weightG == 85_000L }
+        waitFor("Swap for another exercise")
+        waitFor("Log 85 kg × 10")
+    }
+
+    @Test
+    fun aNoteTypedOnTheFinishPageSurvivesGoingBack() {
+        history()
+        show()
+        tap("Start Upper A")
+        tap("Log 80 kg × 10")
+        compose.waitUntil(10_000) { done().size == 1 }
+        scrollAndTap("Finish workout")
+        waitFor("Note (optional)")
+        compose.onNode(hasText("Note (optional)")).performTextInput("Good day")
+        press("Back")
+        compose.waitUntil(10_000) { current().note == "Good day" }
+        waitFor("1 of 7 sets done")
+    }
+
+    @Test
     fun aMistakeCanBeTakenBackOnItsOwnRow() {
         history()
         show()

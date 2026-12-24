@@ -1,7 +1,9 @@
 package com.thelab.workouts.session
 
 import com.thelab.core.data.Exercise
+import com.thelab.core.data.PlannedSet
 import com.thelab.core.data.SetType
+import com.thelab.core.data.Tracking
 import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.Workout
 import com.thelab.core.data.WorkoutExercise
@@ -105,6 +107,13 @@ internal fun Workout.addExercise(exercise: WorkoutExercise) = copy(exercises = e
 
 internal fun Workout.removeExercise(id: String) = copy(exercises = exercises.filter { it.id != id }).tidy()
 
+/** The plan of a set once another exercise takes over. A weight never fits both, and reps only if both count them. */
+internal fun PlannedSet.forSwap(old: Exercise, new: Exercise): PlannedSet {
+    val counted = setOf(Tracking.WEIGHT_REPS, Tracking.BODYWEIGHT_REPS)
+    val alike = old.tracking == new.tracking || (old.tracking in counted && new.tracking in counted)
+    return if (alike) copy(weightG = null) else PlannedSet(type)
+}
+
 /**
  * Puts another exercise in the place of the one with [id]. Sets that were already done stay what they were, and the
  * new exercise then takes over the rest. [fill] looks up the numbers for the new one.
@@ -114,7 +123,7 @@ internal fun Workout.swap(id: String, newId: String, new: Exercise, fill: (Worko
     if (place < 0) return this
     val old = exercises[place]
     val (done, rest) = old.sets.partition { it.doneAt != null }
-    val swapped = old.copy(exerciseId = newId, exercise = new, sets = rest.map { it.with(SetNumbers()) })
+    val swapped = old.copy(exerciseId = newId, exercise = new, sets = rest.map { it.with(SetNumbers()).copy(id = newId(), plan = it.plan?.forSwap(old.exercise, new)) })
     val both = if (done.isEmpty()) {
         listOf(fill(swapped))
     } else {
