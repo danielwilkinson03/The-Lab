@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.food.custom.MyFoodsTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-24T23:16:02.571Z" hostname="runnervmdxvd2" time="89.351">
+  <properties/>
+  <testcase name="listInLight" classname="com.thelab.food.custom.MyFoodsTest" time="0.607"/>
+  <testcase name="largeTextStillFits" classname="com.thelab.food.custom.MyFoodsTest" time="2.517"/>
+  <testcase name="leavingAsksOnlyWhenSomethingWasTyped" classname="com.thelab.food.custom.MyFoodsTest" time="1.941"/>
+  <testcase name="anUnknownBarcodeBecomesAFoodThatIsFoundNextTime" classname="com.thelab.food.custom.MyFoodsTest" time="19.237"/>
+  <testcase name="aDeletedFoodCanBeBroughtBack" classname="com.thelab.food.custom.MyFoodsTest" time="2.882"/>
+  <testcase name="leavingStillAsksAfterAddingAnIngredient" classname="com.thelab.food.custom.MyFoodsTest" time="2.115"/>
+  <testcase name="listInDark" classname="com.thelab.food.custom.MyFoodsTest" time="0.468"/>
+  <testcase name="aNumberThatIsFarTooLargeIsNotSavedAndSaysSo" classname="com.thelab.food.custom.MyFoodsTest" time="3.406"/>
+  <testcase name="editingARecipeLeavesPastEntriesUnchanged" classname="com.thelab.food.custom.MyFoodsTest" time="8.202"/>
+  <testcase name="aRecipeCanMixDatabaseFoodsWithOneTypedInOnTheSpot" classname="com.thelab.food.custom.MyFoodsTest" time="41.158"/>
+  <testcase name="aDoubleTapSavesOnce" classname="com.thelab.food.custom.MyFoodsTest" time="4.63"/>
+  <testcase name="whatWasFoundOnlineIsOnlySavedAfterACheck" classname="com.thelab.food.custom.MyFoodsTest" time="2.165"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>
