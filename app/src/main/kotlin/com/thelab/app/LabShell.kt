@@ -56,7 +56,7 @@ fun LabShell(features: List<LabFeature>, link: String? = null, onLinkOpened: () 
         features.filter { visibility.isShown(it.id) }.forEach { feature ->
             feature.screenAt(link)?.let { screen ->
                 navigator.open(feature.home)
-                navigator.open(screen)
+                navigator.openFresh(screen)
             }
         }
         onLinkOpened()
@@ -132,6 +132,12 @@ private class TabNavigator(
             // A quick double tap must not open the same screen twice.
             stacks[tab].last() != screen -> stacks[tab].add(screen)
         }
+    }
+
+    override fun openFresh(screen: NavKey) {
+        val stack = stacks[tab]
+        if (screen !in homes) while (stack.size > 1 && stack.last()::class == screen::class) stack.removeAt(stack.lastIndex)
+        open(screen)
     }
 
     override fun close(screen: NavKey) {

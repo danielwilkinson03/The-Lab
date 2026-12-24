@@ -246,6 +246,16 @@ def main(apk, folder):
     wait_for("Settings opens", highest_is("Settings"))
     adb("shell", "input", "swipe", "500", "1900", "500", "300", "300")
     widget_steps()
+
+    # Opened by a widget first, then by its icon: there must be one copy, still showing the same page.
+    adb("shell", "am", "force-stop", PACKAGE)
+    adb("shell", "am", "start", "-W", "-a", "com.thelab.OPEN", "-d", "the-lab:food/add", "-n", f"{PACKAGE}/.MainActivity")
+    wait_for("the widget's link opens Add food", lowest("Quick add"))
+    adb("shell", "input", "keyevent", "KEYCODE_HOME")
+    time.sleep(1)
+    adb("shell", "am", "start", "-W", "-f", "0x10200000", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-n", f"{PACKAGE}/.MainActivity")
+    wait_for("the app's icon goes back to the same page", lowest("Quick add"))
+    print("OK: the widget and the icon open the same copy of the app")
     if adb("logcat", "-d", "-b", "crash").strip():
         raise SystemExit("FAILED: the app crashed.\n" + adb("logcat", "-d", "-b", "crash"))
 

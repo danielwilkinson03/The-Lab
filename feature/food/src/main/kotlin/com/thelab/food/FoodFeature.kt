@@ -35,7 +35,7 @@ object FoodFeature : LabFeature {
 
     override fun screenAt(link: String): NavKey? = when (link) {
         FOOD_LINK -> FoodHome
-        ADD_FOOD_LINK -> AddFood()
+        ADD_FOOD_LINK -> AddFood.now()
         else -> null
     }
 

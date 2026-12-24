@@ -61,7 +61,7 @@ fun FoodTodayCards(navigator: Navigator) {
             onClick = {
                 // The food log goes underneath, because that is where a new entry shows up and can be undone.
                 navigator.open(FoodHome)
-                navigator.open(AddFood())
+                navigator.openFresh(AddFood.now())
             },
             modifier = Modifier.padding(top = 8.dp),
         )

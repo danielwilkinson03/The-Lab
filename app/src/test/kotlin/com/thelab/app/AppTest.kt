@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.isRoot
@@ -143,6 +144,24 @@ class AppTest {
         waitFor("Quick add")
         app.runOnUiThread { app.activity.onBackPressedDispatcher.onBackPressed() }
         app.onNodeWithText("Peanut bar").assertIsDisplayed()
+    }
+
+    /** Otherwise the food would land on the day that was chosen last time. */
+    @Test
+    fun theWidgetsButtonForgetsTheDayChosenOnAPageLeftOpen() {
+        fun tapWidget() = app.activityRule.scenario.onActivity {
+            InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(it, shadowOf(openAppAt(it, "the-lab:food/add")).savedIntent)
+        }
+        tapWidget()
+        waitFor("Quick add")
+        app.onNodeWithContentDescription("Day: Today").performClick()
+        app.onNodeWithText("Yesterday").performClick()
+        app.onNodeWithContentDescription("Day: Yesterday").assertIsDisplayed()
+        tapWidget()
+        app.waitUntil(10_000) { app.onAllNodes(hasContentDescription("Day: Today")).fetchSemanticsNodes().isNotEmpty() }
+        // The page left open is gone, so one step back is the log.
+        app.runOnUiThread { app.activity.onBackPressedDispatcher.onBackPressed() }
+        assertOnScreen("Food")
     }
 
     @Test

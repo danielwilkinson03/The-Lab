@@ -184,7 +184,7 @@ class TodayAndWidgetTest {
         show { TodayCard() }
         waitFor("Up to 1,550 kcal left")
         waitFor("numbers missing")
-        assertEquals(listOf("1,550", "kcal left at most"), widget(180, 200).words().take(2))
+        assertEquals(listOf("≤ 1,550", "kcal left"), widget(180, 200).words().take(2))
         assertTrue("≤ 176.1 g left" in widget(380, 200).words())
     }
 
@@ -204,8 +204,9 @@ class TodayAndWidgetTest {
         show { TodayCard() }
         waitFor("kcal left")
         compose.onNodeWithText("Add food").performClick()
-        assertEquals(listOf(FoodHome, AddFood()), opened)
-        assertEquals(AddFood(), FoodFeature.screenAt(ADD_FOOD_LINK))
+        assertEquals(FoodHome, opened.first())
+        assertEquals(AddFood(), (opened.last() as AddFood).copy(opened = 0))
+        assertTrue(FoodFeature.screenAt(ADD_FOOD_LINK) is AddFood)
         assertEquals(FoodHome, FoodFeature.screenAt(FOOD_LINK))
     }
 

@@ -45,6 +45,9 @@ internal data class Left(val nutrient: Nutrient, val eaten: BigDecimal?, val tar
     /** Such as "42.3 g left", "up to 42.3 g left" or "at least 5.0 g over". */
     val text = if (number == null) "not known" else "${if (isMost) "up to " else if (isLeast) "at least " else ""}$number $meaning"
 
+    /** For the widget, where words like "up to" would be cut off: such as "42.3", "≤ 42.3" or "≥ 5.0". */
+    val short = if (number == null) "–" else "${if (isMost) "≤ " else if (isLeast) "≥ " else ""}$number"
+
     /** Such as "1,650 of 2,500 kcal eaten". `null` when either is missing. */
     val eatenText = if (left == null) null else "${format(eaten!!)} of ${format(target!!)} $unit eaten"
 

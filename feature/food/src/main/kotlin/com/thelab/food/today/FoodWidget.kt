@@ -115,8 +115,8 @@ object FoodWidgets {
     private fun numbers(app: Context, layout: Int, day: DayFood, macros: Set<Nutrient>) = RemoteViews(app.packageName, layout).apply {
         val lines = day.left()
         val calories = lines.first()
-        setTextViewText(R.id.calories, calories.number ?: "–")
-        setTextViewText(R.id.calories_meaning, calories.meaning + if (calories.isMost) " at most" else if (calories.isLeast) " at least" else "")
+        setTextViewText(R.id.calories, calories.short)
+        setTextViewText(R.id.calories_meaning, calories.meaning)
         setProgressBar(R.id.calories_bar, FULL, (calories.share * FULL).toInt(), false)
         setTextViewText(
             R.id.status,
@@ -135,8 +135,7 @@ object FoodWidgets {
                 Nutrient.CARBS -> R.id.carbs to R.id.carbs_bar
                 else -> R.id.fat to R.id.fat_bar
             }
-            val sign = if (line.isMost) "≤ " else if (line.isLeast) "≥ " else ""
-            setTextViewText(text, line.number?.let { "$sign$it ${line.meaning}" } ?: "–")
+            setTextViewText(text, if (line.number == null) line.short else "${line.short} ${line.meaning}")
             setProgressBar(bar, FULL, (line.share * FULL).toInt(), false)
         }
         setOnClickPendingIntent(android.R.id.background, openAppAt(app, FOOD_LINK))

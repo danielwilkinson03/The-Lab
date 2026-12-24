@@ -51,6 +51,9 @@ interface Navigator {
     /** Opens a screen on top of the current one, or switches tab when [screen] is a feature's home. */
     fun open(screen: NavKey)
 
+    /** Like [open], but takes the place of a screen of the same kind that was left open on top. */
+    fun openFresh(screen: NavKey) = open(screen)
+
     fun back()
 
     /**
