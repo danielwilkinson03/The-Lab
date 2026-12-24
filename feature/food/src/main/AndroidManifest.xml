@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Only for scanning barcodes. Android asks the owner the first time, and typing the number works without it. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Only for looking up an unknown barcode on Open Food Facts. docs/SECURITY.md says what may use the internet. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+
+</manifest>
