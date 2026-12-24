@@ -15,7 +15,7 @@ data object WorkoutsHome : NavKey
 @Serializable
 data object Exercises : NavKey
 
-/** One exercise: its muscles, the owner's note and, later, its history. */
+/** One exercise: its muscles, the owner's note and its history. */
 @Serializable
 data class ExerciseInfo(val exerciseId: String) : NavKey
 

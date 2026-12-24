@@ -49,6 +49,17 @@ def wait_for(description, condition, seconds=60):
     raise SystemExit(f"FAILED: {description}. On screen: {[text for text, _, _ in found]}")
 
 
+def scroll_to(description, condition, up=False):
+    """Swipes until it is on screen, so that a longer page doesn't break the steps after it."""
+    for _ in range(8):
+        time.sleep(1)
+        if condition(screen()):
+            break
+        start, end = ("700", "1700") if up else ("1700", "700")
+        adb("shell", "input", "swipe", "500", start, "500", end, "500")
+    return wait_for(description, condition)
+
+
 def lowest(label):
     """The tab bar is at the bottom, so the lowest match is the tab."""
     return lambda found: max((item for item in found if item[0] == label), key=lambda item: item[2], default=None)
@@ -108,7 +119,7 @@ def main(apk, folder):
 
     def claude_steps():
         """Tries to connect to an address that can't exist, which uses the phone's real key storage and network code."""
-        tap(wait_for("the Claude connection card is visible", highest("Claude connection")))
+        tap(scroll_to("the Claude connection card is visible", has("Let Claude read your numbers")))
         wait_for("the Claude connection opens", highest("What Claude can read"))
         save_picture(pictures / "phone-claude-connection.png")
         tap_box(wait_for("the Address box is visible", highest("Address")))
@@ -119,7 +130,7 @@ def main(apk, folder):
         wait_for("the app says it can't be reached", lambda found: any("couldn't be reached" in text for text, _, _ in found))
         save_picture(pictures / "phone-claude-unreachable.png")
         tap(wait_for("the back button is visible", lambda _: lowest("Back")(screen("content-desc"))))
-        wait_for("Settings opens again", highest_is("Settings"))
+        wait_for("Settings opens again", has("Let Claude read your numbers"))
         print("OK: the Claude connection explains an address that can't be reached")
 
     def has(words):
@@ -203,11 +214,11 @@ def main(apk, folder):
         def button(label):
             return lambda found: next((item for item in found if item[0].lower() == label.lower()), None)
 
-        tap(wait_for("the backup button is visible", button("Save a backup")))
+        tap(scroll_to("the backup button is visible", button("Save a backup")))
         tap(wait_for("Android asks where to save", button("Save")))
         wait_for("the backup is saved", button("Backup saved and checked."))
         save_picture(pictures / "phone-backup.png")
-        tap(wait_for("the restore button is visible", button("Restore a backup")))
+        tap(scroll_to("the restore button is visible", button("Restore a backup")))
         tap(wait_for("the backup file is listed", has("the-lab-backup-")))
         tap(wait_for("the app asks before restoring", button("Restore")))
         wait_for("the restore finishes", has("nothing to restore"))
@@ -284,11 +295,10 @@ def main(apk, folder):
     tap(wait_for("the settings button is visible", lambda _: lowest("Settings")(screen("content-desc"))))
     wait_for("Settings opens", highest_is("Settings"))
     claude_steps()
-    adb("shell", "input", "swipe", "500", "1500", "500", "300", "300")
     backup_steps()
-    adb("shell", "input", "swipe", "500", "700", "500", "1900", "300")
     # The switch is the highest "Habits" on screen; the tab is below it.
-    tap(wait_for("the Habits switch is visible", lambda found: next((i for i in found if i[0] == "Habits"), None)))
+    both = lambda found: len([item for item in found if item[0] == "Habits"]) == 2 and highest("Habits")(found)
+    tap(scroll_to("the Habits switch is visible", both, up=True))
     wait_for("hiding Habits removes its tab", lambda _: habits_count() == 1)
     save_picture(pictures / "phone-settings.png")
     print("OK: Habits can be hidden")

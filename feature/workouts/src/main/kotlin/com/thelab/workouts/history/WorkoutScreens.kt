@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -113,7 +112,7 @@ internal fun SetLines(exercise: WorkoutExercise, sets: List<WorkoutSet>, unit: W
     var number = 0
     for (set in sets) {
         val label = when (set.type) {
-            SetType.WORKING -> "${++number}"
+            SetType.WORKING -> "Set ${++number}"
             SetType.WARM_UP -> "Warm-up"
             SetType.DROP -> "Drop set"
             SetType.REST_PAUSE -> "Rest-pause"
@@ -139,8 +138,12 @@ private fun Best.recordText(tracking: Tracking, set: WorkoutSet) = when (this) {
 
 /** A label with a number at the end of the line, and an optional [hint] below the label. */
 @Composable
-internal fun Line(label: String, value: String, hint: String? = null, divided: Boolean = false, onClick: (() -> Unit)? = null) {
-    if (divided) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+internal fun Line(label: String, value: String, hint: String? = null) =
+    Line(label, hint) { Text(value, style = MaterialTheme.typography.titleMedium) }
+
+/** Like the other [Line], with anything at its [end]. */
+@Composable
+internal fun Line(label: String, hint: String?, onClick: (() -> Unit)? = null, end: @Composable () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -154,6 +157,6 @@ internal fun Line(label: String, value: String, hint: String? = null, divided: B
             Text(label, style = MaterialTheme.typography.bodyLarge)
             if (hint != null) LabHint(hint)
         }
-        Text(value, style = MaterialTheme.typography.titleMedium)
+        end()
     }
 }

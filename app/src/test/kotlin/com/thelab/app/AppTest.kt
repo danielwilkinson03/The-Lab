@@ -193,7 +193,8 @@ class AppTest {
         app.onNode(hasText("Claude connection") and hasClickAction()).performScrollTo().performClick()
         assertOnScreen("Claude connection")
         app.onNodeWithContentDescription("Back").performClick()
-        assertOnScreen("Settings")
+        // Back where it was, which can be too far down to see the title.
+        app.onNode(hasText("Claude connection") and hasClickAction()).assertIsDisplayed()
     }
 
     @Test

@@ -15,7 +15,7 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 | L4 Programs | `program` | Every change to `PROGRAM` and `ACTIVE_PROGRAM` |
 | L5 Next-weight advice | `advice` (new) | Suggested weight and reps, with the reason |
 | L6 Plates and warm-ups | `gym` | Every change to a `GYM`, plates per side, warm-up sets |
-| L7 History and records | `history` | Past workouts, and `ExerciseHistory` on an exercise's page |
+| L7 History and records (built) | `history` | Past workouts, records, weekly sets, and `ExerciseHistory` on an exercise's page |
 
 Where pieces meet:
 - **Pick an exercise** with `ExercisePicker`, and read one with `ExerciseLibrary.find`. Open an exercise's page with the `ExerciseInfo` key.
@@ -23,7 +23,8 @@ Where pieces meet:
 - **Change the program from a workout** ("from now on"): find the `PlannedExercise` by `plan_id`, and add a version of the program from today.
 - **The timer** needs no saved field of its own: rest starts at the `done_at` of the last done set. Its length is `rest_s` of the workout's exercise, then of `EXERCISE_SETTINGS`, then the app's own.
 - **Advice and plates** are plain functions of saved data, without a screen in them, so that the workout screen, the timer and Claude can all call them. Until L5 exists, the workout screen fills in last time's numbers from `workoutsWith(exerciseId, limit)`.
-- A question that a second screen or Claude also asks goes in `core/data/Workouts.kt`.
+- A question that a second screen or Claude also asks goes in `core/data/Workouts.kt`, or in `LiftRecords.kt` when it is about records.
+- **Show a finished workout** with the `PastWorkout` key. `newRecords` says which of its sets are records, for a workout that is still going on too. Write a set with `WorkoutSet.text` from `SetText.kt`.
 - Screens that more than one piece opens have their key in `WorkoutScreens.kt`.
 
 Version 4 of the saved data already has every kind and field these pieces should need. Only L5 is expected to add one: the owner's progression rule, on `PlannedExercise`. Whoever needs another follows the steps in `docs/SAVED_DATA.md`.
@@ -61,6 +62,15 @@ A program fits in like this:
 - On a bodyweight exercise the weight is what was added, and negative when a machine or band helped.
 - Sums convert once at the end, as in `docs/SYNC_FORMAT.md`. A plate calculator adds up in the gym's own unit, because 45 lb is not a whole number of grams.
 - Warm-up sets never count toward records or weekly sets. `drop` and `rest_pause` go on from the set before, so they add reps but are not another set.
+
+## Records
+All in `LiftRecords.kt`. Nothing is saved: records are worked out from finished workouts each time, so correcting an old set corrects them too.
+
+- Only working sets that were done count, each for its own numbers. A set of 0 reps is a failed lift and sets no record.
+- **Estimated max** is `estimatedMaxG`, everywhere: Brzycki's weight × 36 / (37 − reps), with reps in reserve counted as reps. There is none after more than 12 reps in total, or on bodyweight exercises, because the body is part of the weight there.
+- **Heaviest weight** is what was added on a bodyweight exercise. **Most reps** is for sets without weight and without help. Timed exercises have the longest, and distances the farthest.
+- The first time an exercise is done sets no new record, and neither does doing the same again.
+- **Weekly sets**: each working set counts once, for the main muscle, so the muscles add up to the sets that were logged. Sets that also work a muscle are shown apart as "more as a helper". Failed sets count. Exercises tracked by distance don't.
 
 ## Claude
 Nothing about lifting leaves the phone yet. That comes with C2, relay first.

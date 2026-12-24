@@ -13,6 +13,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
@@ -73,7 +74,7 @@ class HistoryScreensTest {
     private val store = LabStore.of(RuntimeEnvironment.getApplication())
     private val today = LocalDate.now()
     private val unit = WeightUnit.KG
-    private val bench = "std-bench-press" to Exercise("Bench press", Muscle.CHEST, listOf(Muscle.FRONT_DELTS, Muscle.TRICEPS), Equipment.BARBELL, Tracking.WEIGHT_REPS)
+    private val bench = "std-barbell-bench-press" to Exercise("Barbell bench press", Muscle.CHEST, listOf(Muscle.FRONT_DELTS, Muscle.TRICEPS), Equipment.BARBELL, Tracking.WEIGHT_REPS)
     private val pullUp = "std-pull-up" to Exercise("Pull-up", Muscle.LATS, listOf(Muscle.BICEPS), Equipment.BODYWEIGHT, Tracking.BODYWEIGHT_REPS)
     private val plank = "std-plank" to Exercise("Plank", Muscle.ABS, emptyList(), Equipment.BODYWEIGHT, Tracking.TIME)
 
@@ -91,7 +92,7 @@ class HistoryScreensTest {
             set(PREFERENCES, Preferences(unit, WeekStart.MONDAY))
             for (week in 10 downTo 1) {
                 val load = "${80 + 2.5.toBigDecimal().multiply(BigDecimal((10 - week) / 2)).toDouble() - if (week == 4) 5 else 0}"
-                add(WORKOUT, workout(today.minusWeeks(week.toLong()), "Push A", bench to listOf(set("40", 10, SetType.WARM_UP), set(load, 8 - week % 2L, rir = 20), set(load, 7), set("60", 12))))
+                add(WORKOUT, workout(today.minusWeeks(week.toLong()), "Push A", bench to listOf(set("40", 10, SetType.WARM_UP), set(load, 6 - week % 2L, rir = 10), set(load, 5), set("60", 12))))
             }
             add(
                 WORKOUT,
@@ -139,6 +140,11 @@ class HistoryScreensTest {
         compose.onAllNodesWithText(text).onFirst().performScrollTo().performClick()
     }
 
+    /** For a button that stays in place while the page scrolls. */
+    private fun press(text: String) = compose.onNodeWithText(text).performClick()
+
+    private fun back() = compose.onNodeWithContentDescription("Back").performScrollTo().performClick()
+
     private fun picture(name: String) = compose.onNode(isRoot()).saveScreenshot(name)
 
     private fun lookAround(suffix: String) {
@@ -148,7 +154,7 @@ class HistoryScreensTest {
         waitFor("Today · 52 min · 5 sets")
         picture("history-card-$suffix")
         tap("History and records")
-        waitFor("Bench press, Pull-up, Plank")
+        waitFor("Barbell bench press, Pull-up, Plank")
         assertEquals("a workout that is going on isn't history", 0, count("Still going"))
         picture("history-$suffix")
 
@@ -156,22 +162,22 @@ class HistoryScreensTest {
         waitFor("Record: heaviest weight")
         waitFor("Record: highest estimated max")
         picture("history-workout-$suffix")
-        tap("Back")
+        back()
 
         tap("Records")
         waitFor("1:35")
         picture("history-records-$suffix")
-        tap("Bench press")
+        tap("Barbell bench press")
         waitFor("Most reps at each weight")
         picture("history-exercise-$suffix")
         compose.onAllNodesWithText("Most reps at each weight").onFirst().performScrollTo()
         compose.onNodeWithContentDescription("Chart of", substring = true).performScrollTo().performTouchInput { click(centerRight) }
-        waitFor("Today: 111 kg, from 92.5 kg × 6")
+        waitFor("Today: 111.0 kg, from 92.5 kg × 6")
         picture("history-exercise-chart-$suffix")
         compose.onAllNodesWithText("Show earlier sets").onFirst().performScrollTo()
         picture("history-exercise-sets-$suffix")
-        tap("Back")
-        tap("Back")
+        back()
+        back()
 
         tap("Weekly sets")
         waitFor("This week")
@@ -199,21 +205,21 @@ class HistoryScreensTest {
         waitFor("No finished workouts yet.")
         tap("Records")
         waitFor("Your best sets show up here")
-        tap("Back")
+        back()
         tap("Weekly sets")
         waitFor("This week · 0 sets")
-        tap("Back")
+        back()
     }
 
     @Test
     fun anExerciseWithoutHistorySaysSo() {
-        show(ExerciseInfo("std-bench-press"))
+        show(ExerciseInfo("std-barbell-bench-press"))
         waitFor("Your sets and records show up here after a finished workout.")
     }
 
     @Test
     fun aDeletedWorkoutIsNotAnEmptyOne() {
-        val id = runBlocking { store.edit { add(WORKOUT, workout(today, "Push A", bench to listOf(set("80", 8)))) } }
+        val id = runBlocking { store.edit { set(PREFERENCES, Preferences(unit, WeekStart.MONDAY)); add(WORKOUT, workout(today, "Push A", bench to listOf(set("80", 8)))) } }
         show(WorkoutHistory, PastWorkout(id))
         waitFor("80 kg × 8")
         runBlocking { store.edit { delete(WORKOUT, id) } }
@@ -233,9 +239,9 @@ class HistoryScreensTest {
         show(WeeklySets)
         waitFor("This week · 2 sets")
         waitFor("1 the week before")
-        tap("Week before")
+        press("Week before")
         waitFor("Last week · 1 set")
-        tap("Week after")
+        press("Week after")
         waitFor("This week · 2 sets")
     }
 
@@ -248,11 +254,11 @@ class HistoryScreensTest {
         tap("Push A")
         waitFor("Record: heaviest weight")
         assertEquals(0, count("estimated max"))
-        tap("Bench press")
+        tap("Barbell bench press")
         waitFor("Heaviest over time")
         assertEquals(0, count("Estimated max"))
-        tap("Back")
-        tap("Back")
+        back()
+        back()
         tap("Records")
         waitFor("Heaviest")
         assertEquals(0, count("Estimated max"))

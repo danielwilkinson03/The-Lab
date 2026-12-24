@@ -3,6 +3,7 @@ package com.thelab.workouts.history
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -16,6 +17,7 @@ import com.thelab.core.Navigator
 import com.thelab.core.data.Best
 import com.thelab.core.data.BestSet
 import com.thelab.core.data.LiftSession
+import com.thelab.core.data.SetType
 import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.bestAtEachWeight
 import com.thelab.core.data.liftSessions
@@ -135,10 +137,15 @@ private fun BestSetsCard(bests: List<BestSet>, unit: WeightUnit, today: LocalDat
 private fun SessionsCard(sessions: List<LiftSession>, unit: WeightUnit, today: LocalDate, navigator: Navigator) {
     var shown by rememberSaveable { mutableIntStateOf(FEW) }
     LabCard(title = "Past sets") {
+        // Warm-ups are left out to keep this short. Each workout has them.
         sessions.take(shown).forEachIndexed { i, session ->
             if (i > 0) HorizontalDivider(Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
-            Line(session.workout.day.text(today), "Open", hint = session.workout.name, onClick = { navigator.open(PastWorkout(session.workoutId)) })
-            for ((exercise, sets) in session.sets.groupBy({ it.first }, { it.second })) SetLines(exercise, sets, unit)
+            Line(session.workout.day.text(today), hint = session.workout.name, onClick = { navigator.open(PastWorkout(session.workoutId)) }) {
+                Text("Open", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            }
+            val sets = session.sets.filter { (_, set) -> set.type != SetType.WARM_UP }
+            if (sets.isEmpty()) LabHint("Only warm-ups")
+            for ((exercise, done) in sets.groupBy({ it.first }, { it.second })) SetLines(exercise, done, unit)
         }
         if (sessions.size > shown) LabSecondaryButton("Show earlier sets", onClick = { shown += 4 * FEW })
     }
