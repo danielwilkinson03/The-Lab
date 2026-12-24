@@ -166,6 +166,24 @@ def main(apk, folder):
         wait_for("the restore finishes", has("nothing to restore"))
         print("OK: a backup can be saved and restored")
 
+    def widget_steps():
+        """Puts the widget on the real Home Screen, compares its number with the food log, and uses its button."""
+        tap(wait_for("the widget can be added", lowest("Add the widget")))
+        tap(wait_for("Android asks before adding it", lambda found: next((i for i in found if i[0].lower() in ("add to home screen", "add automatically")), None)))
+        time.sleep(2)
+        adb("shell", "input", "keyevent", "KEYCODE_HOME")
+        meaning = wait_for("the widget shows on the Home Screen", has("kcal eaten"))
+        number = next(text for text, _, y in reversed(screen()) if y < meaning[2] and re.fullmatch(r"[\d,]+", text))
+        save_picture(pictures / "phone-widget.png")
+        tap(wait_for("the widget has a button", described("Add food")))
+        wait_for("the widget's button opens Add food", lowest("Quick add"))
+        tap(wait_for("the back button is visible", described("Back")))
+        wait_for("the food log is underneath", highest_is("Food"))
+        wait_for(f"the food log also says {number}", has(f"{number} kcal"))
+        print("OK: the widget matches the food log, and its button opens Add food")
+        tap(lowest("Today")(screen()))
+        wait_for("Today opens again", lowest("Today"))
+
     def described(label):
         return lambda _: lowest(label)(screen("content-desc"))
 
@@ -223,6 +241,13 @@ def main(apk, folder):
     if habits_count():
         raise SystemExit("FAILED: Habits came back after restarting the app")
     print("OK: Habits stays hidden after a restart")
+
+    tap(wait_for("the settings button is visible", described("Settings")))
+    wait_for("Settings opens", highest_is("Settings"))
+    adb("shell", "input", "swipe", "500", "1900", "500", "300", "300")
+    widget_steps()
+    if adb("logcat", "-d", "-b", "crash").strip():
+        raise SystemExit("FAILED: the app crashed.\n" + adb("logcat", "-d", "-b", "crash"))
 
 
 if __name__ == "__main__":

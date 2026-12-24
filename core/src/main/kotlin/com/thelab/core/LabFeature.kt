@@ -32,6 +32,9 @@ interface LabFeature {
     /** Registers every screen of the feature, [home] included, with `entry<Key> { ... }`. */
     fun EntryProviderScope<NavKey>.screens(navigator: Navigator)
 
+    /** The screen that a widget opens with [link], made by [openAppAt]. `null` when the link isn't this feature's. */
+    fun screenAt(link: String): NavKey? = null
+
     /** What the feature shows on the shared Today screen. */
     @Composable
     fun TodayCard(navigator: Navigator)

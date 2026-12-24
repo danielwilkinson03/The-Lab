@@ -1,5 +1,6 @@
 package com.thelab.app
 
+import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
@@ -17,12 +18,15 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.test.platform.app.InstrumentationRegistry
 import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.FoodEntry
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.Nutrients
 import com.thelab.core.data.PROPOSAL
 import com.thelab.core.data.Proposal
+import com.thelab.core.link
+import com.thelab.core.openAppAt
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
 import kotlinx.coroutines.runBlocking
@@ -30,11 +34,13 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.OffsetDateTime
 import java.time.ZonedDateTime
@@ -119,6 +125,36 @@ class AppTest {
         tapTab("Today")
         app.waitUntil(10_000) { app.onAllNodes(hasText("400 kcal")).fetchSemanticsNodes().isNotEmpty() }
         app.onNode(isRoot()).saveScreenshot("today-after-logging")
+    }
+
+    /** What tapping the widget does while the app is open with something half done. */
+    @Test
+    fun theWidgetsButtonOpensAddFoodAndKeepsWhatWasOpen() {
+        tapTab("Food")
+        app.onNodeWithText("Add food").performClick()
+        app.onNodeWithText("My foods").performClick()
+        app.onNodeWithText("New food").performClick()
+        app.onNodeWithText("Name").performTextInput("Peanut bar")
+        tapTab("Habits")
+
+        val tap = shadowOf(openAppAt(app.activity, "the-lab:food/add")).savedIntent
+        assertEquals(MainActivity::class.java.name, tap.component?.className)
+        app.activityRule.scenario.onActivity { InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(it, tap) }
+        waitFor("Quick add")
+        app.runOnUiThread { app.activity.onBackPressedDispatcher.onBackPressed() }
+        app.onNodeWithText("Peanut bar").assertIsDisplayed()
+    }
+
+    @Test
+    fun aLinkIsFollowedOnlyOnce() {
+        val tap = shadowOf(openAppAt(app.activity, "the-lab:food")).savedIntent
+        assertEquals("the-lab:food", tap.link)
+        app.activityRule.scenario.onActivity { InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(it, tap) }
+        assertOnScreen("Food")
+        tapTab("Habits")
+        app.activityRule.scenario.recreate()
+        assertOnScreen("Habits")
+        assertNull("the list of recent apps repeats an old link", tap.addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY).link)
     }
 
     @Test

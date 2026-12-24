@@ -1,0 +1,110 @@
+package com.thelab.food.today
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.thelab.core.Navigator
+import com.thelab.core.data.DayStatus
+import com.thelab.core.data.FoodDay
+import com.thelab.core.data.Nutrient
+import com.thelab.core.data.Nutrients
+import com.thelab.core.data.TargetCheck
+import com.thelab.core.data.checkTargets
+import com.thelab.core.data.preferences
+import com.thelab.core.isShown
+import com.thelab.core.ui.LabBar
+import com.thelab.core.ui.LabCard
+import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabSecondaryButton
+import com.thelab.core.ui.LabTheme
+import com.thelab.core.ui.LabUnreadable
+import com.thelab.food.AddFood
+import com.thelab.food.FoodHome
+import com.thelab.food.R
+import com.thelab.food.log.DayTotals
+import com.thelab.food.log.rememberNow
+import com.thelab.food.log.watch
+import com.thelab.food.targets.TARGETS_PART
+import com.thelab.food.targets.TargetsHome
+import java.time.LocalDate
+
+/** What is left to eat today, and the weekly target update once it is ready. */
+@Composable
+fun FoodTodayCards(navigator: Navigator) {
+    val targetsShown = isShown(TARGETS_PART)
+    val today = rememberNow().toLocalDate()
+    val (shown, failed) = watch("today-$today", {
+        // Trouble with the estimates must not hide what was eaten.
+        dayFood(today) to (runCatching { checkTargets(today, preferences().weekStartsOn) }.getOrNull() is TargetCheck.Update)
+    })
+    LabCard(title = "Food", icon = R.drawable.ic_food, onClick = { navigator.open(FoodHome) }) {
+        if (failed) LabUnreadable()
+        when {
+            shown != null -> WhatsLeft(if (targetsShown) shown.first else shown.first.copy(targets = null))
+            // Keeps the space while loading, so that the cards below don't move away from under a tap.
+            !failed -> Column(Modifier.alpha(0f).clearAndSetSemantics {}, Arrangement.spacedBy(4.dp)) { WhatsLeft(loading(today)) }
+        }
+        LabSecondaryButton(
+            "Add food",
+            onClick = {
+                // The food log goes underneath, because that is where a new entry shows up and can be undone.
+                navigator.open(FoodHome)
+                navigator.open(AddFood())
+            },
+            modifier = Modifier.padding(top = 8.dp),
+        )
+    }
+    if (targetsShown && shown?.second == true) {
+        LabCard(title = "This week's update is ready", onClick = { navigator.open(TargetsHome) }) {
+            LabHint("See the new daily targets, and decide whether to use them.")
+        }
+    }
+}
+
+private fun loading(day: LocalDate) = DayFood(FoodDay(day, DayStatus.MISSING, 0, Nutrients.UNKNOWN, emptyMap()), Nutrients(0, 0, 0, 0, 0))
+
+@Composable
+private fun WhatsLeft(day: DayFood) {
+    val lines = day.left()
+    if (lines.all { it.target == null }) return DayTotals(day.food, null)
+    if (day.food.status == DayStatus.MISSING) LabHint("Nothing logged yet.")
+    if (day.food.status == DayStatus.FASTED) LabHint("Fasted")
+    val macros = LabTheme.macros
+    lines.zip(listOf(macros.calories, macros.protein, macros.carbs, macros.fat)).forEach { (line, color) ->
+        if (line.nutrient == Nutrient.ENERGY && line.left != null) Headline(line, color) else Line(line, color)
+    }
+    if (lines.any { it.isLeast }) {
+        LabHint(if (day.food.status == DayStatus.PARTIAL) "Not everything was logged today." else "Some food has numbers missing, so you may have eaten more.")
+    }
+}
+
+@Composable
+private fun Headline(line: Left, color: Color) {
+    Column(Modifier.fillMaxWidth().padding(bottom = 4.dp).semantics(mergeDescendants = true) {}) {
+        Text(line.text.replaceFirstChar(Char::uppercase), style = MaterialTheme.typography.headlineMedium)
+        LabHint(line.eatenText!!, Modifier.padding(bottom = 6.dp))
+        LabBar(line.share, color)
+    }
+}
+
+@Composable
+private fun Line(line: Left, color: Color) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(6.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(line.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+            Text(line.text, style = MaterialTheme.typography.titleMedium)
+        }
+        if (line.left != null) LabBar(line.share, color)
+    }
+}

@@ -5,15 +5,16 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
-import com.thelab.core.ui.LabCard
 import com.thelab.food.log.AddFoodScreen
 import com.thelab.food.log.ChangeEntryScreen
 import com.thelab.food.log.FoodHomeScreen
-import com.thelab.food.log.FoodTodayCard
 import com.thelab.food.log.LogFoodScreen
 import com.thelab.food.log.NumbersScreen
 import com.thelab.food.targets.TARGETS_PART
 import com.thelab.food.targets.targetScreens
+import com.thelab.food.today.ADD_FOOD_LINK
+import com.thelab.food.today.FOOD_LINK
+import com.thelab.food.today.FoodTodayCards
 
 object FoodFeature : LabFeature {
     override val id = "food"
@@ -32,8 +33,12 @@ object FoodFeature : LabFeature {
         targetScreens(navigator)
     }
 
-    @Composable
-    override fun TodayCard(navigator: Navigator) {
-        LabCard(title = label, icon = icon, onClick = { navigator.open(FoodHome) }) { FoodTodayCard() }
+    override fun screenAt(link: String): NavKey? = when (link) {
+        FOOD_LINK -> FoodHome
+        ADD_FOOD_LINK -> AddFood()
+        else -> null
     }
+
+    @Composable
+    override fun TodayCard(navigator: Navigator) = FoodTodayCards(navigator)
 }
