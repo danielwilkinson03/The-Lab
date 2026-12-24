@@ -13,6 +13,7 @@ This is a starter file. No app code exists yet; expand it in the same PR as the 
 ## Layout
 - `docs/PRODUCT.md`: what this is for and how to settle a product question. Read before adding or changing a feature.
 - `docs/SECURITY.md`: what must stay safe. Read before touching saved data, permissions, sign-in, network code or build automation.
+- `docs/CLAUDE_CONNECTOR.md`: how Claude reads the app's data and proposes changes (design, not built). Read before building saved data, sync or anything that uses Claude.
 
 ## Rules
 - Never ship a change that loses or silently alters logged food, workouts, habits or body measurements.
