@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.app.AppTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-24T19:31:02.763Z" hostname="ip-10-0-142-196" time="43.911">
+  <properties/>
+  <testcase name="largeTextStillFits" classname="com.thelab.app.AppTest" time="25.2"/>
+  <testcase name="everyTabOpensInDarkMode" classname="com.thelab.app.AppTest" time="5.305"/>
+  <testcase name="todayCardOpensItsTabAndBackReturns" classname="com.thelab.app.AppTest" time="2.359"/>
+  <testcase name="doubleTappingTheGearOpensSettingsOnce" classname="com.thelab.app.AppTest" time="0.977"/>
+  <testcase name="everyTabOpens" classname="com.thelab.app.AppTest" time="3.755"/>
+  <testcase name="hidingAFeatureIsRememberedAndCanBeUndone" classname="com.thelab.app.AppTest" time="4.109"/>
+  <testcase name="asksForNoUnexpectedPermissions" classname="com.thelab.app.AppTest" time="0.214"/>
+  <testcase name="tabIsRememberedWhenAndroidRestartsTheScreen" classname="com.thelab.app.AppTest" time="0.668"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>
