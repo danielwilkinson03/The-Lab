@@ -121,7 +121,12 @@ class ProgramScreensTest {
 
     private fun keys(vararg keys: String) = keys.forEach { compose.onNodeWithContentDescription(it).performClick() }
 
-    private fun rename(name: String) = compose.onNode(hasText("Name") and hasSetTextAction()).performTextReplacement(name)
+    /** The page's title can show a moment before its form does. */
+    private fun rename(name: String) {
+        val box = hasText("Name") and hasSetTextAction()
+        compose.waitUntil(10_000) { compose.onAllNodes(box).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(box).performTextReplacement(name)
+    }
 
     private fun picture(name: String) = compose.onNode(isRoot()).saveScreenshot(name)
 

@@ -12,7 +12,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.thelab.core.Navigator
@@ -21,13 +20,13 @@ import com.thelab.core.data.DayStatus
 import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.FoodDay
 import com.thelab.core.data.FoodEntry
-import com.thelab.core.data.Nutrient
 import com.thelab.core.data.Nutrients
 import com.thelab.core.data.NutritionDay
 import com.thelab.core.data.Reader
 import com.thelab.core.data.Record
 import com.thelab.core.data.TARGETS
 import com.thelab.core.data.foodDays
+import com.thelab.core.ui.AskClaudeButton
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
@@ -71,6 +70,7 @@ fun FoodHomeScreen(navigator: Navigator) {
     val targetsShown = isShown(TARGETS_PART)
     LabScreen(
         title = "Food",
+        actions = { AskClaudeButton(shown?.let { askAbout(it, today, targetsShown) }) },
         bottom = {
             UndoLine()
             LabButton("Add food", onClick = { navigator.open(AddFood(Slot(day.takeIf { it != today }))) })
@@ -94,26 +94,13 @@ fun FoodHomeScreen(navigator: Navigator) {
 /** Calories and macros against the targets. Totals that miss something say so. */
 @Composable
 fun DayTotals(day: FoodDay, targets: Nutrients?) {
-    if (day.status == DayStatus.MISSING) LabHint("Nothing logged yet.")
-    if (day.status == DayStatus.FASTED) LabHint("Fasted")
+    day.statusText?.let { LabHint(it) }
     val macros = LabTheme.macros
-    val eaten = day.totals
-    @Composable
-    fun line(label: String, n: Nutrient, color: Color) {
-        // A day without entries has no totals. Its bars start empty, and the line above says why.
-        val amount = n.of(eaten) ?: if (day.entries == 0) 0 else return LabHint("$label: not known")
-        LabProgress(label, n.shown(amount), targets?.let(n.of)?.let { n.shown(it) }, if (n == Nutrient.ENERGY) "kcal" else "g", if (n == Nutrient.ENERGY) 0 else 1, color = color)
+    for ((total, color) in day.totalLines(targets).zip(listOf(macros.calories, macros.protein, macros.carbs, macros.fat))) {
+        if (total.amount == null) LabHint(total.text)
+        else LabProgress(total.label, total.amount, total.target, total.unit, total.decimals, color = color)
     }
-    line("Calories", Nutrient.ENERGY, macros.calories)
-    line("Protein", Nutrient.PROTEIN, macros.protein)
-    line("Carbs", Nutrient.CARBS, macros.carbs)
-    line("Fat", Nutrient.FAT, macros.fat)
-    val unknown = day.unknown.filterKeys { it != Nutrient.FIBER }
-    if (unknown.isNotEmpty()) {
-        val names = unknown.keys.joinToString(", ") { if (it == Nutrient.ENERGY) "calories" else it.name.lowercase() }
-        LabHint("The real total may be higher. Some food has no value for: $names.")
-    }
-    if (day.status == DayStatus.PARTIAL) LabHint("Not everything was logged this day.")
+    day.warnings.forEach { LabHint(it) }
 }
 
 /** The meal usually eaten around now, logged with one tap. Gone once any of it is logged. */
