@@ -192,6 +192,27 @@ class AdviceScreensTest {
     }
 
     @Test
+    fun aMaxAddedDuringTheWorkoutCanBeUsedRightAway() {
+        show(WeightUnit.KG)
+        val plan = PlannedSet(repsMin = 5, percentTenths = 850)
+        val deadlift = Exercise("Deadlift", Muscle.GLUTES, emptyList(), Equipment.BARBELL, Tracking.WEIGHT_REPS)
+        val sets = List(2) { WorkoutSet(newId(), SetType.WORKING, plan, null, null, 5, null, null, null) }
+        val workout = Workout(
+            now().toLocalDate(), now(), null, "Made-up day", null, null, null, null,
+            listOf(WorkoutExercise(newId(), null, "std-deadlift", deadlift, null, null, null, sets)),
+        )
+        val id = runBlocking { store.edit { add(WORKOUT, workout) } }
+        screens = screens + DoWorkout(id)
+        waitFor("Add your max on this exercise's page.")
+        runBlocking { store.edit { changeSettings("std-deadlift") { it.copy(maxG = 142_500) } } }
+        waitFor("85% of your max of 142.5 kg")
+        picture("next-weight-new-max")
+        tap("Use 120 kg")
+        waitFor("Log 120 kg × 5")
+        assertEquals(listOf(120_000L, 120_000L), runBlocking { store.read { get(WORKOUT, id) } }!!.data.exercises.single().sets.map { it.weightG })
+    }
+
+    @Test
     fun turningItOffKeepsTheRule() {
         val rule = Progression(goodWorkouts = 2)
         show(settings = ExerciseSettings(progression = rule))

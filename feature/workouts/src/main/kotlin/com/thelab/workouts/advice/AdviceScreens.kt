@@ -45,6 +45,8 @@ import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberNumberEntry
 import com.thelab.core.ui.rememberSaved
 import com.thelab.workouts.loadText
+import com.thelab.workouts.session.filled
+import com.thelab.workouts.session.rememberWorkoutLog
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import java.math.BigDecimal
@@ -84,12 +86,26 @@ internal fun AdviceCard(exerciseId: String, tracking: Tracking, settings: Exerci
 internal fun AdviceLine(exercise: WorkoutExercise, workout: Record<Workout>) {
     if (!isShown(ADVICE_PART) || workout.data.endedAt != null) return
     // Only what the suggestions depend on, so that the line doesn't blink after every tap.
-    val suggested = rememberSaved(workout.id, workout.data.gymId, exercise.planId, exercise.exerciseId, exercise.sets.map { it.type to it.plan }) {
-        suggestions(exercise, workout.data)
+    val saved = rememberSaved(workout.id, workout.data.gymId, exercise.planId, exercise.exerciseId, exercise.sets.map { it.type to it.plan }) {
+        suggestions(exercise, workout.data) to preferences().weightUnit
     }.value ?: return
+    val (suggested, unit) = saved
     val next = exercise.sets.indexOfFirst { it.doneAt == null }
     val suggestion = suggested.getOrNull(next) ?: return
-    if (suggestion.weightG == null || suggestion.weightG == exercise.sets[next].weightG) Text(suggestion.reason)
+    val set = exercise.sets[next]
+    val weight = suggestion.weightG
+    // The program names this weight, or there is none yet: it only came to light during the workout, such as with a new max.
+    val isNew = weight != null && weight != set.weightG && (set.weightG == null || set.plan?.percentTenths != null)
+    if (weight == null || weight == set.weightG || isNew) Text(suggestion.reason)
+    if (isNew) {
+        val log = rememberWorkoutLog()
+        val text = unit.loadText(weight)
+        LabSecondaryButton("Use $text", onClick = {
+            log.change(workout.id, "Changed ${exercise.exercise.name} to $text") { now ->
+                now.copy(exercises = now.exercises.map { if (it.id == exercise.id) filled(it, now) else it })
+            }
+        })
+    }
 }
 
 @Composable

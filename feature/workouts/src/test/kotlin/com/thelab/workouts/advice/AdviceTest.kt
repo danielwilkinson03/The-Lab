@@ -264,6 +264,54 @@ class AdviceTest {
     }
 
     @Test
+    fun comingBackLighterAfterALongBreakIsTheNewNormal() {
+        did(180, range, "100", 12, 12)
+        did(2, range, "60", 12, 12)
+        assertNext("62.5", 10, next(range, range)[0], "heavier")
+    }
+
+    @Test
+    fun aLightExerciseNeverReachesZero() {
+        for (days in listOf(9L, 6L, 3L)) did(days, range, "2.5", 6)
+        assertNext("2.5", 8, next(range)[0], "Try something a little easier.")
+        did(1, fives, "4", 5)
+        assertNext("2.5", 20, next(PlannedSet(repsMin = 20, repsMax = 20))[0], "an estimate")
+    }
+
+    @Test
+    fun anExerciseTwiceInOneWorkoutIsStillOneWorkout() {
+        for (days in listOf(6L, 3L)) runBlocking {
+            val once = workout(today.minusDays(days), listOf(set(0, fives, "100", 4)))
+            val again = once.exercises.single().copy(id = "exercise-2", sets = listOf(set(1, fives, "100", 4)))
+            store.edit { add(WORKOUT, once.copy(exercises = once.exercises + again)) }
+        }
+        assertNext("100", 5, next(fives)[0], "Stay at this weight")
+    }
+
+    @Test
+    fun upToSoManyRepsCannotBeMissed() {
+        val upTo = PlannedSet(repsMax = 12)
+        for (days in listOf(9L, 6L, 3L)) did(days, upTo, "80", 10)
+        assertNext("80", 11, next(upTo)[0], "Stay at this weight until every set has 12 reps.")
+    }
+
+    @Test
+    fun repsNeverGoBelowThePlan() {
+        did(3, fives, "100", 5, 5, 3)
+        assertEquals(listOf(5L, 5L, 5L), next(fives, fives, fives).map { it!!.reps })
+    }
+
+    @Test
+    fun anExerciseSwappedInForTodayKeepsItsOwnRule() {
+        rule(Progression(stepG = 1_000))
+        val planned = PlannedExercise("planned-1", "example-other", press, listOf(range), progression = Progression(stepG = 10_000))
+        val program = Program(today.minusDays(9), "program-1", "Example", Program.Order.NEXT_IN_LINE, listOf(Routine("routine-1", "Example", listOf(planned))))
+        runBlocking { store.edit { addVersion(PROGRAM, program) } }
+        did(3, range, "14", 12)
+        assertNext("15", 10, next(range, planId = "planned-1")[0], "1 kg heavier")
+    }
+
+    @Test
     fun onlyWeightsTheGymHasAreSuggested() {
         val gym = Gym(
             "Example", WeightUnit.KG, listOf(Gym.Bar("Bar", Equipment.BARBELL, 20_000)), listOf(20, 10, 5).map { Gym.Plate(it * 1000L, null) },
@@ -289,6 +337,19 @@ class AdviceTest {
         runBlocking { store.edit { add(WORKOUT, workout(today.minusDays(2), listOf(set(0, fives, null, 5).copy(weightG = lb(135))))) } }
         val set = next(fives)[0]!!
         assertEquals("${set.reason} ${WeightUnit.LB.loadText(set.weightG!!)}", "You did 5 reps on every set, so this is 5 lb heavier. 140 lb")
+    }
+
+    @Test
+    fun smallStepsInPoundsDontDrift() {
+        unit(WeightUnit.LB)
+        fun lb(n: Int) = WeightUnit.LB.toGrams(BigDecimal(n))
+        rule(Progression(stepG = lb(1)))
+        var weight = lb(100)
+        for (days in 9L downTo 3L) {
+            runBlocking { store.edit { add(WORKOUT, workout(today.minusDays(days), listOf(set(0, fives, null, 5).copy(weightG = weight)))) } }
+            weight = next(fives)[0]!!.weightG!!
+        }
+        assertEquals(lb(107), weight)
     }
 
     @Test
