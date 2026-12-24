@@ -84,7 +84,9 @@ jobs:
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
           echo "$ANDROID_HOME/platform-tools" >>"$GITHUB_PATH"
           (yes || true) | sdkmanager --install emulator "$IMAGE" >/dev/null
-          avdmanager create avd --name pixel --package "$IMAGE" --device pixel_9_pro
+          echo no | avdmanager create avd --name pixel --package "$IMAGE" --path "$PWD/avd"
+          # The screen of a Pixel 9 Pro. The runner's tools are too old to know that phone by name.
+          printf '%s\n' hw.lcd.width=1280 hw.lcd.height=2856 hw.lcd.density=480 hw.ramSize=4096 >>avd/config.ini
           nohup emulator -avd pixel -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >emulator.log 2>&1 &
           timeout 300 adb wait-for-device shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done'
       - name: Sign with a throwaway key, install and tap through the app
@@ -95,7 +97,7 @@ jobs:
           python3 scripts/phone_check.py test.apk pictures
       - name: Show the simulated phone's log
         if: failure()
-        run: tail -50 emulator.log; adb logcat -d -b crash
+        run: tail -50 emulator.log; adb logcat -d -b crash | tail -100
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
