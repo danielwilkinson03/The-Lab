@@ -14,7 +14,7 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 | L3 Lock screen timer | `timer` (new) | The notification and the countdown |
 | L4 Programs | `program` | Every change to `PROGRAM` and `ACTIVE_PROGRAM` |
 | L5 Next-weight advice | `advice` (new) | Suggested weight and reps, with the reason |
-| L6 Plates and warm-ups | `gym` | Every change to a `GYM`, plates per side, warm-up sets |
+| L6 Plates and warm-ups (built) | `gym` | Every change to a `GYM`, plates per side, warm-up sets |
 | L7 History and records | `history` | Past workouts, and `ExerciseHistory` on an exercise's page |
 
 Where pieces meet:
@@ -23,12 +23,14 @@ Where pieces meet:
 - **Change the program from a workout** ("from now on"): find the `PlannedExercise` by `plan_id`, and add a version of the program from today.
 - **The timer** needs no saved field of its own: rest starts at the `done_at` of the last done set. Its length is `rest_s` of the workout's exercise, then of `EXERCISE_SETTINGS`, then the app's own.
 - **Advice and plates** are plain functions of saved data, without a screen in them, so that the workout screen, the timer and Claude can all call them. Until L5 exists, the workout screen fills in last time's numbers from `workoutsWith(exerciseId, limit)`.
+- **What a gym can load** comes from `loadsFor(gym, exerciseId, exercise, unit)`: the nearest, next heavier and next lighter weight, and the plates for one. It always answers. When `known` is false, the gym doesn't say and it goes by steps of 5 lb or 2.5 kg. `usualGym()` is the gym to start with.
+- **Warm-up sets** come from `warmUps(workingG, loads)`. They are only for exercises whose program has none of its own.
 - A question that a second screen or Claude also asks goes in `core/data/Workouts.kt`.
 - Screens that more than one piece opens have their key in `WorkoutScreens.kt`.
 
-Version 4 of the saved data already has every kind and field these pieces should need. Only L5 is expected to add one: the owner's progression rule, on `PlannedExercise`. Whoever needs another follows the steps in `docs/SAVED_DATA.md`.
+Version 4 of the saved data already has nearly every kind and field these pieces should need. L6 added `one_end`, and L5 is expected to add the owner's progression rule, on `PlannedExercise`. Whoever needs another follows the steps in `docs/SAVED_DATA.md`.
 
-**Before merging a piece that saves something**, log a made-up one in `exercise_steps` of `scripts/phone_check.py`, or in new steps beside it. Every build updates the last release on a simulated phone and compares every saved record, but only of the kinds that script logged. So far those are a note (`EXERCISE_SETTINGS`) and a changed exercise (`EXERCISE`). Still to add: `WORKOUT` (L2), `PROGRAM` and `ACTIVE_PROGRAM` (L4), and `GYM` (L6).
+**Before merging a piece that saves something**, log a made-up one in `exercise_steps` of `scripts/phone_check.py`, or in new steps beside it. Every build updates the last release on a simulated phone and compares every saved record, but only of the kinds that script logged. So far those are a note (`EXERCISE_SETTINGS`), a changed exercise (`EXERCISE`) and a gym with a machine (`GYM`). Still to add: `WORKOUT` (L2), and `PROGRAM` and `ACTIVE_PROGRAM` (L4).
 
 ## What is saved
 The classes and their comments are in `WorkoutKinds.kt`.
@@ -40,7 +42,7 @@ The classes and their comments are in `WorkoutKinds.kt`.
 - **`ACTIVE_PROGRAM`** says which program is followed from a day on, so switching for a bulk or a cut is one tap and leaves the programs alone.
 - **`EXERCISE`** has the owner's own exercises, and changed ones of the app under their usual id. Clearing one of those brings the original back.
 - **`EXERCISE_SETTINGS`** is what holds for an exercise everywhere: note, rest, the max that percentages are taken of, and whether to suggest weights. Read it again and use `copy` when changing one of them.
-- **`GYM`** lists bars, plates, dumbbells and what each machine can be set to. A workout remembers its gym.
+- **`GYM`** lists bars, plates, dumbbells and what each machine can be set to. A machine goes before the gym's bars, so it is also how one exercise gets a bar of its own. Until the owner gives a plate-loaded machine a weight, only its plates count. A workout remembers its gym.
 
 A program fits in like this:
 

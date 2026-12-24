@@ -50,7 +50,7 @@ class Loads internal constructor(val known: Boolean, val unit: WeightUnit, inter
 
     /** What to put on for the closest weight there is, or `null` when this exercise doesn't use plates. */
     fun plates(grams: Long): PlateSetup? {
-        val plates = source as? Plates ?: return null
+        val plates = source as? PlateSums ?: return null
         if (plates.belt && grams < 0) return null
         val total = unit.hundredths(nearest(grams))
         val sizes = plates.fewest((total - plates.empty) / plates.ends) ?: return null
@@ -143,14 +143,14 @@ internal val ONE_END = setOf(
     "std-meadows-row",
 )
 
-private fun Gym.platesOn(empty: Long, oneEnd: Boolean, hasBar: Boolean, belt: Boolean = false): Plates {
+private fun Gym.platesOn(empty: Long, oneEnd: Boolean, hasBar: Boolean, belt: Boolean = false): PlateSums {
     val ends = if (oneEnd) 1 else 2
     // The same size can be listed twice, as when a gym has both iron and rubber ones.
     val sizes = plates.groupBy { weightUnit.hundredths(it.weightG) }.filterKeys { it > 0 }.map { (size, same) ->
         val pairs = if (same.any { it.pairs == null }) null else same.sumOf { it.pairs!! }
         size to pairs?.let { if (oneEnd) it * 2 else it }
     }
-    return Plates(empty, ends, sizes.sortedByDescending { it.first }, weightUnit.hundredths(MOST_G), hasBar, belt)
+    return PlateSums(empty, ends, sizes.sortedByDescending { it.first }, weightUnit.hundredths(MOST_G), hasBar, belt)
 }
 
 internal fun WeightUnit.hundredths(grams: Long): Long = shownLoad(grams).movePointRight(2).toLong()
@@ -179,7 +179,7 @@ internal class Steps(private val step: Long) : Source {
  * @param sizes each plate, heaviest first, and how many of it fit on one end, or `null` for as many as needed.
  * @param belt also goes below zero, where a band or a machine helps instead.
  */
-internal class Plates(
+internal class PlateSums(
     val empty: Long,
     val ends: Int,
     private val sizes: List<Pair<Long, Int?>>,
