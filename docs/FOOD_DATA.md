@@ -22,6 +22,7 @@ Choices made when it is built:
 `FoodLibrary.of(context)` in `feature/food` is the only way in: `search`, `findBarcode` and `find`. Every food is a `Food`, wherever it came from. `List<Food>.matching(query)` ranks other foods the same way.
 
 - Logging copies the numbers into the `FoodEntry`. A newer database never changes history.
+- A barcode that `findBarcode` doesn't know is looked up on Open Food Facts, if there is a connection. Volunteers fill it in, so its numbers only pre-fill the page for adding a food, and count once the owner has checked and saved them. Never copy its data into this repo: its share-alike license would spread to ours. What may be sent is in `docs/SECURITY.md`.
 - A packaged food's id holds its barcode, so it stays the same in a newer database. Other ids can disappear, and `find` then gives `null`.
 - The first use after an update unpacks the database, about 70 MB, which takes a few seconds. That copy holds nothing the owner logged and can be deleted at any time.
 

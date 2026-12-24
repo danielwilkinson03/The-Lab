@@ -249,6 +249,8 @@ class AppTest {
             "android.permission.ACCESS_NETWORK_STATE",
             "android.permission.RECEIVE_BOOT_COMPLETED",
         )
-        assertEquals(syncToTheOwnersRelay, requested - addedByAndroidX)
+        // It also looks up unknown barcodes, with the internet permission above.
+        val barcodeScanner = "android.permission.CAMERA"
+        assertEquals(syncToTheOwnersRelay + barcodeScanner, requested - addedByAndroidX)
     }
 }
