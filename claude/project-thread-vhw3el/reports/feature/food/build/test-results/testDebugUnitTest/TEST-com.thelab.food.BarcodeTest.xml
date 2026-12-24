@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.BarcodeTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-24T20:22:48.041Z" hostname="ip-10-0-142-236" time="0.141">
+<testsuite name="com.thelab.food.BarcodeTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-24T21:18:56.450Z" hostname="runnervmdxvd2" time="0.153">
   <properties/>
-  <testcase name="theLastOneWaitsUntilItHasBeenOutOfSight" classname="com.thelab.food.BarcodeTest" time="0.011"/>
-  <testcase name="typosAndMissingDigitsAreCaught" classname="com.thelab.food.BarcodeTest" time="0.048"/>
+  <testcase name="theLastOneWaitsUntilItHasBeenOutOfSight" classname="com.thelab.food.BarcodeTest" time="0.003"/>
+  <testcase name="typosAndMissingDigitsAreCaught" classname="com.thelab.food.BarcodeTest" time="0.042"/>
   <testcase name="aBarcodeCountsWhenReadTwice" classname="com.thelab.food.BarcodeTest" time="0.0"/>
+  <testcase name="anAmbiguousShortNumberKeepsBothMeanings" classname="com.thelab.food.BarcodeTest" time="0.07"/>
   <testcase name="aDifferentPackageScansRightAway" classname="com.thelab.food.BarcodeTest" time="0.0"/>
-  <testcase name="storeLabelsAreRecognized" classname="com.thelab.food.BarcodeTest" time="0.0"/>
-  <testcase name="everyFormBecomes13Digits" classname="com.thelab.food.BarcodeTest" time="0.001"/>
-  <testcase name="shortUpcIsWrittenOutInFull" classname="com.thelab.food.BarcodeTest" time="0.059"/>
+  <testcase name="storeLabelsAreRecognized" classname="com.thelab.food.BarcodeTest" time="0.001"/>
+  <testcase name="aSecondScanOfTheSameOneAlsoCountsOnce" classname="com.thelab.food.BarcodeTest" time="0.0"/>
+  <testcase name="everyFormBecomes13Digits" classname="com.thelab.food.BarcodeTest" time="0.007"/>
+  <testcase name="shortUpcIsWrittenOutInFull" classname="com.thelab.food.BarcodeTest" time="0.018"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
