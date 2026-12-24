@@ -43,6 +43,7 @@ fun SettingsScreen(features: List<LabFeature>, navigator: Navigator) {
                 }
             }
         }
+        UnitsCard()
         LabCard(title = "Claude connection", onClick = { navigator.open(ClaudeConnection) }) {
             LabHint("Let Claude read your numbers, and choose which ones.")
         }

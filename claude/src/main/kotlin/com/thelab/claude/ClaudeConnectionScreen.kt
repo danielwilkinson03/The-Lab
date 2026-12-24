@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -21,10 +22,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -118,6 +121,12 @@ private fun SetupCard(model: ClaudeConnectionModel, knownAddress: String?) {
             if (knownAddress == null) "You need the address and the setup code from your Cloudflare account."
             else "The setup code comes from your Cloudflare account.",
         )
+        val ready = !model.busy && model.setupCode.isNotBlank() && (knownAddress != null || model.address.isNotBlank())
+        val focus = LocalFocusManager.current
+        val connect = {
+            focus.clearFocus() // Closes the keyboard, which would cover the answer.
+            model.connect(knownAddress)
+        }
         val plain = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, keyboardType = KeyboardType.Uri)
         if (knownAddress == null) {
             OutlinedTextField(
@@ -126,7 +135,7 @@ private fun SetupCard(model: ClaudeConnectionModel, knownAddress: String?) {
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("Address") },
                 singleLine = true,
-                keyboardOptions = plain,
+                keyboardOptions = plain.copy(imeAction = ImeAction.Next),
             )
         }
         OutlinedTextField(
@@ -135,14 +144,15 @@ private fun SetupCard(model: ClaudeConnectionModel, knownAddress: String?) {
             modifier = Modifier.fillMaxWidth(),
             label = { Text("Setup code") },
             singleLine = true,
-            keyboardOptions = plain.copy(keyboardType = KeyboardType.Password),
+            keyboardOptions = plain.copy(keyboardType = KeyboardType.Password, imeAction = ImeAction.Go),
+            keyboardActions = KeyboardActions(onGo = { if (ready) connect() }),
         )
         Message(model.message)
         LabButton(
             if (model.busy) "Connecting…" else "Connect",
-            onClick = { model.connect(knownAddress) },
+            onClick = connect,
             modifier = Modifier.padding(top = 8.dp),
-            enabled = !model.busy && model.setupCode.isNotBlank() && (knownAddress != null || model.address.isNotBlank()),
+            enabled = ready,
         )
     }
 }

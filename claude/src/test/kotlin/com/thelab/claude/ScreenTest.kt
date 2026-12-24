@@ -10,6 +10,7 @@ import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import com.thelab.claude.Connection.Phase
@@ -96,7 +97,7 @@ class ScreenTest {
         flip("Weight")
         type("Address", "the-lab-relay.example.workers.dev/mcp")
         type("Setup code", "made-up-setup-code-0000000001")
-        tap("Connect")
+        compose.onNode(hasText("Setup code") and hasSetTextAction()).performImeAction()
         waitFor("Up to date.")
         assertEquals("POST https://the-lab-relay.example.workers.dev/pair", sent.first())
         assertEquals(ALL_ON.copy(weight = false), saved.connection.value!!.sections)
