@@ -5,23 +5,32 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.thelab.core.FeaturePart
+import com.thelab.core.FeatureVisibility
 import com.thelab.core.LabFeature
+import com.thelab.core.LocalFeatureVisibility
 import com.thelab.core.Navigator
+import com.thelab.core.isShown
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabTheme
 import com.thelab.testing.PIXEL_9_PRO
 import kotlinx.serialization.Serializable
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -69,6 +78,52 @@ class LabShellTest {
         tapTab("First")
         compose.onNodeWithText("Open details").assertIsDisplayed()
     }
+
+    private fun showWith(visibility: FeatureVisibility) = compose.setContent {
+        CompositionLocalProvider(LocalFeatureVisibility provides visibility) {
+            LabTheme { LabShell(listOf(FirstFeature, SecondFeature)) }
+        }
+    }
+
+    @Test
+    fun hidingTheOpenTabShowsTodayAndShowingItAgainKeepsHalfTypedText() {
+        val visibility = FeatureVisibility()
+        showWith(visibility)
+        startTyping()
+        visibility.setShown("first", false)
+        compose.onNode(hasText("Today") and isHeading()).assertIsDisplayed()
+        compose.onNode(hasText("First") and isSelectable()).assertDoesNotExist()
+        tapTab("Second")
+        compose.onNodeWithText("Second home").assertIsDisplayed()
+        visibility.setShown("first", true)
+        tapTab("First")
+        compose.onNodeWithText("half-typed").assertIsDisplayed()
+    }
+
+    @Test
+    fun hidingEverythingStillLeavesAWayBack() {
+        showWith(FeatureVisibility(setOf("first", "second")))
+        compose.onNodeWithText("Everything is hidden", substring = true).assertIsDisplayed()
+        compose.onNodeWithContentDescription("Settings").performClick()
+        compose.onNode(hasText("Second") and isToggleable()).performClick()
+        tapTab("Second")
+        compose.onNodeWithText("Second home").assertIsDisplayed()
+    }
+
+    @Test
+    fun aPartOfAFeatureCanBeHidden() {
+        var saved = emptySet<String>()
+        showWith(FeatureVisibility { saved = it })
+        tapTab("Second")
+        compose.onNodeWithText("Extra piece").assertIsDisplayed()
+        tapTab("Today")
+        compose.onNodeWithContentDescription("Settings").performClick()
+        compose.onNode(hasText("Extras") and isToggleable()).performClick()
+        assertEquals(setOf("second.extra"), saved)
+        tapTab("Second")
+        compose.onNodeWithText("Extra piece").assertDoesNotExist()
+        compose.onNodeWithText("Second home").assertIsDisplayed()
+    }
 }
 
 @Serializable
@@ -81,6 +136,7 @@ data object FirstDetails : NavKey
 data object SecondHome : NavKey
 
 private object FirstFeature : LabFeature {
+    override val id = "first"
     override val home = FirstHome
     override val label = "First"
     override val icon = R.drawable.ic_today
@@ -99,12 +155,21 @@ private object FirstFeature : LabFeature {
 }
 
 private object SecondFeature : LabFeature {
+    private val extra = FeaturePart("second.extra", "Extras", "A made-up optional piece")
+
+    override val id = "second"
+    override val parts = listOf(extra)
     override val home = SecondHome
     override val label = "Second"
     override val icon = R.drawable.ic_today
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
-        entry<SecondHome> { Text("Second home") }
+        entry<SecondHome> {
+            LabScreen("Second") {
+                Text("Second home")
+                if (isShown(extra)) Text("Extra piece")
+            }
+        }
     }
 
     @Composable

@@ -2,12 +2,17 @@ package com.thelab.app
 
 import android.content.pm.PackageManager
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
@@ -30,12 +35,20 @@ class AppTest {
 
     private fun assertOnScreen(title: String) = app.onNode(hasText(title) and isHeading()).assertIsDisplayed()
 
+    private fun openSettings() {
+        tapTab("Today")
+        app.onNodeWithContentDescription("Settings").performClick()
+        assertOnScreen("Settings")
+    }
+
     private fun saveEveryTab(suffix: String) {
         for (tab in listOf("Today", "Food", "Workouts", "Habits")) {
             tapTab(tab)
             assertOnScreen(tab)
             app.onNode(isRoot()).saveScreenshot("${tab.lowercase()}-$suffix")
         }
+        openSettings()
+        app.onNode(isRoot()).saveScreenshot("settings-$suffix")
     }
 
     @Test
@@ -65,6 +78,26 @@ class AppTest {
     fun tabIsRememberedWhenAndroidRestartsTheScreen() {
         tapTab("Habits")
         app.activityRule.scenario.recreate()
+        assertOnScreen("Habits")
+    }
+
+    @Test
+    fun hidingAFeatureIsRememberedAndCanBeUndone() {
+        openSettings()
+        app.onNode(hasText("Habits") and isToggleable()).assertIsOn().performClick()
+        app.onNode(hasText("Habits") and isSelectable()).assertDoesNotExist()
+
+        // Starting over reads the choice back from the phone.
+        app.activityRule.scenario.recreate()
+        app.onNode(hasText("Habits") and isToggleable()).assertIsOff()
+        app.onNodeWithContentDescription("Back").performClick()
+        assertOnScreen("Today")
+        app.onNodeWithText("Habits").assertDoesNotExist()
+        app.onNode(isRoot()).saveScreenshot("today-habits-hidden")
+
+        openSettings()
+        app.onNode(hasText("Habits") and isToggleable()).performClick()
+        tapTab("Habits")
         assertOnScreen("Habits")
     }
 

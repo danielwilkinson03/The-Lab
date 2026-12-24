@@ -14,6 +14,7 @@ import kotlinx.serialization.Serializable
 data object WorkoutsHome : NavKey
 
 object WorkoutsFeature : LabFeature {
+    override val id = "workouts"
     override val home = WorkoutsHome
     override val label = "Workouts"
     override val icon = R.drawable.ic_workouts
@@ -26,6 +27,6 @@ object WorkoutsFeature : LabFeature {
 
     @Composable
     override fun TodayCard(navigator: Navigator) {
-        LabCard(title = label, onClick = { navigator.open(WorkoutsHome) }) { Text("Workout logging isn't built yet.") }
+        LabCard(title = label, icon = icon, onClick = { navigator.open(WorkoutsHome) }) { Text("Workout logging isn't built yet.") }
     }
 }

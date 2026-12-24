@@ -1,7 +1,7 @@
 # The Lab
 Wellness and self-improvement app for diet and macro tracking, weightlifting, and habit-building. Native Android app; the test device is a Pixel 9 Pro. No other platform for now.
 
-So far it is an empty shell with four tabs. The Food, Workouts and Habits tabs are placeholders, and nothing saves data yet.
+So far it is an empty shell with four tabs. The Food, Workouts and Habits tabs are placeholders. Only the choice of hidden features is saved so far.
 
 Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 
@@ -15,8 +15,8 @@ Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 - Relay (needs Node 22 or newer), from `relay/`: `npm ci`, then `npm run check` and `npm test`. Run both before committing a change there.
 
 ## Layout
-- `app/`: the frame around everything: the tab bar, the Today screen, and the list of features in `MainActivity.kt`.
-- `core/`: what features share. `LabFeature` is the contract for a tab; `ui/` has the theme and the standard page and card.
+- `app/`: the frame around everything: the tab bar, the Today and Settings screens, and the list of features in `MainActivity.kt`.
+- `core/`: what features share. `LabFeature` is the contract for a tab; `ui/` has the theme and the shared page, card, buttons, switch row, progress bar and number pad. Build screens from these; `SampleScreensTest` shows them in use. Macro colors come from `LabTheme.macros`.
 - `core-testing/`: test helpers, including `saveScreenshot` and the Pixel 9 Pro screen size.
 - `feature/food`, `feature/workouts`, `feature/habits`: one module per tab. Features never depend on each other, so each can be built in its own branch.
 - `build-logic/`: build settings shared by all modules. Package versions are in `gradle/libs.versions.toml`.
@@ -25,6 +25,10 @@ Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 - `docs/CLAUDE_CONNECTOR.md`: how Claude reads the app's data and proposes changes (the relay is built, the app side is not). Read before building saved data, sync or anything that uses Claude.
 - `docs/SYNC_FORMAT.md`: the exact records, units and rounding shared by the app and the relay. Read before building saved data or sync, or changing how a number is worked out.
 - `relay/`: the small private server Claude reads from. `fixtures/` holds made-up data with its right answers, for the app's tests too. After changing `make_fixture.py`, run `python3 fixtures/make_fixture.py`.
+
+## Hiding features
+- The owner can hide any tab in Settings. Give each optional piece of a feature its own switch: list it in the feature's `parts`, and draw it only when `isShown(part)`.
+- Hiding only changes what is on screen. It never deletes or stops saving anything.
 
 ## Releases
 - Every merge to `main` that passes is signed and published as a GitHub release. The phone installs it over the old version and keeps its data.

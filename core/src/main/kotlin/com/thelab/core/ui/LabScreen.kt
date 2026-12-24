@@ -1,48 +1,118 @@
 package com.thelab.core.ui
 
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.thelab.core.R
 
-/** The standard page: a large title above content that scrolls. */
+/**
+ * The standard page: a large title above content that scrolls.
+ *
+ * @param onBack shows a back arrow. Leave it out on a tab's first screen.
+ * @param actions small buttons at the end of the title, best made with [LabIconButton].
+ * @param bottom stays in reach of a thumb while the rest scrolls: the page's main button or a [LabNumberPad].
+ */
 @Composable
-fun LabScreen(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.headlineLarge,
-            modifier = Modifier.padding(bottom = 4.dp).semantics { heading() },
-        )
-        content()
+fun LabScreen(
+    title: String,
+    onBack: (() -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {},
+    bottom: (@Composable ColumnScope.() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(modifier = Modifier.heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (onBack != null) LabIconButton(R.drawable.ic_back, "Back", onBack)
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.headlineLarge,
+                    modifier = Modifier.weight(1f).semantics { heading() },
+                )
+                actions()
+            }
+            content()
+        }
+        if (bottom != null) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                content = bottom,
+            )
+        }
     }
 }
 
-/** The standard card: a title, content below it, and the whole card opens something when tapped. */
+/** The standard card: a title with content below it. With [onClick], the whole card opens something when tapped. */
 @Composable
-fun LabCard(title: String, onClick: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(text = title, style = MaterialTheme.typography.titleMedium)
-            content()
+fun LabCard(
+    title: String,
+    @DrawableRes icon: Int? = null,
+    onClick: (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+    val body: @Composable ColumnScope.() -> Unit = {
+        Row(modifier = Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            if (icon != null) CardIcon(icon)
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(text = title, style = MaterialTheme.typography.titleMedium)
+                content()
+            }
         }
     }
+    if (onClick == null) {
+        Card(modifier = Modifier.fillMaxWidth(), colors = colors, content = body)
+    } else {
+        Card(onClick = onClick, modifier = Modifier.fillMaxWidth(), colors = colors, content = body)
+    }
+}
+
+@Composable
+private fun CardIcon(@DrawableRes icon: Int) {
+    Box(
+        modifier = Modifier.size(44.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+    }
+}
+
+/** A small button with only a picture. [description] says what it does, for screen readers. */
+@Composable
+fun LabIconButton(@DrawableRes icon: Int, description: String, onClick: () -> Unit) {
+    IconButton(onClick = onClick) { Icon(painterResource(icon), contentDescription = description) }
 }

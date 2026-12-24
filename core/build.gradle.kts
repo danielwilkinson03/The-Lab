@@ -11,4 +11,7 @@ dependencies {
     api(libs.compose.ui)
     api(libs.kotlinx.serialization.core)
     api(libs.navigation3.runtime)
+
+    testImplementation(project(":core-testing"))
+    debugImplementation(libs.compose.ui.test.manifest)
 }
