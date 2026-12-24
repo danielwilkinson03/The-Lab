@@ -38,12 +38,14 @@ import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberNumberEntry
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
-import kotlinx.coroutines.launch
+import com.thelab.core.ui.text
+import com.thelab.core.ui.textWithin
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import kotlin.math.abs
+import kotlinx.coroutines.launch
 
 private data class Before(
     val preferences: Preferences,

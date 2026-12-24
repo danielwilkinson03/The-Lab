@@ -1,0 +1,286 @@
+package com.thelab.workouts.history
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import com.thelab.core.FeatureVisibility
+import com.thelab.core.LocalFeatureVisibility
+import com.thelab.core.Navigator
+import com.thelab.core.data.Equipment
+import com.thelab.core.data.Exercise
+import com.thelab.core.data.LabStore
+import com.thelab.core.data.Muscle
+import com.thelab.core.data.PREFERENCES
+import com.thelab.core.data.Preferences
+import com.thelab.core.data.SetType
+import com.thelab.core.data.Tracking
+import com.thelab.core.data.WORKOUT
+import com.thelab.core.data.WeekStart
+import com.thelab.core.data.WeightUnit
+import com.thelab.core.data.Workout
+import com.thelab.core.data.WorkoutExercise
+import com.thelab.core.data.WorkoutSet
+import com.thelab.core.data.newId
+import com.thelab.core.data.toGrams
+import com.thelab.core.data.weekStart
+import com.thelab.core.ui.LabTheme
+import com.thelab.testing.PIXEL_9_PRO
+import com.thelab.testing.saveScreenshot
+import com.thelab.workouts.ExerciseInfo
+import com.thelab.workouts.PastWorkout
+import com.thelab.workouts.WorkoutHistory
+import com.thelab.workouts.WorkoutsFeature
+import com.thelab.workouts.WorkoutsHome
+import com.thelab.workouts.distanceText
+import com.thelab.workouts.reserveText
+import com.thelab.workouts.text
+import com.thelab.workouts.timeText
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import java.math.BigDecimal
+import java.time.LocalDate
+import java.time.ZoneOffset
+
+/** Taps through the real screens with made-up workouts. */
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = PIXEL_9_PRO)
+class HistoryScreensTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val store = LabStore.of(RuntimeEnvironment.getApplication())
+    private val today = LocalDate.now()
+    private val unit = WeightUnit.KG
+    private val bench = "std-bench-press" to Exercise("Bench press", Muscle.CHEST, listOf(Muscle.FRONT_DELTS, Muscle.TRICEPS), Equipment.BARBELL, Tracking.WEIGHT_REPS)
+    private val pullUp = "std-pull-up" to Exercise("Pull-up", Muscle.LATS, listOf(Muscle.BICEPS), Equipment.BODYWEIGHT, Tracking.BODYWEIGHT_REPS)
+    private val plank = "std-plank" to Exercise("Plank", Muscle.ABS, emptyList(), Equipment.BODYWEIGHT, Tracking.TIME)
+
+    private fun set(load: String? = null, reps: Long? = null, type: SetType = SetType.WORKING, rir: Long? = null, seconds: Long? = null) =
+        WorkoutSet(newId(), type, null, today.atTime(18, 0).atOffset(ZoneOffset.UTC), load?.let { unit.toGrams(BigDecimal(it)) }, reps, rir, seconds, null)
+
+    private fun workout(on: LocalDate, name: String, vararg exercises: Pair<Pair<String, Exercise>, List<WorkoutSet>>, ended: Boolean = true) = Workout(
+        on, on.atTime(18, 0).atOffset(ZoneOffset.UTC), on.atTime(18, 52).atOffset(ZoneOffset.UTC).takeIf { ended }, name, null, null, null, null,
+        exercises.map { (exercise, sets) -> WorkoutExercise(newId(), null, exercise.first, exercise.second, null, null, null, sets) },
+    )
+
+    /** Ten made-up weeks, with the last workout today. */
+    private fun saveWorkouts() = runBlocking {
+        store.edit {
+            set(PREFERENCES, Preferences(unit, WeekStart.MONDAY))
+            for (week in 10 downTo 1) {
+                val load = "${80 + 2.5.toBigDecimal().multiply(BigDecimal((10 - week) / 2)).toDouble() - if (week == 4) 5 else 0}"
+                add(WORKOUT, workout(today.minusWeeks(week.toLong()), "Push A", bench to listOf(set("40", 10, SetType.WARM_UP), set(load, 8 - week % 2L, rir = 20), set(load, 7), set("60", 12))))
+            }
+            add(
+                WORKOUT,
+                workout(
+                    today, "Push A",
+                    bench to listOf(set("40", 10, SetType.WARM_UP), set("92.5", 6, rir = 10), set("95", 3), set("70", 11, SetType.DROP)),
+                    pullUp to listOf(set(null, 9), set("10", 5)),
+                    plank to listOf(set(seconds = 95)),
+                ),
+            )
+            add(WORKOUT, workout(today, "Still going", bench to listOf(set("200", 1)), ended = false))
+        }
+    }
+
+    private fun show(vararg opened: NavKey, visibility: FeatureVisibility = FeatureVisibility()) {
+        var screens by mutableStateOf(listOf<NavKey>(WorkoutsHome) + opened)
+        val navigator = object : Navigator {
+            override fun open(screen: NavKey) {
+                screens = screens + screen
+            }
+
+            override fun back() {
+                screens = screens.dropLast(1)
+            }
+        }
+        val entries = entryProvider<NavKey> { with(WorkoutsFeature) { screens(navigator) } }
+        compose.setContent {
+            val holder = rememberSaveableStateHolder()
+            CompositionLocalProvider(LocalFeatureVisibility provides visibility) {
+                LabTheme {
+                    Surface(color = MaterialTheme.colorScheme.background) {
+                        holder.SaveableStateProvider(screens.size) { entries(screens.last()).Content() }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun count(text: String) = compose.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().size
+
+    private fun waitFor(text: String) = compose.waitUntil(10_000) { count(text) > 0 }
+
+    private fun tap(text: String) {
+        waitFor(text)
+        compose.onAllNodesWithText(text).onFirst().performScrollTo().performClick()
+    }
+
+    private fun picture(name: String) = compose.onNode(isRoot()).saveScreenshot(name)
+
+    private fun lookAround(suffix: String) {
+        saveWorkouts()
+        show()
+        waitFor("Last: Push A")
+        waitFor("Today · 52 min · 5 sets")
+        picture("history-card-$suffix")
+        tap("History and records")
+        waitFor("Bench press, Pull-up, Plank")
+        assertEquals("a workout that is going on isn't history", 0, count("Still going"))
+        picture("history-$suffix")
+
+        tap("Push A")
+        waitFor("Record: heaviest weight")
+        waitFor("Record: highest estimated max")
+        picture("history-workout-$suffix")
+        tap("Back")
+
+        tap("Records")
+        waitFor("1:35")
+        picture("history-records-$suffix")
+        tap("Bench press")
+        waitFor("Most reps at each weight")
+        picture("history-exercise-$suffix")
+        compose.onAllNodesWithText("Most reps at each weight").onFirst().performScrollTo()
+        compose.onNodeWithContentDescription("Chart of", substring = true).performScrollTo().performTouchInput { click(centerRight) }
+        waitFor("Today: 111 kg, from 92.5 kg × 6")
+        picture("history-exercise-chart-$suffix")
+        compose.onAllNodesWithText("Show earlier sets").onFirst().performScrollTo()
+        picture("history-exercise-sets-$suffix")
+        tap("Back")
+        tap("Back")
+
+        tap("Weekly sets")
+        waitFor("This week")
+        picture("history-weekly-sets-$suffix")
+    }
+
+    @Test
+    fun light() = lookAround("light")
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun dark() = lookAround("dark")
+
+    @Test
+    fun largeText() {
+        RuntimeEnvironment.setFontScale(1.5f)
+        lookAround("large-text")
+    }
+
+    @Test
+    fun nothingLoggedYet() {
+        show()
+        waitFor("Your finished workouts, records and weekly sets show up here.")
+        tap("History and records")
+        waitFor("No finished workouts yet.")
+        tap("Records")
+        waitFor("Your best sets show up here")
+        tap("Back")
+        tap("Weekly sets")
+        waitFor("This week · 0 sets")
+        tap("Back")
+    }
+
+    @Test
+    fun anExerciseWithoutHistorySaysSo() {
+        show(ExerciseInfo("std-bench-press"))
+        waitFor("Your sets and records show up here after a finished workout.")
+    }
+
+    @Test
+    fun aDeletedWorkoutIsNotAnEmptyOne() {
+        val id = runBlocking { store.edit { add(WORKOUT, workout(today, "Push A", bench to listOf(set("80", 8)))) } }
+        show(WorkoutHistory, PastWorkout(id))
+        waitFor("80 kg × 8")
+        runBlocking { store.edit { delete(WORKOUT, id) } }
+        waitFor("Workout deleted")
+    }
+
+    @Test
+    fun weeksGoBackAndForth() {
+        val monday = today.weekStart(WeekStart.MONDAY)
+        runBlocking {
+            store.edit {
+                set(PREFERENCES, Preferences(unit, WeekStart.MONDAY))
+                add(WORKOUT, workout(monday, "This one", bench to listOf(set("80", 8), set("80", 8))))
+                add(WORKOUT, workout(monday.minusDays(1), "Last one", bench to listOf(set("80", 8))))
+            }
+        }
+        show(WeeklySets)
+        waitFor("This week · 2 sets")
+        waitFor("1 the week before")
+        tap("Week before")
+        waitFor("Last week · 1 set")
+        tap("Week after")
+        waitFor("This week · 2 sets")
+    }
+
+    @Test
+    fun hiddenPartsAreGone() {
+        saveWorkouts()
+        show(WorkoutHistory, visibility = FeatureVisibility(setOf(ESTIMATED_MAX_PART.id, WEEKLY_SETS_PART.id)))
+        waitFor("Records")
+        assertEquals(0, count("Weekly sets"))
+        tap("Push A")
+        waitFor("Record: heaviest weight")
+        assertEquals(0, count("estimated max"))
+        tap("Bench press")
+        waitFor("Heaviest over time")
+        assertEquals(0, count("Estimated max"))
+        tap("Back")
+        tap("Back")
+        tap("Records")
+        waitFor("Heaviest")
+        assertEquals(0, count("Estimated max"))
+    }
+
+    @Test
+    fun earlierWorkoutsCanBeShown() {
+        runBlocking { store.edit { for (n in 0L..24L) add(WORKOUT, workout(today.minusDays(n), "Number $n")) } }
+        show(WorkoutHistory)
+        waitFor("Number 19")
+        assertEquals(0, count("Number 20"))
+        tap("Show earlier workouts")
+        waitFor("Number 24")
+        assertEquals(0, count("Show earlier workouts"))
+    }
+
+    @Test
+    fun setsReadTheWayPeopleSayThem() {
+        assertEquals("92.5 kg × 6", set("92.5", 6).text(Tracking.WEIGHT_REPS, unit))
+        assertEquals("1 rep", set(null, 1).text(Tracking.WEIGHT_REPS, unit))
+        assertEquals("+10 kg × 5", set("10", 5).text(Tracking.BODYWEIGHT_REPS, unit))
+        assertEquals("−20 kg × 8", set("-20", 8).text(Tracking.BODYWEIGHT_REPS, unit))
+        assertEquals("1:35 with 10 kg", set("10", seconds = 95).text(Tracking.TIME, unit))
+        val run = set(seconds = 1_500).copy(distanceCm = 500_000)
+        assertEquals("5 km in 25:00", run.text(Tracking.DISTANCE_TIME, unit))
+        assertEquals("3.11 mi in 25:00", run.text(Tracking.DISTANCE_TIME, WeightUnit.LB))
+        assertEquals(listOf("45 s", "1:02:05"), listOf(45L, 3_725L).map(::timeText))
+        assertEquals(listOf("40 m", "44 yd"), listOf(WeightUnit.KG, WeightUnit.LB).map { it.distanceText(4_000) })
+        assertEquals("1.5 in reserve", set("80", 5, rir = 15).reserveText())
+    }
+}
