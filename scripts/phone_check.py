@@ -237,6 +237,8 @@ def main(apk, folder):
             tap(wait_for(f"the {key} key is visible", described(key)))
         wait_for("the plates are right", has("45 + 25 per side"))
         save_picture(pictures / "phone-plates.png")
+        tap(lowest("Workouts")(screen()))
+        wait_for("tapping the tab again goes back to Workouts", highest_is("Workouts"))
         print("OK: a gym can be added, and plates are worked out for it")
 
     def backup_steps():
