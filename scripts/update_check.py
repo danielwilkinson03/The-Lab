@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Installs a new version over the last published one on a simulated phone, and checks that nothing logged was lost.
+
+Usage: update_check.py <old.apk> <the old version's phone_check.py> <new.apk>
+The old version's own check logs the made-up data, because it knows that version's screens. Every record is then
+read straight from the phone's storage before and after the update. Both files must be signed with the same key.
+"""
+import json
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import xml.etree.ElementTree as ET
+
+from phone_check import PACKAGE, adb, highest_is, lowest, tap, wait_for
+
+DATA = f"/data/data/{PACKAGE}"
+# The app works these out again after every save, so a better sum may change them. The owner never logged them.
+ESTIMATES = {"weight_trend_day", "expenditure_day"}
+# What the old version's check always logs. Without these, "nothing was lost" would prove nothing.
+MUST_BE_LOGGED = {"weigh_in", "food_entry"}
+
+
+def lost(old, new, where):
+    """Every difference that isn't a pure addition. New fields are fine; a missing or different value is not."""
+    if isinstance(old, dict) and isinstance(new, dict):
+        problems = []
+        for name, value in old.items():
+            if name not in new:
+                problems.append(f"{where}.{name} is gone (it was {value!r})")
+            else:
+                problems += lost(value, new[name], f"{where}.{name}")
+        return problems
+    if isinstance(old, list) and isinstance(new, list) and len(old) == len(new):
+        return [problem for i, (a, b) in enumerate(zip(old, new)) for problem in lost(a, b, f"{where}[{i}]")]
+    return [] if old == new else [f"{where} changed from {old!r} to {new!r}"]
+
+
+def read_records(database):
+    """Everything logged in a copy of the app's database, as {(kind, id): fields}."""
+    connection = sqlite3.connect(database)
+    connection.row_factory = sqlite3.Row
+    try:
+        records = {}
+        for row in connection.execute("SELECT * FROM records"):
+            fields = dict(row)
+            # The change number may move on when an update rewrites a record. Nothing the owner logged is in it.
+            del fields["rev"]
+            if fields["json"] is not None:
+                fields["json"] = json.loads(fields["json"])
+            if fields["kind"] not in ESTIMATES:
+                records[fields["kind"], fields["id"]] = fields
+        return records
+    finally:
+        connection.close()
+
+
+def compare(old, new):
+    problems = []
+    for (kind, record_id), fields in old.items():
+        where = f"{kind} {record_id}"
+        if (kind, record_id) not in new:
+            problems.append(f"{where} is gone")
+        else:
+            problems += lost(fields, new[kind, record_id], where)
+    return problems
+
+
+def saved_on_phone():
+    """Closes the app, then reads its records and its hidden tabs."""
+    adb("shell", "am", "force-stop", PACKAGE)
+    with tempfile.TemporaryDirectory() as folder:
+        # The journal comes too: if a save was cut short, SQLite needs it to undo the half-finished part.
+        names = adb("shell", "ls", f"{DATA}/databases").split()
+        for name in (name for name in names if name.startswith("the-lab.db")):
+            adb("pull", f"{DATA}/databases/{name}", f"{folder}/{name}")
+        records = read_records(f"{folder}/the-lab.db")
+    settings = ET.fromstring(adb("exec-out", "cat", f"{DATA}/shared_prefs/display_settings.xml"))
+    return records, {item.text for item in settings.iterfind("set[@name='hidden']/string")}
+
+
+def version():
+    return next(line.strip() for line in adb("shell", "dumpsys", "package", PACKAGE).splitlines() if "versionName=" in line)
+
+
+def main(old_apk, old_check, new_apk):
+    with tempfile.TemporaryDirectory() as pictures:
+        # This also refuses to touch a real phone.
+        subprocess.run([sys.executable, old_check, old_apk, pictures], check=True)
+    adb("root")
+    adb("wait-for-device")
+    old_version = version()
+    old_records, old_hidden = saved_on_phone()
+    kinds = {kind for kind, _ in old_records}
+    if not MUST_BE_LOGGED <= kinds:
+        raise SystemExit(f"FAILED: the old version should have logged {MUST_BE_LOGGED}, but there is only {kinds}")
+    print(f"OK: {old_version} logged {len(old_records)} records: {', '.join(sorted(kinds))}", flush=True)
+
+    adb("install", "-r", new_apk)
+    if version() == old_version:
+        raise SystemExit(f"FAILED: the phone still has {old_version}")
+    adb("logcat", "-c")
+    adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
+    wait_for("the updated app opens on Today", highest_is("Today"))
+    for tab, logged in [("Weight", "180.5"), ("Food", "540 kcal")]:
+        tap(wait_for(f"the {tab} tab is visible", lowest(tab)))
+        wait_for(f"the {tab} tab opens", highest_is(tab))
+        wait_for(f"{tab} still shows {logged}", lambda found: any(logged in text for text, _, _ in found))
+        print(f"OK: after the update, {tab} still shows {logged}", flush=True)
+
+    new_records, new_hidden = saved_on_phone()
+    problems = compare(old_records, new_records)
+    if new_hidden != old_hidden:
+        problems.append(f"the hidden tabs changed from {old_hidden} to {new_hidden}")
+    if problems:
+        raise SystemExit("FAILED: the update lost or changed what was logged:\n" + "\n".join(problems))
+    print(f"OK: all {len(old_records)} records are unchanged after updating to {version()}")
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])
