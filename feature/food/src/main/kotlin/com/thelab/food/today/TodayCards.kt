@@ -55,6 +55,7 @@ fun FoodTodayCards(navigator: Navigator) {
             // Keeps the space while loading, so that the cards below don't move away from under a tap.
             !failed -> Column(Modifier.alpha(0f).clearAndSetSemantics {}, Arrangement.spacedBy(4.dp)) { WhatsLeft(loading(today)) }
         }
+        if (targetsShown && shown != null && shown.first.targets == null) LabHint("Choose a phase in the Food tab to see what's left each day.")
         LabSecondaryButton(
             "Add food",
             onClick = {
