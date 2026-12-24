@@ -3,6 +3,7 @@ import {
   FORMAT,
   KINDS,
   MAX_BODY_BYTES,
+  type ReadRecord,
   Refusal,
   SECTIONS,
   check,
@@ -15,7 +16,7 @@ import {
   startBody,
 } from './format';
 import { newSignInCode, revokeClaude } from './signin';
-import { type Env, type State, getState, isOn, log, sha256 } from './state';
+import { type Env, type State, getState, isOn, log, sha256, wasReplaced } from './state';
 
 const MIN_SETUP_CODE_LENGTH = 26;
 
@@ -74,11 +75,6 @@ async function dispatch(route: string, request: Request, env: Env): Promise<obje
   }
 }
 
-/** A new setup code in the Cloudflare account cuts the old phone off at once, before it is even used. */
-async function wasReplaced(state: State, env: Env) {
-  return Boolean(env.SETUP_CODE) && (await sha256(env.SETUP_CODE!)) !== state.used_code_hash;
-}
-
 async function pair(body: unknown, env: Env) {
   const { setup_code, phone_key } = check(pairBody, body);
   const codeHash = await sha256(setup_code);
@@ -106,7 +102,7 @@ async function pair(body: unknown, env: Env) {
 }
 
 const CANCEL_SYNC = `sync_id = NULL, sync_from_rev = NULL, sync_to_rev = NULL, sync_started_at = NULL,
-  sync_utc_offset_minutes = NULL, parts_received = 0`;
+  sync_utc_offset_minutes = NULL, parts_received = 0, sync_last_rev = NULL, sync_last_id = NULL`;
 const FORGET_SYNC = `synced_rev = NULL, data_as_of = NULL, last_sync_id = NULL, ${CANCEL_SYNC}`;
 
 async function status(env: Env, state: State) {
@@ -119,10 +115,17 @@ async function status(env: Env, state: State) {
     sections: Object.fromEntries(SECTIONS.map((section) => [section, isOn(state, section)])),
     synced_rev: state.synced_rev,
     data_as_of: state.data_as_of,
-    running_sync: state.sync_id && { sync_id: state.sync_id, parts_received: state.parts_received },
+    running_sync: state.sync_id && progress(state),
     record_counts: Object.fromEntries(counts.results.map((row) => [row.kind, row.n])),
   };
 }
+
+/** Where to carry on: everything up to and including `received_through` is saved. */
+const progress = (state: State) => ({
+  sync_id: state.sync_id,
+  parts_received: state.parts_received,
+  received_through: state.sync_last_id === null ? null : { rev: state.sync_last_rev, id: state.sync_last_id },
+});
 
 async function setSections(body: unknown, env: Env, keyHash: string) {
   const wanted = check(sectionsBody, body);
@@ -154,13 +157,14 @@ async function start(body: unknown, env: Env, keyHash: string) {
     if (state.sync_from_rev !== sync.from_rev || state.sync_to_rev !== sync.to_rev) {
       throw new Refusal(409, 'sync_changed', 'A sync keeps its revs when it resumes. Use a new sync_id');
     }
-    return { sync_id: sync.sync_id, parts_received: state.parts_received };
+    return progress(state);
   }
   const full = sync.mode === 'full';
   const [saved] = await env.DB.batch([
     env.DB.prepare(
       `UPDATE state SET sync_id = ?2, sync_from_rev = ?3, sync_to_rev = ?4, sync_started_at = ?5,
-         sync_utc_offset_minutes = ?6, parts_received = 0, synced_rev = CASE WHEN ?7 THEN NULL ELSE synced_rev END
+         sync_utc_offset_minutes = ?6, parts_received = 0, sync_last_rev = NULL, sync_last_id = NULL,
+         synced_rev = CASE WHEN ?7 THEN NULL ELSE synced_rev END
        WHERE key_hash = ?1 AND (?7 OR synced_rev = ?3)`,
     ).bind(
       keyHash,
@@ -179,7 +183,7 @@ async function start(body: unknown, env: Env, keyHash: string) {
   if (saved!.meta.changes === 0) {
     throw new Refusal(409, 'full_sync_needed', 'The copy does not continue from from_rev. Send a full sync');
   }
-  return { sync_id: sync.sync_id, parts_received: 0 };
+  return { sync_id: sync.sync_id, parts_received: 0, received_through: null };
 }
 
 async function savePart(body: unknown, env: Env, state: State) {
@@ -198,6 +202,19 @@ async function savePart(body: unknown, env: Env, state: State) {
   if (part.part !== state.parts_received + 1 && part.part !== state.parts_received) {
     throw new Refusal(409, 'wrong_part', `Expected part ${state.parts_received + 1}`);
   }
+  // In order, a sync that was cut off can carry on from the last record without skipping any.
+  let previous =
+    part.part === state.parts_received || state.sync_last_id === null
+      ? null
+      : { rev: state.sync_last_rev!, id: state.sync_last_id };
+  for (const [index, record] of records.entries()) {
+    if (previous && !(record.rev > previous.rev || (record.rev === previous.rev && record.id > previous.id))) {
+      throw new Refusal(400, 'wrong_order', `records.${index} does not come after the one before it`);
+    }
+    previous = record;
+  }
+  const newest = [...new Map(records.map((record) => [`${record.kind} ${record.id}`, record])).values()];
+  const last: ReadRecord = records.at(-1)!;
   // Every statement re-checks the sync, so nothing lands after a disconnect or a newer sync.
   const running = '(SELECT sync_id FROM state) = ?2';
   const [, , saved] = await env.DB.batch([
@@ -209,15 +226,17 @@ async function savePart(body: unknown, env: Env, state: State) {
        ON CONFLICT (kind, id) DO UPDATE SET rev = excluded.rev, day = excluded.day, sort_at = excluded.sort_at,
          search = excluded.search, data = excluded.data
        WHERE excluded.rev > records.rev`,
-    ).bind(JSON.stringify(records.flatMap((r) => r.row ?? [])), part.sync_id),
+    ).bind(JSON.stringify(newest.flatMap((r) => r.row ?? [])), part.sync_id),
     env.DB.prepare(
       `DELETE FROM records WHERE (kind, id) IN (SELECT value ->> 'kind', value ->> 'id' FROM json_each(?1))
          AND ${running}`,
-    ).bind(JSON.stringify(records.filter((r) => !r.row).map(({ kind, id }) => ({ kind, id }))), part.sync_id),
-    env.DB.prepare('UPDATE state SET parts_received = MAX(parts_received, ?1) WHERE sync_id = ?2').bind(
-      part.part,
-      part.sync_id,
-    ),
+    ).bind(JSON.stringify(newest.filter((r) => !r.row).map(({ kind, id }) => ({ kind, id }))), part.sync_id),
+    env.DB.prepare(
+      `UPDATE state SET sync_last_rev = CASE WHEN ?1 > parts_received THEN ?3 ELSE sync_last_rev END,
+         sync_last_id = CASE WHEN ?1 > parts_received THEN ?4 ELSE sync_last_id END,
+         parts_received = MAX(parts_received, ?1)
+       WHERE sync_id = ?2`,
+    ).bind(part.part, part.sync_id, last.rev, last.id),
   ]);
   if (saved!.meta.changes === 0) requireRunning(await getState(env.DB), part.sync_id);
   return { parts_received: part.part };

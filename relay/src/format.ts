@@ -16,10 +16,10 @@ const isRealDay = (value: string) => {
 };
 export const day = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .regex(/^20\d{2}-\d{2}-\d{2}$/)
   .refine(isRealDay, 'not a real date');
 
-const TIME = /^(\d{4}-\d{2}-\d{2})T([01]\d|2[0-3]):[0-5]\d:[0-5]\d([+-])(0\d|1[0-4]):([0-5]\d)$/;
+const TIME = /^(20\d{2}-\d{2}-\d{2})T([01]\d|2[0-3]):[0-5]\d:[0-5]\d([+-])(0\d|1[0-4]):([0-5]\d)$/;
 export const time = z.string().refine((value) => {
   const match = TIME.exec(value);
   return match !== null && isRealDay(match[1]!);

@@ -95,9 +95,22 @@ test('names from outside are cleaned and cut short', async () => {
   expect(entries[0].name).toBe(`Soup ${'x'.repeat(95)}`);
 });
 
+test('targets corrected the same day count once', async () => {
+  const targets = records.findLast((r) => r.kind === 'targets')!;
+  const rev = records.length;
+  const versions = [1, 2].map((n) => ({
+    ...targets, id: `same-day-${n}`, rev: rev + n,
+    data: { ...targets.data, effective_from: '2031-04-03', every_day: { ...(targets.data as any).every_day, energy_cal: n * 1_000_000 } },
+  }));
+  await sync(versions, { mode: 'changes', from: rev, to: rev + 2 });
+  const { targets_in_force } = await call('get_nutrition', twoWeeks);
+  expect(targets_in_force.map((t: any) => t.every_day.energy_kcal)).toEqual([2800, 2000]);
+});
+
 test('bad questions get a useful answer', async () => {
   expect((await call('get_nutrition', { from: '2031-04-06', to: '2031-04-01' })).error).toContain('after');
   expect((await call('get_nutrition', { from: '2030-01-01', to: '2031-04-01' })).error).toContain('92 days');
+  expect((await call('get_nutrition', { from: '9999-12-01', to: '9999-12-31' })).error).toBeTruthy();
   const page = await call('search_food_log', { limit: 10, skip: 10 });
   expect(page.entries).toHaveLength(10);
   expect(page.more).toContain('20');

@@ -1,8 +1,13 @@
 import OAuthProvider, { OAuthError } from '@cloudflare/workers-oauth-provider';
-import { type ClaudeAccess, SCOPE, handleSignIn, isCurrent } from './signin';
+import { type ClaudeAccess, SCOPE, handleSignIn, isClaudeTokenRequest, isCurrent } from './signin';
 import { type Env, log } from './state';
 import { handlePhone } from './sync';
 import { handleClaude } from './tools';
+
+const TOKEN_PATH = '/oauth/token';
+
+// The sign-in library writes addresses from requests to the log. The relay's own lines use console.log.
+console.warn = () => {};
 
 type ClaudeContext = ExecutionContext & { props?: ClaudeAccess };
 
@@ -25,7 +30,7 @@ function relayAt(origin: string) {
       },
     },
     authorizeEndpoint: '/authorize',
-    tokenEndpoint: '/oauth/token',
+    tokenEndpoint: TOKEN_PATH,
     // Claude identifies itself with a document on claude.ai. There is no open registration.
     clientIdMetadataDocumentEnabled: true,
     scopesSupported: [SCOPE, 'offline_access'],
@@ -53,7 +58,10 @@ const relays = new Map<string, OAuthProvider<Env>>();
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     try {
-      const { origin } = new URL(request.url);
+      const { origin, pathname } = new URL(request.url);
+      if (pathname === TOKEN_PATH && request.method === 'POST' && !(await isClaudeTokenRequest(request))) {
+        return Response.json({ error: 'invalid_client' }, { status: 400, headers: { 'Cache-Control': 'no-store' } });
+      }
       let relay = relays.get(origin);
       if (!relay) {
         if (relays.size > 10) relays.clear();

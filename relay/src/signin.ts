@@ -1,6 +1,6 @@
 // How Claude gets in: the owner types a short-lived code from The Lab on this page.
 import { AuthorizationError, CimdFetchError, type ConsentDescription } from '@cloudflare/workers-oauth-provider';
-import { type Env, getState, log, sha256 } from './state';
+import { type Env, getState, log, sha256, wasReplaced } from './state';
 
 export const SCOPE = 'lab:read';
 /** https://claude.com/docs/connectors/building/authentication.md */
@@ -43,13 +43,15 @@ async function redeem(env: Env, typed: string): Promise<string | null> {
   const used = await env.DB.prepare('DELETE FROM sign_in_code WHERE code_hash = ?1 RETURNING pairing_id')
     .bind(hash)
     .first<{ pairing_id: string }>();
-  return used?.pairing_id ?? null;
+  return used && (await isCurrent(env, used)) ? used.pairing_id : null;
 }
 
-const hasLiveCode = async (env: Env) =>
-  (await env.DB.prepare('SELECT 1 FROM sign_in_code WHERE tries < ?1 AND expires_at > ?2')
+async function hasLiveCode(env: Env) {
+  const code = await env.DB.prepare('SELECT pairing_id FROM sign_in_code WHERE tries < ?1 AND expires_at > ?2')
     .bind(MAX_TRIES, Date.now())
-    .first()) !== null;
+    .first<ClaudeAccess>();
+  return code !== null && (await isCurrent(env, code));
+}
 
 /** Ends every access Claude was given. The pairing check in index.ts already blocks it; this tidies up. */
 export async function revokeClaude(env: Env) {
@@ -78,22 +80,27 @@ export async function handleSignIn(request: Request, env: Env): Promise<Response
 async function showPage(request: Request, env: Env) {
   const params = new URL(request.url).searchParams;
   // Checked before anything is looked up, so a stranger's link can't make the relay fetch other sites.
-  if (!isClaude(params.get('client_id')) || params.get('redirect_uri') !== CLAUDE_CALLBACK) {
+  if (!isClaude(params.getAll('client_id')) || params.get('redirect_uri') !== CLAUDE_CALLBACK) {
     return page('Only Claude can connect here', '<p>Nothing was shared.</p>', 403);
   }
   if (!(await hasLiveCode(env))) {
-    return page(
-      'Get a code first',
-      `<p>Open <strong>The Lab</strong> on your phone, go to <strong>Claude connection</strong> and ask for a
-       sign-in code. Then reload this page.</p>`,
-      200,
-    );
+    return needCode(200);
   }
   const authRequest = await env.OAUTH_PROVIDER.parseAuthRequest(request);
   const details = await env.OAUTH_PROVIDER.describeConsent(authRequest);
   const consent = await env.OAUTH_PROVIDER.beginConsent(authRequest);
-  return codePage(consent.handle, details.clientDomain, details.redirectHost, consent.headers);
+  return codePage(consent.handle, details, consent.headers);
 }
+
+const needCode = (status: number, headers?: Headers) =>
+  page(
+    'Get a code from The Lab',
+    `<p>Open <strong>The Lab</strong> on your phone, go to <strong>Claude connection</strong> and ask for a sign-in
+     code. Then go back to Claude and press Connect again.</p>
+     <p>Codes work once, last 10 minutes, and stop after 5 wrong tries.</p>`,
+    status,
+    headers,
+  );
 
 async function submit(request: Request, env: Env) {
   const form = await request.clone().formData();
@@ -102,19 +109,17 @@ async function submit(request: Request, env: Env) {
     const denied = await env.OAUTH_PROVIDER.denyConsent(request, field('handle'));
     return new Response(null, { status: 302, headers: denied.headers });
   }
+  // The form is checked first, so a stray or expired one can't use up a try or the code itself.
+  const approved = await env.OAUTH_PROVIDER.approveConsent(request, field('handle'), { scope: [SCOPE] });
   const pairingId = await redeem(env, field('code'));
   if (pairingId === null) {
     log('sign in', false);
-    return page(
-      'That code did not work',
-      `<p>Codes work once, last 10 minutes, and stop after 5 wrong tries. Go back to try again, or get a new
-       code in The Lab.</p>`,
-      403,
-    );
-  }
-  const approved = await env.OAUTH_PROVIDER.approveConsent(request, field('handle'), { scope: [SCOPE] });
-  if (!isClaude(approved.request.clientId) || approved.request.redirectUri !== CLAUDE_CALLBACK) {
-    return page('Only Claude can connect here', '<p>Nothing was shared.</p>', 403);
+    if (!(await hasLiveCode(env))) return needCode(403, approved.headers);
+    // Each form works once, so another try needs a fresh one.
+    const details = await env.OAUTH_PROVIDER.describeConsent(approved.request);
+    const consent = await env.OAUTH_PROVIDER.beginConsent(approved.request);
+    for (const cookie of approved.headers.getSetCookie()) consent.headers.append('Set-Cookie', cookie);
+    return codePage(consent.handle, details, consent.headers, 'That code did not work. Check it and try again.');
   }
   const { redirectTo } = await env.OAUTH_PROVIDER.completeAuthorization({
     request: approved.request,
@@ -133,24 +138,39 @@ export type ClaudeAccess = { pairing_id: string };
 
 /** Access given before a disconnect or a new setup is worthless, even while its token is still valid. */
 export async function isCurrent(env: Env, access: ClaudeAccess | undefined) {
-  const { pairing_id } = await getState(env.DB);
-  return pairing_id !== null && access?.pairing_id === pairing_id;
+  const state = await getState(env.DB);
+  return state.pairing_id !== null && access?.pairing_id === state.pairing_id && !(await wasReplaced(state, env));
 }
 
-function isClaude(clientId: string | null) {
-  const url = clientId === null ? null : URL.parse(clientId);
+/**
+ * Token requests from anyone but Claude stop here. The sign-in library looks up whatever address a request
+ * names as its app, so without this a stranger could make the relay visit any site.
+ */
+export async function isClaudeTokenRequest(request: Request) {
+  if (request.headers.has('Authorization') || Number(request.headers.get('Content-Length') ?? 0) > 16_384) return false;
+  try {
+    const form = await request.clone().formData();
+    return isClaude(form.getAll('client_id')) && !form.has('client_assertion');
+  } catch {
+    return false;
+  }
+}
+
+function isClaude(clientIds: unknown[]) {
+  const url = clientIds.length === 1 && typeof clientIds[0] === 'string' ? URL.parse(clientIds[0]) : null;
   return url?.protocol === 'https:' && url.host === CLAUDE_HOST;
 }
 
 const escape = (value: string) => value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
-function codePage(handle: string, domain: ConsentDescription['clientDomain'], sendsTo: string, headers: Headers) {
+function codePage(handle: string, details: ConsentDescription, headers: Headers, problem = '') {
   return page(
     'Let Claude read your data?',
-    `<p><strong>${escape(domain ?? 'Claude')}</strong> is asking to read what The Lab has copied here. It can't change
-       anything. Access goes to <strong>${escape(sendsTo)}</strong>.</p>
+    `<p><strong>${escape(details.clientDomain ?? 'Claude')}</strong> is asking to read what The Lab has copied here. It can't change
+       anything. Access goes to <strong>${escape(details.redirectHost)}</strong>.</p>
      <p>Continue only if <strong>you</strong> just pressed Connect in your own Claude app. If someone sent you this
        link, close it: your code would give them your data.</p>
+     ${problem && `<p role="alert"><strong>${problem}</strong></p>`}
      <form method="post">
        <input type="hidden" name="handle" value="${escape(handle)}">
        <label>Code from The Lab
@@ -158,7 +178,7 @@ function codePage(handle: string, domain: ConsentDescription['clientDomain'], se
        <button name="decision" value="approve">Allow</button>
        <button name="decision" value="deny" class="quiet">Cancel</button>
      </form>`,
-    200,
+    problem ? 403 : 200,
     headers,
   );
 }

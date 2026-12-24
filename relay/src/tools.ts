@@ -310,7 +310,9 @@ async function getNutrition(env: Env, { from, to, by }: { from: string; to: stri
   answer.whole_range = averageOf(days, today);
   if (isOn(state, 'goals')) {
     const atStart = inForce(targets, from);
-    const during = targets.filter((version) => version.day > from && version.day <= to);
+    const during = targets.filter(
+      (version) => version.day > from && version.day <= to && inForce(targets, version.day) === version,
+    );
     answer.targets_in_force = [...(atStart ? [atStart] : []), ...during].map(showTargets);
   }
   return answer;

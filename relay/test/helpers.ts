@@ -80,6 +80,10 @@ export async function authorizeUrl(changes: Record<string, string> = {}) {
 
 export async function openSignIn() {
   const response = await relay(await authorizeUrl());
+  return readPage(response);
+}
+
+export async function readPage(response: Response) {
   const html = await response.text();
   return {
     response,

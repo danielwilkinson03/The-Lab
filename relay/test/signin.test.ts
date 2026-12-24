@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { env, FIRST_CODE, PHONE_KEY, RELAY, authorizeUrl, claude, openSignIn, pair, phone, rawMcp, relay, reset, signIn, submitCode, syncAll, token } from './helpers';
+import { CLIENT_ID, env, FIRST_CODE, PHONE_KEY, RELAY, authorizeUrl, claude, openSignIn, pair, phone, rawMcp, readPage, relay, reset, signIn, submitCode, syncAll, token } from './helpers';
 
 const newCode = async () => (await phone('POST', 'sign-in-code')).body.code as string;
 
@@ -47,20 +47,38 @@ test('a code from the app signs Claude in, once', async () => {
 
 test('five wrong tries kill the code', async () => {
   const code = await newCode();
+  let page = await openSignIn();
+  for (let i = 0; i < 4; i++) {
+    page = await readPage(await submitCode(page, 'WRONG-ONE'));
+    expect(page.html).toContain('did not work');
+  }
+  const spare = await openSignIn();
+  expect((await submitCode(page, 'WRONG-ONE')).status).toBe(403);
+  expect((await submitCode(spare, code)).status).toBe(403);
+});
+
+test('a wrong code can be corrected on the same page', async () => {
+  const code = await newCode();
+  const again = await readPage(await submitCode(await openSignIn(), 'WRONG-ONE'));
+  expect((await submitCode(again, code)).status).toBe(302);
+});
+
+test('forms without a sign-in page behind them use up nothing', async () => {
+  const code = await newCode();
+  for (let i = 0; i < 6; i++) expect((await submitCode({ handle: '', cookie: '' }, 'x')).status).toBe(400);
   const page = await openSignIn();
-  const tries = await Promise.all(Array.from({ length: 5 }, () => submitCode(page, 'WRONG-ONE')));
-  expect(tries.map((t) => t.status)).toEqual([403, 403, 403, 403, 403]);
-  expect((await submitCode(page, code)).status).toBe(403);
+  expect((await submitCode({ ...page, cookie: '' }, code)).status).toBe(400);
+  expect((await submitCode(page, code)).status).toBe(302);
 });
 
 test('a code dies after 10 minutes, and when a newer one is made', async () => {
   const old = await newCode();
   const latest = await newCode();
-  const page = await openSignIn();
-  expect((await submitCode(page, old)).status).toBe(403);
+  const page = await readPage(await submitCode(await openSignIn(), old));
+  expect(page.response.status).toBe(403);
   vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 10 * 60 * 1000 + 1000 });
   expect((await submitCode(page, latest)).status).toBe(403);
-  expect((await openSignIn()).html).toContain('Get a code first');
+  expect((await openSignIn()).html).toContain('Get a code from The Lab');
 });
 
 test('only Claude at its own address can ask', async () => {
@@ -79,11 +97,36 @@ test('only Claude at its own address can ask', async () => {
   }
 });
 
-test('a form from another browser is refused, and Cancel shares nothing', async () => {
+test('strangers can not use the token address to make the relay visit other sites', async () => {
+  const outside = vi.spyOn(globalThis, 'fetch');
+  const ask = (body: BodyInit, headers = {}) => relay('/oauth/token', { method: 'POST', headers, body });
+  const evil = 'https://evil.example/client';
+  const form = (...pairs: [string, string][]) => new URLSearchParams([['grant_type', 'refresh_token'], ['refresh_token', 'x'], ...pairs]);
+  for (const response of [
+    await ask(form(['client_id', evil])),
+    await ask(form(['client_id', CLIENT_ID], ['client_id', evil])),
+    await ask(form(['client_id', CLIENT_ID], ['client_assertion', 'a.b.c'])),
+    await ask(form(), { Authorization: `Basic ${btoa(`${encodeURIComponent(evil)}:x`)}` }),
+    await ask('not a form'),
+  ]) {
+    expect(response.status).toBe(400);
+  }
+  expect(outside).not.toHaveBeenCalled();
+});
+
+test('a new setup code cuts Claude off before the new phone is set up', async () => {
+  const tokens = await signIn();
   const code = await newCode();
   const page = await openSignIn();
-  expect((await submitCode({ ...page, cookie: '' }, code)).status).toBe(400);
-  const cancelled = await submitCode(await (await newCode(), openSignIn()), '', 'deny');
+  env.SETUP_CODE = 'made-up-setup-code-0000000002';
+  expect((await rawMcp(tokens.access_token)).status).toBe(401);
+  expect((await token({ grant_type: 'refresh_token', refresh_token: tokens.refresh_token })).body.error).toBe('invalid_grant');
+  expect((await submitCode(page, code)).status).toBe(403);
+});
+
+test('Cancel shares nothing', async () => {
+  await newCode();
+  const cancelled = await submitCode(await openSignIn(), '', 'deny');
   expect(cancelled.headers.get('Location')).toContain('error=access_denied');
 });
 

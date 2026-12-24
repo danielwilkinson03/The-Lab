@@ -34,10 +34,12 @@ test('changes and deletions arrive, and an older version never wins', async () =
   await syncAll();
   await sync([weighIn('new-weigh-in', LAST + 1), weighIn('new-weigh-in', LAST + 2, 81000)], { mode: 'changes', from: LAST, to: LAST + 2, partSize: 1 });
   expect(JSON.parse((await stored('new-weigh-in'))!.data).weight_g).toBe(81000);
-  const outOfOrder = [weighIn('new-weigh-in', LAST + 4, 82000), weighIn('new-weigh-in', LAST + 3, 70000)];
-  await sync(outOfOrder, { mode: 'changes', from: LAST + 2, to: LAST + 4, partSize: 1 });
-  expect((await stored('new-weigh-in'))!.rev).toBe(LAST + 4);
-  await sync([{ kind: 'weigh_in', id: 'new-weigh-in', rev: LAST + 5, deleted: true }], { mode: 'changes', from: LAST + 4, to: LAST + 5 });
+  const backwards = [weighIn('new-weigh-in', LAST + 4, 82000), weighIn('new-weigh-in', LAST + 3, 70000)];
+  for (const partSize of [1, 2]) {
+    const answer = await sync(backwards, { mode: 'changes', from: LAST + 2, to: LAST + 4, partSize });
+    expect(answer.body.error).toBe('wrong_order');
+  }
+  await sync([{ kind: 'weigh_in', id: 'new-weigh-in', rev: LAST + 5, deleted: true }], { mode: 'changes', from: LAST + 2, to: LAST + 5 });
   expect(await stored('new-weigh-in')).toBeNull();
   expect(await rowCount()).toBe(LAST);
 });
@@ -54,6 +56,26 @@ test('a lost answer can be repeated at every step', async () => {
   expect(await phone('POST', 'finish', { sync_id: id, parts: 2 })).toEqual(done);
   expect(await rowCount()).toBe(2);
   expect((await begin({ sync_id: id, to_rev: 2 })).body.error).toBe('sync_already_finished');
+});
+
+test('a record edited while a sync is cut off does not make the relay skip others', async () => {
+  const all = [1, 2, 3, 4].map((n) => weighIn(`cut-off-${n}`, n));
+  const { id } = await begin({ to_rev: 4 });
+  await phone('POST', 'records', { sync_id: id, part: 1, records: all.slice(0, 2) });
+  const { received_through: through, parts_received } = (await begin({ sync_id: id, to_rev: 4 })).body;
+  expect(through).toEqual({ rev: 2, id: 'cut-off-2' });
+  // Record 1 is now rev 5, so it is left for the next sync; the rest follow from where the relay got to.
+  const rest = all.slice(1).filter((r) => r.rev > through.rev);
+  await phone('POST', 'records', { sync_id: id, part: parts_received + 1, records: rest });
+  expect((await phone('POST', 'finish', { sync_id: id, parts: 2 })).status).toBe(200);
+  await sync([weighIn('cut-off-1', 5, 90000)], { mode: 'changes', from: 4, to: 5 });
+  expect(await rowCount()).toBe(4);
+});
+
+test('a record deleted and brought back in one part stays', async () => {
+  const gone = { kind: 'weigh_in', id: 'back-again', rev: 1, deleted: true };
+  await sync([gone, weighIn('back-again', 2)], { to: 2 });
+  expect((await stored('back-again'))!.rev).toBe(2);
 });
 
 test('a sync with a gap can not finish', async () => {
