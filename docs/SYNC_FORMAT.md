@@ -91,6 +91,7 @@ Changes Claude suggested travel the other way, outside the sync. The code is `re
 2. `LabStore.receiveProposals` saves new ones as waiting and returns the answers to `POST`. It skips any it can't read.
 3. An answer is `{"id", "status", "decided_at"}`, with status `approved`, `rejected` or `expired`. The first answer stands. Up to 200 at a time.
 
+- `propose_change` waits until the first sync has finished, and for targets until the copy is complete.
 - Do this at the start of every sync, and before switching a kind off or disconnecting, because both delete proposals. So does setting the phone up again. A full sync leaves them alone.
 - `type` is the kind of record it would add, and its switch must be on.
 - For `food_entry`, `change` is the whole record, with source `claude`. It is saved under the id `proposal-` plus the proposal's id.

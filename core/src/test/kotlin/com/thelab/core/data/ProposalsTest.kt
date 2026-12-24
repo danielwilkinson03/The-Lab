@@ -190,10 +190,30 @@ class ProposalsTest {
             sent("food-bad-2", "food_entry", "{\"name\":\"No numbers\"}"),
             sent("goal-bad-1", "targets", lighter.replace("\"training_day\":null", "\"training_day\":null,\"extra\":1"), targetsRev()),
             "{\"id\":\"no-fields\"}",
+            sent("food-bad-3", "food_entry", burrito.replace("2031-04-04", "2031-02-30")),
+            sent("food-bad-4", "food_entry", burrito, at = "2031-02-30T09:00:00-05:00"),
+            sent("food-bad-5", "food_entry", burrito, at = "1931-02-20T09:00:00-05:00"),
+            sent("bad id", "food_entry", burrito),
             sent("food-good-1", "food_entry", burrito),
         )
         assertNull(reply)
         assertEquals(listOf("food-good-1"), read { all(PROPOSAL) }.map { it.id })
+    }
+
+    @Test
+    fun aRestoreThatRenumbersTargetsKeepsTheirProposalUsable() = runBlocking {
+        // Something deleted before the targets were saved, and brought back by the restore, numbers everything after it again.
+        val gone = store.edit { add(FOOD_ENTRY, oats(name = "Deleted later")) }
+        val backup = ByteArrayOutputStream()
+        store.saveBackup(AT, { backup }, { backup.toByteArray().inputStream() })
+        store.edit { addVersion(TARGETS, Targets(today, Nutrients.UNKNOWN.copy(energyCal = 2_700_000), null, null)) }
+        store.edit { delete(FOOD_ENTRY, gone) }
+        val before = targetsRev()
+        receive(sent("goal-0001", "targets", lighter, before))
+        store.restoreBackup(openBackup { backup.toByteArray().inputStream() }, bringBackDeleted = true)
+        assertTrue("numbered again", targetsRev() != before)
+        assertTrue(store.approve("goal-0001", AT))
+        assertEquals(2_600_000L, read { inForce(TARGETS, today) }!!.data.everyDay.energyCal)
     }
 
     @Test

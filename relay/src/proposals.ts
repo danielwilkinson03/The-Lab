@@ -39,8 +39,13 @@ export function localTime(at: number, offsetMinutes: number): string {
  */
 export async function addProposal(env: Env, state: State, change: Change, reason: string, baseRev: number | null) {
   const now = Date.now();
-  const same = `type = ?1 AND change = ?2 AND base_rev IS ?3
-    AND (status = 'approved' OR (status = 'waiting' AND expires_at > ?4))`;
+  // An approved food that is no longer in the log was deleted, so it may be proposed again. Until a whole copy from
+  // after the approval has arrived, it may just not be here yet.
+  const same = `type = ?1 AND change = ?2 AND base_rev IS ?3 AND (
+    (status = 'waiting' AND expires_at > ?4)
+    OR (status = 'approved' AND (type <> 'food_entry'
+      OR EXISTS (SELECT 1 FROM records WHERE kind = 'food_entry' AND id = 'proposal-' || proposals.id)
+      OR (SELECT complete = 0 OR unixepoch(data_as_of) <= unixepoch(proposals.decided_at) FROM state))))`;
   const what = [change.type, JSON.stringify(change.data), baseRev, now];
   const [added, found] = await env.DB.batch([
     env.DB.prepare(
@@ -56,7 +61,7 @@ export async function addProposal(env: Env, state: State, change: Change, reason
       localTime(now, state.utc_offset_minutes),
       now + DAYS_TO_ANSWER * 86_400_000,
     ),
-    env.DB.prepare(`SELECT * FROM proposals WHERE ${same}`).bind(...what),
+    env.DB.prepare(`SELECT * FROM proposals WHERE ${same} ORDER BY created_at DESC LIMIT 1`).bind(...what),
   ]);
   const proposal = found!.results[0] as ProposalRow | undefined;
   return proposal ? { proposal, isNew: added!.meta.changes > 0 } : null;

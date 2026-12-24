@@ -2,13 +2,13 @@ package com.thelab.core.data
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.put
+import java.time.DateTimeException
 import java.time.LocalDate
 import java.time.OffsetDateTime
 
@@ -77,13 +77,20 @@ private fun Reader.whatItWouldDo(proposal: Proposal, today: LocalDate): Proposed
 }
 
 /** The change in its own type, or `null` if this version of the app can't read or save it. */
-private fun Proposal.read(): Any? = try {
+private fun Proposal.read(): Any? = orNull {
     when (type) {
         FOOD_ENTRY.name -> LabJson.decodeFromJsonElement<FoodEntry>(change).also(FoodEntry::check)
         TARGETS.name -> LabJson.decodeFromJsonElement<NewTargets>(change).also { it.from(at.toLocalDate()).check() }
         else -> null
     }
+}
+
+/** `null` for anything malformed or outside the limits, such as a date that doesn't exist. */
+private inline fun <T> orNull(block: () -> T): T? = try {
+    block()
 } catch (_: IllegalArgumentException) { // Covers SerializationException too.
+    null
+} catch (_: DateTimeException) {
     null
 }
 
@@ -125,7 +132,9 @@ private data class Received(
     val reason: String,
     @SerialName("base_rev") val baseRev: Long?,
     val at: Moment,
-)
+) {
+    fun asWaiting() = Proposal(type, change, reason, baseRev, Proposal.Status.WAITING, at, null)
+}
 
 /**
  * Saves the proposals in the relay's [answer] to `GET /sync/v1/proposals`, and changes nothing else. Returns
@@ -136,15 +145,16 @@ private data class Received(
  */
 suspend fun LabStore.receiveProposals(answer: JsonObject, now: OffsetDateTime): JsonObject? {
     val received = answer.getValue("proposals").jsonArray.mapNotNull {
-        try {
-            LabJson.decodeFromJsonElement<Received>(it)
-        } catch (_: SerializationException) {
-            null
+        orNull {
+            LabJson.decodeFromJsonElement<Received>(it).also { sent ->
+                require(ID.matches(sent.id))
+                PROPOSAL.toJson(sent.asWaiting())
+            }
         }
     }
     val answered = edit {
         received.mapNotNull { sent ->
-            val new = Proposal(sent.type, sent.change, sent.reason, sent.baseRev, Proposal.Status.WAITING, sent.at, null)
+            val new = sent.asWaiting()
             if (get(PROPOSAL, sent.id) == null) {
                 if (new.read() == null) return@mapNotNull null
                 addOnce(PROPOSAL, sent.id, new)

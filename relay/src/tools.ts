@@ -435,6 +435,11 @@ const proposedFood = z.strictObject({
     .string()
     .regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/)
     .describe('When it was eaten, in the owner’s local time: YYYY-MM-DDTHH:MM'),
+  utc_offset: z
+    .string()
+    .regex(/^[+-]\d\d:\d\d$/)
+    .optional()
+    .describe('Such as +02:00. Only if the owner was in another time zone than at the last sync'),
   day: day.optional().describe('Only for a snack after midnight that belongs to the day before: that day, YYYY-MM-DD'),
   amount: z.number().min(0).max(1_000_000).nullable().describe('How much, counted in unit, such as 2'),
   unit: z.string().max(30).nullable().describe('Such as slice, cup or g'),
@@ -463,10 +468,11 @@ const storedNutrients = (values: z.infer<typeof target>) => nutrientMap((n) => t
 function foodChange(food: z.infer<typeof proposedFood>, state: State): Change {
   const name = cleanText(food.name, 100);
   if (!name) throw new Explain('Give the food a name.');
-  const at = `${food.eaten_at}:00${localTime(0, state.utc_offset_minutes).slice(19)}`;
+  const at = `${food.eaten_at}:00${food.utc_offset ?? localTime(0, state.utc_offset_minutes).slice(19)}`;
   if (!time.safeParse(at).success) throw new Explain('eaten_at is not a real date and time.');
   if (Date.parse(at) > Date.now() + 10 * 60_000) {
-    throw new Explain(`eaten_at is in the future. It is now ${localTime(Date.now(), state.utc_offset_minutes)} for the owner.`);
+    const now = localTime(Date.now(), state.utc_offset_minutes);
+    throw new Explain(`eaten_at is in the future: by the last sync it is now ${now}. If the owner changed time zone, give utc_offset.`);
   }
   const date = food.eaten_at.slice(0, 10);
   const countsToward = food.day ?? date;
@@ -493,6 +499,10 @@ async function proposeChange(env: Env, input: { change: Proposed; reason: string
   const { state, rows } = await readTogether(env.DB, [versionsQuery(env.DB, 'targets')]);
   const proposed = input.change;
   requireOn(state, SECTION_OF_CHANGE[proposed.type]);
+  // Before the first sync, the owner's time zone and targets aren't known.
+  if (state.data_as_of === null || (proposed.type === 'targets' && state.complete !== 1)) {
+    throw new Explain('The phone has not finished sending its data. Try again after the next sync.');
+  }
   const reason = cleanText(input.reason, 500);
   if (!reason) throw new Explain('Give a reason the owner can read.');
 
@@ -521,7 +531,10 @@ async function proposeChange(env: Env, input: { change: Proposed; reason: string
   }
   return {
     ...(saved.isNew ? {} : { note: 'This exact change was already proposed, so nothing was added.' }),
-    next: 'Nothing has changed yet. The owner approves or rejects it in The Lab, where it appears after the next sync.',
+    next:
+      saved.proposal.status === 'approved'
+        ? 'The owner already approved this one in The Lab, so there is nothing left to do.'
+        : 'Nothing has changed yet. The owner approves or rejects it in The Lab, where it appears after the next sync.',
     proposal: showProposal(saved.proposal),
   };
 }
@@ -529,7 +542,7 @@ async function proposeChange(env: Env, input: { change: Proposed; reason: string
 const showProposal = (row: ProposalRow) => ({
   id: row.id,
   type: row.type,
-  status: row.status,
+  status: row.status === 'waiting' && row.expires_at <= Date.now() ? 'expired' : row.status,
   proposed_at: row.at,
   ...(row.status === 'waiting' ? { expires_at: new Date(row.expires_at).toISOString() } : { decided_at: row.decided_at }),
   reason: row.reason,

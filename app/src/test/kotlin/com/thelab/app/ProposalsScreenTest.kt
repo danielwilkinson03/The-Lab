@@ -3,6 +3,7 @@ package com.thelab.app
 import androidx.compose.material3.Surface
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -76,6 +77,12 @@ class ProposalsScreenTest {
     private fun waitFor(text: String) =
         compose.waitUntil(10_000) { compose.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty() }
 
+    /** Buttons rest for a moment after each answer. */
+    private fun tapFirst(button: String) {
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText(button) and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+        compose.onAllNodesWithText(button).onFirst().performScrollTo().performClick()
+    }
+
     private fun foods() = runBlocking { store.read { all(FOOD_ENTRY) } }.map { it.data.name }
 
     private fun targetsToday() = runBlocking { store.read { inForce(TARGETS, today) } }!!.data
@@ -99,12 +106,12 @@ class ProposalsScreenTest {
         assertEquals("nothing happens before yes", listOf("Rolled oats"), foods())
         assertEquals(old, targetsToday())
 
-        compose.onAllNodesWithText("Approve").onFirst().performScrollTo().performClick()
+        tapFirst("Approve")
         waitFor("Added to your food log.")
         assertEquals(listOf("Rolled oats", "Made-up burrito"), foods())
         assertEquals(old, targetsToday())
 
-        compose.onNodeWithText("Approve").performScrollTo().performClick()
+        tapFirst("Approve")
         waitFor("Your new targets start today.")
         assertEquals(2_600_000L, targetsToday().everyDay.energyCal)
         assertEquals(today, targetsToday().effectiveFrom)
@@ -117,7 +124,7 @@ class ProposalsScreenTest {
     fun rejectingChangesNothing() {
         foodThenTargets("dark")
         repeat(2) {
-            compose.onAllNodesWithText("Reject").onFirst().performScrollTo().performClick()
+            tapFirst("Reject")
             waitFor("Rejected. Nothing was changed.")
             compose.waitUntil(10_000) { compose.onAllNodesWithText("Reject").fetchSemanticsNodes().size == 1 - it }
         }
@@ -151,9 +158,31 @@ class ProposalsScreenTest {
         show()
         waitFor("Made-up burrito")
         now = now.plusDays(20)
-        compose.onNodeWithText("Approve").performScrollTo().performClick()
+        tapFirst("Approve")
         waitFor("That suggestion can't be used any more. Nothing was changed.")
         assertEquals(listOf("Rolled oats"), foods())
+    }
+
+    @Test
+    fun aDoubleTapNeverAnswersTheNextSuggestion() {
+        receive(burrito, burrito.replace("food-0001", "food-0002").replace("Made-up burrito", "Second burrito"))
+        show()
+        waitFor("Second burrito")
+        tapFirst("Approve")
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Approve").fetchSemanticsNodes().size == 1 }
+        compose.onNodeWithText("Approve").performClick()
+        waitFor("Added to your food log.")
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText("Approve") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(listOf("Rolled oats", "Made-up burrito"), foods())
+    }
+
+    @Test
+    fun aVeryLongNameIsShownWhole() {
+        receive(burrito.replace("Made-up burrito", "Made-up burrito with everything on it ".repeat(2).trim() + " " + "x".repeat(24)))
+        show()
+        waitFor("with everything")
+        compose.onNode(isRoot()).saveScreenshot("suggestions-long-name")
+        compose.onNodeWithText("Approve").assertIsDisplayed()
     }
 
     @Test

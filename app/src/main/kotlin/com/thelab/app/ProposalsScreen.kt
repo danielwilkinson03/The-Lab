@@ -10,6 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -88,7 +89,9 @@ fun ProposalsScreen(onBack: () -> Unit, now: () -> OffsetDateTime = OffsetDateTi
                 if (inbox.waiting.isEmpty()) LabCard(title = "Nothing waiting") {
                     LabHint("When you agree on a change in a chat with Claude, it shows up here.")
                 }
-                inbox.waiting.forEach { WaitingCard(it, enabled = !model.busy, onApprove = { model.approve(it) }, onReject = { model.reject(it) }) }
+                inbox.waiting.forEach {
+                    key(it.id) { WaitingCard(it, enabled = !model.busy, onApprove = { model.approve(it) }, onReject = { model.reject(it) }) }
+                }
                 if (inbox.earlier.isNotEmpty()) EarlierCard(inbox.earlier)
             }
         }
@@ -227,6 +230,8 @@ private fun String.withoutUnitOf(next: String) = if (substringAfter(' ') == next
 
 private fun number(value: BigDecimal) = value.stripTrailingZeros().toPlainString()
 
+private const val DOUBLE_TAP_MS = 700L
+
 private sealed interface Inbox {
     data object Loading : Inbox
     data object Unreadable : Inbox
@@ -276,9 +281,10 @@ private class ProposalsModel(private val store: LabStore, private val now: () ->
                 throw e
             } catch (_: Exception) {
                 "That didn't save. Nothing was changed. Try again."
-            } finally {
-                busy = false
             }
+            // The next suggestion moves up under the finger, so the second half of a double tap must not answer it.
+            delay(DOUBLE_TAP_MS)
+            busy = false
         }
     }
 }

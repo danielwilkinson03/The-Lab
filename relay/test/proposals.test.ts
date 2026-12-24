@@ -59,7 +59,9 @@ test('proposing the same thing twice gives the first one back, unless it was tur
   expect(await waiting()).toHaveLength(2);
 
   await answer(first, 'approved');
-  expect((await call('propose_change', food())).proposal).toMatchObject({ id: first, status: 'approved' });
+  const repeated = await call('propose_change', food());
+  expect(repeated.proposal).toMatchObject({ id: first, status: 'approved' });
+  expect(repeated.next).toContain('already approved');
   await answer(both[0].proposal.id, 'rejected');
   expect((await call('propose_change', targets())).proposal.id).not.toBe(both[0].proposal.id);
 });
@@ -86,7 +88,43 @@ test('an expired proposal still waits for the phone’s answer, but no longer co
   vi.setSystemTime(Date.parse(expected.now) + 14 * DAY + 1000);
   ({ call } = await claude((await signIn()).access_token));
   expect((await waiting()).map((p) => p.id)).toEqual([old]);
+  expect((await call('list_proposals')).proposals[0].status).toBe('expired');
   expect((await call('propose_change', food())).proposal.id).not.toBe(old);
+});
+
+test('an approved food that was deleted from the log can be proposed again', async () => {
+  const { id } = (await call('propose_change', food())).proposal;
+  const [{ change: data }] = await waiting();
+  await answer(id, 'approved');
+  vi.setSystemTime(new Date('2031-04-06T07:00:00Z')); // after the approval at 08:00+02:00
+  ({ call } = await claude((await signIn()).access_token));
+  const last = records.length;
+  const time = '2031-04-06T09:00:00+02:00';
+  const entry = { kind: 'food_entry', id: `proposal-${id}`, rev: last + 1 };
+  await sync([{ ...entry, deleted: false, data }], { mode: 'changes', from: last, to: last + 1, time });
+  expect((await call('propose_change', food())).proposal.id).toBe(id);
+  await sync([{ ...entry, rev: last + 2, deleted: true }], { mode: 'changes', from: last + 1, to: last + 2, time });
+  expect((await call('propose_change', food())).proposal).toMatchObject({ status: 'waiting', id: expect.not.stringMatching(id) });
+});
+
+test('nothing is proposed from a copy that is not there yet', async () => {
+  const full = { format: 1, sync_id: 'half-sent', mode: 'full', from_rev: 0, to_rev: records.length, phone_time: '2031-04-06T00:30:00+02:00' };
+  await phone('POST', 'start', full);
+  expect((await call('propose_change', targets({ based_on_version: null }))).error).toContain('not finished');
+  expect((await call('propose_change', food())).proposal.status).toBe('waiting');
+
+  env.SETUP_CODE = `${FIRST_CODE}-second`;
+  await phone('POST', 'pair', { setup_code: env.SETUP_CODE, phone_key: PHONE_KEY });
+  await phone('PUT', 'sections', ALL_ON);
+  ({ call } = await claude((await signIn()).access_token));
+  expect((await call('propose_change', food())).error).toContain('not finished');
+});
+
+test('food eaten in a new time zone can say so', async () => {
+  // 00:30 at home is already 01:30 one zone further east.
+  expect((await call('propose_change', food({ eaten_at: '2031-04-06T01:25' }))).error).toContain('utc_offset');
+  await call('propose_change', food({ eaten_at: '2031-04-06T01:25', utc_offset: '+03:00' }));
+  expect((await waiting())[0].change).toMatchObject({ day: '2031-04-06', at: '2031-04-06T01:25:00+03:00' });
 });
 
 test('no more than 20 can wait at once', async () => {
@@ -117,6 +155,7 @@ test('a full sync keeps proposals; disconnecting and setting up again delete the
   expect(await count()).toBe(0);
 
   await phone('PUT', 'sections', ALL_ON);
+  await syncAll();
   ({ call } = await claude((await signIn()).access_token));
   await call('propose_change', food());
   expect(await count()).toBe(1);
