@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.BackupCardTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-24T21:27:17.415Z" hostname="runnervmdxvd2" time="18.404">
+<testsuite name="com.thelab.app.BackupCardTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-24T21:37:00.244Z" hostname="runnervmdxvd2" time="12.687">
   <properties/>
-  <testcase name="deletedEntriesComeBackOnlyWhenAsked" classname="com.thelab.app.BackupCardTest" time="6.536"/>
-  <testcase name="problemsAreExplained" classname="com.thelab.app.BackupCardTest" time="2.635"/>
-  <testcase name="cancellingARestoreChangesNothing" classname="com.thelab.app.BackupCardTest" time="3.34"/>
-  <testcase name="savesABackupAndBringsBackADeletedApp" classname="com.thelab.app.BackupCardTest" time="4.385"/>
-  <testcase name="damagedDataIsExplainedInsteadOfClosingTheApp" classname="com.thelab.app.BackupCardTest" time="1.498"/>
+  <testcase name="deletedEntriesComeBackOnlyWhenAsked" classname="com.thelab.app.BackupCardTest" time="4.626"/>
+  <testcase name="problemsAreExplained" classname="com.thelab.app.BackupCardTest" time="2.038"/>
+  <testcase name="cancellingARestoreChangesNothing" classname="com.thelab.app.BackupCardTest" time="2.09"/>
+  <testcase name="savesABackupAndBringsBackADeletedApp" classname="com.thelab.app.BackupCardTest" time="2.741"/>
+  <testcase name="damagedDataIsExplainedInsteadOfClosingTheApp" classname="com.thelab.app.BackupCardTest" time="1.175"/>
   <system-out><![CDATA[Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
 Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
 ]]></system-out>
@@ -13,14 +13,8 @@ Roborazzi: It seems that there are multiple windows.We capture all windows using
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
 ]]></system-err>
 </testsuite>
