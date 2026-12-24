@@ -10,7 +10,7 @@ tasks.withType<Test>().configureEach {
     systemProperty("robolectric.graphicsMode", "NATIVE")
     systemProperty("robolectric.pixelCopyRenderMode", "hardware")
     maxHeapSize = "2g"
-    maxParallelForks = (System.getenv("FORKS") ?: "1").toInt()
+    maxParallelForks = 2 // Faster on GitHub's four-core machines. Three or more could run out of memory.
 }
 
 // Each module's gradle.lockfile lists the exact version of every package that ends up in the app or its tests.
