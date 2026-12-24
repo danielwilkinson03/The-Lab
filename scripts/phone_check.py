@@ -77,6 +77,14 @@ def tap_box(item):
     time.sleep(1)
 
 
+def scroll_to(end):
+    """Goes to the "top" or "bottom" of a page, however long it gets as features are added."""
+    start, stop = ("700", "2100") if end == "top" else ("2100", "700")
+    for _ in range(4):
+        adb("shell", "input", "swipe", "500", start, "500", stop, "300")
+    time.sleep(1)
+
+
 def hide_keyboard():
     if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
         adb("shell", "input", "keyevent", "KEYCODE_BACK")
@@ -295,9 +303,9 @@ def main(apk, folder):
     tap(wait_for("the settings button is visible", lambda _: lowest("Settings")(screen("content-desc"))))
     wait_for("Settings opens", highest_is("Settings"))
     claude_steps()
-    adb("shell", "input", "swipe", "500", "1500", "500", "300", "300")
+    scroll_to("bottom")
     backup_steps()
-    adb("shell", "input", "swipe", "500", "700", "500", "1900", "300")
+    scroll_to("top")
     # The switch is the highest "Habits" on screen; the tab is below it.
     tap(wait_for("the Habits switch is visible", lambda found: next((i for i in found if i[0] == "Habits"), None)))
     wait_for("hiding Habits removes its tab", lambda _: habits_count() == 1)
@@ -318,9 +326,7 @@ def main(apk, folder):
 
     tap(wait_for("the settings button is visible", described("Settings")))
     wait_for("Settings opens", highest_is("Settings"))
-    # The widget is at the bottom of a page that gets longer with every feature.
-    for _ in range(3):
-        adb("shell", "input", "swipe", "500", "1900", "500", "300", "300")
+    scroll_to("bottom")
     widget_steps()
 
     # Opened by a widget first, then by its icon: there must be one copy, still showing the same page.
