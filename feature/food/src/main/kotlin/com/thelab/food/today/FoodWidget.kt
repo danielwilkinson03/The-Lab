@@ -115,7 +115,7 @@ object FoodWidgets {
     private fun numbers(app: Context, layout: Int, day: DayFood, macros: Set<Nutrient>) = RemoteViews(app.packageName, layout).apply {
         val lines = day.left()
         val calories = lines.first()
-        setTextViewText(R.id.calories, "1" + calories.short)
+        setTextViewText(R.id.calories, calories.short)
         setTextViewText(R.id.calories_meaning, calories.meaning)
         setBar(R.id.calories_bar, calories)
         setTextViewText(
