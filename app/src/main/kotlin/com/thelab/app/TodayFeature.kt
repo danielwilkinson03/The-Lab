@@ -1,35 +1,39 @@
 package com.thelab.app
 
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.thelab.core.LabFeature
+import com.thelab.core.LocalFeatureVisibility
 import com.thelab.core.Navigator
+import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIconButton
 import com.thelab.core.ui.LabScreen
 import kotlinx.serialization.Serializable
 
 @Serializable
 data object TodayHome : NavKey
 
-/** The first tab: one card from each of the other features. */
+/** The first tab: one card from each feature that isn't hidden, and the way into Settings. */
 class TodayFeature(private val features: List<LabFeature>) : LabFeature {
+    override val id = "today"
     override val home = TodayHome
     override val label = "Today"
     override val icon = R.drawable.ic_today
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
         entry<TodayHome> {
-            LabScreen(title = label) {
-                features.forEach { it.TodayCard(navigator) }
-                Text(
-                    text = "Version ${BuildConfig.VERSION_NAME}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            LabScreen(
+                title = label,
+                actions = { LabIconButton(R.drawable.ic_settings, "Settings") { navigator.open(Settings) } },
+            ) {
+                val visibility = LocalFeatureVisibility.current
+                val shown = features.filter { visibility.isShown(it.id) }
+                shown.forEach { it.TodayCard(navigator) }
+                if (shown.isEmpty()) LabHint("Everything is hidden. Turn features back on in Settings, at the top right.")
             }
         }
+        entry<Settings> { SettingsScreen(features, onBack = navigator::back) }
     }
 
     @Composable

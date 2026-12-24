@@ -10,6 +10,9 @@ import androidx.navigation3.runtime.NavKey
  * entirely inside its own module.
  */
 interface LabFeature {
+    /** Remembers whether this feature is hidden. Never change it once released, or a hidden feature comes back. */
+    val id: String
+
     /**
      * The tab's first screen. This and every other screen's key must be `@Serializable` and not
      * `private`, so that Android can reopen the app where it was. A private key crashes the app.
@@ -22,6 +25,9 @@ interface LabFeature {
     @get:DrawableRes
     val icon: Int
 
+    /** Smaller pieces the owner can hide on their own. Each one gets a switch in Settings. */
+    val parts: List<FeaturePart> get() = emptyList()
+
     /** Registers every screen of the feature, [home] included, with `entry<Key> { ... }`. */
     fun EntryProviderScope<NavKey>.screens(navigator: Navigator)
 
@@ -29,6 +35,13 @@ interface LabFeature {
     @Composable
     fun TodayCard(navigator: Navigator)
 }
+
+/**
+ * An optional piece of a feature, such as barcode scanning. Show it only when `isShown(part)` is true.
+ *
+ * @property id starts with the feature's id, such as "food.barcode", and never changes once released.
+ */
+data class FeaturePart(val id: String, val label: String, val description: String? = null)
 
 interface Navigator {
     /** Opens a screen on top of the current one, or switches tab when [screen] is a feature's home. */

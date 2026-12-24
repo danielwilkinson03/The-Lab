@@ -1,0 +1,125 @@
+package com.thelab.core.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import java.math.BigDecimal
+import java.util.Locale
+
+/** The page's main action. Large enough to hit mid-workout; use at most one per screen. */
+@Composable
+fun LabButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    Button(onClick = onClick, modifier = modifier.fillMaxWidth().heightIn(min = 60.dp), enabled = enabled) {
+        Text(text, style = MaterialTheme.typography.titleMedium)
+    }
+}
+
+/** Any other action on the page. */
+@Composable
+fun LabSecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    FilledTonalButton(onClick = onClick, modifier = modifier.fillMaxWidth().heightIn(min = 52.dp), enabled = enabled) {
+        Text(text, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+/** An on/off setting. Tapping anywhere on the row flips it. */
+@Composable
+fun LabSwitchRow(
+    label: String,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    description: String? = null,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+            .heightIn(min = 56.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.bodyLarge)
+            if (description != null) LabHint(description)
+        }
+        Switch(checked = checked, onCheckedChange = null)
+    }
+}
+
+/** Smaller, quieter text that explains what is next to it. */
+@Composable
+fun LabHint(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        modifier = modifier,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/**
+ * How much of a target is done, such as "Protein 142.4 / 175.0 g" above a bar. Going past the target fills the bar
+ * and shows the real number, with no warning color.
+ *
+ * @param target leave out when there is no target, and only the amount is shown.
+ * @param decimals how many to show. By the rules in docs/SYNC_FORMAT.md that is 0 for calories and 1 for grams.
+ * @param color for macros, one of [LabTheme.macros].
+ */
+@Composable
+fun LabProgress(
+    label: String,
+    amount: BigDecimal,
+    target: BigDecimal?,
+    unit: String,
+    decimals: Int,
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.primary,
+) {
+    Column(
+        modifier = modifier.fillMaxWidth().padding(vertical = 4.dp).semantics(mergeDescendants = true) {},
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+            val shown = format(amount, decimals)
+            Text(
+                text = if (target == null) "$shown $unit" else "$shown / ${format(target, decimals)} $unit",
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
+        if (target != null && target.signum() > 0) {
+            LinearProgressIndicator(
+                progress = { (amount.toFloat() / target.toFloat()).coerceIn(0f, 1f) },
+                // The text above already says this.
+                modifier = Modifier.fillMaxWidth().heightIn(min = 8.dp).clearAndSetSemantics {},
+                color = color,
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                strokeCap = StrokeCap.Round,
+                gapSize = 0.dp,
+                drawStopIndicator = {},
+            )
+        }
+    }
+}
+
+private fun format(value: BigDecimal, decimals: Int): String = "%,.${decimals}f".format(Locale.US, value)

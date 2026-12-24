@@ -14,6 +14,7 @@ import kotlinx.serialization.Serializable
 data object FoodHome : NavKey
 
 object FoodFeature : LabFeature {
+    override val id = "food"
     override val home = FoodHome
     override val label = "Food"
     override val icon = R.drawable.ic_food
@@ -26,6 +27,6 @@ object FoodFeature : LabFeature {
 
     @Composable
     override fun TodayCard(navigator: Navigator) {
-        LabCard(title = label, onClick = { navigator.open(FoodHome) }) { Text("Food and macro tracking isn't built yet.") }
+        LabCard(title = label, icon = icon, onClick = { navigator.open(FoodHome) }) { Text("Food and macro tracking isn't built yet.") }
     }
 }
