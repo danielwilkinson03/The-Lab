@@ -198,6 +198,47 @@ def main(apk, folder):
         save_picture(pictures / "phone-exercise-changed.png")
         print("OK: an exercise can have a note and be changed")
 
+    def gym_steps():
+        """Adds a gym with the usual equipment, gives a machine a weight, and works out plates."""
+        tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
+        # The first tap goes to the tab, which may still show another of its pages. The second goes to its first page.
+        if not highest_is("Workouts")(screen()):
+            tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
+        wait_for("the Workouts tab opens", highest_is("Workouts"))
+        tap(wait_for("the plates card is visible", highest("Plates and gyms")))
+        tap(wait_for("a gym can be added", lowest("Add your gym")))
+        tap_box(wait_for("the gym's name can be typed", lowest("Name")))
+        adb("shell", "input", "text", "Testgym")
+        wait_for("the name is typed", lowest("Testgym"))
+        hide_keyboard()
+        tap(wait_for("the plates can be in pounds", lowest("lb")))
+        tap(wait_for("the gym can be saved", lowest("Save")))
+        wait_for("the gym's page opens", highest_is("Testgym"))
+        save_picture(pictures / "phone-gym.png")
+
+        for _ in range(4):
+            if lowest("Add a machine")(screen()):
+                break
+            adb("shell", "input", "swipe", "500", "1500", "500", "900", "300")
+        tap(wait_for("a machine can be added", lowest("Add a machine")))
+        tap_box(wait_for("the exercise search box is visible", has("Exercise, muscle or equipment")))
+        adb("shell", "input", "text", "leg%spress")
+        tap(wait_for("the machine is found", highest("Leg press")))
+        wait_for("its page opens", has("Weight without plates"))
+        for key in ["7", "5", "Save"]:
+            tap(wait_for(f"the {key} key is visible", described(key)))
+        wait_for("the machine is saved", has("Saved: takes plates, 75 lb empty"))
+
+        for title in ["Which exercise?", "Testgym", "Plates and gyms"]:
+            tap(wait_for("the back button is visible", described("Back")))
+            wait_for(f"{title} opens again", highest_is(title))
+        tap(wait_for("plates can be worked out", lowest("Work out plates")))
+        for key in "185":
+            tap(wait_for(f"the {key} key is visible", described(key)))
+        wait_for("the plates are right", has("45 + 25 per side"))
+        save_picture(pictures / "phone-plates.png")
+        print("OK: a gym can be added, and plates are worked out for it")
+
     def backup_steps():
         """Saves a backup and brings it back, through Android's own file screens."""
         def button(label):
@@ -280,6 +321,7 @@ def main(apk, folder):
 
     food_steps()
     exercise_steps()
+    gym_steps()
     tap(wait_for("the Today tab is visible", lowest("Today")))
     tap(wait_for("the settings button is visible", lambda _: lowest("Settings")(screen("content-desc"))))
     wait_for("Settings opens", highest_is("Settings"))

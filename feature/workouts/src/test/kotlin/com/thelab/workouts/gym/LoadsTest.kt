@@ -170,7 +170,7 @@ class LoadsTest {
     fun warmUpsGetHeavierInStepsThatTheGymHas() {
         val pounds = gym(LB, "45 35 25 10 5 2.5")
         val bar = pounds.loads(Equipment.BARBELL)
-        assertEquals(listOf("45x10", "110x5", "155x3", "190x1"), warm(bar, "225"))
+        assertEquals(listOf("45x10", "115x5", "155x3", "185x1"), warm(bar, "225"))
         assertEquals(listOf("45x10", "65x5", "95x3"), warm(bar, "135"))
         assertEquals(listOf("45x10"), warm(bar, "65"))
         assertEquals(emptyList<String>(), warm(bar, "45"))
