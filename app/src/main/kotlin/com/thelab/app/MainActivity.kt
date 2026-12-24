@@ -10,10 +10,11 @@ import com.thelab.core.LocalFeatureVisibility
 import com.thelab.core.ui.LabTheme
 import com.thelab.food.FoodFeature
 import com.thelab.habits.HabitsFeature
+import com.thelab.weight.WeightFeature
 import com.thelab.workouts.WorkoutsFeature
 
 /** Every feature in the app, hidden or not, in the order of the tabs. */
-private val features = listOf(FoodFeature, WorkoutsFeature, HabitsFeature)
+private val features = listOf(FoodFeature, WeightFeature, WorkoutsFeature, HabitsFeature)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

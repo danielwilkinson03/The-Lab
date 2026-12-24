@@ -20,6 +20,7 @@ import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabSecondaryButton
+import com.thelab.core.ui.LabUnreadable
 import com.thelab.food.FoodSearchScreen
 import com.thelab.food.LogFood
 import com.thelab.food.QuickAdd
@@ -76,7 +77,7 @@ fun AddFoodScreen(start: Slot, navigator: Navigator) {
                 LabSecondaryButton("Quick add", { navigator.open(QuickAdd(slot)) }, Modifier.weight(1f))
             }
             val (usuals, failed) = rememberUsuals(slot, opened)
-            if (failed) LabHint(CANT_READ)
+            if (failed) LabUnreadable()
             if (usuals == null) return@FoodSearchScreen
             // A meal of one food is already in the list below.
             val meals = usuals.meals.filter { it.entries.size > 1 }

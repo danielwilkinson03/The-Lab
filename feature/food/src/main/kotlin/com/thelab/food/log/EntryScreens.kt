@@ -33,6 +33,7 @@ import com.thelab.core.ui.LabNumberField
 import com.thelab.core.ui.LabNumberPad
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
+import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.NumberEntry
 import com.thelab.core.ui.rememberNumberEntry
 import com.thelab.food.ChangeEntry
@@ -58,11 +59,11 @@ fun LogFoodScreen(key: LogFood, navigator: Navigator) {
         },
         prepare = { last -> Pair(key.foodId?.let { log.find(it) }, last) },
     )
-    if (failed) return Explain("Log food", CANT_READ, navigator)
+    if (failed) return LabScreen("Log food", onBack = navigator::back) { LabUnreadable() }
     val (current, last) = found ?: return LabScreen("Log food", onBack = navigator::back) {}
     if (current == null && last != null && !last.hasAmount) return NumbersScreen(null, key.slot, navigator, key, like = last)
     val food: Food = current ?: last?.takeIf { it.hasAmount }?.asFood()
-        ?: return Explain("Log food", "This food can't be found any more. Go back and search for it, or use Quick add.", navigator)
+        ?: return Gone("Log food", "This food can't be found any more. Go back and search for it, or use Quick add.", navigator)
 
     FoodAmountScreen(
         food = food,
@@ -86,7 +87,7 @@ fun ChangeEntryScreen(key: ChangeEntry, navigator: Navigator) {
     val id = key.entryId
     val now = LocalNow.current
     val (shown, failed) = watch("change-$id", { get(FOOD_ENTRY, id) })
-    if (failed) return Explain("Change entry", CANT_READ, navigator)
+    if (failed) return LabScreen("Change entry", onBack = navigator::back) { LabUnreadable() }
     val record = shown ?: return LabScreen("Change entry", onBack = navigator::back) {}
     val entry = record.data
     if (!entry.hasAmount) return NumbersScreen(record, Slot(), navigator, key)
@@ -230,6 +231,6 @@ internal fun FoodEntry.movedTo(slot: Slot, before: Slot, now: ZonedDateTime): Fo
 private val FoodEntry.problem get() = if (canBeSaved) null else "That's more than the app can save. Check the amount."
 
 @Composable
-private fun Explain(title: String, text: String, navigator: Navigator) {
+private fun Gone(title: String, text: String, navigator: Navigator) {
     LabScreen(title, onBack = navigator::back) { LabCard(title = "Sorry") { Text(text) } }
 }

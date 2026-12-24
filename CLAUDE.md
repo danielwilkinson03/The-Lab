@@ -1,7 +1,7 @@
 # The Lab
 Wellness and self-improvement app for diet and macro tracking, weightlifting, and habit-building. Native Android app; the test device is a Pixel 9 Pro. No other platform for now.
 
-Four tabs so far. Food can be logged: usual foods and meals, quick add, copying and undo. Food search covers USDA foods, kept on the phone. The Workouts and Habits tabs are placeholders.
+Five tabs so far. Food can be logged: search (USDA foods, kept on the phone), usual foods and meals, quick add, copying and undo. Weight works: weigh-ins, trend and chart. The Workouts and Habits tabs are placeholders. Storage, backup and restore are built.
 
 Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 
@@ -16,9 +16,9 @@ Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 
 ## Layout
 - `app/`: the frame around everything: the tab bar, the Today and Settings screens, and the list of features in `MainActivity.kt`.
-- `core/`: what features share. `LabFeature` is the contract for a tab; `data/` holds everything the owner logs, and the sums shared by screens and Claude; `ui/` has the theme and the shared page, card, buttons, switch row, progress bar and number pad. Build screens from these; `SampleScreensTest` shows them in use. Macro colors come from `LabTheme.macros`.
+- `core/`: what features share. `LabFeature` is the contract for a tab; `data/` holds everything the owner logs, and the sums shared by screens and Claude; `ui/` has the theme and the shared page, card, buttons, switch row, choice row, progress bar and number pad, plus `rememberSaved` for reading saved data in a screen. Build screens from these; `SampleScreensTest` shows them in use. Macro colors come from `LabTheme.macros`.
 - `core-testing/`: test helpers, including `saveScreenshot` and the Pixel 9 Pro screen size.
-- `feature/food`, `feature/workouts`, `feature/habits`: one module per tab. In `feature/food`, `library/` finds foods and `log/` saves and shows what was eaten; open its screens with the keys in `FoodScreens.kt`, and make every change to the log through `FoodLog`, which gives each one an Undo. Features never depend on each other, so each can be built in its own branch.
+- `feature/food`, `feature/weight`, `feature/workouts`, `feature/habits`: one module per tab. In `feature/food`, `library/` finds foods and `log/` saves and shows what was eaten; open its screens with the keys in `FoodScreens.kt`, and make every change to the log through `FoodLog`, which gives each one an Undo. Features never depend on each other, so each can be built in its own branch.
 - `food-data/`: the script and word lists that make the food database in `feature/food/src/main/assets/`.
 - `build-logic/`: build settings shared by all modules. Package versions are in `gradle/libs.versions.toml`.
 - `docs/PRODUCT.md`: what this is for and how to settle a product question. Read before adding or changing a feature.

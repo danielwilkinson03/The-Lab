@@ -15,6 +15,7 @@ import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.FoodEntry
 import com.thelab.core.data.LabStore
@@ -49,7 +50,7 @@ class AppTest {
     }
 
     private fun saveEveryTab(suffix: String) {
-        for (tab in listOf("Today", "Food", "Workouts", "Habits")) {
+        for (tab in listOf("Today", "Food", "Weight", "Workouts", "Habits")) {
             tapTab(tab)
             assertOnScreen(tab)
             app.onNode(isRoot()).saveScreenshot("${tab.lowercase()}-$suffix")
@@ -75,7 +76,7 @@ class AppTest {
     @Test
     fun todayCardOpensItsTabAndBackReturns() {
         assertOnScreen("Today")
-        app.onNode(hasText("Workouts") and hasClickAction() and !isSelectable()).performClick()
+        app.onNode(hasText("Workouts") and hasClickAction() and !isSelectable()).performScrollTo().performClick()
         assertOnScreen("Workouts")
         app.runOnUiThread { app.activity.onBackPressedDispatcher.onBackPressed() }
         assertOnScreen("Today")

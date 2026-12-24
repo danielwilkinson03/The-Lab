@@ -17,14 +17,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.stateIn
 
-const val CANT_READ = "Your saved data can't be read right now. Nothing was deleted, and the app won't delete it."
-
 /** [value] is `null` until it is first read. [failed] when the saved data can't be read. */
 data class Watched<T>(val value: T?, val failed: Boolean = false)
 
 /**
- * Reads saved data for a screen and keeps it up to date. It survives leaving the screen, so coming back shows
- * the page where it was. [key] names what [read] depends on. [prepare] is for slower work on what was read.
+ * Like `rememberSaved`, for a page that others open on top of. What was read survives until the owner comes back, so
+ * the page is still scrolled to where it was. [key] names what [read] depends on. [prepare] is for slower work on what was read.
  */
 @Composable
 fun <A, B> watch(key: String, read: Reader.() -> A, prepare: suspend (A) -> B): Watched<B> {

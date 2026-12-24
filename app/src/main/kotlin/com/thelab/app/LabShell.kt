@@ -3,7 +3,9 @@ package com.thelab.app
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -17,6 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
@@ -67,7 +70,8 @@ fun LabShell(features: List<LabFeature>) {
                             selected = index == navigator.tab,
                             onClick = { navigator.selectTab(index) },
                             icon = { Icon(painterResource(tabs[index].icon), contentDescription = null) },
-                            label = { Text(tabs[index].label) },
+                            // Shrinks a little at large text sizes, because five tabs leave no room for a longer word.
+                            label = { Text(tabs[index].label, maxLines = 1, autoSize = TextAutoSize.StepBased(8.sp, LocalTextStyle.current.fontSize)) },
                         )
                     }
                 }

@@ -36,6 +36,7 @@ import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabSwitchRow
 import com.thelab.core.ui.LabTheme
+import com.thelab.core.ui.LabUnreadable
 import com.thelab.food.AddFood
 import com.thelab.food.ChangeEntry
 import com.thelab.food.R
@@ -76,7 +77,7 @@ fun FoodHomeScreen(navigator: Navigator) {
             Text(day.shortName(today), Modifier.weight(1f), textAlign = TextAlign.Center, style = MaterialTheme.typography.titleLarge)
             LabIconButton(R.drawable.ic_later, "Day after") { show(day.plusDays(1)) }
         }
-        if (failed) LabCard(title = "Something is wrong") { Text(CANT_READ) }
+        if (failed) LabUnreadable()
         if (shown == null) return@LabScreen
         LabCard(title = "Eaten") { DayTotals(shown.food, shown.targets) }
         if (day == today) UsualMealCard(shown.entries.map { it.data }, today)
@@ -200,6 +201,6 @@ private fun String.inSentence() = if (this == "Today" || this == "Yesterday" || 
 fun FoodTodayCard() {
     val today = rememberNow().toLocalDate()
     val (shown, failed) = watch("day-$today", { dayLog(today) })
-    if (failed) Text(CANT_READ)
+    if (failed) LabUnreadable()
     if (shown != null) DayTotals(shown.food, shown.targets)
 }

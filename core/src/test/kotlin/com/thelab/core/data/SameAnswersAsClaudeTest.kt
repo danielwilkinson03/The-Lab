@@ -113,8 +113,18 @@ class SameAnswersAsClaudeTest {
 
         val last = read { latest(WEIGH_IN, today) }!!.data
         assertEquals(answer.at("weight", "last_weigh_in").jsonObject.number("weight"), unit.shown(last.weightG).plain())
-        val trend = read { weightDays(today.minusDays(29), today.minusDays(1)) }.map { it.trendG!! }
-        assertEquals(answer.at("weight", "trend").jsonObject.number("change_28_days"), unit.shown(trend.last() - trend.first()).plain())
+        val expected = answer.at("weight", "trend").jsonObject
+        val trend = read { trendNow(today) }!!
+        assertEquals(expected.text("date"), trend.day.toString())
+        assertEquals(expected.number("weight"), unit.shown(trend.weightG).plain())
+        assertEquals(expected.number("change_7_days"), unit.shown(trend.change7DaysG!!).plain())
+        assertEquals(expected.number("change_28_days"), unit.shown(trend.change28DaysG!!).plain())
+    }
+
+    /** make_fixture.py worked out the trend by itself, so a mistake would have to be made twice. */
+    @Test
+    fun theTrendItself() {
+        assertEquals(read { all(WEIGHT_TREND_DAY) }.map { it.data }, weightTrend(read { all(WEIGH_IN) }.map { it.data }))
     }
 
     @Test
