@@ -170,7 +170,7 @@ class LabStoreTest {
     fun timesKeepTheirOffsetAndNeverUseZ() = runBlocking {
         val greenwich = OffsetDateTime.parse("2031-01-05T07:00:00.123456Z")
         store.edit { add(WEIGH_IN, WeighIn(day("2031-01-05"), greenwich, 80_000)) }
-        val json = store.read { everything() }.single().json!!
+        val json = store.read { everything() }.single { it.kind == "weigh_in" }.json!!
         assertTrue(json, "\"at\":\"2031-01-05T07:00:00+00:00\"" in json)
     }
 

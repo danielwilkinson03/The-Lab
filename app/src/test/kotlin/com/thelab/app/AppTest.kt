@@ -45,7 +45,7 @@ class AppTest {
     }
 
     private fun saveEveryTab(suffix: String) {
-        for (tab in listOf("Today", "Food", "Workouts", "Habits")) {
+        for (tab in listOf("Today", "Food", "Weight", "Workouts", "Habits")) {
             tapTab(tab)
             assertOnScreen(tab)
             app.onNode(isRoot()).saveScreenshot("${tab.lowercase()}-$suffix")
