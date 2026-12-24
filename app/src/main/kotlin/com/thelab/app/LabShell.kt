@@ -30,7 +30,9 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.thelab.core.LabFeature
 import com.thelab.core.LocalFeatureVisibility
+import com.thelab.core.LocalUnsavedWork
 import com.thelab.core.Navigator
+import com.thelab.core.UnsavedWork
 
 /** The frame around every screen: the tab bar, and which screens are open in each tab. */
 @Composable
@@ -41,7 +43,8 @@ fun LabShell(features: List<LabFeature>) {
     val visibility = LocalFeatureVisibility.current
     // A hidden tab keeps its place in these lists, so showing or hiding one never mixes up the others.
     val isShown = { index: Int -> visibility.isShown(tabs[index].id) }
-    val navigator = remember(tabs, visibility) { TabNavigator(tabs.map { it.home }, stacks, selected, isShown) }
+    val unsaved = LocalUnsavedWork.current
+    val navigator = remember(tabs, visibility) { TabNavigator(tabs.map { it.home }, stacks, selected, isShown, unsaved) }
 
     val entryProvider = remember(tabs, navigator) {
         entryProvider<NavKey> {
@@ -92,6 +95,7 @@ private class TabNavigator(
     private val stacks: List<NavBackStack<NavKey>>,
     selected: MutableIntState,
     private val isShown: (Int) -> Boolean,
+    private val unsaved: UnsavedWork,
 ) : Navigator {
     private var selected by selected
 
@@ -100,6 +104,7 @@ private class TabNavigator(
 
     /** Tapping the tab that is already showing goes back to its first screen. */
     fun selectTab(index: Int) {
+        if (index == tab) unsaved.ask?.let { return it() }
         if (index == tab) while (stacks[index].size > 1) stacks[index].removeAt(stacks[index].lastIndex)
         selected = index
     }

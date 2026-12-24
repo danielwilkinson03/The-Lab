@@ -21,8 +21,10 @@ import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabUnreadable
+import com.thelab.food.EditFood
 import com.thelab.food.FoodSearchScreen
 import com.thelab.food.LogFood
+import com.thelab.food.MyFoods
 import com.thelab.food.QuickAdd
 import java.time.ZonedDateTime
 
@@ -37,8 +39,9 @@ fun rememberUsuals(slot: Slot, now: ZonedDateTime): Watched<Usuals> {
     // Every half hour is a new question.
     return watch(
         "usuals-${time.day}-${clock.hour}-${clock.minute / 30}",
-        read = { between(FOOD_ENTRY, time.day.minusDays(HISTORY_DAYS), time.day) },
-    ) { history ->
+        // The number of the last save makes a changed recipe count at once, not only a changed log.
+        read = { rev to between(FOOD_ENTRY, time.day.minusDays(HISTORY_DAYS), time.day) },
+    ) { (_, history) ->
         Usuals(
             meals = usualMeals(history.map { it.data }.filter { it.day != time.day }, time.day, clock).map { meal -> Meal(meal.entries.map { log.current(it) }) },
             foods = usualFoods(history, time.day, clock).map { it.copy(data = log.current(it.data)) },
@@ -73,7 +76,8 @@ fun AddFoodScreen(start: Slot, navigator: Navigator) {
                 added = hashMapOf()
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                // "Scan" (barcodes) and "My foods" (custom foods) join this row.
+                // "Scan" (barcodes) joins this row.
+                LabSecondaryButton("My foods", { navigator.open(MyFoods(slot)) }, Modifier.weight(1f))
                 LabSecondaryButton("Quick add", { navigator.open(QuickAdd(slot)) }, Modifier.weight(1f))
             }
             val (usuals, failed) = rememberUsuals(slot, opened)
@@ -106,7 +110,10 @@ fun AddFoodScreen(start: Slot, navigator: Navigator) {
         },
         bottom = {
             UndoLine()
-            LabButton("Done", onClick = navigator::back)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                LabSecondaryButton("New food", { navigator.open(EditFood(logInto = slot)) }, Modifier.weight(1f))
+                LabButton("Done", onClick = navigator::back, Modifier.weight(1f))
+            }
         },
         onPick = { navigator.open(LogFood(it.id, slot)) },
     )
