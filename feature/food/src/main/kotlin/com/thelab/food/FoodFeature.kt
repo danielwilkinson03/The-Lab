@@ -20,7 +20,7 @@ object FoodFeature : LabFeature {
     override val home = FoodHome
     override val label = "Food"
     override val icon = R.drawable.ic_food
-    override val parts = listOf(TARGETS_PART)
+    override val parts = listOf(BarcodeScan, TARGETS_PART)
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
         entry<FoodHome> { FoodHomeScreen(navigator) }
@@ -29,6 +29,7 @@ object FoodFeature : LabFeature {
         entry<ChangeEntry> { ChangeEntryScreen(it, navigator) }
         entry<QuickAdd> { NumbersScreen(record = null, it.slot, navigator, it) }
         myFoodsScreens(navigator)
+        scanScreens(navigator)
         targetScreens(navigator)
     }
 
