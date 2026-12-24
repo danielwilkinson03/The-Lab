@@ -76,7 +76,7 @@ class LabStoreTest {
     fun eachSaveRaisesTheChangeNumberOnceAndDeletingLeavesAMarker() = runBlocking {
         val (first, second) = store.edit { add(FOOD_ENTRY, oats()) to add(FOOD_ENTRY, oats(name = "Rice")) }
         store.edit { delete(FOOD_ENTRY, first) }
-        assertEquals(RawRecord("food_entry", first, 2, 1000, null), store.read { changes(1, 2) }.single())
+        assertEquals(RawRecord("food_entry", first, 2, 1001, null), store.read { changes(1, 2) }.single())
         assertEquals(listOf(second), store.read { all(FOOD_ENTRY) }.map { it.id })
 
         store.edit { delete(FOOD_ENTRY, first) }

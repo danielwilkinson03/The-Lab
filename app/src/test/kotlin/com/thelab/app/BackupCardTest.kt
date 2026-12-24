@@ -129,6 +129,11 @@ class BackupCardTest {
         RuntimeEnvironment.getApplication().getDatabasePath("the-lab.db").apply { parentFile!!.mkdirs() }.writeBytes(ByteArray(8192) { 7 })
         show()
         waitFor("Your saved data can't be read right now.")
+        val lastWeek = byteArrayOf(1, 2, 3)
+        file.writeBytes(lastWeek)
+        compose.onNodeWithText("Save a backup").performClick()
+        waitFor("Nothing was written to the file you chose.")
+        assertTrue("an older backup survives", file.readBytes().contentEquals(lastWeek))
     }
 
     @Test
@@ -155,7 +160,7 @@ class BackupCardTest {
 
         file = File(folder.root, "no-such-folder/backup.gz")
         compose.onNodeWithText("Save a backup").performClick()
-        waitFor("The backup didn't save")
+        waitFor("The backup didn't save.")
         waitFor("Not backed up yet.")
         assertTrue(weighIns().size == 1)
     }

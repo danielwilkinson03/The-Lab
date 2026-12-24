@@ -39,8 +39,9 @@ import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabSwitchRow
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -114,7 +115,11 @@ private fun count(records: Int) = if (records == 1) "1 record" else "%,d records
 private class BackupModel(private val store: LabStore, private val files: ContentResolver) : ViewModel() {
     val status = store.watch { backupStatus() }.map(::describe)
         // Without this, damaged data would close the app on the one screen that can help.
-        .catch { emit("Your saved data can't be read right now. Nothing was deleted, and the app won't delete it.") }
+        .retryWhen { _, _ ->
+            emit("Your saved data can't be read right now. Nothing was deleted, and the app won't delete it.")
+            delay(5000)
+            true
+        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     var busy by mutableStateOf(false)
         private set
@@ -126,28 +131,45 @@ private class BackupModel(private val store: LabStore, private val files: Conten
         private set
     var bringBackDeleted by mutableStateOf(false)
 
-    fun save(file: Uri) = run("The backup didn't save, and the file you chose can't be used as one. Try again, or choose another place.") {
-        store.saveBackup(
-            at = OffsetDateTime.now(),
-            // "wt" replaces the whole file. Without the t, a longer old file would keep its end.
-            write = { files.openOutputStream(file, "wt") ?: throw FileNotFoundException() },
-            read = { files.openInputStream(file) ?: throw FileNotFoundException() },
-        )
-        "Backup saved and checked."
+    fun save(file: Uri) {
+        var started = false
+        run({
+            if (started) "The backup didn't save, and the file you chose can't be used as one. Try again, or choose another place."
+            else "The backup didn't save. Nothing was written to the file you chose."
+        }) {
+            store.saveBackup(
+                at = OffsetDateTime.now(),
+                // "wt" replaces the whole file. Without the t, a longer old file would keep its end.
+                write = {
+                    val output = files.openOutputStream(file, "wt") ?: throw FileNotFoundException()
+                    started = true
+                    output
+                },
+                read = { files.openInputStream(file) ?: throw FileNotFoundException() },
+            )
+            "Backup saved and checked."
+        }
     }
 
-    fun open(file: Uri) = run("That file couldn't be opened. Nothing was changed.") {
-        val backup = openBackup { files.openInputStream(file) ?: throw FileNotFoundException() }
-        bringBackDeleted = false
-        opened = backup to store.planRestore(backup)
-        null
+    fun open(file: Uri) {
+        var read = false
+        run({
+            if (read) "That backup is fine, but the data on this phone can't be read right now. Nothing was changed."
+            else "That file couldn't be opened. Nothing was changed."
+        }) {
+            val backup = openBackup { files.openInputStream(file) ?: throw FileNotFoundException() }
+            read = true
+            bringBackDeleted = false
+            opened = backup to store.planRestore(backup)
+            null
+        }
     }
 
     fun restore() {
         val (backup, plan) = opened ?: return
         val withDeleted = bringBackDeleted
         opened = null
-        run("The backup couldn't be restored. Nothing was changed.") {
+        run({ "The backup couldn't be restored. Nothing was changed." }) {
             store.restoreBackup(backup, withDeleted)
             val added = plan.added + if (withDeleted) plan.deletedSince else 0
             if (added + plan.updated == 0) "There was nothing to restore from that backup."
@@ -159,7 +181,7 @@ private class BackupModel(private val store: LabStore, private val files: Conten
         opened = null
     }
 
-    private fun run(failed: String, block: suspend () -> String?) {
+    private fun run(failed: () -> String, block: suspend () -> String?) {
         if (busy) return
         busy = true
         message = null
@@ -175,7 +197,7 @@ private class BackupModel(private val store: LabStore, private val files: Conten
                     BadBackup.Reason.NEWER_APP -> "That backup is from a newer version of The Lab. Update the app, then try again."
                 }
             } catch (_: Exception) {
-                failed
+                failed()
             } finally {
                 busy = false
             }

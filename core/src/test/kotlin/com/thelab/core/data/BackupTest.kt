@@ -73,6 +73,35 @@ class BackupTest {
         assertEquals(3, store.read { all(FOOD_ENTRY) }.size)
     }
 
+    @Test
+    fun aCorrectedClockDoesNotBringOldNumbersBack() = runBlocking {
+        val id = store.edit { add(FOOD_ENTRY, oats()) }
+        val gone = store.edit { add(FOOD_ENTRY, oats(name = "Deleted later")) }
+        val saved = store.back()
+        now -= 86_400_000
+        store.edit { change(FOOD_ENTRY, id, oats(name = "Corrected")) }
+        store.edit { delete(FOOD_ENTRY, gone) }
+        store.restoreBackup(openBackup { saved.inputStream() })
+        assertEquals(listOf("Corrected"), store.read { all(FOOD_ENTRY) }.map { it.data.name })
+    }
+
+    @Test
+    fun bringingBackACancelledGoalDoesNotChangeTheCurrentOne() = runBlocking {
+        val start = day("2031-05-01")
+        val cut = store.edit { addVersion(GOAL, Goal(start, Goal.Phase.CUT, -350, null)) }
+        store.edit { addVersion(GOAL, Goal(start, Goal.Phase.BULK, 225, null)) }
+        val saved = store.back()
+        store.edit { cancelPlanned(GOAL, cut, today = day("2031-04-05")) }
+        val deletedRev = store.read { rev }
+        store.restoreBackup(openBackup { saved.inputStream() }, bringBackDeleted = true)
+        assertEquals(2, store.read { all(GOAL) }.size)
+        assertEquals(Goal.Phase.BULK, store.read { inForce(GOAL, start) }!!.data.phase)
+        assertTrue("a sync sends it", store.read { changes(deletedRev, rev) }.any { it.id == cut && it.json != null })
+        val again = store.read { everything() }
+        store.restoreBackup(openBackup { saved.inputStream() }, bringBackDeleted = true)
+        assertEquals("restoring again changes nothing", again, store.read { everything() })
+    }
+
     /** A reinstalled app counts its changes from 1 again, so only the time tells which version is newer. */
     @Test
     fun restoringAfterAReinstallKeepsNewerChoices() = runBlocking {

@@ -200,8 +200,10 @@ class Editor internal constructor(db: SQLiteDatabase, private val now: Long) : R
     private fun put(kind: String, id: String, json: JsonObject?) {
         // Half an emoji, left by cutting a name short, can't be written to a file. This swaps it for a �.
         val text = json?.toString()?.encodeToByteArray()?.decodeToString()
-        if (text != null && text == find(kind, id)?.json) return
-        put(RawRecord(kind, id, newRev, now, text))
+        val old = find(kind, id)
+        if (text != null && text == old?.json) return
+        // A later save always has a later time, even if the phone's clock was ahead before.
+        put(RawRecord(kind, id, newRev, maxOf(now, (old?.savedAt ?: 0) + 1), text))
     }
 
     private fun put(record: RawRecord) {
@@ -223,20 +225,34 @@ class Editor internal constructor(db: SQLiteDatabase, private val now: Long) : R
     /** See [restoreBackup]. */
     internal fun merge(backup: Backup, bringBackDeleted: Boolean) {
         val plan = compare(backup)
-        val deleted = if (bringBackDeleted) plan.deletedHere.map { it.copy(savedAt = now) } else emptyList()
-        val restored = plan.new + plan.newer + deleted
+        val restored = plan.new + plan.newer + if (bringBackDeleted) plan.deletedHere else emptyList()
         if (restored.isEmpty()) return
-        // Restored records get new change numbers in their old order, so a sync sends them and the next backup
-        // counts them. What the phone saved after the backup was made stays the most recent.
+
         val before = rev
-        val afterRestored = before + backup.rev
-        db.execSQL(
-            "UPDATE records SET rev = rev + ? WHERE saved_at > ?",
-            arrayOf(afterRestored, backup.savedAt.toInstant().toEpochMilli()),
-        )
-        restored.forEach { put(it.copy(rev = before + it.rev)) }
-        val highest = raw("1", emptyArray(), "rev DESC LIMIT 1").single().rev
-        setState("rev", maxOf(highest, afterRestored).toString())
+        val here = raw("1", emptyArray(), "rev")
+        restored.forEach(::put)
+        if (here.isEmpty()) {
+            setState("rev", backup.rev.toString())
+            return
+        }
+        // Restored records need new change numbers, so that a sync sends them and the next backup counts them.
+        // The highest number decides between two goals that start on the same day, so everything saved since the
+        // oldest restored record is numbered again in the order it was saved.
+        val replaced = restored.map { it.kind to it.id }.toSet()
+        val inOrder = (here.filter { (it.kind to it.id) !in replaced } + restored)
+            .filter { it.savedAt >= restored.minOf(RawRecord::savedAt) }
+            .groupBy { it.savedAt to it.rev }
+            .toSortedMap(compareBy({ it.first }, { it.second }))
+        var next = before
+        for (savedTogether in inOrder.values) {
+            next++
+            savedTogether.forEach { put(it.copy(rev = next)) }
+        }
+        // Brought back just now, so an older backup can't delete them again.
+        if (bringBackDeleted) plan.deletedHere.forEach {
+            db.execSQL("UPDATE records SET saved_at = ? WHERE kind = ? AND id = ?", arrayOf<Any>(maxOf(now, find(it.kind, it.id)!!.savedAt), it.kind, it.id))
+        }
+        setState("rev", next.toString())
     }
 
     internal fun backedUp(at: OffsetDateTime, rev: Long) {
