@@ -67,10 +67,9 @@ internal fun EntryProviderScope<NavKey>.myFoodsScreens(navigator: Navigator) {
                 barcode = key.barcode,
                 onBack = navigator::back,
                 onSaved = { id ->
-                    navigator.back()
-                    if (key.copyOf != null) {
+                    if (navigator.close(key) && key.copyOf != null) {
                         // The page underneath still shows the food that was wrong.
-                        navigator.back()
+                        navigator.close(FoodAmount(key.copyOf))
                         navigator.open(FoodAmount(CUSTOM_PREFIX + id))
                     }
                 },
@@ -78,5 +77,5 @@ internal fun EntryProviderScope<NavKey>.myFoodsScreens(navigator: Navigator) {
             )
         }
     }
-    entry<EditRecipe> { key -> EditRecipeScreen(key.id, navigator::back, onSaved = { navigator.back() }) }
+    entry<EditRecipe> { key -> EditRecipeScreen(key.id, navigator::back, onSaved = { navigator.close(key) }) }
 }

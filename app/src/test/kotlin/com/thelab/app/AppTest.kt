@@ -140,6 +140,27 @@ class AppTest {
         waitFor("Your food")
     }
 
+    @Test
+    fun aFoodTypedInsideARecipeAndTheRecipeAreBothKept() {
+        tapTab("Food")
+        app.onNodeWithText("My foods").performScrollTo().performClick()
+        app.onNodeWithText("New recipe").performClick()
+        app.onNodeWithText("Name").performTextInput("Soup")
+        app.onNodeWithText("Add ingredient").performClick()
+        app.onNodeWithText("Add a food that isn't listed").performClick()
+        app.onNodeWithText("Name").performTextInput("Made-up stock")
+        tapTab("Habits")
+        tapTab("Food")
+        app.onNodeWithText("Made-up stock").assertIsDisplayed()
+
+        tapTab("Food")
+        app.onNodeWithText("Leave").performClick()
+        app.onNodeWithContentDescription("Back").performClick()
+        app.onNodeWithText("Soup").assertIsDisplayed()
+        tapTab("Food")
+        app.onNodeWithText("Leave without saving?").assertIsDisplayed()
+    }
+
     private fun waitFor(text: String) =
         app.waitUntil(5_000) { app.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty() }
 

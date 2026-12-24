@@ -118,12 +118,12 @@ internal fun <T : Any> EditRecord(
     val loaded = saved
     val deleted = editor.deleted
     when {
-        loaded == null -> LabScreen(title = "", onBack = onBack) {}
         deleted != null -> LabScreen(title = "Deleted", onBack = onBack) {
             Text("This $noun is gone from your list. Everything you already logged with it stays as it was.")
             LabSecondaryButton("Undo", editor::undoDelete)
             editor.problem?.let { Text(it) }
         }
+        loaded == null -> LabScreen(title = "", onBack = onBack) {}
         loaded.isFailure -> LabScreen(title = "Can't open this", onBack = onBack) {
             Text("Your saved data can't be read right now. Nothing was deleted.")
         }
@@ -146,8 +146,9 @@ internal fun confirmLeaving(typed: List<String>, onLeave: () -> Unit): () -> Uni
     BackHandler(enabled = changed) { asking = true }
     val unsaved = LocalUnsavedWork.current
     DisposableEffect(changed) {
-        if (changed) unsaved.ask = { asking = true }
-        onDispose { unsaved.ask = null }
+        val ask = { asking = true }
+        if (changed) unsaved.add(ask)
+        onDispose { unsaved.remove(ask) }
     }
     if (asking) {
         AlertDialog(

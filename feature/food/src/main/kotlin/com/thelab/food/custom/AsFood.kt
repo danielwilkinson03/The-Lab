@@ -82,7 +82,7 @@ internal fun Record<Recipe>.asFood(): Food {
 }
 
 /** The amount that is in the recipe now. */
-internal fun Ingredient.asPortion() = asFood().let { Portion(it, BigDecimal.valueOf(amount), it.servings.single()) }
+internal fun Ingredient.asPortion() = Portion(asFood(), BigDecimal.valueOf(amount), serving)
 
 internal fun Portion.asIngredient() = Ingredient(
     name = food.name,
@@ -113,8 +113,10 @@ internal fun Ingredient.asFood() = Food(
     },
     per = BigDecimal.valueOf(per),
     nutrients = nutrients,
-    // Plain units come with every food, and Serving compares sizes exactly, so 1.0 g has to become 1 g again.
-    servings = listOf(Serving(unit, BigDecimal.valueOf(unitSize).stripTrailingZeros())),
+    servings = listOf(serving).filterNot { it.isUnit },
 )
+
+// Serving compares sizes exactly, so 1.0 g has to become 1 g again.
+private val Ingredient.serving get() = Serving(unit, BigDecimal.valueOf(unitSize).stripTrailingZeros())
 
 private fun thousandths(amount: Long) = BigDecimal.valueOf(amount, 3)

@@ -1,10 +1,12 @@
 package com.thelab.food.custom
 
+import android.database.sqlite.SQLiteDatabase
 import com.thelab.core.data.CUSTOM_FOOD
 import com.thelab.core.data.Ingredient
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.RECIPE
 import com.thelab.core.data.Recipe
+import com.thelab.core.data.withoutLeadingZeros
 import com.thelab.food.library.FoodLibrary
 import com.thelab.food.library.FoodOrigin
 import com.thelab.food.library.Portion
@@ -38,6 +40,24 @@ class OwnFoodsInLibraryTest {
         store.edit { delete(CUSTOM_FOOD, id) }
         assertNull(library.find("custom-$id"))
         assertEquals(packaged, library.findBarcode(barcode))
+    }
+
+    @Test
+    fun aShortBarcodeIsFoundToo() = runBlocking {
+        val food = library.search("banana").first().asCustomFood().copy(barcode = withoutLeadingZeros("00012348"))
+        store.edit { add(CUSTOM_FOOD, food) }
+        assertEquals(FoodOrigin.CUSTOM, library.findBarcode("00012348")?.origin)
+    }
+
+    @Test
+    fun foodsCanStillBeSearchedWhenOneOfMineIsUnreadable() = runBlocking {
+        val app = RuntimeEnvironment.getApplication()
+        val banana = library.search("banana").first().asCustomFood()
+        val id = store.edit { add(CUSTOM_FOOD, banana) }
+        SQLiteDatabase.openDatabase(app.getDatabasePath("the-lab.db").path, null, SQLiteDatabase.OPEN_READWRITE).use {
+            it.execSQL("UPDATE records SET json = '{}' WHERE id = '$id'")
+        }
+        assertEquals("Banana, raw", library.search("banana").first().name)
     }
 
     @Test

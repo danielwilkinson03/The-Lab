@@ -5,13 +5,16 @@ import android.content.Context
 import com.thelab.core.data.CUSTOM_FOOD
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.RECIPE
+import com.thelab.core.data.Reader
 import com.thelab.core.data.customFoodByBarcode
+import com.thelab.core.data.withoutLeadingZeros
 import com.thelab.food.custom.CUSTOM_PREFIX
 import com.thelab.food.custom.RECIPE_PREFIX
 import com.thelab.food.custom.asFood
 import com.thelab.food.custom.ownFoods
 import com.thelab.food.library.UsdaFoods.Prefixes
 import com.thelab.food.library.UsdaFoods.Shelf
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -26,11 +29,10 @@ class FoodLibrary internal constructor(context: Context) {
     /** [barcode] as scanned: UPC-A, UPC-E or EAN, with or without leading zeros. `null` when it is unknown. */
     suspend fun findBarcode(barcode: String): Food? = withContext(Dispatchers.IO) {
         val digits = barcode.filter(Char::isDigit)
-        val typed = digits.trimStart('0').takeIf { it.length in 6..14 }
         // What the owner typed from the label in their hand beats the USDA's copy of it.
-        val codes = listOfNotNull(expandUpcE(digits)?.trimStart('0'), typed)
-        codes.firstNotNullOfOrNull { code -> store.read { customFoodByBarcode(code) }?.asFood() }
-            ?: codes.firstNotNullOfOrNull { usda.findBarcode(it.toLong()) }
+        val codes = listOfNotNull(expandUpcE(digits)?.trimStart('0'), withoutLeadingZeros(digits))
+        codes.firstNotNullOfOrNull { code -> own { customFoodByBarcode(code) }?.asFood() }
+            ?: codes.filter { it.length >= 6 }.firstNotNullOfOrNull { usda.findBarcode(it.toLong()) }
     }
 
     suspend fun find(id: String): Food? = withContext(Dispatchers.IO) {
@@ -48,7 +50,7 @@ class FoodLibrary internal constructor(context: Context) {
         }
         val words = searchWords(query)
         if (!isLongEnough(query)) return@withContext Matches(emptyList())
-        val all = store.read { ownFoods() }
+        val all = own { ownFoods() }.orEmpty()
         val replaced = all.mapNotNull { it.barcode }.toSet()
         // The owner's foods come first, and stand in for the packaged food they were typed in to correct.
         fun ownAnd(words: List<String>, usda: List<Food>) =
@@ -58,6 +60,15 @@ class FoodLibrary internal constructor(context: Context) {
         // One word too many or misspelled: the longest set of results without any one of them.
         val closest = words.map { left -> ownAnd(words - left, withAll(words - left, Prefixes.LAST, limit)) }.maxBy { it.size }
         Matches(closest, exact = false)
+    }
+
+    /** The USDA's foods can still be found when the owner's can't be read. The My foods page says when that happens. */
+    private suspend fun <T> own(read: Reader.() -> T): T? = try {
+        store.read(read)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
     }
 
     private fun withAll(words: List<String>, prefixes: Prefixes, limit: Int): List<Food> {

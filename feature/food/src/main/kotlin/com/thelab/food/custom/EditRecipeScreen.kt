@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.SaverScope
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
@@ -82,7 +83,7 @@ private fun RecipeForm(saved: Recipe?, editor: Editor<Recipe>, onBack: () -> Uni
     val servings = FormNumber("Servings", null, rememberNumberEntry(BigDecimal.valueOf(saved?.servings ?: 1.0), maxDigits = 4))
     val numbers = rememberFormNumbers(cooked, servings)
     // Everything typed above stays while one of these is open, because it is remembered out here.
-    var step by remember { mutableStateOf<Step?>(null) }
+    var step by rememberSaveable(stateSaver = StepSaver) { mutableStateOf<Step?>(null) }
     val pages = rememberSaveableStateHolder()
     val library = FoodLibrary.of(LocalContext.current)
     val scope = rememberCoroutineScope()
@@ -198,6 +199,26 @@ private fun Amount(label: String, value: String) {
     Text(label, style = MaterialTheme.typography.labelLarge)
     LabHint(value)
 }
+
+/** Keeps the open page, and what is typed on it, while the owner looks at another tab. */
+private val StepSaver = listSaver<Step?, String>(
+    save = {
+        when (it) {
+            null -> emptyList()
+            Step.Find -> listOf("find")
+            Step.NewFood -> listOf("new")
+            is Step.Amount -> listOf("amount", Json.encodeToString(Ingredient.serializer(), it.start.asIngredient()), it.index?.toString().orEmpty())
+        }
+    },
+    restore = {
+        when (it.firstOrNull()) {
+            "find" -> Step.Find
+            "new" -> Step.NewFood
+            "amount" -> Step.Amount(Json.decodeFromString(Ingredient.serializer(), it[1]).asPortion(), it[2].toIntOrNull())
+            else -> null
+        }
+    },
+)
 
 private object IngredientsSaver : Saver<List<Ingredient>, String> {
     private val serializer = ListSerializer(Ingredient.serializer())

@@ -13,7 +13,9 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasTextExactly
 import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -260,6 +262,8 @@ class MyFoodsTest {
         // Opens at the amount that is in the recipe.
         compose.onNodeWithText("Banana, raw").performScrollTo().performClick()
         waitFor("How much?")
+        assertEquals("one oz to choose", 1, compose.onAllNodes(hasText("oz")).fetchSemanticsNodes().size)
+        assertEquals("one g to choose", 1, compose.onAllNodes(hasTextExactly("g") and isSelectable()).fetchSemanticsNodes().size)
         compose.onNodeWithText("200").assertIsDisplayed()
         type("100")
         compose.onNodeWithContentDescription("Save").performClick()

@@ -49,14 +49,34 @@ interface Navigator {
     fun open(screen: NavKey)
 
     fun back()
+
+    /**
+     * For a form that finished saving: closes [screen] only if it is still the one showing. The owner may have left
+     * it already, and [back] would then close something else.
+     */
+    fun close(screen: NavKey): Boolean {
+        back()
+        return true
+    }
 }
 
 /**
- * Lets a half-filled form stop a tap on its own tab from throwing it away. While [ask] is set, that tap calls it
+ * Lets a half-filled form stop a tap on its own tab from throwing it away. While there is one, that tap calls [ask]
  * instead of closing the form. Other tabs can still be opened, because the form stays as it is meanwhile.
  */
 class UnsavedWork {
-    var ask: (() -> Unit)? = null
+    private val forms = mutableListOf<() -> Unit>()
+
+    /** Asks about the form on top, when one form is open inside another. `null` when nothing is unsaved. */
+    val ask: (() -> Unit)? get() = forms.lastOrNull()
+
+    fun add(ask: () -> Unit) {
+        forms += ask
+    }
+
+    fun remove(ask: () -> Unit) {
+        forms -= ask
+    }
 }
 
 val LocalUnsavedWork = staticCompositionLocalOf { UnsavedWork() }

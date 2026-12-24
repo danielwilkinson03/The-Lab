@@ -118,6 +118,12 @@ private class TabNavigator(
         }
     }
 
+    override fun close(screen: NavKey): Boolean {
+        if (stacks[tab].size < 2 || stacks[tab].last() != screen) return false
+        stacks[tab].removeAt(stacks[tab].lastIndex)
+        return true
+    }
+
     override fun back() {
         if (stacks[tab].size > 1) stacks[tab].removeAt(stacks[tab].lastIndex) else selected = 0
     }
