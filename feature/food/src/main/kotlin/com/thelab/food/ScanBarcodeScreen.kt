@@ -144,7 +144,10 @@ internal fun ScanBarcodeScreen(
                 }
                 val online = if (food == null) findOnline(barcode) else null
                 // While this page is closing it is no longer resumed, and nothing may open on top of the next one.
-                lifecycle.withResumed { if (food != null) onFound(food) else onUnknown(barcode, online) }
+                lifecycle.withResumed {
+                    digits = ""
+                    if (food != null) onFound(food) else onUnknown(barcode, online)
+                }
             } catch (_: IOException) {
                 unreached = barcode
             } finally {

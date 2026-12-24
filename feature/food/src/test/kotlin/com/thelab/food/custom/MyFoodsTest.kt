@@ -125,6 +125,19 @@ class MyFoodsTest {
     }
 
     @Test
+    fun whatWasFoundOnlineIsOnlySavedAfterACheck() {
+        var savedId by mutableStateOf<String?>(null)
+        val found = bar.copy(barcode = "12345678905")
+        compose.setContent { Page { EditFoodScreen(null, "0012345678905", onBack = {}, onSaved = { savedId = it }, start = found) } }
+        compose.onNodeWithText("Check every number against your label", substring = true).assertIsDisplayed()
+        picture("new-food-from-open-food-facts")
+        assertNull(runBlocking { store.read { customFoodByBarcode("12345678905") } })
+        compose.onNodeWithText("Save food").performClick()
+        waitUntilSaved { savedId != null }
+        assertEquals(found, runBlocking { store.read { customFoodByBarcode("12345678905") } }?.data)
+    }
+
+    @Test
     fun editingARecipeLeavesPastEntriesUnchanged() {
         val logged = runBlocking {
             val id = store.edit { add(RECIPE, bowl) }
