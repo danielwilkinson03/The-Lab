@@ -69,7 +69,7 @@ class ScreenTest {
     private fun show(connection: Connection? = null) {
         saved.update { connection }
         val model = ClaudeConnectionModel(sync)
-        compose.setContent { LabTheme { Surface { ClaudeConnectionScreen(model) {} } } }
+        compose.setContent { LabTheme { Surface { ClaudeConnectionScreen(model, onOpenSuggestions = {}, onBack = {}) } } }
     }
 
     private val connected =

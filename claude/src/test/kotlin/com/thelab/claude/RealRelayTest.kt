@@ -1,8 +1,11 @@
 package com.thelab.claude
 
 import com.thelab.claude.Connection.Phase
+import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.WEIGH_IN
+import com.thelab.core.data.approve
+import com.thelab.core.data.waitingProposals
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -28,6 +31,7 @@ import org.robolectric.RuntimeEnvironment
 import java.io.IOException
 import java.net.URI
 import java.net.HttpURLConnection
+import java.time.OffsetDateTime
 import java.util.UUID
 import kotlinx.serialization.json.Json
 
@@ -47,11 +51,12 @@ class RealRelayTest {
     private var after: suspend (method: String, path: String) -> Unit = { _, _ -> }
 
     private val sent = mutableListOf<String>()
+    private var clock = AT
     private var sync = newSync()
 
     /** The same as closing the app and opening it again: only what was saved is still known. */
     private fun newSync() = ClaudeSync(
-        store, ConnectionStore(RuntimeEnvironment.getApplication()), keys, schedule, now = { AT },
+        store, ConnectionStore(RuntimeEnvironment.getApplication()), keys, schedule, now = { clock },
         relayAt = { address ->
             val real = HttpRelay(address)
             Relay { method, path, body, key ->
@@ -71,6 +76,30 @@ class RealRelayTest {
     }
 
     private fun onTheRelay() = test("records").getValue("records").jsonArray.map { it.jsonObject }
+
+    /** Uses one of Claude's tools. */
+    private fun claude(tool: String, input: String): JsonObject {
+        val request = URI("$address/test/claude").toURL().openConnection() as HttpURLConnection
+        request.doOutput = true
+        request.setRequestProperty("Content-Type", "application/json")
+        request.setRequestProperty("Accept", "application/json, text/event-stream")
+        val body = """{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"$tool","arguments":$input}}"""
+        request.outputStream.use { it.write(body.toByteArray()) }
+        val answer = request.inputStream.use { it.readBytes().decodeToString() }.lines()
+            .first { it.removePrefix("data:").trim().startsWith("{") }.removePrefix("data:")
+        val text = Json.parseToJsonElement(answer).jsonObject.getValue("result").jsonObject
+            .getValue("content").jsonArray.single().jsonObject.text("text")
+        return runCatching { Json.parseToJsonElement(text).jsonObject }.getOrElse { error("$tool said: $text") }
+    }
+
+    private fun lastProposal() = claude("list_proposals", "{}").getValue("proposals").jsonArray.first().jsonObject
+
+    private fun proposeFood(name: String) {
+        val input = """{"change":{"type":"food_entry","name":"$name","brand":null,"amount":1,"unit":"bowl","weight_g":null,
+            "energy_kcal":521,"protein_g":31.3,"carbs_g":60,"fat_g":14,"fiber_g":null,"eaten_at":"${clock.toLocalDateTime().minusMinutes(5).toString().take(16)}"},
+            "reason":"Made-up reason"}""".replace("\n", "")
+        assertEquals("waiting", claude("propose_change", input).getValue("proposal").jsonObject.text("status"))
+    }
 
     /** Like changing the setup code in the Cloudflare account. */
     private fun newSetupCode() = "made-up-setup-code-${UUID.randomUUID()}".also { test("setup-code", it) }
@@ -358,6 +387,51 @@ class RealRelayTest {
         val key = now().lockedKey
         newSetupCode().let { sync.run(); sync.connect(address, it) { ALL_ON } }
         assertFalse("every setup that worked gets its own key", key == now().lockedKey)
+    }
+
+    @Test
+    fun whatClaudeSuggestsIsAddedOnceItIsApproved() = runBlocking {
+        // The relay dates suggestions by its own clock.
+        clock = OffsetDateTime.now()
+        connect()
+        sync.run()
+        val before = store.read { all(FOOD_ENTRY) }
+
+        proposeFood("Made-up chili")
+        // The answer to the first try gets lost.
+        after = { _, path -> if (path == "proposals") throw IOException("offline") }
+        sync.run()
+        after = { _, _ -> }
+        assertTrue(sync.run())
+        val waiting = store.read { waitingProposals(clock) }.single()
+        assertEquals("nothing changes by itself", before, store.read { all(FOOD_ENTRY) })
+        assertSameAsPhone()
+
+        assertTrue(store.approve(waiting.id, clock))
+        assertEquals("Made-up chili", (store.read { all(FOOD_ENTRY) } - before.toSet()).single().data.name)
+        assertTrue(sync.run())
+        assertSameAsPhone()
+        assertEquals("approved", lastProposal().text("status"))
+        assertTrue(sync.run())
+        assertEquals("only once", before.size + 1, store.read { all(FOOD_ENTRY) }.size)
+    }
+
+    @Test
+    fun suggestionsAreSavedBeforeTheRelayDeletesThem() = runBlocking {
+        clock = OffsetDateTime.now()
+        connect()
+        sync.run()
+        proposeFood("Made-up soup")
+        sync.setSections(ALL_ON.copy(nutrition = false))
+        assertTrue(sync.run())
+        assertEquals(1, store.read { waitingProposals(clock) }.size)
+
+        sync.setSections(ALL_ON)
+        sync.run()
+        proposeFood("Made-up stew")
+        sync.disconnect()
+        assertTrue(sync.run())
+        assertEquals(2, store.read { waitingProposals(clock) }.size)
     }
 
     @Test

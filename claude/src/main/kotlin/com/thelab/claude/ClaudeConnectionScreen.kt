@@ -59,13 +59,13 @@ import java.time.format.FormatStyle
 
 /** Sets up, shows and ends the private copy of the data that Claude reads. */
 @Composable
-fun ClaudeConnectionScreen(onBack: () -> Unit) {
+fun ClaudeConnectionScreen(onOpenSuggestions: () -> Unit, onBack: () -> Unit) {
     val app = LocalContext.current.applicationContext
-    ClaudeConnectionScreen(viewModel { ClaudeConnectionModel(ClaudeSync.of(app)) }, onBack)
+    ClaudeConnectionScreen(viewModel { ClaudeConnectionModel(ClaudeSync.of(app)) }, onOpenSuggestions, onBack)
 }
 
 @Composable
-internal fun ClaudeConnectionScreen(model: ClaudeConnectionModel, onBack: () -> Unit) {
+internal fun ClaudeConnectionScreen(model: ClaudeConnectionModel, onOpenSuggestions: () -> Unit, onBack: () -> Unit) {
     val connection by model.connection.collectAsStateWithLifecycle()
     LabScreen(title = "Claude connection", onBack = onBack) {
         val now = connection
@@ -81,6 +81,9 @@ internal fun ClaudeConnectionScreen(model: ClaudeConnectionModel, onBack: () -> 
             Phase.CONNECTED -> {
                 StatusCard(model, now)
                 SectionsCard(now.sections, now.confirmed, model::setSections)
+                LabCard(title = "Claude's suggestions", onClick = onOpenSuggestions) {
+                    LabHint("Claude can suggest a food entry or new targets. Nothing changes until you approve it.")
+                }
                 SignInCard(model, now)
                 DisconnectCard(model)
             }

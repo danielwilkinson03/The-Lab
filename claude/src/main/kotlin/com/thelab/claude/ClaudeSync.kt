@@ -8,6 +8,7 @@ import com.thelab.core.data.LabStore
 import com.thelab.core.data.PREFERENCES
 import com.thelab.core.data.RawRecord
 import com.thelab.core.data.preferences
+import com.thelab.core.data.receiveProposals
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -53,15 +54,13 @@ data class SignInCode(val code: String, @SerialName("expires_at") val expiresAt:
 
 /**
  * Keeps the owner's private relay in step with the phone, so that Claude can read it. The phone holds the
- * original: nothing here can change what was logged. docs/SYNC_FORMAT.md describes the steps.
+ * original: nothing here can change what was logged, and what Claude suggests only waits for the owner. docs/SYNC_FORMAT.md describes the steps.
  */
 class ClaudeSync(
     private val store: LabStore,
     private val saved: ConnectionStore,
     private val keys: KeyLock,
     private val schedule: SyncSchedule,
-    /** Saves the proposals the relay sent, and returns the answers it is still waiting for, if any. */
-    private val receiveProposals: suspend (JsonObject) -> JsonObject? = { null },
     private val now: () -> OffsetDateTime = OffsetDateTime::now,
     private val relayAt: (String) -> Relay = ::HttpRelay,
 ) {
@@ -292,7 +291,7 @@ class ClaudeSync(
      */
     private suspend fun fetchProposals(connection: Connection) {
         try {
-            val answers = receiveProposals(connection.call("GET", "proposals", null, JsonObject.serializer())) ?: return
+            val answers = store.receiveProposals(connection.call("GET", "proposals", null, JsonObject.serializer()), now()) ?: return
             connection.call("POST", "proposals", answers, JsonObject.serializer())
         } catch (e: CancellationException) {
             throw e

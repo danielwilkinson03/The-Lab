@@ -38,15 +38,19 @@ test('missing days stay missing, and a fast is a real zero', async () => {
   expect(on('2031-03-31')).toMatchObject({ fiber_g: null, entries_without_a_value: { fiber_g: 2 } });
 });
 
-test('the tools can only read', async () => {
+test('the reading tools can only read', async () => {
   const { tools } = await client.listTools();
   expect(tools.map((t) => t.name).sort()).toEqual([
     'get_nutrition',
     'get_overview',
     'get_weight_trend',
+    'list_proposals',
+    'propose_change',
     'search_food_log',
   ]);
-  for (const tool of tools) expect(tool.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false });
+  for (const { name, annotations } of tools) {
+    expect(annotations).toMatchObject({ readOnlyHint: name !== 'propose_change', destructiveHint: false });
+  }
   const dump = async () => (await env.DB.prepare('SELECT * FROM records ORDER BY kind, id').all()).results;
   const before = await dump();
   await call('get_overview');

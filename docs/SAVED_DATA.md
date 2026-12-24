@@ -34,12 +34,12 @@ store.watch { inForce(TARGETS, today)?.data }                     // a Flow that
 
 - A planned bulk and cut cycle is several `GOAL` versions with later dates. Switching phase today is one more version from today.
 - An import uses `addOnce` with an id worked out from the source, such as a hash of the row. Importing twice then adds nothing, and entries land by their own date.
-- To approve a proposal, save the change and the proposal's new status in one `edit`.
+- Claude's proposals go through `Proposals.kt`: `approve` saves the change and the answer in one `edit`. A new type of proposal is added there and in `relay/src/proposals.ts`.
 
 ## Adding a kind or changing a field
 1. Write the class and its `Kind` in `Kinds.kt`. Everything Claude, Today or the weekly review reads belongs there, not in a feature.
 2. Raise `DATA_VERSION` in `LabDatabase.kt`, once per pull request. This also stops an older app from misreading a newer backup.
-3. In `onUpgrade`, bring old records to the new shape. A new kind, or a new field with a default, needs no steps, but the version must still be accepted. Anything else must change the saved JSON, both there and in `readBackup`, because old backups must keep working.
+3. In `onUpgrade`, bring old records to the new shape. A new kind, or a new field with a default, needs no steps, but the version must still be accepted. Anything else must change the saved JSON, both there and in `readBackup`, because old backups must keep working. A waiting `proposal` holds a `food_entry` in its `change`, so bring that along too.
 4. Add `core/src/test/resources/saved-data/version-N.sql` with made-up data that has every kind, and add the kind to `KINDS` in `TestData.kt`. Never edit an older file.
 5. Run `:core:testDebugUnitTest`. `OlderVersionsTest` fails if a step was missed.
 

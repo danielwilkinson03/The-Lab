@@ -117,6 +117,13 @@ export const partBody = z.strictObject({
 });
 export const finishBody = z.strictObject({ sync_id: id, parts: z.int().min(0), current_rev: z.int().min(0) });
 
+export const answersBody = z.strictObject({
+  answers: z
+    .array(z.strictObject({ id, status: z.enum(['approved', 'rejected', 'expired']), decided_at: time }))
+    .min(1)
+    .max(MAX_RECORDS_PER_PART),
+});
+
 /** A request the phone got wrong. The message names fields, never their values. */
 export class Refusal extends Error {
   constructor(

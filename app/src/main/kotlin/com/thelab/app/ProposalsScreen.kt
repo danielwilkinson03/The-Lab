@@ -1,0 +1,290 @@
+package com.thelab.app
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation3.runtime.NavKey
+import com.thelab.core.data.DayStatus
+import com.thelab.core.data.EarlierProposal
+import com.thelab.core.data.FoodDay
+import com.thelab.core.data.FoodEntry
+import com.thelab.core.data.LabStore
+import com.thelab.core.data.Nutrient
+import com.thelab.core.data.Nutrients
+import com.thelab.core.data.Proposal
+import com.thelab.core.data.ProposedChange
+import com.thelab.core.data.WaitingProposal
+import com.thelab.core.data.approve
+import com.thelab.core.data.earlierProposals
+import com.thelab.core.data.reject
+import com.thelab.core.data.waitingProposals
+import com.thelab.core.ui.LabCard
+import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabScreen
+import com.thelab.core.ui.LabSecondaryButton
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.retryWhen
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
+import java.math.BigDecimal
+import java.time.OffsetDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+/** Where the owner approves or rejects what Claude suggested. */
+@Serializable
+data object Proposals : NavKey
+
+/** On Today, only while something is waiting for an answer. */
+@Composable
+fun ProposalsCard(onOpen: () -> Unit) {
+    val state by proposalsModel(OffsetDateTime::now).state.collectAsStateWithLifecycle()
+    val waiting = (state as? Inbox.Ready)?.waiting?.size ?: 0
+    if (waiting == 0) return
+    LabCard(title = "Claude's suggestions", icon = R.drawable.ic_suggestion, onClick = onOpen) {
+        Text(if (waiting == 1) "1 is waiting for your answer." else "$waiting are waiting for your answer.")
+    }
+}
+
+/** @param now lets tests choose the time. */
+@Composable
+fun ProposalsScreen(onBack: () -> Unit, now: () -> OffsetDateTime = OffsetDateTime::now) {
+    val model = proposalsModel(now)
+    val state by model.state.collectAsStateWithLifecycle()
+    // At the bottom, so it is in view wherever the answered suggestion was in the list.
+    val message: (@Composable ColumnScope.() -> Unit)? = model.message?.let {
+        { Text(it, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+    }
+    LabScreen(title = "Claude's suggestions", onBack = onBack, bottom = message) {
+        LabHint("Nothing changes unless you approve it.")
+        when (val inbox = state) {
+            Inbox.Loading -> Unit
+            Inbox.Unreadable -> LabHint("Your saved data can't be read right now. Nothing was deleted, and the app won't delete it.")
+            is Inbox.Ready -> {
+                if (inbox.waiting.isEmpty()) LabCard(title = "Nothing waiting") {
+                    LabHint("When you agree on a change in a chat with Claude, it shows up here.")
+                }
+                inbox.waiting.forEach {
+                    key(it.id) { WaitingCard(it, enabled = !model.busy, onApprove = { model.approve(it) }, onReject = { model.reject(it) }) }
+                }
+                if (inbox.earlier.isNotEmpty()) EarlierCard(inbox.earlier)
+            }
+        }
+    }
+}
+
+@Composable
+private fun WaitingCard(proposal: WaitingProposal, enabled: Boolean, onApprove: () -> Unit, onReject: () -> Unit) {
+    val change = proposal.change
+    LabCard(title = title(change)) {
+        when (change) {
+            is ProposedChange.AddFood -> Food(change.entry, change.dayNow)
+            is ProposedChange.SetTargets -> NewTargets(change)
+            ProposedChange.OutOfDate -> LabHint(
+                "This no longer fits, because your targets changed after Claude suggested it. Ask Claude again if you still want it.",
+            )
+        }
+        Text("Claude's reason: ${proposal.reason}", modifier = Modifier.padding(vertical = 8.dp))
+        if (change == ProposedChange.OutOfDate) {
+            LabSecondaryButton("Remove", onReject, enabled = enabled)
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                LabSecondaryButton("Reject", onReject, Modifier.weight(1f), enabled)
+                LabSecondaryButton("Approve", onApprove, Modifier.weight(1f), enabled)
+            }
+        }
+    }
+}
+
+private fun title(change: ProposedChange) = when (change) {
+    is ProposedChange.AddFood -> "Add to your food log"
+    is ProposedChange.SetTargets -> "New daily targets"
+    ProposedChange.OutOfDate -> "Out of date"
+}
+
+@Composable
+private fun Food(entry: FoodEntry, dayNow: FoodDay) {
+    Text(listOfNotNull(entry.name, entry.brand).joinToString(", "), style = MaterialTheme.typography.titleLarge)
+    val portion = listOfNotNull(
+        entry.amount?.let { listOfNotNull(number(BigDecimal.valueOf(it)), entry.unit).joinToString(" ") },
+        entry.weightMg?.takeIf { entry.unit != "g" }?.let { "${number(BigDecimal.valueOf(it, 3))} g" },
+    )
+    if (portion.isNotEmpty()) LabHint(portion.joinToString(", "))
+    LabHint("Eaten ${entry.at.format(DAY_AND_TIME)}")
+    if (entry.day != entry.at.toLocalDate()) LabHint("Counts toward ${entry.day.format(DAY)}")
+    if (dayNow.status == DayStatus.FASTED) LabHint("You marked that day as fasted. Approving this makes it a day with food.")
+    Nutrient.entries.forEach { Line(it.label, amount(it, it.of(entry.nutrients), missing = "unknown")) }
+    entry.energyCal?.let { added ->
+        val before = dayNow.totals.energyCal
+        Line(
+            label = "Total that day",
+            value = amount(Nutrient.ENERGY, (before ?: 0) + added, missing = ""),
+            before = if (dayNow.entries == 0) "nothing logged" else amount(Nutrient.ENERGY, before, missing = "unknown"),
+        )
+    }
+}
+
+@Composable
+private fun NewTargets(change: ProposedChange.SetTargets) {
+    LabHint("Starts today. Past days keep the targets they had.")
+    change.planned?.let { LabHint("The targets you planned for ${it.effectiveFrom.format(DAY)} still take over then.") }
+    val (new, now) = change.targets to change.now
+    Compare("Every day", new.everyDay, now?.everyDay)
+    // A day type without its own targets uses the everyday ones.
+    if (new.trainingDay != null || now?.trainingDay != null) {
+        Compare("Days with a workout", new.trainingDay ?: new.everyDay, now?.let { it.trainingDay ?: it.everyDay })
+    }
+    if (new.restDay != null || now?.restDay != null) {
+        Compare("Days without a workout", new.restDay ?: new.everyDay, now?.let { it.restDay ?: it.everyDay })
+    }
+}
+
+@Composable
+private fun Compare(title: String, new: Nutrients, now: Nutrients?) {
+    Text(title, modifier = Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleSmall)
+    Nutrient.entries.forEach { n ->
+        val after = amount(n, n.of(new), missing = "none")
+        val before = now?.let { amount(n, n.of(it), missing = "none") } ?: "none"
+        if (before != "none" || after != "none") Line(n.label, after, before)
+    }
+}
+
+/** One value, with an arrow from the old one if it changes. */
+@Composable
+private fun Line(label: String, value: String, before: String? = null) {
+    val changes = before != null && before != value
+    Row(
+        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(label)
+        Text(
+            text = if (changes) "${before.withoutUnitOf(value)} → $value" else value,
+            modifier = Modifier.weight(1f).semantics { if (changes) contentDescription = "from $before to $value" },
+            textAlign = TextAlign.End,
+            style = if (changes || before == null) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
+        )
+    }
+}
+
+@Composable
+private fun EarlierCard(earlier: List<EarlierProposal>) = LabCard(title = "Earlier") {
+    earlier.forEach {
+        Column(modifier = Modifier.padding(vertical = 4.dp).semantics(mergeDescendants = true) {}) {
+            Text(it.food ?: "New daily targets")
+            val answer = when (it.status) {
+                Proposal.Status.APPROVED -> "Approved"
+                Proposal.Status.REJECTED -> "Rejected"
+                else -> "Expired"
+            }
+            LabHint("$answer ${it.at.format(DAY)}")
+        }
+    }
+}
+
+private val DAY = DateTimeFormatter.ofPattern("EEE, MMM d, yyyy", Locale.US)
+private val DAY_AND_TIME = DateTimeFormatter.ofPattern("EEE, MMM d, yyyy 'at' h:mm a", Locale.US)
+
+private val Nutrient.label
+    get() = when (this) {
+        Nutrient.ENERGY -> "Calories"
+        Nutrient.PROTEIN -> "Protein"
+        Nutrient.CARBS -> "Carbs"
+        Nutrient.FAT -> "Fat"
+        Nutrient.FIBER -> "Fiber"
+    }
+
+private fun amount(nutrient: Nutrient, total: Long?, missing: String) = when {
+    total == null -> missing
+    nutrient == Nutrient.ENERGY -> "%,d kcal".format(Locale.US, nutrient.shown(total).toLong())
+    else -> "%,.1f g".format(Locale.US, nutrient.shown(total))
+}
+
+/** Turns "227 kcal" into "227" when "877 kcal" comes next. */
+private fun String.withoutUnitOf(next: String) = if (substringAfter(' ') == next.substringAfter(' ')) substringBefore(' ') else this
+
+private fun number(value: BigDecimal) = value.stripTrailingZeros().toPlainString()
+
+private const val DOUBLE_TAP_MS = 700L
+
+private sealed interface Inbox {
+    data object Loading : Inbox
+    data object Unreadable : Inbox
+    data class Ready(val waiting: List<WaitingProposal>, val earlier: List<EarlierProposal>) : Inbox
+}
+
+@Composable
+private fun proposalsModel(now: () -> OffsetDateTime): ProposalsModel {
+    val app = LocalContext.current.applicationContext
+    return viewModel { ProposalsModel(LabStore.of(app), now) }
+}
+
+private class ProposalsModel(private val store: LabStore, private val now: () -> OffsetDateTime) : ViewModel() {
+    val state = store.watch<Inbox> { now().let { Inbox.Ready(waitingProposals(it), earlierProposals(it, limit = 20)) } }
+        // Without this, damaged data would close the app on Today, before the owner can reach Restore in Settings.
+        .retryWhen { _, _ ->
+            emit(Inbox.Unreadable)
+            delay(5000)
+            true
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Inbox.Loading)
+    var busy by mutableStateOf(false)
+        private set
+    var message by mutableStateOf<String?>(null)
+        private set
+
+    fun approve(proposal: WaitingProposal) = run {
+        when {
+            !store.approve(proposal.id, now()) -> "That suggestion can't be used any more. Nothing was changed."
+            proposal.change is ProposedChange.AddFood -> "Added to your food log."
+            else -> "Your new targets start today."
+        }
+    }
+
+    fun reject(proposal: WaitingProposal) = run {
+        store.reject(proposal.id, now())
+        if (proposal.change == ProposedChange.OutOfDate) "Removed. Nothing was changed." else "Rejected. Nothing was changed."
+    }
+
+    private fun run(block: suspend () -> String) {
+        if (busy) return
+        busy = true
+        viewModelScope.launch {
+            message = try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                "That didn't save. Nothing was changed. Try again."
+            }
+            // The next suggestion moves up under the finger, so the second half of a double tap must not answer it.
+            delay(DOUBLE_TAP_MS)
+            busy = false
+        }
+    }
+}

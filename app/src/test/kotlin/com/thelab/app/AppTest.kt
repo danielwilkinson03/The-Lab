@@ -16,8 +16,17 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import com.thelab.core.data.FoodEntry
+import com.thelab.core.data.LabStore
+import com.thelab.core.data.Nutrients
+import com.thelab.core.data.PROPOSAL
+import com.thelab.core.data.Proposal
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.encodeToJsonElement
+import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -25,6 +34,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import java.time.OffsetDateTime
 
 /** Opens the real app and uses it the way a person would. */
 @RunWith(RobolectricTestRunner::class)
@@ -119,6 +129,25 @@ class AppTest {
         app.onNode(hasText("Habits") and isToggleable()).performClick()
         tapTab("Habits")
         assertOnScreen("Habits")
+    }
+
+    @Test
+    fun todayShowsWhatClaudeSuggestedOnlyWhileItWaits() {
+        app.onNodeWithText("Claude's suggestions").assertDoesNotExist()
+        val now = OffsetDateTime.now()
+        val food = FoodEntry(now.toLocalDate(), now, "Made-up burrito", null, "claude", 1.0, "burrito", null, Nutrients.UNKNOWN)
+        val proposal = Proposal("food_entry", Json.encodeToJsonElement(food).jsonObject, "Made-up reason", null, Proposal.Status.WAITING, now, null)
+        runBlocking { LabStore.of(app.activity).edit { add(PROPOSAL, proposal) } }
+        app.waitUntil(10_000) { app.onAllNodes(hasText("Claude's suggestions")).fetchSemanticsNodes().isNotEmpty() }
+        app.onNode(isRoot()).saveScreenshot("today-with-suggestion")
+        app.onNodeWithText("1 is waiting for your answer.").performClick()
+        assertOnScreen("Claude's suggestions")
+        app.waitUntil(10_000) { app.onAllNodes(hasText("Reject")).fetchSemanticsNodes().isNotEmpty() }
+        app.onNodeWithText("Reject").performClick()
+        app.waitUntil(10_000) { app.onAllNodes(hasText("Nothing waiting")).fetchSemanticsNodes().isNotEmpty() }
+        app.onNodeWithContentDescription("Back").performClick()
+        assertOnScreen("Today")
+        app.onNodeWithText("Claude's suggestions").assertDoesNotExist()
     }
 
     /**
