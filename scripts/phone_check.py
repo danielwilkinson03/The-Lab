@@ -81,6 +81,24 @@ def main(apk, folder):
         save_picture(pictures / f"phone-{tab.lower()}.png")
         print(f"OK: {tab} opens")
 
+    def food_steps():
+        """Finds a food in the database that comes with the app, and its numbers."""
+        def showing(words):
+            return lambda found: next((item for item in found if words in item[0]), None)
+
+        tap(wait_for("the Food tab is visible", lowest("Food")))
+        tap(wait_for("the food search button is visible", showing("Look up a food")))
+        tap(wait_for("the search box is visible", showing("Food, brand or barcode number")))
+        adb("shell", "input", "text", "chicken%sbreast")
+        started = time.time()
+        food = wait_for("the food is found", showing("Chicken breast, skinless, roasted"))
+        print(f"OK: the first food search finished within {time.time() - started:.0f} seconds, unpacking included")
+        save_picture(pictures / "phone-food-search.png")
+        tap(food)
+        wait_for("its amount page opens", highest_is("How much?"))
+        save_picture(pictures / "phone-food-amount.png")
+        print("OK: a food can be searched for and opened")
+
     def backup_steps():
         """Saves a backup and brings it back, through Android's own file screens."""
         def button(label):
@@ -102,6 +120,8 @@ def main(apk, folder):
     def habits_count():
         return sum(text == "Habits" for text, _, _ in screen())
 
+    food_steps()
+    tap(wait_for("the Today tab is visible", lowest("Today")))
     tap(wait_for("the settings button is visible", lambda _: lowest("Settings")(screen("content-desc"))))
     wait_for("Settings opens", highest_is("Settings"))
     backup_steps()
