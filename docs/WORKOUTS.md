@@ -28,6 +28,8 @@ Where pieces meet:
 
 Version 4 of the saved data already has every kind and field these pieces should need. Only L5 is expected to add one: the owner's progression rule, on `PlannedExercise`. Whoever needs another follows the steps in `docs/SAVED_DATA.md`.
 
+**Before merging a piece that saves something**, log a made-up one in `exercise_steps` of `scripts/phone_check.py`, or in new steps beside it. Every build updates the last release on a simulated phone and compares every saved record, but only of the kinds that script logged. So far those are a note (`EXERCISE_SETTINGS`) and a changed exercise (`EXERCISE`). Still to add: `WORKOUT` (L2), `PROGRAM` and `ACTIVE_PROGRAM` (L4), and `GYM` (L6).
+
 ## What is saved
 The classes and their comments are in `WorkoutKinds.kt`.
 
