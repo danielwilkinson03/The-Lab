@@ -1,0 +1,84 @@
+package com.thelab.app
+
+import android.content.pm.PackageManager
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.performClick
+import com.thelab.testing.PIXEL_9_PRO
+import com.thelab.testing.saveScreenshot
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+/** Opens the real app and uses it the way a person would. */
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = PIXEL_9_PRO)
+class AppTest {
+    @get:Rule
+    val app = createAndroidComposeRule<MainActivity>()
+
+    private fun tapTab(label: String) = app.onNode(hasText(label) and isSelectable()).performClick()
+
+    private fun assertOnScreen(title: String) = app.onNode(hasText(title) and isHeading()).assertIsDisplayed()
+
+    private fun saveEveryTab(suffix: String) {
+        for (tab in listOf("Today", "Food", "Workouts", "Habits")) {
+            tapTab(tab)
+            assertOnScreen(tab)
+            app.onNode(isRoot()).saveScreenshot("${tab.lowercase()}-$suffix")
+        }
+    }
+
+    @Test
+    fun everyTabOpens() = saveEveryTab("light")
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun everyTabOpensInDarkMode() = saveEveryTab("dark")
+
+    @Test
+    fun largeTextStillFits() {
+        RuntimeEnvironment.setFontScale(1.5f)
+        app.activityRule.scenario.recreate()
+        saveEveryTab("large-text")
+    }
+
+    @Test
+    fun todayCardOpensItsTabAndBackReturns() {
+        assertOnScreen("Today")
+        app.onNode(hasText("Workouts") and hasClickAction() and !isSelectable()).performClick()
+        assertOnScreen("Workouts")
+        app.runOnUiThread { app.activity.onBackPressedDispatcher.onBackPressed() }
+        assertOnScreen("Today")
+    }
+
+    @Test
+    fun tabIsRememberedWhenAndroidRestartsTheScreen() {
+        tapTab("Habits")
+        app.activityRule.scenario.recreate()
+        assertOnScreen("Habits")
+    }
+
+    /**
+     * The app can't send anything anywhere without the internet permission. When a feature needs a new
+     * permission, read docs/SECURITY.md first, then add it here.
+     */
+    @Test
+    fun asksForNoUnexpectedPermissions() {
+        val context = app.activity
+        val requested = context.packageManager
+            .getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
+            .requestedPermissions.orEmpty().toSet()
+        val addedByAndroidX = "${context.packageName}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+        assertEquals(emptySet<String>(), requested - addedByAndroidX)
+    }
+}

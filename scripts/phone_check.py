@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Installs an app file on a running simulated phone, taps through it like a person, and saves pictures.
+
+Usage: phone_check.py <app.apk> <folder for pictures>
+Needs `adb` and one running simulated phone. This erases The Lab from that phone first, so it refuses real ones.
+"""
+import pathlib
+import re
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+
+PACKAGE = "com.thelab.app"
+TABS = ["Food", "Workouts", "Habits", "Today"]
+
+
+def adb(*args, check=True, text=True):
+    return subprocess.run(["adb", *args], check=check, capture_output=True, text=text, timeout=120).stdout
+
+
+def screen():
+    """Every piece of text on screen, as (text, center x, center y)."""
+    adb("shell", "uiautomator", "dump", "/sdcard/screen.xml", check=False)
+    try:
+        root = ET.fromstring(adb("exec-out", "cat", "/sdcard/screen.xml"))
+    except (ET.ParseError, subprocess.CalledProcessError):
+        return []
+    found = []
+    for node in root.iter("node"):
+        if node.get("text"):
+            left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
+            found.append((node.get("text"), (left + right) // 2, (top + bottom) // 2))
+    return found
+
+
+def wait_for(description, condition, seconds=60):
+    deadline = time.time() + seconds
+    while time.time() < deadline:
+        found = screen()
+        result = condition(found)
+        if result:
+            return result
+        time.sleep(1)
+    raise SystemExit(f"FAILED: {description}. On screen: {[text for text, _, _ in found]}")
+
+
+def lowest(label):
+    """The tab bar is at the bottom, so the lowest match is the tab."""
+    return lambda found: max((item for item in found if item[0] == label), key=lambda item: item[2], default=None)
+
+
+def highest_is(title):
+    return lambda found: bool(found) and min(found, key=lambda item: item[2])[0] == title
+
+
+def main(apk, folder):
+    if adb("shell", "getprop", "ro.kernel.qemu").strip() != "1":
+        raise SystemExit("This is not a simulated phone. Stopping before anything is erased.")
+    pictures = pathlib.Path(folder)
+    pictures.mkdir(parents=True, exist_ok=True)
+    adb("uninstall", PACKAGE, check=False)
+    adb("install", apk)
+    adb("logcat", "-c")
+    print(adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity"))
+    wait_for("the app opens on Today", lowest("Today"))
+    process = adb("shell", "pidof", PACKAGE).strip()
+
+    for tab in TABS:
+        _, x, y = wait_for(f"the {tab} tab is visible", lowest(tab))
+        adb("shell", "input", "tap", str(x), str(y))
+        wait_for(f"the {tab} tab opens", highest_is(tab))
+        time.sleep(1)
+        (pictures / f"phone-{tab.lower()}.png").write_bytes(adb("exec-out", "screencap", "-p", text=False))
+        print(f"OK: {tab} opens")
+
+    if not process or adb("shell", "pidof", PACKAGE, check=False).strip() != process:
+        raise SystemExit("FAILED: the app crashed or restarted.\n" + adb("logcat", "-d", "-b", "crash"))
+    print("OK: no crashes")
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

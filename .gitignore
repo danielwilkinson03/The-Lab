@@ -1,0 +1,15 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+# Never commit signing keys, installable files or exported personal data
+*.jks
+*.keystore
+*.p12
+*.apk
+*.aab
+*.db
