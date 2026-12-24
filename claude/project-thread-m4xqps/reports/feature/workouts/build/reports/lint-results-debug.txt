@@ -1,0 +1,81 @@
+/home/runner/work/The-Lab/The-Lab/feature/workouts/src/main/kotlin/com/thelab/workouts/library/EditExerciseScreen.kt:59: Warning: Creating a MutableState object with a mutable collection type [MutableCollectionMutableState from androidx.compose.runtime]
+    var otherMuscles by rememberSaveable { mutableStateOf(ArrayList(old?.otherMuscles.orEmpty())) }
+                                           ~~~~~~~~~~~~~~
+
+   Explanation for issues of type "MutableCollectionMutableState":
+   Writes to mutable collections inside a MutableState will not cause a
+   recomposition - only writes to the MutableState itself will. In most cases
+   you should either use a read-only collection (such as List or Map) and
+   assign a new instance to the MutableState when your data changes, or you
+   can use an snapshot-backed collection such as SnapshotStateList or
+   SnapshotStateMap which will correctly cause a recomposition when their
+   contents are modified.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.runtime
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+/home/runner/work/The-Lab/The-Lab/feature/workouts/src/main/kotlin/com/thelab/workouts/timer/RestTimer.kt:75: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        saved.edit().putString("rest", change.restId).putLong("ends_at", change.endsAt?.toEpochMilli() ?: 0).apply()
+        ~~~~~~~~~~~~
+/home/runner/work/The-Lab/The-Lab/feature/workouts/src/main/kotlin/com/thelab/workouts/timer/RestTimer.kt:88: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        saved.edit().clear().apply()
+        ~~~~~~~~~~~~
+
+   Explanation for issues of type "UseKtx":
+   The Android KTX libraries decorates the Android platform SDK as well as
+   various libraries with more convenient extension functions available from
+   Kotlin, allowing you to use default parameters, named parameters, and
+   more.
+
+   Available options:
+
+   **remove-defaults** (default is true):
+   Whether to skip arguments that match the defaults provided by the extension.
+
+   Extensions often provide default values for some of the parameters. For example:
+   ```kotlin
+   fun Path.readLines(charset: Charset = Charsets.UTF_8): List<String> { return Files.readAllLines(this, charset) }
+   ```
+   This lint check will by default automatically omit parameters that match the default, so if your code was calling
+
+   ```kotlin
+   Files.readAllLines(file, Charset.UTF_8)
+   ```
+   lint would replace this with
+   ```kotlin
+   file.readLines()
+   ```
+   rather than
+
+   ```kotlin
+   file.readLines(Charset.UTF_8
+   ```
+   You can turn this behavior off using this option.
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="remove-defaults" value="true" />
+       </issue>
+   </lint>
+   ```
+
+   **require-present** (default is true):
+   Whether to only offer extensions already available.
+
+   This option lets you only have lint suggest extension replacements if those extensions are already available on the class path (in other words, you're already depending on the library containing the extension method.)
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="require-present" value="true" />
+       </issue>
+   </lint>
+   ```
+
+0 errors, 3 warnings
