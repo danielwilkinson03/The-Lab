@@ -44,8 +44,8 @@ class WorkoutLog internal constructor(private val store: LabStore, private val l
         private set
 
     /** Starts [routine], or a workout without a plan. If one is still going on, [then] gets that one instead. */
-    fun start(programId: String?, routine: Routine?, then: (String) -> Unit) = save(then) {
-        workoutInProgress()?.id ?: add(WORKOUT, newWorkout(programId, routine, now(), library))
+    fun start(programId: String?, routine: Routine?, then: (String) -> Unit) {
+        save(then) { workoutInProgress()?.id ?: add(WORKOUT, newWorkout(programId, routine, now(), library)) }
     }
 
     /** Saves what [change] makes of the workout as it is now. [text] says what was done, such as "Removed Squat". */
