@@ -82,10 +82,10 @@ fun List<Nutrients>.total(): Nutrients {
 /** Such as "640 kcal", or "? kcal" when unknown. */
 fun Nutrients.kcalText(): String = "${energyCal?.let { grouped(Nutrient.ENERGY.shown(it)) } ?: "?"} kcal"
 
-/** Such as "P 42.0  C 71.5  F 12.3", in grams. */
+/** Such as "P 42.0  C 71.5  F 12.3", in grams. A letter never ends up on another line than its number. */
 fun Nutrients.macroText(): String =
     listOf("P" to Nutrient.PROTEIN, "C" to Nutrient.CARBS, "F" to Nutrient.FAT)
-        .joinToString("  ") { (letter, n) -> "$letter ${n.of(this)?.let { grouped(n.shown(it)) } ?: "?"}" }
+        .joinToString("  ") { (letter, n) -> "$letter\u00A0${n.of(this)?.let { grouped(n.shown(it)) } ?: "?"}" }
 
 fun grouped(value: BigDecimal): String = "%,.${value.scale().coerceAtLeast(0)}f".format(Locale.US, value)
 

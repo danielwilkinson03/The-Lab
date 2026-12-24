@@ -122,6 +122,19 @@ class FoodScreensTest {
     }
 
     @Test
+    fun aVeryLongNameLeavesRoomForItsButton() {
+        val long = oats(0, "07:50").copy(name = "Made-up slow cooked beef and barley stew with roasted root vegetables, family size, reduced salt")
+        show(long, long.copy(day = TODAY.minusDays(1), at = time("07:50", TODAY.minusDays(1)).toOffsetDateTime()))
+        waitFor("Made-up slow")
+        compose.onNodeWithText("Add food").performClick()
+        waitFor("Usual foods")
+        compose.onNodeWithContentDescription("Add ${long.name}").performScrollTo().performClick()
+        waitForEntries(2)
+        waitFor("Added Made-up")
+        picture("food-long-name")
+    }
+
+    @Test
     fun aUsualMealTakesOneTapAndUndoTakesItBack() {
         show(*history)
         waitFor("Usual around now")
