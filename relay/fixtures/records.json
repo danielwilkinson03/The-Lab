@@ -1,0 +1,5058 @@
+[
+ {
+  "kind": "preferences",
+  "id": "made-up-00001",
+  "rev": 1,
+  "deleted": false,
+  "data": {
+   "weight_unit": "lb",
+   "week_starts_on": "sunday"
+  }
+ },
+ {
+  "kind": "goal",
+  "id": "made-up-00002",
+  "rev": 2,
+  "deleted": false,
+  "data": {
+   "effective_from": "2031-01-05",
+   "phase": "cut",
+   "weekly_change_g": -350,
+   "goal_weight_g": 78000
+  }
+ },
+ {
+  "kind": "goal",
+  "id": "made-up-00003",
+  "rev": 3,
+  "deleted": false,
+  "data": {
+   "effective_from": "2031-03-10",
+   "phase": "bulk",
+   "weekly_change_g": 225,
+   "goal_weight_g": null
+  }
+ },
+ {
+  "kind": "goal",
+  "id": "made-up-00004",
+  "rev": 4,
+  "deleted": false,
+  "data": {
+   "effective_from": "2031-05-01",
+   "phase": "maintain",
+   "weekly_change_g": null,
+   "goal_weight_g": null
+  }
+ },
+ {
+  "kind": "targets",
+  "id": "made-up-00005",
+  "rev": 5,
+  "deleted": false,
+  "data": {
+   "effective_from": "2031-01-05",
+   "every_day": {
+    "energy_cal": 2100000,
+    "protein_mg": 170000,
+    "carbs_mg": 200000,
+    "fat_mg": 65000,
+    "fiber_mg": 30000
+   },
+   "training_day": null,
+   "rest_day": null
+  }
+ },
+ {
+  "kind": "targets",
+  "id": "made-up-00006",
+  "rev": 6,
+  "deleted": false,
+  "data": {
+   "effective_from": "2031-03-10",
+   "every_day": {
+    "energy_cal": 2750000,
+    "protein_mg": 175000,
+    "carbs_mg": 330000,
+    "fat_mg": 80000,
+    "fiber_mg": null
+   },
+   "training_day": null,
+   "rest_day": null
+  }
+ },
+ {
+  "kind": "targets",
+  "id": "made-up-00007",
+  "rev": 7,
+  "deleted": false,
+  "data": {
+   "effective_from": "2031-03-24",
+   "every_day": {
+    "energy_cal": 2800000,
+    "protein_mg": 175000,
+    "carbs_mg": 340000,
+    "fat_mg": 80000,
+    "fiber_mg": 35000
+   },
+   "training_day": {
+    "energy_cal": 2950000,
+    "protein_mg": 175000,
+    "carbs_mg": 377500,
+    "fat_mg": 80000,
+    "fiber_mg": 35000
+   },
+   "rest_day": {
+    "energy_cal": 2600000,
+    "protein_mg": 175000,
+    "carbs_mg": 290000,
+    "fat_mg": 80000,
+    "fiber_mg": 35000
+   }
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00008",
+  "rev": 8,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-20",
+   "at": "2031-02-20T07:10:00+01:00",
+   "name": "Jasmine rice, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 1.5,
+   "unit": "cup",
+   "weight_mg": 237000,
+   "energy_cal": 306915,
+   "protein_mg": 6399,
+   "carbs_mg": 66597,
+   "fat_mg": 711,
+   "fiber_mg": 948
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00009",
+  "rev": 9,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-20",
+   "at": "2031-02-20T10:11:00+01:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00010",
+  "rev": 10,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-20",
+   "at": "2031-02-20T13:12:00+01:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00011",
+  "rev": 11,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-20",
+   "at": "2031-02-20T16:13:00+01:00",
+   "name": "Crème brûlée yogurt",
+   "brand": "Sample Dairy",
+   "source": "open_food_facts",
+   "amount": 1,
+   "unit": "pot",
+   "weight_mg": 150000,
+   "energy_cal": 142500,
+   "protein_mg": 10050,
+   "carbs_mg": 17250,
+   "fat_mg": 3150,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00012",
+  "rev": 12,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-20",
+   "at": "2031-02-20T06:45:00+01:00",
+   "weight_g": 80572
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00013",
+  "rev": 13,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-20",
+   "weight_g": 80216
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00014",
+  "rev": 14,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-21",
+   "at": "2031-02-21T07:10:00+01:00",
+   "name": "Chicken breast, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 180,
+   "unit": "g",
+   "weight_mg": 180000,
+   "energy_cal": 297000,
+   "protein_mg": 55800,
+   "carbs_mg": 0,
+   "fat_mg": 6480,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00015",
+  "rev": 15,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-21",
+   "at": "2031-02-21T10:11:00+01:00",
+   "name": "Crème brûlée yogurt",
+   "brand": "Sample Dairy",
+   "source": "open_food_facts",
+   "amount": 1,
+   "unit": "pot",
+   "weight_mg": 150000,
+   "energy_cal": 142500,
+   "protein_mg": 10050,
+   "carbs_mg": 17250,
+   "fat_mg": 3150,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00016",
+  "rev": 16,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-21",
+   "at": "2031-02-21T13:12:00+01:00",
+   "name": "Jasmine rice, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 1.5,
+   "unit": "cup",
+   "weight_mg": 237000,
+   "energy_cal": 306915,
+   "protein_mg": 6399,
+   "carbs_mg": 66597,
+   "fat_mg": 711,
+   "fiber_mg": 948
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00017",
+  "rev": 17,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-21",
+   "at": "2031-02-21T16:13:00+01:00",
+   "name": "Rolled oats",
+   "brand": "Example Mills",
+   "source": "usda",
+   "amount": 60,
+   "unit": "g",
+   "weight_mg": 60000,
+   "energy_cal": 227400,
+   "protein_mg": 7900,
+   "carbs_mg": 40600,
+   "fat_mg": 3900,
+   "fiber_mg": 6100
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00018",
+  "rev": 18,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-21",
+   "at": "2031-02-21T06:45:00+01:00",
+   "weight_g": 79915
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00019",
+  "rev": 19,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-21",
+   "weight_g": 80239
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00020",
+  "rev": 20,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-22",
+   "at": "2031-02-22T07:10:00+01:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00021",
+  "rev": 21,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-22",
+   "at": "2031-02-22T10:11:00+01:00",
+   "name": "Chicken breast, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 180,
+   "unit": "g",
+   "weight_mg": 180000,
+   "energy_cal": 297000,
+   "protein_mg": 55800,
+   "carbs_mg": 0,
+   "fat_mg": 6480,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00022",
+  "rev": 22,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-22",
+   "at": "2031-02-22T13:12:00+01:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00023",
+  "rev": 23,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-22",
+   "at": "2031-02-22T16:13:00+01:00",
+   "name": "Crème brûlée yogurt",
+   "brand": "Sample Dairy",
+   "source": "open_food_facts",
+   "amount": 1,
+   "unit": "pot",
+   "weight_mg": 150000,
+   "energy_cal": 142500,
+   "protein_mg": 10050,
+   "carbs_mg": 17250,
+   "fat_mg": 3150,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00024",
+  "rev": 24,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-22",
+   "weight_g": 80283
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00025",
+  "rev": 25,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-23",
+   "at": "2031-02-23T07:10:00+01:00",
+   "name": "Chicken breast, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 180,
+   "unit": "g",
+   "weight_mg": 180000,
+   "energy_cal": 297000,
+   "protein_mg": 55800,
+   "carbs_mg": 0,
+   "fat_mg": 6480,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00026",
+  "rev": 26,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-23",
+   "at": "2031-02-23T10:11:00+01:00",
+   "name": "Crème brûlée yogurt",
+   "brand": "Sample Dairy",
+   "source": "open_food_facts",
+   "amount": 1,
+   "unit": "pot",
+   "weight_mg": 150000,
+   "energy_cal": 142500,
+   "protein_mg": 10050,
+   "carbs_mg": 17250,
+   "fat_mg": 3150,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00027",
+  "rev": 27,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-23",
+   "at": "2031-02-23T13:12:00+01:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00028",
+  "rev": 28,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-23",
+   "at": "2031-02-23T16:13:00+01:00",
+   "name": "Rolled oats",
+   "brand": "Example Mills",
+   "source": "usda",
+   "amount": 60,
+   "unit": "g",
+   "weight_mg": 60000,
+   "energy_cal": 227400,
+   "protein_mg": 7900,
+   "carbs_mg": 40600,
+   "fat_mg": 3900,
+   "fiber_mg": 6100
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00029",
+  "rev": 29,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-23",
+   "at": "2031-02-23T19:14:00+01:00",
+   "name": "Jasmine rice, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 1.5,
+   "unit": "cup",
+   "weight_mg": 237000,
+   "energy_cal": 306915,
+   "protein_mg": 6399,
+   "carbs_mg": 66597,
+   "fat_mg": 711,
+   "fiber_mg": 948
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00030",
+  "rev": 30,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-23",
+   "at": "2031-02-23T22:15:00+01:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00031",
+  "rev": 31,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-23",
+   "at": "2031-02-23T06:45:00+01:00",
+   "weight_g": 80129
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00032",
+  "rev": 32,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-23",
+   "weight_g": 80319
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00033",
+  "rev": 33,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-24",
+   "at": "2031-02-24T07:10:00+01:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00034",
+  "rev": 34,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-24",
+   "at": "2031-02-24T10:11:00+01:00",
+   "name": "Jasmine rice, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 1.5,
+   "unit": "cup",
+   "weight_mg": 237000,
+   "energy_cal": 306915,
+   "protein_mg": 6399,
+   "carbs_mg": 66597,
+   "fat_mg": 711,
+   "fiber_mg": 948
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00035",
+  "rev": 35,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-24",
+   "at": "2031-02-24T13:12:00+01:00",
+   "name": "Crème brûlée yogurt",
+   "brand": "Sample Dairy",
+   "source": "open_food_facts",
+   "amount": 1,
+   "unit": "pot",
+   "weight_mg": 150000,
+   "energy_cal": 142500,
+   "protein_mg": 10050,
+   "carbs_mg": 17250,
+   "fat_mg": 3150,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00036",
+  "rev": 36,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-24",
+   "at": "2031-02-24T16:13:00+01:00",
+   "name": "Chicken breast, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 180,
+   "unit": "g",
+   "weight_mg": 180000,
+   "energy_cal": 297000,
+   "protein_mg": 55800,
+   "carbs_mg": 0,
+   "fat_mg": 6480,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00037",
+  "rev": 37,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-24",
+   "at": "2031-02-24T06:45:00+01:00",
+   "weight_g": 80078
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00038",
+  "rev": 38,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-24",
+   "weight_g": 80320
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00039",
+  "rev": 39,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-25",
+   "at": "2031-02-25T07:10:00+01:00",
+   "name": "Crème brûlée yogurt",
+   "brand": "Sample Dairy",
+   "source": "open_food_facts",
+   "amount": 1,
+   "unit": "pot",
+   "weight_mg": 150000,
+   "energy_cal": 142500,
+   "protein_mg": 10050,
+   "carbs_mg": 17250,
+   "fat_mg": 3150,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00040",
+  "rev": 40,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-25",
+   "at": "2031-02-25T10:11:00+01:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00041",
+  "rev": 41,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-25",
+   "at": "2031-02-25T13:12:00+01:00",
+   "name": "Chicken breast, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 180,
+   "unit": "g",
+   "weight_mg": 180000,
+   "energy_cal": 297000,
+   "protein_mg": 55800,
+   "carbs_mg": 0,
+   "fat_mg": 6480,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00042",
+  "rev": 42,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-25",
+   "at": "2031-02-25T06:45:00+01:00",
+   "weight_g": 80305
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00043",
+  "rev": 43,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-25",
+   "weight_g": 80352
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00044",
+  "rev": 44,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-26",
+   "at": "2031-02-26T07:10:00+01:00",
+   "name": "Rolled oats",
+   "brand": "Example Mills",
+   "source": "usda",
+   "amount": 60,
+   "unit": "g",
+   "weight_mg": 60000,
+   "energy_cal": 227400,
+   "protein_mg": 7900,
+   "carbs_mg": 40600,
+   "fat_mg": 3900,
+   "fiber_mg": 6100
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00045",
+  "rev": 45,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-26",
+   "at": "2031-02-26T10:11:00+01:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00046",
+  "rev": 46,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-26",
+   "at": "2031-02-26T13:12:00+01:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00047",
+  "rev": 47,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-26",
+   "at": "2031-02-26T16:13:00+01:00",
+   "name": "Chicken breast, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 180,
+   "unit": "g",
+   "weight_mg": 180000,
+   "energy_cal": 297000,
+   "protein_mg": 55800,
+   "carbs_mg": 0,
+   "fat_mg": 6480,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00048",
+  "rev": 48,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-26",
+   "at": "2031-02-26T19:14:00+01:00",
+   "name": "Crème brûlée yogurt",
+   "brand": "Sample Dairy",
+   "source": "open_food_facts",
+   "amount": 1,
+   "unit": "pot",
+   "weight_mg": 150000,
+   "energy_cal": 142500,
+   "protein_mg": 10050,
+   "carbs_mg": 17250,
+   "fat_mg": 3150,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00049",
+  "rev": 49,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-26",
+   "weight_g": 80370
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00050",
+  "rev": 50,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-27",
+   "at": "2031-02-27T07:10:00+01:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00051",
+  "rev": 51,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-27",
+   "at": "2031-02-27T10:11:00+01:00",
+   "name": "Rolled oats",
+   "brand": "Example Mills",
+   "source": "usda",
+   "amount": 60,
+   "unit": "g",
+   "weight_mg": 60000,
+   "energy_cal": 227400,
+   "protein_mg": 7900,
+   "carbs_mg": 40600,
+   "fat_mg": 3900,
+   "fiber_mg": 6100
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00052",
+  "rev": 52,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-27",
+   "at": "2031-02-27T13:12:00+01:00",
+   "name": "Chicken breast, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 180,
+   "unit": "g",
+   "weight_mg": 180000,
+   "energy_cal": 297000,
+   "protein_mg": 55800,
+   "carbs_mg": 0,
+   "fat_mg": 6480,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00053",
+  "rev": 53,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-27",
+   "at": "2031-02-27T16:13:00+01:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00054",
+  "rev": 54,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-27",
+   "at": "2031-02-27T19:14:00+01:00",
+   "name": "Crème brûlée yogurt",
+   "brand": "Sample Dairy",
+   "source": "open_food_facts",
+   "amount": 1,
+   "unit": "pot",
+   "weight_mg": 150000,
+   "energy_cal": 142500,
+   "protein_mg": 10050,
+   "carbs_mg": 17250,
+   "fat_mg": 3150,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00055",
+  "rev": 55,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-27",
+   "at": "2031-02-27T22:15:00+01:00",
+   "name": "Jasmine rice, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 1.5,
+   "unit": "cup",
+   "weight_mg": 237000,
+   "energy_cal": 306915,
+   "protein_mg": 6399,
+   "carbs_mg": 66597,
+   "fat_mg": 711,
+   "fiber_mg": 948
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00056",
+  "rev": 56,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-27",
+   "at": "2031-02-27T06:45:00+01:00",
+   "weight_g": 80333
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00057",
+  "rev": 57,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-27",
+   "weight_g": 80396
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00058",
+  "rev": 58,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-28",
+   "at": "2031-02-28T07:10:00+01:00",
+   "name": "Crème brûlée yogurt",
+   "brand": "Sample Dairy",
+   "source": "open_food_facts",
+   "amount": 1,
+   "unit": "pot",
+   "weight_mg": 150000,
+   "energy_cal": 142500,
+   "protein_mg": 10050,
+   "carbs_mg": 17250,
+   "fat_mg": 3150,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00059",
+  "rev": 59,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-28",
+   "at": "2031-02-28T10:11:00+01:00",
+   "name": "Jasmine rice, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 1.5,
+   "unit": "cup",
+   "weight_mg": 237000,
+   "energy_cal": 306915,
+   "protein_mg": 6399,
+   "carbs_mg": 66597,
+   "fat_mg": 711,
+   "fiber_mg": 948
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00060",
+  "rev": 60,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-28",
+   "at": "2031-02-28T13:12:00+01:00",
+   "name": "Chicken breast, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 180,
+   "unit": "g",
+   "weight_mg": 180000,
+   "energy_cal": 297000,
+   "protein_mg": 55800,
+   "carbs_mg": 0,
+   "fat_mg": 6480,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00061",
+  "rev": 61,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-28",
+   "at": "2031-02-28T16:13:00+01:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00062",
+  "rev": 62,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-28",
+   "at": "2031-02-28T19:14:00+01:00",
+   "name": "Rolled oats",
+   "brand": "Example Mills",
+   "source": "usda",
+   "amount": 60,
+   "unit": "g",
+   "weight_mg": 60000,
+   "energy_cal": 227400,
+   "protein_mg": 7900,
+   "carbs_mg": 40600,
+   "fat_mg": 3900,
+   "fiber_mg": 6100
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00063",
+  "rev": 63,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-28",
+   "at": "2031-02-28T06:45:00+01:00",
+   "weight_g": 80545
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00064",
+  "rev": 64,
+  "deleted": false,
+  "data": {
+   "day": "2031-02-28",
+   "weight_g": 80405
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00065",
+  "rev": 65,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-01",
+   "at": "2031-03-01T07:10:00+01:00",
+   "name": "Jasmine rice, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 1.5,
+   "unit": "cup",
+   "weight_mg": 237000,
+   "energy_cal": 306915,
+   "protein_mg": 6399,
+   "carbs_mg": 66597,
+   "fat_mg": 711,
+   "fiber_mg": 948
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00066",
+  "rev": 66,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-01",
+   "at": "2031-03-01T10:11:00+01:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00067",
+  "rev": 67,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-01",
+   "at": "2031-03-01T13:12:00+01:00",
+   "name": "Crème brûlée yogurt",
+   "brand": "Sample Dairy",
+   "source": "open_food_facts",
+   "amount": 1,
+   "unit": "pot",
+   "weight_mg": 150000,
+   "energy_cal": 142500,
+   "protein_mg": 10050,
+   "carbs_mg": 17250,
+   "fat_mg": 3150,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00068",
+  "rev": 68,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-01",
+   "at": "2031-03-01T16:13:00+01:00",
+   "name": "Rolled oats",
+   "brand": "Example Mills",
+   "source": "usda",
+   "amount": 60,
+   "unit": "g",
+   "weight_mg": 60000,
+   "energy_cal": 227400,
+   "protein_mg": 7900,
+   "carbs_mg": 40600,
+   "fat_mg": 3900,
+   "fiber_mg": 6100
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00069",
+  "rev": 69,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-01",
+   "at": "2031-03-01T19:14:00+01:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00070",
+  "rev": 70,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-01",
+   "at": "2031-03-01T22:15:00+01:00",
+   "name": "Chicken breast, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 180,
+   "unit": "g",
+   "weight_mg": 180000,
+   "energy_cal": 297000,
+   "protein_mg": 55800,
+   "carbs_mg": 0,
+   "fat_mg": 6480,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00071",
+  "rev": 71,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-01",
+   "weight_g": 80426
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00072",
+  "rev": 72,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-02",
+   "at": "2031-03-02T07:10:00+01:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00073",
+  "rev": 73,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-02",
+   "at": "2031-03-02T10:11:00+01:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00074",
+  "rev": 74,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-02",
+   "at": "2031-03-02T13:12:00+01:00",
+   "name": "Crème brûlée yogurt",
+   "brand": "Sample Dairy",
+   "source": "open_food_facts",
+   "amount": 1,
+   "unit": "pot",
+   "weight_mg": 150000,
+   "energy_cal": 142500,
+   "protein_mg": 10050,
+   "carbs_mg": 17250,
+   "fat_mg": 3150,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00075",
+  "rev": 75,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-02",
+   "at": "2031-03-02T16:13:00+01:00",
+   "name": "Jasmine rice, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 1.5,
+   "unit": "cup",
+   "weight_mg": 237000,
+   "energy_cal": 306915,
+   "protein_mg": 6399,
+   "carbs_mg": 66597,
+   "fat_mg": 711,
+   "fiber_mg": 948
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00076",
+  "rev": 76,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-02",
+   "at": "2031-03-02T06:45:00+01:00",
+   "weight_g": 80904
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00077",
+  "rev": 77,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-02",
+   "weight_g": 80446
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00078",
+  "rev": 78,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-03",
+   "at": "2031-03-03T07:10:00+01:00",
+   "name": "Crème brûlée yogurt",
+   "brand": "Sample Dairy",
+   "source": "open_food_facts",
+   "amount": 1,
+   "unit": "pot",
+   "weight_mg": 150000,
+   "energy_cal": 142500,
+   "protein_mg": 10050,
+   "carbs_mg": 17250,
+   "fat_mg": 3150,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00079",
+  "rev": 79,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-03",
+   "at": "2031-03-03T10:11:00+01:00",
+   "name": "Rolled oats",
+   "brand": "Example Mills",
+   "source": "usda",
+   "amount": 60,
+   "unit": "g",
+   "weight_mg": 60000,
+   "energy_cal": 227400,
+   "protein_mg": 7900,
+   "carbs_mg": 40600,
+   "fat_mg": 3900,
+   "fiber_mg": 6100
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00080",
+  "rev": 80,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-03",
+   "at": "2031-03-03T13:12:00+01:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00081",
+  "rev": 81,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-03",
+   "at": "2031-03-03T16:13:00+01:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00082",
+  "rev": 82,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-03",
+   "at": "2031-03-03T19:14:00+01:00",
+   "name": "Chicken breast, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 180,
+   "unit": "g",
+   "weight_mg": 180000,
+   "energy_cal": 297000,
+   "protein_mg": 55800,
+   "carbs_mg": 0,
+   "fat_mg": 6480,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00083",
+  "rev": 83,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-03",
+   "at": "2031-03-03T22:15:00+01:00",
+   "name": "Jasmine rice, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 1.5,
+   "unit": "cup",
+   "weight_mg": 237000,
+   "energy_cal": 306915,
+   "protein_mg": 6399,
+   "carbs_mg": 66597,
+   "fat_mg": 711,
+   "fiber_mg": 948
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00084",
+  "rev": 84,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-03",
+   "at": "2031-03-03T06:45:00+01:00",
+   "weight_g": 80221
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00085",
+  "rev": 85,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-03",
+   "weight_g": 80437
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00086",
+  "rev": 86,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-04",
+   "at": "2031-03-04T07:10:00+01:00",
+   "name": "Crème brûlée yogurt",
+   "brand": "Sample Dairy",
+   "source": "open_food_facts",
+   "amount": 1,
+   "unit": "pot",
+   "weight_mg": 150000,
+   "energy_cal": 142500,
+   "protein_mg": 10050,
+   "carbs_mg": 17250,
+   "fat_mg": 3150,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00087",
+  "rev": 87,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-04",
+   "at": "2031-03-04T10:11:00+01:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00088",
+  "rev": 88,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-04",
+   "at": "2031-03-04T13:12:00+01:00",
+   "name": "Chicken breast, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 180,
+   "unit": "g",
+   "weight_mg": 180000,
+   "energy_cal": 297000,
+   "protein_mg": 55800,
+   "carbs_mg": 0,
+   "fat_mg": 6480,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00089",
+  "rev": 89,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-04",
+   "at": "2031-03-04T16:13:00+01:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00090",
+  "rev": 90,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-04",
+   "at": "2031-03-04T19:14:00+01:00",
+   "name": "Rolled oats",
+   "brand": "Example Mills",
+   "source": "usda",
+   "amount": 60,
+   "unit": "g",
+   "weight_mg": 60000,
+   "energy_cal": 227400,
+   "protein_mg": 7900,
+   "carbs_mg": 40600,
+   "fat_mg": 3900,
+   "fiber_mg": 6100
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00091",
+  "rev": 91,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-04",
+   "at": "2031-03-04T06:45:00+01:00",
+   "weight_g": 80550
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00092",
+  "rev": 92,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-04",
+   "weight_g": 80466
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00093",
+  "rev": 93,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-05",
+   "at": "2031-03-05T07:10:00+01:00",
+   "name": "Rolled oats",
+   "brand": "Example Mills",
+   "source": "usda",
+   "amount": 60,
+   "unit": "g",
+   "weight_mg": 60000,
+   "energy_cal": 227400,
+   "protein_mg": 7900,
+   "carbs_mg": 40600,
+   "fat_mg": 3900,
+   "fiber_mg": 6100
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00094",
+  "rev": 94,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-05",
+   "at": "2031-03-05T10:11:00+01:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00095",
+  "rev": 95,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-05",
+   "at": "2031-03-05T13:12:00+01:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00096",
+  "rev": 96,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-05",
+   "weight_g": 80506
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00097",
+  "rev": 97,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-06",
+   "at": "2031-03-06T07:10:00+01:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00098",
+  "rev": 98,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-06",
+   "at": "2031-03-06T10:11:00+01:00",
+   "name": "Rolled oats",
+   "brand": "Example Mills",
+   "source": "usda",
+   "amount": 60,
+   "unit": "g",
+   "weight_mg": 60000,
+   "energy_cal": 227400,
+   "protein_mg": 7900,
+   "carbs_mg": 40600,
+   "fat_mg": 3900,
+   "fiber_mg": 6100
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00099",
+  "rev": 99,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-06",
+   "at": "2031-03-06T13:12:00+01:00",
+   "name": "Chicken breast, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 180,
+   "unit": "g",
+   "weight_mg": 180000,
+   "energy_cal": 297000,
+   "protein_mg": 55800,
+   "carbs_mg": 0,
+   "fat_mg": 6480,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00100",
+  "rev": 100,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-06",
+   "at": "2031-03-06T16:13:00+01:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00101",
+  "rev": 101,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-06",
+   "at": "2031-03-06T06:45:00+01:00",
+   "weight_g": 80753
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00102",
+  "rev": 102,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-06",
+   "weight_g": 80551
+  }
+ },
+ {
+  "kind": "expenditure_day",
+  "id": "made-up-00103",
+  "rev": 103,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-06",
+   "energy_cal": 2474655
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00104",
+  "rev": 104,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-07",
+   "at": "2031-03-07T07:10:00+01:00",
+   "name": "Crème brûlée yogurt",
+   "brand": "Sample Dairy",
+   "source": "open_food_facts",
+   "amount": 1,
+   "unit": "pot",
+   "weight_mg": 150000,
+   "energy_cal": 142500,
+   "protein_mg": 10050,
+   "carbs_mg": 17250,
+   "fat_mg": 3150,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00105",
+  "rev": 105,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-07",
+   "at": "2031-03-07T10:11:00+01:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00106",
+  "rev": 106,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-07",
+   "at": "2031-03-07T13:12:00+01:00",
+   "name": "Jasmine rice, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 1.5,
+   "unit": "cup",
+   "weight_mg": 237000,
+   "energy_cal": 306915,
+   "protein_mg": 6399,
+   "carbs_mg": 66597,
+   "fat_mg": 711,
+   "fiber_mg": 948
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00107",
+  "rev": 107,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-07",
+   "at": "2031-03-07T16:13:00+01:00",
+   "name": "Chicken breast, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 180,
+   "unit": "g",
+   "weight_mg": 180000,
+   "energy_cal": 297000,
+   "protein_mg": 55800,
+   "carbs_mg": 0,
+   "fat_mg": 6480,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00108",
+  "rev": 108,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-07",
+   "at": "2031-03-07T19:14:00+01:00",
+   "name": "Rolled oats",
+   "brand": "Example Mills",
+   "source": "usda",
+   "amount": 60,
+   "unit": "g",
+   "weight_mg": 60000,
+   "energy_cal": 227400,
+   "protein_mg": 7900,
+   "carbs_mg": 40600,
+   "fat_mg": 3900,
+   "fiber_mg": 6100
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00109",
+  "rev": 109,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-07",
+   "at": "2031-03-07T22:15:00+01:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00110",
+  "rev": 110,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-07",
+   "at": "2031-03-07T06:45:00+01:00",
+   "weight_g": 80960
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00111",
+  "rev": 111,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-07",
+   "weight_g": 80553
+  }
+ },
+ {
+  "kind": "expenditure_day",
+  "id": "made-up-00112",
+  "rev": 112,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-07",
+   "energy_cal": 2395165
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00113",
+  "rev": 113,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-08",
+   "at": "2031-03-08T07:10:00+01:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00114",
+  "rev": 114,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-08",
+   "at": "2031-03-08T10:11:00+01:00",
+   "name": "Jasmine rice, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 1.5,
+   "unit": "cup",
+   "weight_mg": 237000,
+   "energy_cal": 306915,
+   "protein_mg": 6399,
+   "carbs_mg": 66597,
+   "fat_mg": 711,
+   "fiber_mg": 948
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00115",
+  "rev": 115,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-08",
+   "at": "2031-03-08T13:12:00+01:00",
+   "name": "Chicken breast, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 180,
+   "unit": "g",
+   "weight_mg": 180000,
+   "energy_cal": 297000,
+   "protein_mg": 55800,
+   "carbs_mg": 0,
+   "fat_mg": 6480,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00116",
+  "rev": 116,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-08",
+   "at": "2031-03-08T16:13:00+01:00",
+   "name": "Crème brûlée yogurt",
+   "brand": "Sample Dairy",
+   "source": "open_food_facts",
+   "amount": 1,
+   "unit": "pot",
+   "weight_mg": 150000,
+   "energy_cal": 142500,
+   "protein_mg": 10050,
+   "carbs_mg": 17250,
+   "fat_mg": 3150,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00117",
+  "rev": 117,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-08",
+   "weight_g": 80543
+  }
+ },
+ {
+  "kind": "expenditure_day",
+  "id": "made-up-00118",
+  "rev": 118,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-08",
+   "energy_cal": 2405766
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00119",
+  "rev": 119,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-09",
+   "at": "2031-03-09T07:10:00+01:00",
+   "name": "Rolled oats",
+   "brand": "Example Mills",
+   "source": "usda",
+   "amount": 60,
+   "unit": "g",
+   "weight_mg": 60000,
+   "energy_cal": 227400,
+   "protein_mg": 7900,
+   "carbs_mg": 40600,
+   "fat_mg": 3900,
+   "fiber_mg": 6100
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00120",
+  "rev": 120,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-09",
+   "at": "2031-03-09T10:11:00+01:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00121",
+  "rev": 121,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-09",
+   "at": "2031-03-09T13:12:00+01:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00122",
+  "rev": 122,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-09",
+   "at": "2031-03-09T16:13:00+01:00",
+   "name": "Crème brûlée yogurt",
+   "brand": "Sample Dairy",
+   "source": "open_food_facts",
+   "amount": 1,
+   "unit": "pot",
+   "weight_mg": 150000,
+   "energy_cal": 142500,
+   "protein_mg": 10050,
+   "carbs_mg": 17250,
+   "fat_mg": 3150,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00123",
+  "rev": 123,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-09",
+   "at": "2031-03-09T19:14:00+01:00",
+   "name": "Chicken breast, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 180,
+   "unit": "g",
+   "weight_mg": 180000,
+   "energy_cal": 297000,
+   "protein_mg": 55800,
+   "carbs_mg": 0,
+   "fat_mg": 6480,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00124",
+  "rev": 124,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-09",
+   "at": "2031-03-09T06:45:00+01:00",
+   "weight_g": 80255
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00125",
+  "rev": 125,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-09",
+   "weight_g": 80587
+  }
+ },
+ {
+  "kind": "expenditure_day",
+  "id": "made-up-00126",
+  "rev": 126,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-09",
+   "energy_cal": 2402747
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00127",
+  "rev": 127,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-10",
+   "at": "2031-03-10T07:10:00+01:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00128",
+  "rev": 128,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-10",
+   "at": "2031-03-10T10:11:00+01:00",
+   "name": "Chicken breast, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 180,
+   "unit": "g",
+   "weight_mg": 180000,
+   "energy_cal": 297000,
+   "protein_mg": 55800,
+   "carbs_mg": 0,
+   "fat_mg": 6480,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00129",
+  "rev": 129,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-10",
+   "at": "2031-03-10T13:12:00+01:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00130",
+  "rev": 130,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-10",
+   "at": "2031-03-10T16:13:00+01:00",
+   "name": "Jasmine rice, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 1.5,
+   "unit": "cup",
+   "weight_mg": 237000,
+   "energy_cal": 306915,
+   "protein_mg": 6399,
+   "carbs_mg": 66597,
+   "fat_mg": 711,
+   "fiber_mg": 948
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00131",
+  "rev": 131,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-10",
+   "at": "2031-03-10T19:14:00+01:00",
+   "name": "Crème brûlée yogurt",
+   "brand": "Sample Dairy",
+   "source": "open_food_facts",
+   "amount": 1,
+   "unit": "pot",
+   "weight_mg": 150000,
+   "energy_cal": 142500,
+   "protein_mg": 10050,
+   "carbs_mg": 17250,
+   "fat_mg": 3150,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00132",
+  "rev": 132,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-10",
+   "at": "2031-03-10T22:15:00+01:00",
+   "name": "Rolled oats",
+   "brand": "Example Mills",
+   "source": "usda",
+   "amount": 60,
+   "unit": "g",
+   "weight_mg": 60000,
+   "energy_cal": 227400,
+   "protein_mg": 7900,
+   "carbs_mg": 40600,
+   "fat_mg": 3900,
+   "fiber_mg": 6100
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00133",
+  "rev": 133,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-10",
+   "at": "2031-03-10T06:45:00+01:00",
+   "weight_g": 80977
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00134",
+  "rev": 134,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-10",
+   "weight_g": 80611
+  }
+ },
+ {
+  "kind": "expenditure_day",
+  "id": "made-up-00135",
+  "rev": 135,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-10",
+   "energy_cal": 2563985
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00136",
+  "rev": 136,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-11",
+   "at": "2031-03-11T07:10:00+01:00",
+   "name": "Chicken breast, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 180,
+   "unit": "g",
+   "weight_mg": 180000,
+   "energy_cal": 297000,
+   "protein_mg": 55800,
+   "carbs_mg": 0,
+   "fat_mg": 6480,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00137",
+  "rev": 137,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-11",
+   "at": "2031-03-11T10:11:00+01:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00138",
+  "rev": 138,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-11",
+   "at": "2031-03-11T13:12:00+01:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00139",
+  "rev": 139,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-11",
+   "at": "2031-03-11T16:13:00+01:00",
+   "name": "Rolled oats",
+   "brand": "Example Mills",
+   "source": "usda",
+   "amount": 60,
+   "unit": "g",
+   "weight_mg": 60000,
+   "energy_cal": 227400,
+   "protein_mg": 7900,
+   "carbs_mg": 40600,
+   "fat_mg": 3900,
+   "fiber_mg": 6100
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00140",
+  "rev": 140,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-11",
+   "at": "2031-03-11T19:14:00+01:00",
+   "name": "Jasmine rice, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 1.5,
+   "unit": "cup",
+   "weight_mg": 237000,
+   "energy_cal": 306915,
+   "protein_mg": 6399,
+   "carbs_mg": 66597,
+   "fat_mg": 711,
+   "fiber_mg": 948
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00141",
+  "rev": 141,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-11",
+   "at": "2031-03-11T06:45:00+01:00",
+   "weight_g": 81182
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00142",
+  "rev": 142,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-11",
+   "weight_g": 80620
+  }
+ },
+ {
+  "kind": "expenditure_day",
+  "id": "made-up-00143",
+  "rev": 143,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-11",
+   "energy_cal": 2434308
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00144",
+  "rev": 144,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-12",
+   "at": "2031-03-12T07:10:00+01:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00145",
+  "rev": 145,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-12",
+   "at": "2031-03-12T10:11:00+01:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00146",
+  "rev": 146,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-12",
+   "at": "2031-03-12T13:12:00+01:00",
+   "name": "Jasmine rice, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 1.5,
+   "unit": "cup",
+   "weight_mg": 237000,
+   "energy_cal": 306915,
+   "protein_mg": 6399,
+   "carbs_mg": 66597,
+   "fat_mg": 711,
+   "fiber_mg": 948
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00147",
+  "rev": 147,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-12",
+   "weight_g": 80621
+  }
+ },
+ {
+  "kind": "expenditure_day",
+  "id": "made-up-00148",
+  "rev": 148,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-12",
+   "energy_cal": 2424150
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00149",
+  "rev": 149,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-13",
+   "at": "2031-03-13T07:10:00+01:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00150",
+  "rev": 150,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-13",
+   "at": "2031-03-13T10:11:00+01:00",
+   "name": "Chicken breast, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 180,
+   "unit": "g",
+   "weight_mg": 180000,
+   "energy_cal": 297000,
+   "protein_mg": 55800,
+   "carbs_mg": 0,
+   "fat_mg": 6480,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00151",
+  "rev": 151,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-13",
+   "at": "2031-03-13T13:12:00+01:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00152",
+  "rev": 152,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-13",
+   "at": "2031-03-13T16:13:00+01:00",
+   "name": "Jasmine rice, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 1.5,
+   "unit": "cup",
+   "weight_mg": 237000,
+   "energy_cal": 306915,
+   "protein_mg": 6399,
+   "carbs_mg": 66597,
+   "fat_mg": 711,
+   "fiber_mg": 948
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00153",
+  "rev": 153,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-13",
+   "at": "2031-03-13T19:14:00+01:00",
+   "name": "Crème brûlée yogurt",
+   "brand": "Sample Dairy",
+   "source": "open_food_facts",
+   "amount": 1,
+   "unit": "pot",
+   "weight_mg": 150000,
+   "energy_cal": 142500,
+   "protein_mg": 10050,
+   "carbs_mg": 17250,
+   "fat_mg": 3150,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00154",
+  "rev": 154,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-13",
+   "at": "2031-03-13T06:45:00+01:00",
+   "weight_g": 80780
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00155",
+  "rev": 155,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-13",
+   "weight_g": 80639
+  }
+ },
+ {
+  "kind": "expenditure_day",
+  "id": "made-up-00156",
+  "rev": 156,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-13",
+   "energy_cal": 2516805
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00157",
+  "rev": 157,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-14",
+   "at": "2031-03-14T06:45:00+01:00",
+   "weight_g": 81200
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00158",
+  "rev": 158,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-14",
+   "weight_g": 80683
+  }
+ },
+ {
+  "kind": "expenditure_day",
+  "id": "made-up-00159",
+  "rev": 159,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-14",
+   "energy_cal": 2426207
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00160",
+  "rev": 160,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-15",
+   "at": "2031-03-15T07:10:00+01:00",
+   "name": "Rolled oats",
+   "brand": "Example Mills",
+   "source": "usda",
+   "amount": 60,
+   "unit": "g",
+   "weight_mg": 60000,
+   "energy_cal": 227400,
+   "protein_mg": 7900,
+   "carbs_mg": 40600,
+   "fat_mg": 3900,
+   "fiber_mg": 6100
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00161",
+  "rev": 161,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-15",
+   "at": "2031-03-15T10:11:00+01:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00162",
+  "rev": 162,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-15",
+   "at": "2031-03-15T13:12:00+01:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00163",
+  "rev": 163,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-15",
+   "weight_g": 80707
+  }
+ },
+ {
+  "kind": "expenditure_day",
+  "id": "made-up-00164",
+  "rev": 164,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-15",
+   "energy_cal": 2427902
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00165",
+  "rev": 165,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-16",
+   "at": "2031-03-16T07:10:00+01:00",
+   "name": "Rolled oats",
+   "brand": "Example Mills",
+   "source": "usda",
+   "amount": 60,
+   "unit": "g",
+   "weight_mg": 60000,
+   "energy_cal": 227400,
+   "protein_mg": 7900,
+   "carbs_mg": 40600,
+   "fat_mg": 3900,
+   "fiber_mg": 6100
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00166",
+  "rev": 166,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-16",
+   "at": "2031-03-16T10:11:00+01:00",
+   "name": "Chicken breast, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 180,
+   "unit": "g",
+   "weight_mg": 180000,
+   "energy_cal": 297000,
+   "protein_mg": 55800,
+   "carbs_mg": 0,
+   "fat_mg": 6480,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00167",
+  "rev": 167,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-16",
+   "at": "2031-03-16T13:12:00+01:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00168",
+  "rev": 168,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-16",
+   "at": "2031-03-16T16:13:00+01:00",
+   "name": "Jasmine rice, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 1.5,
+   "unit": "cup",
+   "weight_mg": 237000,
+   "energy_cal": 306915,
+   "protein_mg": 6399,
+   "carbs_mg": 66597,
+   "fat_mg": 711,
+   "fiber_mg": 948
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00169",
+  "rev": 169,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-16",
+   "at": "2031-03-16T06:45:00+01:00",
+   "weight_g": 80265
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00170",
+  "rev": 170,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-16",
+   "weight_g": 80716
+  }
+ },
+ {
+  "kind": "expenditure_day",
+  "id": "made-up-00171",
+  "rev": 171,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-16",
+   "energy_cal": 2536682
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00172",
+  "rev": 172,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-17",
+   "at": "2031-03-17T07:10:00+01:00",
+   "name": "Rolled oats",
+   "brand": "Example Mills",
+   "source": "usda",
+   "amount": 60,
+   "unit": "g",
+   "weight_mg": 60000,
+   "energy_cal": 227400,
+   "protein_mg": 7900,
+   "carbs_mg": 40600,
+   "fat_mg": 3900,
+   "fiber_mg": 6100
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00173",
+  "rev": 173,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-17",
+   "at": "2031-03-17T10:11:00+01:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00174",
+  "rev": 174,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-17",
+   "at": "2031-03-17T13:12:00+01:00",
+   "name": "Jasmine rice, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 1.5,
+   "unit": "cup",
+   "weight_mg": 237000,
+   "energy_cal": 306915,
+   "protein_mg": 6399,
+   "carbs_mg": 66597,
+   "fat_mg": 711,
+   "fiber_mg": 948
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00175",
+  "rev": 175,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-17",
+   "at": "2031-03-17T06:45:00+01:00",
+   "weight_g": 80385
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00176",
+  "rev": 176,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-17",
+   "weight_g": 80713
+  }
+ },
+ {
+  "kind": "expenditure_day",
+  "id": "made-up-00177",
+  "rev": 177,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-17",
+   "energy_cal": 2465086
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00178",
+  "rev": 178,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-18",
+   "at": "2031-03-18T07:10:00+01:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00179",
+  "rev": 179,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-18",
+   "at": "2031-03-18T10:11:00+01:00",
+   "name": "Chicken breast, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 180,
+   "unit": "g",
+   "weight_mg": 180000,
+   "energy_cal": 297000,
+   "protein_mg": 55800,
+   "carbs_mg": 0,
+   "fat_mg": 6480,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00180",
+  "rev": 180,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-18",
+   "at": "2031-03-18T13:12:00+01:00",
+   "name": "Jasmine rice, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 1.5,
+   "unit": "cup",
+   "weight_mg": 237000,
+   "energy_cal": 306915,
+   "protein_mg": 6399,
+   "carbs_mg": 66597,
+   "fat_mg": 711,
+   "fiber_mg": 948
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00181",
+  "rev": 181,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-18",
+   "at": "2031-03-18T06:45:00+01:00",
+   "weight_g": 81081
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00182",
+  "rev": 182,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-18",
+   "weight_g": 80722
+  }
+ },
+ {
+  "kind": "expenditure_day",
+  "id": "made-up-00183",
+  "rev": 183,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-18",
+   "energy_cal": 2556984
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00184",
+  "rev": 184,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-19",
+   "at": "2031-03-19T07:10:00+01:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00185",
+  "rev": 185,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-19",
+   "at": "2031-03-19T10:11:00+01:00",
+   "name": "Chicken breast, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 180,
+   "unit": "g",
+   "weight_mg": 180000,
+   "energy_cal": 297000,
+   "protein_mg": 55800,
+   "carbs_mg": 0,
+   "fat_mg": 6480,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00186",
+  "rev": 186,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-19",
+   "at": "2031-03-19T13:12:00+01:00",
+   "name": "Rolled oats",
+   "brand": "Example Mills",
+   "source": "usda",
+   "amount": 60,
+   "unit": "g",
+   "weight_mg": 60000,
+   "energy_cal": 227400,
+   "protein_mg": 7900,
+   "carbs_mg": 40600,
+   "fat_mg": 3900,
+   "fiber_mg": 6100
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00187",
+  "rev": 187,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-19",
+   "at": "2031-03-19T16:13:00+01:00",
+   "name": "Crème brûlée yogurt",
+   "brand": "Sample Dairy",
+   "source": "open_food_facts",
+   "amount": 1,
+   "unit": "pot",
+   "weight_mg": 150000,
+   "energy_cal": 142500,
+   "protein_mg": 10050,
+   "carbs_mg": 17250,
+   "fat_mg": 3150,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00188",
+  "rev": 188,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-19",
+   "at": "2031-03-19T19:14:00+01:00",
+   "name": "Jasmine rice, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 1.5,
+   "unit": "cup",
+   "weight_mg": 237000,
+   "energy_cal": 306915,
+   "protein_mg": 6399,
+   "carbs_mg": 66597,
+   "fat_mg": 711,
+   "fiber_mg": 948
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00189",
+  "rev": 189,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-19",
+   "at": "2031-03-19T22:15:00+01:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00190",
+  "rev": 190,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-19",
+   "weight_g": 80730
+  }
+ },
+ {
+  "kind": "expenditure_day",
+  "id": "made-up-00191",
+  "rev": 191,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-19",
+   "energy_cal": 2559482
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00192",
+  "rev": 192,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-20",
+   "at": "2031-03-20T07:10:00+01:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00193",
+  "rev": 193,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-20",
+   "at": "2031-03-20T10:11:00+01:00",
+   "name": "Jasmine rice, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 1.5,
+   "unit": "cup",
+   "weight_mg": 237000,
+   "energy_cal": 306915,
+   "protein_mg": 6399,
+   "carbs_mg": 66597,
+   "fat_mg": 711,
+   "fiber_mg": 948
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00194",
+  "rev": 194,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-20",
+   "at": "2031-03-20T13:12:00+01:00",
+   "name": "Rolled oats",
+   "brand": "Example Mills",
+   "source": "usda",
+   "amount": 60,
+   "unit": "g",
+   "weight_mg": 60000,
+   "energy_cal": 227400,
+   "protein_mg": 7900,
+   "carbs_mg": 40600,
+   "fat_mg": 3900,
+   "fiber_mg": 6100
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00195",
+  "rev": 195,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-20",
+   "at": "2031-03-20T06:45:00+01:00",
+   "weight_g": 80971
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00196",
+  "rev": 196,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-20",
+   "weight_g": 80725
+  }
+ },
+ {
+  "kind": "expenditure_day",
+  "id": "made-up-00197",
+  "rev": 197,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-20",
+   "energy_cal": 2459855
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00198",
+  "rev": 198,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-21",
+   "at": "2031-03-21T07:10:00+01:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00199",
+  "rev": 199,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-21",
+   "at": "2031-03-21T10:11:00+01:00",
+   "name": "Rolled oats",
+   "brand": "Example Mills",
+   "source": "usda",
+   "amount": 60,
+   "unit": "g",
+   "weight_mg": 60000,
+   "energy_cal": 227400,
+   "protein_mg": 7900,
+   "carbs_mg": 40600,
+   "fat_mg": 3900,
+   "fiber_mg": 6100
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00200",
+  "rev": 200,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-21",
+   "at": "2031-03-21T13:12:00+01:00",
+   "name": "Jasmine rice, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 1.5,
+   "unit": "cup",
+   "weight_mg": 237000,
+   "energy_cal": 306915,
+   "protein_mg": 6399,
+   "carbs_mg": 66597,
+   "fat_mg": 711,
+   "fiber_mg": 948
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00201",
+  "rev": 201,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-21",
+   "at": "2031-03-21T16:13:00+01:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00202",
+  "rev": 202,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-21",
+   "at": "2031-03-21T19:14:00+01:00",
+   "name": "Crème brûlée yogurt",
+   "brand": "Sample Dairy",
+   "source": "open_food_facts",
+   "amount": 1,
+   "unit": "pot",
+   "weight_mg": 150000,
+   "energy_cal": 142500,
+   "protein_mg": 10050,
+   "carbs_mg": 17250,
+   "fat_mg": 3150,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00203",
+  "rev": 203,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-21",
+   "at": "2031-03-21T22:15:00+01:00",
+   "name": "Chicken breast, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 180,
+   "unit": "g",
+   "weight_mg": 180000,
+   "energy_cal": 297000,
+   "protein_mg": 55800,
+   "carbs_mg": 0,
+   "fat_mg": 6480,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00204",
+  "rev": 204,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-21",
+   "at": "2031-03-21T06:45:00+01:00",
+   "weight_g": 80984
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00205",
+  "rev": 205,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-21",
+   "weight_g": 80765
+  }
+ },
+ {
+  "kind": "expenditure_day",
+  "id": "made-up-00206",
+  "rev": 206,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-21",
+   "energy_cal": 2402239
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00207",
+  "rev": 207,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-22",
+   "at": "2031-03-22T07:10:00+01:00",
+   "name": "Chicken breast, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 180,
+   "unit": "g",
+   "weight_mg": 180000,
+   "energy_cal": 297000,
+   "protein_mg": 55800,
+   "carbs_mg": 0,
+   "fat_mg": 6480,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00208",
+  "rev": 208,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-22",
+   "at": "2031-03-22T10:11:00+01:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00209",
+  "rev": 209,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-22",
+   "at": "2031-03-22T13:12:00+01:00",
+   "name": "Crème brûlée yogurt",
+   "brand": "Sample Dairy",
+   "source": "open_food_facts",
+   "amount": 1,
+   "unit": "pot",
+   "weight_mg": 150000,
+   "energy_cal": 142500,
+   "protein_mg": 10050,
+   "carbs_mg": 17250,
+   "fat_mg": 3150,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00210",
+  "rev": 210,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-22",
+   "at": "2031-03-22T16:13:00+01:00",
+   "name": "Jasmine rice, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 1.5,
+   "unit": "cup",
+   "weight_mg": 237000,
+   "energy_cal": 306915,
+   "protein_mg": 6399,
+   "carbs_mg": 66597,
+   "fat_mg": 711,
+   "fiber_mg": 948
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00211",
+  "rev": 211,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-22",
+   "at": "2031-03-22T19:14:00+01:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00212",
+  "rev": 212,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-22",
+   "at": "2031-03-22T22:15:00+01:00",
+   "name": "Rolled oats",
+   "brand": "Example Mills",
+   "source": "usda",
+   "amount": 60,
+   "unit": "g",
+   "weight_mg": 60000,
+   "energy_cal": 227400,
+   "protein_mg": 7900,
+   "carbs_mg": 40600,
+   "fat_mg": 3900,
+   "fiber_mg": 6100
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00213",
+  "rev": 213,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-22",
+   "weight_g": 80757
+  }
+ },
+ {
+  "kind": "expenditure_day",
+  "id": "made-up-00214",
+  "rev": 214,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-22",
+   "energy_cal": 2432820
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00215",
+  "rev": 215,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-23",
+   "at": "2031-03-23T07:10:00+01:00",
+   "name": "Rolled oats",
+   "brand": "Example Mills",
+   "source": "usda",
+   "amount": 60,
+   "unit": "g",
+   "weight_mg": 60000,
+   "energy_cal": 227400,
+   "protein_mg": 7900,
+   "carbs_mg": 40600,
+   "fat_mg": 3900,
+   "fiber_mg": 6100
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00216",
+  "rev": 216,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-23",
+   "at": "2031-03-23T10:11:00+01:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00217",
+  "rev": 217,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-23",
+   "at": "2031-03-23T13:12:00+01:00",
+   "name": "Crème brûlée yogurt",
+   "brand": "Sample Dairy",
+   "source": "open_food_facts",
+   "amount": 1,
+   "unit": "pot",
+   "weight_mg": 150000,
+   "energy_cal": 142500,
+   "protein_mg": 10050,
+   "carbs_mg": 17250,
+   "fat_mg": 3150,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00218",
+  "rev": 218,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-23",
+   "at": "2031-03-23T06:45:00+01:00",
+   "weight_g": 81361
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00219",
+  "rev": 219,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-23",
+   "weight_g": 80769
+  }
+ },
+ {
+  "kind": "expenditure_day",
+  "id": "made-up-00220",
+  "rev": 220,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-23",
+   "energy_cal": 2513427
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00221",
+  "rev": 221,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-24",
+   "at": "2031-03-24T07:10:00+01:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00222",
+  "rev": 222,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-24",
+   "at": "2031-03-24T10:11:00+01:00",
+   "name": "Rolled oats",
+   "brand": "Example Mills",
+   "source": "usda",
+   "amount": 60,
+   "unit": "g",
+   "weight_mg": 60000,
+   "energy_cal": 227400,
+   "protein_mg": 7900,
+   "carbs_mg": 40600,
+   "fat_mg": 3900,
+   "fiber_mg": 6100
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00223",
+  "rev": 223,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-24",
+   "at": "2031-03-24T13:12:00+01:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00224",
+  "rev": 224,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-24",
+   "at": "2031-03-24T16:13:00+01:00",
+   "name": "Chicken breast, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 180,
+   "unit": "g",
+   "weight_mg": 180000,
+   "energy_cal": 297000,
+   "protein_mg": 55800,
+   "carbs_mg": 0,
+   "fat_mg": 6480,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00225",
+  "rev": 225,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-24",
+   "at": "2031-03-24T19:14:00+01:00",
+   "name": "Crème brûlée yogurt",
+   "brand": "Sample Dairy",
+   "source": "open_food_facts",
+   "amount": 1,
+   "unit": "pot",
+   "weight_mg": 150000,
+   "energy_cal": 142500,
+   "protein_mg": 10050,
+   "carbs_mg": 17250,
+   "fat_mg": 3150,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00226",
+  "rev": 226,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-24",
+   "at": "2031-03-24T06:45:00+01:00",
+   "weight_g": 81262
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00227",
+  "rev": 227,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-24",
+   "weight_g": 80805
+  }
+ },
+ {
+  "kind": "expenditure_day",
+  "id": "made-up-00228",
+  "rev": 228,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-24",
+   "energy_cal": 2470058
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00229",
+  "rev": 229,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-25",
+   "at": "2031-03-25T06:45:00+01:00",
+   "weight_g": 80819
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00230",
+  "rev": 230,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-25",
+   "weight_g": 80795
+  }
+ },
+ {
+  "kind": "expenditure_day",
+  "id": "made-up-00231",
+  "rev": 231,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-25",
+   "energy_cal": 2494779
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00232",
+  "rev": 232,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-26",
+   "at": "2031-03-26T07:10:00+01:00",
+   "name": "Jasmine rice, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 1.5,
+   "unit": "cup",
+   "weight_mg": 237000,
+   "energy_cal": 306915,
+   "protein_mg": 6399,
+   "carbs_mg": 66597,
+   "fat_mg": 711,
+   "fiber_mg": 948
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00233",
+  "rev": 233,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-26",
+   "at": "2031-03-26T10:11:00+01:00",
+   "name": "Crème brûlée yogurt",
+   "brand": "Sample Dairy",
+   "source": "open_food_facts",
+   "amount": 1,
+   "unit": "pot",
+   "weight_mg": 150000,
+   "energy_cal": 142500,
+   "protein_mg": 10050,
+   "carbs_mg": 17250,
+   "fat_mg": 3150,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00234",
+  "rev": 234,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-26",
+   "at": "2031-03-26T13:12:00+01:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00235",
+  "rev": 235,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-26",
+   "at": "2031-03-26T16:13:00+01:00",
+   "name": "Rolled oats",
+   "brand": "Example Mills",
+   "source": "usda",
+   "amount": 60,
+   "unit": "g",
+   "weight_mg": 60000,
+   "energy_cal": 227400,
+   "protein_mg": 7900,
+   "carbs_mg": 40600,
+   "fat_mg": 3900,
+   "fiber_mg": 6100
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00236",
+  "rev": 236,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-26",
+   "at": "2031-03-26T19:14:00+01:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00237",
+  "rev": 237,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-26",
+   "at": "2031-03-26T22:15:00+01:00",
+   "name": "Chicken breast, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 180,
+   "unit": "g",
+   "weight_mg": 180000,
+   "energy_cal": 297000,
+   "protein_mg": 55800,
+   "carbs_mg": 0,
+   "fat_mg": 6480,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00238",
+  "rev": 238,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-26",
+   "weight_g": 80793
+  }
+ },
+ {
+  "kind": "expenditure_day",
+  "id": "made-up-00239",
+  "rev": 239,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-26",
+   "energy_cal": 2534449
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00240",
+  "rev": 240,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-27",
+   "at": "2031-03-27T07:10:00+01:00",
+   "name": "Jasmine rice, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 1.5,
+   "unit": "cup",
+   "weight_mg": 237000,
+   "energy_cal": 306915,
+   "protein_mg": 6399,
+   "carbs_mg": 66597,
+   "fat_mg": 711,
+   "fiber_mg": 948
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00241",
+  "rev": 241,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-27",
+   "at": "2031-03-27T10:11:00+01:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "nutrition_day",
+  "id": "made-up-00242",
+  "rev": 242,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-27",
+   "status": "partial"
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00243",
+  "rev": 243,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-27",
+   "at": "2031-03-27T06:45:00+01:00",
+   "weight_g": 80362
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00244",
+  "rev": 244,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-27",
+   "weight_g": 80793
+  }
+ },
+ {
+  "kind": "expenditure_day",
+  "id": "made-up-00245",
+  "rev": 245,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-27",
+   "energy_cal": 2423616
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00246",
+  "rev": 246,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-28",
+   "at": "2031-03-28T07:10:00+01:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00247",
+  "rev": 247,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-28",
+   "at": "2031-03-28T10:11:00+01:00",
+   "name": "Rolled oats",
+   "brand": "Example Mills",
+   "source": "usda",
+   "amount": 60,
+   "unit": "g",
+   "weight_mg": 60000,
+   "energy_cal": 227400,
+   "protein_mg": 7900,
+   "carbs_mg": 40600,
+   "fat_mg": 3900,
+   "fiber_mg": 6100
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00248",
+  "rev": 248,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-28",
+   "at": "2031-03-28T13:12:00+01:00",
+   "name": "Jasmine rice, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 1.5,
+   "unit": "cup",
+   "weight_mg": 237000,
+   "energy_cal": 306915,
+   "protein_mg": 6399,
+   "carbs_mg": 66597,
+   "fat_mg": 711,
+   "fiber_mg": 948
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00249",
+  "rev": 249,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-28",
+   "at": "2031-03-28T16:13:00+01:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00250",
+  "rev": 250,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-28",
+   "at": "2031-03-28T19:14:00+01:00",
+   "name": "Chicken breast, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 180,
+   "unit": "g",
+   "weight_mg": 180000,
+   "energy_cal": 297000,
+   "protein_mg": 55800,
+   "carbs_mg": 0,
+   "fat_mg": 6480,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00251",
+  "rev": 251,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-28",
+   "at": "2031-03-28T06:45:00+01:00",
+   "weight_g": 80938
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00252",
+  "rev": 252,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-28",
+   "weight_g": 80826
+  }
+ },
+ {
+  "kind": "expenditure_day",
+  "id": "made-up-00253",
+  "rev": 253,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-28",
+   "energy_cal": 2505826
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00254",
+  "rev": 254,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-29",
+   "at": "2031-03-29T07:10:00+01:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00255",
+  "rev": 255,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-29",
+   "at": "2031-03-29T10:11:00+01:00",
+   "name": "Jasmine rice, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 1.5,
+   "unit": "cup",
+   "weight_mg": 237000,
+   "energy_cal": 306915,
+   "protein_mg": 6399,
+   "carbs_mg": 66597,
+   "fat_mg": 711,
+   "fiber_mg": 948
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00256",
+  "rev": 256,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-29",
+   "at": "2031-03-29T13:12:00+01:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00257",
+  "rev": 257,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-29",
+   "at": "2031-03-29T16:13:00+01:00",
+   "name": "Crème brûlée yogurt",
+   "brand": "Sample Dairy",
+   "source": "open_food_facts",
+   "amount": 1,
+   "unit": "pot",
+   "weight_mg": 150000,
+   "energy_cal": 142500,
+   "protein_mg": 10050,
+   "carbs_mg": 17250,
+   "fat_mg": 3150,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00258",
+  "rev": 258,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-29",
+   "at": "2031-03-29T19:14:00+01:00",
+   "name": "Chicken breast, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 180,
+   "unit": "g",
+   "weight_mg": 180000,
+   "energy_cal": 297000,
+   "protein_mg": 55800,
+   "carbs_mg": 0,
+   "fat_mg": 6480,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00259",
+  "rev": 259,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-29",
+   "at": "2031-03-29T20:05:00+01:00",
+   "weight_g": 81726
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00260",
+  "rev": 260,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-29",
+   "weight_g": 80826
+  }
+ },
+ {
+  "kind": "expenditure_day",
+  "id": "made-up-00261",
+  "rev": 261,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-29",
+   "energy_cal": 2562897
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00262",
+  "rev": 262,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-30",
+   "at": "2031-03-30T07:10:00+02:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00263",
+  "rev": 263,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-30",
+   "at": "2031-03-30T10:11:00+02:00",
+   "name": "Rolled oats",
+   "brand": "Example Mills",
+   "source": "usda",
+   "amount": 60,
+   "unit": "g",
+   "weight_mg": 60000,
+   "energy_cal": 227400,
+   "protein_mg": 7900,
+   "carbs_mg": 40600,
+   "fat_mg": 3900,
+   "fiber_mg": 6100
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00264",
+  "rev": 264,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-30",
+   "at": "2031-03-30T13:12:00+02:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00265",
+  "rev": 265,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-30",
+   "at": "2031-03-30T16:13:00+02:00",
+   "name": "Jasmine rice, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 1.5,
+   "unit": "cup",
+   "weight_mg": 237000,
+   "energy_cal": 306915,
+   "protein_mg": 6399,
+   "carbs_mg": 66597,
+   "fat_mg": 711,
+   "fiber_mg": 948
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00266",
+  "rev": 266,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-30",
+   "at": "2031-03-30T06:45:00+02:00",
+   "weight_g": 80828
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00267",
+  "rev": 267,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-30",
+   "weight_g": 80830
+  }
+ },
+ {
+  "kind": "expenditure_day",
+  "id": "made-up-00268",
+  "rev": 268,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-30",
+   "energy_cal": 2470191
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00269",
+  "rev": 269,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-31",
+   "at": "2031-03-31T07:10:00+02:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00270",
+  "rev": 270,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-31",
+   "at": "2031-03-31T10:11:00+02:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00271",
+  "rev": 271,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-31",
+   "at": "2031-03-31T06:45:00+02:00",
+   "weight_g": 80767
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00272",
+  "rev": 272,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-31",
+   "weight_g": 80844
+  }
+ },
+ {
+  "kind": "expenditure_day",
+  "id": "made-up-00273",
+  "rev": 273,
+  "deleted": false,
+  "data": {
+   "day": "2031-03-31",
+   "energy_cal": 2415908
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00274",
+  "rev": 274,
+  "deleted": false,
+  "data": {
+   "day": "2031-04-01",
+   "at": "2031-04-01T06:45:00+02:00",
+   "weight_g": 80683
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00275",
+  "rev": 275,
+  "deleted": false,
+  "data": {
+   "day": "2031-04-01",
+   "weight_g": 80873
+  }
+ },
+ {
+  "kind": "expenditure_day",
+  "id": "made-up-00276",
+  "rev": 276,
+  "deleted": false,
+  "data": {
+   "day": "2031-04-01",
+   "energy_cal": 2568957
+  }
+ },
+ {
+  "kind": "nutrition_day",
+  "id": "made-up-00277",
+  "rev": 277,
+  "deleted": false,
+  "data": {
+   "day": "2031-04-02",
+   "status": "fasted"
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00278",
+  "rev": 278,
+  "deleted": false,
+  "data": {
+   "day": "2031-04-02",
+   "weight_g": 80900
+  }
+ },
+ {
+  "kind": "expenditure_day",
+  "id": "made-up-00279",
+  "rev": 279,
+  "deleted": false,
+  "data": {
+   "day": "2031-04-02",
+   "energy_cal": 2443433
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00280",
+  "rev": 280,
+  "deleted": false,
+  "data": {
+   "day": "2031-04-03",
+   "at": "2031-04-03T07:10:00+02:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00281",
+  "rev": 281,
+  "deleted": false,
+  "data": {
+   "day": "2031-04-03",
+   "at": "2031-04-03T10:11:00+02:00",
+   "name": "Rolled oats",
+   "brand": "Example Mills",
+   "source": "usda",
+   "amount": 60,
+   "unit": "g",
+   "weight_mg": 60000,
+   "energy_cal": 227400,
+   "protein_mg": 7900,
+   "carbs_mg": 40600,
+   "fat_mg": 3900,
+   "fiber_mg": 6100
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00282",
+  "rev": 282,
+  "deleted": false,
+  "data": {
+   "day": "2031-04-03",
+   "at": "2031-04-03T13:12:00+02:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00283",
+  "rev": 283,
+  "deleted": false,
+  "data": {
+   "day": "2031-04-03",
+   "at": "2031-04-03T06:45:00+02:00",
+   "weight_g": 80375
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00284",
+  "rev": 284,
+  "deleted": false,
+  "data": {
+   "day": "2031-04-03",
+   "weight_g": 80941
+  }
+ },
+ {
+  "kind": "expenditure_day",
+  "id": "made-up-00285",
+  "rev": 285,
+  "deleted": false,
+  "data": {
+   "day": "2031-04-03",
+   "energy_cal": 2482905
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00286",
+  "rev": 286,
+  "deleted": false,
+  "data": {
+   "day": "2031-04-04",
+   "at": "2031-04-04T07:10:00+02:00",
+   "name": "Jasmine rice, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 1.5,
+   "unit": "cup",
+   "weight_mg": 237000,
+   "energy_cal": 306915,
+   "protein_mg": 6399,
+   "carbs_mg": 66597,
+   "fat_mg": 711,
+   "fiber_mg": 948
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00287",
+  "rev": 287,
+  "deleted": false,
+  "data": {
+   "day": "2031-04-04",
+   "at": "2031-04-04T10:11:00+02:00",
+   "name": "Chicken breast, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 180,
+   "unit": "g",
+   "weight_mg": 180000,
+   "energy_cal": 297000,
+   "protein_mg": 55800,
+   "carbs_mg": 0,
+   "fat_mg": 6480,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00288",
+  "rev": 288,
+  "deleted": false,
+  "data": {
+   "day": "2031-04-04",
+   "at": "2031-04-04T13:12:00+02:00",
+   "name": "Dinner out",
+   "brand": null,
+   "source": "quick_add",
+   "amount": null,
+   "unit": null,
+   "weight_mg": null,
+   "energy_cal": 845000,
+   "protein_mg": null,
+   "carbs_mg": null,
+   "fat_mg": null,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "weigh_in",
+  "id": "made-up-00289",
+  "rev": 289,
+  "deleted": false,
+  "data": {
+   "day": "2031-04-04",
+   "at": "2031-04-04T06:45:00+02:00",
+   "weight_g": 81306
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00290",
+  "rev": 290,
+  "deleted": false,
+  "data": {
+   "day": "2031-04-04",
+   "weight_g": 80970
+  }
+ },
+ {
+  "kind": "expenditure_day",
+  "id": "made-up-00291",
+  "rev": 291,
+  "deleted": false,
+  "data": {
+   "day": "2031-04-04",
+   "energy_cal": 2413754
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00292",
+  "rev": 292,
+  "deleted": false,
+  "data": {
+   "day": "2031-04-05",
+   "at": "2031-04-05T07:10:00+02:00",
+   "name": "Chicken breast, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 180,
+   "unit": "g",
+   "weight_mg": 180000,
+   "energy_cal": 297000,
+   "protein_mg": 55800,
+   "carbs_mg": 0,
+   "fat_mg": 6480,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00293",
+  "rev": 293,
+  "deleted": false,
+  "data": {
+   "day": "2031-04-05",
+   "at": "2031-04-05T10:11:00+02:00",
+   "name": "Protein shake",
+   "brand": "Made-up Foods",
+   "source": "custom",
+   "amount": 1,
+   "unit": "scoop",
+   "weight_mg": 31000,
+   "energy_cal": 121333,
+   "protein_mg": 24333,
+   "carbs_mg": 2667,
+   "fat_mg": 1333,
+   "fiber_mg": null
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00294",
+  "rev": 294,
+  "deleted": false,
+  "data": {
+   "day": "2031-04-05",
+   "at": "2031-04-05T13:12:00+02:00",
+   "name": "Rolled oats",
+   "brand": "Example Mills",
+   "source": "usda",
+   "amount": 60,
+   "unit": "g",
+   "weight_mg": 60000,
+   "energy_cal": 227400,
+   "protein_mg": 7900,
+   "carbs_mg": 40600,
+   "fat_mg": 3900,
+   "fiber_mg": 6100
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00295",
+  "rev": 295,
+  "deleted": false,
+  "data": {
+   "day": "2031-04-05",
+   "at": "2031-04-05T16:13:00+02:00",
+   "name": "Jasmine rice, cooked",
+   "brand": null,
+   "source": "usda",
+   "amount": 1.5,
+   "unit": "cup",
+   "weight_mg": 237000,
+   "energy_cal": 306915,
+   "protein_mg": 6399,
+   "carbs_mg": 66597,
+   "fat_mg": 711,
+   "fiber_mg": 948
+  }
+ },
+ {
+  "kind": "weight_trend_day",
+  "id": "made-up-00296",
+  "rev": 296,
+  "deleted": false,
+  "data": {
+   "day": "2031-04-05",
+   "weight_g": 80992
+  }
+ },
+ {
+  "kind": "expenditure_day",
+  "id": "made-up-00297",
+  "rev": 297,
+  "deleted": false,
+  "data": {
+   "day": "2031-04-05",
+   "energy_cal": 2448630
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00298",
+  "rev": 298,
+  "deleted": false,
+  "data": {
+   "day": "2031-04-06",
+   "at": "2031-04-06T00:10:00+02:00",
+   "name": "Crème brûlée yogurt",
+   "brand": "Sample Dairy",
+   "source": "open_food_facts",
+   "amount": 1,
+   "unit": "pot",
+   "weight_mg": 150000,
+   "energy_cal": 142500,
+   "protein_mg": 10050,
+   "carbs_mg": 17250,
+   "fat_mg": 3150,
+   "fiber_mg": 0
+  }
+ },
+ {
+  "kind": "food_entry",
+  "id": "made-up-00299",
+  "rev": 299,
+  "deleted": false,
+  "data": {
+   "day": "2031-04-04",
+   "at": "2031-04-04T05:30:00+02:00",
+   "name": "Rolled oats",
+   "brand": null,
+   "source": "usda",
+   "amount": 0.5,
+   "unit": "cup",
+   "weight_mg": 40500,
+   "energy_cal": 153495,
+   "protein_mg": 5333,
+   "carbs_mg": 27405,
+   "fat_mg": 2633,
+   "fiber_mg": 4118
+  }
+ }
+]

@@ -1,0 +1,1755 @@
+{
+ "now": "2031-04-05T22:30:00Z",
+ "phone_time": "2031-04-06T00:30:00+02:00",
+ "last_rev": 299,
+ "answers": {
+  "get_overview": {
+   "today": "2031-04-06",
+   "goal": {
+    "phase": "bulk",
+    "since": "2031-03-10",
+    "weekly_change": {
+     "value": 0.5,
+     "unit": "lb"
+    },
+    "goal_weight": null
+   },
+   "targets": {
+    "effective_from": "2031-03-24",
+    "every_day": {
+     "energy_kcal": 2800,
+     "protein_g": 175.0,
+     "carbs_g": 340.0,
+     "fat_g": 80.0,
+     "fiber_g": 35.0
+    },
+    "training_day": {
+     "energy_kcal": 2950,
+     "protein_g": 175.0,
+     "carbs_g": 377.5,
+     "fat_g": 80.0,
+     "fiber_g": 35.0
+    },
+    "rest_day": {
+     "energy_kcal": 2600,
+     "protein_g": 175.0,
+     "carbs_g": 290.0,
+     "fat_g": 80.0,
+     "fiber_g": 35.0
+    }
+   },
+   "preferences": {
+    "weight_unit": "lb",
+    "week_starts_on": "sunday"
+   },
+   "food": {
+    "today": {
+     "date": "2031-04-06",
+     "status": "logged",
+     "in_progress": true,
+     "entries": 1,
+     "energy_kcal": 143,
+     "protein_g": 10.1,
+     "carbs_g": 17.3,
+     "fat_g": 3.2,
+     "fiber_g": 0.0
+    },
+    "last_7_days": {
+     "from": "2031-03-30",
+     "to": "2031-04-05",
+     "days_counted": 6,
+     "days_missing": 1,
+     "days_partial": 0,
+     "average_per_day": {
+      "energy_kcal": 1036,
+      "protein_g": 42.9,
+      "carbs_g": 59.9,
+      "fat_g": 5.8,
+      "fiber_g": 5.1
+     }
+    },
+    "last_28_days": {
+     "from": "2031-03-09",
+     "to": "2031-04-05",
+     "days_counted": 24,
+     "days_missing": 3,
+     "days_partial": 1,
+     "average_per_day": {
+      "energy_kcal": 1400,
+      "protein_g": 69.7,
+      "carbs_g": 86.5,
+      "fat_g": 9.8,
+      "fiber_g": 5.4
+     }
+    }
+   },
+   "estimated_calories_burned": {
+    "date": "2031-04-05",
+    "energy_kcal": 2449
+   },
+   "weight": {
+    "unit": "lb",
+    "last_weigh_in": {
+     "at": "2031-04-04T06:45:00+02:00",
+     "weight": 179.2
+    },
+    "trend": {
+     "date": "2031-04-05",
+     "weight": 178.6,
+     "change_7_days": 0.4,
+     "change_28_days": 1.0
+    }
+   }
+  },
+  "get_nutrition_by_day": {
+   "days": [
+    {
+     "date": "2031-03-24",
+     "status": "logged",
+     "entries": 5,
+     "energy_kcal": 1633,
+     "protein_g": 98.1,
+     "carbs_g": 60.5,
+     "fat_g": 14.9,
+     "fiber_g": 6.1,
+     "entries_without_a_value": {
+      "protein_g": 1,
+      "carbs_g": 1,
+      "fat_g": 1,
+      "fiber_g": 2
+     }
+    },
+    {
+     "date": "2031-03-25",
+     "status": "missing",
+     "entries": 0,
+     "energy_kcal": null,
+     "protein_g": null,
+     "carbs_g": null,
+     "fat_g": null,
+     "fiber_g": null
+    },
+    {
+     "date": "2031-03-26",
+     "status": "logged",
+     "entries": 6,
+     "energy_kcal": 1940,
+     "protein_g": 104.5,
+     "carbs_g": 127.1,
+     "fat_g": 15.6,
+     "fiber_g": 7.0,
+     "entries_without_a_value": {
+      "protein_g": 1,
+      "carbs_g": 1,
+      "fat_g": 1,
+      "fiber_g": 2
+     }
+    },
+    {
+     "date": "2031-03-27",
+     "status": "partial",
+     "entries": 2,
+     "energy_kcal": 1152,
+     "protein_g": 6.4,
+     "carbs_g": 66.6,
+     "fat_g": 0.7,
+     "fiber_g": 0.9,
+     "entries_without_a_value": {
+      "protein_g": 1,
+      "carbs_g": 1,
+      "fat_g": 1,
+      "fiber_g": 1
+     }
+    },
+    {
+     "date": "2031-03-28",
+     "status": "logged",
+     "entries": 5,
+     "energy_kcal": 1798,
+     "protein_g": 94.4,
+     "carbs_g": 109.9,
+     "fat_g": 12.4,
+     "fiber_g": 7.0,
+     "entries_without_a_value": {
+      "protein_g": 1,
+      "carbs_g": 1,
+      "fat_g": 1,
+      "fiber_g": 2
+     }
+    },
+    {
+     "date": "2031-03-29",
+     "status": "logged",
+     "entries": 5,
+     "energy_kcal": 1713,
+     "protein_g": 96.6,
+     "carbs_g": 86.5,
+     "fat_g": 11.7,
+     "fiber_g": 0.9,
+     "entries_without_a_value": {
+      "protein_g": 1,
+      "carbs_g": 1,
+      "fat_g": 1,
+      "fiber_g": 2
+     }
+    },
+    {
+     "date": "2031-03-30",
+     "status": "logged",
+     "entries": 4,
+     "energy_kcal": 1501,
+     "protein_g": 38.6,
+     "carbs_g": 109.9,
+     "fat_g": 5.9,
+     "fiber_g": 7.0,
+     "entries_without_a_value": {
+      "protein_g": 1,
+      "carbs_g": 1,
+      "fat_g": 1,
+      "fiber_g": 2
+     }
+    },
+    {
+     "date": "2031-03-31",
+     "status": "logged",
+     "entries": 2,
+     "energy_kcal": 966,
+     "protein_g": 24.3,
+     "carbs_g": 2.7,
+     "fat_g": 1.3,
+     "fiber_g": null,
+     "entries_without_a_value": {
+      "protein_g": 1,
+      "carbs_g": 1,
+      "fat_g": 1,
+      "fiber_g": 2
+     }
+    },
+    {
+     "date": "2031-04-01",
+     "status": "missing",
+     "entries": 0,
+     "energy_kcal": null,
+     "protein_g": null,
+     "carbs_g": null,
+     "fat_g": null,
+     "fiber_g": null
+    },
+    {
+     "date": "2031-04-02",
+     "status": "fasted",
+     "entries": 0,
+     "energy_kcal": 0,
+     "protein_g": 0.0,
+     "carbs_g": 0.0,
+     "fat_g": 0.0,
+     "fiber_g": 0.0
+    },
+    {
+     "date": "2031-04-03",
+     "status": "logged",
+     "entries": 3,
+     "energy_kcal": 1194,
+     "protein_g": 32.2,
+     "carbs_g": 43.3,
+     "fat_g": 5.2,
+     "fiber_g": 6.1,
+     "entries_without_a_value": {
+      "protein_g": 1,
+      "carbs_g": 1,
+      "fat_g": 1,
+      "fiber_g": 2
+     }
+    },
+    {
+     "date": "2031-04-04",
+     "status": "logged",
+     "entries": 4,
+     "energy_kcal": 1602,
+     "protein_g": 67.5,
+     "carbs_g": 94.0,
+     "fat_g": 9.8,
+     "fiber_g": 5.1,
+     "entries_without_a_value": {
+      "protein_g": 1,
+      "carbs_g": 1,
+      "fat_g": 1,
+      "fiber_g": 1
+     }
+    },
+    {
+     "date": "2031-04-05",
+     "status": "logged",
+     "entries": 4,
+     "energy_kcal": 953,
+     "protein_g": 94.4,
+     "carbs_g": 109.9,
+     "fat_g": 12.4,
+     "fiber_g": 7.0,
+     "entries_without_a_value": {
+      "fiber_g": 1
+     }
+    },
+    {
+     "date": "2031-04-06",
+     "status": "logged",
+     "in_progress": true,
+     "entries": 1,
+     "energy_kcal": 143,
+     "protein_g": 10.1,
+     "carbs_g": 17.3,
+     "fat_g": 3.2,
+     "fiber_g": 0.0
+    }
+   ],
+   "whole_range": {
+    "days_counted": 10,
+    "days_missing": 2,
+    "days_partial": 1,
+    "average_per_day": {
+     "energy_kcal": 1330,
+     "protein_g": 65.1,
+     "carbs_g": 74.4,
+     "fat_g": 8.9,
+     "fiber_g": 5.2
+    }
+   },
+   "targets_in_force": [
+    {
+     "effective_from": "2031-03-24",
+     "every_day": {
+      "energy_kcal": 2800,
+      "protein_g": 175.0,
+      "carbs_g": 340.0,
+      "fat_g": 80.0,
+      "fiber_g": 35.0
+     },
+     "training_day": {
+      "energy_kcal": 2950,
+      "protein_g": 175.0,
+      "carbs_g": 377.5,
+      "fat_g": 80.0,
+      "fiber_g": 35.0
+     },
+     "rest_day": {
+      "energy_kcal": 2600,
+      "protein_g": 175.0,
+      "carbs_g": 290.0,
+      "fat_g": 80.0,
+      "fiber_g": 35.0
+     }
+    }
+   ]
+  },
+  "get_nutrition_by_week": {
+   "weeks": [
+    {
+     "week_of": "2031-03-02",
+     "from": "2031-03-05",
+     "to": "2031-03-08",
+     "days_counted": 4,
+     "days_missing": 0,
+     "days_partial": 0,
+     "average_per_day": {
+      "energy_kcal": 1554,
+      "protein_g": 74.2,
+      "carbs_g": 74.4,
+      "fat_g": 10.7,
+      "fiber_g": 5.0
+     }
+    },
+    {
+     "week_of": "2031-03-09",
+     "from": "2031-03-09",
+     "to": "2031-03-15",
+     "days_counted": 6,
+     "days_missing": 1,
+     "days_partial": 0,
+     "average_per_day": {
+      "energy_kcal": 1592,
+      "protein_g": 76.1,
+      "carbs_g": 82.8,
+      "fat_g": 10.3,
+      "fiber_g": 4.7
+     }
+    },
+    {
+     "week_of": "2031-03-16",
+     "from": "2031-03-16",
+     "to": "2031-03-22",
+     "days_counted": 7,
+     "days_missing": 0,
+     "days_partial": 0,
+     "average_per_day": {
+      "energy_kcal": 1465,
+      "protein_g": 74.7,
+      "carbs_g": 110.7,
+      "fat_g": 11.0,
+      "fiber_g": 6.2
+     }
+    },
+    {
+     "week_of": "2031-03-23",
+     "from": "2031-03-23",
+     "to": "2031-03-29",
+     "days_counted": 5,
+     "days_missing": 1,
+     "days_partial": 1,
+     "average_per_day": {
+      "energy_kcal": 1515,
+      "protein_g": 87.2,
+      "carbs_g": 88.9,
+      "fat_g": 12.6,
+      "fiber_g": 5.4
+     }
+    },
+    {
+     "week_of": "2031-03-30",
+     "from": "2031-03-30",
+     "to": "2031-04-05",
+     "days_counted": 6,
+     "days_missing": 1,
+     "days_partial": 0,
+     "average_per_day": {
+      "energy_kcal": 1036,
+      "protein_g": 42.9,
+      "carbs_g": 59.9,
+      "fat_g": 5.8,
+      "fiber_g": 5.1
+     }
+    },
+    {
+     "week_of": "2031-04-06",
+     "from": "2031-04-06",
+     "to": "2031-04-06",
+     "days_counted": 0,
+     "days_missing": 0,
+     "days_partial": 0,
+     "average_per_day": {
+      "energy_kcal": null,
+      "protein_g": null,
+      "carbs_g": null,
+      "fat_g": null,
+      "fiber_g": null
+     }
+    }
+   ],
+   "whole_range": {
+    "days_counted": 28,
+    "days_missing": 3,
+    "days_partial": 1,
+    "average_per_day": {
+     "energy_kcal": 1422,
+     "protein_g": 70.3,
+     "carbs_g": 84.8,
+     "fat_g": 10.0,
+     "fiber_g": 5.3
+    }
+   },
+   "targets_in_force": [
+    {
+     "effective_from": "2031-01-05",
+     "every_day": {
+      "energy_kcal": 2100,
+      "protein_g": 170.0,
+      "carbs_g": 200.0,
+      "fat_g": 65.0,
+      "fiber_g": 30.0
+     }
+    },
+    {
+     "effective_from": "2031-03-10",
+     "every_day": {
+      "energy_kcal": 2750,
+      "protein_g": 175.0,
+      "carbs_g": 330.0,
+      "fat_g": 80.0,
+      "fiber_g": null
+     }
+    },
+    {
+     "effective_from": "2031-03-24",
+     "every_day": {
+      "energy_kcal": 2800,
+      "protein_g": 175.0,
+      "carbs_g": 340.0,
+      "fat_g": 80.0,
+      "fiber_g": 35.0
+     },
+     "training_day": {
+      "energy_kcal": 2950,
+      "protein_g": 175.0,
+      "carbs_g": 377.5,
+      "fat_g": 80.0,
+      "fiber_g": 35.0
+     },
+     "rest_day": {
+      "energy_kcal": 2600,
+      "protein_g": 175.0,
+      "carbs_g": 290.0,
+      "fat_g": 80.0,
+      "fiber_g": 35.0
+     }
+    }
+   ]
+  },
+  "search_oats": {
+   "found": 29,
+   "entries": [
+    {
+     "date": "2031-04-05",
+     "at": "2031-04-05T13:12:00+02:00",
+     "name": "Rolled oats",
+     "brand": "Example Mills",
+     "source": "usda",
+     "amount": 60,
+     "unit": "g",
+     "weight_g": 60.0,
+     "energy_kcal": 227,
+     "protein_g": 7.9,
+     "carbs_g": 40.6,
+     "fat_g": 3.9,
+     "fiber_g": 6.1
+    },
+    {
+     "date": "2031-04-04",
+     "at": "2031-04-04T05:30:00+02:00",
+     "name": "Rolled oats",
+     "brand": null,
+     "source": "usda",
+     "amount": 0.5,
+     "unit": "cup",
+     "weight_g": 40.5,
+     "energy_kcal": 153,
+     "protein_g": 5.3,
+     "carbs_g": 27.4,
+     "fat_g": 2.6,
+     "fiber_g": 4.1
+    },
+    {
+     "date": "2031-04-03",
+     "at": "2031-04-03T10:11:00+02:00",
+     "name": "Rolled oats",
+     "brand": "Example Mills",
+     "source": "usda",
+     "amount": 60,
+     "unit": "g",
+     "weight_g": 60.0,
+     "energy_kcal": 227,
+     "protein_g": 7.9,
+     "carbs_g": 40.6,
+     "fat_g": 3.9,
+     "fiber_g": 6.1
+    },
+    {
+     "date": "2031-03-30",
+     "at": "2031-03-30T10:11:00+02:00",
+     "name": "Rolled oats",
+     "brand": "Example Mills",
+     "source": "usda",
+     "amount": 60,
+     "unit": "g",
+     "weight_g": 60.0,
+     "energy_kcal": 227,
+     "protein_g": 7.9,
+     "carbs_g": 40.6,
+     "fat_g": 3.9,
+     "fiber_g": 6.1
+    },
+    {
+     "date": "2031-03-28",
+     "at": "2031-03-28T10:11:00+01:00",
+     "name": "Rolled oats",
+     "brand": "Example Mills",
+     "source": "usda",
+     "amount": 60,
+     "unit": "g",
+     "weight_g": 60.0,
+     "energy_kcal": 227,
+     "protein_g": 7.9,
+     "carbs_g": 40.6,
+     "fat_g": 3.9,
+     "fiber_g": 6.1
+    },
+    {
+     "date": "2031-03-26",
+     "at": "2031-03-26T16:13:00+01:00",
+     "name": "Rolled oats",
+     "brand": "Example Mills",
+     "source": "usda",
+     "amount": 60,
+     "unit": "g",
+     "weight_g": 60.0,
+     "energy_kcal": 227,
+     "protein_g": 7.9,
+     "carbs_g": 40.6,
+     "fat_g": 3.9,
+     "fiber_g": 6.1
+    },
+    {
+     "date": "2031-03-24",
+     "at": "2031-03-24T10:11:00+01:00",
+     "name": "Rolled oats",
+     "brand": "Example Mills",
+     "source": "usda",
+     "amount": 60,
+     "unit": "g",
+     "weight_g": 60.0,
+     "energy_kcal": 227,
+     "protein_g": 7.9,
+     "carbs_g": 40.6,
+     "fat_g": 3.9,
+     "fiber_g": 6.1
+    },
+    {
+     "date": "2031-03-23",
+     "at": "2031-03-23T07:10:00+01:00",
+     "name": "Rolled oats",
+     "brand": "Example Mills",
+     "source": "usda",
+     "amount": 60,
+     "unit": "g",
+     "weight_g": 60.0,
+     "energy_kcal": 227,
+     "protein_g": 7.9,
+     "carbs_g": 40.6,
+     "fat_g": 3.9,
+     "fiber_g": 6.1
+    },
+    {
+     "date": "2031-03-22",
+     "at": "2031-03-22T22:15:00+01:00",
+     "name": "Rolled oats",
+     "brand": "Example Mills",
+     "source": "usda",
+     "amount": 60,
+     "unit": "g",
+     "weight_g": 60.0,
+     "energy_kcal": 227,
+     "protein_g": 7.9,
+     "carbs_g": 40.6,
+     "fat_g": 3.9,
+     "fiber_g": 6.1
+    },
+    {
+     "date": "2031-03-21",
+     "at": "2031-03-21T10:11:00+01:00",
+     "name": "Rolled oats",
+     "brand": "Example Mills",
+     "source": "usda",
+     "amount": 60,
+     "unit": "g",
+     "weight_g": 60.0,
+     "energy_kcal": 227,
+     "protein_g": 7.9,
+     "carbs_g": 40.6,
+     "fat_g": 3.9,
+     "fiber_g": 6.1
+    },
+    {
+     "date": "2031-03-20",
+     "at": "2031-03-20T13:12:00+01:00",
+     "name": "Rolled oats",
+     "brand": "Example Mills",
+     "source": "usda",
+     "amount": 60,
+     "unit": "g",
+     "weight_g": 60.0,
+     "energy_kcal": 227,
+     "protein_g": 7.9,
+     "carbs_g": 40.6,
+     "fat_g": 3.9,
+     "fiber_g": 6.1
+    },
+    {
+     "date": "2031-03-19",
+     "at": "2031-03-19T13:12:00+01:00",
+     "name": "Rolled oats",
+     "brand": "Example Mills",
+     "source": "usda",
+     "amount": 60,
+     "unit": "g",
+     "weight_g": 60.0,
+     "energy_kcal": 227,
+     "protein_g": 7.9,
+     "carbs_g": 40.6,
+     "fat_g": 3.9,
+     "fiber_g": 6.1
+    },
+    {
+     "date": "2031-03-17",
+     "at": "2031-03-17T07:10:00+01:00",
+     "name": "Rolled oats",
+     "brand": "Example Mills",
+     "source": "usda",
+     "amount": 60,
+     "unit": "g",
+     "weight_g": 60.0,
+     "energy_kcal": 227,
+     "protein_g": 7.9,
+     "carbs_g": 40.6,
+     "fat_g": 3.9,
+     "fiber_g": 6.1
+    },
+    {
+     "date": "2031-03-16",
+     "at": "2031-03-16T07:10:00+01:00",
+     "name": "Rolled oats",
+     "brand": "Example Mills",
+     "source": "usda",
+     "amount": 60,
+     "unit": "g",
+     "weight_g": 60.0,
+     "energy_kcal": 227,
+     "protein_g": 7.9,
+     "carbs_g": 40.6,
+     "fat_g": 3.9,
+     "fiber_g": 6.1
+    },
+    {
+     "date": "2031-03-15",
+     "at": "2031-03-15T07:10:00+01:00",
+     "name": "Rolled oats",
+     "brand": "Example Mills",
+     "source": "usda",
+     "amount": 60,
+     "unit": "g",
+     "weight_g": 60.0,
+     "energy_kcal": 227,
+     "protein_g": 7.9,
+     "carbs_g": 40.6,
+     "fat_g": 3.9,
+     "fiber_g": 6.1
+    },
+    {
+     "date": "2031-03-11",
+     "at": "2031-03-11T16:13:00+01:00",
+     "name": "Rolled oats",
+     "brand": "Example Mills",
+     "source": "usda",
+     "amount": 60,
+     "unit": "g",
+     "weight_g": 60.0,
+     "energy_kcal": 227,
+     "protein_g": 7.9,
+     "carbs_g": 40.6,
+     "fat_g": 3.9,
+     "fiber_g": 6.1
+    },
+    {
+     "date": "2031-03-10",
+     "at": "2031-03-10T22:15:00+01:00",
+     "name": "Rolled oats",
+     "brand": "Example Mills",
+     "source": "usda",
+     "amount": 60,
+     "unit": "g",
+     "weight_g": 60.0,
+     "energy_kcal": 227,
+     "protein_g": 7.9,
+     "carbs_g": 40.6,
+     "fat_g": 3.9,
+     "fiber_g": 6.1
+    },
+    {
+     "date": "2031-03-09",
+     "at": "2031-03-09T07:10:00+01:00",
+     "name": "Rolled oats",
+     "brand": "Example Mills",
+     "source": "usda",
+     "amount": 60,
+     "unit": "g",
+     "weight_g": 60.0,
+     "energy_kcal": 227,
+     "protein_g": 7.9,
+     "carbs_g": 40.6,
+     "fat_g": 3.9,
+     "fiber_g": 6.1
+    },
+    {
+     "date": "2031-03-07",
+     "at": "2031-03-07T19:14:00+01:00",
+     "name": "Rolled oats",
+     "brand": "Example Mills",
+     "source": "usda",
+     "amount": 60,
+     "unit": "g",
+     "weight_g": 60.0,
+     "energy_kcal": 227,
+     "protein_g": 7.9,
+     "carbs_g": 40.6,
+     "fat_g": 3.9,
+     "fiber_g": 6.1
+    },
+    {
+     "date": "2031-03-06",
+     "at": "2031-03-06T10:11:00+01:00",
+     "name": "Rolled oats",
+     "brand": "Example Mills",
+     "source": "usda",
+     "amount": 60,
+     "unit": "g",
+     "weight_g": 60.0,
+     "energy_kcal": 227,
+     "protein_g": 7.9,
+     "carbs_g": 40.6,
+     "fat_g": 3.9,
+     "fiber_g": 6.1
+    },
+    {
+     "date": "2031-03-05",
+     "at": "2031-03-05T07:10:00+01:00",
+     "name": "Rolled oats",
+     "brand": "Example Mills",
+     "source": "usda",
+     "amount": 60,
+     "unit": "g",
+     "weight_g": 60.0,
+     "energy_kcal": 227,
+     "protein_g": 7.9,
+     "carbs_g": 40.6,
+     "fat_g": 3.9,
+     "fiber_g": 6.1
+    },
+    {
+     "date": "2031-03-04",
+     "at": "2031-03-04T19:14:00+01:00",
+     "name": "Rolled oats",
+     "brand": "Example Mills",
+     "source": "usda",
+     "amount": 60,
+     "unit": "g",
+     "weight_g": 60.0,
+     "energy_kcal": 227,
+     "protein_g": 7.9,
+     "carbs_g": 40.6,
+     "fat_g": 3.9,
+     "fiber_g": 6.1
+    },
+    {
+     "date": "2031-03-03",
+     "at": "2031-03-03T10:11:00+01:00",
+     "name": "Rolled oats",
+     "brand": "Example Mills",
+     "source": "usda",
+     "amount": 60,
+     "unit": "g",
+     "weight_g": 60.0,
+     "energy_kcal": 227,
+     "protein_g": 7.9,
+     "carbs_g": 40.6,
+     "fat_g": 3.9,
+     "fiber_g": 6.1
+    },
+    {
+     "date": "2031-03-01",
+     "at": "2031-03-01T16:13:00+01:00",
+     "name": "Rolled oats",
+     "brand": "Example Mills",
+     "source": "usda",
+     "amount": 60,
+     "unit": "g",
+     "weight_g": 60.0,
+     "energy_kcal": 227,
+     "protein_g": 7.9,
+     "carbs_g": 40.6,
+     "fat_g": 3.9,
+     "fiber_g": 6.1
+    },
+    {
+     "date": "2031-02-28",
+     "at": "2031-02-28T19:14:00+01:00",
+     "name": "Rolled oats",
+     "brand": "Example Mills",
+     "source": "usda",
+     "amount": 60,
+     "unit": "g",
+     "weight_g": 60.0,
+     "energy_kcal": 227,
+     "protein_g": 7.9,
+     "carbs_g": 40.6,
+     "fat_g": 3.9,
+     "fiber_g": 6.1
+    },
+    {
+     "date": "2031-02-27",
+     "at": "2031-02-27T10:11:00+01:00",
+     "name": "Rolled oats",
+     "brand": "Example Mills",
+     "source": "usda",
+     "amount": 60,
+     "unit": "g",
+     "weight_g": 60.0,
+     "energy_kcal": 227,
+     "protein_g": 7.9,
+     "carbs_g": 40.6,
+     "fat_g": 3.9,
+     "fiber_g": 6.1
+    },
+    {
+     "date": "2031-02-26",
+     "at": "2031-02-26T07:10:00+01:00",
+     "name": "Rolled oats",
+     "brand": "Example Mills",
+     "source": "usda",
+     "amount": 60,
+     "unit": "g",
+     "weight_g": 60.0,
+     "energy_kcal": 227,
+     "protein_g": 7.9,
+     "carbs_g": 40.6,
+     "fat_g": 3.9,
+     "fiber_g": 6.1
+    },
+    {
+     "date": "2031-02-23",
+     "at": "2031-02-23T16:13:00+01:00",
+     "name": "Rolled oats",
+     "brand": "Example Mills",
+     "source": "usda",
+     "amount": 60,
+     "unit": "g",
+     "weight_g": 60.0,
+     "energy_kcal": 227,
+     "protein_g": 7.9,
+     "carbs_g": 40.6,
+     "fat_g": 3.9,
+     "fiber_g": 6.1
+    },
+    {
+     "date": "2031-02-21",
+     "at": "2031-02-21T16:13:00+01:00",
+     "name": "Rolled oats",
+     "brand": "Example Mills",
+     "source": "usda",
+     "amount": 60,
+     "unit": "g",
+     "weight_g": 60.0,
+     "energy_kcal": 227,
+     "protein_g": 7.9,
+     "carbs_g": 40.6,
+     "fat_g": 3.9,
+     "fiber_g": 6.1
+    }
+   ]
+  },
+  "search_creme_brulee": {
+   "found": 26,
+   "entries": [
+    {
+     "date": "2031-04-06",
+     "at": "2031-04-06T00:10:00+02:00",
+     "name": "Crème brûlée yogurt",
+     "brand": "Sample Dairy",
+     "source": "open_food_facts",
+     "amount": 1,
+     "unit": "pot",
+     "weight_g": 150.0,
+     "energy_kcal": 143,
+     "protein_g": 10.1,
+     "carbs_g": 17.3,
+     "fat_g": 3.2,
+     "fiber_g": 0.0
+    },
+    {
+     "date": "2031-03-29",
+     "at": "2031-03-29T16:13:00+01:00",
+     "name": "Crème brûlée yogurt",
+     "brand": "Sample Dairy",
+     "source": "open_food_facts",
+     "amount": 1,
+     "unit": "pot",
+     "weight_g": 150.0,
+     "energy_kcal": 143,
+     "protein_g": 10.1,
+     "carbs_g": 17.3,
+     "fat_g": 3.2,
+     "fiber_g": 0.0
+    },
+    {
+     "date": "2031-03-26",
+     "at": "2031-03-26T10:11:00+01:00",
+     "name": "Crème brûlée yogurt",
+     "brand": "Sample Dairy",
+     "source": "open_food_facts",
+     "amount": 1,
+     "unit": "pot",
+     "weight_g": 150.0,
+     "energy_kcal": 143,
+     "protein_g": 10.1,
+     "carbs_g": 17.3,
+     "fat_g": 3.2,
+     "fiber_g": 0.0
+    },
+    {
+     "date": "2031-03-24",
+     "at": "2031-03-24T19:14:00+01:00",
+     "name": "Crème brûlée yogurt",
+     "brand": "Sample Dairy",
+     "source": "open_food_facts",
+     "amount": 1,
+     "unit": "pot",
+     "weight_g": 150.0,
+     "energy_kcal": 143,
+     "protein_g": 10.1,
+     "carbs_g": 17.3,
+     "fat_g": 3.2,
+     "fiber_g": 0.0
+    },
+    {
+     "date": "2031-03-23",
+     "at": "2031-03-23T13:12:00+01:00",
+     "name": "Crème brûlée yogurt",
+     "brand": "Sample Dairy",
+     "source": "open_food_facts",
+     "amount": 1,
+     "unit": "pot",
+     "weight_g": 150.0,
+     "energy_kcal": 143,
+     "protein_g": 10.1,
+     "carbs_g": 17.3,
+     "fat_g": 3.2,
+     "fiber_g": 0.0
+    },
+    {
+     "date": "2031-03-22",
+     "at": "2031-03-22T13:12:00+01:00",
+     "name": "Crème brûlée yogurt",
+     "brand": "Sample Dairy",
+     "source": "open_food_facts",
+     "amount": 1,
+     "unit": "pot",
+     "weight_g": 150.0,
+     "energy_kcal": 143,
+     "protein_g": 10.1,
+     "carbs_g": 17.3,
+     "fat_g": 3.2,
+     "fiber_g": 0.0
+    },
+    {
+     "date": "2031-03-21",
+     "at": "2031-03-21T19:14:00+01:00",
+     "name": "Crème brûlée yogurt",
+     "brand": "Sample Dairy",
+     "source": "open_food_facts",
+     "amount": 1,
+     "unit": "pot",
+     "weight_g": 150.0,
+     "energy_kcal": 143,
+     "protein_g": 10.1,
+     "carbs_g": 17.3,
+     "fat_g": 3.2,
+     "fiber_g": 0.0
+    },
+    {
+     "date": "2031-03-19",
+     "at": "2031-03-19T16:13:00+01:00",
+     "name": "Crème brûlée yogurt",
+     "brand": "Sample Dairy",
+     "source": "open_food_facts",
+     "amount": 1,
+     "unit": "pot",
+     "weight_g": 150.0,
+     "energy_kcal": 143,
+     "protein_g": 10.1,
+     "carbs_g": 17.3,
+     "fat_g": 3.2,
+     "fiber_g": 0.0
+    },
+    {
+     "date": "2031-03-13",
+     "at": "2031-03-13T19:14:00+01:00",
+     "name": "Crème brûlée yogurt",
+     "brand": "Sample Dairy",
+     "source": "open_food_facts",
+     "amount": 1,
+     "unit": "pot",
+     "weight_g": 150.0,
+     "energy_kcal": 143,
+     "protein_g": 10.1,
+     "carbs_g": 17.3,
+     "fat_g": 3.2,
+     "fiber_g": 0.0
+    },
+    {
+     "date": "2031-03-10",
+     "at": "2031-03-10T19:14:00+01:00",
+     "name": "Crème brûlée yogurt",
+     "brand": "Sample Dairy",
+     "source": "open_food_facts",
+     "amount": 1,
+     "unit": "pot",
+     "weight_g": 150.0,
+     "energy_kcal": 143,
+     "protein_g": 10.1,
+     "carbs_g": 17.3,
+     "fat_g": 3.2,
+     "fiber_g": 0.0
+    },
+    {
+     "date": "2031-03-09",
+     "at": "2031-03-09T16:13:00+01:00",
+     "name": "Crème brûlée yogurt",
+     "brand": "Sample Dairy",
+     "source": "open_food_facts",
+     "amount": 1,
+     "unit": "pot",
+     "weight_g": 150.0,
+     "energy_kcal": 143,
+     "protein_g": 10.1,
+     "carbs_g": 17.3,
+     "fat_g": 3.2,
+     "fiber_g": 0.0
+    },
+    {
+     "date": "2031-03-08",
+     "at": "2031-03-08T16:13:00+01:00",
+     "name": "Crème brûlée yogurt",
+     "brand": "Sample Dairy",
+     "source": "open_food_facts",
+     "amount": 1,
+     "unit": "pot",
+     "weight_g": 150.0,
+     "energy_kcal": 143,
+     "protein_g": 10.1,
+     "carbs_g": 17.3,
+     "fat_g": 3.2,
+     "fiber_g": 0.0
+    },
+    {
+     "date": "2031-03-07",
+     "at": "2031-03-07T07:10:00+01:00",
+     "name": "Crème brûlée yogurt",
+     "brand": "Sample Dairy",
+     "source": "open_food_facts",
+     "amount": 1,
+     "unit": "pot",
+     "weight_g": 150.0,
+     "energy_kcal": 143,
+     "protein_g": 10.1,
+     "carbs_g": 17.3,
+     "fat_g": 3.2,
+     "fiber_g": 0.0
+    },
+    {
+     "date": "2031-03-04",
+     "at": "2031-03-04T07:10:00+01:00",
+     "name": "Crème brûlée yogurt",
+     "brand": "Sample Dairy",
+     "source": "open_food_facts",
+     "amount": 1,
+     "unit": "pot",
+     "weight_g": 150.0,
+     "energy_kcal": 143,
+     "protein_g": 10.1,
+     "carbs_g": 17.3,
+     "fat_g": 3.2,
+     "fiber_g": 0.0
+    },
+    {
+     "date": "2031-03-03",
+     "at": "2031-03-03T07:10:00+01:00",
+     "name": "Crème brûlée yogurt",
+     "brand": "Sample Dairy",
+     "source": "open_food_facts",
+     "amount": 1,
+     "unit": "pot",
+     "weight_g": 150.0,
+     "energy_kcal": 143,
+     "protein_g": 10.1,
+     "carbs_g": 17.3,
+     "fat_g": 3.2,
+     "fiber_g": 0.0
+    },
+    {
+     "date": "2031-03-02",
+     "at": "2031-03-02T13:12:00+01:00",
+     "name": "Crème brûlée yogurt",
+     "brand": "Sample Dairy",
+     "source": "open_food_facts",
+     "amount": 1,
+     "unit": "pot",
+     "weight_g": 150.0,
+     "energy_kcal": 143,
+     "protein_g": 10.1,
+     "carbs_g": 17.3,
+     "fat_g": 3.2,
+     "fiber_g": 0.0
+    },
+    {
+     "date": "2031-03-01",
+     "at": "2031-03-01T13:12:00+01:00",
+     "name": "Crème brûlée yogurt",
+     "brand": "Sample Dairy",
+     "source": "open_food_facts",
+     "amount": 1,
+     "unit": "pot",
+     "weight_g": 150.0,
+     "energy_kcal": 143,
+     "protein_g": 10.1,
+     "carbs_g": 17.3,
+     "fat_g": 3.2,
+     "fiber_g": 0.0
+    },
+    {
+     "date": "2031-02-28",
+     "at": "2031-02-28T07:10:00+01:00",
+     "name": "Crème brûlée yogurt",
+     "brand": "Sample Dairy",
+     "source": "open_food_facts",
+     "amount": 1,
+     "unit": "pot",
+     "weight_g": 150.0,
+     "energy_kcal": 143,
+     "protein_g": 10.1,
+     "carbs_g": 17.3,
+     "fat_g": 3.2,
+     "fiber_g": 0.0
+    },
+    {
+     "date": "2031-02-27",
+     "at": "2031-02-27T19:14:00+01:00",
+     "name": "Crème brûlée yogurt",
+     "brand": "Sample Dairy",
+     "source": "open_food_facts",
+     "amount": 1,
+     "unit": "pot",
+     "weight_g": 150.0,
+     "energy_kcal": 143,
+     "protein_g": 10.1,
+     "carbs_g": 17.3,
+     "fat_g": 3.2,
+     "fiber_g": 0.0
+    },
+    {
+     "date": "2031-02-26",
+     "at": "2031-02-26T19:14:00+01:00",
+     "name": "Crème brûlée yogurt",
+     "brand": "Sample Dairy",
+     "source": "open_food_facts",
+     "amount": 1,
+     "unit": "pot",
+     "weight_g": 150.0,
+     "energy_kcal": 143,
+     "protein_g": 10.1,
+     "carbs_g": 17.3,
+     "fat_g": 3.2,
+     "fiber_g": 0.0
+    },
+    {
+     "date": "2031-02-25",
+     "at": "2031-02-25T07:10:00+01:00",
+     "name": "Crème brûlée yogurt",
+     "brand": "Sample Dairy",
+     "source": "open_food_facts",
+     "amount": 1,
+     "unit": "pot",
+     "weight_g": 150.0,
+     "energy_kcal": 143,
+     "protein_g": 10.1,
+     "carbs_g": 17.3,
+     "fat_g": 3.2,
+     "fiber_g": 0.0
+    },
+    {
+     "date": "2031-02-24",
+     "at": "2031-02-24T13:12:00+01:00",
+     "name": "Crème brûlée yogurt",
+     "brand": "Sample Dairy",
+     "source": "open_food_facts",
+     "amount": 1,
+     "unit": "pot",
+     "weight_g": 150.0,
+     "energy_kcal": 143,
+     "protein_g": 10.1,
+     "carbs_g": 17.3,
+     "fat_g": 3.2,
+     "fiber_g": 0.0
+    },
+    {
+     "date": "2031-02-23",
+     "at": "2031-02-23T10:11:00+01:00",
+     "name": "Crème brûlée yogurt",
+     "brand": "Sample Dairy",
+     "source": "open_food_facts",
+     "amount": 1,
+     "unit": "pot",
+     "weight_g": 150.0,
+     "energy_kcal": 143,
+     "protein_g": 10.1,
+     "carbs_g": 17.3,
+     "fat_g": 3.2,
+     "fiber_g": 0.0
+    },
+    {
+     "date": "2031-02-22",
+     "at": "2031-02-22T16:13:00+01:00",
+     "name": "Crème brûlée yogurt",
+     "brand": "Sample Dairy",
+     "source": "open_food_facts",
+     "amount": 1,
+     "unit": "pot",
+     "weight_g": 150.0,
+     "energy_kcal": 143,
+     "protein_g": 10.1,
+     "carbs_g": 17.3,
+     "fat_g": 3.2,
+     "fiber_g": 0.0
+    },
+    {
+     "date": "2031-02-21",
+     "at": "2031-02-21T10:11:00+01:00",
+     "name": "Crème brûlée yogurt",
+     "brand": "Sample Dairy",
+     "source": "open_food_facts",
+     "amount": 1,
+     "unit": "pot",
+     "weight_g": 150.0,
+     "energy_kcal": 143,
+     "protein_g": 10.1,
+     "carbs_g": 17.3,
+     "fat_g": 3.2,
+     "fiber_g": 0.0
+    },
+    {
+     "date": "2031-02-20",
+     "at": "2031-02-20T16:13:00+01:00",
+     "name": "Crème brûlée yogurt",
+     "brand": "Sample Dairy",
+     "source": "open_food_facts",
+     "amount": 1,
+     "unit": "pot",
+     "weight_g": 150.0,
+     "energy_kcal": 143,
+     "protein_g": 10.1,
+     "carbs_g": 17.3,
+     "fat_g": 3.2,
+     "fiber_g": 0.0
+    }
+   ]
+  },
+  "search_one_day": {
+   "found": 4,
+   "entries": [
+    {
+     "date": "2031-04-04",
+     "at": "2031-04-04T13:12:00+02:00",
+     "name": "Dinner out",
+     "brand": null,
+     "source": "quick_add",
+     "amount": null,
+     "unit": null,
+     "weight_g": null,
+     "energy_kcal": 845,
+     "protein_g": null,
+     "carbs_g": null,
+     "fat_g": null,
+     "fiber_g": null
+    },
+    {
+     "date": "2031-04-04",
+     "at": "2031-04-04T10:11:00+02:00",
+     "name": "Chicken breast, cooked",
+     "brand": null,
+     "source": "usda",
+     "amount": 180,
+     "unit": "g",
+     "weight_g": 180.0,
+     "energy_kcal": 297,
+     "protein_g": 55.8,
+     "carbs_g": 0.0,
+     "fat_g": 6.5,
+     "fiber_g": 0.0
+    },
+    {
+     "date": "2031-04-04",
+     "at": "2031-04-04T07:10:00+02:00",
+     "name": "Jasmine rice, cooked",
+     "brand": null,
+     "source": "usda",
+     "amount": 1.5,
+     "unit": "cup",
+     "weight_g": 237.0,
+     "energy_kcal": 307,
+     "protein_g": 6.4,
+     "carbs_g": 66.6,
+     "fat_g": 0.7,
+     "fiber_g": 0.9
+    },
+    {
+     "date": "2031-04-04",
+     "at": "2031-04-04T05:30:00+02:00",
+     "name": "Rolled oats",
+     "brand": null,
+     "source": "usda",
+     "amount": 0.5,
+     "unit": "cup",
+     "weight_g": 40.5,
+     "energy_kcal": 153,
+     "protein_g": 5.3,
+     "carbs_g": 27.4,
+     "fat_g": 2.6,
+     "fiber_g": 4.1
+    }
+   ]
+  },
+  "get_weight_trend": {
+   "unit": "lb",
+   "days_without_a_weigh_in": 11,
+   "days": [
+    {
+     "date": "2031-03-01",
+     "weigh_ins": [],
+     "trend": 177.3,
+     "estimated_kcal_burned": null
+    },
+    {
+     "date": "2031-03-02",
+     "weigh_ins": [
+      {
+       "at": "2031-03-02T06:45:00+01:00",
+       "weight": 178.4
+      }
+     ],
+     "trend": 177.4,
+     "estimated_kcal_burned": null
+    },
+    {
+     "date": "2031-03-03",
+     "weigh_ins": [
+      {
+       "at": "2031-03-03T06:45:00+01:00",
+       "weight": 176.9
+      }
+     ],
+     "trend": 177.3,
+     "estimated_kcal_burned": null
+    },
+    {
+     "date": "2031-03-04",
+     "weigh_ins": [
+      {
+       "at": "2031-03-04T06:45:00+01:00",
+       "weight": 177.6
+      }
+     ],
+     "trend": 177.4,
+     "estimated_kcal_burned": null
+    },
+    {
+     "date": "2031-03-05",
+     "weigh_ins": [],
+     "trend": 177.5,
+     "estimated_kcal_burned": null
+    },
+    {
+     "date": "2031-03-06",
+     "weigh_ins": [
+      {
+       "at": "2031-03-06T06:45:00+01:00",
+       "weight": 178.0
+      }
+     ],
+     "trend": 177.6,
+     "estimated_kcal_burned": 2475
+    },
+    {
+     "date": "2031-03-07",
+     "weigh_ins": [
+      {
+       "at": "2031-03-07T06:45:00+01:00",
+       "weight": 178.5
+      }
+     ],
+     "trend": 177.6,
+     "estimated_kcal_burned": 2395
+    },
+    {
+     "date": "2031-03-08",
+     "weigh_ins": [],
+     "trend": 177.6,
+     "estimated_kcal_burned": 2406
+    },
+    {
+     "date": "2031-03-09",
+     "weigh_ins": [
+      {
+       "at": "2031-03-09T06:45:00+01:00",
+       "weight": 176.9
+      }
+     ],
+     "trend": 177.7,
+     "estimated_kcal_burned": 2403
+    },
+    {
+     "date": "2031-03-10",
+     "weigh_ins": [
+      {
+       "at": "2031-03-10T06:45:00+01:00",
+       "weight": 178.5
+      }
+     ],
+     "trend": 177.7,
+     "estimated_kcal_burned": 2564
+    },
+    {
+     "date": "2031-03-11",
+     "weigh_ins": [
+      {
+       "at": "2031-03-11T06:45:00+01:00",
+       "weight": 179.0
+      }
+     ],
+     "trend": 177.7,
+     "estimated_kcal_burned": 2434
+    },
+    {
+     "date": "2031-03-12",
+     "weigh_ins": [],
+     "trend": 177.7,
+     "estimated_kcal_burned": 2424
+    },
+    {
+     "date": "2031-03-13",
+     "weigh_ins": [
+      {
+       "at": "2031-03-13T06:45:00+01:00",
+       "weight": 178.1
+      }
+     ],
+     "trend": 177.8,
+     "estimated_kcal_burned": 2517
+    },
+    {
+     "date": "2031-03-14",
+     "weigh_ins": [
+      {
+       "at": "2031-03-14T06:45:00+01:00",
+       "weight": 179.0
+      }
+     ],
+     "trend": 177.9,
+     "estimated_kcal_burned": 2426
+    },
+    {
+     "date": "2031-03-15",
+     "weigh_ins": [],
+     "trend": 177.9,
+     "estimated_kcal_burned": 2428
+    },
+    {
+     "date": "2031-03-16",
+     "weigh_ins": [
+      {
+       "at": "2031-03-16T06:45:00+01:00",
+       "weight": 177.0
+      }
+     ],
+     "trend": 177.9,
+     "estimated_kcal_burned": 2537
+    },
+    {
+     "date": "2031-03-17",
+     "weigh_ins": [
+      {
+       "at": "2031-03-17T06:45:00+01:00",
+       "weight": 177.2
+      }
+     ],
+     "trend": 177.9,
+     "estimated_kcal_burned": 2465
+    },
+    {
+     "date": "2031-03-18",
+     "weigh_ins": [
+      {
+       "at": "2031-03-18T06:45:00+01:00",
+       "weight": 178.8
+      }
+     ],
+     "trend": 178.0,
+     "estimated_kcal_burned": 2557
+    },
+    {
+     "date": "2031-03-19",
+     "weigh_ins": [],
+     "trend": 178.0,
+     "estimated_kcal_burned": 2559
+    },
+    {
+     "date": "2031-03-20",
+     "weigh_ins": [
+      {
+       "at": "2031-03-20T06:45:00+01:00",
+       "weight": 178.5
+      }
+     ],
+     "trend": 178.0,
+     "estimated_kcal_burned": 2460
+    },
+    {
+     "date": "2031-03-21",
+     "weigh_ins": [
+      {
+       "at": "2031-03-21T06:45:00+01:00",
+       "weight": 178.5
+      }
+     ],
+     "trend": 178.1,
+     "estimated_kcal_burned": 2402
+    },
+    {
+     "date": "2031-03-22",
+     "weigh_ins": [],
+     "trend": 178.0,
+     "estimated_kcal_burned": 2433
+    },
+    {
+     "date": "2031-03-23",
+     "weigh_ins": [
+      {
+       "at": "2031-03-23T06:45:00+01:00",
+       "weight": 179.4
+      }
+     ],
+     "trend": 178.1,
+     "estimated_kcal_burned": 2513
+    },
+    {
+     "date": "2031-03-24",
+     "weigh_ins": [
+      {
+       "at": "2031-03-24T06:45:00+01:00",
+       "weight": 179.2
+      }
+     ],
+     "trend": 178.1,
+     "estimated_kcal_burned": 2470
+    },
+    {
+     "date": "2031-03-25",
+     "weigh_ins": [
+      {
+       "at": "2031-03-25T06:45:00+01:00",
+       "weight": 178.2
+      }
+     ],
+     "trend": 178.1,
+     "estimated_kcal_burned": 2495
+    },
+    {
+     "date": "2031-03-26",
+     "weigh_ins": [],
+     "trend": 178.1,
+     "estimated_kcal_burned": 2534
+    },
+    {
+     "date": "2031-03-27",
+     "weigh_ins": [
+      {
+       "at": "2031-03-27T06:45:00+01:00",
+       "weight": 177.2
+      }
+     ],
+     "trend": 178.1,
+     "estimated_kcal_burned": 2424
+    },
+    {
+     "date": "2031-03-28",
+     "weigh_ins": [
+      {
+       "at": "2031-03-28T06:45:00+01:00",
+       "weight": 178.4
+      }
+     ],
+     "trend": 178.2,
+     "estimated_kcal_burned": 2506
+    },
+    {
+     "date": "2031-03-29",
+     "weigh_ins": [
+      {
+       "at": "2031-03-29T20:05:00+01:00",
+       "weight": 180.2
+      }
+     ],
+     "trend": 178.2,
+     "estimated_kcal_burned": 2563
+    },
+    {
+     "date": "2031-03-30",
+     "weigh_ins": [
+      {
+       "at": "2031-03-30T06:45:00+02:00",
+       "weight": 178.2
+      }
+     ],
+     "trend": 178.2,
+     "estimated_kcal_burned": 2470
+    },
+    {
+     "date": "2031-03-31",
+     "weigh_ins": [
+      {
+       "at": "2031-03-31T06:45:00+02:00",
+       "weight": 178.1
+      }
+     ],
+     "trend": 178.2,
+     "estimated_kcal_burned": 2416
+    },
+    {
+     "date": "2031-04-01",
+     "weigh_ins": [
+      {
+       "at": "2031-04-01T06:45:00+02:00",
+       "weight": 177.9
+      }
+     ],
+     "trend": 178.3,
+     "estimated_kcal_burned": 2569
+    },
+    {
+     "date": "2031-04-02",
+     "weigh_ins": [],
+     "trend": 178.4,
+     "estimated_kcal_burned": 2443
+    },
+    {
+     "date": "2031-04-03",
+     "weigh_ins": [
+      {
+       "at": "2031-04-03T06:45:00+02:00",
+       "weight": 177.2
+      }
+     ],
+     "trend": 178.4,
+     "estimated_kcal_burned": 2483
+    },
+    {
+     "date": "2031-04-04",
+     "weigh_ins": [
+      {
+       "at": "2031-04-04T06:45:00+02:00",
+       "weight": 179.2
+      }
+     ],
+     "trend": 178.5,
+     "estimated_kcal_burned": 2414
+    },
+    {
+     "date": "2031-04-05",
+     "weigh_ins": [],
+     "trend": 178.6,
+     "estimated_kcal_burned": 2449
+    },
+    {
+     "date": "2031-04-06",
+     "weigh_ins": [],
+     "trend": null,
+     "estimated_kcal_burned": null
+    }
+   ]
+  }
+ }
+}

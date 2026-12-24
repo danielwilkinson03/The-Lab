@@ -1,0 +1,274 @@
+// What the phone calls. The phone holds the original; everything here is a copy.
+import {
+  FORMAT,
+  KINDS,
+  MAX_BODY_BYTES,
+  Refusal,
+  SECTIONS,
+  check,
+  finishBody,
+  offsetMinutes,
+  pairBody,
+  partBody,
+  readRecord,
+  sectionsBody,
+  startBody,
+} from './format';
+import { newSignInCode, revokeClaude } from './signin';
+import { type Env, type State, getState, isOn, log, sha256 } from './state';
+
+const MIN_SETUP_CODE_LENGTH = 26;
+
+export async function handlePhone(request: Request, env: Env): Promise<Response> {
+  const route = `${request.method} ${new URL(request.url).pathname}`;
+  let ok = false;
+  try {
+    const answer = await dispatch(route, request, env);
+    ok = true;
+    return json(200, answer);
+  } catch (error) {
+    if (error instanceof Refusal) return json(error.status, { error: error.code, message: error.message });
+    return json(500, { error: 'relay_failed', message: 'The relay could not finish this. Try again later.' });
+  } finally {
+    log(KNOWN_ROUTES.has(route) ? route : 'unknown route', ok);
+  }
+}
+
+const KNOWN_ROUTES = new Set([
+  'POST /sync/v1/pair',
+  'GET /sync/v1/status',
+  'PUT /sync/v1/sections',
+  'POST /sync/v1/start',
+  'POST /sync/v1/records',
+  'POST /sync/v1/finish',
+  'POST /sync/v1/sign-in-code',
+  'DELETE /sync/v1/copy',
+]);
+
+async function dispatch(route: string, request: Request, env: Env): Promise<object> {
+  if (!KNOWN_ROUTES.has(route)) throw new Refusal(404, 'not_found', 'No such address');
+  if (route === 'POST /sync/v1/pair') return pair(await readBody(request), env);
+
+  const keyHash = await sha256(/^Bearer (\S+)$/.exec(request.headers.get('Authorization') ?? '')?.[1] ?? '');
+  const state = await getState(env.DB);
+  if (route === 'DELETE /sync/v1/copy' && keyHash === state.disconnected_key_hash) return { disconnected: true };
+  if (state.key_hash === null || keyHash !== state.key_hash || (await wasReplaced(state, env))) {
+    throw new Refusal(401, 'not_connected', 'This phone is not connected to the relay');
+  }
+
+  switch (route) {
+    case 'GET /sync/v1/status':
+      return status(env, state);
+    case 'PUT /sync/v1/sections':
+      return setSections(await readBody(request), env, keyHash);
+    case 'POST /sync/v1/start':
+      return start(await readBody(request), env, keyHash);
+    case 'POST /sync/v1/records':
+      return savePart(await readBody(request), env, state);
+    case 'POST /sync/v1/finish':
+      return finish(await readBody(request), env, keyHash);
+    case 'POST /sync/v1/sign-in-code':
+      return newSignInCode(env, state.pairing_id!);
+    default:
+      return disconnect(env, keyHash);
+  }
+}
+
+/** A new setup code in the Cloudflare account cuts the old phone off at once, before it is even used. */
+async function wasReplaced(state: State, env: Env) {
+  return Boolean(env.SETUP_CODE) && (await sha256(env.SETUP_CODE!)) !== state.used_code_hash;
+}
+
+async function pair(body: unknown, env: Env) {
+  const { setup_code, phone_key } = check(pairBody, body);
+  const codeHash = await sha256(setup_code);
+  if (!env.SETUP_CODE || env.SETUP_CODE.length < MIN_SETUP_CODE_LENGTH || codeHash !== (await sha256(env.SETUP_CODE))) {
+    throw new Refusal(403, 'wrong_setup_code', 'That setup code is not valid');
+  }
+  const keyHash = await sha256(phone_key);
+  const pairingId = crypto.randomUUID();
+  const [saved] = await env.DB.batch([
+    env.DB.prepare(
+      `UPDATE state SET pairing_id = ?1, key_hash = ?2, used_code_hash = ?3, disconnected_key_hash = NULL,
+         nutrition_on = 0, weight_on = 0, goals_on = 0, ${FORGET_SYNC}
+       WHERE id = 1 AND used_code_hash IS NOT ?3`,
+    ).bind(pairingId, keyHash, codeHash),
+    env.DB.prepare('DELETE FROM records WHERE (SELECT pairing_id FROM state) = ?1').bind(pairingId),
+    env.DB.prepare('DELETE FROM sign_in_code WHERE pairing_id IS NOT (SELECT pairing_id FROM state)'),
+  ]);
+  if (saved!.meta.changes === 0) {
+    // Same code again: fine if it is this phone repeating itself after a lost answer.
+    if ((await getState(env.DB)).key_hash === keyHash) return { connected: true };
+    throw new Refusal(403, 'setup_code_used', 'That setup code was already used. Make a new one.');
+  }
+  await revokeClaude(env);
+  return { connected: true };
+}
+
+const CANCEL_SYNC = `sync_id = NULL, sync_from_rev = NULL, sync_to_rev = NULL, sync_started_at = NULL,
+  sync_utc_offset_minutes = NULL, parts_received = 0`;
+const FORGET_SYNC = `synced_rev = NULL, data_as_of = NULL, last_sync_id = NULL, ${CANCEL_SYNC}`;
+
+async function status(env: Env, state: State) {
+  const counts = await env.DB.prepare('SELECT kind, COUNT(*) AS n FROM records GROUP BY kind').all<{
+    kind: string;
+    n: number;
+  }>();
+  return {
+    format: FORMAT,
+    sections: Object.fromEntries(SECTIONS.map((section) => [section, isOn(state, section)])),
+    synced_rev: state.synced_rev,
+    data_as_of: state.data_as_of,
+    running_sync: state.sync_id && { sync_id: state.sync_id, parts_received: state.parts_received },
+    record_counts: Object.fromEntries(counts.results.map((row) => [row.kind, row.n])),
+  };
+}
+
+async function setSections(body: unknown, env: Env, keyHash: string) {
+  const wanted = check(sectionsBody, body);
+  const turnedOn = SECTIONS.map((s, i) => `(${s}_on = 0 AND ?${i + 2} = 1)`).join(' OR ');
+  const changed = SECTIONS.map((s, i) => `${s}_on <> ?${i + 2}`).join(' OR ');
+  const off = SECTIONS.filter((section) => !wanted[section]).flatMap((section) => KINDS[section]);
+  await env.DB.batch([
+    // Turning a kind on needs a full sync, because the phone has not been sending it.
+    env.DB.prepare(
+      `UPDATE state SET synced_rev = CASE WHEN ${turnedOn} THEN NULL ELSE synced_rev END,
+         nutrition_on = ?2, weight_on = ?3, goals_on = ?4, ${CANCEL_SYNC}
+       WHERE key_hash = ?1 AND (${changed})`,
+    ).bind(keyHash, Number(wanted.nutrition), Number(wanted.weight), Number(wanted.goals)),
+    env.DB.prepare(
+      'DELETE FROM records WHERE kind IN (SELECT value FROM json_each(?2)) AND (SELECT key_hash FROM state) = ?1',
+    ).bind(keyHash, JSON.stringify(off)),
+  ]);
+  return status(env, await getState(env.DB));
+}
+
+async function start(body: unknown, env: Env, keyHash: string) {
+  const sync = check(startBody, body);
+  if (sync.to_rev < sync.from_rev || (sync.mode === 'full' && sync.from_rev !== 0)) {
+    throw new Refusal(400, 'bad_request', 'from_rev and to_rev do not fit together');
+  }
+  const state = await getState(env.DB);
+  if (state.last_sync_id === sync.sync_id) throw new Refusal(409, 'sync_already_finished', 'Use a new sync_id');
+  if (state.sync_id === sync.sync_id) {
+    if (state.sync_from_rev !== sync.from_rev || state.sync_to_rev !== sync.to_rev) {
+      throw new Refusal(409, 'sync_changed', 'A sync keeps its revs when it resumes. Use a new sync_id');
+    }
+    return { sync_id: sync.sync_id, parts_received: state.parts_received };
+  }
+  const full = sync.mode === 'full';
+  const [saved] = await env.DB.batch([
+    env.DB.prepare(
+      `UPDATE state SET sync_id = ?2, sync_from_rev = ?3, sync_to_rev = ?4, sync_started_at = ?5,
+         sync_utc_offset_minutes = ?6, parts_received = 0, synced_rev = CASE WHEN ?7 THEN NULL ELSE synced_rev END
+       WHERE key_hash = ?1 AND (?7 OR synced_rev = ?3)`,
+    ).bind(
+      keyHash,
+      sync.sync_id,
+      sync.from_rev,
+      sync.to_rev,
+      new Date().toISOString(),
+      offsetMinutes(sync.phone_time),
+      Number(full),
+    ),
+    env.DB.prepare('DELETE FROM records WHERE ?2 AND (SELECT sync_id FROM state) = ?1').bind(
+      sync.sync_id,
+      Number(full),
+    ),
+  ]);
+  if (saved!.meta.changes === 0) {
+    throw new Refusal(409, 'full_sync_needed', 'The copy does not continue from from_rev. Send a full sync');
+  }
+  return { sync_id: sync.sync_id, parts_received: 0 };
+}
+
+async function savePart(body: unknown, env: Env, state: State) {
+  const part = check(partBody, body);
+  const records = part.records.map(readRecord);
+  requireRunning(state, part.sync_id);
+  for (const [index, record] of records.entries()) {
+    if (!isOn(state, record.section)) {
+      throw new Refusal(400, 'section_off', `records.${index} is a kind of data that is switched off`);
+    }
+    if (record.rev <= state.sync_from_rev! || record.rev > state.sync_to_rev!) {
+      throw new Refusal(400, 'rev_out_of_range', `records.${index}.rev is outside this sync`);
+    }
+  }
+  // The next part, or the last one again if its answer got lost.
+  if (part.part !== state.parts_received + 1 && part.part !== state.parts_received) {
+    throw new Refusal(409, 'wrong_part', `Expected part ${state.parts_received + 1}`);
+  }
+  // Every statement re-checks the sync, so nothing lands after a disconnect or a newer sync.
+  const running = '(SELECT sync_id FROM state) = ?2';
+  const [, , saved] = await env.DB.batch([
+    env.DB.prepare(
+      `INSERT INTO records (kind, id, rev, day, sort_at, search, data)
+       SELECT value ->> 'kind', value ->> 'id', value ->> 'rev', value ->> 'day', value ->> 'sort_at',
+         value ->> 'search', value ->> 'data'
+       FROM json_each(?1) WHERE ${running}
+       ON CONFLICT (kind, id) DO UPDATE SET rev = excluded.rev, day = excluded.day, sort_at = excluded.sort_at,
+         search = excluded.search, data = excluded.data
+       WHERE excluded.rev > records.rev`,
+    ).bind(JSON.stringify(records.flatMap((r) => r.row ?? [])), part.sync_id),
+    env.DB.prepare(
+      `DELETE FROM records WHERE (kind, id) IN (SELECT value ->> 'kind', value ->> 'id' FROM json_each(?1))
+         AND ${running}`,
+    ).bind(JSON.stringify(records.filter((r) => !r.row).map(({ kind, id }) => ({ kind, id }))), part.sync_id),
+    env.DB.prepare('UPDATE state SET parts_received = MAX(parts_received, ?1) WHERE sync_id = ?2').bind(
+      part.part,
+      part.sync_id,
+    ),
+  ]);
+  if (saved!.meta.changes === 0) requireRunning(await getState(env.DB), part.sync_id);
+  return { parts_received: part.part };
+}
+
+function requireRunning(state: State, syncId: string) {
+  if (state.sync_id !== syncId) throw new Refusal(409, 'sync_not_running', 'That sync is not running. Start a new one');
+}
+
+async function finish(body: unknown, env: Env, keyHash: string) {
+  const { sync_id, parts } = check(finishBody, body);
+  const saved = await env.DB.prepare(
+    `UPDATE state SET synced_rev = sync_to_rev, data_as_of = sync_started_at,
+       utc_offset_minutes = sync_utc_offset_minutes, last_sync_id = sync_id, ${CANCEL_SYNC}
+     WHERE key_hash = ?1 AND sync_id = ?2 AND parts_received = ?3`,
+  )
+    .bind(keyHash, sync_id, parts)
+    .run();
+  const state = await getState(env.DB);
+  if (saved.meta.changes === 0 && state.last_sync_id !== sync_id) {
+    requireRunning(state, sync_id);
+    throw new Refusal(409, 'parts_missing', `Only ${state.parts_received} parts arrived`);
+  }
+  return { synced_rev: state.synced_rev, data_as_of: state.data_as_of };
+}
+
+async function disconnect(env: Env, keyHash: string) {
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM records WHERE (SELECT key_hash FROM state) = ?1').bind(keyHash),
+    env.DB.prepare('DELETE FROM sign_in_code WHERE (SELECT key_hash FROM state) = ?1').bind(keyHash),
+    env.DB.prepare(
+      `UPDATE state SET pairing_id = NULL, key_hash = NULL, disconnected_key_hash = ?1,
+         nutrition_on = 0, weight_on = 0, goals_on = 0, utc_offset_minutes = 0, ${FORGET_SYNC}
+       WHERE key_hash = ?1`,
+    ).bind(keyHash),
+  ]);
+  await revokeClaude(env);
+  return { disconnected: true };
+}
+
+async function readBody(request: Request): Promise<unknown> {
+  const tooBig = () => new Refusal(413, 'too_big', 'Send smaller parts');
+  if (Number(request.headers.get('Content-Length') ?? 0) > MAX_BODY_BYTES) throw tooBig();
+  const body = await request.arrayBuffer();
+  if (body.byteLength > MAX_BODY_BYTES) throw tooBig();
+  try {
+    return JSON.parse(new TextDecoder().decode(body));
+  } catch {
+    throw new Refusal(400, 'bad_request', 'The body is not JSON');
+  }
+}
+
+const json = (status: number, body: object) =>
+  Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
