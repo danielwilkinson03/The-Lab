@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.ScanBarcodeScreenTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-24T22:04:41.488Z" hostname="runnervmdxvd2" time="26.602">
+<testsuite name="com.thelab.food.ScanBarcodeScreenTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-24T22:28:58.585Z" hostname="runnervmdxvd2" time="17.898">
   <properties/>
-  <testcase name="goingBackToTheCameraDoesNotWaitForASlowAnswer" classname="com.thelab.food.ScanBarcodeScreenTest" time="4.191"/>
-  <testcase name="anAnswerThatComesAfterLeavingOpensNothing" classname="com.thelab.food.ScanBarcodeScreenTest" time="0.187"/>
-  <testcase name="aStoreLabelSaysToSearchInstead" classname="com.thelab.food.ScanBarcodeScreenTest" time="0.31"/>
-  <testcase name="anUnknownBarcodeLeadsStraightToAddingTheFood" classname="com.thelab.food.ScanBarcodeScreenTest" time="0.271"/>
-  <testcase name="withoutAConnectionTheFoodCanStillBeAdded" classname="com.thelab.food.ScanBarcodeScreenTest" time="2.532"/>
-  <testcase name="theLightTurnsOnAndOff" classname="com.thelab.food.ScanBarcodeScreenTest" time="0.837"/>
-  <testcase name="tryingAgainWorksOnceThereIsAConnection" classname="com.thelab.food.ScanBarcodeScreenTest" time="1.355"/>
-  <testcase name="withoutTheCameraItExplainsAndTypingStillWorks" classname="com.thelab.food.ScanBarcodeScreenTest" time="2.046"/>
-  <testcase name="aFoodListThatCannotBeOpenedCanBeTriedAgain" classname="com.thelab.food.ScanBarcodeScreenTest" time="1.813"/>
-  <testcase name="aCameraThatFailsCanBeTriedAgain" classname="com.thelab.food.ScanBarcodeScreenTest" time="2.171"/>
-  <testcase name="aFoodOnThePhoneIsNeverLookedUpOnline" classname="com.thelab.food.ScanBarcodeScreenTest" time="0.238"/>
-  <testcase name="aNumberCanBeTyped" classname="com.thelab.food.ScanBarcodeScreenTest" time="6.074"/>
-  <testcase name="aTypedNumberSurvivesALostConnection" classname="com.thelab.food.ScanBarcodeScreenTest" time="3.76"/>
-  <testcase name="aKnownBarcodeOpensItsFoodOnce" classname="com.thelab.food.ScanBarcodeScreenTest" time="0.56"/>
-  <testcase name="whatIsFoundOnlineFillsInTheNewFood" classname="com.thelab.food.ScanBarcodeScreenTest" time="0.204"/>
+  <testcase name="goingBackToTheCameraDoesNotWaitForASlowAnswer" classname="com.thelab.food.ScanBarcodeScreenTest" time="3.803"/>
+  <testcase name="anAnswerThatComesAfterLeavingOpensNothing" classname="com.thelab.food.ScanBarcodeScreenTest" time="0.221"/>
+  <testcase name="aStoreLabelSaysToSearchInstead" classname="com.thelab.food.ScanBarcodeScreenTest" time="0.23"/>
+  <testcase name="anUnknownBarcodeLeadsStraightToAddingTheFood" classname="com.thelab.food.ScanBarcodeScreenTest" time="0.207"/>
+  <testcase name="withoutAConnectionTheFoodCanStillBeAdded" classname="com.thelab.food.ScanBarcodeScreenTest" time="1.417"/>
+  <testcase name="theLightTurnsOnAndOff" classname="com.thelab.food.ScanBarcodeScreenTest" time="0.414"/>
+  <testcase name="tryingAgainWorksOnceThereIsAConnection" classname="com.thelab.food.ScanBarcodeScreenTest" time="1.0"/>
+  <testcase name="withoutTheCameraItExplainsAndTypingStillWorks" classname="com.thelab.food.ScanBarcodeScreenTest" time="1.67"/>
+  <testcase name="aFoodListThatCannotBeOpenedCanBeTriedAgain" classname="com.thelab.food.ScanBarcodeScreenTest" time="1.289"/>
+  <testcase name="aCameraThatFailsCanBeTriedAgain" classname="com.thelab.food.ScanBarcodeScreenTest" time="1.071"/>
+  <testcase name="aFoodOnThePhoneIsNeverLookedUpOnline" classname="com.thelab.food.ScanBarcodeScreenTest" time="0.155"/>
+  <testcase name="aNumberCanBeTyped" classname="com.thelab.food.ScanBarcodeScreenTest" time="3.795"/>
+  <testcase name="aTypedNumberSurvivesALostConnection" classname="com.thelab.food.ScanBarcodeScreenTest" time="2.144"/>
+  <testcase name="aKnownBarcodeOpensItsFoodOnce" classname="com.thelab.food.ScanBarcodeScreenTest" time="0.329"/>
+  <testcase name="whatIsFoundOnlineFillsInTheNewFood" classname="com.thelab.food.ScanBarcodeScreenTest" time="0.102"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 

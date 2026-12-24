@@ -9,7 +9,7 @@ distributionUrl=https\://services.gradle.org/distributions/gradle-9.6.1-bin.zip
    with an older version. However, you may simply not be aware that a more
    recent version is available, and that is what this lint check helps find.
 
-/home/runner/work/The-Lab/The-Lab/app/src/main/AndroidManifest.xml:15: Warning: Expecting android:screenOrientation="unspecified" or "fullSensor" for this activity so the user can use the application in any orientation and provide a great experience on Chrome OS devices [LockedOrientationActivity]
+/home/runner/work/The-Lab/The-Lab/app/src/main/AndroidManifest.xml:17: Warning: Expecting android:screenOrientation="unspecified" or "fullSensor" for this activity so the user can use the application in any orientation and provide a great experience on Chrome OS devices [LockedOrientationActivity]
             android:screenOrientation="portrait"
             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -40,7 +40,7 @@ kotlinx-serialization = "1.11.0"
    MavenCentral dependency, and connects to the library every time, which
    makes it more flexible but also much slower.
 
-/home/runner/work/The-Lab/The-Lab/app/src/main/AndroidManifest.xml:15: Warning: Fixed screen orientations will be ignored in most cases, starting from Android 16. Android is moving toward a model where apps are expected to adapt to various orientations, display sizes, and aspect ratios. [DiscouragedApi]
+/home/runner/work/The-Lab/The-Lab/app/src/main/AndroidManifest.xml:17: Warning: Fixed screen orientations will be ignored in most cases, starting from Android 16. Android is moving toward a model where apps are expected to adapt to various orientations, display sizes, and aspect ratios. [DiscouragedApi]
             android:screenOrientation="portrait"
             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
