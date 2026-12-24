@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.custom.AsFoodTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-24T19:26:03.620Z" hostname="runnervmdxvd2" time="0.203">
+<testsuite name="com.thelab.food.custom.AsFoodTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-24T19:38:03.611Z" hostname="ip-10-0-129-177" time="0.22">
   <properties/>
-  <testcase name="anIngredientsAmountCanChangeWithoutItsFoodOrRoundingTwice" classname="com.thelab.food.custom.AsFoodTest" time="0.109"/>
-  <testcase name="caloriesThatDoNotFitTheMacrosArePointedOut" classname="com.thelab.food.custom.AsFoodTest" time="0.02"/>
-  <testcase name="aRecipeIsLoggedByItsCookedWeight" classname="com.thelab.food.custom.AsFoodTest" time="0.005"/>
-  <testcase name="aFoodWithoutAWeightIsOnlyMeasuredInServings" classname="com.thelab.food.custom.AsFoodTest" time="0.0"/>
-  <testcase name="amountsNeverReadAsAnotherNumber" classname="com.thelab.food.custom.AsFoodTest" time="0.036"/>
-  <testcase name="aDrinkIsMeasuredInMilliliters" classname="com.thelab.food.custom.AsFoodTest" time="0.0"/>
-  <testcase name="aServingIsTheSameWithAndWithoutACookedWeight" classname="com.thelab.food.custom.AsFoodTest" time="0.008"/>
+  <testcase name="anIngredientsAmountCanChangeWithoutItsFoodOrRoundingTwice" classname="com.thelab.food.custom.AsFoodTest" time="0.126"/>
+  <testcase name="caloriesThatDoNotFitTheMacrosArePointedOut" classname="com.thelab.food.custom.AsFoodTest" time="0.027"/>
+  <testcase name="aRecipeIsLoggedByItsCookedWeight" classname="com.thelab.food.custom.AsFoodTest" time="0.001"/>
+  <testcase name="aFoodWithoutAWeightIsOnlyMeasuredInServings" classname="com.thelab.food.custom.AsFoodTest" time="0.001"/>
+  <testcase name="amountsNeverReadAsAnotherNumber" classname="com.thelab.food.custom.AsFoodTest" time="0.033"/>
+  <testcase name="aDrinkIsMeasuredInMilliliters" classname="com.thelab.food.custom.AsFoodTest" time="0.001"/>
+  <testcase name="aServingIsTheSameWithAndWithoutACookedWeight" classname="com.thelab.food.custom.AsFoodTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
