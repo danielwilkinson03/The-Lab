@@ -19,15 +19,19 @@ def adb(*args, check=True, text=True):
     return subprocess.run(["adb", *args], check=check, capture_output=True, text=text, timeout=120).stdout
 
 
-def screen(attribute="text"):
-    """Every piece of text on screen, as (text, center x, center y). Picture buttons have a "content-desc" instead."""
+def nodes():
+    """Everything on screen, or nothing while the screen is busy."""
     adb("shell", "uiautomator", "dump", "/sdcard/screen.xml", check=False)
     try:
-        root = ET.fromstring(adb("exec-out", "cat", "/sdcard/screen.xml"))
+        return list(ET.fromstring(adb("exec-out", "cat", "/sdcard/screen.xml")).iter("node"))
     except (ET.ParseError, subprocess.CalledProcessError):
         return []
+
+
+def screen(attribute="text"):
+    """Every piece of text on screen, as (text, center x, center y). Picture buttons have a "content-desc" instead."""
     found = []
-    for node in root.iter("node"):
+    for node in nodes():
         if node.get(attribute):
             left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
             found.append((node.get(attribute), (left + right) // 2, (top + bottom) // 2))
@@ -62,6 +66,23 @@ def tap(item):
     adb("shell", "input", "tap", str(item[1]), str(item[2]))
 
 
+def tap_box(item):
+    """Taps a text box and waits until it takes typing. Letters sent earlier than that get lost."""
+    tap(item)
+
+    def is_ready(_):
+        return any(node.get("focused") == "true" and node.get("class") == "android.widget.EditText" for node in nodes())
+
+    wait_for(f"the box {item[0]} takes typing", is_ready)
+    time.sleep(1)
+
+
+def hide_keyboard():
+    if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
+        adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        time.sleep(1)
+
+
 def save_picture(path):
     time.sleep(1)
     path.write_bytes(adb("exec-out", "screencap", "-p", text=False))
@@ -90,7 +111,7 @@ def main(apk, folder):
         tap(wait_for("the Claude connection card is visible", highest("Claude connection")))
         wait_for("the Claude connection opens", highest("What Claude can read"))
         save_picture(pictures / "phone-claude-connection.png")
-        tap(wait_for("the Address box is visible", highest("Address")))
+        tap_box(wait_for("the Address box is visible", highest("Address")))
         # Enter goes to the next box, and from the last one it connects, like the keyboard's own button.
         for text in ["relay.invalid", "made-up-setup-code"]:
             adb("shell", "input", "text", text)
@@ -136,7 +157,7 @@ def main(apk, folder):
         wait_for("quick add goes back", lowest("Done"))
         print("OK: numbers can be logged")
 
-        tap(wait_for("the search box is visible", has("Food, brand or barcode number")))
+        tap_box(wait_for("the search box is visible", has("Food, brand or barcode number")))
         adb("shell", "input", "text", "chicken%sbreast")
         started = time.time()
         food = wait_for("the food is found", has("Chicken breast, skinless, roasted"))
@@ -150,6 +171,32 @@ def main(apk, folder):
         wait_for("the log shows both", lambda found: has("540 kcal")(found) and has("Chicken breast")(found))
         save_picture(pictures / "phone-food-logged.png")
         print("OK: a food can be searched for and logged")
+
+    def exercise_steps():
+        """Finds an exercise in the list that comes with the app, adds a note to it and changes it."""
+        tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
+        tap(wait_for("the exercises card is visible", highest("Exercises")))
+        tap_box(wait_for("the exercise search box is visible", has("Exercise, muscle or equipment")))
+        adb("shell", "input", "text", "rdl")
+        tap(wait_for("the exercise is found", highest("Romanian deadlift")))
+        wait_for("its page opens", has("Hamstrings · also"))
+        save_picture(pictures / "phone-exercise.png")
+        print("OK: an exercise can be found")
+
+        tap_box(wait_for("the note can be typed", has("Such as: seat on 4")))
+        adb("shell", "input", "text", "Testnote")
+        wait_for("the note is typed", lowest("Testnote"))
+        hide_keyboard()
+        tap(wait_for("the note can be saved", lowest("Save note")))
+        # The button goes away once the note is saved.
+        wait_for("the note is saved", lambda found: has("Testnote")(found) and not has("Save note")(found))
+        tap(wait_for("the exercise can be changed", lowest("Change this exercise")))
+        wait_for("the form opens", highest_is("Change exercise"))
+        tap(wait_for("the equipment can be changed", highest("Kettlebell")))
+        tap(wait_for("the change can be saved", lowest("Save")))
+        wait_for("its page shows the change", has("Kettlebell · "))
+        save_picture(pictures / "phone-exercise-changed.png")
+        print("OK: an exercise can have a note and be changed")
 
     def backup_steps():
         """Saves a backup and brings it back, through Android's own file screens."""
@@ -193,12 +240,10 @@ def main(apk, folder):
         tap(wait_for("food can be added", lowest("Add food")))
         tap(wait_for("My foods is offered", lowest("My foods")))
         tap(wait_for("New food is offered", lowest("New food")))
-        tap(wait_for("the name can be typed", lowest("Name")))
+        tap_box(wait_for("the name can be typed", lowest("Name")))
         adb("shell", "input", "text", "Testbar")
         wait_for("the name is typed", lowest("Testbar"))
-        if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
-            adb("shell", "input", "keyevent", "KEYCODE_BACK")
-            time.sleep(1)
+        hide_keyboard()
         tap(wait_for("the calories can be typed", lowest("Calories")))
         for key in "250":
             tap(wait_for(f"the {key} key is visible", described(key)))
@@ -234,6 +279,7 @@ def main(apk, folder):
         return sum(text == "Habits" for text, _, _ in screen())
 
     food_steps()
+    exercise_steps()
     tap(wait_for("the Today tab is visible", lowest("Today")))
     tap(wait_for("the settings button is visible", lambda _: lowest("Settings")(screen("content-desc"))))
     wait_for("Settings opens", highest_is("Settings"))

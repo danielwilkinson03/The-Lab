@@ -1,14 +1,18 @@
 package com.thelab.core.ui
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
@@ -82,6 +86,37 @@ fun <T> LabChoice(options: List<T>, selected: T, label: (T) -> String, onChange:
                 icon = {},
             ) { Text(label(option), maxLines = 1) }
         }
+    }
+}
+
+/**
+ * Options that don't fit in one [LabChoice], or of which several can be picked.
+ *
+ * @param inOneRow keeps them on one line that scrolls sideways, for filters above a list.
+ */
+@Composable
+fun <T> LabChips(
+    options: List<T>,
+    selected: Collection<T>,
+    label: (T) -> String,
+    onTap: (T) -> Unit,
+    modifier: Modifier = Modifier,
+    inOneRow: Boolean = false,
+) {
+    val chips = @Composable {
+        for (option in options) {
+            FilterChip(
+                selected = option in selected,
+                onClick = { onTap(option) },
+                label = { Text(label(option), style = MaterialTheme.typography.bodyLarge, maxLines = 1) },
+                modifier = Modifier.heightIn(min = 48.dp),
+            )
+        }
+    }
+    if (inOneRow) {
+        Row(modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) { chips() }
+    } else {
+        FlowRow(modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(4.dp)) { chips() }
     }
 }
 
