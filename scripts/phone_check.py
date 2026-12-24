@@ -248,6 +248,29 @@ def main(apk, folder):
         save_picture(pictures / "phone-exercise-changed.png")
         print("OK: an exercise can have a note and be changed")
 
+    def program_steps():
+        """Writes a small program and follows it."""
+        tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
+        tap(wait_for("a program can be written", highest("Your program")))
+        wait_for("the program form opens", highest_is("New program"))
+        tap(wait_for("a workout can be added", lowest("Add a workout")))
+        wait_for("the workout opens", highest_is("Workout A"))
+        tap(wait_for("exercises can be added", lowest("Add exercises")))
+        tap_box(wait_for("the exercise search box is visible", has("Exercise, muscle or equipment")))
+        adb("shell", "input", "text", "leg%spress")
+        tap(wait_for("the exercise is found", highest("Leg press")))
+        wait_for("the exercise is added", has("Added: Leg press"))
+        hide_keyboard()
+        tap(wait_for("the list can be closed", lowest("Done")))
+        wait_for("it has sets", has("3 × 8–12"))
+        save_picture(pictures / "phone-program-workout.png")
+        tap(wait_for("the back button is visible", described("Back")))
+        wait_for("the program shows again", highest_is("New program"))
+        tap(wait_for("the program can be saved", lowest("Save")))
+        wait_for("the program is followed", has("Next: Workout A"))
+        save_picture(pictures / "phone-program.png")
+        print("OK: a program can be written and followed")
+
     def backup_steps():
         """Saves a backup and brings it back, through Android's own file screens."""
         def button(label):
@@ -330,6 +353,7 @@ def main(apk, folder):
 
     food_steps()
     exercise_steps()
+    program_steps()
     tap(wait_for("the Today tab is visible", lowest("Today")))
     tap(wait_for("the settings button is visible", lambda _: lowest("Settings")(screen("content-desc"))))
     wait_for("Settings opens", highest_is("Settings"))

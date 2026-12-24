@@ -1,6 +1,5 @@
 package com.thelab.food.custom
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -9,12 +8,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -34,7 +30,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.thelab.core.LocalUnsavedWork
 import com.thelab.core.data.EntryKind
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.Record
@@ -44,6 +39,7 @@ import com.thelab.core.ui.LabNumberPad
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.NumberEntry
+import com.thelab.core.ui.confirmLeaving
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
@@ -141,32 +137,7 @@ internal fun <T : Any> EditRecord(
 @Composable
 internal fun confirmLeaving(typed: List<String>, onLeave: () -> Unit): () -> Unit {
     val atStart = rememberSaveable { ArrayList(typed) }
-    var asking by rememberSaveable { mutableStateOf(false) }
-    val changed = typed != atStart
-    BackHandler(enabled = changed) { asking = true }
-    val unsaved = LocalUnsavedWork.current
-    DisposableEffect(changed) {
-        val ask = { asking = true }
-        if (changed) unsaved.add(ask)
-        onDispose { unsaved.remove(ask) }
-    }
-    if (asking) {
-        AlertDialog(
-            onDismissRequest = { asking = false },
-            title = { Text("Leave without saving?") },
-            text = { Text("What you typed here will be lost.") },
-            confirmButton = { TextButton(onClick = { asking = false }) { Text("Keep editing") } },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        asking = false
-                        onLeave()
-                    },
-                ) { Text("Leave") }
-            },
-        )
-    }
-    return { if (changed) asking = true else onLeave() }
+    return confirmLeaving(typed != atStart, onLeave)
 }
 
 internal class FormNumber(val label: String, val unit: String?, val entry: NumberEntry)
