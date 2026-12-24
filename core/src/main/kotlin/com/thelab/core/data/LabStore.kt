@@ -97,9 +97,9 @@ open class Reader internal constructor(protected val db: SQLiteDatabase) {
     /** The version that applies on [day]: the latest to start, and the newest change if two start together. */
     fun <T : Any> inForce(kind: VersionedKind<T>, day: LocalDate): Record<T>? = latest(kind, day)
 
-    /** The newest by day, then time, of those whose saved text has [text] in it. Only they are read, so this stays quick. */
-    internal fun <T : Any> newestWith(kind: Kind<T>, text: String, limit: Int): List<Record<T>> =
-        select(kind, "instr(json, ?) > 0", arrayOf(text), "day DESC, time DESC, rev DESC, id DESC LIMIT $limit")
+    /** The newest by day, then time, of those whose saved text has [text] in it and not [without]. Only they are read, so this stays quick. */
+    internal fun <T : Any> newestWith(kind: Kind<T>, text: String, limit: Int, without: String? = null): List<Record<T>> =
+        select(kind, "instr(json, ?) > 0 AND (? = '' OR instr(json, ?) = 0)", arrayOf(text, without.orEmpty(), without.orEmpty()), "day DESC, time DESC, rev DESC, id DESC LIMIT $limit")
 
     /** For sync: what changed after [afterRev], deleted markers included, in the order the relay wants. */
     fun changes(afterRev: Long, throughRev: Long): List<RawRecord> =

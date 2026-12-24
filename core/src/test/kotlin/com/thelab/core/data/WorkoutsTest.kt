@@ -61,6 +61,10 @@ class WorkoutsTest {
         assertEquals("unfinished, empty and unplanned workouts don't count", listOf("routine-a"), planned())
         store.edit { addVersion(PROGRAM, program(a, b)) }
         assertEquals("a removed routine is skipped over", listOf("routine-b"), planned())
+        store.edit { addVersion(PROGRAM, program(a, b).copy(archived = true)) }
+        assertEquals("a program that was put away has nothing planned", emptyList<String>(), planned())
+        store.edit { addVersion(PROGRAM, program(a, b)) }
+        assertEquals(listOf("routine-b"), planned())
         store.edit { addVersion(ACTIVE_PROGRAM, ActiveProgram(today, null)) }
         assertEquals(emptyList<String>(), planned())
     }
@@ -102,6 +106,7 @@ class WorkoutsTest {
             add(WORKOUT, workout(today).copy(name = "\"ended_at\":null"))
         }
         assertNull(store.read { workoutInProgress() })
+        store.edit { add(WORKOUT, workout(today, ended = false)) }
         val now = store.edit { add(WORKOUT, workout(today, ended = false)) }
         assertEquals(now, store.read { workoutInProgress() }?.id)
         assertEquals(listOf(0L, 1L), store.read { workoutsWith("example-press", 2) }.map { today.toEpochDay() - it.data.day.toEpochDay() })

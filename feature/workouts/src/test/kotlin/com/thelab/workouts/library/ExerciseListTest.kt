@@ -78,6 +78,8 @@ class ExerciseListTest {
             "reverse pec deck" to "Machine rear delt fly",
             "pec deck" to "Machine chest fly",
             "bulgarian" to "Dumbbell Bulgarian split squat",
+            "cable flies" to "Cable fly",
+            "flies" to "Cable fly",
             "leg press" to "Leg press",
             "hamstring curl" to "Lying leg curl",
             "calf raise" to "Standing calf raise",
@@ -117,6 +119,14 @@ class ExerciseListTest {
         assertEquals("still found by its other names", "Deadlift", search("conventional deadlift").first())
         store.edit { clear(EXERCISE, id) }
         assertEquals(original, store.read { library.find(this, id) })
+    }
+
+    @Test
+    fun anOwnExerciseIsFoundByItsExactName() = runBlocking {
+        val names = listOf("1 arm garage row", "KB complex", "The BB thing", "Press with a very long name ".repeat(5).trim())
+        store.edit { names.forEachIndexed { i, name -> set(EXERCISE, "made-up-own-$i", Exercise(name, Muscle.LATS, emptyList(), Equipment.OTHER, Tracking.TIME)) } }
+        for (name in names) assertEquals(name, search(name).first())
+        assertTrue("KB complex" in search("kb"))
     }
 
     @Test

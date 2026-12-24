@@ -173,14 +173,40 @@ class ExerciseScreensTest {
         waitFor("Lower back · also")
         val saved = runBlocking { store.read { all(EXERCISE) } }.single()
         assertEquals("std-deadlift" to Muscle.LOWER_BACK, saved.id to saved.data.mainMuscle)
+        assertEquals("a newer version can't be undone by mistake", 0, compose.onAllNodesWithText("Undo", substring = true).fetchSemanticsNodes().size)
         assertEquals("a muscle is never listed twice", false, Muscle.LOWER_BACK in saved.data.otherMuscles)
+    }
+
+    @Test
+    fun savingWithoutAChangeKeepsTheAppsVersion() {
+        show(ExerciseInfo("std-deadlift"))
+        tap("Change this exercise")
+        waitFor("Change exercise")
+        compose.onNodeWithText("Save").performClick()
+        waitFor("Glutes · also")
+        assertEquals(emptyList<Any>(), runBlocking { store.read { all(EXERCISE) } })
+    }
+
+    @Test
+    fun puttingOneBackNeverMakesTwoWithTheSameName() {
+        val lift = Exercise("Conventional pull", Muscle.GLUTES, emptyList(), Equipment.BARBELL, Tracking.WEIGHT_REPS)
+        runBlocking {
+            store.edit {
+                set(EXERCISE, "std-deadlift", lift)
+                set(EXERCISE, "made-up-own-1", lift.copy(name = "Deadlift"))
+            }
+        }
+        show(ExerciseInfo("std-deadlift"))
+        tap("Go back to the original")
+        waitFor("Another exercise is called “Deadlift” now.")
+        assertEquals(2, runBlocking { store.read { all(EXERCISE) } }.size)
     }
 
     @Test
     fun aNoteIsKept() {
         show(ExerciseInfo("std-leg-press"))
         waitFor("Such as: seat on 4")
-        compose.onNodeWithText("Such as: seat on 4", substring = true).performTextInput("Seat on 6 ")
+        compose.onNodeWithText("Such as: seat on 4", substring = true).performTextInput("Seat on 6")
         tap("Save note")
         compose.waitUntil(10_000) { compose.onAllNodes(hasText("Save note")).fetchSemanticsNodes().isEmpty() }
         assertEquals("Seat on 6", runBlocking { store.read { get(EXERCISE_SETTINGS, "std-leg-press") } }?.data?.note)

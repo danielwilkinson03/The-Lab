@@ -11,7 +11,7 @@ internal class Matches(val exercises: List<LibraryExercise>, val exact: Boolean 
  */
 internal fun List<LibraryExercise>.matching(query: String, group: MuscleGroup?, equipment: Equipment?): Matches {
     val possible = filter { (group == null || it.exercise.mainMuscle in group.muscles) && (equipment == null || it.exercise.equipment == equipment) }
-    val words = words(query).map { SHORT[it] ?: it }.filter { it !in FILLER }
+    val words = words(query)
     if (words.isEmpty()) return Matches(possible.sortedWith(usualFirst))
     val found = possible.ranked(words)
     if (found.isNotEmpty() || words.size == 1) return Matches(found)
@@ -52,11 +52,14 @@ private fun LibraryExercise.score(typed: List<String>): Double? {
 private fun likeness(word: String, typed: String): Double = when {
     word == typed -> 1.0
     word + "s" == typed || word + "es" == typed || word == typed + "s" -> 0.95
+    word.dropLast(1) + "ies" == typed && word.endsWith("y") -> 0.95
     word.startsWith(typed) -> 0.7
     else -> 0.0
 }
 
-private fun words(text: String) = text.lowercase().replace("'", "").replace("’", "").split(NOT_A_WORD).filter(String::isNotEmpty)
+/** Used for what was typed and for names alike, so that an exercise is always found by its own name. */
+private fun words(text: String) = text.lowercase().replace("'", "").replace("’", "").split(NOT_A_WORD)
+    .filter { it.isNotEmpty() && it !in FILLER }.map { SHORT[it] ?: it }
 
 /** Neighbors as one word, so that "pullup" finds "Pull-up". */
 private fun List<String>.joined() = zipWithNext { a, b -> a + b }

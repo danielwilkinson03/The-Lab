@@ -44,11 +44,11 @@ internal fun EditExerciseScreen(key: EditExercise, navigator: Navigator) {
     val saved = rememberSaved(key) { library.all(this, today) }
     val all = saved.value
     if (all == null) LabScreen("Exercise", onBack = navigator::back) { if (saved.unreadable) LabUnreadable() }
-    else EditForm(key, all, navigator)
+    else EditForm(key, library, all, navigator)
 }
 
 @Composable
-private fun EditForm(key: EditExercise, all: List<LibraryExercise>, navigator: Navigator) {
+private fun EditForm(key: EditExercise, library: ExerciseLibrary, all: List<LibraryExercise>, navigator: Navigator) {
     val store = LabStore.of(LocalContext.current)
     val scope = rememberCoroutineScope()
     val old = all.firstOrNull { it.id == key.exerciseId }?.exercise
@@ -79,7 +79,13 @@ private fun EditForm(key: EditExercise, all: List<LibraryExercise>, navigator: N
         saving = true
         scope.launch {
             try {
-                store.edit { set(EXERCISE, id, Exercise(typed, muscle, otherMuscles - muscle, uses, tracking)) }
+                val new = Exercise(typed, muscle, otherMuscles - muscle, uses, tracking)
+                val original = library.original(id)
+                store.edit {
+                    // Only a real difference is the owner's own version. Otherwise it would miss later corrections.
+                    if (original != null && new.copy(otherMuscles = original.otherMuscles) == original && new.otherMuscles.toSet() == original.otherMuscles.toSet()) clear(EXERCISE, id)
+                    else set(EXERCISE, id, new)
+                }
                 navigator.close(key)
             } catch (_: Exception) {
                 message = "That didn't save. Nothing was changed. Try again."

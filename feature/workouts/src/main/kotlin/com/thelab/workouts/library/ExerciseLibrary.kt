@@ -48,6 +48,15 @@ class ExerciseLibrary private constructor(private val context: Context) {
         return ((saved.keys - standard.keys) + standard.keys).map { merge(it, saved[it])!!.copy(uses = uses[it] ?: 0) }
     }
 
+    /** The app's own version, or `null` for an exercise the owner made. */
+    fun original(id: String): Exercise? = standard[id]?.exercise
+
+    /** Another exercise that already has this name. Two with the same name would split their history. */
+    internal fun otherNamed(reader: Reader, name: String, id: String): LibraryExercise? {
+        val saved = reader.all(EXERCISE).associate { it.id to it.data }
+        return (saved.keys + standard.keys).filter { it != id }.map { merge(it, saved[it])!! }.firstOrNull { it.exercise.name.equals(name, ignoreCase = true) }
+    }
+
     /** `null` when it was deleted. Workouts and programs have their own copy for that. */
     fun find(reader: Reader, id: String): LibraryExercise? = merge(id, reader.get(EXERCISE, id)?.data)
 

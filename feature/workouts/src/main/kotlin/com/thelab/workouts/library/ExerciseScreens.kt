@@ -53,6 +53,8 @@ internal fun LibraryCard(navigator: Navigator) {
     }
 }
 
+private class NameTaken(name: String) : Exception("Another exercise is called “$name” now. Give that one a different name first.")
+
 /** What the page shows. [exercise] is `null` once it was deleted. */
 private data class Info(val exercise: LibraryExercise?, val settings: ExerciseSettings)
 
@@ -66,11 +68,12 @@ internal fun ExerciseInfoScreen(key: ExerciseInfo, navigator: Navigator) {
     val saved = rememberSaved(id) { Info(library.find(this, id), get(EXERCISE_SETTINGS, id)?.data ?: ExerciseSettings()) }
     // The owner's version that was just removed, to offer Undo even after Android closed the app.
     var removed by rememberSaveable { mutableStateOf<String?>(null) }
-    var failed by remember { mutableStateOf(false) }
+    var problem by remember { mutableStateOf<String?>(null) }
 
     fun save(then: () -> Unit, change: Editor.() -> Unit) {
         scope.launch {
-            failed = runCatching { store.edit(change) }.onSuccess { then() }.isFailure
+            val failure = runCatching { store.edit(change) }.onSuccess { then() }.exceptionOrNull()
+            problem = failure?.let { (it as? NameTaken)?.message ?: "That didn't save. Nothing was changed. Try again." }
         }
     }
 
@@ -84,13 +87,18 @@ internal fun ExerciseInfoScreen(key: ExerciseInfo, navigator: Navigator) {
         onBack = navigator::back,
     ) {
         if (saved.unreadable) LabUnreadable()
-        if (failed) Text("That didn't save. Nothing was changed. Try again.", Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        problem?.let { Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
         if (info == null) return@LabScreen
         val exercise = info.exercise
         if (exercise == null) LabHint("Workouts you logged with it stay as they are.")
-        removed?.let { json ->
+        // Not once there is a newer version of the owner's, which this would replace.
+        removed?.takeIf { exercise == null || exercise.origin == LibraryExercise.Origin.APP }?.let { json ->
             LabSecondaryButton(if (exercise == null) "Undo" else "Undo: bring back your version", onClick = {
-                save({ removed = null }) { set(EXERCISE, id, Json.decodeFromString(Exercise.serializer(), json)) }
+                save({ removed = null }) {
+                    val old = Json.decodeFromString(Exercise.serializer(), json)
+                    if (library.otherNamed(this, old.name, id) != null) throw NameTaken(old.name)
+                    set(EXERCISE, id, old)
+                }
             })
         }
         if (exercise == null) return@LabScreen
@@ -109,7 +117,11 @@ internal fun ExerciseInfoScreen(key: ExerciseInfo, navigator: Navigator) {
         LabSecondaryButton("Change this exercise", onClick = { navigator.open(EditExercise(id)) })
         if (exercise.origin != LibraryExercise.Origin.APP) {
             LabSecondaryButton(if (exercise.origin == LibraryExercise.Origin.OWN) "Delete this exercise" else "Go back to the original", onClick = {
-                save({ removed = Json.encodeToString(Exercise.serializer(), exercise.exercise) }) { clear(EXERCISE, id) }
+                save({ removed = Json.encodeToString(Exercise.serializer(), exercise.exercise) }) {
+                    val original = library.original(id)
+                    if (original != null && library.otherNamed(this, original.name, id) != null) throw NameTaken(original.name)
+                    clear(EXERCISE, id)
+                }
             })
         }
     }
@@ -117,8 +129,7 @@ internal fun ExerciseInfoScreen(key: ExerciseInfo, navigator: Navigator) {
 
 @Composable
 private fun NoteCard(saved: String?, onSave: (String?) -> Unit) {
-    // Starts over when the saved note changes, which is also what closes the save button.
-    var text by rememberSaveable(saved) { mutableStateOf(saved.orEmpty()) }
+    var text by rememberSaveable { mutableStateOf(saved.orEmpty()) }
     val typed = text.trim().ifEmpty { null }
     LabCard(title = "Your note") {
         OutlinedTextField(

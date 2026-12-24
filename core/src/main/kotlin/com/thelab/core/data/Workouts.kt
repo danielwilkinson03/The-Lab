@@ -13,22 +13,24 @@ import java.time.temporal.TemporalAdjusters
 val Workout.doneSets: List<Pair<WorkoutExercise, WorkoutSet>>
     get() = exercises.flatMap { exercise -> exercise.sets.filter { it.doneAt != null }.map { exercise to it } }
 
+/** How an unfinished workout is saved. Quotes in a name are saved differently, so a name can never look like this. */
+private const val GOING_ON = "\"ended_at\":null"
+
 /** The workout that is going on, or the last one started if there are several. */
-fun Reader.workoutInProgress(): Record<Workout>? = newestWith(WORKOUT, "\"ended_at\":null", 1).firstOrNull()
+fun Reader.workoutInProgress(): Record<Workout>? = newestWith(WORKOUT, GOING_ON, 1).firstOrNull()
 
 /** Finished workouts that have this exercise, newest first. The sets in them may still not be done. */
 fun Reader.workoutsWith(exerciseId: String, limit: Int): List<Record<Workout>> =
-    // One extra, because the workout that is going on doesn't count.
-    newestWith(WORKOUT, "\"exercise_id\":\"$exerciseId\"", limit + 1).filter { it.data.endedAt != null }.take(limit)
+    newestWith(WORKOUT, "\"exercise_id\":\"$exerciseId\"", limit, without = GOING_ON)
 
 /** The version of every program that applies on [day], archived ones included. */
 fun Reader.programs(day: LocalDate): List<Record<Program>> =
     all(PROGRAM).filter { it.data.effectiveFrom <= day }.associateBy { it.data.programId }.values.toList()
 
-/** The program the owner follows on [day]. */
+/** The program the owner follows on [day]. One that was put away is no longer followed. */
 fun Reader.activeProgram(day: LocalDate): Record<Program>? {
     val id = inForce(ACTIVE_PROGRAM, day)?.data?.programId ?: return null
-    return programs(day).firstOrNull { it.data.programId == id }
+    return programs(day).firstOrNull { it.data.programId == id && !it.data.archived }
 }
 
 /**
@@ -49,8 +51,8 @@ fun Reader.routinesFor(day: LocalDate): List<Routine> {
 /** Follows the last one that was really done. One that is no longer in the program is skipped over. */
 private fun Reader.nextInLine(program: Program): Routine? {
     val places = program.routines.withIndex().associate { (place, routine) -> routine.id to place }
-    val last = newestWith(WORKOUT, "\"program_id\":\"${program.programId}\"", 100)
-        .firstOrNull { (_, _, workout) -> workout.endedAt != null && workout.routineId in places && workout.doneSets.isNotEmpty() }
+    val last = newestWith(WORKOUT, "\"program_id\":\"${program.programId}\"", 100, without = GOING_ON)
+        .firstOrNull { (_, _, workout) -> workout.routineId in places && workout.doneSets.isNotEmpty() }
         ?: return program.routines.firstOrNull()
     return program.routines[(places.getValue(last.data.routineId!!) + 1) % program.routines.size]
 }
