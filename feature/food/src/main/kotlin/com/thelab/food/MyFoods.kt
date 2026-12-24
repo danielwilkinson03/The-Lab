@@ -30,10 +30,17 @@ data class MyFoods(val slot: Slot = Slot()) : NavKey
  *
  * @property barcode for a new food whose code was scanned and not found.
  * @property copyOf the [Food.id] of a food whose numbers the owner wants to correct. Theirs is then used instead.
+ * @property online what Open Food Facts says about the barcode, for the owner to check.
  * @property logInto asks how much of it was eaten once it is saved, to log it there.
  */
 @Serializable
-data class EditFood(val id: String? = null, val barcode: String? = null, val copyOf: String? = null, val logInto: Slot? = null) : NavKey
+data class EditFood(
+    val id: String? = null,
+    val barcode: String? = null,
+    val copyOf: String? = null,
+    val logInto: Slot? = null,
+    val online: CustomFood? = null,
+) : NavKey
 
 /** Adds a recipe, or changes the one with this [id]. */
 @Serializable
@@ -61,7 +68,7 @@ internal fun EntryProviderScope<NavKey>.myFoodsScreens(navigator: Navigator) {
     }
     entry<EditFood> { key ->
         val library = FoodLibrary.of(LocalContext.current)
-        val start by produceState<Result<CustomFood?>?>(if (key.copyOf == null) Result.success(null) else null) {
+        val start by produceState<Result<CustomFood?>?>(if (key.copyOf == null) Result.success(key.online) else null) {
             if (key.copyOf != null) value = runCatching { library.find(key.copyOf)?.asCustomFood() }
         }
         start?.let {
