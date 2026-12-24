@@ -1,0 +1,77 @@
+package com.thelab.core.data
+
+import java.math.BigDecimal
+import java.time.LocalDate
+import java.time.temporal.TemporalAdjusters
+
+/*
+ * The sums that more than one screen needs. Use these instead of adding things up in a screen, so that the
+ * same question gets the same answer everywhere, Claude included.
+ */
+
+enum class DayStatus {
+    LOGGED,
+    /** Something is logged, but the owner said it isn't everything. */
+    PARTIAL,
+    /** A real zero. */
+    FASTED,
+    /** Nobody logged anything. Never show it as zero. */
+    MISSING,
+}
+
+/** A day of eating. [totals] adds up the known values, and [unknown] counts the entries that had none. */
+data class FoodDay(val day: LocalDate, val status: DayStatus, val entries: Int, val totals: Nutrients, val unknown: Map<Nutrient, Int>)
+
+/** One [FoodDay] for every day in the range, missing ones included. */
+fun Reader.foodDays(from: LocalDate, to: LocalDate): List<FoodDay> {
+    val entriesByDay = between(FOOD_ENTRY, from, to).groupBy({ it.data.day }, { it.data.nutrients })
+    val marks = between(NUTRITION_DAY, from, to).associate { it.data.day to it.data.status }
+    return from.daysThrough(to).map { day ->
+        val eaten = entriesByDay[day].orEmpty()
+        val status = when {
+            eaten.isEmpty() -> if (marks[day] == NutritionDay.Status.FASTED) DayStatus.FASTED else DayStatus.MISSING
+            marks[day] == NutritionDay.Status.PARTIAL -> DayStatus.PARTIAL
+            else -> DayStatus.LOGGED
+        }
+        FoodDay(
+            day = day,
+            status = status,
+            entries = eaten.size,
+            totals = if (status == DayStatus.FASTED) Nutrients(0, 0, 0, 0, 0) else nutrients { n -> eaten.mapNotNull(n.of).takeIf { it.isNotEmpty() }?.sum() },
+            unknown = Nutrient.entries.associateWith { n -> eaten.count { n.of(it) == null } }.filterValues { it > 0 },
+        )
+    }
+}
+
+/** [perDay] is ready to show, and leaves out a nutrient that no counted day had a value for. */
+data class FoodAverage(val daysCounted: Int, val daysMissing: Int, val daysPartial: Int, val perDay: Map<Nutrient, BigDecimal>)
+
+/** Averages finished days that were logged or fasted: not missing or partial days, and not today. */
+fun List<FoodDay>.average(today: LocalDate): FoodAverage {
+    val finished = filter { it.day < today }
+    val counted = finished.filter { it.status == DayStatus.LOGGED || it.status == DayStatus.FASTED }
+    val perDay = Nutrient.entries.mapNotNull { n ->
+        val known = counted.mapNotNull { n.of(it.totals) }
+        if (known.isEmpty()) null else n to n.shown(known.sum(), known.size)
+    }
+    return FoodAverage(
+        daysCounted = counted.size,
+        daysMissing = finished.count { it.status == DayStatus.MISSING },
+        daysPartial = finished.count { it.status == DayStatus.PARTIAL },
+        perDay = perDay.toMap(),
+    )
+}
+
+/** The first day of the week that this day is in. */
+fun LocalDate.weekStart(startsOn: WeekStart): LocalDate = with(TemporalAdjusters.previousOrSame(startsOn.day))
+
+/** Weight on one day. [trendG] and [burnedCal] are the app's estimates, and `null` when there is none. */
+data class WeightDay(val day: LocalDate, val weighIns: List<WeighIn>, val trendG: Long?, val burnedCal: Long?)
+
+/** One [WeightDay] for every day in the range, including days without a weigh-in. */
+fun Reader.weightDays(from: LocalDate, to: LocalDate): List<WeightDay> {
+    val weighIns = between(WEIGH_IN, from, to).map { it.data }.groupBy { it.day }
+    val trend = between(WEIGHT_TREND_DAY, from, to).associate { it.data.day to it.data.weightG }
+    val burned = between(EXPENDITURE_DAY, from, to).associate { it.data.day to it.data.energyCal }
+    return from.daysThrough(to).map { WeightDay(it, weighIns[it].orEmpty(), trend[it], burned[it]) }
+}

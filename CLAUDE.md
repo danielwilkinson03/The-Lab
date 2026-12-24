@@ -1,7 +1,7 @@
 # The Lab
 Wellness and self-improvement app for diet and macro tracking, weightlifting, and habit-building. Native Android app; the test device is a Pixel 9 Pro. No other platform for now.
 
-So far it is an empty shell with four tabs. The Food, Workouts and Habits tabs are placeholders. Only the choice of hidden features is saved so far.
+So far it is an empty shell with four tabs. The Food, Workouts and Habits tabs are placeholders. Storage, backup and restore are built, but no screen logs anything yet.
 
 Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 
@@ -16,13 +16,14 @@ Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 
 ## Layout
 - `app/`: the frame around everything: the tab bar, the Today and Settings screens, and the list of features in `MainActivity.kt`.
-- `core/`: what features share. `LabFeature` is the contract for a tab; `ui/` has the theme and the shared page, card, buttons, switch row, progress bar and number pad. Build screens from these; `SampleScreensTest` shows them in use. Macro colors come from `LabTheme.macros`.
+- `core/`: what features share. `LabFeature` is the contract for a tab; `data/` holds everything the owner logs, and the sums shared by screens and Claude; `ui/` has the theme and the shared page, card, buttons, switch row, progress bar and number pad. Build screens from these; `SampleScreensTest` shows them in use. Macro colors come from `LabTheme.macros`.
 - `core-testing/`: test helpers, including `saveScreenshot` and the Pixel 9 Pro screen size.
 - `feature/food`, `feature/workouts`, `feature/habits`: one module per tab. Features never depend on each other, so each can be built in its own branch.
 - `build-logic/`: build settings shared by all modules. Package versions are in `gradle/libs.versions.toml`.
 - `docs/PRODUCT.md`: what this is for and how to settle a product question. Read before adding or changing a feature.
 - `docs/SECURITY.md`: what must stay safe. Read before touching saved data, permissions, sign-in, network code or build automation.
 - `docs/CLAUDE_CONNECTOR.md`: how Claude reads the app's data and proposes changes (the relay is built, the app side is not). Read before building saved data, sync or anything that uses Claude.
+- `docs/SAVED_DATA.md`: how to save and read data, and the steps for changing what is saved. Read before any feature that logs or shows something.
 - `docs/SYNC_FORMAT.md`: the exact records, units and rounding shared by the app and the relay. Read before building saved data or sync, or changing how a number is worked out.
 - `relay/`: the small private server Claude reads from. `fixtures/` holds made-up data with its right answers, for the app's tests too. After changing `make_fixture.py`, run `python3 fixtures/make_fixture.py`.
 
@@ -37,7 +38,7 @@ Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 
 ## Rules
 - Never ship a change that loses or silently alters logged food, workouts, habits or body measurements.
-- Any change to how data is saved needs a migration and a test that loads data saved by the previous version.
+- Any change to how data is saved needs a migration and a test that loads data saved by the previous version. Follow the steps in `docs/SAVED_DATA.md`.
 - Keep all of the user's data private: store it on the phone, and never send it to an outside service without the owner's OK. No analytics, ads or trackers.
 - This repo is public. Never commit anything personal: names, emails, locations, or real food, workout, habit or body data. Tests and screenshots use made-up data.
 - Never commit secrets, API keys, or passwords. Use environment variables or GitHub Actions secrets.

@@ -35,6 +35,7 @@ dependencies {
     implementation(project(":feature:workouts"))
     implementation(project(":feature:habits"))
     implementation(libs.activity.compose)
+    implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.lifecycle.viewmodel.navigation3)
     implementation(libs.navigation3.ui)
 

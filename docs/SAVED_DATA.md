@@ -1,0 +1,54 @@
+# Saved data
+
+How the app keeps what the owner logs. Read this before saving, reading or changing any of it. The code is in `core/src/main/kotlin/com/thelab/core/data/`. Units, limits and rounding are in `docs/SYNC_FORMAT.md`.
+
+## How it works
+One file on the phone holds a table of records. Each record has a kind (such as `food_entry`), a permanent id, a change number (`rev`), the time it was saved and its data as JSON. Every kind shares the table, so backup, restore and sync cover a new kind without extra work.
+
+`LabStore.of(context)` is the only way in, for screens, widgets and sync alike.
+
+```kotlin
+val store = LabStore.of(context)
+store.edit { add(WEIGH_IN, WeighIn(day, at, weightG = 80_150)) }   // saves everything in the block, or nothing
+store.read { foodDays(from, to) }                                 // everything read in one block belongs together
+store.watch { inForce(TARGETS, today)?.data }                     // a Flow that updates after every save
+```
+
+- Use the shared sums in `Summaries.kt` and the rounding in `Numbers.kt`, never a screen's own. Tests check them against the relay's answers. Add a sum there when a second screen or Claude needs it.
+- Keep the record returned by `get` or `all` before deleting it, and offer Undo with `undoDelete`.
+- In a screen, make the view model with `viewModel { MyModel(LabStore.of(app)) }`, where `app` is `LocalContext.current.applicationContext`. Don't use `AndroidViewModel`: in tests it keeps the previous test's app, and with it that test's data.
+- Dates are the phone's: pass `LocalDate.now()` in, so tests can choose the day.
+
+## The four types of kind
+| Type | For | What it allows |
+|---|---|---|
+| `EntryKind` | Food entries, weigh-ins, custom foods, recipes, finished workouts | Add, change, delete, undo |
+| `DayKind` | One per day: trend, calories burned, a day marked partial or fasted | Set, clear |
+| `VersionedKind` | Goals, targets, and later routines and habit schedules | Add a version from a date, or cancel one that hasn't started. Never change one |
+| `SingleKind` | Preferences | Set |
+
+- A planned bulk and cut cycle is several `GOAL` versions with later dates. Switching phase today is one more version from today.
+- An import uses `addOnce` with an id worked out from the source, such as a hash of the row. Importing twice then adds nothing, and entries land by their own date.
+- To approve a proposal, save the change and the proposal's new status in one `edit`.
+
+## Adding a kind or changing a field
+1. Write the class and its `Kind` in `Kinds.kt`. Everything Claude, Today or the weekly review reads belongs there, not in a feature.
+2. Raise `DATA_VERSION` in `LabDatabase.kt`, once per pull request. This also stops an older app from misreading a newer backup.
+3. In `onUpgrade`, bring old records to the new shape. A new kind, or a new field with a default, needs no steps, but the version must still be accepted. Anything else must change the saved JSON, both there and in `readBackup`, because old backups must keep working.
+4. Add `core/src/test/resources/saved-data/version-N.sql` with made-up data that has every kind, and add the kind to `KINDS` in `TestData.kt`. Never edit an older file.
+5. Run `:core:testDebugUnitTest`. `OlderVersionsTest` fails if a step was missed.
+
+Once a kind or field has been released, never rename it, change its unit or reuse its name.
+
+If two branches raise `DATA_VERSION` to the same number, the second to merge takes the next one.
+
+## Sync
+`changes(afterRev, throughRev)` gives the records to send, in the relay's order. Send only the kinds and fields in `docs/SYNC_FORMAT.md`: the app may save more than the relay accepts, and `proposal` never goes that way. Restored records get new change numbers, so a normal sync sends them too.
+
+## Backup
+Settings has Save and Restore. A backup is one compressed text file with every record and a checksum, saved wherever the owner picks. It is not encrypted, and the screen says so.
+
+- A save counts only after the file was read back and matched.
+- A restore checks the whole file first, then adds what is missing. Where both sides have a record, the one saved last stays. It never removes anything that was only on the phone, and asks before bringing back what was deleted since.
+- Hidden tabs and other display choices are not in the backup.
+- Android's cloud backup stays off for this app, so these files are the only copy outside the phone.

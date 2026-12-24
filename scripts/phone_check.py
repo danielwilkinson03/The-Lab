@@ -81,11 +81,30 @@ def main(apk, folder):
         save_picture(pictures / f"phone-{tab.lower()}.png")
         print(f"OK: {tab} opens")
 
+    def backup_steps():
+        """Saves a backup and brings it back, through Android's own file screens."""
+        def button(label):
+            return lambda found: next((item for item in found if item[0].lower() == label.lower()), None)
+
+        def containing(words):
+            return lambda found: next((item for item in found if words in item[0]), None)
+
+        tap(wait_for("the backup button is visible", button("Save a backup")))
+        tap(wait_for("Android asks where to save", button("Save")))
+        wait_for("the backup is saved", button("Backup saved and checked."))
+        save_picture(pictures / "phone-backup.png")
+        tap(wait_for("the restore button is visible", button("Restore a backup")))
+        tap(wait_for("the backup file is listed", containing("the-lab-backup-")))
+        tap(wait_for("the app asks before restoring", button("Restore")))
+        wait_for("the restore finishes", containing("nothing to restore"))
+        print("OK: a backup can be saved and restored")
+
     def habits_count():
         return sum(text == "Habits" for text, _, _ in screen())
 
     tap(wait_for("the settings button is visible", lambda _: lowest("Settings")(screen("content-desc"))))
     wait_for("Settings opens", highest_is("Settings"))
+    backup_steps()
     # The switch is the highest "Habits" on screen; the tab is below it.
     tap(wait_for("the Habits switch is visible", lambda found: next((i for i in found if i[0] == "Habits"), None)))
     wait_for("hiding Habits removes its tab", lambda _: habits_count() == 1)

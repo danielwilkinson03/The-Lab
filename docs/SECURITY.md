@@ -9,7 +9,7 @@ One person, on their own Android phone.
 
 ## What could go wrong, and the rule for each
 - **An update wipes or corrupts history.** Test every change to saved data against data from the previous version.
-- **The only copy is lost.** The first version that saves data includes a way to export and re-import all of it. <!-- verify -->
+- **The only copy is lost.** The first version that saves data includes a way to export and re-import all of it. <!-- verify --> Built: `docs/SAVED_DATA.md`. Android's habit of deleting a damaged data file is switched off.
 - **Personal data ends up in the code.** This repo is public. Never commit real entries, exports, screenshots of real data, names, emails or locations.
 - **A key or password leaks.** Keep them in environment variables or GitHub Actions secrets, never in code, in build logs or inside the installable app file.
 - **Data goes to an outside service unnoticed.** No analytics, ads or trackers. An outside service, such as a food database, needs the owner's OK first, and then gets only the search text or barcode.
