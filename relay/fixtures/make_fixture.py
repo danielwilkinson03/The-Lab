@@ -86,6 +86,53 @@ def trend_by_day():
     return result
 
 
+def solve(rows, answers):
+    """Solves a few linear equations exactly, by elimination."""
+    rows = [list(map(Fraction, row)) + [Fraction(answer)] for row, answer in zip(rows, answers)]
+    for i in range(len(rows)):
+        pivot = next(r for r in range(i, len(rows)) if rows[r][i])
+        rows[i], rows[pivot] = rows[pivot], rows[i]
+        rows[i] = [v / rows[i][i] for v in rows[i]]
+        for r in range(len(rows)):
+            if r != i:
+                rows[r] = [v - rows[r][i] * w for v, w in zip(rows[r], rows[i])]
+    return [row[-1] for row in rows]
+
+
+def burned_on(day):
+    """The app's estimate of calories burned, worked out separately. docs/SYNC_FORMAT.md has it in words."""
+    def eaten(d):
+        entries = foods.get(str(d), [])
+        if status.get(str(d)) == "partial" or any(e["energy_cal"] is None for e in entries):
+            return None
+        return sum(e["energy_cal"] for e in entries) if entries else 0 if status.get(str(d)) == "fasted" else None
+
+    def good(week):
+        days = [day - timedelta(days=7 * week + n) for n in range(1, 8)]
+        return sum(eaten(d) is not None for d in days) >= 5 and sum(str(d) in weigh_ins for d in days) >= 3
+
+    weeks_used = [w for w in range(4) if good(w)]
+    if 0 not in weeks_used or len(weeks_used) < 3:
+        return None
+    days = [day - timedelta(days=n) for n in range(7 * weeks_used[-1] + 7, 0, -1)]
+    known = [eaten(d) for d in days if eaten(d) is not None]
+    average = Fraction(sum(known), len(known))
+    switches = [date.fromisoformat(b["effective_from"]) for a, b in zip(goals, goals[1:]) if a["phase"] != b["phase"]]
+    switches = [s for s in switches if days[0] < s <= days[-1]]
+    # Weight in calories = start + eaten so far - burned * days + step after a switch. Least squares, with the step held back.
+    rows, results, so_far = [], [], Fraction(0)
+    for n, d in enumerate(days):
+        if str(d) in weigh_ins:
+            grams = min(weigh_ins[str(d)], key=lambda w: datetime.fromisoformat(w["at"]))["weight_g"]
+            rows.append([1, -n, 1 if switches and d > switches[-1] else 0])
+            results.append(7700 * grams - so_far)
+        so_far += average if eaten(d) is None else eaten(d)
+    normal = [[sum(r[i] * r[j] for r in rows) for j in range(3)] for i in range(3)]
+    normal[2][2] += Fraction(56, 100)
+    answer = solve(normal, [sum(r[i] * y for r, y in zip(rows, results)) for i in range(3)])[1]
+    return rounded(answer, 0) if 800000 <= answer <= 10000000 else None
+
+
 add("preferences", {"weight_unit": "lb", "week_starts_on": "sunday"})
 goals = [
     add("goal", {"effective_from": "2031-01-05", "phase": "cut", "weekly_change_g": -350, "goal_weight_g": 78000}),
@@ -127,9 +174,10 @@ while day <= TODAY:
         weigh_ins.setdefault(key, []).append(add("weigh_in", {"day": key, "at": at(day, 20, 5), "weight_g": kilos + 900}))
     if day <= LAST_TREND:  # filled in below
         trend[key] = add("weight_trend_day", {"day": key, "weight_g": None})
-    if day < TODAY:
-        if day >= date(2031, 3, 6):  # no estimate until there is enough data
-            burned[key] = add("expenditure_day", {"day": key, "energy_cal": 2480000 + random.randint(-90000, 90000)})["energy_cal"]
+    if burned_on(day):  # filled in below
+        burned[key] = add("expenditure_day", {"day": key, "energy_cal": None})
+    if date(2031, 3, 6) <= day < TODAY:
+        random.randint(-90000, 90000)  # unused, but leaving it out would change all the data after it
     day += timedelta(days=1)
 trend_values = trend_by_day()
 assert trend_values.keys() == trend.keys()
@@ -139,6 +187,8 @@ for key, record in trend.items():
 key = "2031-04-04"
 foods[key].append(add("food_entry", {"day": key, "at": at(date(2031, 4, 4), 5, 30), "name": "Rolled oats", "brand": None, "source": "usda",
                                      "amount": 0.5, "unit": "cup", "weight_mg": 40500, **nutrients((153495, 5333, 27405, 2633, 4118))}))
+for key, record in burned.items():
+    record["energy_cal"] = burned[key] = burned_on(date.fromisoformat(key))
 
 
 def days_in(first, last):
@@ -236,7 +286,7 @@ expected = {
             "food": {"latest_day": shown_day(str(TODAY)),
                      "last_7_days": {"from": ago(7), "to": latest, **average(days_in(ago(7), latest))},
                      "last_28_days": {"from": ago(28), "to": latest, **average(days_in(ago(28), latest))}},
-            "estimated_calories_burned": {"date": latest, "energy_kcal": show("energy_cal", burned[latest])},
+            "estimated_calories_burned": {"date": max(burned), "energy_kcal": show("energy_cal", burned[max(burned)])},
             "weight": {"unit": "lb", "last_weigh_in": {"at": last_weigh_in["at"], "weight": lb(last_weigh_in["weight_g"])},
                        "trend": {"date": last_trend[0], "weight": lb(trend[last_trend[0]]),
                                  "change_7_days": lb(trend[last_trend[0]] - trend[last_trend[7]]),
