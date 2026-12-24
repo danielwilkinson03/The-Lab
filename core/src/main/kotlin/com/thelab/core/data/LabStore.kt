@@ -44,6 +44,9 @@ class LabStore internal constructor(context: Context, private val clock: () -> L
     /** Reads now, and again after every save, for a screen that stays up to date. */
     fun <T> watch(block: Reader.() -> T): Flow<T> = saves.map { read(block) }.distinctUntilChanged()
 
+    /** Emits now, and again after every save, without reading anything. */
+    val everySave: Flow<Unit> get() = saves.map {}
+
     companion object {
         @SuppressLint("StaticFieldLeak") // Only ever holds the app itself.
         private var current: Pair<Context, LabStore>? = null
