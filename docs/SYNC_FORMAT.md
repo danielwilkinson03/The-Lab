@@ -65,6 +65,19 @@ The app works it out (`WeightTrend.kt`) and the relay passes it on. `make_fixtur
 - There is no trend after the last weigh-in or before the first.
 - It only looks back, so it runs about 9 days behind a steady gain or loss. The change per week is right once that pace has lasted a few weeks.
 
+## Calories burned
+The app works it out (`Burned.kt`) and the relay passes it on. `make_fixture.py` does the same sums separately with exact fractions, and a test compares the two.
+
+- The estimate for a day is from that morning: it uses finished days only, so food logged that day doesn't count yet.
+- It looks at the 4 weeks (4 times 7 days) before that day. A week is good with food on at least 5 days and a weigh-in on at least 3. A day of food counts when it is logged or fasted, not marked `partial`, and every entry has calories.
+- There is an estimate only if the latest week and at least 2 of the other 3 are good. It covers the days from the start of the oldest good week through the day before. Days without a full food log in between count as the average of the others.
+- For each weigh-in (the first of its day), take the weight at 7,700 kcal per kg and subtract everything eaten before that day. Through these points goes a straight line, by least squares. How much it falls per day is the calories burned.
+- If a different phase started in that time (the last one, if several), the line may make one step on the day after, because a switch moves water weight. The square of that step, times 0.56, is added to what least squares keeps small, so it can't explain away a real change.
+- Rounded to whole small calories. An answer outside 800 to 10,000 kcal is not an estimate and is left out.
+- It is off by about 80 kcal on average with ordinary scale readings, so screens call it an estimate.
+
+A weekly pace shows with two decimals on the app's own screens. The relay's answers give it with one.
+
 ## Made-up data
 `relay/fixtures/records.json` is made-up data in this format and `expected.json` holds the right answers. Test the app's own sums against them too.
 

@@ -420,8 +420,10 @@ async function getWeightTrend(env: Env, { from, to }: { from: string; to: string
 const amount = z.number().min(0).max(100_000);
 const optional = (text: string) => amount.nullable().describe(`${text}. null if unknown`);
 const noTarget = (text: string) => amount.nullable().describe(`${text}. null for no target`);
+/** The app's own suggestions stop there too: LEAST_CAL in Targeting.kt. */
+const LEAST_KCAL = 1200;
 const target = z.strictObject({
-  energy_kcal: amount,
+  energy_kcal: z.number().min(LEAST_KCAL).max(100_000).describe(`At least ${LEAST_KCAL}`),
   protein_g: noTarget('Protein'),
   carbs_g: noTarget('Carbs'),
   fat_g: noTarget('Fat'),

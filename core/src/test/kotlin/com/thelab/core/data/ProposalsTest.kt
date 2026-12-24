@@ -84,14 +84,16 @@ class ProposalsTest {
 
     @Test
     fun approvingFoodAddsOneEntryAndTouchesNoOther() = runBlocking {
-        val before = history()
+        // Calories burned are the app's own estimate, which follows the food log.
+        val logged = { history().filter { it.kind !in ESTIMATES } }
+        val before = logged()
         receive(sent("food-0001", "food_entry", burrito))
         val change = read { waitingProposals(AT) }.single().change as ProposedChange.AddFood
         assertEquals(read { foodDays(day("2031-04-04"), day("2031-04-04")) }.single(), change.dayNow)
 
         val taps = List(5) { async { store.approve("food-0001", AT) } }.awaitAll()
         assertEquals(1, taps.count { it })
-        assertEquals(before, history().filter { it.id != "proposal-food-0001" })
+        assertEquals(before, logged().filter { it.id != "proposal-food-0001" })
         val added = read { get(FOOD_ENTRY, "proposal-food-0001") }!!
         assertEquals(change.entry, added.data)
         assertEquals("on the day it was eaten, not the day it was approved", day("2031-04-04"), added.data.day)

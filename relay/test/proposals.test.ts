@@ -180,6 +180,7 @@ test('impossible proposals are refused with a reason', async () => {
   expect(await refused(food({ name: ' \u200b ' }))).toContain('name');
   expect(await refused({ ...food(), reason: '\n' })).toContain('reason');
   expect(await refused(food({ energy_kcal: -5 }))).toBeTruthy();
+  expect(await refused(targets({ rest_day: { ...target, energy_kcal: 1199 } }))).toContain('1200');
   expect(await refused(food({ notes: 'extra' }))).toBeTruthy();
   expect(await refused(food({ type: 'weigh_in' }))).toBeTruthy();
   expect(await waiting()).toEqual([]);
