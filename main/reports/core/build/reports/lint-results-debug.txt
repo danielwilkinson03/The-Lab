@@ -1,4 +1,7 @@
-/home/runner/work/The-Lab/The-Lab/core/src/main/kotlin/com/thelab/core/FeatureVisibility.kt:29: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/home/runner/work/The-Lab/The-Lab/core/src/main/kotlin/com/thelab/core/AppLinks.kt:15: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+    val intent = Intent(OPEN, Uri.parse(link))
+                              ~~~~~~~~~~~~~~~
+/home/runner/work/The-Lab/The-Lab/core/src/main/kotlin/com/thelab/core/FeatureVisibility.kt:42: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
                 settings.edit().putStringSet("hidden", hidden).apply()
                 ~~~~~~~~~~~~~~~
 
@@ -58,4 +61,4 @@
    </lint>
    ```
 
-0 errors, 1 warning
+0 errors, 2 warnings

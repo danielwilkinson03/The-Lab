@@ -1,31 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.weight.WeightTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-24T21:35:47.119Z" hostname="runnervmdxvd2" time="53.668">
+<testsuite name="com.thelab.weight.WeightTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-24T22:20:18.138Z" hostname="runnervmdxvd2" time="72.516">
   <properties/>
-  <testcase name="aDeletedWeighInCanBeBroughtBack" classname="com.thelab.weight.WeightTest" time="19.107"/>
-  <testcase name="theFirstWeighInStartsTheTrendAndSettlesTheUnit" classname="com.thelab.weight.WeightTest" time="5.98"/>
-  <testcase name="monthsDark" classname="com.thelab.weight.WeightTest" time="1.793"/>
-  <testcase name="aDayLoggedFromAnotherTabMeanwhileIsCorrectedNotDoubled" classname="com.thelab.weight.WeightTest" time="2.598"/>
-  <testcase name="undoSurvivesAndroidClosingTheApp" classname="com.thelab.weight.WeightTest" time="1.835"/>
-  <testcase name="theTodayCardOpensTheNumberPadUntilTodayIsLogged" classname="com.thelab.weight.WeightTest" time="3.642"/>
-  <testcase name="theFirstDaysChartEndsToday" classname="com.thelab.weight.WeightTest" time="0.779"/>
-  <testcase name="monthsLargeText" classname="com.thelab.weight.WeightTest" time="1.871"/>
-  <testcase name="correctingKeepsTheTimeAndSavingUnchangedChangesNothing" classname="com.thelab.weight.WeightTest" time="3.4"/>
-  <testcase name="aSlipOfTheFingerIsQuestionedOnce" classname="com.thelab.weight.WeightTest" time="3.837"/>
-  <testcase name="damagedDataDoesNotCloseTheApp" classname="com.thelab.weight.WeightTest" time="0.204"/>
-  <testcase name="theChartUsesRoundNumbers" classname="com.thelab.weight.WeightTest" time="0.128"/>
-  <testcase name="aMissedDayCanBeFilledInLater" classname="com.thelab.weight.WeightTest" time="3.1"/>
-  <testcase name="monthsLight" classname="com.thelab.weight.WeightTest" time="1.244"/>
+  <testcase name="aDeletedWeighInCanBeBroughtBack" classname="com.thelab.weight.WeightTest" time="25.404"/>
+  <testcase name="theFirstWeighInStartsTheTrendAndSettlesTheUnit" classname="com.thelab.weight.WeightTest" time="7.849"/>
+  <testcase name="monthsDark" classname="com.thelab.weight.WeightTest" time="3.752"/>
+  <testcase name="aDayLoggedFromAnotherTabMeanwhileIsCorrectedNotDoubled" classname="com.thelab.weight.WeightTest" time="2.977"/>
+  <testcase name="undoSurvivesAndroidClosingTheApp" classname="com.thelab.weight.WeightTest" time="2.401"/>
+  <testcase name="theTodayCardOpensTheNumberPadUntilTodayIsLogged" classname="com.thelab.weight.WeightTest" time="3.445"/>
+  <testcase name="theFirstDaysChartEndsToday" classname="com.thelab.weight.WeightTest" time="0.945"/>
+  <testcase name="monthsLargeText" classname="com.thelab.weight.WeightTest" time="2.086"/>
+  <testcase name="correctingKeepsTheTimeAndSavingUnchangedChangesNothing" classname="com.thelab.weight.WeightTest" time="5.293"/>
+  <testcase name="aSlipOfTheFingerIsQuestionedOnce" classname="com.thelab.weight.WeightTest" time="4.785"/>
+  <testcase name="damagedDataDoesNotCloseTheApp" classname="com.thelab.weight.WeightTest" time="0.214"/>
+  <testcase name="theChartUsesRoundNumbers" classname="com.thelab.weight.WeightTest" time="0.157"/>
+  <testcase name="aMissedDayCanBeFilledInLater" classname="com.thelab.weight.WeightTest" time="4.253"/>
+  <testcase name="monthsLight" classname="com.thelab.weight.WeightTest" time="1.657"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
