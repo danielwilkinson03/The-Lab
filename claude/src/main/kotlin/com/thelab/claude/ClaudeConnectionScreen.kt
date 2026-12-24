@@ -168,6 +168,7 @@ private fun StatusCard(model: ClaudeConnectionModel, connection: Connection) {
                 model.busy -> "Copying…"
                 connection.problem != null -> explain(connection.problem)
                 copiedAt == null -> "The first copy hasn't finished yet."
+                connection.running != null -> "The copy isn't complete yet. It carries on by itself."
                 behind || connection.sections != connection.confirmed -> "Your latest changes will be copied in a moment."
                 else -> "Up to date."
             },
@@ -308,10 +309,9 @@ internal class ClaudeConnectionModel(private val sync: ClaudeSync) : ViewModel()
         }
         busy = true
         message = null
-        val sections = connection.value?.sections ?: newSections
         viewModelScope.launch {
             try {
-                message = connectProblem { sync.finishEvenIfClosed { connect(relay, setupCode, sections) } }
+                message = connectProblem { sync.finishEvenIfClosed { connect(relay, setupCode) { connection.value?.sections ?: newSections } } }
                 if (message == null) {
                     setupCode = ""
                     sync.finishEvenIfClosed { run() }

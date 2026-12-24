@@ -5,7 +5,9 @@ import android.content.Context
 import android.util.Log
 import com.thelab.claude.Connection.Phase
 import com.thelab.core.data.LabStore
+import com.thelab.core.data.PREFERENCES
 import com.thelab.core.data.RawRecord
+import com.thelab.core.data.preferences
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -83,7 +85,10 @@ class ClaudeSync(
                 .flatMapLatest { connected -> if (connected) latestRev() else emptyFlow() }
                 // Damaged data is explained on the backup card. It must not close the app from here.
                 .retryWhen { _, _ -> delay(60_000); true }
-                .collect { rev -> if (rev != connection.value?.syncedRev) schedule.soon() }
+                .collect { rev ->
+                    val now = connection.value
+                    if (now != null && (rev != now.syncedRev || now.sections != now.confirmed)) schedule.soon()
+                }
         }
     }
 
@@ -93,8 +98,10 @@ class ClaudeSync(
     /**
      * Connects this phone with a setup code. Throws [RelayRefused] if the code is wrong or used, and any other
      * [IOException] if there was no answer. In both cases it can simply be called again.
+     *
+     * @param sections asked once the relay has said yes, so that a switch flipped while waiting still counts.
      */
-    suspend fun connect(address: String, setupCode: String, sections: Sections) = oneAtATime.withLock {
+    suspend fun connect(address: String, setupCode: String, sections: () -> Sections) = oneAtATime.withLock {
         val before = connection.value
         // A phone that was cut off keeps its old key until the new one works, because it can still delete the copy.
         check(before == null || (before.phase == Phase.CUT_OFF && before.address == address)) { "Disconnect first" }
@@ -102,7 +109,11 @@ class ClaudeSync(
         val locked = keys.lock(key)
         saved.setupTry = SetupTry(address, locked)
         relayAt(address).call("POST", "pair", buildJsonObject { put("setup_code", setupCode.trim()); put("phone_key", key) }, key = null)
-        saved.update { Connection(address, locked, Phase.CONNECTED, sections) }
+        saved.update { now ->
+            // If the owner chose to disconnect while waiting, the new key is what can delete the copy.
+            if (now?.phase == Phase.DISCONNECTING) now.copy(lockedKey = locked)
+            else Connection(address, locked, Phase.CONNECTED, sections())
+        }
         saved.setupTry = null
         schedule.regularly()
         schedule.soon()
@@ -179,8 +190,9 @@ class ClaudeSync(
     }
 
     private fun cutOff(during: Connection) {
-        updateSame(during) { it.copy(phase = Phase.CUT_OFF, running = null, problem = null) }
-        schedule.stop()
+        val now = updateSame(during) { it.copy(phase = Phase.CUT_OFF, running = null, problem = null) }
+        // Not after a disconnect that came in meanwhile, which still has to be finished.
+        if (now?.phase == Phase.CUT_OFF) schedule.stop()
     }
 
     /** Changes the connection only if the owner hasn't disconnected or set up another one meanwhile. */
@@ -213,11 +225,12 @@ class ClaudeSync(
         fetchProposals(connection)
         // This also deletes whatever was switched off, before anything else is sent.
         val status = connection.call("PUT", "sections", connection.sections.toJson(), RelayStatus.serializer())
-        updateSame(connection) { it.copy(confirmed = connection.sections) }
-
         val sync = connection.running?.takeIf { it.id == status.runningSync?.syncId } ?: newSync(status.syncedRev)
         // Saved first, so that a sync that is cut off can be carried on with.
-        updateSame(connection) { it.copy(running = sync) }
+        // A full sync empties the copy first, so from here on it holds nothing until this one has finished.
+        updateSame(connection) {
+            it.copy(confirmed = connection.sections, running = sync, syncedRev = if (sync.full) null else it.syncedRev)
+        }
         val start = buildJsonObject {
             put("format", 1)
             put("sync_id", sync.id)
@@ -246,6 +259,8 @@ class ClaudeSync(
     }
 
     private suspend fun newSync(copiedThrough: Long?): RunningSync {
+        // Until the owner picks a unit the screens use what is usual in the region. The relay can't know that one.
+        if (store.read { get(PREFERENCES) } == null) store.edit { if (get(PREFERENCES) == null) set(PREFERENCES, preferences()) }
         val rev = store.read { rev }
         // A copy that is ahead of the phone belongs to data the phone no longer has.
         val from = copiedThrough?.takeIf { it <= rev }

@@ -75,7 +75,7 @@ class RealRelayTest {
     /** Like changing the setup code in the Cloudflare account. */
     private fun newSetupCode() = "made-up-setup-code-${UUID.randomUUID()}".also { test("setup-code", it) }
 
-    private suspend fun connect(sections: Sections = ALL_ON) = sync.connect(address!!, newSetupCode(), sections)
+    private suspend fun connect(sections: Sections = ALL_ON) = sync.connect(address!!, newSetupCode()) { sections }
 
     private fun now() = sync.connection.value!!
 
@@ -265,7 +265,7 @@ class RealRelayTest {
         RuntimeEnvironment.getApplication().deleteSharedPreferences("claude_connection")
         sync = newSync()
         assertNull(sync.connection.value)
-        val used = assertThrows(RelayRefused::class.java) { runBlocking { sync.connect(address!!, "made-up-wrong-code-0000000000", ALL_ON) } }
+        val used = assertThrows(RelayRefused::class.java) { runBlocking { sync.connect(address!!, "made-up-wrong-code-0000000000") { ALL_ON } } }
         assertEquals("wrong_setup_code", used.code)
         connect()
         store.logWeight()
@@ -296,18 +296,67 @@ class RealRelayTest {
     }
 
     @Test
+    fun disconnectingWhileReconnectingStillDeletesTheCopy() = runBlocking {
+        connect()
+        sync.run()
+        val code = newSetupCode()
+        sync.run()
+        after = { _, path -> if (path == "pair") sync.disconnect() }
+        sync.connect(address!!, code) { ALL_ON }
+        assertEquals(Phase.DISCONNECTING, now().phase)
+        assertTrue(sync.run())
+        assertNull(sync.connection.value)
+        assertTrue(onTheRelay().isEmpty())
+        val again = assertThrows(RelayRefused::class.java) { runBlocking { sync.connect(address, code) { ALL_ON } } }
+        assertEquals("setup_code_used", again.code)
+    }
+
+    @Test
+    fun aSwitchFlippedWhileConnectingCounts() = runBlocking {
+        var choice = ALL_ON
+        before = { _, path, _ -> if (path == "pair") choice = ALL_ON.copy(weight = false) }
+        sync.connect(address!!, newSetupCode()) { choice }
+        sync.run()
+        assertSameAsPhone(ALL_ON.copy(weight = false))
+    }
+
+    @Test
+    fun aRebuildThatWasCutOffDoesNotLookUpToDate() = runBlocking {
+        connect(ALL_ON.copy(weight = false))
+        sync.run()
+        sync.setSections(ALL_ON)
+        before = { _, path, _ -> if (path == "records") throw kotlin.coroutines.cancellation.CancellationException("Android stopped it") }
+        runCatching { sync.run() }
+        assertNull("nothing counts as copied", now().syncedRev)
+        assertNotNull(now().running)
+        before = { _, _, _ -> }
+        sync = newSync()
+        assertTrue(sync.run())
+        assertSameAsPhone()
+    }
+
+    @Test
+    fun theUnitTheScreensUseIsSentEvenIfItWasNeverPicked() = runBlocking {
+        RuntimeEnvironment.getApplication().openOrCreateDatabase("the-lab.db", 0, null).use { it.execSQL("DELETE FROM records") }
+        connect()
+        assertTrue(sync.run())
+        assertEquals(listOf("preferences"), onTheRelay().map { it.text("kind") })
+        assertSameAsPhone()
+    }
+
+    @Test
     fun aLostAnswerDuringSetupDoesNotWasteTheCode() = runBlocking {
         val code = newSetupCode()
         after = { _, _ -> throw IOException("offline") }
-        assertThrows(IOException::class.java) { runBlocking { sync.connect(address!!, code, ALL_ON) } }
+        assertThrows(IOException::class.java) { runBlocking { sync.connect(address!!, code) { ALL_ON } } }
         assertNull(sync.connection.value)
         after = { _, _ -> }
         sync = newSync()
-        sync.connect(address!!, code, ALL_ON)
+        sync.connect(address!!, code) { ALL_ON }
         assertTrue(sync.run())
         assertSameAsPhone()
         val key = now().lockedKey
-        newSetupCode().let { sync.run(); sync.connect(address, it, ALL_ON) }
+        newSetupCode().let { sync.run(); sync.connect(address, it) { ALL_ON } }
         assertFalse("every setup that worked gets its own key", key == now().lockedKey)
     }
 

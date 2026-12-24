@@ -110,6 +110,21 @@ class SyncPiecesTest {
     }
 
     @Test
+    fun nothingLoggedAsAJobEndsIsForgotten() {
+        assertTrue("nothing is waiting", Requests.ask(isListed = false))
+        assertFalse("the waiting job covers it", Requests.ask(isListed = true))
+        Requests.started()
+        assertFalse(Requests.ask(isListed = true))
+        assertTrue("logged while it ran, so it goes on", Requests.goOn(done = true))
+        assertFalse(Requests.goOn(done = true))
+        assertTrue("Android still lists the job that just ended", Requests.ask(isListed = true))
+        assertFalse(Requests.ask(isListed = true))
+        Requests.started()
+        Requests.stopped()
+        assertFalse("Android starts a stopped job again", Requests.ask(isListed = true))
+    }
+
+    @Test
     fun savingSomethingAsksForASyncOnlyWhileConnected() = runBlocking {
         val store = LabStore.of(app)
         val saved = ConnectionStore(app)
@@ -119,7 +134,7 @@ class SyncPiecesTest {
         store.logWeight()
         Thread.sleep(300)
         assertEquals(0, schedule.soon)
-        saved.update { Connection("https://relay.example", "locked:x", Connection.Phase.CONNECTED, ALL_ON, syncedRev = 1) }
+        saved.update { Connection("https://relay.example", "locked:x", Connection.Phase.CONNECTED, ALL_ON, ALL_ON, syncedRev = 1) }
         Thread.sleep(300)
         assertEquals("already copied", 0, schedule.soon)
         store.logWeight()

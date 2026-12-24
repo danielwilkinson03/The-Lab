@@ -24,10 +24,11 @@ class SyncJob : JobService() {
     private val running = mutableMapOf<Int, Job>()
 
     override fun onStartJob(params: JobParameters): Boolean {
+        if (params.jobId == SOON) Requests.started()
         running[params.jobId] = scope.launch {
             var done = false
             try {
-                done = ClaudeSync.of(this@SyncJob).run()
+                do done = ClaudeSync.of(this@SyncJob).run() while (params.jobId == SOON && Requests.goOn(done))
             } finally {
                 // If Android stopped this job, it already knows to try again.
                 jobFinished(params, !done)
@@ -38,10 +39,54 @@ class SyncJob : JobService() {
 
     override fun onStopJob(params: JobParameters): Boolean {
         running.remove(params.jobId)?.cancel()
+        if (params.jobId == SOON) Requests.stopped()
         return true
     }
 
     override fun onDestroy() = scope.cancel()
+}
+
+/**
+ * Android still lists a job for a moment after its work is done. Without this, something logged in that moment
+ * would look covered by the job, and wait for the next regular sync.
+ */
+internal object Requests {
+    private var running = false
+    private var again = false
+    private var justEnded = false
+
+    @Synchronized
+    fun started() {
+        running = true
+        again = false
+        justEnded = false
+    }
+
+    /** Whether something was asked for since the last pass began. If not, the job is over. */
+    @Synchronized
+    fun goOn(done: Boolean): Boolean {
+        val more = done && again
+        again = false
+        running = more
+        justEnded = !more
+        return more
+    }
+
+    /** Android stopped the job, and starts it again later. */
+    @Synchronized
+    fun stopped() {
+        running = false
+        justEnded = false
+    }
+
+    /** Whether a new job is needed. */
+    @Synchronized
+    fun ask(isListed: Boolean): Boolean {
+        if (running) again = true
+        val needed = !running && (!isListed || justEnded)
+        if (needed) justEnded = false
+        return needed
+    }
 }
 
 internal class SyncJobs(private val app: Context) : SyncSchedule {
@@ -54,7 +99,7 @@ internal class SyncJobs(private val app: Context) : SyncSchedule {
 
     override fun soon() {
         // One that is waiting or running covers this too. Replacing it would stop it halfway.
-        if (jobs.getPendingJob(SOON) != null) return
+        if (!Requests.ask(isListed = jobs.getPendingJob(SOON) != null)) return
         // The short wait lets a whole meal go in one sync.
         jobs.schedule(job(SOON).setMinimumLatency(TimeUnit.SECONDS.toMillis(30)).build())
     }

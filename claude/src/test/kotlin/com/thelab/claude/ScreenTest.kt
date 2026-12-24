@@ -144,6 +144,18 @@ class ScreenTest {
     }
 
     @Test
+    fun aDisconnectKeepsItsRetriesWhenAnOlderRequestIsRefused() {
+        show(connected)
+        failure = RelayRefused(401, "not_connected")
+        val schedule = FakeSchedule().apply { regular = true }
+        lateinit var racing: ClaudeSync
+        racing = ClaudeSync(store, saved, keys, schedule, relayAt = { Relay { _, path, _, _ -> if (path == "sections") racing.disconnect(); throw failure!! } })
+        runBlocking { racing.run() }
+        assertEquals(Phase.DISCONNECTING, saved.connection.value!!.phase)
+        assertTrue(schedule.regular)
+    }
+
+    @Test
     fun beingOfflineIsExplained() {
         failure = IOException("offline")
         show(connected)

@@ -11,7 +11,12 @@ android.sourceSets.named("test") { resources.srcDir("../relay/fixtures") }
 tasks.withType<Test>().configureEach {
     val relay = providers.environmentVariable("LAB_TEST_RELAY")
     inputs.property("lab.relay", relay).optional(true)
-    relay.orNull?.let { systemProperty("lab.relay", it) }
+    relay.orNull?.let {
+        systemProperty("lab.relay", it)
+        // Gradle can't see changes in the relay's code, so an earlier result says nothing.
+        outputs.upToDateWhen { false }
+        outputs.cacheIf { false }
+    }
 }
 
 dependencies {
