@@ -3,3 +3,7 @@ plugins {
 }
 
 android.namespace = "com.thelab.food"
+
+dependencies {
+    implementation(libs.activity.compose)
+}

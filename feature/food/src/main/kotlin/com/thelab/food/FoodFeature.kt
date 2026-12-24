@@ -8,6 +8,7 @@ import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabScreen
+import com.thelab.core.ui.LabSecondaryButton
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -21,8 +22,12 @@ object FoodFeature : LabFeature {
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
         entry<FoodHome> {
-            LabScreen(title = label) { Text("Food and macro tracking isn't built yet.") }
+            LabScreen(title = label) {
+                Text("Logging what you eat isn't built yet. You can already add your own foods and recipes.")
+                LabSecondaryButton("My foods", onClick = { navigator.open(MyFoods) })
+            }
         }
+        myFoodsScreens(navigator)
     }
 
     @Composable

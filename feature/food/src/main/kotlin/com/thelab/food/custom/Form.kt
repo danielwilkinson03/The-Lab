@@ -1,0 +1,241 @@
+package com.thelab.food.custom
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.dp
+import com.thelab.core.data.EntryKind
+import com.thelab.core.data.LabStore
+import com.thelab.core.data.Record
+import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabNumberField
+import com.thelab.core.ui.LabNumberPad
+import com.thelab.core.ui.LabScreen
+import com.thelab.core.ui.LabSecondaryButton
+import com.thelab.core.ui.NumberEntry
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.launch
+
+/** What a form can do with its record. */
+@Stable
+internal class Editor<T : Any>(
+    private val store: LabStore,
+    private val scope: CoroutineScope,
+    private val kind: EntryKind<T>,
+    private val id: String?,
+    private val onSaved: (id: String) -> Unit,
+) {
+    var problem by mutableStateOf<String?>(null)
+        private set
+    var deleted by mutableStateOf<Record<T>?>(null)
+        private set
+    private var busy = false
+
+    fun save(data: T) = run("That didn't save. Check for a number that is far too large.") {
+        val saved = store.edit { if (id == null) add(kind, data) else id.also { change(kind, it, data) } }
+        onSaved(saved)
+    }
+
+    fun delete() = run("That couldn't be deleted.") {
+        deleted = store.edit { get(kind, id!!).also { delete(kind, id) } }
+    }
+
+    fun undoDelete() = run("That couldn't be brought back.") {
+        store.edit { undoDelete(kind, deleted!!) }
+        onSaved(id!!)
+    }
+
+    private fun run(failed: String, block: suspend () -> Unit) {
+        if (busy) return
+        busy = true
+        problem = null
+        // Starts at once, so that a tap is saved even if the screen closes right after it.
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                problem = failed
+            } finally {
+                busy = false
+            }
+        }
+    }
+}
+
+/** Loads the record to edit, or none when [id] is null, and shows [form] for it. */
+@Composable
+internal fun <T : Any> EditRecord(
+    kind: EntryKind<T>,
+    id: String?,
+    noun: String,
+    onBack: () -> Unit,
+    onSaved: (id: String) -> Unit,
+    form: @Composable (saved: T?, editor: Editor<T>) -> Unit,
+) {
+    val app = LocalContext.current.applicationContext
+    val store = remember { LabStore.of(app) }
+    val scope = rememberCoroutineScope()
+    val editor = remember { Editor(store, scope, kind, id, onSaved) }
+    // Read once, not watched: a form that is being filled in must not change by itself.
+    val saved by produceState<Result<Record<T>?>?>(if (id == null) Result.success(null) else null) {
+        if (id != null) value = runCatching { store.read { get(kind, id) } }
+    }
+    val loaded = saved
+    val deleted = editor.deleted
+    when {
+        loaded == null -> LabScreen(title = "", onBack = onBack) {}
+        deleted != null -> LabScreen(title = "Deleted", onBack = onBack) {
+            Text("This $noun is gone from your list. Everything you already logged with it stays as it was.")
+            LabSecondaryButton("Undo", editor::undoDelete)
+            editor.problem?.let { Text(it) }
+        }
+        loaded.isFailure -> LabScreen(title = "Can't open this", onBack = onBack) {
+            Text("Your saved data can't be read right now. Nothing was deleted.")
+        }
+        id != null && loaded.getOrNull() == null -> LabScreen(title = "Deleted", onBack = onBack) {
+            Text("This $noun was deleted.")
+        }
+        else -> form(loaded.getOrNull()?.data, editor)
+    }
+}
+
+/**
+ * Asks before throwing away what was typed. [typed] is everything on the form.
+ * @return what the form's own back arrow should do.
+ */
+@Composable
+internal fun confirmLeaving(typed: List<String>, onLeave: () -> Unit): () -> Unit {
+    val atStart = rememberSaveable { ArrayList(typed) }
+    var asking by rememberSaveable { mutableStateOf(false) }
+    val changed = typed != atStart
+    BackHandler(enabled = changed) { asking = true }
+    if (asking) {
+        AlertDialog(
+            onDismissRequest = { asking = false },
+            title = { Text("Leave without saving?") },
+            text = { Text("What you typed here will be lost.") },
+            confirmButton = { TextButton(onClick = { asking = false }) { Text("Keep editing") } },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        asking = false
+                        onLeave()
+                    },
+                ) { Text("Leave") }
+            },
+        )
+    }
+    return { if (changed) asking = true else onLeave() }
+}
+
+internal class FormNumber(val label: String, val unit: String?, val entry: NumberEntry)
+
+/** Which of a form's numbers the pad types into. None while the phone's keyboard is open for a name. */
+@Stable
+internal class FormNumbers(val all: List<FormNumber>, selected: Int?, private val onSelect: (Int?) -> Unit) {
+    val selected = selected?.takeIf { it in all.indices }
+
+    fun select(index: Int?) = onSelect(index)
+
+    fun isSelected(number: FormNumber) = selected != null && all[selected] === number
+}
+
+@Composable
+internal fun rememberFormNumbers(vararg numbers: FormNumber): FormNumbers {
+    var selected by rememberSaveable { mutableStateOf<Int?>(null) }
+    val focus = LocalFocusManager.current
+    return FormNumbers(numbers.toList(), selected) {
+        if (it != null) {
+            focus.clearFocus()
+            numbers[it].entry.select()
+        }
+        selected = it
+    }
+}
+
+/** Two numbers next to each other. */
+@Composable
+internal fun NumberRow(numbers: FormNumbers, first: FormNumber, second: FormNumber?) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        for (number in listOf(first, second)) {
+            if (number == null) {
+                Spacer(Modifier.weight(1f))
+                continue
+            }
+            val view = remember { BringIntoViewRequester() }
+            val selected = numbers.isSelected(number)
+            // "Next" can move to a number that is scrolled off the screen.
+            LaunchedEffect(selected) { if (selected) view.bringIntoView() }
+            LabNumberField(
+                label = number.label,
+                entry = number.entry,
+                selected = selected,
+                onSelect = { numbers.select(numbers.all.indexOf(number)) },
+                modifier = Modifier.weight(1f).bringIntoViewRequester(view),
+                unit = number.unit,
+            )
+        }
+    }
+}
+
+/** For the bottom of the form. "Next" goes through the numbers in order. */
+@Composable
+internal fun ColumnScope.FormPad(numbers: FormNumbers) {
+    val selected = numbers.selected ?: return
+    val last = selected == numbers.all.lastIndex
+    LabNumberPad(
+        entry = numbers.all[selected].entry,
+        action = if (last) "Done" else "Next",
+        onAction = { numbers.select(if (last) null else selected + 1) },
+    )
+}
+
+@Composable
+internal fun NameField(
+    label: String,
+    value: String,
+    onChange: (String) -> Unit,
+    numbers: FormNumbers,
+    hint: String? = null,
+    capitals: KeyboardCapitalization = KeyboardCapitalization.Sentences,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onChange,
+        modifier = Modifier.fillMaxWidth().onFocusChanged { if (it.isFocused) numbers.select(null) },
+        label = { Text(label) },
+        supportingText = hint?.let { { LabHint(it) } },
+        keyboardOptions = KeyboardOptions(capitalization = capitals, imeAction = ImeAction.Next),
+        singleLine = true,
+    )
+}

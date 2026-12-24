@@ -1,0 +1,184 @@
+package com.thelab.food.custom
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.SaverScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.thelab.core.data.Ingredient
+import com.thelab.core.data.Nutrient
+import com.thelab.core.data.RECIPE
+import com.thelab.core.data.Recipe
+import com.thelab.core.data.Record
+import com.thelab.core.data.total
+import com.thelab.core.ui.LabButton
+import com.thelab.core.ui.LabCard
+import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIconButton
+import com.thelab.core.ui.LabScreen
+import com.thelab.core.ui.LabSecondaryButton
+import com.thelab.core.ui.rememberNumberEntry
+import com.thelab.food.FoodAmountScreen
+import com.thelab.food.FoodSearchScreen
+import com.thelab.food.R
+import com.thelab.food.library.Food
+import com.thelab.food.library.Portion
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.Json
+import java.math.BigDecimal
+
+/** Finding an ingredient and its amount. Replaceable, so that tests can try the recipe on its own. */
+internal class IngredientScreens(
+    val find: @Composable (onBack: () -> Unit, onPick: (Food) -> Unit) -> Unit = { onBack, onPick -> FoodSearchScreen(onBack, onPick) },
+    val amount: @Composable (food: Food, action: String, onBack: () -> Unit, onDone: (Portion) -> Unit) -> Unit =
+        { food, action, onBack, onDone -> FoodAmountScreen(food, action, onBack, onDone) },
+)
+
+/** Adds a recipe, or changes the one with this [id]. */
+@Composable
+fun EditRecipeScreen(id: String?, onBack: () -> Unit, onSaved: (id: String) -> Unit) =
+    EditRecipeScreen(id, onBack, onSaved, remember { IngredientScreens() })
+
+@Composable
+internal fun EditRecipeScreen(id: String?, onBack: () -> Unit, onSaved: (id: String) -> Unit, screens: IngredientScreens) {
+    EditRecord(RECIPE, id, "recipe", onBack, onSaved) { saved, editor -> RecipeForm(saved, editor, onBack, screens) }
+}
+
+/** What is open on top of the form. [index] is the ingredient being changed, or null for a new one. */
+private sealed interface Step {
+    data object Find : Step
+    data class Amount(val food: Food, val index: Int?) : Step
+}
+
+@Composable
+private fun RecipeForm(saved: Recipe?, editor: Editor<Recipe>, onBack: () -> Unit, screens: IngredientScreens) {
+    var name by rememberSaveable { mutableStateOf(saved?.name.orEmpty()) }
+    var ingredients by rememberSaveable(stateSaver = IngredientsSaver) { mutableStateOf(saved?.ingredients.orEmpty()) }
+    val cooked = FormNumber("Cooked weight", "g", rememberNumberEntry(saved?.cookedWeightMg?.let { BigDecimal.valueOf(it, 3) }, maxDecimals = 1))
+    val servings = FormNumber("Servings", null, rememberNumberEntry(BigDecimal.valueOf(saved?.servings ?: 1.0), maxDigits = 4))
+    val numbers = rememberFormNumbers(cooked, servings)
+    // Everything typed above stays while one of these is open, because it is remembered out here.
+    var step by remember { mutableStateOf<Step?>(null) }
+
+    when (val open = step) {
+        Step.Find -> {
+            BackHandler { step = null }
+            screens.find({ step = null }) { step = Step.Amount(it, null) }
+        }
+        is Step.Amount -> {
+            val close = { step = if (open.index == null) Step.Find else null }
+            BackHandler(onBack = close)
+            screens.amount(open.food, if (open.index == null) "Add" else "Save", close) { portion ->
+                val ingredient = portion.asIngredient()
+                ingredients = if (open.index == null) ingredients + ingredient
+                else ingredients.mapIndexed { i, old -> if (i == open.index) ingredient else old }
+                step = null
+            }
+        }
+        null -> {
+            val typed = listOf(name, IngredientsSaver.text(ingredients), cooked.entry.text, servings.entry.text)
+            val leave = confirmLeaving(typed, onBack)
+            val servingCount = servings.entry.value?.takeIf { it.signum() > 0 }
+            val missing = listOfNotNull(
+                "a name".takeIf { name.isBlank() },
+                "an ingredient".takeIf { ingredients.isEmpty() },
+                "a number of servings".takeIf { servingCount == null },
+            )
+            val recipe = if (ingredients.isEmpty() || servingCount == null) null else Recipe(
+                name = name.trim(),
+                ingredients = ingredients,
+                cookedWeightMg = cooked.entry.thousandths()?.takeIf { it > 0 },
+                servings = servingCount.toDouble(),
+            )
+            LabScreen(
+                title = if (saved == null) "New recipe" else "Edit recipe",
+                onBack = leave,
+                bottom = {
+                    FormPad(numbers)
+                    if (missing.isNotEmpty() && numbers.selected == null) LabHint("Still needs ${missing.joinToString(" and ")}.")
+                    editor.problem?.let { Text(it) }
+                    LabButton("Save recipe", onClick = { recipe?.let(editor::save) }, enabled = missing.isEmpty())
+                },
+            ) {
+                NameField("Name", name, { name = it }, numbers)
+                if (ingredients.isNotEmpty()) {
+                    LabCard(title = "Ingredients") {
+                        ingredients.forEachIndexed { index, ingredient ->
+                            IngredientRow(
+                                ingredient,
+                                onClick = { step = Step.Amount(ingredient.asFood(), index) },
+                                onRemove = { ingredients = ingredients.filterIndexed { i, _ -> i != index } },
+                            )
+                        }
+                    }
+                }
+                LabSecondaryButton("Add ingredient", onClick = { step = Step.Find })
+                NumberRow(numbers, cooked, servings)
+                LabHint("Weigh the finished dish without its pot, and you can log it by the gram. Leave it empty to log by the serving.")
+                if (recipe != null) Totals(recipe)
+                if (saved != null) {
+                    LabSecondaryButton("Delete recipe", editor::delete)
+                    LabHint("Changing or deleting this recipe never changes what you already logged.")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun IngredientRow(ingredient: Ingredient, onClick: () -> Unit, onRemove: () -> Unit) {
+    Row(modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(modifier = Modifier.weight(1f).clickable(onClickLabel = "Change amount", onClick = onClick)) {
+            Text(ingredient.name, style = MaterialTheme.typography.bodyLarge)
+            LabHint("${amountText(ingredient.amount, ingredient.unit)} · ${ingredient.nutrients.calories()}")
+        }
+        LabIconButton(R.drawable.ic_remove, "Remove ${ingredient.name}", onRemove)
+    }
+}
+
+@Composable
+private fun Totals(recipe: Recipe) {
+    val food = Record("new-recipe", 0, recipe).asFood()
+    LabCard(title = "Nutrition") {
+        if (recipe.servings != 1.0) Amount("One serving", food.nutrients(food.servings.first().size).summary())
+        if (recipe.cookedWeightMg != null) Amount("100 g cooked", food.nutrients(BigDecimal(100)).summary())
+        Amount("Whole recipe", recipe.total.summary())
+        for (nutrient in Nutrient.entries) {
+            val without = recipe.ingredients.filter { nutrient.of(it.nutrients) == null }.map { it.name }.distinct()
+            if (without.isNotEmpty()) {
+                val others = if (without.size > 1) " and ${without.size - 1} more" else ""
+                LabHint("${nutrient.label} is unknown, because ${without.first()}$others doesn't list it.")
+            }
+        }
+    }
+}
+
+@Composable
+private fun Amount(label: String, value: String) {
+    Text(label, style = MaterialTheme.typography.labelLarge)
+    LabHint(value)
+}
+
+private object IngredientsSaver : Saver<List<Ingredient>, String> {
+    private val serializer = ListSerializer(Ingredient.serializer())
+
+    fun text(value: List<Ingredient>) = Json.encodeToString(serializer, value)
+
+    override fun SaverScope.save(value: List<Ingredient>) = text(value)
+
+    override fun restore(value: String) = Json.decodeFromString(serializer, value)
+}
