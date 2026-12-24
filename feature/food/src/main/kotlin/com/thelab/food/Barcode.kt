@@ -9,13 +9,17 @@ package com.thelab.food
 internal fun scannedBarcode(text: String): String? =
     text.takeIf { it.length == 8 || it.length == 13 }?.padStart(13, '0')?.takeIf(::checkDigitFits)
 
-/** A number typed from a package, or `null` when it has a typo or a digit missing. */
-internal fun typedBarcode(text: String): String? = when (text.length) {
-    // UPC-E first: on a US package it is far more common than EAN-8, and few numbers fit both.
-    8 -> upcEInFull(text)?.takeIf(::checkDigitFits) ?: text.padStart(13, '0').takeIf(::checkDigitFits)
-    12, 13 -> text.padStart(13, '0').takeIf(::checkDigitFits)
-    else -> null
-}
+/**
+ * What a number typed from a package can mean, likeliest first. Empty when it has a typo or a digit missing.
+ *
+ * A few numbers of 8 digits are both a UPC-E and an EAN-8, which only the bars tell apart. UPC-E goes first,
+ * because it is far more common on US packages.
+ */
+internal fun typedBarcode(text: String): List<String> = when (text.length) {
+    8 -> listOfNotNull(upcEInFull(text), text.padStart(13, '0'))
+    12, 13 -> listOf(text.padStart(13, '0'))
+    else -> emptyList()
+}.filter(::checkDigitFits)
 
 /**
  * True for the label a store prints on meat, cheese or deli food it weighs itself. Its number holds the weight

@@ -67,6 +67,7 @@ import com.thelab.food.log.Slot
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import java.io.IOException
@@ -117,25 +118,27 @@ internal fun ScanBarcodeScreen(
     var scannedLast by rememberSaveable { mutableStateOf<String?>(null) }
     var message by rememberSaveable { mutableStateOf<String?>(null) }
     var unreached by rememberSaveable { mutableStateOf<String?>(null) }
-    var unopened by rememberSaveable { mutableStateOf<String?>(null) }
+    var unopened by rememberSaveable { mutableStateOf<List<String>?>(null) }
     var lookup by remember { mutableStateOf<Job?>(null) }
     val isBusy = lookup != null
     val scope = rememberCoroutineScope()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
 
-    fun lookUp(barcode: String) {
+    /** Looks for every one of [barcodes] on the phone, and for the first one online. */
+    fun lookUp(barcodes: List<String>) {
         if (lookup != null) return
         message = null
         unreached = null
         unopened = null
+        val barcode = barcodes.first()
         lookup = scope.launch(start = CoroutineStart.LAZY) {
             try {
                 val food = try {
-                    find(barcode)
+                    barcodes.firstNotNullOfOrNull { find(it) }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {
-                    unopened = barcode
+                    unopened = barcodes
                     return@launch
                 }
                 if (food == null && isStoreLabel(barcode)) {
@@ -151,7 +154,8 @@ internal fun ScanBarcodeScreen(
             } catch (_: IOException) {
                 unreached = barcode
             } finally {
-                lookup = null
+                // A cancelled one can take a while to stop, and by then the next may be running.
+                if (lookup == coroutineContext.job) lookup = null
             }
         }.also { it.start() }
     }
@@ -161,7 +165,7 @@ internal fun ScanBarcodeScreen(
     if (notReached != null) {
         val close = { unreached = null }
         BackHandler(onBack = close)
-        NotReachedPage(notReached, onBack = close, onRetry = { lookUp(notReached) }, onAdd = {
+        NotReachedPage(notReached, onBack = close, onRetry = { lookUp(listOf(notReached)) }, onAdd = {
             unreached = null
             onUnknown(notReached, null)
         })
@@ -172,6 +176,7 @@ internal fun ScanBarcodeScreen(
     } else if (isTyping) {
         val backToCamera = {
             lookup?.cancel()
+            lookup = null
             isTyping = false
             message = null
         }
@@ -201,7 +206,7 @@ internal fun ScanBarcodeScreen(
             },
             onScan = {
                 scannedLast = it
-                lookUp(it)
+                lookUp(listOf(it))
             },
         )
     }
@@ -309,15 +314,15 @@ private fun TypeBarcode(
     isBusy: Boolean,
     onBack: () -> Unit,
     onEdit: (String) -> Unit,
-    onDone: (String) -> Unit,
+    onDone: (List<String>) -> Unit,
 ) {
     var hasTypo by rememberSaveable { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
     val submit = {
-        val barcode = typedBarcode(digits)
-        hasTypo = barcode == null
-        if (barcode != null) onDone(barcode)
+        val barcodes = typedBarcode(digits)
+        hasTypo = barcodes.isEmpty()
+        if (!hasTypo) onDone(barcodes)
     }
     LabScreen(
         title = "Type barcode",

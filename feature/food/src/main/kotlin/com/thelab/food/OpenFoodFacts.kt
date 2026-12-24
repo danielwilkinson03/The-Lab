@@ -31,6 +31,8 @@ internal class OpenFoodFacts(private val address: String = "https://world.openfo
             request.connectTimeout = 5_000
             request.readTimeout = 8_000
             request.useCaches = false
+            // Otherwise a redirect could send the barcode to an address the owner never approved.
+            request.instanceFollowRedirects = false
             // Android would otherwise send the phone's model here.
             request.setRequestProperty("User-Agent", "TheLab/1.0")
             request.setRequestProperty("Accept", "application/json")
@@ -97,7 +99,7 @@ private fun JsonObject.unit(hasServing: Boolean): String {
     return if (stated.equals("ml", ignoreCase = true)) "ml" else "g"
 }
 
-private val MILLILITERS = Regex("""\d\s*ml\b""", RegexOption.IGNORE_CASE)
+private val MILLILITERS = Regex("""\d\s*(ml|cl|dl|l|fl\.?\s*oz)\b""", RegexOption.IGNORE_CASE)
 
 private fun JsonObject.text(key: String) = (get(key) as? JsonPrimitive)?.contentOrNull?.trim()?.ifEmpty { null }?.take(200)
 

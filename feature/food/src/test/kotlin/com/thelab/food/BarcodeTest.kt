@@ -8,9 +8,9 @@ import org.junit.Test
 class BarcodeTest {
     @Test
     fun everyFormBecomes13Digits() {
-        assertEquals("0036000291452", typedBarcode("036000291452"))
-        assertEquals("4006381333931", typedBarcode("4006381333931"))
-        assertEquals("0000096385074", typedBarcode("96385074"))
+        assertEquals("0036000291452", typedBarcode("036000291452").first())
+        assertEquals("4006381333931", typedBarcode("4006381333931").first())
+        assertEquals("0000096385074", typedBarcode("96385074").first())
         assertEquals("0000096385074", scannedBarcode("96385074"))
         assertEquals("0036000291452", scannedBarcode("0036000291452"))
     }
@@ -18,18 +18,22 @@ class BarcodeTest {
     /** One for each way UPC-E shortens a number. */
     @Test
     fun shortUpcIsWrittenOutInFull() {
-        assertEquals("0042100005264", typedBarcode("04252614"))
-        assertEquals("0012000003455", typedBarcode("01234505"))
-        assertEquals("0012300000451", typedBarcode("01234531"))
-        assertEquals("0012340000053", typedBarcode("01234543"))
-        assertEquals("0012345000065", typedBarcode("01234565"))
+        assertEquals("0042100005264", typedBarcode("04252614").first())
+        assertEquals("0012000003455", typedBarcode("01234505").first())
+        assertEquals("0012300000451", typedBarcode("01234531").first())
+        assertEquals("0012340000053", typedBarcode("01234543").first())
+        assertEquals("0012345000065", typedBarcode("01234565").first())
     }
 
     @Test
+    fun anAmbiguousShortNumberKeepsBothMeanings() =
+        assertEquals(listOf("0101214000098", "0000010121498"), typedBarcode("10121498"))
+
+    @Test
     fun typosAndMissingDigitsAreCaught() {
-        assertNull(typedBarcode("036000291453"))
-        assertNull(typedBarcode("03600029145"))
-        assertNull(typedBarcode(""))
+        assertEquals(emptyList<String>(), typedBarcode("036000291453"))
+        assertEquals(emptyList<String>(), typedBarcode("03600029145"))
+        assertEquals(emptyList<String>(), typedBarcode(""))
         assertNull(scannedBarcode("0036000291453"))
         assertNull(scannedBarcode("https://example.com"))
     }

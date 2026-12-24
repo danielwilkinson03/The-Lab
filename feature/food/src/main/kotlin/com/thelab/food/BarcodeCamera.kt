@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import zxingcpp.BarcodeReader
 import zxingcpp.BarcodeReader.Format
@@ -43,6 +44,7 @@ internal fun BarcodeCamera(isLit: Boolean, onSee: (String?) -> Unit, onFail: () 
     val currentOnFail by rememberUpdatedState(onFail)
     var surface by remember { mutableStateOf<SurfaceRequest?>(null) }
     var camera by remember { mutableStateOf<Camera?>(null) }
+    var isBlocked by remember { mutableStateOf(false) }
 
     LaunchedEffect(lifecycle) {
         val worker = Executors.newSingleThreadExecutor()
@@ -62,6 +64,7 @@ internal fun BarcodeCamera(isLit: Boolean, onSee: (String?) -> Unit, onFail: () 
                 cameraControl.setZoomRatio(minOf(ZOOM, most))
                 cameraInfo.cameraState.observe(lifecycle) { state ->
                     if (state.error?.type == CameraState.ErrorType.CRITICAL) currentOnFail()
+                    isBlocked = state.error != null && state.type != CameraState.Type.OPEN
                 }
             }
             awaitCancellation()
@@ -76,12 +79,20 @@ internal fun BarcodeCamera(isLit: Boolean, onSee: (String?) -> Unit, onFail: () 
             worker.shutdown()
         }
     }
+    // Another app may be using the camera, and often lets go of it within a moment.
+    LaunchedEffect(isBlocked) {
+        if (isBlocked) {
+            delay(BLOCKED_MILLIS)
+            currentOnFail()
+        }
+    }
     LaunchedEffect(camera, isLit) { camera?.takeIf { it.cameraInfo.hasFlashUnit() }?.cameraControl?.enableTorch(isLit) }
 
     surface?.let { CameraXViewfinder(it, modifier) }
 }
 
 private const val ZOOM = 2f
+private const val BLOCKED_MILLIS = 3000L
 
 /** The normal size for reading pictures, 640 by 480, is too coarse for the thin bars on a small package. */
 private val SHARP_ENOUGH = ResolutionSelector.Builder()

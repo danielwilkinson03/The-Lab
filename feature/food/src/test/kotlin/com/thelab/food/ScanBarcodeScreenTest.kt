@@ -28,6 +28,8 @@ import com.thelab.food.library.Measure
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
@@ -125,6 +127,18 @@ class ScanBarcodeScreenTest {
         online = { null }
         compose.onNodeWithText("Try again").performClick()
         compose.runOnIdle { assertEquals(listOf("unknown 4006381333931 null"), events) }
+    }
+
+    @Test
+    fun goingBackToTheCameraDoesNotWaitForASlowAnswer() {
+        online = { withContext(NonCancellable) { CompletableDeferred<CustomFood?>().await() } }
+        show()
+        compose.onNodeWithText("Type the number").performClick()
+        compose.onNode(hasSetTextAction()).performTextInput("4006381333931")
+        compose.onNodeWithText("Find food").performClick()
+        compose.onNodeWithContentDescription("Back").performClick()
+        scan("0036000291452")
+        compose.runOnIdle { assertEquals(listOf("found Made-up oats"), events) }
     }
 
     @Test

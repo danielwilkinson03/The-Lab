@@ -11,6 +11,7 @@ import org.robolectric.RobolectricTestRunner
 import java.io.IOException
 import java.net.InetAddress
 import java.net.ServerSocket
+import java.net.SocketTimeoutException
 import kotlin.concurrent.thread
 
 @RunWith(RobolectricTestRunner::class)
@@ -18,14 +19,14 @@ class OpenFoodFactsTest {
     private val barcode = "0036000291452"
 
     /** Answers one request with [status] and [body], and returns what [ask] returned with every line it had sent. */
-    private fun <T> answering(status: Int, body: String, ask: suspend (OpenFoodFacts) -> T): Pair<T, List<String>> =
+    private fun <T> answering(status: Int, body: String, header: String = "X-Test: 1", ask: suspend (OpenFoodFacts) -> T): Pair<T, List<String>> =
         ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { server ->
             val sent = mutableListOf<String>()
             val answer = thread {
                 server.accept().use { socket ->
                     val lines = socket.getInputStream().bufferedReader()
                     while (true) sent += lines.readLine()?.ifEmpty { null } ?: break
-                    socket.getOutputStream().write("HTTP/1.1 $status X\r\nContent-Length: ${body.length}\r\nConnection: close\r\n\r\n$body".toByteArray())
+                    socket.getOutputStream().write("HTTP/1.1 $status X\r\nContent-Length: ${body.length}\r\nConnection: close\r\n$header\r\n\r\n$body".toByteArray())
                 }
             }
             val result = runBlocking { ask(OpenFoodFacts("http://127.0.0.1:${server.localPort}")) }
@@ -48,6 +49,15 @@ class OpenFoodFactsTest {
     fun anUnknownBarcodeIsNotAnError() {
         assertNull(answering(404, """{"status":0}""") { it.find(barcode) }.first)
         assertNull(answering(200, """{"status":0}""") { it.find(barcode) }.first)
+    }
+
+    @Test
+    fun aRedirectIsNotFollowed() {
+        ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { elsewhere ->
+            elsewhere.soTimeout = 300
+            assertThrows(IOException::class.java) { answering(302, "", "Location: http://127.0.0.1:${elsewhere.localPort}/") { it.find(barcode) } }
+            assertThrows(SocketTimeoutException::class.java) { elsewhere.accept() }
+        }
     }
 
     @Test
@@ -92,6 +102,18 @@ class OpenFoodFactsTest {
             barcode,
         )!!
         assertEquals(250_000L, food.servingVolumeUl)
+    }
+
+    @Test
+    fun everyWayToWriteAVolumeIsADrink() {
+        for (size in listOf("33 cl", "0.33 l", "3,3dl", "12 fl oz", "12 FL. OZ (355 mL)", "330ml")) {
+            val food = parseProduct("""{"product":{"product_name":"Made-up soda","serving_size":"$size","serving_quantity":330,"nutriments":{"energy-kcal_serving":139}}}""", barcode)!!
+            assertEquals(size, 330_000L, food.servingVolumeUl)
+        }
+        for (size in listOf("30 g", "1 large (50 g)", "2 oz (56 g)")) {
+            val food = parseProduct("""{"product":{"product_name":"Made-up snack","serving_size":"$size","serving_quantity":30,"nutriments":{"energy-kcal_serving":139}}}""", barcode)!!
+            assertEquals(size, 30_000L, food.servingWeightMg)
+        }
     }
 
     @Test
