@@ -216,12 +216,12 @@ def main(apk, folder):
 
         tap(scroll_to("the backup button is visible", button("Save a backup")))
         tap(wait_for("Android asks where to save", button("Save")))
-        wait_for("the backup is saved", button("Backup saved and checked."))
+        scroll_to("the backup is saved", button("Backup saved and checked."))
         save_picture(pictures / "phone-backup.png")
         tap(scroll_to("the restore button is visible", button("Restore a backup")))
         tap(wait_for("the backup file is listed", has("the-lab-backup-")))
         tap(wait_for("the app asks before restoring", button("Restore")))
-        wait_for("the restore finishes", has("nothing to restore"))
+        scroll_to("the restore finishes", has("nothing to restore"))
         print("OK: a backup can be saved and restored")
 
     def widget_steps():
