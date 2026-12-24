@@ -1,0 +1,232 @@
+package com.thelab.core.data
+
+import android.database.sqlite.SQLiteDatabase
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.io.ByteArrayOutputStream
+import java.time.OffsetDateTime
+
+/** Nothing may change without Approve, and approving may only ever add. */
+@RunWith(RobolectricTestRunner::class)
+class ProposalsTest {
+    private val store = LabStore(app)
+    private val today = AT.toLocalDate()
+
+    @Before
+    fun fill() {
+        runBlocking { store.restoreBackup(madeUpData()) }
+    }
+
+    private fun <T> read(block: Reader.() -> T): T = runBlocking { store.read(block) }
+
+    /** Everything saved except the proposals themselves. */
+    private fun history() = read { everything() }.filter { it.kind != "proposal" }
+
+    private fun targetsRev() = read { inForce(TARGETS, today) }!!.rev
+
+    /** The relay's tests check that it sends exactly this file. */
+    private val fromRelay = fixture("proposals.json").jsonObject
+    private val burrito = fromRelay.getValue("proposals").jsonArray[0].jsonObject.getValue("change").toString()
+    private val lighter = fromRelay.getValue("proposals").jsonArray[1].jsonObject.getValue("change").toString()
+
+    private fun sent(id: String, type: String, change: String, baseRev: Long? = null, at: String = "2031-04-05T09:00:00-05:00") =
+        """{"id":"$id","type":"$type","change":$change,"reason":"Made-up reason","base_rev":$baseRev,"at":"$at"}"""
+
+    private fun answerWith(vararg proposals: String) =
+        Json.parseToJsonElement("""{"proposals":[${proposals.joinToString()}]}""").jsonObject
+
+    private fun receive(vararg proposals: String) = runBlocking { store.receiveProposals(answerWith(*proposals), AT) }
+
+    private fun JsonObject.answers() = getValue("answers").jsonArray.map { it.jsonObject }.associate { it.text("id") to it.text("status") }
+
+    private fun sql(text: String) = SQLiteDatabase
+        .openDatabase(app.getDatabasePath("the-lab.db"), SQLiteDatabase.OpenParams.Builder().build()).use { it.execSQL(text) }
+
+    private fun status(id: String) = read { get(PROPOSAL, id) }!!.data.status
+
+    @Test
+    fun whatTheRelaySendsCanBeApproved() = runBlocking {
+        val now = OffsetDateTime.parse("2031-04-06T08:00:00+02:00")
+        assertNull(store.receiveProposals(fromRelay, now))
+        val waiting = read { waitingProposals(now) }
+        assertEquals(listOf("You described dinner.", "Your trend is rising faster than planned."), waiting.map { it.reason })
+        waiting.forEach { assertTrue(store.approve(it.id, now)) }
+        assertEquals(listOf("approved", "approved"), store.receiveProposals(fromRelay, now)!!.answers().values.toList())
+    }
+
+    @Test
+    fun aProposalChangesNothingUntilApproved() = runBlocking {
+        val before = history()
+        assertNull(receive(sent("food-0001", "food_entry", burrito), sent("goal-0001", "targets", lighter, targetsRev())))
+        assertEquals(listOf("food-0001", "goal-0001"), read { waitingProposals(AT) }.map { it.id })
+        assertEquals(before, history())
+        store.reject("food-0001", AT)
+        store.reject("goal-0001", AT.plusMinutes(1))
+        assertEquals(before, history())
+        assertEquals(Proposal.Status.REJECTED, status("food-0001"))
+        assertEquals(listOf(null, "Made-up burrito"), read { earlierProposals(AT, 20) }.map { it.food })
+        assertFalse("a rejected one can't be approved later", store.approve("food-0001", AT))
+        assertEquals(before, history())
+    }
+
+    @Test
+    fun approvingFoodAddsOneEntryAndTouchesNoOther() = runBlocking {
+        // Calories burned are the app's own estimate, which follows the food log.
+        val logged = { history().filter { it.kind !in ESTIMATES } }
+        val before = logged()
+        receive(sent("food-0001", "food_entry", burrito))
+        val change = read { waitingProposals(AT) }.single().change as ProposedChange.AddFood
+        assertEquals(read { foodDays(day("2031-04-04"), day("2031-04-04")) }.single(), change.dayNow)
+
+        val taps = List(5) { async { store.approve("food-0001", AT) } }.awaitAll()
+        assertEquals(1, taps.count { it })
+        assertEquals(before, logged().filter { it.id != "proposal-food-0001" })
+        val added = read { get(FOOD_ENTRY, "proposal-food-0001") }!!
+        assertEquals(change.entry, added.data)
+        assertEquals("on the day it was eaten, not the day it was approved", day("2031-04-04"), added.data.day)
+        assertEquals("saved together", added.rev, read { get(PROPOSAL, "food-0001") }!!.rev)
+    }
+
+    @Test
+    fun anInterruptedApprovalLeavesNothingBehind() = runBlocking {
+        receive(sent("food-0001", "food_entry", burrito))
+        val before = read { everything() }
+        // Ends the save after the entry was added, just before the proposal is marked.
+        sql("CREATE TRIGGER stop BEFORE INSERT ON records WHEN NEW.kind = 'proposal' BEGIN SELECT RAISE(ABORT, 'stopped'); END")
+        assertTrue(runCatching { store.approve("food-0001", AT) }.isFailure)
+        assertEquals(before, read { everything() })
+        sql("DROP TRIGGER stop")
+        assertTrue(store.approve("food-0001", AT))
+        assertEquals(1, history().count { it.id == "proposal-food-0001" })
+    }
+
+    @Test
+    fun theSameProposalArrivingAgainAddsNothingAndRepeatsTheAnswer() = runBlocking {
+        val food = sent("food-0001", "food_entry", burrito)
+        receive(food)
+        val before = read { rev }
+        assertNull("nothing to say while it waits", receive(food))
+        assertEquals(before, read { rev })
+        store.approve("food-0001", AT)
+        val after = read { everything() }
+        repeat(2) {
+            val reply = receive(food)!!
+            assertEquals("""{"answers":[{"id":"food-0001","status":"approved","decided_at":"2031-04-05T12:30:00-05:00"}]}""", reply.toString())
+        }
+        assertEquals(after, read { everything() })
+    }
+
+    @Test
+    fun approvedTargetsStartTodayAndPastDaysKeepTheirs() = runBlocking {
+        val planned = Targets(day("2031-05-01"), Nutrients.UNKNOWN.copy(energyCal = 2_000_000), null, null)
+        store.edit { addVersion(TARGETS, planned) }
+        val past = { read { today.minusDays(40).daysThrough(today.minusDays(1)).map { inForce(TARGETS, it) } } }
+        val (before, pastBefore) = history() to past()
+        val old = read { inForce(TARGETS, today) }!!
+        receive(sent("goal-0001", "targets", lighter, old.rev))
+
+        val change = read { waitingProposals(AT) }.single().change as ProposedChange.SetTargets
+        assertEquals(old.data, change.now)
+        assertEquals(planned, change.planned)
+        assertTrue(store.approve("goal-0001", AT))
+        assertEquals(change.targets, read { inForce(TARGETS, today) }!!.data)
+        assertEquals(today, change.targets.effectiveFrom)
+        assertEquals(pastBefore, past())
+        assertEquals(planned, read { inForce(TARGETS, day("2031-05-01")) }!!.data)
+        assertTrue("every older version is untouched", history().containsAll(before))
+    }
+
+    @Test
+    fun targetsThatChangedSinceAreNotReplaced() = runBlocking {
+        receive(sent("goal-0001", "targets", lighter, targetsRev()), sent("goal-0002", "targets", lighter, targetsRev()))
+        assertTrue(store.approve("goal-0001", AT))
+        val before = history()
+        assertEquals(ProposedChange.OutOfDate, read { waitingProposals(AT) }.single().change)
+        assertFalse(store.approve("goal-0002", AT))
+        assertEquals(before, history())
+        assertEquals(Proposal.Status.WAITING, status("goal-0002"))
+        store.reject("goal-0002", AT)
+        assertEquals("removed, but not turned down", Proposal.Status.EXPIRED, status("goal-0002"))
+    }
+
+    @Test
+    fun proposalsExpireAfterFourteenDays() = runBlocking {
+        val before = history()
+        receive(sent("food-0001", "food_entry", burrito, at = "2031-04-05T12:30:00-05:00"))
+        assertEquals(1, read { waitingProposals(AT.plusDays(14).minusSeconds(1)) }.size)
+        val late = AT.plusDays(14)
+        assertEquals(0, read { waitingProposals(late) }.size)
+        assertEquals(Proposal.Status.EXPIRED, read { earlierProposals(late, 20) }.single().status)
+        assertFalse(store.approve("food-0001", late))
+        val reply = store.receiveProposals(answerWith(sent("food-0001", "food_entry", burrito), sent("food-0002", "food_entry", burrito)), late)!!
+        assertEquals(mapOf("food-0001" to "expired", "food-0002" to "expired"), reply.answers())
+        assertEquals(before, history())
+    }
+
+    @Test
+    fun anApprovalNobodyHeardAboutIsStillReportedAfterTheDeadline() = runBlocking {
+        val food = sent("food-0001", "food_entry", burrito)
+        receive(food)
+        store.approve("food-0001", AT.plusDays(13))
+        assertEquals("approved", store.receiveProposals(answerWith(food), AT.plusDays(30))!!.answers()["food-0001"])
+    }
+
+    @Test
+    fun whatTheAppCannotUseIsSkippedWithoutBlockingTheRest() {
+        val reply = receive(
+            sent("later-0001", "routine", "{}"),
+            sent("food-bad-1", "food_entry", burrito.replace("520500", "-1")),
+            sent("food-bad-2", "food_entry", "{\"name\":\"No numbers\"}"),
+            sent("goal-bad-1", "targets", lighter.replace("\"training_day\":null", "\"training_day\":null,\"extra\":1"), targetsRev()),
+            "{\"id\":\"no-fields\"}",
+            sent("food-bad-3", "food_entry", burrito.replace("2031-04-04", "2031-02-30")),
+            sent("food-bad-4", "food_entry", burrito, at = "2031-02-30T09:00:00-05:00"),
+            sent("food-bad-5", "food_entry", burrito, at = "1931-02-20T09:00:00-05:00"),
+            sent("bad id", "food_entry", burrito),
+            sent("food-good-1", "food_entry", burrito),
+        )
+        assertNull(reply)
+        assertEquals(listOf("food-good-1"), read { all(PROPOSAL) }.map { it.id })
+    }
+
+    @Test
+    fun aRestoreThatRenumbersTargetsKeepsTheirProposalUsable() = runBlocking {
+        // Something deleted before the targets were saved, and brought back by the restore, numbers everything after it again.
+        val gone = store.edit { add(FOOD_ENTRY, oats(name = "Deleted later")) }
+        val backup = ByteArrayOutputStream()
+        store.saveBackup(AT, { backup }, { backup.toByteArray().inputStream() })
+        store.edit { addVersion(TARGETS, Targets(today, Nutrients.UNKNOWN.copy(energyCal = 2_700_000), null, null)) }
+        store.edit { delete(FOOD_ENTRY, gone) }
+        val before = targetsRev()
+        receive(sent("goal-0001", "targets", lighter, before))
+        store.restoreBackup(openBackup { backup.toByteArray().inputStream() }, bringBackDeleted = true)
+        assertTrue("numbered again", targetsRev() != before)
+        assertTrue(store.approve("goal-0001", AT))
+        assertEquals(2_600_000L, read { inForce(TARGETS, today) }!!.data.everyDay.energyCal)
+    }
+
+    @Test
+    fun answersSurviveABackupAndRestore() = runBlocking {
+        val food = sent("food-0001", "food_entry", burrito)
+        receive(food)
+        val waiting = ByteArrayOutputStream()
+        store.saveBackup(AT, { waiting }, { waiting.toByteArray().inputStream() })
+        store.approve("food-0001", AT)
+        val after = read { everything() }
+        store.restoreBackup(openBackup { waiting.toByteArray().inputStream() })
+        assertEquals("an older backup can't make it wait again", after, read { everything() })
+    }
+}

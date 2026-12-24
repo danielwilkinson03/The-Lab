@@ -15,7 +15,7 @@ Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 - Relay (needs Node 22 or newer), from `relay/`: `npm ci`, then `npm run check` and `npm test`. Run both before committing a change there.
 
 ## Layout
-- `app/`: the frame around everything: the tab bar, the Today and Settings screens, and the list of features in `MainActivity.kt`.
+- `app/`: the frame around everything: the tab bar, the Today and Settings screens, the inbox for Claude's suggestions, and the list of features in `MainActivity.kt`.
 - `core/`: what features share. `LabFeature` is the contract for a tab; `data/` holds everything the owner logs, and the sums shared by screens and Claude; `ui/` has the theme and the shared page, card, buttons, switch row, choice row, progress bar and number pad, plus `rememberSaved` for reading saved data in a screen. Build screens from these; `SampleScreensTest` shows them in use. Macro colors come from `LabTheme.macros`.
 - `core-testing/`: test helpers, including `saveScreenshot` and the Pixel 9 Pro screen size.
 - `feature/food`, `feature/weight`, `feature/workouts`, `feature/habits`: one module per tab. In `feature/food`, `library/` finds foods and `log/` saves and shows what was eaten; open its screens with the keys in `FoodScreens.kt`, and make every change to the log through `FoodLog`, which gives each one an Undo. Features never depend on each other, so each can be built in its own branch.

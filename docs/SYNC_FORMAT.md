@@ -93,6 +93,8 @@ All requests and answers are JSON. All but the first need `Authorization: Bearer
 | `POST /sync/v1/records` | `sync_id`, `part`, `records` | Sends part 1, 2, 3 and so on, up to 200 records and 512 KB each. Records go in order of `rev`, then `kind`, then `id`, across the whole sync |
 | `POST /sync/v1/finish` | `sync_id`, `parts`, `current_rev` | Checks that every part arrived. `current_rev` is the app's counter at this moment. The copy counts as complete only if nothing changed since `start`; if `complete` comes back false, run a normal sync straight away |
 | `GET /sync/v1/status` | | Switches, `synced_rev`, `complete`, `data_as_of`, the running sync and how many records of each kind are held |
+| `GET /sync/v1/proposals` | | What Claude suggested and the phone hasn't answered. See "Proposals" |
+| `POST /sync/v1/proposals` | `answers` | What became of them. Answers with how many were `saved` |
 | `POST /sync/v1/sign-in-code` | | Makes the code the owner types when connecting Claude |
 | `DELETE /sync/v1/copy` | | Disconnects: deletes everything and ends Claude's access |
 
@@ -105,6 +107,19 @@ All requests and answers are JSON. All but the first need `Authorization: Bearer
 - The app was closed halfway: call `start` with the same `sync_id` and revs, then send the records that come after `received_through` (its `rev`, `kind` and `id`) as part `parts_received` + 1. A record that changed meanwhile has a `rev` above `to_rev`, so leave it for the next sync.
 - `sync_not_running`: a newer sync or a switch replaced this one. Start again with a new `sync_id`.
 - `not_connected` (401): the key was cancelled by changing or removing the setup code, or by a disconnect. Deleting the copy still works after the code changed. Set the phone up again.
+
+## Proposals
+Changes Claude suggested travel the other way, outside the sync. The code is `relay/src/proposals.ts` and `Proposals.kt`, and `relay/fixtures/proposals.json` shows one of each type.
+
+1. The phone fetches them with `GET`. The relay keeps sending a proposal until the phone has answered it, even past its 14 days.
+2. `LabStore.receiveProposals` saves new ones as waiting and returns the answers to `POST`. It skips any it can't read.
+3. An answer is `{"id", "status", "decided_at"}`, with status `approved`, `rejected` or `expired`. The first answer stands. Up to 200 at a time.
+
+- `propose_change` waits until the first sync has finished, and for targets until the copy is complete.
+- Do this at the start of every sync, and before switching a kind off or disconnecting, because both delete proposals. So does setting the phone up again. A full sync leaves them alone.
+- `type` is the kind of record it would add, and its switch must be on.
+- For `food_entry`, `change` is the whole record, with source `claude`. It is saved under the id `proposal-` plus the proposal's id.
+- For `targets`, `change` has `every_day`, `training_day` and `rest_day`. The app adds `effective_from`, the day of approval. `base_rev` is the `rev` of the targets it was based on, and the app refuses it if others are in force by then.
 
 ## Changing the format
 Adding a kind or a field needs both sides updated, relay first. Anything that changes the meaning of what is already there needs a new `format` number, and the relay must keep accepting the old one until the phone has updated.

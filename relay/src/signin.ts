@@ -2,7 +2,7 @@
 import { AuthorizationError, CimdFetchError, type ConsentDescription } from '@cloudflare/workers-oauth-provider';
 import { type Env, getState, log, sha256, wasReplaced } from './state';
 
-export const SCOPE = 'lab:read';
+export const SCOPE = 'lab:use';
 /** https://claude.com/docs/connectors/building/authentication.md */
 const CLAUDE_CALLBACK = 'https://claude.ai/api/mcp/auth_callback';
 const CLAUDE_HOST = 'claude.ai';
@@ -165,9 +165,9 @@ const escape = (value: string) => value.replace(/[&<>"']/g, (char) => `&#${char.
 
 function codePage(handle: string, details: ConsentDescription, headers: Headers, problem = '') {
   return page(
-    'Let Claude read your data?',
-    `<p><strong>${escape(details.clientDomain ?? 'Claude')}</strong> is asking to read what The Lab has copied here. It can't change
-       anything. Access goes to <strong>${escape(details.redirectHost)}</strong>.</p>
+    'Connect Claude to The Lab?',
+    `<p><strong>${escape(details.clientDomain ?? 'Claude')}</strong> is asking to read what The Lab has copied here, and to
+       suggest changes. Nothing in The Lab changes until you approve it there. Access goes to <strong>${escape(details.redirectHost)}</strong>.</p>
      <p>Continue only if <strong>you</strong> just pressed Connect in your own Claude app. If someone sent you this
        link, close it: your code would give them your data.</p>
      ${problem && `<p role="alert"><strong>${problem}</strong></p>`}
