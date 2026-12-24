@@ -7,9 +7,9 @@ internal fun searchWords(text: String): List<String> =
     plainWords(text).filter { it !in FILLER }.distinct().take(8)
 
 /** Lower case, no accents or apostrophes. `plain` in food-data/build_food_database.py must do the same. */
-private fun plainWords(text: String): List<String> =
+internal fun plainWords(text: String): List<String> =
     Normalizer.normalize(text.lowercase(), Normalizer.Form.NFKD)
-        .replace(DROPPED, "").split(NOT_A_WORD).filter(String::isNotEmpty)
+        .replace(DROPPED, "").replace(LONE_LETTER, "$1").split(NOT_A_WORD).filter(String::isNotEmpty)
 
 /** The foods that match everything in [query], best first, for foods that don't come from the USDA's index. */
 fun List<Food>.matching(query: String): List<Food> {
@@ -60,6 +60,9 @@ private fun likeness(word: String, typed: String): Double = when {
 }
 
 private val DROPPED = Regex("['’`\\u0300-\\u036f]")
+
+/** Makes one word of "M&M's" and "H-E-B". */
+private val LONE_LETTER = Regex("(?<![a-z0-9])([a-z0-9])(?:\\s*&\\s*|[.-])(?=[a-z]{1,2}(?![a-z0-9]))")
 private val NOT_A_WORD = Regex("[^a-z0-9]+")
 private val PLURALS = setOf("s", "es")
 private val FILLER = setOf("of", "with", "and", "the", "a", "an", "in", "or")

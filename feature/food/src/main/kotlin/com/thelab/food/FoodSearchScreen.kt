@@ -40,7 +40,6 @@ import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabIconButton
 import com.thelab.core.ui.LabScreen
-import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.food.library.Food
 import com.thelab.food.library.FoodLibrary
 import com.thelab.food.library.FoodOrigin
@@ -68,7 +67,7 @@ fun FoodSearchScreen(
     var attempt by remember { mutableIntStateOf(0) }
     // The last answer stays on screen until the next one is ready, so the list doesn't flicker while typing.
     val answer by produceState<Answer>(Answer.Waiting, query, attempt) {
-        if (query.isBlank()) {
+        if (!FoodLibrary.isLongEnough(query)) {
             value = Answer.Waiting
             return@produceState
         }
@@ -86,12 +85,9 @@ fun FoodSearchScreen(
         SearchBox(query, onChange = { query = it }, onSearch = focus::clearFocus)
         val shown = answer
         when {
-            query.isBlank() -> beforeTyping()
-            shown is Answer.Waiting -> LabHint("Getting the food list ready. After an update, this takes a few seconds.")
-            shown is Answer.Failed -> {
-                LabHint("The food list couldn't be opened. If your phone is almost full, free up 200 MB and try again.")
-                LabSecondaryButton("Try again", onClick = { attempt++ })
-            }
+            !FoodLibrary.isLongEnough(query) -> beforeTyping()
+            shown is Answer.Waiting -> LabHint(PREPARING)
+            shown is Answer.Failed -> CannotOpen(onRetry = { attempt++ })
             shown is Answer.Found -> Results(shown) {
                 focus.clearFocus()
                 onPick(it)
