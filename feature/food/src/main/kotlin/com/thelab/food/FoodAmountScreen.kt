@@ -14,7 +14,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -35,6 +34,7 @@ import com.thelab.core.ui.LabTheme
 import com.thelab.core.ui.rememberNumberEntry
 import com.thelab.food.library.Food
 import com.thelab.food.library.Portion
+import com.thelab.food.library.Serving
 import com.thelab.food.library.choices
 import com.thelab.food.library.isSameAs
 import com.thelab.food.library.isUnit
@@ -62,9 +62,10 @@ fun FoodAmountScreen(
     val first = start ?: remember(food) { food.usualPortion() }
     // Last time's serving may have changed or gone since. It is still what was eaten, so it stays a choice.
     val choices = remember(food, first) { food.choices.let { all -> if (all.any(first.serving::isSameAs)) all else listOf(first.serving) + all } }
-    var chosen by rememberSaveable(food.id) { mutableIntStateOf(choices.indexOfFirst(first.serving::isSameAs)) }
+    // Not the place in the list, because changing the owner's own food changes the list.
+    var chosen by rememberSaveable(food.id) { mutableStateOf(choices.first(first.serving::isSameAs).key) }
     var startAmount by rememberSaveable(food.id) { mutableStateOf(first.amount.toPlainString()) }
-    val serving = choices[chosen.coerceIn(choices.indices)]
+    val serving = choices.find { it.key == chosen } ?: choices.first()
     val entry = rememberNumberEntry(BigDecimal(startAmount), key = "${food.id} $chosen")
     val portion = entry.value?.let { Portion(food, it, serving) }
 
@@ -93,18 +94,18 @@ fun FoodAmountScreen(
         )
         if (portion != null && portion.amount.signum() > 0 && !portion.canBeLogged) LabHint("That is more than can be logged at once.")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            choices.forEachIndexed { i, choice ->
+            choices.forEach { choice ->
                 FilterChip(
-                    selected = i == chosen,
+                    selected = choice === serving,
                     onClick = {
-                        if (i != chosen) {
+                        if (choice !== serving) {
                             // Grams start from the same amount of food. Anything else is counted from one.
                             startAmount = if (choice.isUnit && portion != null && portion.amount.signum() > 0) {
                                 portion.size.divide(choice.size, 2, RoundingMode.HALF_UP).toPlainString()
                             } else {
                                 "1"
                             }
-                            chosen = i
+                            chosen = choice.key
                         }
                     },
                     label = { Text(choice.label) },
@@ -118,6 +119,8 @@ fun FoodAmountScreen(
         }
     }
 }
+
+private val Serving.key get() = "$label ${size.toPlainString()}"
 
 @Composable
 private fun NutritionRow(nutrients: Nutrients) {

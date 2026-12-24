@@ -37,6 +37,7 @@ import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.NumberEntry
 import com.thelab.core.ui.rememberNumberEntry
 import com.thelab.food.ChangeEntry
+import com.thelab.food.ChangeFoodButton
 import com.thelab.food.FoodAmountScreen
 import com.thelab.food.LogFood
 import com.thelab.food.library.Food
@@ -54,10 +55,12 @@ fun LogFoodScreen(key: LogFood, navigator: Navigator) {
         "log-${key.foodId}-${key.entryId}",
         read = {
             // The entry it was opened from, or else the last time this food was logged.
-            key.entryId?.let { get(FOOD_ENTRY, it) }?.data
+            val last = key.entryId?.let { get(FOOD_ENTRY, it) }?.data
                 ?: between(FOOD_ENTRY, today.minusDays(HISTORY_DAYS), today).map { it.data }.lastOrNull { it.foodId != null && it.foodId == key.foodId }
+            // The number of the last save, to look the food up again after the owner changed it on another page.
+            rev to last
         },
-        prepare = { last -> Pair(key.foodId?.let { log.find(it) }, last) },
+        prepare = { (_, last) -> Pair(key.foodId?.let { log.find(it) }, last) },
     )
     if (failed) return LabScreen("Log food", onBack = navigator::back) { LabUnreadable() }
     val (current, last) = found ?: return LabScreen("Log food", onBack = navigator::back) {}
@@ -78,6 +81,7 @@ fun LogFoodScreen(key: LogFood, navigator: Navigator) {
     ) {
         ProblemLine(null)
         SlotPicker(slot) { slot = it }
+        if (current != null) ChangeFoodButton(current, navigator)
     }
 }
 

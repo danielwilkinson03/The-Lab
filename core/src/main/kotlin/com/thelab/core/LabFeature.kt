@@ -2,6 +2,7 @@ package com.thelab.core
 
 import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 
@@ -55,3 +56,24 @@ interface Navigator {
      */
     fun close(screen: NavKey) = back()
 }
+
+/**
+ * Lets a half-filled form stop a tap on its own tab from throwing it away. While there is one, that tap calls [ask]
+ * instead of closing the form. Other tabs can still be opened, because the form stays as it is meanwhile.
+ */
+class UnsavedWork {
+    private val forms = mutableListOf<() -> Unit>()
+
+    /** Asks about the form on top, when one form is open inside another. `null` when nothing is unsaved. */
+    val ask: (() -> Unit)? get() = forms.lastOrNull()
+
+    fun add(ask: () -> Unit) {
+        forms += ask
+    }
+
+    fun remove(ask: () -> Unit) {
+        forms -= ask
+    }
+}
+
+val LocalUnsavedWork = staticCompositionLocalOf { UnsavedWork() }

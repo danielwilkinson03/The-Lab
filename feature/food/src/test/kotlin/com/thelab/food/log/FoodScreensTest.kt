@@ -24,14 +24,20 @@ import com.thelab.core.Navigator
 import com.thelab.core.data.DayStatus
 import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.FoodEntry
+import com.thelab.core.data.Ingredient
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.Nutrients
+import com.thelab.core.data.RECIPE
+import com.thelab.core.data.Recipe
 import com.thelab.core.data.TARGETS
 import com.thelab.core.data.Targets
 import com.thelab.core.data.foodDays
 import com.thelab.core.ui.LabTheme
 import com.thelab.food.FoodFeature
 import com.thelab.food.FoodHome
+import com.thelab.food.LogFood
+import com.thelab.food.library.FoodLibrary
+import com.thelab.food.library.FoodOrigin
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
 import kotlinx.coroutines.runBlocking
@@ -259,6 +265,60 @@ class FoodScreensTest {
         compose.onNodeWithContentDescription("Log").performClick()
         waitForEntries(2)
         assertEquals(listOf(saved, saved), entries())
+    }
+
+    @Test
+    fun aFoodThatIsNotListedIsTypedInAndLogged() {
+        show()
+        compose.onNodeWithText("Add food").performClick()
+        compose.onNodeWithText("New food").performClick()
+        compose.onNodeWithText("Name").performTextInput("Made-up bar")
+        compose.onNodeWithText("Calories").performClick()
+        type("210")
+        compose.onNodeWithText("Save food").performClick()
+        waitFor("How much?")
+        type("2")
+        compose.onNodeWithContentDescription("Log").performClick()
+        waitForEntries(1)
+        assertEquals("custom" to 420_000L, entries().single().let { it.source to it.energyCal })
+        waitFor("Quick add")
+    }
+
+    @Test
+    fun correctingAPackagedFoodWhileLoggingItUsesTheNewNumbers() {
+        val packaged = runBlocking { FoodLibrary.of(RuntimeEnvironment.getApplication()).search("chobani vanilla").first { it.origin == FoodOrigin.LABEL } }
+        show()
+        compose.runOnUiThread { Screens.open(LogFood(packaged.id)) }
+        waitFor("Doesn't match your label?")
+        picture("food-log-packaged")
+        compose.onNodeWithText("Doesn't match your label?").performScrollTo().performClick()
+        waitFor("Save food")
+        compose.onNodeWithText("Calories").performScrollTo().performClick()
+        type("333")
+        compose.onNodeWithText("Save food").performClick()
+        waitFor("Change this food")
+        type("1")
+        compose.onNodeWithContentDescription("Log").performClick()
+        waitForEntries(1)
+        assertEquals("custom" to 333_000L, entries().single().let { it.source to it.energyCal })
+    }
+
+    @Test
+    fun aChangedRecipeCountsTheNextTimeButNotForWhatWasLogged() {
+        fun soup(calories: Long) = Recipe(
+            "Made-up soup", listOf(Ingredient("Made-up stock", null, "custom", 1.0, "1 pot", Ingredient.Measure.SERVINGS, 1.0, 1.0, Nutrients(calories, 0, 0, 0, 0))), null, 2.0,
+        )
+        val id = runBlocking { store.edit { add(RECIPE, soup(400_000)) } }
+        val eaten = oats(1, "08:00").copy(name = "Made-up soup", brand = null, source = "recipe", amount = 1.0, unit = "1 serving", weightMg = null, energyCal = 200_000, foodId = "recipe-$id")
+        show(eaten)
+        compose.onNodeWithText("Add food").performClick()
+        waitFor("Made-up soup")
+        runBlocking { store.edit { change(RECIPE, id, soup(600_000)) } }
+        waitFor("300 kcal")
+        compose.onNodeWithContentDescription("Add Made-up soup").performScrollTo().performClick()
+        waitForEntries(1)
+        assertEquals(300_000L, entries().single().energyCal)
+        assertEquals(eaten, entries(TODAY.minusDays(1)).single())
     }
 
     @Test

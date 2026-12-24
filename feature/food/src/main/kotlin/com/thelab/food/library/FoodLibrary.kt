@@ -2,14 +2,26 @@ package com.thelab.food.library
 
 import android.annotation.SuppressLint
 import android.content.Context
+import com.thelab.core.data.CUSTOM_FOOD
+import com.thelab.core.data.LabStore
+import com.thelab.core.data.RECIPE
+import com.thelab.core.data.Reader
+import com.thelab.core.data.customFoodByBarcode
+import com.thelab.core.data.withoutLeadingZeros
+import com.thelab.food.custom.CUSTOM_PREFIX
+import com.thelab.food.custom.RECIPE_PREFIX
+import com.thelab.food.custom.asFood
+import com.thelab.food.custom.ownFoods
 import com.thelab.food.library.UsdaFoods.Prefixes
 import com.thelab.food.library.UsdaFoods.Shelf
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** Every food that can be looked up, all of it stored on the phone. Search and barcode scanning both go through here. */
 class FoodLibrary internal constructor(context: Context) {
     private val usda = UsdaFoods(context)
+    private val store = LabStore.of(context)
 
     /** Best match first. A query that is still being typed works too. */
     suspend fun search(query: String, limit: Int = 50): List<Food> = lookUp(query, limit).foods
@@ -17,13 +29,20 @@ class FoodLibrary internal constructor(context: Context) {
     /** [barcode] as scanned: UPC-A, UPC-E or EAN, with or without leading zeros. `null` when it is unknown. */
     suspend fun findBarcode(barcode: String): Food? = withContext(Dispatchers.IO) {
         val digits = barcode.filter(Char::isDigit)
-        expandUpcE(digits)?.let { usda.findBarcode(it.toLong()) }
-            ?: digits.trimStart('0').takeIf { it.length in 6..14 }?.let { usda.findBarcode(it.toLong()) }
+        // What the owner typed from the label in their hand beats the USDA's copy of it.
+        val codes = listOfNotNull(expandUpcE(digits)?.trimStart('0'), withoutLeadingZeros(digits))
+        codes.firstNotNullOfOrNull { code -> own { customFoodByBarcode(code) }?.asFood() }
+            ?: codes.filter { it.length >= 6 }.firstNotNullOfOrNull { usda.findBarcode(it.toLong()) }
     }
 
+    /** The food with this [Food.id], or the owner's own version when they corrected it since. */
     suspend fun find(id: String): Food? = withContext(Dispatchers.IO) {
         fun number(prefix: String) = if (id.startsWith(prefix)) id.removePrefix(prefix).toLongOrNull() else null
-        number(UsdaFoods.FDC_PREFIX)?.let(usda::findFdcId) ?: number(UsdaFoods.BARCODE_PREFIX)?.let(usda::findBarcode)
+        when {
+            id.startsWith(CUSTOM_PREFIX) -> store.read { get(CUSTOM_FOOD, id.removePrefix(CUSTOM_PREFIX)) }?.asFood()
+            id.startsWith(RECIPE_PREFIX) -> store.read { get(RECIPE, id.removePrefix(RECIPE_PREFIX)) }?.asFood()
+            else -> number(UsdaFoods.FDC_PREFIX)?.let(usda::findFdcId) ?: number(UsdaFoods.BARCODE_PREFIX)?.let { code -> own { customFoodByBarcode("$code") }?.asFood() ?: usda.findBarcode(code) }
+        }
     }
 
     internal suspend fun lookUp(query: String, limit: Int = 50): Matches = withContext(Dispatchers.IO) {
@@ -32,11 +51,25 @@ class FoodLibrary internal constructor(context: Context) {
         }
         val words = searchWords(query)
         if (!isLongEnough(query)) return@withContext Matches(emptyList())
-        val found = withAll(words, Prefixes.LAST, limit).ifEmpty { withAll(words, Prefixes.ALL, limit) }
+        val all = own { ownFoods() }.orEmpty()
+        val replaced = all.mapNotNull { it.barcode }.toSet()
+        // The owner's foods come first, and stand in for the packaged food they were typed in to correct.
+        fun ownAnd(words: List<String>, usda: List<Food>) =
+            (all.matching(words.joinToString(" ")) + usda.filter { it.barcode == null || it.barcode !in replaced }).take(limit)
+        val found = ownAnd(words, withAll(words, Prefixes.LAST, limit).ifEmpty { withAll(words, Prefixes.ALL, limit) })
         if (found.isNotEmpty() || words.size == 1) return@withContext Matches(found)
         // One word too many or misspelled: the longest set of results without any one of them.
-        val closest = words.map { left -> withAll(words - left, Prefixes.LAST, limit) }.maxBy { it.size }
+        val closest = words.map { left -> ownAnd(words - left, withAll(words - left, Prefixes.LAST, limit)) }.maxBy { it.size }
         Matches(closest, exact = false)
+    }
+
+    /** The USDA's foods can still be found when the owner's can't be read. The My foods page says when that happens. */
+    private suspend fun <T> own(read: Reader.() -> T): T? = try {
+        store.read(read)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
     }
 
     private fun withAll(words: List<String>, prefixes: Prefixes, limit: Int): List<Food> {
