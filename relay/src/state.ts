@@ -19,6 +19,7 @@ export type State = {
   goals_on: number;
   utc_offset_minutes: number;
   synced_rev: number | null;
+  complete: number;
   data_as_of: string | null;
   last_sync_id: string | null;
   sync_id: string | null;

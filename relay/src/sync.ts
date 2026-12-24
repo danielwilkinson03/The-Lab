@@ -103,7 +103,7 @@ async function pair(body: unknown, env: Env) {
 
 const CANCEL_SYNC = `sync_id = NULL, sync_from_rev = NULL, sync_to_rev = NULL, sync_started_at = NULL,
   sync_utc_offset_minutes = NULL, parts_received = 0, sync_last_rev = NULL, sync_last_id = NULL`;
-const FORGET_SYNC = `synced_rev = NULL, data_as_of = NULL, last_sync_id = NULL, ${CANCEL_SYNC}`;
+const FORGET_SYNC = `synced_rev = NULL, complete = 0, data_as_of = NULL, last_sync_id = NULL, ${CANCEL_SYNC}`;
 
 async function status(env: Env, state: State) {
   const counts = await env.DB.prepare('SELECT kind, COUNT(*) AS n FROM records GROUP BY kind').all<{
@@ -114,6 +114,7 @@ async function status(env: Env, state: State) {
     format: FORMAT,
     sections: Object.fromEntries(SECTIONS.map((section) => [section, isOn(state, section)])),
     synced_rev: state.synced_rev,
+    complete: state.complete === 1,
     data_as_of: state.data_as_of,
     running_sync: state.sync_id && progress(state),
     record_counts: Object.fromEntries(counts.results.map((row) => [row.kind, row.n])),
@@ -136,6 +137,7 @@ async function setSections(body: unknown, env: Env, keyHash: string) {
     // Turning a kind on needs a full sync, because the phone has not been sending it.
     env.DB.prepare(
       `UPDATE state SET synced_rev = CASE WHEN ${turnedOn} THEN NULL ELSE synced_rev END,
+         complete = CASE WHEN ${turnedOn} THEN 0 ELSE complete END,
          nutrition_on = ?2, weight_on = ?3, goals_on = ?4, ${CANCEL_SYNC}
        WHERE key_hash = ?1 AND (${changed})`,
     ).bind(keyHash, Number(wanted.nutrition), Number(wanted.weight), Number(wanted.goals)),
@@ -163,7 +165,7 @@ async function start(body: unknown, env: Env, keyHash: string) {
   const [saved] = await env.DB.batch([
     env.DB.prepare(
       `UPDATE state SET sync_id = ?2, sync_from_rev = ?3, sync_to_rev = ?4, sync_started_at = ?5,
-         sync_utc_offset_minutes = ?6, parts_received = 0, sync_last_rev = NULL, sync_last_id = NULL,
+         sync_utc_offset_minutes = ?6, parts_received = 0, sync_last_rev = NULL, sync_last_id = NULL, complete = 0,
          synced_rev = CASE WHEN ?7 THEN NULL ELSE synced_rev END
        WHERE key_hash = ?1 AND (?7 OR synced_rev = ?3)`,
     ).bind(
@@ -191,7 +193,7 @@ async function savePart(body: unknown, env: Env, state: State) {
   const records = part.records.map(readRecord);
   requireRunning(state, part.sync_id);
   for (const [index, record] of records.entries()) {
-    if (!isOn(state, record.section)) {
+    if (record.section && !isOn(state, record.section)) {
       throw new Refusal(400, 'section_off', `records.${index} is a kind of data that is switched off`);
     }
     if (record.rev <= state.sync_from_rev! || record.rev > state.sync_to_rev!) {
@@ -247,20 +249,21 @@ function requireRunning(state: State, syncId: string) {
 }
 
 async function finish(body: unknown, env: Env, keyHash: string) {
-  const { sync_id, parts } = check(finishBody, body);
+  const { sync_id, parts, current_rev } = check(finishBody, body);
   const saved = await env.DB.prepare(
-    `UPDATE state SET synced_rev = sync_to_rev, data_as_of = sync_started_at,
+    // A record changed since the sync began was left out of it, so the copy is whole only after the next one.
+    `UPDATE state SET synced_rev = sync_to_rev, complete = sync_to_rev >= ?4, data_as_of = sync_started_at,
        utc_offset_minutes = sync_utc_offset_minutes, last_sync_id = sync_id, ${CANCEL_SYNC}
      WHERE key_hash = ?1 AND sync_id = ?2 AND parts_received = ?3`,
   )
-    .bind(keyHash, sync_id, parts)
+    .bind(keyHash, sync_id, parts, current_rev)
     .run();
   const state = await getState(env.DB);
   if (saved.meta.changes === 0 && state.last_sync_id !== sync_id) {
     requireRunning(state, sync_id);
     throw new Refusal(409, 'parts_missing', `Only ${state.parts_received} parts arrived`);
   }
-  return { synced_rev: state.synced_rev, data_as_of: state.data_as_of };
+  return { synced_rev: state.synced_rev, complete: state.complete === 1, data_as_of: state.data_as_of };
 }
 
 async function disconnect(env: Env, keyHash: string) {

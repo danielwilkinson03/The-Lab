@@ -32,7 +32,6 @@ export function offsetMinutes(value: string): number {
 
 const id = z.string().regex(/^[A-Za-z0-9_-]{8,64}$/);
 const rev = z.int().positive();
-const text = (max: number) => z.string().min(1).max(max);
 const calories = z.int().min(0).max(100_000_000);
 const milligrams = z.int().min(0).max(100_000_000);
 const grams = z.int().positive().max(1_000_000);
@@ -51,11 +50,11 @@ const data = {
   food_entry: z.strictObject({
     day,
     at: time,
-    name: text(300),
-    brand: text(300).nullable(),
+    name: z.string(), // any length: a long name is cut short, not refused, or it would block every sync
+    brand: z.string().nullable(),
     source: z.string().regex(/^[a-z0-9_]{1,30}$/),
-    amount: z.number().positive().max(1_000_000).nullable(),
-    unit: text(60).nullable(),
+    amount: z.number().min(0).max(1_000_000).nullable(),
+    unit: z.string().nullable(),
     weight_mg: milligrams.nullable(),
     ...nutrients,
   }),
@@ -83,12 +82,15 @@ const data = {
 export type Kind = keyof typeof data;
 export type RecordData = { [K in Kind]: z.infer<(typeof data)[K]> };
 
+/** The kinds behind each switch. Preferences have none: without the unit, weights would come out wrong. */
 export const KINDS: Record<Section, Kind[]> = {
   nutrition: ['food_entry', 'nutrition_day', 'expenditure_day'],
   weight: ['weigh_in', 'weight_trend_day'],
-  goals: ['goal', 'targets', 'preferences'],
+  goals: ['goal', 'targets'],
 };
-const SECTION_OF = Object.fromEntries(SECTIONS.flatMap((s) => KINDS[s].map((k) => [k, s]))) as Record<Kind, Section>;
+const SECTION_OF = Object.fromEntries(SECTIONS.flatMap((s) => KINDS[s].map((k) => [k, s]))) as Partial<
+  Record<Kind, Section>
+>;
 
 const envelope = z.discriminatedUnion('deleted', [
   z.strictObject({ kind: z.string(), id, rev, deleted: z.literal(false), data: z.unknown() }),
@@ -113,7 +115,7 @@ export const partBody = z.strictObject({
   part: z.int().positive(),
   records: z.array(z.unknown()).min(1).max(MAX_RECORDS_PER_PART),
 });
-export const finishBody = z.strictObject({ sync_id: id, parts: z.int().min(0) });
+export const finishBody = z.strictObject({ sync_id: id, parts: z.int().min(0), current_rev: z.int().min(0) });
 
 /** A request the phone got wrong. The message names fields, never their values. */
 export class Refusal extends Error {
@@ -141,12 +143,19 @@ export function cleanText(value: string, max: number): string {
     .normalize('NFC')
     .replace(/[\p{C}\p{Z}]+/gu, (run) => (/[\s\p{Z}]/u.test(run) ? ' ' : ''))
     .trim();
-  return [...cleaned].slice(0, max).join('').trim() || '(unnamed)';
+  return [...cleaned].slice(0, max).join('').trim();
 }
 
-/** The form text is searched in: lower case, no accents. */
+const PLAIN_LETTERS: Record<string, string> = { ø: 'o', ß: 'ss', æ: 'ae', œ: 'oe', ł: 'l', đ: 'd', ð: 'd', þ: 'th', ı: 'i' };
+/** The form text is searched in: plain lower case letters and digits, with single spaces. */
 export const searchable = (value: string) =>
-  value.normalize('NFKD').replace(/\p{M}+/gu, '').toLowerCase();
+  value
+    .normalize('NFKD')
+    .toLowerCase()
+    .replace(/[\p{M}'’‘`´ʼ]+/gu, '')
+    .replace(/[øßæœłđðþı]/g, (letter) => PLAIN_LETTERS[letter]!)
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
 
 export type StoredRow = {
   kind: Kind;
@@ -157,7 +166,7 @@ export type StoredRow = {
   search: string;
   data: string;
 };
-export type ReadRecord = { kind: Kind; section: Section; id: string; rev: number; row: StoredRow | null };
+export type ReadRecord = { kind: Kind; section?: Section; id: string; rev: number; row: StoredRow | null };
 
 export function readRecord(value: unknown, index: number): ReadRecord {
   const where = `records.${index}`;
@@ -169,9 +178,9 @@ export function readRecord(value: unknown, index: number): ReadRecord {
 
   const fields = check<Record<string, unknown>>(data[kind] as z.ZodType<any>, record.data, `${where}.data`);
   if (kind === 'food_entry') {
-    fields.name = cleanText(fields.name as string, 100);
-    if (fields.brand !== null) fields.brand = cleanText(fields.brand as string, 60);
-    if (fields.unit !== null) fields.unit = cleanText(fields.unit as string, 30);
+    fields.name = cleanText(fields.name as string, 100) || '(unnamed)';
+    if (fields.brand !== null) fields.brand = cleanText(fields.brand as string, 60) || null;
+    if (fields.unit !== null) fields.unit = cleanText(fields.unit as string, 30) || null;
   }
   const at = fields.at as string | undefined;
   return {

@@ -54,7 +54,7 @@ export async function sync(list: unknown[], { mode = 'full', from = 0, to, time,
     const sent = await phone('POST', 'records', { sync_id, part: ++part, records: list.slice(i, i + partSize) });
     if (sent.status !== 200) return sent;
   }
-  return phone('POST', 'finish', { sync_id, parts: part });
+  return phone('POST', 'finish', { sync_id, parts: part, current_rev: to });
 }
 export const syncAll = () => sync(records, { to: records.length });
 

@@ -65,7 +65,7 @@ test('answers say when the copy is from, and when it is incomplete', async () =>
   for (const [tool, input] of [['get_overview', {}], ['get_nutrition', twoWeeks], ['get_weight_trend', twoWeeks], ['search_food_log', {}]] as const) {
     expect((await call(tool, input)).copy).toMatchObject({ complete: false, data_as_of: whole.data_as_of, warning: expect.any(String) });
   }
-  await phone('POST', 'finish', { sync_id: 'half-sent', parts: 0 });
+  await phone('POST', 'finish', { sync_id: 'half-sent', parts: 0, current_rev: last + 5 });
   expect((await call('get_overview')).copy).toEqual({ complete: true, data_as_of: '2031-04-05T23:00:00.000Z' });
 });
 
@@ -83,7 +83,39 @@ test('switching a kind off blocks it and deletes its rows', async () => {
 
   await phone('PUT', 'sections', { nutrition: false, weight: false, goals: false });
   expect((await call('get_weight_trend', twoWeeks)).error).toContain('switched off');
-  expect(Object.keys(await call('get_overview')).sort()).toEqual(['copy', 'not_available_yet', 'switched_off', 'today']);
+  expect(Object.keys(await call('get_overview')).sort()).toEqual(['copy', 'not_available_yet', 'preferences', 'switched_off', 'today']);
+});
+
+test('days the phone has not sent yet are not called missing', async () => {
+  vi.setSystemTime(new Date('2031-04-09T10:00:00Z'));
+  ({ call } = await claude((await signIn()).access_token));
+  const overview = await call('get_overview');
+  expect(overview.today).toBe('2031-04-09');
+  expect(overview.copy).toMatchObject({ complete: true, behind: expect.stringContaining('2031-04-06') });
+  expect(overview.food).toEqual(answers.get_overview.food);
+  const { days, whole_range } = await call('get_nutrition', { from: '2031-04-05', to: '2031-04-30' });
+  expect(days.map((d: any) => d.status)).toEqual(['logged', 'logged', 'not_synced', 'not_synced', 'not_synced']);
+  expect(whole_range).toMatchObject({ days_counted: 1, days_missing: 0 });
+  const weight = await call('get_weight_trend', { from: '2031-04-07', to: '2031-04-09' });
+  expect(weight.days_without_a_weigh_in).toBe(0);
+  expect(weight.days[0].not_synced).toBe(true);
+});
+
+test('weights keep the owner’s unit when goals are off', async () => {
+  await phone('PUT', 'sections', { ...ALL_ON, goals: false });
+  expect((await call('get_weight_trend', twoWeeks)).unit).toBe('lb');
+  expect((await call('get_nutrition', { from: '2031-03-05', to: '2031-04-06', by: 'week' })).weeks).toEqual(answers.get_nutrition_by_week.weeks);
+});
+
+test('search copes with punctuation, apostrophes and special letters', async () => {
+  const entry = records.find((r) => r.kind === 'food_entry')!;
+  const rev = records.length + 1;
+  await sync([{ ...entry, id: 'odd-letters', rev, data: { ...entry.data, name: 'Jerry’s Straße Smørrebrød (7-grain)' } }], { mode: 'changes', from: rev - 1, to: rev });
+  for (const query of ["jerry's", 'JERRYS', 'smorrebrod, strasse', '7 grain', '7-grain']) {
+    expect((await call('search_food_log', { query })).found, query).toBe(1);
+  }
+  expect((await call('search_food_log', { query: 'chicken, cooked' })).found).toBeGreaterThan(5);
+  expect((await call('search_food_log', { query: '?!' })).error).toContain('word');
 });
 
 test('names from outside are cleaned and cut short', async () => {

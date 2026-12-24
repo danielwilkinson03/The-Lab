@@ -10,6 +10,7 @@ CREATE TABLE state (
   goals_on INTEGER NOT NULL DEFAULT 0,
   utc_offset_minutes INTEGER NOT NULL DEFAULT 0,
   synced_rev INTEGER,           -- NULL means only a full sync will do
+  complete INTEGER NOT NULL DEFAULT 0, -- 1 only while the copy holds everything up to data_as_of
   data_as_of TEXT,              -- start time of the last sync that finished
   last_sync_id TEXT,
   sync_id TEXT,                 -- the sync that is running, if any

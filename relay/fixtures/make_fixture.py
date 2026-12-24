@@ -206,7 +206,7 @@ expected = {
             "goal": {"phase": "bulk", "since": "2031-03-10", "weekly_change": {"value": lb(225), "unit": "lb"}, "goal_weight": None},
             "targets": shown_targets(targets[2]),
             "preferences": {"weight_unit": "lb", "week_starts_on": "sunday"},
-            "food": {"today": shown_day(str(TODAY)),
+            "food": {"latest_day": shown_day(str(TODAY)),
                      "last_7_days": {"from": ago(7), "to": latest, **average(days_in(ago(7), latest))},
                      "last_28_days": {"from": ago(28), "to": latest, **average(days_in(ago(28), latest))}},
             "estimated_calories_burned": {"date": latest, "energy_kcal": show("energy_cal", burned[latest])},

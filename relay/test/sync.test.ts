@@ -52,8 +52,8 @@ test('a lost answer can be repeated at every step', async () => {
   // The phone restarts and picks up where it was.
   expect((await begin({ sync_id: id, to_rev: 2 })).body.parts_received).toBe(1);
   await phone('POST', 'records', parts[1]);
-  const done = await phone('POST', 'finish', { sync_id: id, parts: 2 });
-  expect(await phone('POST', 'finish', { sync_id: id, parts: 2 })).toEqual(done);
+  const done = await phone('POST', 'finish', { sync_id: id, parts: 2, current_rev: 0 });
+  expect(await phone('POST', 'finish', { sync_id: id, parts: 2, current_rev: 0 })).toEqual(done);
   expect(await rowCount()).toBe(2);
   expect((await begin({ sync_id: id, to_rev: 2 })).body.error).toBe('sync_already_finished');
 });
@@ -67,7 +67,7 @@ test('a record edited while a sync is cut off does not make the relay skip other
   // Record 1 is now rev 5, so it is left for the next sync; the rest follow from where the relay got to.
   const rest = all.slice(1).filter((r) => r.rev > through.rev);
   await phone('POST', 'records', { sync_id: id, part: parts_received + 1, records: rest });
-  expect((await phone('POST', 'finish', { sync_id: id, parts: 2 })).status).toBe(200);
+  expect((await phone('POST', 'finish', { sync_id: id, parts: 2, current_rev: 0 })).status).toBe(200);
   await sync([weighIn('cut-off-1', 5, 90000)], { mode: 'changes', from: 4, to: 5 });
   expect(await rowCount()).toBe(4);
 });
@@ -82,7 +82,7 @@ test('a sync with a gap can not finish', async () => {
   const { id } = await begin();
   await phone('POST', 'records', { sync_id: id, part: 1, records: records.slice(0, 5) });
   expect((await phone('POST', 'records', { sync_id: id, part: 3, records: records.slice(5, 9) })).body.error).toBe('wrong_part');
-  expect((await phone('POST', 'finish', { sync_id: id, parts: 3 })).body.error).toBe('parts_missing');
+  expect((await phone('POST', 'finish', { sync_id: id, parts: 3, current_rev: 0 })).body.error).toBe('parts_missing');
   expect((await phone('GET', 'status')).body).toMatchObject({ synced_rev: null, data_as_of: null, running_sync: { parts_received: 1 } });
 });
 
@@ -107,6 +107,27 @@ test('a newer sync ends the older one', async () => {
   await begin();
   expect((await phone('POST', 'records', { sync_id: first.id, part: 1, records: records.slice(0, 5) })).body.error).toBe('sync_not_running');
   expect(await rowCount()).toBe(0);
+});
+
+test('the copy counts as whole only when nothing is left out', async () => {
+  const { id } = await begin({ to_rev: 2 });
+  await phone('POST', 'records', { sync_id: id, part: 1, records: [weighIn('left-in-1', 1)] });
+  // Another record changed during the sync, so the counter has moved past to_rev.
+  expect((await phone('POST', 'finish', { sync_id: id, parts: 1, current_rev: 3 })).body).toMatchObject({ synced_rev: 2, complete: false });
+  expect((await sync([weighIn('left-out-1', 3)], { mode: 'changes', from: 2, to: 3 })).body.complete).toBe(true);
+  // A switch cancels a sync that had already sent something.
+  const next = await begin({ mode: 'changes', from_rev: 3, to_rev: 5 });
+  await phone('POST', 'records', { sync_id: next.id, part: 1, records: [weighIn('half-sent-1', 4)] });
+  expect((await phone('PUT', 'sections', { ...ALL_ON, goals: false })).body).toMatchObject({ synced_rev: 3, complete: false, running_sync: null });
+});
+
+test('an odd name never blocks a sync', async () => {
+  const food = records.find((r) => r.kind === 'food_entry')!;
+  const odd = [{ name: 'x'.repeat(5000) }, { name: '' }, { brand: '', unit: ' ' }, { amount: 0 }];
+  const list = odd.map((change, i) => ({ ...food, id: `odd-food-${i}`, rev: i + 1, data: { ...food.data, ...change } }));
+  expect((await sync(list, { to: 4 })).status).toBe(200);
+  expect(JSON.parse((await stored('odd-food-1'))!.data).name).toBe('(unnamed)');
+  expect(JSON.parse((await stored('odd-food-2'))!.data)).toMatchObject({ brand: null, unit: null });
 });
 
 test('only listed fields get in, and errors never repeat the data', async () => {
@@ -190,5 +211,5 @@ test('a body that is too big is refused', async () => {
 test('numbers round the way the app must', () => {
   expect([kcal(1499), kcal(1500), kcal(10_000, 4), kcal(0)]).toEqual([1, 2, 3, 0]);
   expect([weight(81_828, 'lb'), weight(80_050, 'kg'), weight(-50, 'kg'), weight(-49, 'kg')]).toEqual([180.4, 80.1, -0.1, 0]);
-  expect(cleanText('\u200b\u202e', 10)).toBe('(unnamed)');
+  expect(cleanText('\u200b\u202e', 10)).toBe('');
 });
