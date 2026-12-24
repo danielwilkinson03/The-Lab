@@ -86,11 +86,20 @@ fun Reader.routinesFor(day: LocalDate): List<Routine> {
     val program = activeProgram(day)?.data ?: return emptyList()
     return when (program.order) {
         Program.Order.NEXT_IN_LINE -> listOfNotNull(nextInLine(program))
-        Program.Order.WEEKDAYS -> {
-            val week = weekOf(program, day)
-            program.routines.filter { day.dayOfWeek in it.weekdays && (it.week == null || it.week == week) }
-        }
+        Program.Order.WEEKDAYS -> program.plannedOn(day, preferences().weekStartsOn)
     }
+}
+
+/** On a rest day of a program with fixed days: the next day after [day] that has something planned, and what. */
+fun Reader.nextPlannedDay(day: LocalDate): Pair<LocalDate, List<Routine>>? {
+    val program = activeProgram(day)?.data?.takeIf { it.order == Program.Order.WEEKDAYS } ?: return null
+    val weekStart = preferences().weekStartsOn
+    return (1L..7L * program.cycleWeeks).asSequence().map { day.plusDays(it) }.map { it to program.plannedOn(it, weekStart) }.firstOrNull { it.second.isNotEmpty() }
+}
+
+private fun Program.plannedOn(day: LocalDate, weekStart: WeekStart): List<Routine> {
+    val week = weekOn(day, weekStart)
+    return routines.filter { day.dayOfWeek in it.weekdays && (it.week == null || it.week == week) }
 }
 
 /** Follows the last one that was really done. One that is no longer in the program is skipped over. */
@@ -102,9 +111,9 @@ private fun Reader.nextInLine(program: Program): Routine? {
     return program.routines[(places.getValue(last.data.routineId!!) + 1) % program.routines.size]
 }
 
-/** Which week of the cycle [day] is in, from 1. Weeks start on the day the owner chose in Settings. */
-private fun Reader.weekOf(program: Program, day: LocalDate): Int {
-    val start = program.cycleStart ?: return 1
-    val firstDay = TemporalAdjusters.previousOrSame(preferences().weekStartsOn.day)
-    return Math.floorMod(ChronoUnit.WEEKS.between(start.with(firstDay), day.with(firstDay)), program.cycleWeeks) + 1
+/** Which week of its cycle a program with fixed days is in on [day], from 1. Weeks start on the day the owner chose in Settings. */
+fun Program.weekOn(day: LocalDate, weekStart: WeekStart): Int {
+    val start = cycleStart ?: return 1
+    val firstDay = TemporalAdjusters.previousOrSame(weekStart.day)
+    return Math.floorMod(ChronoUnit.WEEKS.between(start.with(firstDay), day.with(firstDay)), cycleWeeks) + 1
 }

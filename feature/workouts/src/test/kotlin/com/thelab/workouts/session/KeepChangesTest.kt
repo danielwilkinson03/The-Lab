@@ -101,9 +101,8 @@ class KeepChangesTest {
     @Test
     fun onlyTheRoutineOfTheWorkoutChanges() {
         val program = Program(AT.toLocalDate(), "program-1", "Example", Program.Order.NEXT_IN_LINE, listOf(PUSH, PUSH.copy(id = "routine-two")))
-        val kept = program.with(changesFrom(workout.move("exercise-0", down = true), PUSH), PUSH.id, AT.toLocalDate().plusDays(1))
+        val kept = program.with(changesFrom(workout.move("exercise-0", down = true), PUSH), PUSH.id)
         assertEquals("Cable row", kept.routines[0].exercises[0].exercise.name)
         assertEquals(PUSH.exercises, kept.routines[1].exercises)
-        assertEquals(AT.toLocalDate().plusDays(1), kept.effectiveFrom)
     }
 }

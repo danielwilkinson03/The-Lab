@@ -31,6 +31,7 @@ import com.thelab.core.data.workoutInProgress
 import com.thelab.core.ui.LabTheme
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
+import com.thelab.workouts.ProgramInfo
 import com.thelab.workouts.WorkoutsFeature
 import com.thelab.workouts.WorkoutsHome
 import kotlinx.coroutines.runBlocking
@@ -324,6 +325,22 @@ class WorkoutScreensTest {
         assertEquals(listOf("Dumbbell bench press", "Cable row", "Pull-up"), program.routines[0].exercises.map { it.exercise.name })
         assertEquals("the plan stays the same", List(3) { EIGHT_TO_TWELVE }, program.routines[0].exercises[0].sets)
         assertEquals("past workouts too", "Bench press", workouts().first().exercises[0].exercise.name)
+    }
+
+    @Test
+    fun anyWorkoutOfTheProgramCanBeStartedFromItsPage() {
+        history()
+        val routine = runBlocking { store.read { programs(today) } }.first().data.routines.last()
+        screens = screens + ProgramInfo("program-1")
+        show()
+        scrollAndTap("Start ${routine.name}")
+        waitFor("No sets yet")
+        assertEquals(routine.id, current().routineId)
+
+        // One at a time: the page has no start button while a workout is going on.
+        compose.runOnIdle { screens = screens.dropLast(1) }
+        waitFor("You're following this one")
+        assertEquals(false, shows("Start ${routine.name}"))
     }
 
     @Test
