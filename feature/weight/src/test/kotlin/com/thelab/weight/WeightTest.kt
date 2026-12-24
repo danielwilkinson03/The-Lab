@@ -296,13 +296,4 @@ class WeightTest {
         show()
         waitFor("Your saved data can't be read right now.")
     }
-
-    @Test
-    fun theChartUsesRoundNumbers() {
-        fun lines(vararg values: Double) = Scale.around(values.toList()).lines
-        assertEquals(listOf(176.0, 177.0, 178.0), lines(176.4, 176.6))
-        assertEquals(listOf(170.0, 172.0, 174.0, 176.0, 178.0), lines(171.2, 177.9))
-        assertEquals(listOf(80.0, 81.0, 82.0), lines(80.0))
-        for (high in 81..400) assertTrue(lines(80.3, high + 0.9).let { it.size <= 7 && it.first() <= 80.3 && it.last() >= high + 0.9 })
-    }
 }

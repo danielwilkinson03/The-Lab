@@ -26,3 +26,11 @@ data class ExerciseInfo(val exerciseId: String) : NavKey
  */
 @Serializable
 data class EditExercise(val exerciseId: String? = null, val name: String = "") : NavKey
+
+/** Every finished workout, and the way to records and weekly sets. */
+@Serializable
+data object WorkoutHistory : NavKey
+
+/** What was done in one finished workout. */
+@Serializable
+data class PastWorkout(val workoutId: String) : NavKey

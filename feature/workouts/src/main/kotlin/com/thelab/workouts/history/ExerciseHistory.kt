@@ -1,0 +1,145 @@
+package com.thelab.workouts.history
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.thelab.core.Navigator
+import com.thelab.core.data.Best
+import com.thelab.core.data.BestSet
+import com.thelab.core.data.LiftSession
+import com.thelab.core.data.WeightUnit
+import com.thelab.core.data.bestAtEachWeight
+import com.thelab.core.data.liftSessions
+import com.thelab.core.data.preferences
+import com.thelab.core.data.records
+import com.thelab.core.data.shown
+import com.thelab.core.isShown
+import com.thelab.core.ui.ChartPoint
+import com.thelab.core.ui.LabCard
+import com.thelab.core.ui.LabChart
+import com.thelab.core.ui.LabChoice
+import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabSecondaryButton
+import com.thelab.core.ui.LabUnreadable
+import com.thelab.core.ui.rememberSaved
+import com.thelab.core.ui.rememberToday
+import com.thelab.core.ui.text
+import com.thelab.core.ui.textWithin
+import com.thelab.workouts.PastWorkout
+import com.thelab.workouts.text
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+import kotlin.math.abs
+
+private data class Lift(val unit: WeightUnit, val sessions: List<LiftSession>)
+
+private const val FEW = 5
+
+/** Past sets and records of one exercise, for the bottom of its page. */
+@Composable
+internal fun ExerciseHistory(exerciseId: String, navigator: Navigator) {
+    val today = rememberToday()
+    val saved = rememberSaved(exerciseId) { Lift(preferences().weightUnit, liftSessions(exerciseId)) }
+    if (saved.unreadable) LabUnreadable()
+    val (unit, sessions) = saved.value ?: return
+    if (sessions.isEmpty()) {
+        LabCard(title = "History") { LabHint("Your sets and records show up here after a finished workout.") }
+        return
+    }
+    val maxShown = isShown(ESTIMATED_MAX_PART)
+    val records = remember(sessions, maxShown) { sessions.records().filter { maxShown || it.best != Best.ESTIMATED_MAX } }
+    if (records.isNotEmpty()) LabCard(title = "Records") { RecordLines(records, unit, today) }
+    records.firstOrNull()?.let { ChartCard(it, sessions, unit, today) }
+    val bests = remember(sessions) { sessions.bestAtEachWeight() }
+    // One line would only repeat the heaviest set above.
+    if (bests.size > 1) BestSetsCard(bests, unit, today)
+    SessionsCard(sessions, unit, today, navigator)
+}
+
+private enum class Range(val label: String, val days: Long?) {
+    QUARTER("3M", 91), YEAR("1Y", 365), ALL("All", null)
+}
+
+/** The best set of each workout, by whatever this exercise is measured in first. */
+@Composable
+private fun ChartCard(record: BestSet, sessions: List<LiftSession>, unit: WeightUnit, today: LocalDate) {
+    val best = record.best
+    // The best of each day, oldest first. A workout can be dated ahead of a phone that changed time zone.
+    val tops = remember(sessions, best, today) {
+        sessions.mapNotNull { it.top(best) }.filter { it.day <= today }.groupBy { it.day }.toSortedMap().values.map { day -> day.maxBy { it.value } }
+    }
+    if (tops.isEmpty()) return
+    var range by rememberSaveable { mutableStateOf(Range.QUARTER) }
+    var picked by remember(range, best) { mutableStateOf<LocalDate?>(null) }
+    val from = range.days?.let { today.minusDays(it - 1) } ?: minOf(tops.first().day, today.minusDays(6))
+    val inRange = tops.filter { it.day >= from }
+    LabCard(title = "${record.label()} over time") {
+        val top = inRange.firstOrNull { it.day == picked }
+        LabHint(
+            when {
+                inRange.isEmpty() -> "Not done in this time."
+                top == null -> "Best set of each workout${best.unitText(unit)}. Touch a dot to read it."
+                best == Best.ESTIMATED_MAX -> "${top.day.text(today)}: ${top.valueText(unit)}, from ${top.set.text(top.tracking, unit)}"
+                else -> "${top.day.text(today)}: ${top.set.text(top.tracking, unit)}"
+            },
+        )
+        if (inRange.isNotEmpty()) {
+            val points = remember(inRange, unit) { inRange.map { ChartPoint(it.day, it.number(unit)) } }
+            LabChart(
+                dots = points,
+                lines = listOf(points),
+                from = from,
+                today = today,
+                description = "Chart of ${points.size} days, from ${from.textWithin(today)} to today",
+                picked = top?.day,
+                onPick = { day -> picked = inRange.minBy { abs(ChronoUnit.DAYS.between(it.day, day)) }.day },
+            )
+        }
+        LabChoice(Range.entries, range, { it.label }, { range = it }, Modifier.padding(top = 8.dp))
+    }
+}
+
+/** The unit of [number], for the text above the chart. */
+private fun Best.unitText(unit: WeightUnit) = when (this) {
+    Best.ESTIMATED_MAX, Best.WEIGHT -> ", in ${unit.name.lowercase()}"
+    Best.REPS -> ""
+    Best.TIME -> ", in seconds"
+    Best.DISTANCE -> if (unit == WeightUnit.KG) ", in meters" else ", in yards"
+}
+
+private fun BestSet.number(unit: WeightUnit): Double = when (best) {
+    Best.ESTIMATED_MAX, Best.WEIGHT -> unit.shown(value).toDouble()
+    Best.REPS, Best.TIME -> value.toDouble()
+    Best.DISTANCE -> value / if (unit == WeightUnit.KG) 100.0 else 91.44
+}
+
+@Composable
+private fun BestSetsCard(bests: List<BestSet>, unit: WeightUnit, today: LocalDate) {
+    var all by rememberSaveable { mutableStateOf(false) }
+    LabCard(title = "Most reps at each weight") {
+        for (best in if (all) bests else bests.take(FEW)) Line(best.valueText(unit), "× ${best.set.reps}", hint = best.day.text(today))
+        if (!all && bests.size > FEW) LabSecondaryButton("Show lighter weights", onClick = { all = true })
+    }
+}
+
+@Composable
+private fun SessionsCard(sessions: List<LiftSession>, unit: WeightUnit, today: LocalDate, navigator: Navigator) {
+    var shown by rememberSaveable { mutableIntStateOf(FEW) }
+    LabCard(title = "Past sets") {
+        sessions.take(shown).forEachIndexed { i, session ->
+            if (i > 0) HorizontalDivider(Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            Line(session.workout.day.text(today), "Open", hint = session.workout.name, onClick = { navigator.open(PastWorkout(session.workoutId)) })
+            for ((exercise, sets) in session.sets.groupBy({ it.first }, { it.second })) SetLines(exercise, sets, unit)
+        }
+        if (sessions.size > shown) LabSecondaryButton("Show earlier sets", onClick = { shown += 4 * FEW })
+    }
+}
