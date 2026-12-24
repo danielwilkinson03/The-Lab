@@ -1,0 +1,443 @@
+package com.thelab.claude
+
+import com.thelab.claude.Connection.Phase
+import com.thelab.core.data.FOOD_ENTRY
+import com.thelab.core.data.LabStore
+import com.thelab.core.data.WEIGH_IN
+import com.thelab.core.data.approve
+import com.thelab.core.data.waitingProposals
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.boolean
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import java.io.IOException
+import java.net.URI
+import java.net.HttpURLConnection
+import java.time.OffsetDateTime
+import java.util.UUID
+import kotlinx.serialization.json.Json
+
+/** The app's sync against the real relay code. Run it with scripts/test_sync.sh; otherwise it is skipped. */
+@RunWith(RobolectricTestRunner::class)
+class RealRelayTest {
+    private val address = System.getProperty("lab.relay")
+    private val store = LabStore.of(RuntimeEnvironment.getApplication())
+    private val saved = ConnectionStore(RuntimeEnvironment.getApplication())
+    private val keys = FakeKeyLock()
+    private val schedule = FakeSchedule()
+
+    /** Runs before a request goes out. Throw here to lose the request. */
+    private var before: suspend (method: String, path: String, body: JsonObject?) -> Unit = { _, _, _ -> }
+
+    /** Runs after the relay did what was asked. Throw here to lose its answer. */
+    private var after: suspend (method: String, path: String) -> Unit = { _, _ -> }
+
+    private val sent = mutableListOf<String>()
+    private var clock = AT
+    private var sync = newSync()
+
+    /** The same as closing the app and opening it again: only what was saved is still known. */
+    private fun newSync() = ClaudeSync(
+        store, ConnectionStore(RuntimeEnvironment.getApplication()), keys, schedule, now = { clock },
+        relayAt = { address ->
+            val real = HttpRelay(address)
+            Relay { method, path, body, key ->
+                before(method, path, body)
+                real.call(method, path, body, key).also { sent += "$method $path"; after(method, path) }
+            }
+        },
+    )
+
+    private fun test(path: String, body: String? = null): JsonObject {
+        val request = URI("$address/test/$path").toURL().openConnection() as HttpURLConnection
+        if (body != null) {
+            request.doOutput = true
+            request.outputStream.use { it.write(body.toByteArray()) }
+        }
+        return Json.parseToJsonElement(request.inputStream.use { it.readBytes().decodeToString() }).jsonObject
+    }
+
+    private fun onTheRelay() = test("records").getValue("records").jsonArray.map { it.jsonObject }
+
+    /** Uses one of Claude's tools. */
+    private fun claude(tool: String, input: String): JsonObject {
+        val request = URI("$address/test/claude").toURL().openConnection() as HttpURLConnection
+        request.doOutput = true
+        request.setRequestProperty("Content-Type", "application/json")
+        request.setRequestProperty("Accept", "application/json, text/event-stream")
+        val body = """{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"$tool","arguments":$input}}"""
+        request.outputStream.use { it.write(body.toByteArray()) }
+        val answer = request.inputStream.use { it.readBytes().decodeToString() }.lines()
+            .first { it.removePrefix("data:").trim().startsWith("{") }.removePrefix("data:")
+        val text = Json.parseToJsonElement(answer).jsonObject.getValue("result").jsonObject
+            .getValue("content").jsonArray.single().jsonObject.text("text")
+        return runCatching { Json.parseToJsonElement(text).jsonObject }.getOrElse { error("$tool said: $text") }
+    }
+
+    private fun lastProposal() = claude("list_proposals", "{}").getValue("proposals").jsonArray.first().jsonObject
+
+    private fun proposeFood(name: String) {
+        val input = """{"change":{"type":"food_entry","name":"$name","brand":null,"amount":1,"unit":"bowl","weight_g":null,
+            "energy_kcal":521,"protein_g":31.3,"carbs_g":60,"fat_g":14,"fiber_g":null,"eaten_at":"${clock.toLocalDateTime().minusMinutes(5).toString().take(16)}"},
+            "reason":"Made-up reason"}""".replace("\n", "")
+        assertEquals("waiting", claude("propose_change", input).getValue("proposal").jsonObject.text("status"))
+    }
+
+    /** Like changing the setup code in the Cloudflare account. */
+    private fun newSetupCode() = "made-up-setup-code-${UUID.randomUUID()}".also { test("setup-code", it) }
+
+    private suspend fun connect(sections: Sections = ALL_ON) = sync.connect(address!!, newSetupCode()) { sections }
+
+    private fun now() = sync.connection.value!!
+
+    /** 60 and 60.0 are the same number. */
+    private fun JsonElement.same(): Any? = when (this) {
+        is JsonObject -> mapValues { it.value.same() }
+        is JsonArray -> map { it.same() }
+        is JsonNull -> null
+        else -> jsonPrimitive.doubleOrNull ?: jsonPrimitive.content
+    }
+
+    /** What the relay should hold: exactly what is on the phone now, for the kinds that are on. */
+    private suspend fun assertSameAsPhone(sections: Sections = ALL_ON) {
+        val phone = store.read { changes(0, rev) }.filter { it.json != null }.mapNotNull { it.outgoing(sections) }
+        assertEquals(phone.map { (it - "deleted").let(::JsonObject).same() }, onTheRelay().map { it.same() })
+    }
+
+    @Before
+    fun setUp() {
+        assumeTrue("needs scripts/test_sync.sh", address != null)
+        runBlocking { store.fillWithMadeUpData() }
+    }
+
+    @Test
+    fun everythingArrivesAndSyncingAgainAddsNothing() = runBlocking {
+        connect()
+        assertTrue(schedule.regular)
+        assertTrue(sync.run())
+        assertEquals(madeUpRecords.size, onTheRelay().size)
+        assertSameAsPhone()
+        assertEquals(store.read { rev }, now().syncedRev)
+        assertNotNull(now().copiedAt)
+        sent.clear()
+        assertTrue(sync.run())
+        assertFalse("nothing changed, so no records are sent", "POST records" in sent)
+        assertSameAsPhone()
+    }
+
+    @Test
+    fun changesAndDeletionsFollow() = runBlocking {
+        connect()
+        sync.run()
+        val id = store.logWeight()
+        store.edit { delete(WEIGH_IN, all(WEIGH_IN).first().id) }
+        assertTrue(sync.run())
+        assertSameAsPhone()
+        store.edit { change(WEIGH_IN, id, weighIn(90_000)) }
+        store.edit { delete(WEIGH_IN, id) }
+        assertTrue(sync.run())
+        assertSameAsPhone()
+    }
+
+    @Test
+    fun goingOfflineAtAnyPointLosesNothing() = runBlocking {
+        connect()
+        // Enough for three parts of 200, all with the same change number.
+        store.edit { repeat(450) { add(WEIGH_IN, weighIn(70_000L + it)) } }
+        // Each round breaks a different request, first on the way there and then on the way back.
+        for (loseAnswer in listOf(false, true)) {
+            for (failAt in 1..12) {
+                store.logWeight()
+                var requests = 0
+                val lose = { if (++requests == failAt) throw IOException("offline") }
+                before = { _, _, _ -> if (!loseAnswer) lose() }
+                after = { _, _ -> if (loseAnswer) lose() }
+                sync = newSync()
+                if (requests < failAt && !sync.run()) {
+                    assertEquals(Problem.UNREACHABLE, now().problem)
+                }
+                store.logWeight()
+                before = { _, _, _ -> }
+                after = { _, _ -> }
+                sync = newSync()
+                assertTrue("back online after request $failAt", sync.run())
+                assertNull(now().problem)
+                assertSameAsPhone()
+            }
+        }
+    }
+
+    @Test
+    fun anInterruptedFirstSyncIsReportedAndCarriesOnWhereItWas() = runBlocking {
+        connect()
+        store.edit { repeat(450) { add(WEIGH_IN, weighIn(70_000L + it)) } }
+        before = { _, path, body -> if (path == "records" && body!!.text("part") == "3") throw IOException("offline") }
+        assertFalse(sync.run())
+        assertEquals(Problem.UNREACHABLE, now().problem)
+        assertNull(now().copiedAt)
+        val status = HttpRelay(address!!).call("GET", "status", null, keys.open(now().lockedKey))
+        assertFalse(status.getValue("complete").jsonPrimitive.boolean)
+
+        val parts = mutableListOf<String>()
+        before = { _, path, body -> if (path == "records") parts += body!!.text("part") }
+        sync = newSync()
+        assertTrue(sync.run())
+        assertEquals("parts 1 and 2 are not sent again", "3", parts.first())
+        assertSameAsPhone()
+    }
+
+    @Test
+    fun loggingDuringASyncIsIncludedBeforeItCountsAsDone() = runBlocking {
+        connect()
+        var logged = 0
+        before = { _, path, _ -> if (path == "finish" && logged++ < 2) store.logWeight() }
+        assertTrue(sync.run())
+        assertEquals(3, sent.count { it == "POST finish" })
+        assertSameAsPhone()
+    }
+
+    @Test
+    fun switchingAKindOffDeletesItAndOnBringsItBack() = runBlocking {
+        connect()
+        sync.run()
+        val noWeight = ALL_ON.copy(weight = false)
+        sync.setSections(noWeight)
+        assertEquals("still there until the relay confirms", ALL_ON, now().confirmed)
+        assertTrue(sync.run())
+        assertEquals(noWeight, now().confirmed)
+        assertTrue(onTheRelay().none { it.text("kind").startsWith("weigh") })
+        store.logWeight()
+        assertTrue(sync.run())
+        assertSameAsPhone(noWeight)
+        sync.setSections(ALL_ON)
+        assertTrue(sync.run())
+        assertSameAsPhone()
+    }
+
+    @Test
+    fun switchingOffDuringASyncLeavesNothingBehind() = runBlocking {
+        connect()
+        val noFood = ALL_ON.copy(nutrition = false)
+        for (moment in listOf("start", "records", "finish")) {
+            sync.setSections(ALL_ON)
+            sync.run()
+            store.logWeight()
+            after = { _, path -> if (path == moment) sync.setSections(noFood) }
+            assertTrue(sync.run())
+            assertSameAsPhone(noFood)
+            after = { _, _ -> }
+        }
+    }
+
+    @Test
+    fun disconnectingDeletesTheCopyEvenIfItTakesAWhile() = runBlocking {
+        connect()
+        sync.run()
+        val key = keys.open(now().lockedKey)
+        sync.disconnect()
+        before = { _, _, _ -> throw IOException("offline") }
+        assertFalse(sync.run())
+        assertEquals(Phase.DISCONNECTING, now().phase)
+        assertEquals(Problem.UNREACHABLE, now().problem)
+        assertTrue(onTheRelay().isNotEmpty())
+
+        // The relay does it, but the answer gets lost.
+        before = { _, _, _ -> }
+        after = { _, path -> if (path == "copy") throw IOException("offline") }
+        sync = newSync()
+        assertFalse(sync.run())
+        after = { _, _ -> }
+        assertTrue(sync.run())
+        assertNull(sync.connection.value)
+        assertFalse(schedule.regular)
+        assertTrue(onTheRelay().isEmpty())
+        val refused = assertThrows(RelayRefused::class.java) { runBlocking { HttpRelay(address!!).call("GET", "status", null, key) } }
+        assertEquals("not_connected", refused.code)
+        assertEquals("the phone still has everything", madeUpRecords.size, store.read { changes(0, rev) }.size)
+    }
+
+    @Test
+    fun disconnectingDuringASyncStopsIt() = runBlocking {
+        connect()
+        after = { _, path -> if (path == "start") sync.disconnect() }
+        assertFalse(sync.run())
+        assertFalse("POST records" in sent)
+        assertTrue(sync.run())
+        assertNull(sync.connection.value)
+        assertTrue(onTheRelay().isEmpty())
+    }
+
+    @Test
+    fun aReinstalledAppReconnectsWithANewCode() = runBlocking {
+        connect()
+        sync.run()
+        val oldPhone = sync
+        // Another install: nothing saved, the data restored from a backup, and more logged since.
+        RuntimeEnvironment.getApplication().deleteSharedPreferences("claude_connection")
+        sync = newSync()
+        assertNull(sync.connection.value)
+        val used = assertThrows(RelayRefused::class.java) { runBlocking { sync.connect(address!!, "made-up-wrong-code-0000000000") { ALL_ON } } }
+        assertEquals("wrong_setup_code", used.code)
+        connect()
+        store.logWeight()
+        assertTrue(sync.run())
+        assertSameAsPhone()
+
+        assertTrue("no point in trying again", oldPhone.run())
+        assertEquals(Phase.CUT_OFF, oldPhone.connection.value!!.phase)
+    }
+
+    @Test
+    fun aPhoneThatWasCutOffCanConnectAgainOrDeleteTheCopy() = runBlocking {
+        connect()
+        sync.run()
+        newSetupCode()
+        assertTrue(sync.run())
+        assertEquals(Phase.CUT_OFF, now().phase)
+        connect()
+        assertTrue(sync.run())
+        assertSameAsPhone()
+
+        newSetupCode()
+        sync.run()
+        sync.disconnect()
+        assertTrue(sync.run())
+        assertNull(sync.connection.value)
+        assertTrue(onTheRelay().isEmpty())
+    }
+
+    @Test
+    fun disconnectingWhileReconnectingStillDeletesTheCopy() = runBlocking {
+        connect()
+        sync.run()
+        val code = newSetupCode()
+        sync.run()
+        after = { _, path -> if (path == "pair") sync.disconnect() }
+        sync.connect(address!!, code) { ALL_ON }
+        assertEquals(Phase.DISCONNECTING, now().phase)
+        assertTrue(sync.run())
+        assertNull(sync.connection.value)
+        assertTrue(onTheRelay().isEmpty())
+        val again = assertThrows(RelayRefused::class.java) { runBlocking { sync.connect(address, code) { ALL_ON } } }
+        assertEquals("setup_code_used", again.code)
+    }
+
+    @Test
+    fun aSwitchFlippedWhileConnectingCounts() = runBlocking {
+        var choice = ALL_ON
+        before = { _, path, _ -> if (path == "pair") choice = ALL_ON.copy(weight = false) }
+        sync.connect(address!!, newSetupCode()) { choice }
+        sync.run()
+        assertSameAsPhone(ALL_ON.copy(weight = false))
+    }
+
+    @Test
+    fun aRebuildThatWasCutOffDoesNotLookUpToDate() = runBlocking {
+        connect(ALL_ON.copy(weight = false))
+        sync.run()
+        sync.setSections(ALL_ON)
+        before = { _, path, _ -> if (path == "records") throw kotlin.coroutines.cancellation.CancellationException("Android stopped it") }
+        runCatching { sync.run() }
+        assertNull("nothing counts as copied", now().syncedRev)
+        assertNotNull(now().running)
+        before = { _, _, _ -> }
+        sync = newSync()
+        assertTrue(sync.run())
+        assertSameAsPhone()
+    }
+
+    @Test
+    fun theUnitTheScreensUseIsSentEvenIfItWasNeverPicked() = runBlocking {
+        RuntimeEnvironment.getApplication().openOrCreateDatabase("the-lab.db", 0, null).use { it.execSQL("DELETE FROM records") }
+        connect()
+        assertTrue(sync.run())
+        assertEquals(listOf("preferences"), onTheRelay().map { it.text("kind") })
+        assertSameAsPhone()
+    }
+
+    @Test
+    fun aLostAnswerDuringSetupDoesNotWasteTheCode() = runBlocking {
+        val code = newSetupCode()
+        after = { _, _ -> throw IOException("offline") }
+        assertThrows(IOException::class.java) { runBlocking { sync.connect(address!!, code) { ALL_ON } } }
+        assertNull(sync.connection.value)
+        after = { _, _ -> }
+        sync = newSync()
+        sync.connect(address!!, code) { ALL_ON }
+        assertTrue(sync.run())
+        assertSameAsPhone()
+        val key = now().lockedKey
+        newSetupCode().let { sync.run(); sync.connect(address, it) { ALL_ON } }
+        assertFalse("every setup that worked gets its own key", key == now().lockedKey)
+    }
+
+    @Test
+    fun whatClaudeSuggestsIsAddedOnceItIsApproved() = runBlocking {
+        // The relay dates suggestions by its own clock.
+        clock = OffsetDateTime.now()
+        connect()
+        sync.run()
+        val before = store.read { all(FOOD_ENTRY) }
+
+        proposeFood("Made-up chili")
+        // The answer to the first try gets lost.
+        after = { _, path -> if (path == "proposals") throw IOException("offline") }
+        sync.run()
+        after = { _, _ -> }
+        assertTrue(sync.run())
+        val waiting = store.read { waitingProposals(clock) }.single()
+        assertEquals("nothing changes by itself", before, store.read { all(FOOD_ENTRY) })
+        assertSameAsPhone()
+
+        assertTrue(store.approve(waiting.id, clock))
+        assertEquals("Made-up chili", (store.read { all(FOOD_ENTRY) } - before.toSet()).single().data.name)
+        assertTrue(sync.run())
+        assertSameAsPhone()
+        assertEquals("approved", lastProposal().text("status"))
+        assertTrue(sync.run())
+        assertEquals("only once", before.size + 1, store.read { all(FOOD_ENTRY) }.size)
+    }
+
+    @Test
+    fun suggestionsAreSavedBeforeTheRelayDeletesThem() = runBlocking {
+        clock = OffsetDateTime.now()
+        connect()
+        sync.run()
+        proposeFood("Made-up soup")
+        sync.setSections(ALL_ON.copy(nutrition = false))
+        assertTrue(sync.run())
+        assertEquals(1, store.read { waitingProposals(clock) }.size)
+
+        sync.setSections(ALL_ON)
+        sync.run()
+        proposeFood("Made-up stew")
+        sync.disconnect()
+        assertTrue(sync.run())
+        assertEquals(2, store.read { waitingProposals(clock) }.size)
+    }
+
+    @Test
+    fun aSignInCodeCanBeMade() = runBlocking {
+        connect()
+        val code = sync.newSignInCode()
+        assertTrue(Regex("[A-Z2-9]{4}-[A-Z2-9]{4}").matches(code.code))
+    }
+}

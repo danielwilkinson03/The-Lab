@@ -30,6 +30,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":claude"))
     implementation(project(":core"))
     implementation(project(":feature:food"))
     implementation(project(":feature:weight"))
