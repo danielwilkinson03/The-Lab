@@ -28,6 +28,9 @@ internal inline fun nutrients(value: (Nutrient) -> Long?) = Nutrients(
 /** A weight, or a change in weight, with one decimal. */
 fun WeightUnit.shown(grams: Long): BigDecimal = divide(grams, gramsEach, decimals = 1)
 
+/** A typed weight as the whole grams to save. Showing it again gives the same number. */
+fun WeightUnit.toGrams(typed: BigDecimal): Long = (typed * gramsEach).setScale(0, RoundingMode.HALF_UP).toLong()
+
 private val WeightUnit.gramsEach
     get() = when (this) {
         WeightUnit.KG -> BigDecimal(1000)

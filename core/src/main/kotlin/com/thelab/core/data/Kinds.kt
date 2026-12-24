@@ -6,6 +6,8 @@ import kotlinx.serialization.json.JsonObject
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.OffsetDateTime
+import java.time.temporal.WeekFields
+import java.util.Locale
 
 /*
  * What the app saves. Units, limits and meanings are in docs/SYNC_FORMAT.md. To change a class here,
@@ -21,6 +23,9 @@ val GOAL = VersionedKind("goal", Goal.serializer(), Goal::check)
 val TARGETS = VersionedKind("targets", Targets.serializer(), Targets::check)
 val PREFERENCES = SingleKind("preferences", Preferences.serializer())
 val PROPOSAL = EntryKind("proposal", Proposal.serializer(), Proposal::check)
+
+/** Worked out by the app. They are backed up, but not counted when telling the owner how much was logged. */
+internal val ESTIMATES = setOf(WEIGHT_TREND_DAY.name, EXPENDITURE_DAY.name)
 
 /** Amounts in small whole units: calories (1 kcal is 1,000) and milligrams. `null` means unknown, never zero. */
 @Serializable
@@ -160,6 +165,12 @@ data class Targets(
 data class Preferences(
     @SerialName("weight_unit") val weightUnit: WeightUnit,
     @SerialName("week_starts_on") val weekStartsOn: WeekStart,
+)
+
+/** The saved preferences, or what is usual in the phone's region until the owner has chosen. */
+fun Reader.preferences(region: Locale = Locale.getDefault()): Preferences = get(PREFERENCES)?.data ?: Preferences(
+    weightUnit = if (region.country in setOf("US", "LR", "MM")) WeightUnit.LB else WeightUnit.KG,
+    weekStartsOn = WeekStart.entries.firstOrNull { it.day == WeekFields.of(region).firstDayOfWeek } ?: WeekStart.MONDAY,
 )
 
 @Serializable

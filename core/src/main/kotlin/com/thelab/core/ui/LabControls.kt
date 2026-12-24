@@ -11,6 +11,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -63,6 +66,22 @@ fun LabSwitchRow(
             if (description != null) LabHint(description)
         }
         Switch(checked = checked, onCheckedChange = null)
+    }
+}
+
+/** Picks one of a few short options that are all in view, such as kg or lb. */
+@Composable
+fun <T> LabChoice(options: List<T>, selected: T, label: (T) -> String, onChange: (T) -> Unit, modifier: Modifier = Modifier) {
+    SingleChoiceSegmentedButtonRow(modifier = modifier.fillMaxWidth()) {
+        options.forEachIndexed { index, option ->
+            SegmentedButton(
+                selected = option == selected,
+                onClick = { onChange(option) },
+                shape = SegmentedButtonDefaults.itemShape(index, options.size),
+                modifier = Modifier.heightIn(min = 48.dp),
+                icon = {},
+            ) { Text(label(option), maxLines = 1) }
+        }
     }
 }
 
