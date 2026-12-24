@@ -202,7 +202,7 @@ internal fun SetEditor(
 /** How many more reps were possible. Tapping the chosen one again clears it. */
 @Composable
 internal fun RirChips(chosen: Long?, onChange: (Long?) -> Unit) {
-    LabHint("Reps in reserve: how many more could you have done?")
+    LabHint("How many more could you have done?")
     val options = ((0L..5L).map { it * 10 } + listOfNotNull(chosen)).distinct().sorted()
     LabChips(options, setOfNotNull(chosen), ::rirText, { onChange(it.takeIf { it != chosen }) }, inOneRow = true)
 }

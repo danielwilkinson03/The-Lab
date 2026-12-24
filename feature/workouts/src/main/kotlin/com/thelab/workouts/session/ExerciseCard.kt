@@ -28,6 +28,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -64,6 +65,7 @@ internal fun ExerciseCard(
     ownNote: String?,
     next: String?,
     editing: String?,
+    editedField: SetField,
     navigator: Navigator,
     onEdit: (WorkoutSet, SetField) -> Unit,
 ) {
@@ -79,7 +81,7 @@ internal fun ExerciseCard(
         lastTime?.let { LabHint(it.text(exercise.exercise.tracking, unit, today)) }
         AdviceLine(exercise, record)
         for (set in exercise.sets) {
-            SetRow(exercise, set, unit, aim == null, isNext = set.id == next, isEditing = set.id == editing, onEdit = { onEdit(set, it) }, onCheck = {
+            SetRow(exercise, set, unit, aim == null, isNext = set.id == next, isEditing = set.id == editing, editedField, onEdit = { onEdit(set, it) }, onCheck = {
                 when {
                     set.doneAt != null -> log.change(record.id, "Took back ${exercise.nameOf(set)} of ${exercise.exercise.name}") { it.untick(set.id) }
                     exercise.isReady(set) -> log.change(record.id, "Logged ${set.text(exercise.exercise.tracking, unit)}") { it.tick(set.id, now()) }
@@ -104,12 +106,16 @@ internal fun WorkoutExercise.firstMissing(set: WorkoutSet): SetField = when (exe
 /** Tapping a number changes it. The large tick marks the set as done, and takes that back. */
 @Composable
 private fun SetRow(
-    exercise: WorkoutExercise, set: WorkoutSet, unit: WeightUnit, showAim: Boolean, isNext: Boolean, isEditing: Boolean,
+    exercise: WorkoutExercise, set: WorkoutSet, unit: WeightUnit, showAim: Boolean, isNext: Boolean, isEditing: Boolean, editedField: SetField,
     onEdit: (SetField) -> Unit, onCheck: () -> Unit,
 ) {
     val name = exercise.nameOf(set)
     val view = remember { BringIntoViewRequester() }
-    LaunchedEffect(isNext, isEditing) { if (isNext || isEditing) view.bringIntoView() }
+    LaunchedEffect(isNext, isEditing, editedField) {
+        // What is at the bottom of the screen changes at the same moment, and has to get its new height first.
+        repeat(2) { withFrameNanos {} }
+        if (isNext || isEditing) view.bringIntoView()
+    }
     Column(Modifier.bringIntoViewRequester(view).padding(vertical = 4.dp)) {
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
             val label = when (set.type) {
@@ -120,7 +126,7 @@ private fun SetRow(
             }
             Text(label, Modifier.width(48.dp), style = MaterialTheme.typography.titleMedium, maxLines = 1)
             for ((field, text) in exercise.boxes(set, unit)) {
-                NumberBox(text, "${field.name.lowercase().replaceFirstChar(Char::uppercase)} of $name: $text", isEditing, Modifier.weight(1f)) { onEdit(field) }
+                NumberBox(text, "${field.name.lowercase().replaceFirstChar(Char::uppercase)} of $name: $text", isEditing && field == editedField.box, Modifier.weight(1f)) { onEdit(field) }
             }
             CheckButton(set.doneAt != null, isNext, "$name of ${exercise.exercise.name}", onCheck)
         }
@@ -129,6 +135,9 @@ private fun SetRow(
         listOfNotNull(aim, rir).joinToString(" · ").ifEmpty { null }?.let { LabHint(it, Modifier.padding(start = 56.dp)) }
     }
 }
+
+/** Minutes and seconds are typed apart, but show as one time. */
+private val SetField.box get() = if (this == SetField.SECONDS) SetField.MINUTES else this
 
 /** The numbers of a set as they show in its row. */
 private fun WorkoutExercise.boxes(set: WorkoutSet, unit: WeightUnit): List<Pair<SetField, String>> {

@@ -19,6 +19,17 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import com.thelab.core.Navigator
 import com.thelab.core.data.EXERCISE_SETTINGS
+import com.thelab.core.data.Equipment
+import com.thelab.core.data.Exercise
+import com.thelab.core.data.Muscle
+import com.thelab.core.data.PlannedSet
+import com.thelab.core.data.SetType
+import com.thelab.core.data.Tracking
+import com.thelab.core.data.WORKOUT
+import com.thelab.core.data.Workout
+import com.thelab.core.data.WorkoutExercise
+import com.thelab.core.data.WorkoutSet
+import com.thelab.core.data.newId
 import com.thelab.core.data.ExerciseSettings
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.PREFERENCES
@@ -29,8 +40,11 @@ import com.thelab.core.data.WeightUnit
 import com.thelab.core.ui.LabTheme
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
+import com.thelab.workouts.DoWorkout
 import com.thelab.workouts.ExerciseInfo
 import com.thelab.workouts.WorkoutsFeature
+import com.thelab.workouts.session.filled
+import com.thelab.workouts.session.now
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -143,6 +157,38 @@ class AdviceScreensTest {
         compose.onNodeWithContentDescription("Delete").performClick()
         compose.onNodeWithContentDescription("Save").performClick()
         waitUntilSaved(ExerciseSettings("Made-up note"))
+    }
+
+    @Test
+    fun theWorkoutSaysWhyUntilTheWeightIsChanged() {
+        show(WeightUnit.KG)
+        val plan = PlannedSet(repsMin = 8, repsMax = 12)
+        val deadlift = Exercise("Deadlift", Muscle.GLUTES, emptyList(), Equipment.BARBELL, Tracking.WEIGHT_REPS)
+        val at = now()
+        fun sets(done: Boolean) = List(3) { WorkoutSet(newId(), SetType.WORKING, plan, at.minusDays(3).takeIf { done }, 120_000L.takeIf { done }, 12L.takeIf { done }, null, null, null) }
+        fun workout(done: Boolean) = Workout(
+            at.toLocalDate().minusDays(if (done) 3 else 0), at.minusDays(if (done) 3 else 0), at.minusDays(2).takeIf { done }, "Made-up day", null, null, null, null,
+            listOf(WorkoutExercise(newId(), null, "std-deadlift", deadlift, null, null, null, sets(done))),
+        )
+        val id = runBlocking {
+            store.edit {
+                add(WORKOUT, workout(done = true))
+                val now = workout(done = false)
+                add(WORKOUT, now.copy(exercises = now.exercises.map { filled(it, now) }))
+            }
+        }
+        screens = screens + DoWorkout(id)
+        waitFor("You did 12 reps on every set, so this is 2.5 kg heavier.")
+        waitFor("Log 122.5 kg × 11")
+        picture("next-weight-in-workout")
+        runBlocking {
+            store.edit {
+                val now = get(WORKOUT, id)!!.data
+                change(WORKOUT, id, now.copy(exercises = now.exercises.map { lift -> lift.copy(sets = lift.sets.map { it.copy(weightG = 100_000) }) }))
+            }
+        }
+        waitFor("Log 100 kg × 11")
+        assertEquals(0, compose.onAllNodes(hasText("so this is", substring = true)).fetchSemanticsNodes().size)
     }
 
     @Test

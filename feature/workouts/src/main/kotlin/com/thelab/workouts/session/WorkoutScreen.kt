@@ -156,7 +156,7 @@ internal fun WorkoutScreen(key: DoWorkout, navigator: Navigator) {
         for (exercise in workout.exercises) {
             ExerciseCard(
                 exercise, record, shown.unit, lastTimes[exercise.id], shown.notes[exercise.exerciseId],
-                next = next, editing = editing.takeIf { typing != null }, navigator = navigator, onEdit = ::edit,
+                next = next, editing = editing.takeIf { typing != null }, editedField = field, navigator = navigator, onEdit = ::edit,
             )
         }
         LabSecondaryButton("Add exercise", onClick = {

@@ -3,6 +3,8 @@ Wellness and self-improvement app for diet and macro tracking, weightlifting, an
 
 Five tabs so far. Food can be logged: search (USDA foods, kept on the phone), barcode scanning, usual foods and meals, custom foods, recipes, quick add, copying and undo. Today shows what's left to eat, and so does a Home Screen widget. Bulk, cut and maintain phases set weekly targets. Weight works: weigh-ins, trend and chart. The Workouts tab has the exercise library, and works out plates and warm-ups for the owner's gyms; doing a workout is not built yet. The Habits tab is a placeholder. Storage, backup, restore and the sync to Claude's relay are built, but the relay is not online.
 
+Five tabs so far. Food can be logged: search (USDA foods, kept on the phone), barcode scanning, usual foods and meals, custom foods, recipes, quick add, copying and undo. Today shows what's left to eat, and so does a Home Screen widget. Bulk, cut and maintain phases set weekly targets. Weight works: weigh-ins, trend and chart. The Workouts tab has the exercise library and the workout screen, where one tap logs a set; writing a program is not built yet. The Habits tab is a placeholder. Storage, backup, restore and the sync to Claude's relay are built, but the relay is not online.
+
 Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 
 ## Commands
