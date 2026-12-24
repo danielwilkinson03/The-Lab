@@ -55,7 +55,8 @@ class BackupTest {
     fun restoringKeepsWhatWasLoggedSince() = runBlocking {
         val oats = store.edit { add(FOOD_ENTRY, oats()) }
         val gone = store.edit { add(FOOD_ENTRY, oats(name = "Deleted later")) }
-        val backup = openBackup { store.back().inputStream() }
+        val saved = store.back()
+        val backup = openBackup { saved.inputStream() }
         val edited = oats(name = "Corrected")
         store.edit { change(FOOD_ENTRY, oats, edited) }
         store.edit { delete(FOOD_ENTRY, gone) }
