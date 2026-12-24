@@ -1,5 +1,6 @@
 package com.thelab.food.log
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -12,10 +13,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.thelab.core.Navigator
+import com.thelab.core.isShown
 import com.thelab.core.data.DayStatus
 import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.FoodDay
@@ -40,6 +44,8 @@ import com.thelab.core.ui.LabUnreadable
 import com.thelab.food.AddFood
 import com.thelab.food.ChangeEntry
 import com.thelab.food.R
+import com.thelab.food.targets.TARGETS_PART
+import com.thelab.food.targets.TargetsCard
 import java.time.LocalDate
 import java.time.ZonedDateTime
 
@@ -83,6 +89,7 @@ fun FoodHomeScreen(navigator: Navigator) {
         if (day == today) UsualMealCard(shown.entries.map { it.data }, today)
         shown.entries.hours().forEach { (hour, entries) -> HourCard(hour, entries, day, today, navigator) }
         DayOptions(shown, day, today)
+        if (day == today && isShown(TARGETS_PART)) TargetsCard(navigator)
     }
 }
 
@@ -203,4 +210,6 @@ fun FoodTodayCard() {
     val (shown, failed) = watch("day-$today", { dayLog(today) })
     if (failed) LabUnreadable()
     if (shown != null) DayTotals(shown.food, shown.targets)
+    // Keeps the space while loading, so that the cards below don't move away from under a tap.
+    else if (!failed) Column(Modifier.alpha(0f).clearAndSetSemantics {}) { DayTotals(FoodDay(today, DayStatus.MISSING, 0, Nutrients.UNKNOWN, emptyMap()), null) }
 }

@@ -76,6 +76,8 @@ class AppTest {
     @Test
     fun todayCardOpensItsTabAndBackReturns() {
         assertOnScreen("Today")
+        // The cards above get their real height once saved data is read. A tap before that could land on another card.
+        app.waitUntil(10_000) { app.onAllNodes(hasText("Nothing logged yet.")).fetchSemanticsNodes().isNotEmpty() }
         app.onNode(hasText("Workouts") and hasClickAction() and !isSelectable()).performScrollTo().performClick()
         assertOnScreen("Workouts")
         app.runOnUiThread { app.activity.onBackPressedDispatcher.onBackPressed() }

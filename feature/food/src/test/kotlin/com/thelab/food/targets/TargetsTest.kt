@@ -1,0 +1,276 @@
+package com.thelab.food.targets
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.navigation3.runtime.NavKey
+import com.thelab.core.Navigator
+import com.thelab.core.data.FOOD_ENTRY
+import com.thelab.core.data.FoodEntry
+import com.thelab.core.data.GOAL
+import com.thelab.core.data.Goal
+import com.thelab.core.data.LabStore
+import com.thelab.core.data.Nutrients
+import com.thelab.core.data.PREFERENCES
+import com.thelab.core.data.Preferences
+import com.thelab.core.data.TARGETS
+import com.thelab.core.data.Targets
+import com.thelab.core.data.WEIGH_IN
+import com.thelab.core.data.WeekStart
+import com.thelab.core.data.WeighIn
+import com.thelab.core.data.WeightUnit
+import com.thelab.core.data.nutrientsFor
+import com.thelab.core.ui.LabTheme
+import com.thelab.testing.PIXEL_9_PRO
+import com.thelab.testing.saveScreenshot
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import java.time.LocalDate
+import java.time.ZoneId
+import kotlin.math.sin
+
+/** Uses the real screens on made-up food and weights. */
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = PIXEL_9_PRO)
+class TargetsTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val store = LabStore.of(RuntimeEnvironment.getApplication())
+    private val today = LocalDate.now()
+    private val bulkDay = today.minusDays(40)
+    private val bulk = Goal(bulkDay, Goal.Phase.BULK, 200, 84_000)
+    private val bulkTargets = Targets(bulkDay, nutrientsFor(2_750_000, 160, 80), null, null)
+
+    /** Five weeks of a bulk: about 2,850 kcal a day and a slow gain, with ups and downs on the scale. */
+    private fun fillWeeks(skipFood: (Int) -> Boolean = { false }) = runBlocking {
+        store.edit {
+            set(PREFERENCES, Preferences(WeightUnit.LB, WeekStart.MONDAY))
+            addVersion(GOAL, bulk)
+            addVersion(TARGETS, bulkTargets)
+            for (n in 35 downTo 1) {
+                val day = today.minusDays(n.toLong())
+                val at = day.atTime(7, 0).atZone(ZoneId.systemDefault()).toOffsetDateTime()
+                add(WEIGH_IN, WeighIn(day, at, 80_000 + (35 - n) * 22L + (500 * sin(n * 2.3)).toLong()))
+                val eaten = 2_850_000 + (n % 5 - 2) * 120_000L
+                if (!skipFood(n)) add(FOOD_ENTRY, FoodEntry(day, at, "Everything", null, "quick_add", null, null, null, Nutrients.UNKNOWN.copy(energyCal = eaten)))
+            }
+        }
+    }
+
+    private fun goals() = runBlocking { store.read { all(GOAL) } }.map { it.data }
+
+    private fun targets() = runBlocking { store.read { all(TARGETS) } }.map { it.data }
+
+    private fun show(first: NavKey = TargetsHome) = compose.setContent {
+        var screens by remember { mutableStateOf(listOf(first)) }
+        val navigator = object : Navigator {
+            override fun open(screen: NavKey) {
+                screens = screens + screen
+            }
+
+            override fun back() {
+                screens = if (screens.size > 1) screens.dropLast(1) else listOf(TargetsHome)
+            }
+        }
+        LabTheme {
+            Surface(color = MaterialTheme.colorScheme.background) {
+                when (val screen = screens.last()) {
+                    is EditTargets -> EditTargetsScreen(screen, navigator)
+                    ChoosePhase -> ChoosePhaseScreen(navigator)
+                    else -> TargetsScreen(navigator)
+                }
+            }
+        }
+    }
+
+    private fun waitFor(text: String) {
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    private fun tap(text: String) {
+        waitFor(text)
+        compose.onNodeWithText(text).performClick()
+    }
+
+    private fun key(description: String) = compose.onNodeWithContentDescription(description).performClick()
+
+    private fun type(keys: String) = keys.forEach { key(if (it == '.') "Decimal point" else "$it") }
+
+    private fun picture(name: String) = compose.onNode(isRoot()).saveScreenshot(name)
+
+    @Test
+    fun startsABulkFromNothing() {
+        runBlocking { store.edit { set(PREFERENCES, Preferences(WeightUnit.LB, WeekStart.MONDAY)) } }
+        show()
+        waitFor("Start with a phase")
+        picture("targets-empty")
+        tap("Choose a phase")
+        waitFor("Calories you burn a day")
+        key("Next")
+        waitFor("Type the calories you burn a day")
+        picture("targets-phase-first")
+        type("2800")
+        key("Next")
+        type("0.5")
+        key("Next")
+        key("Next")
+        waitFor("Protein")
+        // Half a pound a week is 250 kcal a day.
+        compose.onNodeWithText("3050").assertIsDisplayed()
+        assertEquals("nothing is saved before Start", 0, goals().size)
+        picture("targets-numbers-first")
+        key("Start")
+        waitFor("Gain 0.5 lb a week")
+        assertEquals(listOf(Goal(today, Goal.Phase.BULK, 227, null)), goals())
+        assertEquals(3_050_000L, targets().single().everyDay.energyCal)
+        picture("targets-started")
+    }
+
+    @Test
+    fun theWeeklyUpdateExplainsItselfAndWaitsForAYes() {
+        fillWeeks()
+        show()
+        waitFor("This week's update")
+        waitFor("You burn about")
+        picture("targets-update-light")
+        assertEquals(listOf(bulkTargets), targets())
+        compose.onNodeWithText("Use from today").performClick()
+        waitFor("Your targets were set this week.")
+        val (old, new) = targets()
+        assertEquals(bulkTargets, old)
+        assertEquals(today, new.effectiveFrom)
+        assertTrue(new.everyDay.energyCal!! > old.everyDay.energyCal!! - 300_000)
+        assertEquals(160_000L, new.everyDay.proteinMg)
+        compose.onNodeWithText("Calories burned").performScrollTo()
+        picture("targets-burned-light")
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun dark() {
+        fillWeeks()
+        show()
+        waitFor("You burn about")
+        picture("targets-update-dark")
+        tap("Change phase")
+        waitFor("Lose a week")
+        picture("targets-phase-dark")
+    }
+
+    @Test
+    fun largeTextStillFits() {
+        RuntimeEnvironment.setFontScale(1.5f)
+        fillWeeks()
+        show()
+        waitFor("You burn about")
+        picture("targets-update-large-text")
+        tap("Change phase")
+        waitFor("Lose a week")
+        picture("targets-phase-large-text")
+        key("Next")
+        key("Next")
+        waitFor("Protein")
+        picture("targets-numbers-large-text")
+    }
+
+    @Test
+    fun switchingToACutKeepsThePast() {
+        fillWeeks()
+        show()
+        tap("Change phase")
+        waitFor("Lose a week")
+        picture("targets-phase-light")
+        type("1")
+        key("Next")
+        type("190")
+        key("Next")
+        waitFor("not below your weight now")
+        type("165")
+        key("Next")
+        waitFor("Protein")
+        picture("targets-numbers-light")
+        // A double tap must not start it twice or leave the page it returns to.
+        val start = compose.onNodeWithContentDescription("Start").fetchSemanticsNode()
+        compose.runOnUiThread { repeat(2) { start.config[SemanticsActions.OnClick].action!!() } }
+        waitFor("Lose 1 lb a week")
+        assertEquals(2, goals().size)
+        waitFor("Goal weight 165.0 lb, in about")
+        picture("targets-cut")
+        assertEquals(bulk, goals().first())
+        assertEquals(bulkTargets, targets().first())
+        assertEquals(Goal(today, Goal.Phase.CUT, -454, 74_843), goals().last())
+        assertEquals(bulk to bulkTargets, runBlocking { store.read { inForce(GOAL, today.minusDays(1))!!.data to inForce(TARGETS, today.minusDays(1))!!.data } })
+    }
+
+    @Test
+    fun aPhaseCanBePlannedAndDropped() {
+        fillWeeks()
+        show()
+        tap("Change phase")
+        tap("Start later")
+        waitFor("OK")
+        tap("OK")
+        waitFor("From ")
+        key("Next")
+        // Above today's weight, which is fine: the bulk comes first.
+        type("183")
+        key("Next")
+        waitFor("Protein")
+        key("Plan")
+        waitFor("Planned: lose")
+        assertEquals(today.plusWeeks(4), goals().last().effectiveFrom)
+        assertEquals(today.plusWeeks(4), targets().last().effectiveFrom)
+        compose.onNodeWithText("Drop this plan").performScrollTo()
+        picture("targets-planned")
+        tap("Drop this plan")
+        compose.waitUntil(10_000) { goals().size == 1 }
+        assertEquals(listOf(bulkTargets), targets())
+    }
+
+    @Test
+    fun weeksWithTooLittleDataAreFlagged() {
+        fillWeeks(skipFood = { it in 2..4 })
+        show()
+        waitFor("There's too little logged to judge your targets")
+        waitFor("food on 4 of 7 days, 7 weigh-ins")
+        compose.onNodeWithText("Weeks with too little data").performScrollTo()
+        picture("targets-too-little-data")
+        compose.onNodeWithText("Use from today").assertDoesNotExist()
+    }
+
+    @Test
+    fun changingByHandStartsTodayAndNeedsRoomForTheMacros() {
+        fillWeeks()
+        show()
+        waitFor("Change by hand")
+        compose.onNodeWithText("Change by hand").performScrollTo().performClick()
+        waitFor("Carbs")
+        type("1000")
+        key("Save")
+        waitFor("Protein and fat alone come to 1,360 kcal")
+        type("2900")
+        key("Save")
+        waitFor("Your targets were set this week.")
+        assertEquals(listOf(bulkTargets, Targets(today, nutrientsFor(2_900_000, 160, 80), null, null)), targets())
+    }
+}
