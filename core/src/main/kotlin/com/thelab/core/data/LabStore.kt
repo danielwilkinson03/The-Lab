@@ -33,7 +33,7 @@ class LabStore internal constructor(context: Context, private val clock: () -> L
      * screen that asked closes.
      */
     suspend fun <T> edit(block: Editor.() -> T): T = withContext(Dispatchers.IO + NonCancellable) {
-        database.writableDatabase.inTransaction { Editor(it, clock()).block() }.also { saves.update { it + 1 } }
+        database.writableDatabase.inTransaction { Editor(it, clock()).run { block().also { finish() } } }.also { saves.update { it + 1 } }
     }
 
     /** Everything read in one [block] is from the same moment, so numbers and dates belong together. */
@@ -103,7 +103,7 @@ open class Reader internal constructor(protected val db: SQLiteDatabase) {
     /** When the last backup was saved, and how many records changed since. */
     fun backupStatus(): BackupStatus {
         val backedUpRev = getState("backup_rev")?.toLong() ?: 0
-        val changed = db.rawQuery("SELECT COUNT(*) FROM records WHERE rev > ?", arrayOf(backedUpRev.toString()))
+        val changed = db.rawQuery("SELECT COUNT(*) FROM records WHERE rev > ? AND kind NOT IN (${ESTIMATES.joinToString { "'$it'" }})", arrayOf(backedUpRev.toString()))
             .use { it.moveToFirst(); it.getInt(0) }
         return BackupStatus(getState("backup_at")?.let(OffsetDateTime::parse), changed)
     }
@@ -138,6 +138,7 @@ private fun Cursor.textOrNull(column: Int) = if (isNull(column)) null else getSt
 
 /** Reads and saves. Every change in one [LabStore.edit] shares one new change number. */
 class Editor internal constructor(db: SQLiteDatabase, private val now: Long) : Reader(db) {
+    private var weighInsChanged = false
     private val newRev by lazy { (rev + 1).also { setState("rev", it.toString()) } }
 
     /** Saves a new record and returns its permanent id. */
@@ -190,6 +191,15 @@ class Editor internal constructor(db: SQLiteDatabase, private val now: Long) : R
         remove(kind, id)
     }
 
+    /** Runs at the end of every edit, so the trend always fits the weigh-ins, whatever changed them. */
+    internal fun finish() {
+        if (!weighInsChanged) return
+        val old = all(WEIGHT_TREND_DAY).associate { it.data.day to it.data }
+        val new = weightTrend(all(WEIGH_IN).map { it.data }).associateBy { it.day }
+        for ((day, trend) in new) if (old[day] != trend) set(WEIGHT_TREND_DAY, trend)
+        for (day in old.keys - new.keys) clear(WEIGHT_TREND_DAY, day)
+    }
+
     private fun remove(kind: Kind<*>, id: String) {
         if (find(kind.name, id)?.json != null) put(kind.name, id, null)
     }
@@ -207,6 +217,7 @@ class Editor internal constructor(db: SQLiteDatabase, private val now: Long) : R
     }
 
     private fun put(record: RawRecord) {
+        if (record.kind == WEIGH_IN.name) weighInsChanged = true
         val json = record.json?.let { LabJson.decodeFromString(JsonObject.serializer(), it) }
         val row = ContentValues().apply {
             put("kind", record.kind)

@@ -16,8 +16,11 @@ store.watch { inForce(TARGETS, today)?.data }                     // a Flow that
 
 - Use the shared sums in `Summaries.kt` and the rounding in `Numbers.kt`, never a screen's own. Tests check them against the relay's answers. Add a sum there when a second screen or Claude needs it.
 - Keep the record returned by `get` or `all` before deleting it, and offer Undo with `undoDelete`.
-- In a screen, make the view model with `viewModel { MyModel(LabStore.of(app)) }`, where `app` is `LocalContext.current.applicationContext`. Don't use `AndroidViewModel`: in tests it keeps the previous test's app, and with it that test's data.
-- Dates are the phone's: pass `LocalDate.now()` in, so tests can choose the day.
+- In a screen, read with `rememberSaved { ... }` from `core/ui`. It updates after every save, and shows damaged data as unreadable instead of closing the app.
+- If a screen needs a view model, make it with `viewModel { MyModel(LabStore.of(app)) }`, where `app` is `LocalContext.current.applicationContext`. Don't use `AndroidViewModel`: in tests it keeps the previous test's app, and with it that test's data.
+- Dates are the phone's: pass `LocalDate.now()` in, so tests can choose the day. In a screen, use `rememberToday()`.
+- Never save `WEIGHT_TREND_DAY` yourself. Every `edit` that touches a weigh-in, a restore included, brings the trend up to date in the same save (`Editor.finish`).
+- `preferences()` gives the saved units, or the usual ones for the phone's region until the owner has chosen.
 
 ## The four types of kind
 | Type | For | What it allows |
@@ -46,6 +49,8 @@ If two branches raise `DATA_VERSION` to the same number, the second to merge tak
 `changes(afterRev, throughRev)` gives the records to send, in the relay's order. Send only the kinds and fields in `docs/SYNC_FORMAT.md`: the app may save more than the relay accepts, and `proposal` never goes that way. Restored records get new change numbers, so a normal sync sends them too.
 
 ## Backup
+The counts it shows leave out the app's own estimates (`ESTIMATES` in `Kinds.kt`), because the owner never logged those.
+
 Settings has Save and Restore. A backup is one compressed text file with every record and a checksum, saved wherever the owner picks. It is not encrypted, and the screen says so.
 
 - A save counts only after the file was read back and matched.

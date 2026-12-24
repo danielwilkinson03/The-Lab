@@ -56,6 +56,16 @@ The app's screens must follow the same rules, so Claude's answers match them.
 - A nutrient's average uses only the days where at least one entry had a value for it.
 - The goal or targets in force on a day are the ones with the latest `effective_from` on or before it. If two share a date, the higher `rev` wins.
 
+## The weight trend
+The app works it out (`WeightTrend.kt`) and the relay passes it on. `make_fixture.py` does the same sums separately, and a test compares the two.
+
+- On a day with a weigh-in, it is the average of every weigh-in so far, where each one counts 10% less for every day that has passed: the sum of weight × 0.9^days ago, divided by the sum of 0.9^days ago. Rounded to whole grams at the end.
+- With several weigh-ins on a day, only the first by time counts.
+- Skipped days between two weigh-ins at most 14 days apart lie on a straight line between the two trends. They still have no weigh-in, and must be shown that way. In a longer gap there is no trend.
+- There is no trend after the last weigh-in or before the first.
+- It only looks back, so it runs about 9 days behind a steady gain or loss. The change per week is right once that pace has lasted a few weeks.
+
+## Made-up data
 `relay/fixtures/records.json` is made-up data in this format and `expected.json` holds the right answers. Test the app's own sums against them too.
 
 ## Sending it
