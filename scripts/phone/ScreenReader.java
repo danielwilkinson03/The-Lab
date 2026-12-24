@@ -10,7 +10,7 @@ import java.nio.file.Files;
  * Android's own `uiautomator dump` gives the same XML, but starts from nothing each time, which takes seconds.
  */
 public class ScreenReader {
-    private static final int QUIET_MS = Integer.getInteger("quiet", 300);
+    private static final int QUIET_MS = Integer.getInteger("quiet", 1000);
 
     public static void main(String[] args) throws Exception {
         // These classes come with Android, but aren't in the kit that apps are built with.

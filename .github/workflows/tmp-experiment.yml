@@ -11,11 +11,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: base, script: tmp_base.py, quiet: 1}
-          - {name: fast100, script: tmp_new.py, quiet: 100}
-          - {name: fast300a, script: tmp_new.py, quiet: 300}
-          - {name: fast300b, script: tmp_new.py, quiet: 300}
-          - {name: fast500, script: tmp_new.py, quiet: 500}
+          - {name: q1000a, script: tmp_new.py, quiet: 1000}
+          - {name: q1000b, script: tmp_new.py, quiet: 1000}
+          - {name: q1000c, script: tmp_new.py, quiet: 1000}
+          - {name: stable500a, script: tmp_stable.py, quiet: 500}
+          - {name: stable500b, script: tmp_stable.py, quiet: 500}
+          - {name: q700, script: tmp_new.py, quiet: 700}
     name: ${{ matrix.name }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15

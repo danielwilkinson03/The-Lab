@@ -15,10 +15,10 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  build:
-    name: Build and test
+  app:
+    name: Build the installable app
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 20
     outputs:
       number: ${{ steps.number.outputs.number }}
     steps:
@@ -30,11 +30,36 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-          cache: gradle
-      - uses: gradle/actions/wrapper-validation@d9d69bd53b82c40a04b07db222e699e178d0a04e # v6.5.0
+      - uses: ./.github/actions/gradle-cache
+        with:
+          job: app
       # The commit count only ever goes up on main, which is what Android needs to accept an update.
       - id: number
         run: echo "number=$(git rev-list --count HEAD)" >>"$GITHUB_OUTPUT"
+      - name: Build the installable app
+        run: ./gradlew :app:assembleRelease -PlabBuild=${{ steps.number.outputs.number }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned-app
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+
+  test:
+    name: Test, check and draw every screen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: ./.github/actions/gradle-cache
+        with:
+          job: test
+      - uses: gradle/actions/wrapper-validation@d9d69bd53b82c40a04b07db222e699e178d0a04e # v6.5.0
 
       - name: Test, check and draw every screen
         run: ./gradlew testDebugUnitTest lintDebug --continue
@@ -45,8 +70,6 @@ jobs:
           cache-dependency-path: relay/package-lock.json
       - name: Sync made-up data with the real relay code
         run: scripts/test_sync.sh
-      - name: Build the installable app
-        run: ./gradlew :app:assembleRelease -PlabBuild=${{ steps.number.outputs.number }}
       - name: Work out the package lock files
         if: always()
         run: ./gradlew lockDependencies --write-locks --quiet
@@ -65,30 +88,28 @@ jobs:
         with:
           name: results
           path: out
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: unsigned-app
-          path: app/build/outputs/apk/release/app-release-unsigned.apk
-          if-no-files-found: error
 
   phone:
     name: Try it on a simulated Pixel 9 Pro
-    needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read # To download the app from this run while it's still going.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: unsigned-app
       - name: Start the simulated phone
         run: scripts/start_phone.sh
+      - name: Wait for the app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/wait_for_app.sh
       - name: Sign with a throwaway key, install and tap through the app
         run: |
           scripts/sign_for_testing.sh app-release-unsigned.apk test.apk
-          python3 scripts/phone_check.py test.apk pictures
+          python3 -u scripts/phone_check.py test.apk pictures
       - name: Show the simulated phone's log
         if: failure()
         run: tail -50 emulator.log; timeout 20 adb logcat -d -b crash | tail -100
@@ -100,39 +121,43 @@ jobs:
 
   update:
     name: Update the last published version without losing anything
-    needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read # To download the app from this run while it's still going.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: unsigned-app
       - name: Check that lost records would be noticed
         run: python3 -m unittest discover scripts
       # The newest release this branch builds on. A newer one would have a higher number, and Android refuses to go back.
       - name: Get the last published version
         run: |
-          tag=$(git describe --tags --abbrev=0 --match 'v*' --exclude 'v0.1.${{ needs.build.outputs.number }}')
+          tag=$(git describe --tags --abbrev=0 --match 'v*' --exclude 'v0.1.'"$(git rev-list --count HEAD)")
           echo "Updating from $tag"
           curl -fsSL --retry 5 --retry-all-errors -o published.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/the-lab.apk"
-          git show "$tag:scripts/phone_check.py" >old_phone_check.py
+          mkdir old && git archive "$tag" scripts | tar -x -C old
           scripts/sign_for_testing.sh published.apk old.apk
-          scripts/sign_for_testing.sh app-release-unsigned.apk new.apk
       - name: Start the simulated phone
         run: scripts/start_phone.sh
+      - name: Wait for the app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/wait_for_app.sh
       - name: Log food and weight, update, and compare every record
-        run: python3 scripts/update_check.py old.apk old_phone_check.py new.apk
+        run: |
+          scripts/sign_for_testing.sh app-release-unsigned.apk new.apk
+          python3 -u scripts/update_check.py old.apk old/scripts/phone_check.py new.apk
       - name: Show the simulated phone's log
         if: failure()
         run: tail -50 emulator.log; timeout 20 adb logcat -d -b crash | tail -100
 
   pictures:
     name: Save the pictures to the ci-screenshots branch
-    needs: [build, phone]
+    needs: [test, phone]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -173,7 +198,7 @@ jobs:
 
   release:
     name: Publish the app
-    needs: [build, phone, update]
+    needs: [app, test, phone, update]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -202,7 +227,7 @@ jobs:
         env:
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
           GH_TOKEN: ${{ github.token }}
-          VERSION: 0.1.${{ needs.build.outputs.number }}
+          VERSION: 0.1.${{ needs.app.outputs.number }}
         run: |
           scripts/sign_release.sh app-release-unsigned.apk the-lab.apk
           gh release create "v$VERSION" the-lab.apk --target "$GITHUB_SHA" --title "The Lab $VERSION" --generate-notes
