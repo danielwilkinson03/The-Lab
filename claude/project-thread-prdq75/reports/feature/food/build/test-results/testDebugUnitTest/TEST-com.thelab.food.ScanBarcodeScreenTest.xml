@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.food.ScanBarcodeScreenTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-24T23:21:43.702Z" hostname="runnervmdxvd2" time="19.747">
+  <properties/>
+  <testcase name="goingBackToTheCameraDoesNotWaitForASlowAnswer" classname="com.thelab.food.ScanBarcodeScreenTest" time="3.255"/>
+  <testcase name="anAnswerThatComesAfterLeavingOpensNothing" classname="com.thelab.food.ScanBarcodeScreenTest" time="0.168"/>
+  <testcase name="aStoreLabelSaysToSearchInstead" classname="com.thelab.food.ScanBarcodeScreenTest" time="0.22"/>
+  <testcase name="anUnknownBarcodeLeadsStraightToAddingTheFood" classname="com.thelab.food.ScanBarcodeScreenTest" time="0.179"/>
+  <testcase name="withoutAConnectionTheFoodCanStillBeAdded" classname="com.thelab.food.ScanBarcodeScreenTest" time="1.99"/>
+  <testcase name="theLightTurnsOnAndOff" classname="com.thelab.food.ScanBarcodeScreenTest" time="0.846"/>
+  <testcase name="tryingAgainWorksOnceThereIsAConnection" classname="com.thelab.food.ScanBarcodeScreenTest" time="1.618"/>
+  <testcase name="withoutTheCameraItExplainsAndTypingStillWorks" classname="com.thelab.food.ScanBarcodeScreenTest" time="1.612"/>
+  <testcase name="aFoodListThatCannotBeOpenedCanBeTriedAgain" classname="com.thelab.food.ScanBarcodeScreenTest" time="1.233"/>
+  <testcase name="aCameraThatFailsCanBeTriedAgain" classname="com.thelab.food.ScanBarcodeScreenTest" time="1.103"/>
+  <testcase name="aFoodOnThePhoneIsNeverLookedUpOnline" classname="com.thelab.food.ScanBarcodeScreenTest" time="0.137"/>
+  <testcase name="aNumberCanBeTyped" classname="com.thelab.food.ScanBarcodeScreenTest" time="3.394"/>
+  <testcase name="aTypedNumberSurvivesALostConnection" classname="com.thelab.food.ScanBarcodeScreenTest" time="3.181"/>
+  <testcase name="aKnownBarcodeOpensItsFoodOnce" classname="com.thelab.food.ScanBarcodeScreenTest" time="0.578"/>
+  <testcase name="whatIsFoundOnlineFillsInTheNewFood" classname="com.thelab.food.ScanBarcodeScreenTest" time="0.196"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>
