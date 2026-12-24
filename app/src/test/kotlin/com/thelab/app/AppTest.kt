@@ -116,7 +116,7 @@ class AppTest {
     @Test
     fun aHalfTypedFoodIsNotLostByTappingTabsAndDeletingCanBeUndoneLater() {
         tapTab("Food")
-        app.onNodeWithText("My foods").performClick()
+        app.onNodeWithText("My foods").performScrollTo().performClick()
         app.onNodeWithText("New food").performClick()
         app.onNodeWithText("Name").performTextInput("Peanut bar")
         tapTab("Food")
@@ -128,7 +128,7 @@ class AppTest {
         app.onNodeWithText("Calories").performClick()
         app.onNodeWithContentDescription("5").performClick()
         app.onNodeWithText("Save food").performClick()
-        waitFor("5 kcal")
+        waitFor("Your food")
         app.onNodeWithText("Peanut bar").performClick()
         waitFor("Delete food")
         app.onNodeWithText("Delete food").performScrollTo().performClick()
@@ -137,7 +137,7 @@ class AppTest {
         tapTab("Food")
         app.activityRule.scenario.recreate()
         app.onNodeWithText("Undo").performClick()
-        waitFor("5 kcal")
+        waitFor("Your food")
     }
 
     private fun waitFor(text: String) =

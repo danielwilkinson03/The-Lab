@@ -70,8 +70,8 @@ class MyFoodsTest {
 
     /** Stands in for food search: finds the peanut bar, and always uses two. */
     private val twoBars = IngredientScreens(
-        find = { _, onPick -> LaunchedEffect(Unit) { onPick(Record("made-up", 1, bar).asFood()) } },
-        amount = { food, _, _, onDone -> LaunchedEffect(Unit) { onDone(Portion(food, BigDecimal(2), food.servings.first())) } },
+        find = { _, onPick, _ -> LaunchedEffect(Unit) { onPick(Record("made-up", 1, bar).asFood()) } },
+        amount = { start, _, _, onDone -> LaunchedEffect(Unit) { onDone(start.copy(amount = BigDecimal(2))) } },
     )
 
     @Composable
@@ -221,7 +221,7 @@ class MyFoodsTest {
         var saved by mutableStateOf(false)
         compose.setContent { Page { EditRecipeScreen(null, onBack = {}, onSaved = { saved = true }, screens = IngredientScreens(
             find = twoBars.find,
-            amount = { food, _, _, onDone -> LaunchedEffect(Unit) { onDone(Portion(food.copy(nutrients = huge.nutrients), BigDecimal(2), food.servings.first())) } },
+            amount = { start, _, _, onDone -> LaunchedEffect(Unit) { onDone(Portion(start.food.copy(nutrients = huge.nutrients), BigDecimal(2), start.serving)) } },
         )) } }
         compose.onNodeWithText("Name").performTextInput("Too much")
         compose.onNodeWithText("Add ingredient").performClick()
@@ -229,6 +229,48 @@ class MyFoodsTest {
         compose.onNodeWithText("Save recipe").performClick()
         waitFor("That didn't save. Check for a number that is far too large.")
         assertTrue(!saved)
+    }
+
+    /** The whole way through, with the real food search and amount pages. */
+    @Test
+    fun aRecipeCanMixDatabaseFoodsWithOneTypedInOnTheSpot() {
+        var saved by mutableStateOf(false)
+        compose.setContent { Page { EditRecipeScreen(null, onBack = {}, onSaved = { saved = true }) } }
+        compose.onNodeWithText("Name").performTextInput("Bar crumble")
+        compose.onNodeWithText("Add ingredient").performClick()
+        compose.onNodeWithContentDescription("Search foods").performTextInput("banana")
+        compose.waitUntil(20_000) { compose.onAllNodes(hasText("Banana, raw")).fetchSemanticsNodes().isNotEmpty() }
+        picture("recipe-find-ingredient")
+        compose.onNodeWithText("Banana, raw").performClick()
+        compose.onNodeWithText("g").performScrollTo().performClick()
+        type("200")
+        compose.onNodeWithContentDescription("Add").performClick()
+
+        repeat(2) { round ->
+            compose.onNodeWithText("Add ingredient").performScrollTo().performClick()
+            compose.onNodeWithText("Add a food that isn't listed").performClick()
+            compose.onNodeWithText("Name").performTextInput("Made-up bar $round")
+            compose.onNodeWithText("Calories").performClick()
+            type("250")
+            compose.onNodeWithText("Save food").performClick()
+            waitFor("How much?")
+            compose.onNodeWithContentDescription("Add").performClick()
+            waitFor("Made-up bar $round")
+        }
+        // Opens at the amount that is in the recipe.
+        compose.onNodeWithText("Banana, raw").performScrollTo().performClick()
+        waitFor("How much?")
+        compose.onNodeWithText("200").assertIsDisplayed()
+        type("100")
+        compose.onNodeWithContentDescription("Save").performClick()
+        picture("recipe-mixed")
+        compose.onNodeWithText("Save recipe").performClick()
+        waitUntilSaved { saved }
+
+        val recipe = runBlocking { store.read { all(RECIPE) } }.single().data
+        assertEquals(listOf(100.0, 1.0, 1.0), recipe.ingredients.map { it.amount })
+        assertEquals("g", recipe.ingredients.first().unit)
+        assertEquals(500_000L, recipe.ingredients.drop(1).sumOf { it.used.energyCal!! })
     }
 
     private fun showList(suffix: String) {

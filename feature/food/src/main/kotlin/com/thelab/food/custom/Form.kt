@@ -47,6 +47,7 @@ import com.thelab.core.ui.NumberEntry
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 /** What a form can do with its record. Outlives turning the phone or looking at another tab, and so does its Undo. */
 @Stable
@@ -105,7 +106,9 @@ internal fun <T : Any> EditRecord(
 ) {
     val app = LocalContext.current.applicationContext
     val store = remember { LabStore.of(app) }
-    val editor = viewModel { Editor(store, kind, id) }
+    // Each opened form gets its own, because a recipe can open a new food on top of itself, more than once.
+    val opened = rememberSaveable { UUID.randomUUID().toString() }
+    val editor = viewModel(key = opened) { Editor(store, kind, id) }
     val finished by rememberUpdatedState(onSaved)
     LaunchedEffect(editor.savedId) { editor.savedId?.let { finished(it) } }
     // Read once, not watched: a form that is being filled in must not change by itself.

@@ -100,6 +100,21 @@ def main(apk, folder):
 
     log_weight()
 
+    def food_steps():
+        """Finds a food in the database that comes with the app, and its numbers."""
+        tap(wait_for("the Food tab is visible", lowest("Food")))
+        tap(wait_for("the food search button is visible", has("Look up a food")))
+        tap(wait_for("the search box is visible", has("Food, brand or barcode number")))
+        adb("shell", "input", "text", "chicken%sbreast")
+        started = time.time()
+        food = wait_for("the food is found", has("Chicken breast, skinless, roasted"))
+        print(f"OK: the first food search finished within {time.time() - started:.0f} seconds, unpacking included")
+        save_picture(pictures / "phone-food-search.png")
+        tap(food)
+        wait_for("its amount page opens", highest_is("How much?"))
+        save_picture(pictures / "phone-food-amount.png")
+        print("OK: a food can be searched for and opened")
+
     def backup_steps():
         """Saves a backup and brings it back, through Android's own file screens."""
         def button(label):
@@ -137,8 +152,8 @@ def main(apk, folder):
         wait_for("the list opens again", highest_is("My foods"))
         wait_for("the food is in the list", lowest("Testbar"))
         save_picture(pictures / "phone-my-foods.png")
-        tap(wait_for("the Today tab is visible", lowest("Today")))
-        wait_for("Today opens", highest_is("Today"))
+        tap(lowest("Food")(screen()))
+        wait_for("tapping the tab again goes back to Food", highest_is("Food"))
         print("OK: a custom food can be added")
 
     own_food_steps()
@@ -146,6 +161,8 @@ def main(apk, folder):
     def habits_count():
         return sum(text == "Habits" for text, _, _ in screen())
 
+    food_steps()
+    tap(wait_for("the Today tab is visible", lowest("Today")))
     tap(wait_for("the settings button is visible", lambda _: lowest("Settings")(screen("content-desc"))))
     wait_for("Settings opens", highest_is("Settings"))
     adb("shell", "input", "swipe", "500", "1500", "500", "300", "300")

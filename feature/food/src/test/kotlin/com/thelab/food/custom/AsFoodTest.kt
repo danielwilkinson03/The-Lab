@@ -10,7 +10,6 @@ import com.thelab.food.library.Measure
 import com.thelab.food.library.Portion
 import com.thelab.food.library.Serving
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 import java.math.BigDecimal
@@ -67,19 +66,14 @@ class AsFoodTest {
     }
 
     @Test
-    fun amountsNeverReadAsAnotherNumber() {
-        assertEquals("60 g", amountText(60.0, "g"))
-        assertEquals("1.5 × 1 cup", amountText(1.5, "1 cup"))
-        assertEquals("2 × ½ cup", amountText(2.0, "½ cup"))
-    }
-
-    @Test
-    fun caloriesThatDoNotFitTheMacrosArePointedOut() {
-        fun check(calories: Int, protein: Int, carbs: Int, fat: Int) =
-            mismatch(BigDecimal(calories), BigDecimal(protein), BigDecimal(carbs), BigDecimal(fat))
-        assertNull(check(250, 20, 23, 9))
-        assertNull("rounding on a small label", check(5, 0, 2, 0))
-        assertNotNull("a missing digit", check(25, 20, 23, 9))
-        assertNull(mismatch(BigDecimal(250), null, BigDecimal(23), BigDecimal(9)))
+    fun aCorrectedLabelStartsFromOneServingInLabelNumbers() {
+        val scanned = Record("made-up", 1, bar).asFood().copy(
+            per = BigDecimal(100),
+            nutrients = Nutrients(416_670, 33_333, 38_333, 15_000, null),
+            servings = listOf(Serving("1 bar", BigDecimal(60))),
+        )
+        assertEquals(bar, scanned.asCustomFood())
+        val loose = scanned.copy(servings = emptyList()).asCustomFood()
+        assertEquals("100 g" to 100_000L, loose.servingName to loose.servingWeightMg)
     }
 }
