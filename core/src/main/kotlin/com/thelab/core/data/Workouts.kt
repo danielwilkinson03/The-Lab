@@ -13,6 +13,51 @@ import java.time.temporal.TemporalAdjusters
 val Workout.doneSets: List<Pair<WorkoutExercise, WorkoutSet>>
     get() = exercises.flatMap { exercise -> exercise.sets.filter { it.doneAt != null }.map { exercise to it } }
 
+/** True for a set that belongs to the one before it, so that it is never a set of its own. */
+val SetType.goesOn: Boolean get() = this == SetType.DROP || this == SetType.REST_PAUSE
+
+/** The exercises, with those that are done in turns together. Most have a block to themselves. */
+val Workout.blocks: List<List<WorkoutExercise>>
+    get() = buildList<MutableList<WorkoutExercise>> {
+        for (exercise in exercises) {
+            if (exercise.superset != null && lastOrNull()?.last()?.superset == exercise.superset) last() += exercise else add(mutableListOf(exercise))
+        }
+    }
+
+/**
+ * Every set in the order it is meant to be done. A superset starts with everyone's warm-ups, and then takes one set
+ * of each in turn. A drop set stays right behind the set it goes on from.
+ */
+val Workout.setsInOrder: List<Pair<WorkoutExercise, WorkoutSet>>
+    get() = blocks.flatMap { block ->
+        val turns = block.map { exercise ->
+            val sets = mutableListOf<MutableList<WorkoutSet>>()
+            for (set in exercise.sets) if (set.type.goesOn && sets.isNotEmpty()) sets.last() += set else sets += mutableListOf(set)
+            exercise to sets.partition { it.first().type == SetType.WARM_UP }
+        }
+        val warmUps = turns.flatMap { (exercise, sets) -> sets.first.flatten().map { exercise to it } }
+        val rounds = (0 until turns.maxOf { (_, sets) -> sets.second.size }).flatMap { round ->
+            turns.flatMap { (exercise, sets) -> sets.second.getOrNull(round).orEmpty().map { exercise to it } }
+        }
+        warmUps + rounds
+    }
+
+/** What to do now: the first set still to do after the last one that was done, or else one that was skipped. */
+val Workout.nextSet: Pair<WorkoutExercise, WorkoutSet>?
+    get() {
+        val sets = setsInOrder
+        val last = sets.indices.filter { sets[it].second.doneAt != null }.maxWithOrNull(compareBy({ sets[it].second.doneAt!!.toInstant() }, { it }))
+        return (sets.drop((last ?: -1) + 1) + sets).firstOrNull { (_, set) -> set.doneAt == null }
+    }
+
+/** True when [set] has all its numbers, so that one tap can mark it as done. */
+fun WorkoutExercise.isReady(set: WorkoutSet): Boolean = when (exercise.tracking) {
+    Tracking.WEIGHT_REPS -> set.reps != null && (set.weightG != null || exercise.equipment in setOf(Equipment.BAND, Equipment.OTHER))
+    Tracking.BODYWEIGHT_REPS -> set.reps != null
+    Tracking.TIME -> set.seconds != null
+    Tracking.DISTANCE_TIME -> set.distanceCm != null || set.seconds != null
+}
+
 /** How an unfinished workout is saved. Quotes in a name are saved differently, so a name can never look like this. */
 private const val GOING_ON = "\"ended_at\":null"
 
