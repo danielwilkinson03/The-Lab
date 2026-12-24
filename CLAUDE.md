@@ -1,7 +1,7 @@
 # The Lab
 Wellness and self-improvement app for diet and macro tracking, weightlifting, and habit-building. Native Android app; the test device is a Pixel 9 Pro. No other platform for now.
 
-So far it is an empty shell with four tabs. The Food, Workouts and Habits tabs are placeholders. Storage, backup and restore are built, but no screen logs anything yet.
+So far it is a shell with five tabs. Weight works: weigh-ins, trend and chart. Food can look foods up but not log them. The Workouts and Habits tabs are placeholders. Storage, backup and restore are built.
 
 Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 
@@ -16,9 +16,9 @@ Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 
 ## Layout
 - `app/`: the frame around everything: the tab bar, the Today and Settings screens, and the list of features in `MainActivity.kt`.
-- `core/`: what features share. `LabFeature` is the contract for a tab; `data/` holds everything the owner logs, and the sums shared by screens and Claude; `ui/` has the theme and the shared page, card, buttons, switch row, progress bar and number pad. Build screens from these; `SampleScreensTest` shows them in use. Macro colors come from `LabTheme.macros`.
+- `core/`: what features share. `LabFeature` is the contract for a tab; `data/` holds everything the owner logs, and the sums shared by screens and Claude; `ui/` has the theme and the shared page, card, buttons, switch row, choice row, progress bar and number pad, plus `rememberSaved` for reading saved data in a screen. Build screens from these; `SampleScreensTest` shows them in use. Macro colors come from `LabTheme.macros`.
 - `core-testing/`: test helpers, including `saveScreenshot` and the Pixel 9 Pro screen size.
-- `feature/food`, `feature/workouts`, `feature/habits`: one module per tab. Features never depend on each other, so each can be built in its own branch.
+- `feature/food`, `feature/weight`, `feature/workouts`, `feature/habits`: one module per tab. Features never depend on each other, so each can be built in its own branch.
 - `food-data/`: the script and word lists that make the food database in `feature/food/src/main/assets/`.
 - `build-logic/`: build settings shared by all modules. Package versions are in `gradle/libs.versions.toml`.
 - `docs/PRODUCT.md`: what this is for and how to settle a product question. Read before adding or changing a feature.

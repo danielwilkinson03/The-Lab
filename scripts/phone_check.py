@@ -12,7 +12,7 @@ import time
 import xml.etree.ElementTree as ET
 
 PACKAGE = "com.thelab.app"
-TABS = ["Food", "Workouts", "Habits", "Today"]
+TABS = ["Food", "Weight", "Workouts", "Habits", "Today"]
 
 
 def adb(*args, check=True, text=True):
@@ -81,17 +81,33 @@ def main(apk, folder):
         save_picture(pictures / f"phone-{tab.lower()}.png")
         print(f"OK: {tab} opens")
 
+    def has(words):
+        return lambda found: next((item for item in found if words in item[0]), None)
+
+    def log_weight():
+        """Types a made-up weight on the real number pad, and looks for it on the Today screen."""
+        tap(wait_for("the Today card asks for a weight", has("Tap to log it")))
+        wait_for("the number pad opens", has("You can change this later"))
+        for key in ["1", "8", "0", "Decimal point", "5", "Save"]:
+            tap(wait_for(f"the {key} key is visible", lambda _: lowest(key)(screen("content-desc"))))
+        wait_for("Today shows the weight", has("Weighed in at 180.5"))
+        tap(lowest("Weight")(screen()))
+        wait_for("the trend shows", has("Estimated from your weigh-ins"))
+        save_picture(pictures / "phone-weight-logged.png")
+        tap(lowest("Today")(screen()))
+        wait_for("Today opens again", highest_is("Today"))
+        print("OK: a weight can be logged")
+
+    log_weight()
+
     def food_steps():
         """Finds a food in the database that comes with the app, and its numbers."""
-        def showing(words):
-            return lambda found: next((item for item in found if words in item[0]), None)
-
         tap(wait_for("the Food tab is visible", lowest("Food")))
-        tap(wait_for("the food search button is visible", showing("Look up a food")))
-        tap(wait_for("the search box is visible", showing("Food, brand or barcode number")))
+        tap(wait_for("the food search button is visible", has("Look up a food")))
+        tap(wait_for("the search box is visible", has("Food, brand or barcode number")))
         adb("shell", "input", "text", "chicken%sbreast")
         started = time.time()
-        food = wait_for("the food is found", showing("Chicken breast, skinless, roasted"))
+        food = wait_for("the food is found", has("Chicken breast, skinless, roasted"))
         print(f"OK: the first food search finished within {time.time() - started:.0f} seconds, unpacking included")
         save_picture(pictures / "phone-food-search.png")
         tap(food)
@@ -104,17 +120,14 @@ def main(apk, folder):
         def button(label):
             return lambda found: next((item for item in found if item[0].lower() == label.lower()), None)
 
-        def containing(words):
-            return lambda found: next((item for item in found if words in item[0]), None)
-
         tap(wait_for("the backup button is visible", button("Save a backup")))
         tap(wait_for("Android asks where to save", button("Save")))
         wait_for("the backup is saved", button("Backup saved and checked."))
         save_picture(pictures / "phone-backup.png")
         tap(wait_for("the restore button is visible", button("Restore a backup")))
-        tap(wait_for("the backup file is listed", containing("the-lab-backup-")))
+        tap(wait_for("the backup file is listed", has("the-lab-backup-")))
         tap(wait_for("the app asks before restoring", button("Restore")))
-        wait_for("the restore finishes", containing("nothing to restore"))
+        wait_for("the restore finishes", has("nothing to restore"))
         print("OK: a backup can be saved and restored")
 
     def habits_count():
@@ -124,7 +137,9 @@ def main(apk, folder):
     tap(wait_for("the Today tab is visible", lowest("Today")))
     tap(wait_for("the settings button is visible", lambda _: lowest("Settings")(screen("content-desc"))))
     wait_for("Settings opens", highest_is("Settings"))
+    adb("shell", "input", "swipe", "500", "1500", "500", "300", "300")
     backup_steps()
+    adb("shell", "input", "swipe", "500", "700", "500", "1900", "300")
     # The switch is the highest "Habits" on screen; the tab is below it.
     tap(wait_for("the Habits switch is visible", lambda found: next((i for i in found if i[0] == "Habits"), None)))
     wait_for("hiding Habits removes its tab", lambda _: habits_count() == 1)
@@ -138,6 +153,7 @@ def main(apk, folder):
     adb("shell", "am", "force-stop", PACKAGE)
     adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
     wait_for("the app reopens on Today", highest_is("Today"))
+    wait_for("the weight is still there after a restart", has("Weighed in at 180.5"))
     if habits_count():
         raise SystemExit("FAILED: Habits came back after restarting the app")
     print("OK: Habits stays hidden after a restart")
