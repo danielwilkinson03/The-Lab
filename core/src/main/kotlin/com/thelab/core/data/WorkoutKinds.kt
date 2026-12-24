@@ -138,12 +138,17 @@ data class Gym(
     @Serializable
     data class Plate(@SerialName("weight_g") val weightG: Long, val pairs: Int?)
 
-    /** The weights one exercise can be set to here. A cable or a stack has [weightsG]. A machine that takes plates has [emptyG]. */
+    /**
+     * The weights one exercise can be set to here. A cable or a stack has [weightsG]. A machine that takes plates has
+     * [emptyG], and so does an exercise that uses a different bar than usual. This goes before the gym's [bars].
+     */
     @Serializable
     data class Machine(
         @SerialName("exercise_id") val exerciseId: String,
         @SerialName("weights_g") val weightsG: List<Long>?,
         @SerialName("empty_g") val emptyG: Long?,
+        /** True when plates go on one end only, such as on a T-bar row. */
+        @SerialName("one_end") val oneEnd: Boolean = false,
     )
 
     internal fun check() {

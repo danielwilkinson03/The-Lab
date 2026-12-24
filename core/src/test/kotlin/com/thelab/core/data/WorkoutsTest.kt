@@ -115,6 +115,23 @@ class WorkoutsTest {
     }
 
     @Test
+    fun theUsualGymIsTheOneOfTheLastWorkout() = runBlocking {
+        assertNull(store.read { usualGym() })
+        val gym = Gym("Example", WeightUnit.KG, emptyList(), emptyList(), emptyList(), emptyList())
+        val (first, second, third) = store.edit { List(3) { add(GYM, gym) } }
+        assertEquals("before any workout", store.read { all(GYM) }.first().id, store.read { usualGym() }?.id)
+        store.edit {
+            add(WORKOUT, workout(today.minusDays(3)).copy(gymId = first))
+            add(WORKOUT, workout(today.minusDays(2)).copy(gymId = second))
+            add(WORKOUT, workout(today.minusDays(1)).copy(gymId = third))
+            add(WORKOUT, workout(today))
+        }
+        assertEquals(third, store.read { usualGym() }?.id)
+        store.edit { delete(GYM, third) }
+        assertEquals("a deleted gym is skipped", second, store.read { usualGym() }?.id)
+    }
+
+    @Test
     fun onlyDoneSetsCount() {
         val sets = listOf(set("set-0001"), set("set-0002", done = false), set("set-0003"))
         val workout = workout().copy(exercises = listOf(exercise("exercise-1", sets = sets.toTypedArray())))

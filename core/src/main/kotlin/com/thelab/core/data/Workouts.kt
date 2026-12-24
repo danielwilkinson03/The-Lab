@@ -23,6 +23,14 @@ fun Reader.workoutInProgress(): Record<Workout>? = newestWith(WORKOUT, GOING_ON,
 fun Reader.workoutsWith(exerciseId: String, limit: Int): List<Record<Workout>> =
     newestWith(WORKOUT, "\"exercise_id\":\"$exerciseId\"", limit, without = GOING_ON)
 
+/** Where the owner most likely trains next: the gym of the last workout that has one, or else the first in the list. */
+fun Reader.usualGym(): Record<Gym>? {
+    val gyms = all(GYM)
+    if (gyms.size <= 1) return gyms.firstOrNull()
+    val recent = newestWith(WORKOUT, "\"gym_id\":\"", 50).firstNotNullOfOrNull { workout -> gyms.firstOrNull { it.id == workout.data.gymId } }
+    return recent ?: gyms.first()
+}
+
 /** The version of every program that applies on [day], archived ones included. */
 fun Reader.programs(day: LocalDate): List<Record<Program>> =
     all(PROGRAM).filter { it.data.effectiveFrom <= day }.associateBy { it.data.programId }.values.toList()
