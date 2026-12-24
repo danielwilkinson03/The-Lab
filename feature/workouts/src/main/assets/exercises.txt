@@ -1,0 +1,504 @@
+# Every exercise the app knows, written for this app. docs/WORKOUTS.md says how to change it.
+# id | name, with * for the most common ones | main muscle | other muscles | equipment | how a set is logged | also called
+std-barbell-bench-press | *Barbell bench press | chest | front_delts, triceps | barbell | weight_reps | flat bench, bb bench
+std-incline-barbell-bench-press | *Incline barbell bench press | chest | front_delts, triceps | barbell | weight_reps |
+std-decline-barbell-bench-press | Decline barbell bench press | chest | front_delts, triceps | barbell | weight_reps |
+std-paused-bench-press | Paused bench press | chest | front_delts, triceps | barbell | weight_reps | pause bench
+std-spoto-press | Spoto press | chest | front_delts, triceps | barbell | weight_reps |
+std-wide-grip-bench-press | Wide-grip bench press | chest | front_delts, triceps | barbell | weight_reps |
+std-feet-up-bench-press | Feet-up bench press | chest | front_delts, triceps | barbell | weight_reps | larsen press
+std-reverse-grip-bench-press | Reverse-grip bench press | chest | front_delts, triceps | barbell | weight_reps |
+std-dumbbell-bench-press | *Dumbbell bench press | chest | front_delts, triceps | dumbbell | weight_reps | flat dumbbell press
+std-incline-dumbbell-bench-press | *Incline dumbbell bench press | chest | front_delts, triceps | dumbbell | weight_reps | incline dumbbell press
+std-decline-dumbbell-bench-press | Decline dumbbell bench press | chest | front_delts, triceps | dumbbell | weight_reps |
+std-neutral-grip-dumbbell-bench-press | Neutral-grip dumbbell bench press | chest | front_delts, triceps | dumbbell | weight_reps | hammer press
+std-incline-neutral-grip-dumbbell-bench-press | Incline neutral-grip dumbbell bench press | chest | front_delts, triceps | dumbbell | weight_reps |
+std-one-arm-dumbbell-bench-press | One-arm dumbbell bench press | chest | front_delts, triceps, obliques | dumbbell | weight_reps | single arm
+std-dumbbell-squeeze-press | Dumbbell squeeze press | chest | front_delts, triceps | dumbbell | weight_reps | hex press
+std-dumbbell-floor-press | Dumbbell floor press | chest | front_delts, triceps | dumbbell | weight_reps |
+std-dumbbell-fly | Dumbbell fly | chest | front_delts | dumbbell | weight_reps | flye, flat fly
+std-incline-dumbbell-fly | Incline dumbbell fly | chest | front_delts | dumbbell | weight_reps | flye
+std-decline-dumbbell-fly | Decline dumbbell fly | chest | front_delts | dumbbell | weight_reps | flye
+std-dumbbell-pullover | Dumbbell pullover | chest | lats, triceps | dumbbell | weight_reps |
+std-smith-machine-bench-press | Smith machine bench press | chest | front_delts, triceps | smith_machine | weight_reps |
+std-smith-machine-incline-bench-press | Smith machine incline bench press | chest | front_delts, triceps | smith_machine | weight_reps |
+std-smith-machine-decline-bench-press | Smith machine decline bench press | chest | front_delts, triceps | smith_machine | weight_reps |
+std-machine-chest-press | *Machine chest press | chest | front_delts, triceps | machine | weight_reps | seated chest press
+std-machine-incline-chest-press | Machine incline chest press | chest | front_delts, triceps | machine | weight_reps |
+std-plate-loaded-chest-press | Plate-loaded chest press | chest | front_delts, triceps | plate_loaded | weight_reps | hammer strength, iso-lateral, leverage press
+std-plate-loaded-incline-chest-press | Plate-loaded incline chest press | chest | front_delts, triceps | plate_loaded | weight_reps | hammer strength, iso-lateral
+std-plate-loaded-decline-chest-press | Plate-loaded decline chest press | chest | front_delts, triceps | plate_loaded | weight_reps | hammer strength, iso-lateral
+std-machine-chest-fly | *Machine chest fly | chest | front_delts | machine | weight_reps | pec deck, butterfly, flye
+std-cable-fly | *Cable fly | chest | front_delts | cable | weight_reps | cable crossover, flye, cable chest fly
+std-low-to-high-cable-fly | Low-to-high cable fly | chest | front_delts | cable | weight_reps | low cable crossover, upper chest, flye
+std-high-to-low-cable-fly | High-to-low cable fly | chest | front_delts | cable | weight_reps | high cable crossover, lower chest, flye
+std-one-arm-cable-fly | One-arm cable fly | chest | front_delts | cable | weight_reps | single arm, flye
+std-flat-bench-cable-fly | Flat bench cable fly | chest | front_delts | cable | weight_reps | flye
+std-incline-bench-cable-fly | Incline bench cable fly | chest | front_delts | cable | weight_reps | flye
+std-cable-chest-press | Cable chest press | chest | front_delts, triceps | cable | weight_reps |
+std-landmine-chest-press | Landmine chest press | chest | front_delts, triceps | barbell | weight_reps | linear jammer
+std-push-up | *Push-up | chest | front_delts, triceps, abs | bodyweight | bodyweight_reps | press-up, pushup
+std-incline-push-up | Incline push-up | chest | front_delts, triceps, abs | bodyweight | bodyweight_reps | press-up
+std-decline-push-up | Decline push-up | chest | front_delts, triceps, abs | bodyweight | bodyweight_reps | feet elevated push-up, press-up
+std-deficit-push-up | Deficit push-up | chest | front_delts, triceps, abs | bodyweight | bodyweight_reps | press-up
+std-wide-push-up | Wide push-up | chest | front_delts, triceps, abs | bodyweight | bodyweight_reps | press-up
+std-knee-push-up | Knee push-up | chest | front_delts, triceps | bodyweight | bodyweight_reps | press-up
+std-one-arm-push-up | One-arm push-up | chest | front_delts, triceps, obliques | bodyweight | bodyweight_reps | single arm, press-up
+std-explosive-push-up | Explosive push-up | chest | front_delts, triceps | bodyweight | bodyweight_reps | plyo push-up, clap push-up
+std-ring-push-up | Ring push-up | chest | front_delts, triceps, abs | other | bodyweight_reps | suspended push-up, trx
+std-ring-fly | Ring fly | chest | front_delts, abs | other | bodyweight_reps | suspended fly, trx, flye
+std-chest-dip | *Chest dip | chest | triceps, front_delts | bodyweight | bodyweight_reps | dips
+std-assisted-chest-dip | Assisted chest dip | chest | triceps, front_delts | machine | bodyweight_reps | assisted dips
+std-ring-dip | Ring dip | chest | triceps, front_delts | other | bodyweight_reps | dips
+std-band-chest-press | Band chest press | chest | front_delts, triceps | band | weight_reps |
+std-band-chest-fly | Band chest fly | chest | front_delts | band | weight_reps | flye
+std-plate-squeeze-press | Plate squeeze press | chest | front_delts | other | weight_reps | svend press
+std-barbell-overhead-press | *Barbell overhead press | front_delts | side_delts, triceps | barbell | weight_reps | ohp, military press, shoulder press, strict press
+std-seated-barbell-overhead-press | Seated barbell overhead press | front_delts | side_delts, triceps | barbell | weight_reps | ohp, military press, shoulder press
+std-behind-the-neck-press | Behind-the-neck press | front_delts | side_delts, triceps | barbell | weight_reps |
+std-push-press | Push press | front_delts | side_delts, triceps, quads | barbell | weight_reps |
+std-z-press | Z press | front_delts | side_delts, triceps, abs | barbell | weight_reps |
+std-bradford-press | Bradford press | front_delts | side_delts, triceps | barbell | weight_reps | rocky press
+std-seated-dumbbell-shoulder-press | *Seated dumbbell shoulder press | front_delts | side_delts, triceps | dumbbell | weight_reps | db ohp, seated dumbbell overhead press
+std-standing-dumbbell-shoulder-press | Standing dumbbell shoulder press | front_delts | side_delts, triceps | dumbbell | weight_reps | db ohp, dumbbell overhead press
+std-one-arm-dumbbell-shoulder-press | One-arm dumbbell shoulder press | front_delts | side_delts, triceps, obliques | dumbbell | weight_reps | single arm, overhead press
+std-neutral-grip-dumbbell-shoulder-press | Neutral-grip dumbbell shoulder press | front_delts | side_delts, triceps | dumbbell | weight_reps | palms in, overhead press
+std-arnold-press | Arnold press | front_delts | side_delts, triceps | dumbbell | weight_reps |
+std-smith-machine-shoulder-press | Smith machine shoulder press | front_delts | side_delts, triceps | smith_machine | weight_reps | overhead press
+std-machine-shoulder-press | *Machine shoulder press | front_delts | side_delts, triceps | machine | weight_reps | overhead press
+std-plate-loaded-shoulder-press | Plate-loaded shoulder press | front_delts | side_delts, triceps | plate_loaded | weight_reps | hammer strength, leverage, viking press, overhead press
+std-cable-shoulder-press | Cable shoulder press | front_delts | side_delts, triceps | cable | weight_reps | overhead press
+std-landmine-shoulder-press | Landmine shoulder press | front_delts | side_delts, triceps, chest | barbell | weight_reps | half-kneeling landmine press
+std-kettlebell-shoulder-press | Kettlebell shoulder press | front_delts | side_delts, triceps | kettlebell | weight_reps | overhead press
+std-kettlebell-push-press | Kettlebell push press | front_delts | side_delts, triceps, quads | kettlebell | weight_reps |
+std-log-press | Log press | front_delts | side_delts, triceps, upper_back | other | weight_reps | strongman
+std-handstand-push-up | Handstand push-up | front_delts | side_delts, triceps | bodyweight | bodyweight_reps | hspu
+std-pike-push-up | Pike push-up | front_delts | side_delts, triceps | bodyweight | bodyweight_reps |
+std-dumbbell-front-raise | Dumbbell front raise | front_delts | side_delts | dumbbell | weight_reps |
+std-barbell-front-raise | Barbell front raise | front_delts | side_delts | barbell | weight_reps |
+std-cable-front-raise | Cable front raise | front_delts | side_delts | cable | weight_reps |
+std-plate-front-raise | Plate front raise | front_delts | side_delts | other | weight_reps |
+std-band-shoulder-press | Band shoulder press | front_delts | side_delts, triceps | band | weight_reps | overhead press
+std-dumbbell-lateral-raise | *Dumbbell lateral raise | side_delts | front_delts, traps | dumbbell | weight_reps | side raise, side lateral, lat raise
+std-seated-dumbbell-lateral-raise | Seated dumbbell lateral raise | side_delts | front_delts, traps | dumbbell | weight_reps | side raise
+std-leaning-dumbbell-lateral-raise | Leaning dumbbell lateral raise | side_delts | traps | dumbbell | weight_reps | one-arm, side raise
+std-incline-bench-lateral-raise | Incline bench lateral raise | side_delts | rear_delts | dumbbell | weight_reps | lying lateral raise, side raise
+std-partial-lateral-raise | Partial lateral raise | side_delts | traps | dumbbell | weight_reps | power partials
+std-cable-lateral-raise | *Cable lateral raise | side_delts | traps | cable | weight_reps | one-arm, side raise
+std-behind-the-back-cable-lateral-raise | Behind-the-back cable lateral raise | side_delts | traps | cable | weight_reps | side raise
+std-cable-y-raise | Cable Y raise | side_delts | front_delts, traps | cable | weight_reps |
+std-machine-lateral-raise | *Machine lateral raise | side_delts | traps | machine | weight_reps | side raise
+std-band-lateral-raise | Band lateral raise | side_delts | traps | band | weight_reps | side raise
+std-barbell-upright-row | Barbell upright row | side_delts | traps, front_delts, biceps | barbell | weight_reps |
+std-ez-bar-upright-row | EZ-bar upright row | side_delts | traps, front_delts, biceps | ez_bar | weight_reps |
+std-dumbbell-upright-row | Dumbbell upright row | side_delts | traps, front_delts, biceps | dumbbell | weight_reps |
+std-cable-upright-row | Cable upright row | side_delts | traps, front_delts, biceps | cable | weight_reps |
+std-smith-machine-upright-row | Smith machine upright row | side_delts | traps, front_delts, biceps | smith_machine | weight_reps |
+std-dumbbell-scaption | Dumbbell scaption | side_delts | front_delts, traps | dumbbell | weight_reps | Y raise
+std-lu-raise | Lu raise | side_delts | front_delts, traps | dumbbell | weight_reps |
+std-dumbbell-rear-delt-fly | *Dumbbell rear delt fly | rear_delts | upper_back | dumbbell | weight_reps | reverse fly, bent-over lateral raise, flye
+std-chest-supported-rear-delt-fly | Chest-supported rear delt fly | rear_delts | upper_back | dumbbell | weight_reps | incline reverse fly, flye
+std-machine-rear-delt-fly | *Machine rear delt fly | rear_delts | upper_back | machine | weight_reps | reverse pec deck, reverse fly, flye
+std-cable-rear-delt-fly | *Cable rear delt fly | rear_delts | upper_back | cable | weight_reps | reverse cable crossover, reverse fly, flye
+std-one-arm-cable-rear-delt-fly | One-arm cable rear delt fly | rear_delts | upper_back | cable | weight_reps | single arm, reverse fly, flye
+std-face-pull | *Face pull | rear_delts | upper_back, side_delts | cable | weight_reps | rope face pull
+std-cable-rear-delt-row | Cable rear delt row | rear_delts | upper_back, biceps | cable | weight_reps | rope row
+std-dumbbell-rear-delt-row | Dumbbell rear delt row | rear_delts | upper_back, biceps | dumbbell | weight_reps |
+std-barbell-rear-delt-row | Barbell rear delt row | rear_delts | upper_back, biceps | barbell | weight_reps |
+std-band-pull-apart | Band pull-apart | rear_delts | upper_back | band | weight_reps |
+std-band-face-pull | Band face pull | rear_delts | upper_back, side_delts | band | weight_reps |
+std-cable-external-rotation | Cable external rotation | rear_delts |  | cable | weight_reps | rotator cuff
+std-dumbbell-external-rotation | Dumbbell external rotation | rear_delts |  | dumbbell | weight_reps | rotator cuff
+std-band-external-rotation | Band external rotation | rear_delts |  | band | weight_reps | rotator cuff
+std-cuban-press | Cuban press | rear_delts | side_delts, traps | dumbbell | weight_reps | rotator cuff
+std-rope-triceps-pushdown | *Rope triceps pushdown | triceps |  | cable | weight_reps | press-down, tricep
+std-triceps-pushdown | *Triceps pushdown | triceps |  | cable | weight_reps | press-down, straight bar, tricep
+std-v-bar-triceps-pushdown | V-bar triceps pushdown | triceps |  | cable | weight_reps | press-down, tricep
+std-reverse-grip-triceps-pushdown | Reverse-grip triceps pushdown | triceps |  | cable | weight_reps | press-down, underhand, tricep
+std-one-arm-triceps-pushdown | One-arm triceps pushdown | triceps |  | cable | weight_reps | press-down, single arm, tricep
+std-overhead-cable-triceps-extension | *Overhead cable triceps extension | triceps |  | cable | weight_reps | rope, french press, tricep
+std-one-arm-overhead-cable-triceps-extension | One-arm overhead cable triceps extension | triceps |  | cable | weight_reps | single arm, tricep
+std-cross-body-cable-triceps-extension | Cross-body cable triceps extension | triceps |  | cable | weight_reps | tricep
+std-lying-cable-triceps-extension | Lying cable triceps extension | triceps |  | cable | weight_reps | tricep
+std-cable-triceps-kickback | Cable triceps kickback | triceps | rear_delts | cable | weight_reps | tricep
+std-dumbbell-triceps-kickback | Dumbbell triceps kickback | triceps | rear_delts | dumbbell | weight_reps | tricep
+std-skull-crusher | *Skull crusher | triceps |  | ez_bar | weight_reps | lying triceps extension, nose breaker, tricep, ez-bar skullcrusher
+std-barbell-skull-crusher | Barbell skull crusher | triceps |  | barbell | weight_reps | lying triceps extension, tricep, skullcrusher
+std-incline-skull-crusher | Incline skull crusher | triceps |  | ez_bar | weight_reps | incline triceps extension, tricep, skullcrusher
+std-dumbbell-skull-crusher | Dumbbell skull crusher | triceps |  | dumbbell | weight_reps | lying triceps extension, tricep, skullcrusher
+std-overhead-dumbbell-triceps-extension | *Overhead dumbbell triceps extension | triceps |  | dumbbell | weight_reps | french press, tricep
+std-one-arm-overhead-dumbbell-triceps-extension | One-arm overhead dumbbell triceps extension | triceps |  | dumbbell | weight_reps | single arm, tricep
+std-overhead-ez-bar-triceps-extension | Overhead EZ-bar triceps extension | triceps |  | ez_bar | weight_reps | french press, tricep
+std-overhead-barbell-triceps-extension | Overhead barbell triceps extension | triceps |  | barbell | weight_reps | french press, tricep
+std-kettlebell-overhead-triceps-extension | Kettlebell overhead triceps extension | triceps |  | kettlebell | weight_reps | tricep
+std-machine-triceps-extension | *Machine triceps extension | triceps |  | machine | weight_reps | tricep
+std-machine-dip | Machine dip | triceps | chest, front_delts | machine | weight_reps | seated dip
+std-tate-press | Tate press | triceps | chest | dumbbell | weight_reps |
+std-jm-press | JM press | triceps | chest, front_delts | barbell | weight_reps |
+std-smith-machine-jm-press | Smith machine JM press | triceps | chest, front_delts | smith_machine | weight_reps |
+std-close-grip-bench-press | *Close-grip bench press | triceps | chest, front_delts | barbell | weight_reps | cgbp
+std-close-grip-dumbbell-bench-press | Close-grip dumbbell bench press | triceps | chest, front_delts | dumbbell | weight_reps |
+std-smith-machine-close-grip-bench-press | Smith machine close-grip bench press | triceps | chest, front_delts | smith_machine | weight_reps |
+std-floor-press | Floor press | triceps | chest, front_delts | barbell | weight_reps |
+std-board-press | Board press | triceps | chest, front_delts | barbell | weight_reps |
+std-pin-press | Pin press | triceps | chest, front_delts | barbell | weight_reps | rack press
+std-triceps-dip | *Triceps dip | triceps | chest, front_delts | bodyweight | bodyweight_reps | dips, parallel bar, tricep
+std-assisted-triceps-dip | Assisted triceps dip | triceps | chest, front_delts | machine | bodyweight_reps | assisted dips, tricep
+std-bench-dip | Bench dip | triceps | chest, front_delts | bodyweight | bodyweight_reps | dips
+std-diamond-push-up | Diamond push-up | triceps | chest, front_delts, abs | bodyweight | bodyweight_reps | close-grip push-up, press-up
+std-bodyweight-triceps-extension | Bodyweight triceps extension | triceps | abs | bodyweight | bodyweight_reps | bodyweight skull crusher, tricep
+std-band-triceps-pushdown | Band triceps pushdown | triceps |  | band | weight_reps | press-down, tricep
+std-band-overhead-triceps-extension | Band overhead triceps extension | triceps |  | band | weight_reps | tricep
+std-barbell-curl | *Barbell curl | biceps | forearms | barbell | weight_reps | bicep
+std-ez-bar-curl | *EZ-bar curl | biceps | forearms | ez_bar | weight_reps | bicep
+std-close-grip-ez-bar-curl | Close-grip EZ-bar curl | biceps | forearms | ez_bar | weight_reps | bicep
+std-wide-grip-barbell-curl | Wide-grip barbell curl | biceps | forearms | barbell | weight_reps | bicep
+std-drag-curl | Drag curl | biceps | forearms | barbell | weight_reps | bicep
+std-cheat-curl | Cheat curl | biceps | forearms, front_delts | barbell | weight_reps | bicep
+std-dumbbell-curl | *Dumbbell curl | biceps | forearms | dumbbell | weight_reps | alternating curl, bicep
+std-seated-dumbbell-curl | Seated dumbbell curl | biceps | forearms | dumbbell | weight_reps | bicep
+std-incline-dumbbell-curl | *Incline dumbbell curl | biceps | forearms | dumbbell | weight_reps | bicep
+std-spider-curl | Spider curl | biceps | forearms | dumbbell | weight_reps | chest-supported curl, prone incline curl, bicep
+std-ez-bar-spider-curl | EZ-bar spider curl | biceps | forearms | ez_bar | weight_reps | bicep
+std-concentration-curl | Concentration curl | biceps | forearms | dumbbell | weight_reps | bicep
+std-preacher-curl | *Preacher curl | biceps | forearms | ez_bar | weight_reps | ez-bar, bicep
+std-barbell-preacher-curl | Barbell preacher curl | biceps | forearms | barbell | weight_reps | bicep
+std-dumbbell-preacher-curl | Dumbbell preacher curl | biceps | forearms | dumbbell | weight_reps | one-arm, bicep
+std-machine-preacher-curl | *Machine preacher curl | biceps | forearms | machine | weight_reps | bicep
+std-machine-biceps-curl | Machine biceps curl | biceps | forearms | machine | weight_reps | bicep
+std-plate-loaded-preacher-curl | Plate-loaded preacher curl | biceps | forearms | plate_loaded | weight_reps | bicep
+std-hammer-curl | *Hammer curl | biceps | forearms | dumbbell | weight_reps | neutral grip, bicep, brachialis
+std-cross-body-hammer-curl | Cross-body hammer curl | biceps | forearms | dumbbell | weight_reps | pinwheel curl, bicep, brachialis
+std-incline-hammer-curl | Incline hammer curl | biceps | forearms | dumbbell | weight_reps | bicep
+std-preacher-hammer-curl | Preacher hammer curl | biceps | forearms | dumbbell | weight_reps | bicep
+std-rope-hammer-curl | Rope hammer curl | biceps | forearms | cable | weight_reps | cable hammer curl, bicep
+std-cable-curl | *Cable curl | biceps | forearms | cable | weight_reps | bicep
+std-one-arm-cable-curl | One-arm cable curl | biceps | forearms | cable | weight_reps | single arm, bicep
+std-behind-the-back-cable-curl | *Behind-the-back cable curl | biceps | forearms | cable | weight_reps | bayesian curl, bicep
+std-high-cable-curl | High cable curl | biceps | forearms | cable | weight_reps | overhead cable curl, bicep
+std-cable-preacher-curl | Cable preacher curl | biceps | forearms | cable | weight_reps | bicep
+std-lying-cable-curl | Lying cable curl | biceps | forearms | cable | weight_reps | bicep
+std-zottman-curl | Zottman curl | biceps | forearms | dumbbell | weight_reps | bicep
+std-waiter-curl | Waiter curl | biceps | forearms | dumbbell | weight_reps | bicep
+std-kettlebell-curl | Kettlebell curl | biceps | forearms | kettlebell | weight_reps | bicep
+std-band-curl | Band curl | biceps | forearms | band | weight_reps | bicep
+std-ring-curl | Ring curl | biceps | forearms, abs | other | bodyweight_reps | suspended curl, trx, bicep
+std-barbell-wrist-curl | Barbell wrist curl | forearms |  | barbell | weight_reps | palms up
+std-dumbbell-wrist-curl | Dumbbell wrist curl | forearms |  | dumbbell | weight_reps | palms up
+std-cable-wrist-curl | Cable wrist curl | forearms |  | cable | weight_reps |
+std-behind-the-back-wrist-curl | Behind-the-back wrist curl | forearms |  | barbell | weight_reps |
+std-reverse-barbell-wrist-curl | Reverse barbell wrist curl | forearms |  | barbell | weight_reps | wrist extension, palms down
+std-reverse-dumbbell-wrist-curl | Reverse dumbbell wrist curl | forearms |  | dumbbell | weight_reps | wrist extension, palms down
+std-reverse-barbell-curl | *Reverse barbell curl | forearms | biceps | barbell | weight_reps | overhand
+std-reverse-ez-bar-curl | Reverse EZ-bar curl | forearms | biceps | ez_bar | weight_reps | overhand
+std-reverse-dumbbell-curl | Reverse dumbbell curl | forearms | biceps | dumbbell | weight_reps | overhand
+std-reverse-cable-curl | Reverse cable curl | forearms | biceps | cable | weight_reps | overhand
+std-wrist-roller | Wrist roller | forearms |  | other | weight_reps |
+std-finger-curl | Finger curl | forearms |  | barbell | weight_reps |
+std-gripper | Gripper | forearms |  | other | weight_reps | hand squeeze, grip
+std-plate-pinch | Plate pinch | forearms |  | other | time | grip
+std-dead-hang | Dead hang | forearms | lats | bodyweight | time | grip
+std-farmers-carry | *Farmer's carry | forearms | traps, abs, glutes | dumbbell | distance_time | farmer's walk, farmers
+std-suitcase-carry | Suitcase carry | forearms | obliques, traps, glutes | dumbbell | distance_time | loaded carry
+std-dumbbell-pronation-and-supination | Dumbbell pronation and supination | forearms |  | dumbbell | weight_reps | wrist rotation
+std-pull-up | *Pull-up | lats | upper_back, biceps, forearms | bodyweight | bodyweight_reps | pullup, weighted pull-up
+std-chin-up | *Chin-up | lats | biceps, upper_back, forearms | bodyweight | bodyweight_reps | chinup, weighted chin-up, underhand
+std-neutral-grip-pull-up | Neutral-grip pull-up | lats | upper_back, biceps, forearms | bodyweight | bodyweight_reps | pullup, hammer grip, v-bar
+std-wide-grip-pull-up | Wide-grip pull-up | lats | upper_back, biceps, forearms | bodyweight | bodyweight_reps | pullup
+std-assisted-pull-up | Assisted pull-up | lats | upper_back, biceps, forearms | machine | bodyweight_reps | pullup
+std-assisted-chin-up | Assisted chin-up | lats | biceps, upper_back, forearms | machine | bodyweight_reps | chinup
+std-band-assisted-pull-up | Band-assisted pull-up | lats | upper_back, biceps, forearms | band | bodyweight_reps | pullup
+std-scapular-pull-up | Scapular pull-up | lats | traps, upper_back | bodyweight | bodyweight_reps | scap pull-up
+std-one-arm-chin-up | One-arm chin-up | lats | biceps, upper_back, forearms | bodyweight | bodyweight_reps | single arm
+std-muscle-up | Muscle-up | lats | chest, triceps, upper_back, biceps | bodyweight | bodyweight_reps |
+std-lat-pulldown | *Lat pulldown | lats | upper_back, biceps | cable | weight_reps | wide-grip, pull-down
+std-close-grip-lat-pulldown | Close-grip lat pulldown | lats | upper_back, biceps | cable | weight_reps | v-bar, pull-down
+std-neutral-grip-lat-pulldown | Neutral-grip lat pulldown | lats | upper_back, biceps | cable | weight_reps | pull-down, mag grip
+std-reverse-grip-lat-pulldown | Reverse-grip lat pulldown | lats | biceps, upper_back | cable | weight_reps | underhand, supinated, pull-down
+std-one-arm-lat-pulldown | *One-arm lat pulldown | lats | upper_back, biceps | cable | weight_reps | single arm, half-kneeling, pull-down
+std-behind-the-neck-lat-pulldown | Behind-the-neck lat pulldown | lats | upper_back, biceps | cable | weight_reps | pull-down
+std-machine-lat-pulldown | Machine lat pulldown | lats | upper_back, biceps | machine | weight_reps | pull-down
+std-plate-loaded-lat-pulldown | Plate-loaded lat pulldown | lats | upper_back, biceps | plate_loaded | weight_reps | hammer strength, iso-lateral, pull-down
+std-straight-arm-pulldown | *Straight-arm pulldown | lats | triceps, rear_delts | cable | weight_reps | lat prayer, cable pullover, pull-down
+std-rope-straight-arm-pulldown | Rope straight-arm pulldown | lats | triceps, rear_delts | cable | weight_reps | lat prayer, cable pullover
+std-machine-pullover | Machine pullover | lats | chest, triceps | machine | weight_reps | nautilus
+std-barbell-pullover | Barbell pullover | lats | chest, triceps | barbell | weight_reps |
+std-one-arm-cable-row | One-arm cable row | lats | upper_back, biceps, rear_delts | cable | weight_reps | single arm, lat row
+std-band-lat-pulldown | Band lat pulldown | lats | upper_back, biceps | band | weight_reps | pull-down
+std-rope-climb | Rope climb | lats | biceps, forearms, upper_back | other | distance_time |
+std-barbell-row | *Barbell row | upper_back | lats, biceps, rear_delts, lower_back | barbell | weight_reps | bent-over row, bor
+std-pendlay-row | Pendlay row | upper_back | lats, biceps, rear_delts, lower_back | barbell | weight_reps | dead stop row
+std-yates-row | Yates row | upper_back | lats, biceps, traps, lower_back | barbell | weight_reps | underhand row
+std-reverse-grip-barbell-row | Reverse-grip barbell row | upper_back | lats, biceps, lower_back | barbell | weight_reps | underhand, bent-over
+std-seal-row | Seal row | upper_back | lats, biceps, rear_delts | barbell | weight_reps | bench pull, lying row
+std-dumbbell-row | *Dumbbell row | upper_back | lats, biceps, rear_delts | dumbbell | weight_reps | one-arm, single arm
+std-two-arm-dumbbell-row | Two-arm dumbbell row | upper_back | lats, biceps, rear_delts, lower_back | dumbbell | weight_reps | bent-over
+std-chest-supported-dumbbell-row | *Chest-supported dumbbell row | upper_back | lats, biceps, rear_delts | dumbbell | weight_reps | incline row
+std-kroc-row | Kroc row | upper_back | lats, biceps, forearms, traps | dumbbell | weight_reps |
+std-renegade-row | Renegade row | upper_back | lats, biceps, abs, obliques | dumbbell | weight_reps |
+std-t-bar-row | *T-bar row | upper_back | lats, biceps, rear_delts, lower_back | plate_loaded | weight_reps | tbar
+std-landmine-row | Landmine row | upper_back | lats, biceps, rear_delts, lower_back | barbell | weight_reps | t-bar row
+std-meadows-row | Meadows row | upper_back | lats, biceps, rear_delts | barbell | weight_reps | one-arm landmine row
+std-chest-supported-t-bar-row | *Chest-supported T-bar row | upper_back | lats, biceps, rear_delts | plate_loaded | weight_reps | lying t-bar row
+std-seated-cable-row | *Seated cable row | upper_back | lats, biceps, rear_delts | cable | weight_reps | close-grip, v-bar, low row
+std-wide-grip-seated-cable-row | Wide-grip seated cable row | upper_back | lats, biceps, rear_delts | cable | weight_reps |
+std-machine-row | *Machine row | upper_back | lats, biceps, rear_delts | machine | weight_reps | seated row, chest-supported row
+std-plate-loaded-row | Plate-loaded row | upper_back | lats, biceps, rear_delts | plate_loaded | weight_reps | hammer strength, iso-lateral, low row, chest-supported row
+std-plate-loaded-high-row | Plate-loaded high row | upper_back | lats, biceps, rear_delts | plate_loaded | weight_reps | hammer strength, iso-lateral
+std-smith-machine-row | Smith machine row | upper_back | lats, biceps, rear_delts, lower_back | smith_machine | weight_reps | bent-over row
+std-kettlebell-row | Kettlebell row | upper_back | lats, biceps, rear_delts | kettlebell | weight_reps |
+std-inverted-row | Inverted row | upper_back | lats, biceps, rear_delts | bodyweight | bodyweight_reps | bodyweight row, australian pull-up
+std-ring-row | Ring row | upper_back | lats, biceps, rear_delts | other | bodyweight_reps | suspended row, trx
+std-band-row | Band row | upper_back | lats, biceps, rear_delts | band | weight_reps |
+std-kelso-shrug | Kelso shrug | upper_back | traps, rear_delts | dumbbell | weight_reps | middle back shrug, chest-supported shrug
+std-prone-y-raise | Prone Y raise | upper_back | traps, side_delts | dumbbell | weight_reps |
+std-barbell-shrug | *Barbell shrug | traps | forearms | barbell | weight_reps |
+std-behind-the-back-barbell-shrug | Behind-the-back barbell shrug | traps | forearms | barbell | weight_reps |
+std-dumbbell-shrug | *Dumbbell shrug | traps | forearms | dumbbell | weight_reps |
+std-trap-bar-shrug | Trap bar shrug | traps | forearms | trap_bar | weight_reps | hex bar
+std-smith-machine-shrug | Smith machine shrug | traps | forearms | smith_machine | weight_reps |
+std-cable-shrug | Cable shrug | traps | forearms | cable | weight_reps |
+std-machine-shrug | Machine shrug | traps | forearms | machine | weight_reps |
+std-plate-loaded-shrug | Plate-loaded shrug | traps | forearms | plate_loaded | weight_reps | leverage shrug
+std-overhead-shrug | Overhead shrug | traps | side_delts | barbell | weight_reps |
+std-snatch-grip-high-pull | Snatch-grip high pull | traps | side_delts, upper_back, glutes, hamstrings | barbell | weight_reps |
+std-clean-high-pull | Clean high pull | traps | side_delts, upper_back, glutes, quads | barbell | weight_reps |
+std-overhead-carry | Overhead carry | traps | front_delts, side_delts, abs | dumbbell | distance_time | waiter carry
+std-yoke-carry | Yoke carry | traps | abs, quads, glutes, upper_back | other | distance_time | yoke walk, strongman
+std-back-extension | *Back extension | lower_back | glutes, hamstrings | bodyweight | bodyweight_reps | hyperextension, 45 degree
+std-machine-back-extension | Machine back extension | lower_back | glutes | machine | weight_reps | lower back machine
+std-superman | Superman | lower_back | glutes | bodyweight | bodyweight_reps |
+std-bird-dog | Bird dog | lower_back | abs, glutes | bodyweight | bodyweight_reps |
+std-reverse-hyperextension | Reverse hyperextension | lower_back | glutes, hamstrings | plate_loaded | weight_reps | reverse hyper
+std-jefferson-curl | Jefferson curl | lower_back | hamstrings | barbell | weight_reps |
+std-seated-good-morning | Seated good morning | lower_back | glutes, hamstrings | barbell | weight_reps |
+std-atlas-stone-load | Atlas stone load | lower_back | glutes, hamstrings, quads, upper_back, biceps | other | weight_reps | strongman
+std-sandbag-load | Sandbag load | lower_back | glutes, hamstrings, quads, upper_back, biceps | other | weight_reps | sandbag to shoulder, strongman
+std-cable-crunch | *Cable crunch | abs | obliques | cable | weight_reps | kneeling, rope crunch
+std-machine-crunch | *Machine crunch | abs | obliques | machine | weight_reps | ab machine
+std-crunch | Crunch | abs | obliques | bodyweight | bodyweight_reps |
+std-decline-crunch | Decline crunch | abs | obliques | bodyweight | bodyweight_reps |
+std-exercise-ball-crunch | Exercise ball crunch | abs | obliques | other | bodyweight_reps | swiss ball, stability ball
+std-reverse-crunch | Reverse crunch | abs | obliques | bodyweight | bodyweight_reps |
+std-sit-up | Sit-up | abs | obliques, hip_flexors | bodyweight | bodyweight_reps | situp
+std-decline-sit-up | Decline sit-up | abs | obliques, hip_flexors | bodyweight | bodyweight_reps | situp
+std-jackknife-sit-up | Jackknife sit-up | abs | hip_flexors | bodyweight | bodyweight_reps | v-up
+std-tuck-crunch | Tuck crunch | abs | hip_flexors | bodyweight | bodyweight_reps |
+std-hanging-leg-raise | *Hanging leg raise | abs | hip_flexors, obliques, forearms | bodyweight | bodyweight_reps | toes to bar
+std-hanging-knee-raise | Hanging knee raise | abs | hip_flexors, obliques, forearms | bodyweight | bodyweight_reps |
+std-captains-chair-leg-raise | Captain's chair leg raise | abs | hip_flexors, obliques | bodyweight | bodyweight_reps | parallel bars, knee raise, roman chair
+std-lying-leg-raise | Lying leg raise | abs | hip_flexors | bodyweight | bodyweight_reps |
+std-flutter-kick | Flutter kick | abs | hip_flexors | bodyweight | time |
+std-ab-wheel-rollout | *Ab wheel rollout | abs | lats, obliques | other | bodyweight_reps | ab roller
+std-barbell-rollout | Barbell rollout | abs | lats, obliques | barbell | bodyweight_reps |
+std-ring-fallout | Ring fallout | abs | lats, obliques | other | bodyweight_reps | suspended fallout, trx
+std-plank | *Plank | abs | obliques, glutes | bodyweight | time |
+std-weighted-plank | Weighted plank | abs | obliques, glutes | other | time |
+std-hollow-hold | Hollow hold | abs | hip_flexors | bodyweight | time |
+std-l-sit | L-sit | abs | hip_flexors, triceps | bodyweight | time |
+std-dead-bug | Dead bug | abs | hip_flexors, obliques | bodyweight | bodyweight_reps |
+std-bicycle-crunch | Bicycle crunch | abs | obliques, hip_flexors | bodyweight | bodyweight_reps |
+std-dragon-flag | Dragon flag | abs | obliques, lats | bodyweight | bodyweight_reps |
+std-mountain-climber | Mountain climber | abs | hip_flexors, front_delts | bodyweight | time |
+std-turkish-get-up | Turkish get-up | abs | front_delts, obliques, glutes, quads | kettlebell | weight_reps |
+std-side-plank | Side plank | obliques | abs, abductors | bodyweight | time |
+std-copenhagen-plank | Copenhagen plank | obliques | adductors, abs | bodyweight | time |
+std-russian-twist | Russian twist | obliques | abs | other | weight_reps | medicine ball, plate twist
+std-cable-woodchop | *Cable woodchop | obliques | abs | cable | weight_reps | wood chop
+std-low-to-high-cable-woodchop | Low-to-high cable woodchop | obliques | abs | cable | weight_reps | cable lift, wood chop
+std-pallof-press | *Pallof press | obliques | abs | cable | weight_reps | anti-rotation
+std-band-pallof-press | Band Pallof press | obliques | abs | band | weight_reps | anti-rotation
+std-dumbbell-side-bend | Dumbbell side bend | obliques | abs | dumbbell | weight_reps |
+std-cable-side-bend | Cable side bend | obliques | abs | cable | weight_reps |
+std-machine-torso-rotation | Machine torso rotation | obliques | abs | machine | weight_reps | rotary torso
+std-landmine-rotation | Landmine rotation | obliques | abs, front_delts | barbell | weight_reps | landmine 180
+std-oblique-crunch | Oblique crunch | obliques | abs | bodyweight | bodyweight_reps | side crunch
+std-hanging-oblique-raise | Hanging oblique raise | obliques | abs, hip_flexors | bodyweight | bodyweight_reps |
+std-kettlebell-windmill | Kettlebell windmill | obliques | front_delts, hamstrings, glutes | kettlebell | weight_reps |
+std-medicine-ball-rotational-throw | Medicine ball rotational throw | obliques | abs | other | weight_reps | med ball
+std-cable-hip-flexion | Cable hip flexion | hip_flexors | abs | cable | weight_reps | standing knee raise
+std-band-hip-flexion | Band hip flexion | hip_flexors | abs | band | weight_reps | psoas march
+std-machine-hip-flexion | Machine hip flexion | hip_flexors | abs | machine | weight_reps | multi-hip
+std-weighted-knee-raise | Weighted knee raise | hip_flexors | abs | kettlebell | weight_reps |
+std-barbell-squat | *Barbell squat | quads | glutes, adductors, lower_back | barbell | weight_reps | back squat, high bar
+std-low-bar-squat | Low-bar squat | quads | glutes, adductors, hamstrings, lower_back | barbell | weight_reps | powerlifting squat, back squat
+std-front-squat | *Front squat | quads | glutes, adductors, upper_back | barbell | weight_reps |
+std-paused-squat | Paused squat | quads | glutes, adductors, lower_back | barbell | weight_reps | pause squat
+std-tempo-squat | Tempo squat | quads | glutes, adductors, lower_back | barbell | weight_reps |
+std-box-squat | Box squat | quads | glutes, adductors, hamstrings, lower_back | barbell | weight_reps |
+std-pin-squat | Pin squat | quads | glutes, adductors, lower_back | barbell | weight_reps | anderson squat
+std-safety-bar-squat | Safety bar squat | quads | glutes, adductors, upper_back, lower_back | barbell | weight_reps | ssb
+std-heel-elevated-squat | Heel-elevated squat | quads | glutes, adductors | barbell | weight_reps | cyclist squat
+std-zercher-squat | Zercher squat | quads | glutes, adductors, upper_back, abs | barbell | weight_reps |
+std-overhead-squat | Overhead squat | quads | glutes, adductors, front_delts, upper_back | barbell | weight_reps |
+std-barbell-hack-squat | Barbell hack squat | quads | glutes, hamstrings, forearms | barbell | weight_reps |
+std-belt-squat | Belt squat | quads | glutes, adductors | plate_loaded | weight_reps |
+std-goblet-squat | *Goblet squat | quads | glutes, adductors, abs | dumbbell | weight_reps | kettlebell
+std-dumbbell-squat | Dumbbell squat | quads | glutes, adductors | dumbbell | weight_reps |
+std-double-kettlebell-front-squat | Double kettlebell front squat | quads | glutes, adductors, abs | kettlebell | weight_reps |
+std-smith-machine-squat | Smith machine squat | quads | glutes, adductors | smith_machine | weight_reps |
+std-smith-machine-front-squat | Smith machine front squat | quads | glutes, adductors | smith_machine | weight_reps |
+std-hack-squat | *Hack squat | quads | glutes, adductors | plate_loaded | weight_reps | hack squat machine
+std-reverse-hack-squat | Reverse hack squat | quads | glutes, adductors | plate_loaded | weight_reps |
+std-pendulum-squat | Pendulum squat | quads | glutes, adductors | plate_loaded | weight_reps |
+std-v-squat | V-squat | quads | glutes, adductors | plate_loaded | weight_reps | super squat
+std-leg-press | *Leg press | quads | glutes, adductors | plate_loaded | weight_reps | 45 degree, sled
+std-machine-leg-press | Machine leg press | quads | glutes, adductors | machine | weight_reps | seated, horizontal
+std-single-leg-press | Single-leg press | quads | glutes, adductors | plate_loaded | weight_reps | one-leg, single leg leg press
+std-leg-extension | *Leg extension | quads |  | machine | weight_reps | quad extension
+std-single-leg-extension | Single-leg extension | quads |  | machine | weight_reps | one-leg, single leg leg extension
+std-plate-loaded-leg-extension | Plate-loaded leg extension | quads |  | plate_loaded | weight_reps | quad extension
+std-dumbbell-bulgarian-split-squat | *Dumbbell Bulgarian split squat | quads | glutes, adductors | dumbbell | weight_reps | rear foot elevated split squat, rfess, bss
+std-barbell-bulgarian-split-squat | Barbell Bulgarian split squat | quads | glutes, adductors | barbell | weight_reps | rear foot elevated split squat, bss
+std-smith-machine-bulgarian-split-squat | Smith machine Bulgarian split squat | quads | glutes, adductors | smith_machine | weight_reps | rear foot elevated split squat, bss
+std-bodyweight-bulgarian-split-squat | Bodyweight Bulgarian split squat | quads | glutes, adductors | bodyweight | bodyweight_reps | rear foot elevated split squat, bss
+std-dumbbell-split-squat | Dumbbell split squat | quads | glutes, adductors | dumbbell | weight_reps |
+std-barbell-split-squat | Barbell split squat | quads | glutes, adductors | barbell | weight_reps |
+std-smith-machine-split-squat | Smith machine split squat | quads | glutes, adductors | smith_machine | weight_reps |
+std-dumbbell-walking-lunge | *Dumbbell walking lunge | quads | glutes, adductors, hamstrings | dumbbell | weight_reps | lunges
+std-barbell-walking-lunge | Barbell walking lunge | quads | glutes, adductors, hamstrings | barbell | weight_reps | lunges
+std-dumbbell-lunge | Dumbbell lunge | quads | glutes, adductors | dumbbell | weight_reps | forward lunge
+std-barbell-lunge | Barbell lunge | quads | glutes, adductors | barbell | weight_reps | forward lunge
+std-bodyweight-lunge | Bodyweight lunge | quads | glutes, adductors | bodyweight | bodyweight_reps | walking lunge
+std-barbell-step-up | Barbell step-up | quads | glutes, adductors | barbell | weight_reps |
+std-dumbbell-step-up | Dumbbell step-up | quads | glutes, adductors | dumbbell | weight_reps |
+std-step-down | Step-down | quads | glutes, abductors | bodyweight | bodyweight_reps | lateral step-down, heel tap
+std-bodyweight-squat | Bodyweight squat | quads | glutes, adductors | bodyweight | bodyweight_reps | air squat
+std-pistol-squat | Pistol squat | quads | glutes, adductors | bodyweight | bodyweight_reps | single-leg squat
+std-shrimp-squat | Shrimp squat | quads | glutes, adductors | bodyweight | bodyweight_reps | single-leg squat
+std-sissy-squat | Sissy squat | quads |  | bodyweight | bodyweight_reps |
+std-reverse-nordic-curl | Reverse Nordic curl | quads | hip_flexors | bodyweight | bodyweight_reps |
+std-spanish-squat | Spanish squat | quads | glutes | band | weight_reps |
+std-wall-sit | Wall sit | quads | glutes | bodyweight | time |
+std-terminal-knee-extension | Terminal knee extension | quads |  | band | weight_reps | tke
+std-barbell-thruster | Barbell thruster | quads | glutes, front_delts, triceps | barbell | weight_reps |
+std-dumbbell-thruster | Dumbbell thruster | quads | glutes, front_delts, triceps | dumbbell | weight_reps |
+std-kettlebell-thruster | Kettlebell thruster | quads | glutes, front_delts, triceps | kettlebell | weight_reps |
+std-wall-ball | Wall ball | quads | glutes, front_delts, triceps | other | weight_reps |
+std-jump-squat | Jump squat | quads | glutes, calves | bodyweight | bodyweight_reps | plyometric
+std-box-jump | Box jump | quads | glutes, calves, hamstrings | bodyweight | bodyweight_reps | plyometric
+std-broad-jump | Broad jump | quads | glutes, calves, hamstrings | bodyweight | bodyweight_reps | standing long jump, plyometric
+std-depth-jump | Depth jump | quads | glutes, calves | bodyweight | bodyweight_reps | plyometric
+std-split-jump | Split jump | quads | glutes, calves, adductors | bodyweight | bodyweight_reps | jumping lunge, plyometric
+std-sled-push | Sled push | quads | glutes, calves | other | distance_time | prowler
+std-backward-sled-drag | Backward sled drag | quads | calves | other | distance_time | reverse sled pull
+std-burpee | Burpee | quads | chest, front_delts, triceps, abs | bodyweight | bodyweight_reps | burpees
+std-romanian-deadlift | *Romanian deadlift | hamstrings | glutes, lower_back, forearms | barbell | weight_reps | rdl
+std-dumbbell-romanian-deadlift | *Dumbbell Romanian deadlift | hamstrings | glutes, lower_back, forearms | dumbbell | weight_reps | rdl
+std-single-leg-romanian-deadlift | Single-leg Romanian deadlift | hamstrings | glutes, lower_back, abductors | dumbbell | weight_reps | rdl, one-leg, b-stance
+std-smith-machine-romanian-deadlift | Smith machine Romanian deadlift | hamstrings | glutes, lower_back | smith_machine | weight_reps | rdl
+std-cable-romanian-deadlift | Cable Romanian deadlift | hamstrings | glutes, lower_back | cable | weight_reps | rdl
+std-kettlebell-romanian-deadlift | Kettlebell Romanian deadlift | hamstrings | glutes, lower_back, forearms | kettlebell | weight_reps | rdl
+std-stiff-leg-deadlift | Stiff-leg deadlift | hamstrings | glutes, lower_back, forearms | barbell | weight_reps | sldl, straight-leg
+std-dumbbell-stiff-leg-deadlift | Dumbbell stiff-leg deadlift | hamstrings | glutes, lower_back, forearms | dumbbell | weight_reps | sldl, straight-leg
+std-lying-leg-curl | *Lying leg curl | hamstrings | calves | machine | weight_reps | hamstring curl, prone
+std-seated-leg-curl | *Seated leg curl | hamstrings | calves | machine | weight_reps | hamstring curl
+std-single-leg-curl | Single-leg curl | hamstrings | calves | machine | weight_reps | one-leg, standing leg curl, hamstring curl
+std-plate-loaded-leg-curl | Plate-loaded leg curl | hamstrings | calves | plate_loaded | weight_reps | hamstring curl
+std-cable-leg-curl | Cable leg curl | hamstrings | calves | cable | weight_reps | hamstring curl
+std-dumbbell-leg-curl | Dumbbell leg curl | hamstrings | calves | dumbbell | weight_reps | hamstring curl
+std-band-leg-curl | Band leg curl | hamstrings | calves | band | weight_reps | hamstring curl
+std-exercise-ball-leg-curl | Exercise ball leg curl | hamstrings | glutes, calves | other | bodyweight_reps | swiss ball, hamstring curl
+std-sliding-leg-curl | Sliding leg curl | hamstrings | glutes, calves | other | bodyweight_reps | slider, hamstring curl
+std-nordic-curl | Nordic curl | hamstrings | calves, glutes | bodyweight | bodyweight_reps | nordic hamstring curl
+std-glute-ham-raise | Glute-ham raise | hamstrings | glutes, calves, lower_back | bodyweight | bodyweight_reps | ghr
+std-good-morning | *Good morning | hamstrings | glutes, lower_back | barbell | weight_reps |
+std-safety-bar-good-morning | Safety bar good morning | hamstrings | glutes, lower_back | barbell | weight_reps | ssb
+std-band-good-morning | Band good morning | hamstrings | glutes, lower_back | band | weight_reps |
+std-deadlift | *Deadlift | glutes | hamstrings, quads, lower_back, upper_back, traps, forearms | barbell | weight_reps | conventional deadlift, dl
+std-sumo-deadlift | *Sumo deadlift | glutes | adductors, quads, hamstrings, lower_back, traps, forearms | barbell | weight_reps | dl
+std-trap-bar-deadlift | *Trap bar deadlift | glutes | quads, hamstrings, lower_back, traps, forearms | trap_bar | weight_reps | hex bar, dl
+std-deficit-deadlift | Deficit deadlift | glutes | hamstrings, quads, lower_back, upper_back, traps, forearms | barbell | weight_reps | dl
+std-paused-deadlift | Paused deadlift | glutes | hamstrings, quads, lower_back, upper_back, traps, forearms | barbell | weight_reps | pause deadlift, dl
+std-snatch-grip-deadlift | Snatch-grip deadlift | glutes | hamstrings, quads, lower_back, upper_back, traps, forearms | barbell | weight_reps | dl
+std-rack-pull | Rack pull | glutes | hamstrings, lower_back, upper_back, traps, forearms | barbell | weight_reps | block pull
+std-dumbbell-deadlift | Dumbbell deadlift | glutes | hamstrings, quads, lower_back, forearms | dumbbell | weight_reps | dl
+std-kettlebell-deadlift | Kettlebell deadlift | glutes | hamstrings, quads, lower_back, forearms | kettlebell | weight_reps | dl
+std-barbell-hip-thrust | *Barbell hip thrust | glutes | hamstrings, quads | barbell | weight_reps |
+std-machine-hip-thrust | *Machine hip thrust | glutes | hamstrings, quads | plate_loaded | weight_reps | glute drive
+std-smith-machine-hip-thrust | Smith machine hip thrust | glutes | hamstrings, quads | smith_machine | weight_reps |
+std-dumbbell-hip-thrust | Dumbbell hip thrust | glutes | hamstrings, quads | dumbbell | weight_reps |
+std-single-leg-hip-thrust | Single-leg hip thrust | glutes | hamstrings, quads | bodyweight | bodyweight_reps | one-leg
+std-barbell-glute-bridge | Barbell glute bridge | glutes | hamstrings | barbell | weight_reps |
+std-glute-bridge | Glute bridge | glutes | hamstrings | bodyweight | bodyweight_reps | hip bridge
+std-single-leg-glute-bridge | Single-leg glute bridge | glutes | hamstrings | bodyweight | bodyweight_reps | one-leg
+std-frog-pump | Frog pump | glutes | abductors | bodyweight | bodyweight_reps |
+std-cable-pull-through | *Cable pull-through | glutes | hamstrings, lower_back | cable | weight_reps |
+std-cable-glute-kickback | *Cable glute kickback | glutes | hamstrings | cable | weight_reps | hip extension
+std-machine-glute-kickback | Machine glute kickback | glutes | hamstrings | machine | weight_reps | hip extension, donkey kick
+std-bodyweight-glute-kickback | Bodyweight glute kickback | glutes | hamstrings | bodyweight | bodyweight_reps | donkey kick, quadruped hip extension
+std-band-glute-kickback | Band glute kickback | glutes | hamstrings | band | weight_reps | hip extension
+std-kettlebell-swing | *Kettlebell swing | glutes | hamstrings, lower_back, forearms | kettlebell | weight_reps | kb swing
+std-one-arm-kettlebell-swing | One-arm kettlebell swing | glutes | hamstrings, lower_back, forearms, obliques | kettlebell | weight_reps | single arm, kb swing
+std-dumbbell-reverse-lunge | *Dumbbell reverse lunge | glutes | quads, adductors, hamstrings | dumbbell | weight_reps | rear lunge
+std-barbell-reverse-lunge | Barbell reverse lunge | glutes | quads, adductors, hamstrings | barbell | weight_reps | rear lunge
+std-smith-machine-reverse-lunge | Smith machine reverse lunge | glutes | quads, adductors, hamstrings | smith_machine | weight_reps | rear lunge, deficit
+std-curtsy-lunge | Curtsy lunge | glutes | quads, abductors, adductors | dumbbell | weight_reps |
+std-power-clean | Power clean | glutes | hamstrings, quads, traps, upper_back | barbell | weight_reps | olympic
+std-hang-power-clean | Hang power clean | glutes | hamstrings, quads, traps, upper_back | barbell | weight_reps | olympic
+std-clean | Clean | glutes | quads, hamstrings, traps, upper_back | barbell | weight_reps | squat clean, olympic
+std-hang-clean | Hang clean | glutes | quads, hamstrings, traps, upper_back | barbell | weight_reps | olympic
+std-clean-and-jerk | Clean and jerk | glutes | quads, hamstrings, front_delts, triceps, traps | barbell | weight_reps | olympic
+std-clean-and-press | Clean and press | glutes | quads, hamstrings, front_delts, triceps, traps | barbell | weight_reps |
+std-clean-pull | Clean pull | glutes | hamstrings, quads, traps, upper_back | barbell | weight_reps | olympic
+std-snatch | Snatch | glutes | quads, hamstrings, traps, upper_back, side_delts | barbell | weight_reps | squat snatch, olympic
+std-power-snatch | Power snatch | glutes | hamstrings, quads, traps, upper_back, side_delts | barbell | weight_reps | olympic
+std-hang-snatch | Hang snatch | glutes | hamstrings, quads, traps, upper_back, side_delts | barbell | weight_reps | olympic
+std-dumbbell-snatch | Dumbbell snatch | glutes | hamstrings, quads, traps, side_delts | dumbbell | weight_reps | one-arm
+std-dumbbell-clean-and-press | Dumbbell clean and press | glutes | hamstrings, quads, front_delts, triceps, traps | dumbbell | weight_reps |
+std-kettlebell-clean | Kettlebell clean | glutes | hamstrings, quads, traps, forearms | kettlebell | weight_reps |
+std-kettlebell-clean-and-press | Kettlebell clean and press | glutes | hamstrings, quads, front_delts, triceps, traps | kettlebell | weight_reps |
+std-kettlebell-snatch | Kettlebell snatch | glutes | hamstrings, quads, traps, side_delts, forearms | kettlebell | weight_reps |
+std-tire-flip | Tire flip | glutes | quads, hamstrings, lower_back, upper_back, biceps | other | weight_reps | strongman
+std-medicine-ball-slam | Medicine ball slam | glutes | abs, lats, triceps | other | weight_reps | overhead slam, med ball
+std-machine-hip-adduction | *Machine hip adduction | adductors |  | machine | weight_reps | inner thigh, adductor machine
+std-cable-hip-adduction | Cable hip adduction | adductors |  | cable | weight_reps | inner thigh
+std-band-hip-adduction | Band hip adduction | adductors |  | band | weight_reps | inner thigh
+std-lateral-lunge | Lateral lunge | adductors | quads, glutes | dumbbell | weight_reps | side lunge
+std-cossack-squat | Cossack squat | adductors | quads, glutes | bodyweight | bodyweight_reps |
+std-sumo-squat | Sumo squat | adductors | quads, glutes | dumbbell | weight_reps | plie squat, wide stance
+std-machine-hip-abduction | *Machine hip abduction | abductors | glutes | machine | weight_reps | outer thigh, abductor machine
+std-cable-hip-abduction | Cable hip abduction | abductors | glutes | cable | weight_reps | outer thigh
+std-band-lateral-walk | Band lateral walk | abductors | glutes | band | weight_reps | monster walk
+std-band-hip-abduction | Band hip abduction | abductors | glutes | band | weight_reps | clamshell, outer thigh
+std-side-lying-leg-raise | Side-lying leg raise | abductors | glutes | bodyweight | bodyweight_reps | outer thigh
+std-fire-hydrant | Fire hydrant | abductors | glutes | bodyweight | bodyweight_reps |
+std-standing-calf-raise | *Standing calf raise | calves |  | machine | weight_reps | calves
+std-seated-calf-raise | *Seated calf raise | calves |  | plate_loaded | weight_reps | calves, soleus
+std-leg-press-calf-raise | *Leg press calf raise | calves |  | plate_loaded | weight_reps | calf press, calves
+std-smith-machine-calf-raise | Smith machine calf raise | calves |  | smith_machine | weight_reps | calves
+std-barbell-calf-raise | Barbell calf raise | calves |  | barbell | weight_reps | calves
+std-seated-barbell-calf-raise | Seated barbell calf raise | calves |  | barbell | weight_reps | calves, soleus
+std-dumbbell-calf-raise | Dumbbell calf raise | calves |  | dumbbell | weight_reps | standing, calves
+std-single-leg-calf-raise | Single-leg calf raise | calves |  | bodyweight | bodyweight_reps | one-leg, calves
+std-single-leg-dumbbell-calf-raise | Single-leg dumbbell calf raise | calves |  | dumbbell | weight_reps | one-leg, calves
+std-bodyweight-calf-raise | Bodyweight calf raise | calves |  | bodyweight | bodyweight_reps | calves
+std-donkey-calf-raise | Donkey calf raise | calves |  | machine | weight_reps | calves
+std-machine-rotary-calf-raise | Machine rotary calf raise | calves |  | machine | weight_reps | seated calf extension, calves
+std-jump-rope | Jump rope | calves | shins, forearms | other | time | skipping, cardio
+std-pogo-jump | Pogo jump | calves | shins | bodyweight | bodyweight_reps | plyometric
+std-tibialis-raise | Tibialis raise | shins |  | bodyweight | bodyweight_reps | tib raise
+std-tibialis-bar-raise | Tibialis bar raise | shins |  | plate_loaded | weight_reps | tib bar raise
+std-band-ankle-dorsiflexion | Band ankle dorsiflexion | shins |  | band | weight_reps | tib raise
+std-neck-curl | Neck curl | neck |  | other | weight_reps | neck flexion, plate
+std-neck-extension | Neck extension | neck | traps | other | weight_reps | harness, plate
+std-side-neck-raise | Side neck raise | neck |  | other | weight_reps | lateral neck flexion
+std-machine-neck-extension | Machine neck extension | neck | traps | machine | weight_reps | 4-way neck
+std-machine-neck-flexion | Machine neck flexion | neck |  | machine | weight_reps | 4-way neck
+std-neck-bridge | Neck bridge | neck | traps | bodyweight | time | wrestler's bridge
+std-treadmill-run | *Treadmill run | quads | hamstrings, glutes, calves | machine | distance_time | running, jogging, cardio
+std-treadmill-walk | Treadmill walk | glutes | quads, hamstrings, calves | machine | distance_time | walking, incline walk, cardio
+std-outdoor-run | Outdoor run | quads | hamstrings, glutes, calves | bodyweight | distance_time | running, jogging, cardio
+std-outdoor-walk | Outdoor walk | glutes | quads, hamstrings, calves | bodyweight | distance_time | walking, hiking, cardio
+std-sprint | Sprint | hamstrings | quads, glutes, calves | bodyweight | distance_time | sprints, cardio
+std-ruck | Ruck | glutes | quads, hamstrings, calves, traps | other | distance_time | rucking, weighted walk, cardio
+std-exercise-bike | *Exercise bike | quads | glutes, hamstrings, calves | machine | distance_time | stationary bike, cycling, spin, cardio
+std-outdoor-bike-ride | Outdoor bike ride | quads | glutes, hamstrings, calves | other | distance_time | cycling, bicycle, cardio
+std-fan-bike | Fan bike | quads | glutes, hamstrings, front_delts, triceps | machine | distance_time | assault bike, air bike, cardio
+std-rowing-machine | Rowing machine | upper_back | lats, quads, glutes, hamstrings, biceps | machine | distance_time | erg, rower, cardio
+std-ski-machine | Ski machine | lats | triceps, abs, glutes | machine | distance_time | ski erg, cardio
+std-elliptical | Elliptical | quads | glutes, hamstrings, calves | machine | distance_time | cross trainer, cardio
+std-stair-climber | Stair climber | glutes | quads, calves | machine | time | stairmaster, step mill, cardio
+std-swim | Swim | lats | front_delts, triceps, upper_back | bodyweight | distance_time | swimming, cardio
+std-battle-ropes | Battle ropes | front_delts | side_delts, forearms, abs | other | time | battling ropes, cardio
+std-jumping-jacks | Jumping jacks | calves | side_delts, adductors | bodyweight | time | cardio

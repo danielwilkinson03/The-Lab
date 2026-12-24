@@ -1,7 +1,7 @@
 # The Lab
 Wellness and self-improvement app for diet and macro tracking, weightlifting, and habit-building. Native Android app; the test device is a Pixel 9 Pro. No other platform for now.
 
-Five tabs so far. Food can be logged: search (USDA foods, kept on the phone), barcode scanning, usual foods and meals, custom foods, recipes, quick add, copying and undo. Today shows what's left to eat, and so does a Home Screen widget. Bulk, cut and maintain phases set weekly targets. Weight works: weigh-ins, trend and chart. The Workouts and Habits tabs are placeholders. Storage, backup, restore and the sync to Claude's relay are built, but the relay is not online.
+Five tabs so far. Food can be logged: search (USDA foods, kept on the phone), barcode scanning, usual foods and meals, custom foods, recipes, quick add, copying and undo. Today shows what's left to eat, and so does a Home Screen widget. Bulk, cut and maintain phases set weekly targets. Weight works: weigh-ins, trend and chart. The Workouts tab has the exercise library; doing a workout is not built yet. The Habits tab is a placeholder. Storage, backup, restore and the sync to Claude's relay are built, but the relay is not online.
 
 Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 
@@ -17,10 +17,10 @@ Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 
 ## Layout
 - `app/`: the frame around everything: the tab bar, the Today and Settings screens, the inbox for Claude's suggestions, and the list of features in `MainActivity.kt`.
-- `core/`: what features share. `LabFeature` is the contract for a tab; `data/` holds everything the owner logs, and the sums shared by screens and Claude; `ui/` has the theme and the shared page, card, buttons, switch row, choice row, progress bar and number pad, plus `rememberSaved` for reading saved data in a screen. Build screens from these; `SampleScreensTest` shows them in use. Macro colors come from `LabTheme.macros`.
+- `core/`: what features share. `LabFeature` is the contract for a tab; `data/` holds everything the owner logs, and the sums shared by screens and Claude; `ui/` has the theme and the shared page, card, buttons, switch row, choice row, chips, progress bar and number pad, plus `rememberSaved` for reading saved data in a screen. Build screens from these; `SampleScreensTest` shows them in use. Macro colors come from `LabTheme.macros`.
 - `claude/`: the sync to the owner's relay and the Claude connection screen. `ClaudeSync` does the work, `Outgoing.kt` lists every field that may leave the phone, and `SyncJob` runs it in the background.
 - `core-testing/`: test helpers, including `saveScreenshot` and the Pixel 9 Pro screen size.
-- `feature/food`, `feature/weight`, `feature/workouts`, `feature/habits`: one module per tab. In `feature/food`, `library/` finds foods, `custom/` holds the owner's own foods and recipes, `log/` saves and shows what was eaten, and `today/` works out what's left for the Today screen and the widget; open its screens with the keys in `FoodScreens.kt` and `MyFoods.kt`, and make every change to the log through `FoodLog`, which gives each one an Undo. Features never depend on each other, so each can be built in its own branch.
+- `feature/food`, `feature/weight`, `feature/workouts`, `feature/habits`: one module per tab. In `feature/food`, `library/` finds foods, `custom/` holds the owner's own foods and recipes, `log/` saves and shows what was eaten, and `today/` works out what's left for the Today screen and the widget; open its screens with the keys in `FoodScreens.kt` and `MyFoods.kt`, and make every change to the log through `FoodLog`, which gives each one an Undo. In `feature/workouts` each piece has its own package. Features never depend on each other, so each can be built in its own branch.
 - `food-data/`: the script and word lists that make the food database in `feature/food/src/main/assets/`.
 - `build-logic/`: build settings shared by all modules. Package versions are in `gradle/libs.versions.toml`.
 - `docs/PRODUCT.md`: what this is for and how to settle a product question. Read before adding or changing a feature.
@@ -28,6 +28,7 @@ Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 - `docs/CLAUDE_CONNECTOR.md`: how Claude reads the app's data and proposes changes (the relay and the sync are built). Read before building saved data, sync or anything that uses Claude.
 - `docs/SAVED_DATA.md`: how to save and read data, and the steps for changing what is saved. Read before any feature that logs or shows something.
 - `docs/FOOD_DATA.md`: where food numbers come from and how to refresh them. Read before changing food search, barcode lookup or the food database.
+- `docs/WORKOUTS.md`: how the lifting pieces fit together, what they save, and the exercise list. Read before any lifting work.
 - `docs/SYNC_FORMAT.md`: the exact records, units and rounding shared by the app and the relay. Read before building saved data or sync, or changing how a number is worked out.
 - `relay/`: the small private server Claude reads from. `fixtures/` holds made-up data with its right answers, for the app's tests too. After changing `make_fixture.py`, run `python3 fixtures/make_fixture.py`.
 
@@ -40,10 +41,19 @@ Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 - Never rename or move a released widget class. Android would remove the widget from the owner's Home Screen.
 - To open a screen from a widget, use `openAppAt` and answer its link in the feature's `screenAt`.
 
+## Merging
+Finished pull requests line up and are checked at the same time, instead of each waiting for the one before.
+- Keep a pull request a draft while you work on it. When it's finished and reviewed, run `python3 scripts/merge_line.py join`. It merges main and every pull request already in the line into your branch. Run the tests, push, and mark yours ready, so that the next one lines up behind it.
+- When its checks pass, run `python3 scripts/merge_line.py merge <PR>`. It merges only if exactly what main would become has passed every check, so when a pull request ahead of yours lands first, yours needs no second run.
+- Never merge another way, and never squash: that hides which changes your branch already includes, and everyone behind has to start over.
+- Yours may pass before the ones ahead of it. Merge it anyway: they land with it.
+- If a pull request in the line needs a fix, push the fix, and tell the threads behind it to run `join` again. If it can't be fixed quickly, make it a draft again; those behind it must then rebuild their branch without it.
+- Push to a branch only when there is something to check. GitHub runs a limited number of jobs at once, and every push takes four.
+
 ## Releases
 - Every merge to `main` that passes is signed and published as a GitHub release. The phone installs it over the old version and keeps its data.
 - Before publishing, GitHub installs the new version over the last published one on a simulated phone and compares every saved record (`scripts/update_check.py`). It fails if anything logged is lost or changed; new fields and kinds are fine. Fix the app when it fails, not the check.
-- `scripts/phone_check.py` logs the data that the next version is tested with. When a feature saves something new, log one there.
+- `scripts/phone_check.py` taps through the app and logs the data that the next version is tested with. When a feature saves something new, log one there.
 - Never change the `applicationId` or the signing key. Either one would force an uninstall, which erases everything logged.
 - The key is the `SIGNING_KEY` GitHub Actions secret. `scripts/sign_release.sh` checks it before anything is published.
 

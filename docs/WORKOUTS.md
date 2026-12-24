@@ -1,0 +1,75 @@
+# Lifting
+
+How the lifting pieces fit together, so that they can be built at the same time without clashing. Read this before any of them, together with `docs/SAVED_DATA.md`.
+
+The owner's main complaint about other apps is having to fit the program around the app. So a program can have any split, order and set scheme, nothing is required that a program might not have, and the app only ever suggests.
+
+## Who builds what
+Each piece has its own package in `feature/workouts`, with its screens and its card on the Workouts tab already hooked up as empty functions. Fill those in and leave `WorkoutsFeature.kt` alone.
+
+| Piece | Package | Owns |
+|---|---|---|
+| L1 Exercise library (built) | `library` | Finding, making and changing exercises, and their notes |
+| L2 Workout screen | `session` | Every change to a `WORKOUT`, and the Workouts card on Today |
+| L3 Lock screen timer | `timer` (new) | The notification and the countdown |
+| L4 Programs | `program` | Every change to `PROGRAM` and `ACTIVE_PROGRAM` |
+| L5 Next-weight advice | `advice` (new) | Suggested weight and reps, with the reason |
+| L6 Plates and warm-ups | `gym` | Every change to a `GYM`, plates per side, warm-up sets |
+| L7 History and records | `history` | Past workouts, and `ExerciseHistory` on an exercise's page |
+
+Where pieces meet:
+- **Pick an exercise** with `ExercisePicker`, and read one with `ExerciseLibrary.find`. Open an exercise's page with the `ExerciseInfo` key.
+- **What to do today** comes from `routinesFor(day)`. Any other routine can be started too.
+- **Change the program from a workout** ("from now on"): find the `PlannedExercise` by `plan_id`, and add a version of the program from today.
+- **The timer** needs no saved field of its own: rest starts at the `done_at` of the last done set. Its length is `rest_s` of the workout's exercise, then of `EXERCISE_SETTINGS`, then the app's own.
+- **Advice and plates** are plain functions of saved data, without a screen in them, so that the workout screen, the timer and Claude can all call them. Until L5 exists, the workout screen fills in last time's numbers from `workoutsWith(exerciseId, limit)`.
+- A question that a second screen or Claude also asks goes in `core/data/Workouts.kt`.
+- Screens that more than one piece opens have their key in `WorkoutScreens.kt`.
+
+Version 4 of the saved data already has every kind and field these pieces should need. Only L5 is expected to add one: the owner's progression rule, on `PlannedExercise`. Whoever needs another follows the steps in `docs/SAVED_DATA.md`.
+
+**Before merging a piece that saves something**, log a made-up one in `exercise_steps` of `scripts/phone_check.py`, or in new steps beside it. Every build updates the last release on a simulated phone and compares every saved record, but only of the kinds that script logged. So far those are a note (`EXERCISE_SETTINGS`) and a changed exercise (`EXERCISE`). Still to add: `WORKOUT` (L2), `PROGRAM` and `ACTIVE_PROGRAM` (L4), and `GYM` (L6).
+
+## What is saved
+The classes and their comments are in `WorkoutKinds.kt`.
+
+- **`WORKOUT`** holds its exercises and sets. It is saved when it starts and after every tap, so closing the app loses nothing. `ended_at` is empty while it is going on, and `workoutInProgress()` finds it. Change it inside one `store.edit`: read it again there first, because the timer's notification may have changed it since the screen drew it.
+- **A set counts only once `done_at` is filled in.** Use `doneSets`. Before that, its numbers are suggestions. Sets that were skipped stay that way in a finished workout.
+- **A workout never looks anything up to show what happened.** It has its own copy of each exercise (name and muscles) and of each set's plan. Changing a program or an exercise, or deleting one, can't change history.
+- **`PROGRAM`** is one version of one program. A change adds a version with the same `program_id`, so save once when the owner is done, not on every tap. `programs(day)` gives the current ones. Ids of routines and planned exercises stay the same between versions, because workouts point to them. To delete a program, set `archived`.
+- **`ACTIVE_PROGRAM`** says which program is followed from a day on, so switching for a bulk or a cut is one tap and leaves the programs alone.
+- **`EXERCISE`** has the owner's own exercises, and changed ones of the app under their usual id. Clearing one of those brings the original back.
+- **`EXERCISE_SETTINGS`** is what holds for an exercise everywhere: note, rest, the max that percentages are taken of, and whether to suggest weights. Read it again and use `copy` when changing one of them.
+- **`GYM`** lists bars, plates, dumbbells and what each machine can be set to. A workout remembers its gym.
+
+A program fits in like this:
+
+| The program says | Saved as |
+|---|---|
+| 3 × 8 to 12 at 2 reps in reserve | Three sets with `reps_min` 8, `reps_max` 12, `rir_tenths` 20 |
+| 5/3/1: 85% × 5 or more | `percent_tenths` 850, `reps_min` 5, no `reps_max` |
+| Top set and back-off sets | Sets with different numbers |
+| Drop set, rest-pause, myo-reps | A set of type `drop` or `rest_pause` after the working set |
+| Superset or circuit | Neighbors with the same `superset` number |
+| Push, pull, legs, whenever I get there | `next_in_line` |
+| Monday, Wednesday, Friday | `weekdays` |
+| Week A and week B | `weekdays` with `cycle_weeks` 2 and a `week` on each routine |
+| A block with a deload | `next_in_line` with every week's routines in the list, or `weekdays` with a cycle |
+
+## Numbers
+- Weights are whole grams, as read off the equipment: one dumbbell, the bar with its plates, or the stack. Show them with `shownLoad`, which keeps 61.25 kg.
+- On a bodyweight exercise the weight is what was added, and negative when a machine or band helped.
+- Sums convert once at the end, as in `docs/SYNC_FORMAT.md`. A plate calculator adds up in the gym's own unit, because 45 lb is not a whole number of grams.
+- Warm-up sets never count toward records or weekly sets. `drop` and `rest_pause` go on from the set before, so they add reps but are not another set.
+
+## Claude
+Nothing about lifting leaves the phone yet. That comes with C2, relay first.
+
+## The exercise list
+`feature/workouts/src/main/assets/exercises.txt` has one exercise per line; its first lines name the columns. It was written for this app. The free public set in the build plan (free-exercise-db) was used to look for gaps, but not copied: it has one "shoulders" for all three parts, many near-duplicates, and lacks common machines.
+
+- An id is permanent. Never change or reuse one, because workouts and programs point to it. Everything else on a line can be improved, and logged workouts keep what they had.
+- Put a new one near its relatives: that order is used where nothing else decides. `*` marks the most common ones.
+- The main muscle is the one the exercise is usually picked for. Other muscles are those that clearly work, not every one that helps.
+- Use "one-arm" and "single-leg", and put what people also type in the last column.
+- `ExerciseListTest` checks the whole list, and that everyday searches give the expected exercise first.
