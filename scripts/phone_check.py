@@ -178,10 +178,10 @@ def main(apk, folder):
         print("OK: an exercise can be found")
 
     def habit_steps():
-        """Makes a habit and ticks it off on the Today screen."""
+        """Makes a habit, ticks it off, and looks for the tick on the Today screen. The update check relies on both being saved."""
         tap(wait_for("the Habits tab is visible", lowest("Habits")))
         tap(wait_for("a habit can be added", lowest("Add a habit")))
-        tap(wait_for("the habit's name can be typed", lowest("Name")))
+        tap_box(wait_for("the habit's name can be typed", lowest("Name")))
         adb("shell", "input", "text", "Stretch")
         wait_for("the habit's name is typed", lowest("Stretch"))
         if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
