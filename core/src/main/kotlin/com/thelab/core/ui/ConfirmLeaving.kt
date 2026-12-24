@@ -13,14 +13,14 @@ import androidx.compose.runtime.setValue
 import com.thelab.core.LocalUnsavedWork
 
 /**
- * Asks before throwing away what was typed. [typed] is everything on the form.
+ * Asks before a form is closed while something in it is [changed]: by the back gesture, a tap on its own tab, or
+ * the form's own back arrow.
+ *
  * @return what the form's own back arrow should do.
  */
 @Composable
-fun confirmLeaving(typed: List<String>, onLeave: () -> Unit): () -> Unit {
-    val atStart = rememberSaveable { ArrayList(typed) }
+fun confirmLeaving(changed: Boolean, onLeave: () -> Unit): () -> Unit {
     var asking by rememberSaveable { mutableStateOf(false) }
-    val changed = typed != atStart
     BackHandler(enabled = changed) { asking = true }
     val unsaved = LocalUnsavedWork.current
     DisposableEffect(changed) {

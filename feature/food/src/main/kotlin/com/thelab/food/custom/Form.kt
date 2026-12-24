@@ -39,6 +39,7 @@ import com.thelab.core.ui.LabNumberPad
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.NumberEntry
+import com.thelab.core.ui.confirmLeaving
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
@@ -127,6 +128,16 @@ internal fun <T : Any> EditRecord(
         }
         else -> form(loaded.getOrNull()?.data, editor)
     }
+}
+
+/**
+ * Asks before throwing away what was typed. [typed] is everything on the form.
+ * @return what the form's own back arrow should do.
+ */
+@Composable
+internal fun confirmLeaving(typed: List<String>, onLeave: () -> Unit): () -> Unit {
+    val atStart = rememberSaveable { ArrayList(typed) }
+    return confirmLeaving(typed != atStart, onLeave)
 }
 
 internal class FormNumber(val label: String, val unit: String?, val entry: NumberEntry)

@@ -100,7 +100,9 @@ private fun EditForm(key: EditHabit, existing: Existing, navigator: Navigator) {
         }
     }
 
-    val leave = confirmLeaving(listOf(name, "$auto", "$plan", "$days", "$times"), onLeave = navigator::back)
+    val filledIn = listOf(name, "$auto", "$plan", "$days", "$times")
+    val atStart = rememberSaveable { ArrayList(filledIn) }
+    val leave = confirmLeaving(changed = filledIn != atStart, onLeave = navigator::back)
     LabScreen(
         title = if (key.habitId == null) "New habit" else "Change habit",
         onBack = leave,

@@ -8,6 +8,7 @@ android.namespace = "com.thelab.core"
 android.sourceSets.named("test") { resources.srcDir("../relay/fixtures") }
 
 dependencies {
+    api(libs.activity.compose)
     api(platform(libs.compose.bom))
     api(libs.compose.foundation)
     api(libs.compose.material3)
@@ -16,7 +17,6 @@ dependencies {
     api(libs.kotlinx.serialization.core)
     api(libs.kotlinx.serialization.json)
     api(libs.navigation3.runtime)
-    implementation(libs.activity.compose)
 
     testImplementation(project(":core-testing"))
     debugImplementation(libs.compose.ui.test.manifest)

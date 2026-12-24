@@ -36,7 +36,6 @@ import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabIconButton
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
-import com.thelab.core.ui.confirmLeaving
 import com.thelab.core.ui.rememberNumberEntry
 import com.thelab.food.FoodAmountScreen
 import com.thelab.food.FoodSearchScreen
@@ -45,10 +44,10 @@ import com.thelab.food.library.Food
 import com.thelab.food.library.FoodLibrary
 import com.thelab.food.library.Portion
 import com.thelab.food.library.usualPortion
-import java.math.BigDecimal
 import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import java.math.BigDecimal
 
 /** Finding an ingredient and its amount. Replaceable, so that tests can try the recipe on its own. */
 internal class IngredientScreens(

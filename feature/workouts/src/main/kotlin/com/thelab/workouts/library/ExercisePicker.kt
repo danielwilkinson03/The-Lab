@@ -51,6 +51,7 @@ import com.thelab.workouts.R
  * can be made on the way, and is found when the owner comes back.
  *
  * @param bottom stays in view below the results, like the one of [LabScreen].
+ * @param several empties the search box after each pick, ready for the next one.
  */
 @Composable
 fun ExercisePicker(
@@ -59,6 +60,7 @@ fun ExercisePicker(
     onBack: () -> Unit,
     onPick: (LibraryExercise) -> Unit,
     bottom: (@Composable ColumnScope.() -> Unit)? = null,
+    several: Boolean = false,
 ) {
     val library = ExerciseLibrary.of(LocalContext.current)
     val today = rememberToday()
@@ -77,6 +79,7 @@ fun ExercisePicker(
         val matches = remember(all, query, group, equipment) { all.matching(query, group, equipment) }
         Results(matches, query, group, equipment) {
             focus.clearFocus()
+            if (several) query = ""
             onPick(it)
         }
         LabSecondaryButton("Make your own exercise", onClick = {
