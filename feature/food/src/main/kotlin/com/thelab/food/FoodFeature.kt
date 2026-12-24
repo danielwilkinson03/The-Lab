@@ -17,6 +17,13 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object FoodHome : NavKey
 
+@Serializable
+data object FoodSearch : NavKey
+
+/** [id] is a [com.thelab.food.library.Food.id]. */
+@Serializable
+data class FoodAmount(val id: String) : NavKey
+
 object FoodFeature : LabFeature {
     override val id = "food"
     override val home = FoodHome
@@ -27,8 +34,18 @@ object FoodFeature : LabFeature {
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
         entry<FoodHome> {
             LabScreen(title = label) {
-                Text("Food logging isn't built yet.")
+                LabCard(title = "Look up a food", icon = R.drawable.ic_search, onClick = { navigator.open(FoodSearch) }) {
+                    Text("Calories and macros for everyday and packaged foods, with no signal needed. Logging isn't built yet.")
+                }
                 if (isShown(TARGETS_PART)) TargetsCard(navigator)
+            }
+        }
+        entry<FoodSearch> {
+            FoodSearchScreen(onBack = navigator::back, onPick = { navigator.open(FoodAmount(it.id)) })
+        }
+        entry<FoodAmount> { key ->
+            FoodById(key.id, onBack = navigator::back) { food ->
+                FoodAmountScreen(food, action = "Done", onBack = navigator::back, onDone = { navigator.back() })
             }
         }
         targetScreens(navigator)
@@ -36,6 +53,6 @@ object FoodFeature : LabFeature {
 
     @Composable
     override fun TodayCard(navigator: Navigator) {
-        LabCard(title = label, icon = icon, onClick = { navigator.open(FoodHome) }) { Text("Food and macro tracking isn't built yet.") }
+        LabCard(title = label, icon = icon, onClick = { navigator.open(FoodHome) }) { Text("Look up calories and macros. Logging isn't built yet.") }
     }
 }
