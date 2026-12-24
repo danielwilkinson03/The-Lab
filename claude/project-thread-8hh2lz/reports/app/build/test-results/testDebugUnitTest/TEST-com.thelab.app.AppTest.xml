@@ -1,20 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.AppTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-24T19:34:27.847Z" hostname="runnervmdxvd2" time="42.821">
+<testsuite name="com.thelab.app.AppTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-24T19:50:32.826Z" hostname="runnervmdxvd2" time="58.27">
   <properties/>
-  <testcase name="largeTextStillFits" classname="com.thelab.app.AppTest" time="21.066"/>
-  <testcase name="everyTabOpensInDarkMode" classname="com.thelab.app.AppTest" time="3.459"/>
-  <testcase name="todayCardOpensItsTabAndBackReturns" classname="com.thelab.app.AppTest" time="1.591"/>
-  <testcase name="todayShowsWhatClaudeSuggestedOnlyWhileItWaits" classname="com.thelab.app.AppTest" time="2.276"/>
-  <testcase name="doubleTappingTheGearOpensSettingsOnce" classname="com.thelab.app.AppTest" time="0.595"/>
-  <testcase name="everyTabOpens" classname="com.thelab.app.AppTest" time="3.009"/>
-  <testcase name="hidingAFeatureIsRememberedAndCanBeUndone" classname="com.thelab.app.AppTest" time="4.551"/>
-  <testcase name="asksForNoUnexpectedPermissions" classname="com.thelab.app.AppTest" time="0.313"/>
-  <testcase name="tabIsRememberedWhenAndroidRestartsTheScreen" classname="com.thelab.app.AppTest" time="0.596"/>
+  <testcase name="largeTextStillFits" classname="com.thelab.app.AppTest" time="32.463"/>
+  <testcase name="everyTabOpensInDarkMode" classname="com.thelab.app.AppTest" time="6.31"/>
+  <testcase name="todayCardOpensItsTabAndBackReturns" classname="com.thelab.app.AppTest" time="2.554"/>
+  <testcase name="todayShowsWhatClaudeSuggestedOnlyWhileItWaits" classname="com.thelab.app.AppTest" time="3.28"/>
+  <testcase name="doubleTappingTheGearOpensSettingsOnce" classname="com.thelab.app.AppTest" time="1.034"/>
+  <testcase name="everyTabOpens" classname="com.thelab.app.AppTest" time="4.441"/>
+  <testcase name="hidingAFeatureIsRememberedAndCanBeUndone" classname="com.thelab.app.AppTest" time="5.724"/>
+  <testcase name="asksForNoUnexpectedPermissions" classname="com.thelab.app.AppTest" time="0.297"/>
+  <testcase name="tabIsRememberedWhenAndroidRestartsTheScreen" classname="com.thelab.app.AppTest" time="0.751"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 ]]></system-err>
 </testsuite>
