@@ -127,6 +127,16 @@ class SameAnswersAsClaudeTest {
         assertEquals(read { all(WEIGHT_TREND_DAY) }.map { it.data }, weightTrend(read { all(WEIGH_IN) }.map { it.data }))
     }
 
+    /** Also worked out twice, the second time with exact fractions. */
+    @Test
+    fun theCaloriesBurnedThemselves() {
+        val saved = read { all(EXPENDITURE_DAY) }.map { it.data }
+        assertEquals(27, saved.size)
+        for (day in day("2031-02-20").daysThrough(today)) {
+            assertEquals("$day", saved.find { it.day == day }?.energyCal, read { burned(day) }.estimate?.perDayCal)
+        }
+    }
+
     @Test
     fun weight() {
         val answer = answers.at("get_weight_trend").jsonObject

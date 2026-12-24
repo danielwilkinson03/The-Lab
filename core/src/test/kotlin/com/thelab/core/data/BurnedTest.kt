@@ -149,4 +149,51 @@ class BurnedTest {
         })
         assertNotNull(live(2650, 28) { 2650 }.check(28).estimate)
     }
+
+    /** What is saved must be what working everything out from the start would give. */
+    private fun assertSavedFits(store: LabStore) = runBlocking {
+        store.read {
+            val end = listOfNotNull(all(FOOD_ENTRY).maxOfOrNull { it.data.day }, all(WEIGH_IN).maxOfOrNull { it.data.day }).maxOrNull()
+            val right = end?.let { start.minusDays(40).daysThrough(it) }.orEmpty().mapNotNull { day -> burned(day).estimate?.let { ExpenditureDay(day, it.perDayCal) } }
+            assertEquals(right, all(EXPENDITURE_DAY).map { it.data })
+        }
+    }
+
+    @Test
+    fun theSavedEstimatesStayRightWhateverChanges() = runBlocking {
+        val store = live(2650, 60, goals = listOf(goal(0, Goal.Phase.BULK), goal(30, Goal.Phase.CUT))) { if (it < 30) 3000 else 2200 }
+        assertSavedFits(store)
+        assertTrue(store.read { all(EXPENDITURE_DAY) }.size > 35)
+
+        val food = store.read { all(FOOD_ENTRY) }
+        store.edit { change(FOOD_ENTRY, food[20].id, food[20].data.copy(energyCal = 5_000_000)) }
+        assertSavedFits(store)
+        store.edit { change(FOOD_ENTRY, food[25].id, food[25].data.copy(day = start.plusDays(50))) }
+        assertSavedFits(store)
+        store.edit { set(NUTRITION_DAY, NutritionDay(start.plusDays(40), NutritionDay.Status.PARTIAL)) }
+        assertSavedFits(store)
+        store.edit { all(WEIGH_IN).takeLast(3).forEach { delete(WEIGH_IN, it.id) } }
+        assertSavedFits(store)
+        store.edit { all(FOOD_ENTRY).takeLast(6).forEach { delete(FOOD_ENTRY, it.id) } }
+        assertSavedFits(store)
+        store.edit { addVersion(GOAL, goal(30, Goal.Phase.BULK)) }
+        assertSavedFits(store)
+        store.edit { add(FOOD_ENTRY, food(start.plusDays(75), 2000)) }
+        assertSavedFits(store)
+        store.edit { all(FOOD_ENTRY).forEach { delete(FOOD_ENTRY, it.id) } }
+        assertSavedFits(store)
+        store.edit { all(WEIGH_IN).forEach { delete(WEIGH_IN, it.id) } }
+        assertSavedFits(store)
+    }
+
+    @Test
+    fun loggingFoodTodayLeavesEarlierEstimatesAlone() = runBlocking {
+        val store = live(2650, 40) { 2900 }
+        val rev = store.read { rev }
+        store.edit { add(FOOD_ENTRY, food(start.plusDays(40), 500)) }
+        assertEquals(listOf("day-${start.plusDays(40)}"), store.read { changes(rev, Long.MAX_VALUE) }.filter { it.kind == "expenditure_day" }.map { it.id })
+        val next = store.read { rev }
+        store.edit { add(FOOD_ENTRY, food(start.plusDays(40), 700)) }
+        assertEquals(listOf("food_entry"), store.read { changes(next, Long.MAX_VALUE) }.map { it.kind })
+    }
 }

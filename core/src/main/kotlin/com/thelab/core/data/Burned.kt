@@ -43,6 +43,9 @@ private const val WEEKS = 4
 internal const val BURNED_DAYS = WEEKS * 7L
 private const val WEEKS_NEEDED = 3
 
+/** The last day that can be saved. */
+private val LAST_DAY = LocalDate.of(2099, 12, 31)
+
 /** What a wrong or half-kept log can lead to is not an estimate. */
 private val BELIEVABLE_CAL = 800_000L..10_000_000L
 
@@ -123,15 +126,53 @@ private fun Reader.phaseSwitches(from: LocalDate, to: LocalDate): List<LocalDate
         .filter { it > from && it <= to }
 }
 
+/** The days on which an edit changed something the estimate depends on. */
+internal class BurnedChanges {
+    var first: LocalDate? = null
+        private set
+    var last: LocalDate? = null
+        private set
+
+    fun note(kind: String, day: LocalDate) {
+        first = minOf(first ?: day, day)
+        // Changing a phase can also turn the next one into a switch or stop it being one, however much later.
+        val until = if (kind == GOAL.name) LAST_DAY else day
+        last = maxOf(last ?: until, until)
+    }
+
+    companion object {
+        val KINDS = setOf(FOOD_ENTRY, NUTRITION_DAY, WEIGH_IN, GOAL).map { it.name }.toSet()
+    }
+}
+
 /**
- * Saves the estimate for [first] through [last] as [EXPENDITURE_DAY], for charts and for Claude. A day that has
- * too little to go on gets none.
+ * Keeps [EXPENDITURE_DAY] right, for charts and for Claude: one estimate for each day up to the last one with
+ * something logged, as it was on that morning. A day with too little to go on gets none. Only days that an edit
+ * could have changed are worked out again, so logging a food stays quick however long the history is.
  */
-internal fun Editor.saveBurned(first: LocalDate, last: LocalDate) {
+internal fun Editor.updateBurned(changes: BurnedChanges) {
+    val firstChange = changes.first ?: return
+    val end = listOf(FOOD_ENTRY, WEIGH_IN).mapNotNull { kind -> latest(kind, LAST_DAY)?.data }
+        .maxOfOrNull { if (it is FoodEntry) it.day else (it as WeighIn).day }
+    val savedLast = latest(EXPENDITURE_DAY, LAST_DAY)?.data?.day
+    if (savedLast != null) {
+        val tooLate = if (end == null) all(EXPENDITURE_DAY) else between(EXPENDITURE_DAY, end.plusDays(1), savedLast)
+        tooLate.forEach { clear(EXPENDITURE_DAY, it.data.day) }
+    }
+    if (end == null) return
+    val lastTouched = changes.last!!.let { if (it >= end) end else minOf(end, it.plusDays(BURNED_DAYS)) }
+    saveBurned(firstChange.plusDays(1), lastTouched)
+    // And the days since the last estimate, once something is logged on them.
+    saveBurned(savedLast?.plusDays(1) ?: end.minusDays(BURNED_DAYS), end)
+}
+
+private fun Editor.saveBurned(first: LocalDate, last: LocalDate) {
     if (first > last) return
     val data = BurnedData(this, first, last)
+    val saved = between(EXPENDITURE_DAY, first, last).associate { it.data.day to it.data.energyCal }
     for (day in first.daysThrough(last)) {
-        val estimate = data.check(day).estimate
-        if (estimate == null) clear(EXPENDITURE_DAY, day) else set(EXPENDITURE_DAY, ExpenditureDay(day, estimate.perDayCal))
+        val estimate = data.check(day).estimate?.perDayCal
+        if (estimate == saved[day]) continue
+        if (estimate == null) clear(EXPENDITURE_DAY, day) else set(EXPENDITURE_DAY, ExpenditureDay(day, estimate))
     }
 }

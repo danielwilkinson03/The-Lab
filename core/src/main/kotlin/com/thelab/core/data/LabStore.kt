@@ -139,6 +139,7 @@ private fun Cursor.textOrNull(column: Int) = if (isNull(column)) null else getSt
 /** Reads and saves. Every change in one [LabStore.edit] shares one new change number. */
 class Editor internal constructor(db: SQLiteDatabase, private val now: Long) : Reader(db) {
     private var weighInsChanged = false
+    private val burnedChanges = BurnedChanges()
     private val newRev by lazy { (rev + 1).also { setState("rev", it.toString()) } }
 
     /** Saves a new record and returns its permanent id. */
@@ -191,8 +192,13 @@ class Editor internal constructor(db: SQLiteDatabase, private val now: Long) : R
         remove(kind, id)
     }
 
-    /** Runs at the end of every edit, so the trend always fits the weigh-ins, whatever changed them. */
+    /** Runs at the end of every edit, so the app's own estimates always fit what is logged, whatever changed it. */
     internal fun finish() {
+        updateTrend()
+        updateBurned(burnedChanges)
+    }
+
+    private fun updateTrend() {
         if (!weighInsChanged) return
         val old = all(WEIGHT_TREND_DAY).associate { it.data.day to it.data }
         val new = weightTrend(all(WEIGH_IN).map { it.data }).associateBy { it.day }
@@ -219,6 +225,11 @@ class Editor internal constructor(db: SQLiteDatabase, private val now: Long) : R
     private fun put(record: RawRecord) {
         if (record.kind == WEIGH_IN.name) weighInsChanged = true
         val json = record.json?.let { LabJson.decodeFromString(JsonObject.serializer(), it) }
+        if (record.kind in BurnedChanges.KINDS) {
+            // The day it was on before counts too, for an entry that moves to another day or is deleted.
+            val before = find(record.kind, record.id)?.json?.let { LabJson.decodeFromString(JsonObject.serializer(), it) }
+            listOfNotNull(before?.day(), json?.day()).forEach { burnedChanges.note(record.kind, LocalDate.parse(it)) }
+        }
         val row = ContentValues().apply {
             put("kind", record.kind)
             put("id", record.id)
