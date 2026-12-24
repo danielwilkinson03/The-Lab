@@ -1,0 +1,331 @@
+package com.thelab.workouts.session
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import com.thelab.core.Navigator
+import com.thelab.core.data.EXERCISE_SETTINGS
+import com.thelab.core.data.ExerciseSettings
+import com.thelab.core.data.LabStore
+import com.thelab.core.data.PlannedSet
+import com.thelab.core.data.WORKOUT
+import com.thelab.core.data.Workout
+import com.thelab.core.data.doneSets
+import com.thelab.core.data.programs
+import com.thelab.core.data.workoutInProgress
+import com.thelab.core.ui.LabTheme
+import com.thelab.testing.PIXEL_9_PRO
+import com.thelab.testing.saveScreenshot
+import com.thelab.workouts.WorkoutsFeature
+import com.thelab.workouts.WorkoutsHome
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import java.time.LocalDate
+
+/** Taps through a whole workout, opened the way the app does. */
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = PIXEL_9_PRO)
+class WorkoutScreensTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val store = LabStore.of(RuntimeEnvironment.getApplication())
+    private var screens by mutableStateOf(listOf<NavKey>(WorkoutsHome))
+    private val today = LocalDate.now()
+
+    /** The made-up program, done once three days ago. */
+    private fun history() = runBlocking {
+        val at = now().minusDays(3)
+        store.edit {
+            followProgram(today.minusDays(30))
+            set(EXERCISE_SETTINGS, "made-up-bench-press", ExerciseSettings(note = "Thumbs on the rings"))
+            val bench = anExercise("bench", BENCH, aSet("b1", 80_000, 10, at), aSet("b2", 80_000, 9, at), aSet("b3", 80_000, 8, at), planId = "plan-bench-00")
+            val row = anExercise("row", ROW, aSet("r1", 60_000, 12, at), aSet("r2", 60_000, 11, at), planId = "plan-row-00")
+            val pull = anExercise("pull", PULL_UP, aSet("p1", null, 8, at), aSet("p2", null, 6, at), planId = "plan-pull-00")
+            add(WORKOUT, aWorkout(bench, row, pull, at = at, endedAt = at.plusHours(1), routineId = "routine-push").copy(name = "Upper A"))
+            add(WORKOUT, aWorkout(anExercise("squat", PLANK, aSet("s1").copy(seconds = 60, doneAt = at)), at = at.plusDays(1), endedAt = at.plusDays(1).plusHours(1), routineId = "routine-legs"))
+        }
+    }
+
+    private fun show() {
+        val navigator = object : Navigator {
+            override fun open(screen: NavKey) {
+                screens = screens + screen
+            }
+
+            override fun back() {
+                screens = screens.dropLast(1)
+            }
+
+            override fun close(screen: NavKey) {
+                if (screens.last() == screen) back()
+            }
+        }
+        val entries = entryProvider<NavKey> { with(WorkoutsFeature) { screens(navigator) } }
+        compose.setContent {
+            val holder = rememberSaveableStateHolder()
+            LabTheme {
+                Surface(color = MaterialTheme.colorScheme.background) {
+                    holder.SaveableStateProvider(screens.size) { entries(screens.last()).Content() }
+                }
+            }
+        }
+    }
+
+    private fun shows(text: String) = compose.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
+    private fun waitFor(text: String) = compose.waitUntil(10_000) { shows(text) }
+
+    private fun tap(text: String) {
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
+        compose.onAllNodes(hasText(text)).onLast().performClick()
+    }
+
+    private fun scrollAndTap(text: String) {
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
+        compose.onAllNodes(hasText(text)).onLast().performScrollTo().performClick()
+    }
+
+    private fun press(vararg buttons: String) = buttons.forEach { button ->
+        compose.waitUntil(10_000) { compose.onAllNodes(hasContentDescription(button)).fetchSemanticsNodes().isNotEmpty() }
+        compose.onAllNodes(hasContentDescription(button)).onFirst().performClick()
+    }
+
+    private fun picture(name: String) = compose.onNode(isRoot()).saveScreenshot(name)
+    private fun workouts() = runBlocking { store.read { all(WORKOUT) } }.map { it.data }
+    private fun current(): Workout = runBlocking { store.read { workoutInProgress() } }!!.data
+    private fun done() = current().doneSets.map { (_, set) -> set.weightG to set.reps }
+
+    private fun lookAround(suffix: String) {
+        history()
+        show()
+        waitFor("Start Upper A")
+        picture("workout-start-$suffix")
+        tap("Start Upper A")
+        waitFor("Log 80 kg × 10")
+        picture("workout-$suffix")
+        tap("Log 80 kg × 10")
+        waitFor("Log 80 kg × 9")
+        picture("workout-logged-$suffix")
+        press("Weight of set 2: 80 kg")
+        waitFor("Bench press, set 2")
+        picture("workout-typing-$suffix")
+        press("Reps of set 2: 9 reps")
+        picture("workout-typing-reps-$suffix")
+    }
+
+    @Test
+    fun light() = lookAround("light")
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun dark() = lookAround("dark")
+
+    @Test
+    fun largeText() {
+        RuntimeEnvironment.setFontScale(1.5f)
+        lookAround("large-text")
+    }
+
+    /** The goal for this screen: a planned set takes one tap, and closing the app loses nothing. */
+    @Test
+    fun everyPlannedSetTakesOneTapAndIsSavedAtOnce() {
+        history()
+        show()
+        tap("Start Upper A")
+        for ((i, set) in listOf("80 kg × 10", "80 kg × 9", "80 kg × 8", "60 kg × 12", "8 reps", "60 kg × 11", "6 reps").withIndex()) {
+            tap("Log $set")
+            compose.waitUntil(10_000) { done().size == i + 1 }
+            Thread.sleep(700) // The button ignores a double tap.
+            compose.mainClock.advanceTimeBy(700)
+        }
+        assertEquals(listOf(80_000L to 10L, 80_000L to 9L, 80_000L to 8L, 60_000L to 12L, 60_000L to 11L, null to 8L, null to 6L), done())
+
+        // What is left when Android closes the app: only what was saved.
+        screens = listOf(WorkoutsHome)
+        waitFor("7 of 7 sets done")
+        tap("Continue workout")
+        tap("Finish workout")
+        waitFor("7 sets in")
+        picture("workout-finish")
+        tap("Finish")
+        waitFor("Upper A done today: 7 sets")
+        picture("workout-done-today")
+        assertNotNull(workouts().last().endedAt)
+        waitFor("Start Lower A")
+    }
+
+    @Test
+    fun aDoubleTapLogsOneSet() {
+        history()
+        show()
+        tap("Start Upper A")
+        tap("Log 80 kg × 10")
+        compose.mainClock.autoAdvance = false
+        compose.waitUntil(10_000) { compose.mainClock.advanceTimeByFrame(); shows("Log 80 kg × 9") }
+        tap("Log 80 kg × 9")
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        assertEquals(1, done().size)
+    }
+
+    @Test
+    fun numbersCanBeTypedAndCarryOver() {
+        history()
+        show()
+        tap("Start Upper A")
+        press("Weight of set 1: 80 kg", "8", "2", "Decimal point", "5")
+        press("Log")
+        waitFor("Log 82.5 kg × 9")
+        assertEquals(listOf(82_500L to 10L), done())
+        tap("Undo")
+        waitFor("Log 80 kg × 10")
+        assertEquals(emptyList<Any>(), done())
+        assertEquals(listOf(80_000L, 80_000L, 80_000L), current().exercises[0].sets.map { it.weightG })
+    }
+
+    @Test
+    fun aMistakeCanBeTakenBackOnItsOwnRow() {
+        history()
+        show()
+        tap("Start Upper A")
+        press("Log set 2 of Bench press")
+        compose.waitUntil(10_000) { done().size == 1 }
+        press("Take back set 2 of Bench press")
+        compose.waitUntil(10_000) { done().isEmpty() }
+    }
+
+    @Test
+    fun aWorkoutWithoutAPlanStartsFromNothing() {
+        show()
+        tap("Start a workout")
+        scrollAndTap("Add exercise")
+        waitFor("Common exercises first")
+        compose.onNode(hasContentDescription("Search exercises")).performTextInput("lat raise")
+        waitFor("Dumbbell lateral raise")
+        tap("Dumbbell lateral raise")
+        tap("Type the numbers")
+        press("1", "0", "Log")
+        // Reps are still missing, so it asks for those instead.
+        press("1", "5", "Log")
+        compose.waitUntil(10_000) { done().size == 1 }
+        assertEquals(15L, done().single().second)
+        waitFor("Finish workout")
+        picture("workout-unplanned")
+        tap("Add set")
+        compose.waitUntil(10_000) { current().exercises.single().sets.size == 2 }
+        assertEquals("one more like the last", 15L, current().exercises.single().sets.last().reps)
+    }
+
+    @Test
+    fun everythingCanBeChangedForTodayOrFromNowOn() {
+        history()
+        show()
+        tap("Start Upper A")
+        waitFor("Log 80 kg × 10")
+        press("Change Bench press")
+        waitFor("Swap for another exercise")
+        picture("workout-menu")
+        tap("Swap for another exercise")
+        waitFor("Swap exercise")
+        compose.onNode(hasContentDescription("Search exercises")).performTextInput("dumbbell bench")
+        tap("Dumbbell bench press")
+        waitFor("Swapped for Dumbbell bench press")
+        press("Change Cable row")
+        tap("Take out of the superset")
+        waitFor("no longer in a superset")
+        press("Change Pull-up")
+        tap("Remove from this workout")
+        waitFor("Removed Pull-up")
+        compose.waitUntil(10_000) { current().exercises.size == 2 }
+        press("Log set 1 of Cable row")
+        compose.waitUntil(10_000) { done().size == 1 }
+        scrollAndTap("Finish workout")
+        waitFor("Keep for next time?")
+        scrollAndTap("Dumbbell bench press instead of Bench press")
+        picture("workout-keep-changes")
+        tap("Finish")
+        waitFor("Upper A done today: 1 set")
+
+        val program = runBlocking { store.read { programs(today) } }.single().data
+        assertEquals(listOf("Dumbbell bench press", "Cable row", "Pull-up"), program.routines[0].exercises.map { it.exercise.name })
+        assertEquals("the plan stays the same", List(3) { EIGHT_TO_TWELVE }, program.routines[0].exercises[0].sets)
+        assertEquals("past workouts too", "Bench press", workouts().first().exercises[0].exercise.name)
+    }
+
+    @Test
+    fun aDeletedWorkoutComesBack() {
+        history()
+        show()
+        tap("Start Upper A")
+        tap("Log 80 kg × 10")
+        compose.waitUntil(10_000) { done().size == 1 }
+        scrollAndTap("Finish workout")
+        scrollAndTap("Delete this workout")
+        waitFor("Deleted Upper A")
+        assertNull(runBlocking { store.read { workoutInProgress() } })
+        tap("Undo")
+        waitFor("1 of 7 sets done")
+        assertEquals(listOf<Pair<Long?, Long?>>(80_000L to 10L), done())
+    }
+
+    @Test
+    fun aNoteIsKeptWithTheExercise() {
+        history()
+        show()
+        tap("Start Upper A")
+        waitFor("Your note: Thumbs on the rings")
+        press("Change Bench press")
+        tap("Add a note")
+        compose.onNode(hasContentDescription("Note")).performTextInput("Left shoulder felt fine")
+        tap("Save")
+        waitFor("Note: Left shoulder felt fine")
+        assertEquals("Left shoulder felt fine", current().exercises[0].note)
+    }
+
+    @Test
+    fun timeDistanceAndBodyweightCanBeTyped() {
+        runBlocking {
+            store.edit {
+                followProgram(today, PUSH.copy(exercises = listOf(planned("plank", PLANK, listOf(PlannedSet())), planned("pull", PULL_UP, listOf(PlannedSet(repsMin = 5))))))
+            }
+        }
+        show()
+        tap("Start Upper A")
+        tap("Type the numbers")
+        press("1", "Log")
+        compose.waitUntil(10_000) { done().size == 1 }
+        assertEquals(60L, current().doneSets.single().second.seconds)
+        press("Weight of set 1: Body")
+        waitFor("Added weight")
+        tap("Helped by")
+        press("2", "0")
+        picture("workout-bodyweight")
+        press("Log")
+        compose.waitUntil(10_000) { done().size == 2 }
+        assertEquals(-20_000L, current().doneSets.last().second.weightG)
+        compose.onAllNodes(hasText("−20 kg")).onFirst().assertIsDisplayed()
+    }
+}
