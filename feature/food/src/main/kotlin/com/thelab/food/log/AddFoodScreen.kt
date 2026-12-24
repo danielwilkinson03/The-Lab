@@ -16,16 +16,19 @@ import com.thelab.core.Navigator
 import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.FoodEntry
 import com.thelab.core.data.Record
+import com.thelab.core.isShown
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabUnreadable
+import com.thelab.food.BarcodeScan
 import com.thelab.food.EditFood
 import com.thelab.food.FoodSearchScreen
 import com.thelab.food.LogFood
 import com.thelab.food.MyFoods
 import com.thelab.food.QuickAdd
+import com.thelab.food.ScanBarcode
 import java.time.ZonedDateTime
 
 /** What is usually eaten around a slot's time. The numbers are the foods' current ones, ready to log. */
@@ -76,7 +79,7 @@ fun AddFoodScreen(start: Slot, navigator: Navigator) {
                 added = hashMapOf()
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                // "Scan" (barcodes) joins this row.
+                if (isShown(BarcodeScan)) LabSecondaryButton("Scan", { navigator.open(ScanBarcode(slot)) }, Modifier.weight(1f))
                 LabSecondaryButton("My foods", { navigator.open(MyFoods(slot)) }, Modifier.weight(1f))
                 LabSecondaryButton("Quick add", { navigator.open(QuickAdd(slot)) }, Modifier.weight(1f))
             }
