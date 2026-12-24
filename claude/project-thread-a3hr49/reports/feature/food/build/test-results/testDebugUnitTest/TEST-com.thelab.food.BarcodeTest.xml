@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.food.BarcodeTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-24T22:04:54.448Z" hostname="runnervmdxvd2" time="0.117">
+  <properties/>
+  <testcase name="theLastOneWaitsUntilItHasBeenOutOfSight" classname="com.thelab.food.BarcodeTest" time="0.003"/>
+  <testcase name="typosAndMissingDigitsAreCaught" classname="com.thelab.food.BarcodeTest" time="0.024"/>
+  <testcase name="aBarcodeCountsWhenReadTwice" classname="com.thelab.food.BarcodeTest" time="0.0"/>
+  <testcase name="anAmbiguousShortNumberKeepsBothMeanings" classname="com.thelab.food.BarcodeTest" time="0.054"/>
+  <testcase name="aDifferentPackageScansRightAway" classname="com.thelab.food.BarcodeTest" time="0.0"/>
+  <testcase name="storeLabelsAreRecognized" classname="com.thelab.food.BarcodeTest" time="0.001"/>
+  <testcase name="aSecondScanOfTheSameOneAlsoCountsOnce" classname="com.thelab.food.BarcodeTest" time="0.0"/>
+  <testcase name="everyFormBecomes13Digits" classname="com.thelab.food.BarcodeTest" time="0.008"/>
+  <testcase name="shortUpcIsWrittenOutInFull" classname="com.thelab.food.BarcodeTest" time="0.017"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
