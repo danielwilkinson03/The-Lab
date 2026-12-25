@@ -93,16 +93,6 @@ def wait_for(description, condition, seconds=60):
     raise SystemExit(f"FAILED: {description}. On screen: {[text for text, _, _ in found]}")
 
 
-def scroll_down_to(description, condition):
-    """Swipes down the page until it is on screen."""
-    for _ in range(8):
-        time.sleep(1)
-        if condition(screen()):
-            break
-        adb("shell", "input", "swipe", "500", "1700", "500", "700", "500")
-    return wait_for(description, condition)
-
-
 def lowest(label):
     """The tab bar is at the bottom, so the lowest match is the tab."""
     return lambda found: max((item for item in found if item[0] == label), key=lambda item: item[2], default=None)
@@ -395,6 +385,10 @@ def main(apk, folder):
         tap(wait_for("the finished workout is in the history", lowest("Workout A")))
         wait_for("the finished workout shows its set", lowest("Set 1"))
         save_picture(pictures / "phone-past-workout.png")
+        # Back to the tab's first page, where the next steps start.
+        for page in ["History", "Workouts"]:
+            tap(wait_for("the back button is visible", described("Back")))
+            wait_for(f"{page} opens again", highest_is(page))
         tap(wait_for("the Today tab is visible", lowest("Today")))
         wait_for("Today opens again", highest_is("Today"))
         print("OK: a workout goes on after the app was closed, can be finished, and is in the history")
