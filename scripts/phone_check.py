@@ -278,6 +278,14 @@ def main(apk, folder):
         scroll_down_to("the rule is saved", has("the least reps"))
         print("OK: an exercise can have its own rule for the next weight")
 
+        tap(scroll_down_to("a goal can be set", lowest("Set a goal")))
+        wait_for("the goal form opens", highest_is("Strength goal"))
+        for key in ["3", "1", "5", "Save"]:
+            tap(wait_for(f"the {key} key is visible", described(key)))
+        scroll_down_to("the goal is saved", has("Goal: 315 "))
+        save_picture(pictures / "phone-strength-goal.png")
+        print("OK: an exercise can have a strength goal")
+
         tap(scroll_down_to("the exercise can be changed", lowest("Change this exercise")))
         wait_for("the form opens", highest_is("Change exercise"))
         tap(wait_for("the equipment can be changed", highest("Kettlebell")))

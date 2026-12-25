@@ -87,7 +87,7 @@ The app works it out (`Burned.kt`) and the relay passes it on. `make_fixture.py`
 A weekly pace shows with two decimals on the app's own screens. The relay's answers give it with one.
 
 ## Lifting
-These are the app's own records from `WorkoutKinds.kt`, **without the owner's notes**. The app has a `note` on exercise settings, routines, planned exercises and workouts; `Outgoing.kt` leaves out all of them, at every level. `workouts.json` in the fixtures has each record as saved and as sent.
+These are the app's own records from `WorkoutKinds.kt`, **without the owner's notes**. The app has a `note` on exercise settings, routines, planned exercises and workouts; `Outgoing.kt` leaves out all of them, at every level. The strength `goal` in `exercise_settings` stays on the phone too. `workouts.json` in the fixtures has each record as saved and as sent.
 
 - The fields inside are in `format.ts`, and the limits are those of `WorkoutKinds.kt`. A field with its usual value must still be sent.
 - A workout and a program carry a copy of each exercise. The relay prefers the newest name: the owner's `exercise`, then the app's list, then the copy.
