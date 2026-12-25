@@ -179,6 +179,7 @@ def main(apk, folder):
             adb("shell", "input", "keyevent", "KEYCODE_ENTER")
         wait_for("the app says it can't be reached", lambda found: any("couldn't be reached" in text for text, _, _ in found))
         save_picture(pictures / "phone-claude-unreachable.png")
+        scroll_to("top")  # the back button scrolls away with the page
         tap(wait_for("the back button is visible", lambda _: lowest("Back")(screen("content-desc"))))
         wait_for("Settings opens again", has("Let Claude read your numbers"))
         print("OK: the Claude connection explains an address that can't be reached")
