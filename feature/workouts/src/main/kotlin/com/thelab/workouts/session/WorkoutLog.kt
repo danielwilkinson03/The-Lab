@@ -43,9 +43,13 @@ class WorkoutLog internal constructor(private val store: LabStore, private val l
     var failure by mutableStateOf<String?>(null)
         private set
 
-    /** Starts [routine], or a workout without a plan. If one is still going on, [then] gets that one instead. */
-    fun start(programId: String?, routine: Routine?, then: (String) -> Unit) {
-        save(then) { workoutInProgress()?.id ?: add(WORKOUT, newWorkout(programId, routine, now(), library)) }
+    /**
+     * Starts [routine], or a workout without a plan. If one is still going on, [then] gets that one instead.
+     *
+     * @param shape changes the workout before it is saved, such as to make it shorter.
+     */
+    fun start(programId: String?, routine: Routine?, shape: Reader.(Workout) -> Workout = { it }, then: (String) -> Unit) {
+        save(then) { workoutInProgress()?.id ?: add(WORKOUT, shape(newWorkout(programId, routine, now(), library))) }
     }
 
     /** Saves what [change] makes of the workout as it is now. [text] says what was done, such as "Removed Squat". */
