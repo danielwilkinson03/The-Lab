@@ -466,7 +466,17 @@ def main(apk, folder):
         adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
         wait_for("the lock screen says the rest is over", starts("Rest over"))
         save_picture(pictures / "phone-rest-over-lock-screen.png")
-        tap(wait_for("the set can be logged on the lock screen", lowest("Log set")))
+
+        def unfolded(found):
+            """Android before 36.1 folds notifications on the lock screen, which hides their buttons."""
+            button = lowest("Log set")(found)
+            arrow = None if button else lowest("Expand")(screen("content-desc"))
+            if arrow:
+                tap(arrow)
+                time.sleep(2)
+            return button
+
+        tap(wait_for("the set can be logged on the lock screen", unfolded))
         deadline = time.time() + 20
         while notifications():
             if time.time() > deadline:
