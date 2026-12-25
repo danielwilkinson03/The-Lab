@@ -7,7 +7,9 @@ import {
   Refusal,
   SECTIONS,
   check,
+  cleanText,
   finishBody,
+  habitsBody,
   offsetMinutes,
   pairBody,
   partBody,
@@ -42,6 +44,7 @@ const KNOWN_ROUTES = new Set([
   'PUT /sync/v1/sections',
   'POST /sync/v1/start',
   'POST /sync/v1/records',
+  'PUT /sync/v1/habits',
   'POST /sync/v1/finish',
   'GET /sync/v1/proposals',
   'POST /sync/v1/proposals',
@@ -71,6 +74,8 @@ async function dispatch(route: string, request: Request, env: Env): Promise<obje
       return start(await readBody(request), env, keyHash);
     case 'POST /sync/v1/records':
       return savePart(await readBody(request), env, state);
+    case 'PUT /sync/v1/habits':
+      return saveHabits(await readBody(request), env, state);
     case 'POST /sync/v1/finish':
       return finish(await readBody(request), env, keyHash);
     case 'GET /sync/v1/proposals':
@@ -93,7 +98,7 @@ async function pair(body: unknown, env: Env) {
   const [saved] = await env.DB.batch([
     env.DB.prepare(
       `UPDATE state SET pairing_id = ?1, key_hash = ?2, used_code_hash = ?3, disconnected_key_hash = NULL,
-         nutrition_on = 0, weight_on = 0, goals_on = 0, ${FORGET_SYNC}
+         ${ALL_OFF}, ${FORGET_SYNC}
        WHERE id = 1 AND used_code_hash IS NOT ?3`,
     ).bind(pairingId, keyHash, codeHash),
     env.DB.prepare('DELETE FROM records WHERE (SELECT pairing_id FROM state) = ?1').bind(pairingId),
@@ -110,6 +115,7 @@ async function pair(body: unknown, env: Env) {
   return { connected: true };
 }
 
+const ALL_OFF = SECTIONS.map((section) => `${section}_on = 0`).join(', ');
 const CANCEL_SYNC = `sync_id = NULL, sync_from_rev = NULL, sync_to_rev = NULL, sync_started_at = NULL,
   sync_utc_offset_minutes = NULL, parts_received = 0, sync_last_rev = NULL, sync_last_kind = NULL, sync_last_id = NULL`;
 const FORGET_SYNC = `synced_rev = NULL, complete = 0, data_as_of = NULL, last_sync_id = NULL, ${CANCEL_SYNC}`;
@@ -156,9 +162,9 @@ async function setSections(body: unknown, env: Env, keyHash: string) {
     env.DB.prepare(
       `UPDATE state SET synced_rev = CASE WHEN ${turnedOn} THEN NULL ELSE synced_rev END,
          complete = CASE WHEN ${turnedOn} THEN 0 ELSE complete END,
-         nutrition_on = ?2, weight_on = ?3, goals_on = ?4, ${CANCEL_SYNC}
+         ${SECTIONS.map((s, i) => `${s}_on = ?${i + 2}`).join(', ')}, ${CANCEL_SYNC}
        WHERE key_hash = ?1 AND (${changed})`,
-    ).bind(keyHash, Number(wanted.nutrition), Number(wanted.weight), Number(wanted.goals)),
+    ).bind(keyHash, ...SECTIONS.map((section) => Number(wanted[section]))),
     ...['records WHERE kind', 'proposals WHERE type'].map((rows) =>
       env.DB.prepare(
         `DELETE FROM ${rows} IN (SELECT value FROM json_each(?2)) AND (SELECT key_hash FROM state) = ?1`,
@@ -262,6 +268,30 @@ async function savePart(body: unknown, env: Env, state: State) {
   return { parts_received: part.part };
 }
 
+/** Replaces everything known about habits. They change with the calendar, not only with a save, so there is no rev to go by. */
+async function saveHabits(body: unknown, env: Env, state: State) {
+  const { sync_id, day, habits } = check(habitsBody, body);
+  requireRunning(state, sync_id);
+  if (!isOn(state, 'habits')) throw new Refusal(400, 'section_off', 'Habits are switched off');
+  const rows = habits.map((habit, place) => ({
+    id: habit.id,
+    rev: habit.version,
+    place: String(place).padStart(4, '0'),
+    data: JSON.stringify({ ...habit, name: cleanText(habit.name, 100) || '(unnamed)' }),
+  }));
+  const running = '(SELECT sync_id FROM state) = ?2';
+  await env.DB.batch([
+    env.DB.prepare(`DELETE FROM records WHERE kind = 'habit' AND (SELECT sync_id FROM state) = ?1`).bind(sync_id),
+    env.DB.prepare(
+      `INSERT OR REPLACE INTO records (kind, id, rev, day, sort_at, search, data)
+       SELECT 'habit', value ->> 'id', value ->> 'rev', ?3, value ->> 'place', '', value ->> 'data'
+       FROM json_each(?1) WHERE ${running}`,
+    ).bind(JSON.stringify(rows), sync_id, day),
+  ]);
+  requireRunning(await getState(env.DB), sync_id);
+  return { habits: habits.length };
+}
+
 function requireRunning(state: State, syncId: string) {
   if (state.sync_id !== syncId) throw new Refusal(409, 'sync_not_running', 'That sync is not running. Start a new one');
 }
@@ -291,7 +321,7 @@ async function disconnect(env: Env, keyHash: string) {
     env.DB.prepare('DELETE FROM sign_in_code WHERE (SELECT key_hash FROM state) = ?1').bind(keyHash),
     env.DB.prepare(
       `UPDATE state SET pairing_id = NULL, key_hash = NULL, disconnected_key_hash = ?1,
-         nutrition_on = 0, weight_on = 0, goals_on = 0, utc_offset_minutes = 0, ${FORGET_SYNC}
+         ${ALL_OFF}, utc_offset_minutes = 0, ${FORGET_SYNC}
        WHERE key_hash = ?1`,
     ).bind(keyHash),
   ]);

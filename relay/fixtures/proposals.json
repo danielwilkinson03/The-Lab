@@ -45,6 +45,25 @@
    "reason": "Your trend is rising faster than planned.",
    "base_rev": 7,
    "at": "2031-04-06T00:30:00+02:00"
+  },
+  {
+   "id": "made-up-proposal-habit",
+   "type": "habit",
+   "change": {
+    "habit_id": null,
+    "name": "Evening walk",
+    "weekdays": [
+     "monday",
+     "wednesday",
+     "friday"
+    ],
+    "times_a_week": null,
+    "auto": null,
+    "paused": false
+   },
+   "reason": "You want to move more on work days.",
+   "base_rev": null,
+   "at": "2031-04-06T00:30:00+02:00"
   }
  ]
 }

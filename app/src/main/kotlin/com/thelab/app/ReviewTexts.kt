@@ -1,0 +1,170 @@
+package com.thelab.app
+
+import com.thelab.core.FeatureVisibility
+import com.thelab.core.data.Best
+import com.thelab.core.data.HabitWeek
+import com.thelab.core.data.Nutrient
+import com.thelab.core.data.WeekFood
+import com.thelab.core.data.WeekLifting
+import com.thelab.core.data.WeekReview
+import com.thelab.core.data.WeekWeight
+import com.thelab.core.data.WeightUnit
+import com.thelab.core.ui.asName
+import com.thelab.core.ui.askClaudeText
+import com.thelab.core.ui.inFull
+import com.thelab.core.ui.progressText
+import com.thelab.food.FoodFeature
+import com.thelab.food.targets.TARGETS_PART
+import com.thelab.food.targets.label
+import com.thelab.food.targets.paceText
+import com.thelab.food.targets.text
+import com.thelab.habits.HabitsFeature
+import com.thelab.weight.WeightFeature
+import com.thelab.weight.changeOrWhyNot
+import com.thelab.weight.changes
+import com.thelab.weight.text
+import com.thelab.workouts.WorkoutsFeature
+import com.thelab.workouts.library.label
+import java.math.BigDecimal
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+/* The weekly review in words, for the page and for Claude alike. */
+
+/** Which pieces the owner hasn't hidden. A piece hidden on its own screen is hidden here too. */
+internal class Shown(visibility: FeatureVisibility) {
+    val food = visibility.isShown(FoodFeature.id)
+    val targets = food && visibility.isShown(TARGETS_PART.id)
+    val weight = visibility.isShown(WeightFeature.id)
+    val workouts = visibility.isShown(WorkoutsFeature.id)
+    val weeklySets = visibility.isShown("workouts.weekly_sets")
+    val estimatedMax = visibility.isShown("workouts.estimated_max")
+    val habits = visibility.isShown(HabitsFeature.id)
+    val strength = visibility.isShown(HabitsFeature.STRENGTH.id)
+}
+
+/** One number of the review. */
+internal data class Fact(val label: String, val value: String) {
+    val text get() = "$label: $value"
+}
+
+/** A nutrient's daily average. */
+internal class Average(val label: String, val amount: BigDecimal, val target: BigDecimal?, val nutrient: Nutrient) {
+    val unit = if (nutrient == Nutrient.ENERGY) "kcal" else "g"
+    val decimals = if (nutrient == Nutrient.ENERGY) 0 else 1
+    val text get() = "$label: ${progressText(amount, target, unit, decimals)}"
+}
+
+private val LISTED = listOf(Nutrient.ENERGY to "Calories", Nutrient.PROTEIN to "Protein", Nutrient.CARBS to "Carbs", Nutrient.FAT to "Fat")
+
+internal fun WeekFood.averages(targetsShown: Boolean): List<Average> = LISTED.mapNotNull { (n, label) ->
+    average.perDay[n]?.let { Average(label, it, targets.takeIf { targetsShown }?.let(n.of)?.let { target -> n.shown(target) }, n) }
+}
+
+internal fun WeekFood.basis(): String = when {
+    average.daysCounted > 0 -> "Daily average of the ${days(average.daysCounted)} with a full food log"
+    isEmpty -> "Nothing logged."
+    else -> "There's no finished day with a full food log to average."
+}
+
+internal fun WeekFood.notes(targetsShown: Boolean): List<String> {
+    if (isEmpty) return emptyList()
+    val missingValues = LISTED.filter { it.first in unknown }.joinToString(", ") { it.second.lowercase() }
+    return listOfNotNull(
+        "The real average may be higher. Some food has no value for: $missingValues.".takeIf { missingValues.isNotEmpty() },
+        "Left out: ${days(average.daysMissing)} without anything logged.".takeIf { average.daysMissing > 0 },
+        "Left out: ${days(average.daysPartial)} you marked as partial.".takeIf { average.daysPartial > 0 },
+        "Your targets changed this week, so there isn't one to compare with.".takeIf { targetsShown && targetsChanged },
+    )
+}
+
+internal fun WeekWeight.facts(unit: WeightUnit, today: LocalDate): List<Fact> = listOfNotNull(
+    trend?.let { Fact("Trend, ${it.day.short(today)}", unit.text(it.weightG)) },
+    trend?.changes?.first()?.let { (label, change) -> Fact(label, unit.changeOrWhyNot(change)) },
+    Fact("Weigh-ins", "$weighInDays of ${days(days)}"),
+)
+
+/** What the change can be compared with, such as "Bulk: gain 0.5 lb a week". */
+internal fun WeekWeight.plan(unit: WeightUnit): String? = goal?.let { "${it.phase.label}: ${it.paceText(unit)}" }
+
+internal fun WeekLifting.facts(estimatedMaxShown: Boolean): List<Fact> = listOfNotNull(
+    Fact("Workouts", "$workouts"),
+    Fact("Sets", "$sets").takeIf { workouts > 0 },
+    records.filterKeys { estimatedMaxShown || it != Best.ESTIMATED_MAX }.values.sum().takeIf { it > 0 }?.let { Fact("New records", "$it") },
+)
+
+/** Such as "Chest 12, Lats 10", most first. */
+internal fun WeekLifting.perMuscle(): String? = muscles.filterValues { it.main > 0 }.entries.sortedByDescending { it.value.main }
+    .joinToString(", ") { (muscle, sets) -> "${muscle.label} ${sets.main}" }.ifEmpty { null }
+
+internal fun HabitWeek.fact(): Fact = Fact(
+    habit.name,
+    when {
+        habit.timesAWeek != null -> "$done of ${if (planned == 1) "1 time" else "$planned times"}"
+        planned > 0 -> "$done of ${days(planned)}"
+        extra > 0 -> days(extra)
+        else -> "Nothing planned yet"
+    },
+)
+
+internal fun HabitWeek.note(strengthShown: Boolean): String? = listOfNotNull(
+    if (strengthShown) "strength $strength%" else null,
+    if (planned > 0 && extra > 0) "${days(extra)} more without a plan" else null,
+    if (habit.paused) "paused" else null,
+).joinToString(" · ").ifEmpty { null }
+
+/** Such as "Last week · Mar 30 to Apr 5". */
+internal fun WeekReview.title(weeksAgo: Long, today: LocalDate): String {
+    val dates = "${from.short(today)} to ${from.plusDays(6).short(today)}"
+    return when (weeksAgo) {
+        0L -> "This week so far"
+        1L -> "Last week"
+        else -> null
+    }?.let { "$it · $dates" } ?: dates
+}
+
+/** The line on the Today screen, such as "3 workouts · 5 weigh-ins". */
+internal fun WeekReview.highlights(shown: Shown): String = listOfNotNull(
+    food.average.daysCounted.takeIf { shown.food && it > 0 }?.let { "food on ${days(it)}" },
+    weight.weighInDays.takeIf { shown.weight && it > 0 }?.let { if (it == 1) "1 weigh-in" else "$it weigh-ins" },
+    lifting.workouts.takeIf { shown.workouts && it > 0 }?.let { if (it == 1) "1 workout" else "$it workouts" },
+    habits.sumOf { it.done + it.extra }.takeIf { shown.habits && it > 0 }?.let { if (it == 1) "1 habit tick" else "$it habit ticks" },
+).joinToString(" · ").replaceFirstChar(Char::uppercase)
+
+/** The review page for Claude, or `null` when the page has no numbers. */
+internal fun askAbout(review: WeekReview, today: LocalDate, shown: Shown): String? {
+    if (review.isEmpty) return null
+    val so = if (review.through == today) ", so far" else ""
+    val lines = mutableListOf("My week from ${review.from.inFull()} to ${review.through.inFull()}$so. The app wrote this, so \"you\" is me.")
+    fun section(title: String, vararg parts: String?) {
+        lines += ""
+        lines += "$title:"
+        lines += parts.filterNotNull().map { "- $it" }
+    }
+    if (shown.food) review.food.let { food ->
+        section(
+            "Food",
+            food.basis(),
+            *food.averages(shown.targets).map { it.text }.toTypedArray(),
+            food.burned?.takeIf { shown.targets }?.let { "Calories burned, estimated: ${it.text()}" },
+            *food.notes(shown.targets).toTypedArray(),
+        )
+    }
+    if (shown.weight) review.weight.let { weight ->
+        section("Weight", *weight.facts(review.unit, today).map { it.text }.toTypedArray(), weight.plan(review.unit)?.takeIf { shown.targets })
+    }
+    if (shown.workouts) review.lifting.let { lifting ->
+        section("Lifting", *lifting.facts(shown.estimatedMax).map { it.text }.toTypedArray(), lifting.perMuscle()?.takeIf { shown.weeklySets }?.let { "Sets for each main muscle: $it" })
+    }
+    if (shown.habits && review.habits.isNotEmpty()) {
+        section("Habits", *review.habits.map { week -> listOfNotNull(week.fact().run { "${label.asName(100)}: $value" }, week.note(shown.strength)).joinToString(" · ") }.toTypedArray())
+    }
+    return askClaudeText(*lines.toTypedArray())
+}
+
+private fun days(count: Int) = if (count == 1) "1 day" else "$count days"
+
+/** Such as "Apr 4", or "Apr 4, 2030" in another year. */
+private fun LocalDate.short(today: LocalDate): String =
+    format(DateTimeFormatter.ofPattern(if (year == today.year) "MMM d" else "MMM d, yyyy", Locale.US))

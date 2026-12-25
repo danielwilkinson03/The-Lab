@@ -1,0 +1,88 @@
+package com.thelab.core.data
+
+import java.time.LocalDate
+
+/*
+ * One week of everything, for the weekly review. It adds no sums of its own: every number comes from the function
+ * that the number's own screen uses, so the two always match.
+ */
+
+/** Everything about one week, up to today at most. */
+data class WeekReview(
+    val from: LocalDate,
+    /** The last day it covers. */
+    val through: LocalDate,
+    val unit: WeightUnit,
+    val food: WeekFood,
+    val weight: WeekWeight,
+    val lifting: WeekLifting,
+    /** Only habits that had something planned or done. */
+    val habits: List<HabitWeek>,
+) {
+    val isEmpty: Boolean get() = food.isEmpty && weight.weighInDays == 0 && lifting.workouts == 0 && habits.none { it.done + it.extra > 0 }
+}
+
+/** @property average leaves out today, like every average in the app. */
+data class WeekFood(
+    val average: FoodAverage,
+    val targets: Nutrients?,
+    /** True when the week had more than one target. There is no single one to compare the average with then. */
+    val targetsChanged: Boolean,
+    /** What some of the averaged food has no value for, so that the real average may be higher. */
+    val unknown: Set<Nutrient>,
+    val burned: Burned?,
+    /** Nothing was logged. It can be false without an average, such as when only today has food. */
+    val isEmpty: Boolean,
+)
+
+/** @property trend where the trend stood at the end, or `null` when the week has none. */
+data class WeekWeight(val weighInDays: Int, val days: Int, val trend: TrendNow?, val goal: Goal?)
+
+/** @property records how many new ones there were, as the pages of the workouts show them. */
+data class WeekLifting(val workouts: Int, val muscles: Map<Muscle, MuscleSets>, val records: Map<Best, Int>) {
+    val sets: Int get() = muscles.values.sumOf { it.main }
+}
+
+/** The week that is [weeksAgo] weeks before the one [today] is in. */
+fun Reader.weekReview(today: LocalDate, weeksAgo: Long): WeekReview {
+    val preferences = preferences()
+    val from = today.weekStart(preferences.weekStartsOn).minusWeeks(weeksAgo)
+    val through = minOf(from.plusDays(6), today)
+    return WeekReview(
+        from = from,
+        through = through,
+        unit = preferences.weightUnit,
+        food = weekFood(from, through, today),
+        weight = WeekWeight(
+            weighInDays = between(WEIGH_IN, from, through).distinctBy { it.data.day }.size,
+            days = from.daysThrough(through).size,
+            trend = trendNow(through)?.takeIf { it.day >= from },
+            goal = inForce(GOAL, through)?.data,
+        ),
+        lifting = weekLifting(from, through),
+        habits = habitWeeks(from, 1, today).flatMap { it.weeks }.filter { week -> !week.habit.paused || week.days.any { it != HabitDay.NONE } },
+    )
+}
+
+private fun Reader.weekFood(from: LocalDate, through: LocalDate, today: LocalDate): WeekFood {
+    val days = foodDays(from, through)
+    val targets = from.daysThrough(through).map { inForce(TARGETS, it)?.data?.everyDay }.distinct()
+    return WeekFood(
+        average = days.average(today),
+        targets = targets.singleOrNull(),
+        targetsChanged = targets.size > 1,
+        unknown = days.filter { it.day < today && it.status == DayStatus.LOGGED }.flatMap { it.unknown.keys }.toSet(),
+        // From the morning after, which is the first estimate that has seen the whole week.
+        burned = burned(minOf(through.plusDays(1), today)).estimate,
+        isEmpty = days.all { it.status == DayStatus.MISSING },
+    )
+}
+
+private fun Reader.weekLifting(from: LocalDate, through: LocalDate): WeekLifting {
+    val workouts = between(WORKOUT, from, through).filter { it.data.endedAt != null }
+    return WeekLifting(
+        workouts = workouts.size,
+        muscles = muscleSets(from, through),
+        records = workouts.flatMap { (id, _, workout) -> newRecords(id, workout).values.flatten() }.groupingBy { it }.eachCount(),
+    )
+}

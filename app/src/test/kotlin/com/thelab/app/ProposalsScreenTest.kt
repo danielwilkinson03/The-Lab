@@ -13,11 +13,16 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.FoodEntry
+import com.thelab.core.data.HABIT
+import com.thelab.core.data.Habit
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.Nutrients
 import com.thelab.core.data.TARGETS
 import com.thelab.core.data.Targets
+import com.thelab.core.data.Weekday
+import com.thelab.core.data.habits
 import com.thelab.core.data.receiveProposals
+import com.thelab.core.data.saveHabit
 import com.thelab.core.ui.LabTheme
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
@@ -150,6 +155,30 @@ class ProposalsScreenTest {
         compose.onNodeWithText("Remove").performClick()
         waitFor("Removed. Nothing was changed.")
         assertEquals(mine, targetsToday())
+    }
+
+    @Test
+    fun aHabitShowsWhatChanges() {
+        val old = Habit(today.minusDays(20), "made-up-walk", "Walk", Weekday.entries.toList(), null)
+        runBlocking { store.edit { saveHabit(old) } }
+        val rev = runBlocking { store.read { all(HABIT).single().rev } }
+        fun habit(id: String, habitId: String?, base: Long?, change: String) = """{"id":"$id","type":"habit","base_rev":$base,
+            "at":"2031-04-05T09:00:00-05:00","reason":"Every day turned out to be a lot.","change":{"habit_id":${habitId?.let { "\"$it\"" }},$change,"paused":false}}"""
+        receive(
+            habit("habit-0001", "made-up-walk", rev, """"name":"Evening walk","weekdays":["monday","wednesday","friday"],"times_a_week":null,"auto":null"""),
+            habit("habit-0002", null, null, """"name":"Train","weekdays":null,"times_a_week":4,"auto":"workout""""),
+        )
+        show()
+        waitFor("New habit")
+        compose.onNodeWithText("Every day → Mon, Wed, Fri").assertExists()
+        compose.onNodeWithText("Walk → Evening walk").assertExists()
+        compose.onNodeWithText("4 times a week").assertExists()
+        compose.onNode(isRoot()).saveScreenshot("suggestions-habits")
+        tapFirst("Approve")
+        waitFor("Your habit was changed.")
+        tapFirst("Approve")
+        waitFor("Added to your habits.")
+        assertEquals(listOf("Evening walk", "Train"), runBlocking { store.read { habits(today) } }.map { it.habit.name })
     }
 
     @Test

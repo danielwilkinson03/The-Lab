@@ -10,7 +10,7 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 /** Such as "Every day", "Mon, Thu" or "3 times a week". */
-internal val Habit.scheduleText: String
+val Habit.scheduleText: String
     get() = when (val days = weekdays) {
         null -> if (timesAWeek == 1) "Once a week" else "$timesAWeek times a week"
         else -> if (days.size == 7) "Every day" else days.sorted().joinToString { it.shortName }
@@ -23,7 +23,7 @@ internal fun HabitNow.summary(withStrength: Boolean): String = listOfNotNull(
     if (withStrength) "strength $strength%" else null,
 ).joinToString(" · ")
 
-internal val AutoTick.label: String
+val AutoTick.label: String
     get() = when (this) {
         AutoTick.PROTEIN -> "Protein target"
         AutoTick.CALORIES -> "Calorie target"

@@ -17,22 +17,28 @@ import java.time.OffsetDateTime
 import java.util.zip.GZIPOutputStream
 
 val AT: OffsetDateTime = OffsetDateTime.parse("2031-04-06T00:30:00+02:00")
-val ALL_ON = Sections(nutrition = true, weight = true, goals = true)
+val ALL_ON = Sections(nutrition = true, weight = true, goals = true, habits = true)
 
 /** The made-up records the relay is tested on. */
 val madeUpRecords: List<JsonObject> =
     Json.parseToJsonElement(object {}.javaClass.getResource("/records.json")!!.readText()).jsonArray.map { it.jsonObject }
 
 /** Puts them on the phone by restoring a backup, so they keep their ids and change numbers. */
-suspend fun LabStore.fillWithMadeUpData() {
-    val rev = madeUpRecords.last().getValue("rev")
-    val lines = listOf("""{"format":"the-lab-backup","data_version":1,"saved_at":"2031-04-06T00:30:00+02:00","rev":$rev,"records":${madeUpRecords.size}}""") +
-        madeUpRecords.map { """{"kind":${it["kind"]},"id":${it["id"]},"rev":${it["rev"]},"saved_at":1,"data":${it["data"]}}""" }
+suspend fun LabStore.fillWithMadeUpData(withHabits: Boolean = false) {
+    val records = madeUpRecords + if (withHabits) madeUpHabits.getValue("saved").jsonArray.map { it.jsonObject } else emptyList()
+    val rev = records.last().getValue("rev")
+    val lines = listOf("""{"format":"the-lab-backup","data_version":1,"saved_at":"2031-04-06T00:30:00+02:00","rev":$rev,"records":${records.size}}""") +
+        records.map { """{"kind":${it["kind"]},"id":${it["id"]},"rev":${it["rev"]},"saved_at":1,"data":${it["data"]}}""" }
     val text = lines.joinToString("") { "$it\n" }
     val sha = MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
     val file = ByteArrayOutputStream().also { out -> GZIPOutputStream(out).use { it.write("$text{\"sha256\":\"$sha\"}\n".toByteArray()) } }
     restoreBackup(openBackup { file.toByteArray().inputStream() })
 }
+
+private val madeUpHabits = Json.parseToJsonElement(object {}.javaClass.getResource("/habits.json")!!.readText()).jsonObject
+
+/** What the relay must be sent about the made-up habits, worked out separately by make_fixture.py. */
+val expectedHabits: JsonObject = madeUpHabits.getValue("sent").jsonObject
 
 fun weighIn(grams: Long) = WeighIn(LocalDate.parse("2031-04-05"), OffsetDateTime.parse("2031-04-05T06:45:00+02:00"), grams)
 

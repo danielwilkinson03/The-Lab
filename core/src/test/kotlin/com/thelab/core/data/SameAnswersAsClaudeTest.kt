@@ -10,6 +10,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -150,6 +151,37 @@ class SameAnswersAsClaudeTest {
             assertEquals(e.number("trend"), d.trendG?.let { unit.shown(it).plain() })
             assertEquals(e.number("estimated_kcal_burned"), d.burnedCal?.let { Nutrient.ENERGY.shown(it).plain() })
         }
+    }
+
+    /** The weekly review adds nothing of its own: it must repeat what the other questions answer. */
+    @Test
+    fun theWeeklyReview() {
+        val (from, through) = day("2031-03-30") to day("2031-04-05")
+        val review = read { weekReview(today, weeksAgo = 1) }
+        assertEquals(from to through, review.from to review.through)
+        assertSameAverage(answers.at("get_nutrition_by_week", "weeks").objects().single { it.text("week_of") == "2031-03-30" }, review.food.average)
+        assertEquals(read { inForce(TARGETS, through) }!!.data.everyDay, review.food.targets)
+
+        val weights = answers.at("get_weight_trend", "days").objects().associateBy { it.text("date") }
+        assertEquals(from.daysThrough(through).count { weights.getValue("$it").at("weigh_ins").objects().isNotEmpty() }, review.weight.weighInDays)
+        val unit = review.unit
+        val lastTrend = from.daysThrough(through).last { weights.getValue("$it").number("trend") != null }
+        assertEquals(lastTrend, review.weight.trend!!.day)
+        assertEquals(weights.getValue("$lastTrend").number("trend"), unit.shown(review.weight.trend.weightG).plain())
+        assertEquals(read { trendNow(through) }, review.weight.trend)
+
+        // These come with extra food, so they are added after the food was compared.
+        runBlocking { store.restoreBackup(madeUpData(withHabits = true)) }
+        val habits = answers.at("get_habits", "habits").objects()
+        val expected = habits.mapNotNull { habit ->
+            habit.at("weeks").objects().find { it.text("week_of") == "$from" }?.let { week ->
+                habit.text("name") to listOf("done", "planned", "extra", "strength").map { week.getValue(it).jsonPrimitive.int }
+            }
+        }.toMap()
+        assertTrue(expected.size >= 5)
+        val shown = read { weekReview(today, weeksAgo = 1) }.habits
+        for (week in shown) assertEquals(week.habit.name, expected[week.habit.name], listOf(week.done, week.planned, week.extra, week.strength))
+        assertEquals("a paused one without a tick is left out", expected.keys - "Cold shower", shown.map { it.habit.name }.toSet())
     }
 
     /** Saved for the app itself. A sync must leave these out. */

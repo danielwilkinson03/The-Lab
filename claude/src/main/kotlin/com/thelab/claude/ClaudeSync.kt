@@ -250,6 +250,12 @@ class ClaudeSync(
             val body = buildJsonObject { put("sync_id", sync.id); put("part", parts); put("records", part) }
             connection.call("POST", "records", body, JsonObject.serializer())
         }
+        if (connection.sections.habits) {
+            checkUnchanged(connection)
+            // Before the change number is read below, so a habit ticked meanwhile is sent by another pass.
+            val today = now().toLocalDate()
+            connection.call("PUT", "habits", store.read { outgoingHabits(sync.id, today) }, JsonObject.serializer())
+        }
         checkUnchanged(connection)
         val finish = buildJsonObject { put("sync_id", sync.id); put("parts", parts); put("current_rev", store.read { rev }) }
         val done = connection.call("POST", "finish", finish, Finished.serializer())
@@ -330,7 +336,12 @@ class ClaudeSync(
     }
 }
 
-private fun Sections.toJson() = buildJsonObject { put("nutrition", nutrition); put("weight", weight); put("goals", goals) }
+private fun Sections.toJson() = buildJsonObject {
+    put("nutrition", nutrition)
+    put("weight", weight)
+    put("goals", goals)
+    put("habits", habits)
+}
 
 @Serializable
 private data class RelayStatus(

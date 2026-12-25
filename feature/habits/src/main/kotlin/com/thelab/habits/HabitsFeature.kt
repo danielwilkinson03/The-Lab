@@ -25,7 +25,7 @@ object HabitsFeature : LabFeature {
     override val label = "Habits"
     override val icon = R.drawable.ic_habits
 
-    internal val STRENGTH = FeaturePart("habits.strength", "Strength score", "How steady each habit is, from 0 to 100%.")
+    val STRENGTH = FeaturePart("habits.strength", "Strength score", "How steady each habit is, from 0 to 100%.")
     override val parts = listOf(STRENGTH)
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {

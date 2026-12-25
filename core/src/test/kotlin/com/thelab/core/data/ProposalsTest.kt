@@ -62,9 +62,9 @@ class ProposalsTest {
         val now = OffsetDateTime.parse("2031-04-06T08:00:00+02:00")
         assertNull(store.receiveProposals(fromRelay, now))
         val waiting = read { waitingProposals(now) }
-        assertEquals(listOf("You described dinner.", "Your trend is rising faster than planned."), waiting.map { it.reason })
+        assertEquals(setOf("You described dinner.", "Your trend is rising faster than planned.", "You want to move more on work days."), waiting.map { it.reason }.toSet())
         waiting.forEach { assertTrue(store.approve(it.id, now)) }
-        assertEquals(listOf("approved", "approved"), store.receiveProposals(fromRelay, now)!!.answers().values.toList())
+        assertEquals(listOf("approved", "approved", "approved"), store.receiveProposals(fromRelay, now)!!.answers().values.toList())
     }
 
     @Test
@@ -77,7 +77,7 @@ class ProposalsTest {
         store.reject("goal-0001", AT.plusMinutes(1))
         assertEquals(before, history())
         assertEquals(Proposal.Status.REJECTED, status("food-0001"))
-        assertEquals(listOf(null, "Made-up burrito"), read { earlierProposals(AT, 20) }.map { it.food })
+        assertEquals(listOf(null, "Made-up burrito"), read { earlierProposals(AT, 20) }.map { it.name })
         assertFalse("a rejected one can't be approved later", store.approve("food-0001", AT))
         assertEquals(before, history())
     }
@@ -154,12 +154,48 @@ class ProposalsTest {
         receive(sent("goal-0001", "targets", lighter, targetsRev()), sent("goal-0002", "targets", lighter, targetsRev()))
         assertTrue(store.approve("goal-0001", AT))
         val before = history()
-        assertEquals(ProposedChange.OutOfDate, read { waitingProposals(AT) }.single().change)
+        assertEquals(ProposedChange.OutOfDate(ProposalSubject.TARGETS), read { waitingProposals(AT) }.single().change)
         assertFalse(store.approve("goal-0002", AT))
         assertEquals(before, history())
         assertEquals(Proposal.Status.WAITING, status("goal-0002"))
         store.reject("goal-0002", AT)
         assertEquals("removed, but not turned down", Proposal.Status.EXPIRED, status("goal-0002"))
+    }
+
+    private fun habit(habitId: String?, name: String, times: Int = 3) =
+        """{"habit_id":${habitId?.let { "\"$it\"" }},"name":"$name","weekdays":null,"times_a_week":$times,"auto":null,"paused":false}"""
+
+    @Test
+    fun aNewHabitIsMadeOnceAndStartsToday() = runBlocking {
+        val before = history()
+        receive(sent("habit-0001", "habit", habit(null, "Evening walk")), sent("habit-0002", "habit", habit(null, "evening WALK")))
+        assertEquals(before, history())
+        val change = read { waitingProposals(AT) }.first().change as ProposedChange.SetHabit
+        assertNull(change.now)
+        assertEquals(1, List(3) { async { store.approve("habit-0001", AT) } }.awaitAll().count { it })
+        val made = read { habits(today) }.single()
+        assertEquals(change.habit, made.habit)
+        assertEquals(today, made.habit.effectiveFrom)
+        assertTrue(history().containsAll(before))
+        assertEquals("the name is taken now", ProposedChange.OutOfDate(ProposalSubject.HABIT), read { waitingProposals(AT) }.single().change)
+        assertFalse(store.approve("habit-0002", AT))
+        assertEquals("Evening walk", read { earlierProposals(AT, 20) }.single().name)
+    }
+
+    @Test
+    fun changingAHabitKeepsItsHistoryAndOnlyFitsOnce() = runBlocking {
+        val old = Habit(today.minusDays(10), "made-up-walk", "Walk", null, 5)
+        store.edit { saveHabit(old); setHabitDone(old.habitId, today.minusDays(3), true) }
+        val rev = read { all(HABIT) }.single().rev
+        receive(sent("habit-0001", "habit", habit(old.habitId, "Walk", 2), rev), sent("habit-0002", "habit", habit(old.habitId, "Walk", 1), rev))
+        val change = read { waitingProposals(AT) }.first().change as ProposedChange.SetHabit
+        assertEquals(old, change.now)
+        assertTrue(store.approve("habit-0001", AT))
+        val now = read { habit(old.habitId, today) }!!
+        assertEquals(listOf(old, old.copy(effectiveFrom = today, timesAWeek = 2)), now.versions)
+        assertEquals(setOf(today.minusDays(3)), now.done)
+        assertFalse("it changed since", store.approve("habit-0002", AT))
+        assertEquals(2, read { all(HABIT) }.size)
     }
 
     @Test
@@ -192,6 +228,8 @@ class ProposalsTest {
             sent("food-bad-2", "food_entry", "{\"name\":\"No numbers\"}"),
             sent("goal-bad-1", "targets", lighter.replace("\"training_day\":null", "\"training_day\":null,\"extra\":1"), targetsRev()),
             "{\"id\":\"no-fields\"}",
+            sent("habit-bad-1", "habit", habit(null, "Walk", 9)),
+            sent("habit-bad-2", "habit", habit("made-up-walk", "Walk")),
             sent("food-bad-3", "food_entry", burrito.replace("2031-04-04", "2031-02-30")),
             sent("food-bad-4", "food_entry", burrito, at = "2031-02-30T09:00:00-05:00"),
             sent("food-bad-5", "food_entry", burrito, at = "1931-02-20T09:00:00-05:00"),

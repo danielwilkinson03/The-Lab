@@ -7,7 +7,7 @@ export const FORMAT = 1;
 export const MAX_RECORDS_PER_PART = 200;
 export const MAX_BODY_BYTES = 512 * 1024;
 
-export const SECTIONS = ['nutrition', 'weight', 'goals'] as const;
+export const SECTIONS = ['nutrition', 'weight', 'goals', 'habits'] as const;
 export type Section = (typeof SECTIONS)[number];
 
 const isRealDay = (value: string) => {
@@ -82,14 +82,18 @@ const data = {
 export type Kind = keyof typeof data;
 export type RecordData = { [K in Kind]: z.infer<(typeof data)[K]> };
 
+/** Habits don't come as records: the phone sends what it worked out about each one, whole, with every sync. */
+export type StoredKind = Kind | 'habit';
+
 /** The kinds behind each switch. Preferences have none: without the unit, weights would come out wrong. */
-export const KINDS: Record<Section, Kind[]> = {
+export const KINDS: Record<Section, StoredKind[]> = {
   nutrition: ['food_entry', 'nutrition_day', 'expenditure_day'],
   weight: ['weigh_in', 'weight_trend_day'],
   goals: ['goal', 'targets'],
+  habits: ['habit'],
 };
 const SECTION_OF = Object.fromEntries(SECTIONS.flatMap((s) => KINDS[s].map((k) => [k, s]))) as Partial<
-  Record<Kind, Section>
+  Record<StoredKind, Section>
 >;
 
 const envelope = z.discriminatedUnion('deleted', [
@@ -101,7 +105,12 @@ export const pairBody = z.strictObject({
   setup_code: z.string().max(200),
   phone_key: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
 });
-export const sectionsBody = z.strictObject({ nutrition: z.boolean(), weight: z.boolean(), goals: z.boolean() });
+export const sectionsBody = z.strictObject({
+  nutrition: z.boolean(),
+  weight: z.boolean(),
+  goals: z.boolean(),
+  habits: z.boolean().default(false), // a phone from before habits doesn't mention them
+});
 export const startBody = z.strictObject({
   format: z.literal(FORMAT),
   sync_id: id,
@@ -116,6 +125,41 @@ export const partBody = z.strictObject({
   records: z.array(z.unknown()).min(1).max(MAX_RECORDS_PER_PART),
 });
 export const finishBody = z.strictObject({ sync_id: id, parts: z.int().min(0), current_rev: z.int().min(0) });
+
+export const WEEKDAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const;
+export const AUTO_TICKS = ['protein', 'calories', 'food_logged', 'weigh_in', 'workout'] as const;
+export const MAX_HABIT_WEEKS = 26;
+const timesAWeek = z.int().min(1).max(7);
+const percent = z.int().min(0).max(100);
+export const schedule = {
+  weekdays: z.array(z.enum(WEEKDAYS)).min(1).max(7).nullable(),
+  times_a_week: timesAWeek.nullable(),
+};
+const habit = z.strictObject({
+  id,
+  version: rev,
+  name: z.string(),
+  since: day,
+  effective_from: day,
+  ...schedule,
+  auto: z.enum(AUTO_TICKS).nullable(),
+  paused: z.boolean(),
+  needs_target: z.boolean(),
+  weeks: z
+    .array(
+      z.strictObject({
+        from: day,
+        days: z.string().regex(/^[dem-]{1,7}$/),
+        done: z.int().min(0).max(7),
+        planned: z.int().min(0).max(7),
+        extra: z.int().min(0).max(7),
+        strength: percent,
+      }),
+    )
+    .max(MAX_HABIT_WEEKS),
+});
+export type Habit = z.infer<typeof habit>;
+export const habitsBody = z.strictObject({ sync_id: id, day, habits: z.array(habit) });
 
 export const answersBody = z.strictObject({
   answers: z

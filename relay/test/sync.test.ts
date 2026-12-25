@@ -1,9 +1,11 @@
 import { beforeEach, expect, test } from 'vitest';
 import { cleanText } from '../src/format';
 import { kcal, weight } from '../src/numbers';
-import { ALL_ON, FIRST_CODE, PHONE_KEY, env, newSyncId, pair, phone, records, relay, reset, rowCount, sync, syncAll } from './helpers';
+import { ALL_ON, FIRST_CODE, PHONE_KEY, env, habits, newSyncId, pair, phone, records, relay, reset, rowCount, sync, syncAll } from './helpers';
 
 const LAST = records.length;
+/** Habits don't come as records, but each one is a row too. */
+const ALL_ROWS = LAST + habits.sent.habits.length;
 const NEW_CODE = 'made-up-setup-code-0000000002';
 const OTHER_KEY = 'another-phone-key-'.padEnd(43, 'y');
 const weighIn = (id: string, rev: number, weight_g = 80000) => ({
@@ -25,7 +27,7 @@ beforeEach(async () => {
 test('syncing twice adds no duplicates', async () => {
   await syncAll();
   await syncAll();
-  expect(await rowCount()).toBe(LAST);
+  expect(await rowCount()).toBe(ALL_ROWS);
   const same = await sync([], { mode: 'changes', from: LAST, to: LAST });
   expect(same).toMatchObject({ status: 200, body: { synced_rev: LAST } });
 });
@@ -41,7 +43,7 @@ test('changes and deletions arrive, and an older version never wins', async () =
   }
   await sync([{ kind: 'weigh_in', id: 'new-weigh-in', rev: LAST + 5, deleted: true }], { mode: 'changes', from: LAST + 2, to: LAST + 5 });
   expect(await stored('new-weigh-in')).toBeNull();
-  expect(await rowCount()).toBe(LAST);
+  expect(await rowCount()).toBe(ALL_ROWS);
 });
 
 test('a lost answer can be repeated at every step', async () => {
@@ -91,7 +93,7 @@ test('a sync that does not continue from the copy is refused', async () => {
   await syncAll();
   // For example, a phone restored from an old backup.
   expect((await begin({ mode: 'changes', from_rev: LAST - 5 })).body.error).toBe('full_sync_needed');
-  expect(await rowCount()).toBe(LAST);
+  expect(await rowCount()).toBe(ALL_ROWS);
 });
 
 test('an interrupted full sync has to be a full sync again', async () => {
@@ -176,7 +178,7 @@ test('a setup code works once, and a new one cuts the old phone off', async () =
   await syncAll();
   const setUp = (setup_code: string, phone_key: string) => phone('POST', 'pair', { setup_code, phone_key });
   expect((await setUp(FIRST_CODE, PHONE_KEY)).status).toBe(200); // the same phone, repeating itself
-  expect(await rowCount()).toBe(LAST);
+  expect(await rowCount()).toBe(ALL_ROWS);
   expect((await setUp(FIRST_CODE, OTHER_KEY)).body.error).toBe('setup_code_used');
   expect((await setUp('made-up-setup-code-guess-00000', OTHER_KEY)).body.error).toBe('wrong_setup_code');
 
@@ -209,6 +211,38 @@ test('records of different kinds can share an id and a rev', async () => {
   ];
   for (const partSize of [1, 2]) expect((await sync(pair, { to: 1, partSize })).status).toBe(200);
   expect(await rowCount()).toBe(2);
+});
+
+test('habits are replaced as a whole, and only by the sync that is running', async () => {
+  const stored = async () => (await env.DB.prepare(`SELECT id, day, data FROM records WHERE kind = 'habit' ORDER BY sort_at`).all<any>()).results;
+  await syncAll();
+  expect((await stored()).map((row) => JSON.parse(row.data))).toEqual(habits.sent.habits);
+  const [first, second] = habits.sent.habits;
+  const send = (sync_id: string, body: object) => phone('PUT', 'habits', { sync_id, day: '2031-04-07', habits: [first], ...body });
+  expect((await send('not-running', {})).body.error).toBe('sync_not_running');
+
+  const { id } = await begin({ mode: 'changes', from_rev: LAST, to_rev: LAST + 1 });
+  const long = { ...second, name: `Read\u202e\n ${'x'.repeat(200)}` };
+  for (let i = 0; i < 2; i++) expect((await send(id, { habits: [long, first] })).body).toEqual({ habits: 2 });
+  const rows = await stored();
+  expect(rows.map((row) => [row.id, row.day])).toEqual([[second!.id, '2031-04-07'], [first!.id, '2031-04-07']]);
+  expect(JSON.parse(rows[0].data).name).toBe(`Read ${'x'.repeat(95)}`);
+  for (const wrong of [{ note: 'x' }, { auto: 'steps' }, { weeks: [{ ...first!.weeks[0], days: 'dx' }] }]) {
+    expect((await send(id, { habits: [{ ...first, ...wrong }] })).body.error).toBe('bad_request');
+  }
+  expect((await stored()).length).toBe(2);
+  expect((await send(id, { habits: [] })).body).toEqual({ habits: 0 });
+  expect(await stored()).toEqual([]);
+  // Habits are not records: the relay can't be made to store one half worked out.
+  const record = { kind: 'habit', id: first!.id, rev: LAST + 1, deleted: false, data: first };
+  expect((await phone('POST', 'records', { sync_id: id, part: 1, records: [record] })).body.error).toBe('unknown_kind');
+});
+
+test('a phone from before habits can still connect', async () => {
+  const { habits: _, ...older } = ALL_ON;
+  expect((await phone('PUT', 'sections', older)).body.sections).toEqual({ ...older, habits: false });
+  const { id } = await begin({ mode: 'full', from_rev: 0, to_rev: LAST });
+  expect((await phone('PUT', 'habits', { sync_id: id, ...habits.sent })).body.error).toBe('section_off');
 });
 
 test('disconnect deletes everything and can be repeated', async () => {

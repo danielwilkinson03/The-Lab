@@ -12,7 +12,13 @@ import kotlinx.serialization.json.Json
 
 /** Which kinds of data the relay may hold. */
 @Serializable
-data class Sections(val nutrition: Boolean, val weight: Boolean, val goals: Boolean)
+data class Sections(
+    val nutrition: Boolean,
+    val weight: Boolean,
+    val goals: Boolean,
+    /** Off for a connection from before habits could be sent: the owner never agreed to them. */
+    val habits: Boolean = false,
+)
 
 /** What the phone remembers about its relay. The relay itself keeps track of how far the copy has got. */
 @Serializable

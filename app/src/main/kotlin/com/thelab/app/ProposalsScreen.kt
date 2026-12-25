@@ -30,10 +30,12 @@ import com.thelab.core.data.DayStatus
 import com.thelab.core.data.EarlierProposal
 import com.thelab.core.data.FoodDay
 import com.thelab.core.data.FoodEntry
+import com.thelab.core.data.Habit
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.Nutrient
 import com.thelab.core.data.Nutrients
 import com.thelab.core.data.Proposal
+import com.thelab.core.data.ProposalSubject
 import com.thelab.core.data.ProposedChange
 import com.thelab.core.data.WaitingProposal
 import com.thelab.core.data.approve
@@ -44,6 +46,8 @@ import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
+import com.thelab.habits.label
+import com.thelab.habits.scheduleText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
@@ -105,12 +109,17 @@ private fun WaitingCard(proposal: WaitingProposal, enabled: Boolean, onApprove: 
         when (change) {
             is ProposedChange.AddFood -> Food(change.entry, change.dayNow)
             is ProposedChange.SetTargets -> NewTargets(change)
-            ProposedChange.OutOfDate -> LabHint(
-                "This no longer fits, because your targets changed after Claude suggested it. Ask Claude again if you still want it.",
+            is ProposedChange.SetHabit -> ChangedHabit(change.habit, change.now)
+            is ProposedChange.OutOfDate -> LabHint(
+                when (change.what) {
+                    ProposalSubject.HABIT -> "This no longer fits, because your habits changed after Claude suggested it."
+                    ProposalSubject.TARGETS -> "This no longer fits, because your targets changed after Claude suggested it."
+                    ProposalSubject.FOOD -> "This version of the app can't use it."
+                } + " Ask Claude again if you still want it.",
             )
         }
         Text("Claude's reason: ${proposal.reason}", modifier = Modifier.padding(vertical = 8.dp))
-        if (change == ProposedChange.OutOfDate) {
+        if (change is ProposedChange.OutOfDate) {
             LabSecondaryButton("Remove", onReject, enabled = enabled)
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -124,7 +133,8 @@ private fun WaitingCard(proposal: WaitingProposal, enabled: Boolean, onApprove: 
 private fun title(change: ProposedChange) = when (change) {
     is ProposedChange.AddFood -> "Add to your food log"
     is ProposedChange.SetTargets -> "New daily targets"
-    ProposedChange.OutOfDate -> "Out of date"
+    is ProposedChange.SetHabit -> if (change.now == null) "New habit" else "Change a habit"
+    is ProposedChange.OutOfDate -> "Out of date"
 }
 
 @Composable
@@ -174,6 +184,18 @@ private fun Compare(title: String, new: Nutrients, now: Nutrients?) {
     }
 }
 
+@Composable
+private fun ChangedHabit(new: Habit, now: Habit?) {
+    Text(now?.name ?: new.name, style = MaterialTheme.typography.titleLarge)
+    LabHint(if (now == null) "Starts today." else "From today on. Past days keep the schedule they had.")
+    if (now != null && now.name != new.name) Line("Name", new.name, now.name)
+    Line("When", new.scheduleText, now?.scheduleText)
+    Line("Ticks itself by", new.tickText, now?.tickText)
+    if (now != null && now.paused != new.paused) Line("Paused", if (new.paused) "yes" else "no", if (now.paused) "yes" else "no")
+}
+
+private val Habit.tickText get() = auto?.label ?: "nothing, you tick it"
+
 /** One value, with an arrow from the old one if it changes. */
 @Composable
 private fun Line(label: String, value: String, before: String? = null) {
@@ -196,7 +218,7 @@ private fun Line(label: String, value: String, before: String? = null) {
 private fun EarlierCard(earlier: List<EarlierProposal>) = LabCard(title = "Earlier") {
     earlier.forEach {
         Column(modifier = Modifier.padding(vertical = 4.dp).semantics(mergeDescendants = true) {}) {
-            Text(it.food ?: "New daily targets")
+            Text(it.name ?: "New daily targets")
             val answer = when (it.status) {
                 Proposal.Status.APPROVED -> "Approved"
                 Proposal.Status.REJECTED -> "Rejected"
@@ -262,13 +284,15 @@ private class ProposalsModel(private val store: LabStore, private val now: () ->
         when {
             !store.approve(proposal.id, now()) -> "That suggestion can't be used any more. Nothing was changed."
             proposal.change is ProposedChange.AddFood -> "Added to your food log."
+            proposal.change is ProposedChange.SetHabit ->
+                if ((proposal.change as ProposedChange.SetHabit).now == null) "Added to your habits." else "Your habit was changed."
             else -> "Your new targets start today."
         }
     }
 
     fun reject(proposal: WaitingProposal) = run {
         store.reject(proposal.id, now())
-        if (proposal.change == ProposedChange.OutOfDate) "Removed. Nothing was changed." else "Rejected. Nothing was changed."
+        if (proposal.change is ProposedChange.OutOfDate) "Removed. Nothing was changed." else "Rejected. Nothing was changed."
     }
 
     private fun run(block: suspend () -> String) {

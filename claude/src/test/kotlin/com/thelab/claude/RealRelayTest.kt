@@ -5,6 +5,8 @@ import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.WEIGH_IN
 import com.thelab.core.data.approve
+import com.thelab.core.data.habit
+import com.thelab.core.data.setHabitDone
 import com.thelab.core.data.waitingProposals
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
@@ -119,7 +121,10 @@ class RealRelayTest {
     /** What the relay should hold: exactly what is on the phone now, for the kinds that are on. */
     private suspend fun assertSameAsPhone(sections: Sections = ALL_ON) {
         val phone = store.read { changes(0, rev) }.filter { it.json != null }.mapNotNull { it.outgoing(sections) }
-        assertEquals(phone.map { (it - "deleted").let(::JsonObject).same() }, onTheRelay().map { it.same() })
+        val (habits, records) = onTheRelay().partition { it.text("kind") == "habit" }
+        assertEquals(phone.map { (it - "deleted").let(::JsonObject).same() }, records.map { it.same() })
+        val expected = if (sections.habits) store.read { outgoingHabits("any", clock.toLocalDate()) }.getValue("habits").jsonArray else emptyList()
+        assertEquals(expected.map { it.same() }.toSet(), habits.map { it.getValue("data").same() }.toSet())
     }
 
     @Before
@@ -141,6 +146,52 @@ class RealRelayTest {
         assertTrue(sync.run())
         assertFalse("nothing changed, so no records are sent", "POST records" in sent)
         assertSameAsPhone()
+    }
+
+    @Test
+    fun habitsFollowTheCalendarAndWhatWasTicked() = runBlocking {
+        store.fillWithMadeUpData(withHabits = true)
+        connect()
+        assertTrue(sync.run())
+        assertSameAsPhone()
+        fun stretch() = claude("get_habits", "{}").getValue("habits").jsonArray.map { it.jsonObject }.single { it.text("name") == "Stretch" }
+        assertEquals("73", stretch().text("strength"))
+
+        // Nothing was saved, but a day went by without it.
+        clock = clock.plusDays(2)
+        assertTrue(sync.run())
+        assertSameAsPhone()
+        assertTrue(stretch().text("strength").toInt() < 73)
+        val id = stretch().text("id")
+        store.edit { setHabitDone(id, clock.toLocalDate(), true) }
+        assertTrue(sync.run())
+        assertSameAsPhone()
+
+        val noHabits = ALL_ON.copy(habits = false)
+        sync.setSections(noHabits)
+        assertTrue(sync.run())
+        assertSameAsPhone(noHabits)
+        sync.setSections(ALL_ON)
+        assertTrue(sync.run())
+        assertSameAsPhone()
+    }
+
+    @Test
+    fun aHabitClaudeSuggestsIsChangedOnceItIsApproved() = runBlocking {
+        store.fillWithMadeUpData(withHabits = true)
+        clock = OffsetDateTime.now()
+        connect()
+        sync.run()
+        val stretch = claude("get_habits", "{}").getValue("habits").jsonArray.map { it.jsonObject }.single { it.text("name") == "Stretch" }
+        val input = """{"change":{"type":"habit","habit_id":"${stretch.text("id")}","based_on_version":${stretch.text("version")},"name":"Stretch",
+            "weekdays":null,"times_a_week":5,"ticks_itself_by":null},"reason":"Made-up reason"}""".replace("\n", "")
+        claude("propose_change", input)
+        assertTrue(sync.run())
+        assertTrue(store.approve(store.read { waitingProposals(clock) }.single().id, clock))
+        assertTrue(sync.run())
+        assertSameAsPhone()
+        assertEquals("approved", lastProposal().text("status"))
+        assertEquals(5, store.read { habit(stretch.text("id"), clock.toLocalDate()) }!!.habit.timesAWeek)
     }
 
     @Test

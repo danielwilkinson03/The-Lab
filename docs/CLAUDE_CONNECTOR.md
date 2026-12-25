@@ -46,7 +46,7 @@ Read tools, all marked read-only. Each result says when the phone last synced, a
 | `list_proposals` | Earlier proposals and whether they were approved, so Claude learns what gets turned down |
 
 One write tool, `propose_change`:
-- Kinds: new targets and new food entry. Routine changes come with C2, habit changes with H3, and meal plans when the app has them.
+- Kinds: new targets, a new food entry, and a new or changed habit. Routine changes come with C2, and meal plans when the app has them.
 - Each carries the exact change, a short reason, and the version it was based on.
 - The Lab checks it, shows before and after, and waits for Approve or Reject. If the item changed since, it says so and does not apply it.
 - An approved change to targets, routines, meal plans or habits starts from today. Past days and past workouts keep their old values.
@@ -54,10 +54,10 @@ One write tool, `propose_change`:
 - Each proposal has a permanent ID, and the app saves the change and the approval together, so a retry or a crash can't log a meal twice.
 - Proposals expire after 14 days, and at most 20 can wait at once. Asking twice for the same change gives back the first proposal.
 
-Tools arrive with their data: food and weight in piece C1, workouts in C2, habits with H3. So far `get_overview`, `get_nutrition`, `search_food_log`, `get_weight_trend`, `list_proposals` and `propose_change` exist.
+Tools arrive with their data: food and weight in piece C1, workouts in C2, habits with H3. So far `get_overview`, `get_nutrition`, `search_food_log`, `get_weight_trend`, `get_habits`, `list_proposals` and `propose_change` exist.
 
 ## Inside the app
-- An **Ask Claude** button (built, `AskClaude.kt` in `core/`) on the Food, Targets, Weight, Habits and workout screens shows a short text summary of that screen, then opens Android's share sheet with it. It needs no relay. The owner sees the whole text before sharing it, and nothing is sent without that tap. Food names get the same cleaning as on the relay. One switch in Settings hides the button everywhere. New main screens get the button too.
+- An **Ask Claude** button (built, `AskClaude.kt` in `core/`) on the Food, Targets, Weight, Habits, Weekly review and workout screens shows a short text summary of that screen, then opens Android's share sheet with it. It needs no relay. The owner sees the whole text before sharing it, and nothing is sent without that tap. Food names get the same cleaning as on the relay. One switch in Settings hides the button everywhere. New main screens get the button too.
 - A **Claude's suggestions** inbox (built), with a count on the Today screen while something waits.
 - A **Claude connection** screen: on/off for each kind of data, last sync time, and **Disconnect and delete the copy**. Switching a kind off deletes its rows from the relay and blocks its tools.
 

@@ -2,12 +2,14 @@ package com.thelab.claude
 
 import android.app.job.JobInfo
 import android.app.job.JobScheduler
+import android.content.Context
 import com.sun.net.httpserver.HttpServer
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.RawRecord
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
@@ -46,6 +48,22 @@ class SyncPiecesTest {
             val raw = RawRecord(record.text("kind"), record.text("id"), record.text("rev").toLong(), 0, record["data"].toString())
             assertEquals(record, raw.outgoing(ALL_ON))
         }
+    }
+
+    @Test
+    fun habitsGoOutAsWorkedOutSeparately() = runBlocking {
+        val store = LabStore.of(app)
+        store.fillWithMadeUpData(withHabits = true)
+        val sent = store.read { outgoingHabits("made-up-sync", AT.toLocalDate()) }
+        assertEquals(expectedHabits, JsonObject(sent - "sync_id"))
+        assertEquals(JsonPrimitive("made-up-sync"), sent["sync_id"])
+    }
+
+    @Test
+    fun aConnectionFromBeforeHabitsDoesNotStartSendingThem() {
+        val saved = """{"address":"https://relay.example","lockedKey":"locked:x","phase":"connected","sections":{"nutrition":true,"weight":true,"goals":true}}"""
+        app.getSharedPreferences("claude_connection", Context.MODE_PRIVATE).edit().putString("connection", saved).commit()
+        assertEquals(ALL_ON.copy(habits = false), ConnectionStore(app).connection.value!!.sections)
     }
 
     @Test

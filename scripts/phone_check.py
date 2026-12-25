@@ -287,8 +287,17 @@ def main(apk, folder):
         scroll_to("bottom")
         wait_for("Today shows the tick", has("1 of 1 done"))
         save_picture(pictures / "phone-today-habits.png")
-        scroll_to("top")
         print("OK: a habit can be made and ticked")
+
+        tap(wait_for("the weekly review card is visible", lowest("Weekly review")))
+        wait_for("the review shows this week", lambda found: highest_is("Weekly review")(found) and has("This week so far")(found))
+        save_picture(pictures / "phone-weekly-review.png")
+        scroll_down_to("the review has the habit", has("1 of 1 day"))
+        save_picture(pictures / "phone-weekly-review-habits.png")
+        adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        wait_for("Today shows the tick again", has("1 of 1 done"))
+        scroll_to("top")
+        print("OK: the weekly review shows what was logged")
 
     def program_steps():
         """Writes a small program and follows it."""
