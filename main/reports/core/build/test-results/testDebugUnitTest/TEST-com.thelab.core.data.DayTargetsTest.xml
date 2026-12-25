@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.core.data.DayTargetsTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-25T08:46:22.311Z" hostname="runnervmdxvd2" time="1.397">
+<testsuite name="com.thelab.core.data.DayTargetsTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-25T10:18:38.504Z" hostname="ip-10-0-142-215" time="1.997">
   <properties/>
-  <testcase name="aDayWithASetDoneIsATrainingDay" classname="com.thelab.core.data.DayTargetsTest" time="0.178"/>
-  <testcase name="onlyOneKindOfDayCanDiffer" classname="com.thelab.core.data.DayTargetsTest" time="0.154"/>
-  <testcase name="changingTheAverageDayByHandMovesBothKindsOfDay" classname="com.thelab.core.data.DayTargetsTest" time="0.11"/>
-  <testcase name="theWeeklyReviewComparesWithTheSameDays" classname="com.thelab.core.data.DayTargetsTest" time="0.364"/>
-  <testcase name="aDayGoesByTheProgramOfThatDay" classname="com.thelab.core.data.DayTargetsTest" time="0.186"/>
-  <testcase name="aProgramInAnyOrderWaitsForTheWorkout" classname="com.thelab.core.data.DayTargetsTest" time="0.119"/>
-  <testcase name="aProgramWithFixedDaysSaysSoInAdvance" classname="com.thelab.core.data.DayTargetsTest" time="0.115"/>
-  <testcase name="habitsGoByTheTargetOfTheirDay" classname="com.thelab.core.data.DayTargetsTest" time="0.144"/>
+  <testcase name="aDayWithASetDoneIsATrainingDay" classname="com.thelab.core.data.DayTargetsTest" time="0.23"/>
+  <testcase name="trainingDaysAWeekComeFromTheProgramOrTheLastWeeks" classname="com.thelab.core.data.DayTargetsTest" time="0.316"/>
+  <testcase name="onlyOneKindOfDayCanDiffer" classname="com.thelab.core.data.DayTargetsTest" time="0.141"/>
+  <testcase name="changingTheAverageDayByHandMovesBothKindsOfDay" classname="com.thelab.core.data.DayTargetsTest" time="0.095"/>
+  <testcase name="theWeeklyReviewComparesWithTheSameDays" classname="com.thelab.core.data.DayTargetsTest" time="0.363"/>
+  <testcase name="aDayGoesByTheProgramOfThatDay" classname="com.thelab.core.data.DayTargetsTest" time="0.148"/>
+  <testcase name="aProgramInAnyOrderWaitsForTheWorkout" classname="com.thelab.core.data.DayTargetsTest" time="0.133"/>
+  <testcase name="aProgramWithFixedDaysSaysSoInAdvance" classname="com.thelab.core.data.DayTargetsTest" time="0.132"/>
+  <testcase name="theAverageDayFollowsFromBothKindsOfDay" classname="com.thelab.core.data.DayTargetsTest" time="0.081"/>
+  <testcase name="aProgramWithFixedDaysHasItsOwnNumberOfTrainingDays" classname="com.thelab.core.data.DayTargetsTest" time="0.123"/>
+  <testcase name="habitsGoByTheTargetOfTheirDay" classname="com.thelab.core.data.DayTargetsTest" time="0.197"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

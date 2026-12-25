@@ -72,7 +72,7 @@ private class BackupModel(private val app: Context) : ViewModel() {
 
    ViewModel classes should never point to Views or non-application Contexts.
 
-/home/runner/work/The-Lab/The-Lab/app/src/main/kotlin/com/thelab/app/AutoBackup.kt:93: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
+/home/runner/work/The-Lab/The-Lab/app/src/main/kotlin/com/thelab/app/AutoBackup.kt:95: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
             app.filesDir.usableSpace < LITTLE_ROOM -> Problem.NO_ROOM
                          ~~~~~~~~~~~
 
@@ -93,10 +93,10 @@ private class BackupModel(private val app: Context) : ViewModel() {
    you are already using the new API, consider moving the calls to the same
    file or suppressing the warning.
 
-/home/runner/work/The-Lab/The-Lab/app/src/main/kotlin/com/thelab/app/AutoBackup.kt:78: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/home/runner/work/The-Lab/The-Lab/app/src/main/kotlin/com/thelab/app/AutoBackup.kt:80: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
         saved.edit().clear().apply()
         ~~~~~~~~~~~~
-/home/runner/work/The-Lab/The-Lab/app/src/main/kotlin/com/thelab/app/AutoBackup.kt:101: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/home/runner/work/The-Lab/The-Lab/app/src/main/kotlin/com/thelab/app/AutoBackup.kt:103: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
         saved.edit().putString("problem", problem.name).putInt("failures", failures).apply { if (warn) putString("warned", today) }.apply()
         ~~~~~~~~~~~~
 

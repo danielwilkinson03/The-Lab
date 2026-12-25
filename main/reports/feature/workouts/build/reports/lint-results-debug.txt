@@ -46,10 +46,10 @@
    Identifier: androidx.compose.runtime
    Feedback: https://issuetracker.google.com/issues/new?component=612128
 
-/home/runner/work/The-Lab/The-Lab/feature/workouts/src/main/kotlin/com/thelab/workouts/timer/RestTimer.kt:75: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/home/runner/work/The-Lab/The-Lab/feature/workouts/src/main/kotlin/com/thelab/workouts/timer/RestTimer.kt:72: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
         saved.edit().putString("rest", change.restId).putLong("ends_at", change.endsAt?.toEpochMilli() ?: 0).apply()
         ~~~~~~~~~~~~
-/home/runner/work/The-Lab/The-Lab/feature/workouts/src/main/kotlin/com/thelab/workouts/timer/RestTimer.kt:88: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/home/runner/work/The-Lab/The-Lab/feature/workouts/src/main/kotlin/com/thelab/workouts/timer/RestTimer.kt:85: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
         saved.edit().clear().apply()
         ~~~~~~~~~~~~
 /home/runner/work/The-Lab/The-Lab/feature/workouts/src/main/kotlin/com/thelab/workouts/session/Taken.kt:145: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
