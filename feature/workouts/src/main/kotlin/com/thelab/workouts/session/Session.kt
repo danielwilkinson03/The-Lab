@@ -53,6 +53,8 @@ import com.thelab.workouts.library.ExerciseLibrary
 import com.thelab.workouts.library.ExercisePicker
 import com.thelab.workouts.library.FirstChoices
 import com.thelab.workouts.library.LibraryExercise
+import com.thelab.workouts.missed.rememberMissedNews
+import com.thelab.workouts.missed.todayText
 import com.thelab.workouts.timebox.ShortOnTimeButton
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
@@ -126,8 +128,8 @@ internal data class Day(
     val today: LocalDate, val goingOn: Record<Workout>?, val program: Program?, val toDo: List<Routine>, val done: List<Workout>, val oneTime: List<Record<PlannedWorkout>>,
     val lighter: Boolean, val pause: LifePause?,
 ) {
-    /** These go before the program. */
-    val oneTimeToday = oneTime.filter { it.data.day == today }
+    /** These go before the program, unless the same routine was done today in another way. */
+    val oneTimeToday = oneTime.filter { (_, _, planned) -> planned.day == today && (planned.routineId == null || done.none { it.routineId == planned.routineId }) }
 }
 
 internal fun Reader.dayOf(today: LocalDate): Day {
@@ -246,6 +248,7 @@ internal fun WorkoutTodayCard(navigator: Navigator) {
     val saved = rememberSaved(today) { dayOf(today) }
     val day = saved.value
     val goingOn = day?.goingOn
+    val missed = rememberMissedNews().value
     LabCard(title = "Workouts", icon = R.drawable.ic_workouts, onClick = {
         navigator.open(WorkoutsHome)
         if (goingOn != null) navigator.openFresh(DoWorkout(goingOn.id))
@@ -261,5 +264,6 @@ internal fun WorkoutTodayCard(navigator: Navigator) {
             day.program != null -> Text("Nothing is planned for today.")
             else -> Text("No workout yet today.")
         }
+        if (day != null) missed?.todayText()?.let { LabHint(it) }
     }
 }

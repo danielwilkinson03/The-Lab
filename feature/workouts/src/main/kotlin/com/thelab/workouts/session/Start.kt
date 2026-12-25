@@ -38,11 +38,15 @@ internal fun Reader.newWorkout(programId: String?, routine: Routine?, now: Offse
 }
 
 /**
- * The same for a workout that was planned for one day. The program goes on after the routine it takes the place of. It
- * keeps all its sets in a lighter week, because it was made for that day.
+ * The same for a workout that was planned for one day. The program goes on after the routine it takes the place of. One
+ * that Claude made keeps all its sets in a lighter week, because it was made for that day. One of the program that only
+ * moved has half, like the rest of the program.
  */
-internal fun Reader.newWorkout(planned: PlannedWorkout, now: OffsetDateTime, library: ExerciseLibrary): Workout =
-    newWorkout(planned.name, planned.programId, planned.routineId, null, planned.exercises, now, library)
+internal fun Reader.newWorkout(plannedId: String, planned: PlannedWorkout, now: OffsetDateTime, library: ExerciseLibrary): Workout {
+    val ofProgram = planned.exercises.any { it.planId != null }
+    val plan = if (ofProgram && isLighter(now.toLocalDate())) planned.exercises.map { exercise -> exercise.copy(sets = exercise.sets.half { it.type }) } else planned.exercises
+    return newWorkout(planned.name, planned.programId, planned.routineId, planned.note, plan, now, library).copy(plannedId = plannedId)
+}
 
 private fun Reader.newWorkout(
     name: String, programId: String?, routineId: String?, note: String?, plan: List<PlannedExercise>, now: OffsetDateTime, library: ExerciseLibrary,
@@ -59,7 +63,7 @@ private fun Reader.newWorkout(
         exercises = plan.map { planned ->
             WorkoutExercise(
                 id = newId(),
-                planId = planned.id,
+                planId = planned.planId ?: planned.id,
                 exerciseId = planned.exerciseId,
                 exercise = library.find(this, planned.exerciseId)?.exercise ?: planned.exercise,
                 superset = planned.superset,

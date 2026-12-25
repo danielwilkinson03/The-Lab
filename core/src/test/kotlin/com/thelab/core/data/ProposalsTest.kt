@@ -226,7 +226,7 @@ class ProposalsTest {
         val saved = PROGRAM.toJson(program)
         val routines = saved.getValue("routines").jsonArray.map { routine ->
             JsonObject(
-                (routine.jsonObject - "note") + ("exercises" to JsonArray(routine.jsonObject.getValue("exercises").jsonArray.map { JsonObject(it.jsonObject - "note") })),
+                (routine.jsonObject - "note") + ("exercises" to JsonArray(routine.jsonObject.getValue("exercises").jsonArray.map { JsonObject(it.jsonObject - "note" - "plan_id") })),
             )
         }
         val id = programId?.let { "\"$it\"" }

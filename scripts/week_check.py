@@ -72,6 +72,13 @@ def history():
             "day": str(THURSDAY + datetime.timedelta(days=20)), "name": "Made-up hotel gym", "program_id": None, "routine_id": None,
             "exercises": [{"id": "made-up-once-0", "exercise_id": "std-lat-pulldown", "exercise": exercise("std-lat-pulldown"),
                            "sets": [planned_set()] * 2, "superset": None, "rest_s": 60, "note": None, "progression": None}]}),
+        # A workout that the app moved. Only programs with fixed days have those, and this one isn't followed.
+        ("planned_workout", "made-up-moved", {
+            "day": str(THURSDAY + datetime.timedelta(days=21)), "name": "Made-up moved workout", "program_id": "made-up-other",
+            "routine_id": "made-up-other-routine", "moved_from": str(THURSDAY + datetime.timedelta(days=20)), "note": "Made-up note",
+            "exercises": [{"id": "made-up-moved-0", "plan_id": "made-up-other-0", "exercise_id": "std-lat-pulldown",
+                           "exercise": exercise("std-lat-pulldown"), "sets": [planned_set()] * 2, "superset": None, "rest_s": 60,
+                           "note": None, "progression": None}]}),
     ]
     for habit_id, name, auto in [("made-up-stretch", "Stretch", None), ("made-up-calories", "Hit my calories", "calories"),
                                  ("made-up-weighing", "Weigh in", "weigh_in")]:
@@ -110,7 +117,7 @@ def write_backup(path, records, saved_at):
         return json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n"
 
     saved_ms = int(saved_at.timestamp() * 1000)
-    text = line({"format": "the-lab-backup", "data_version": 12, "saved_at": saved_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    text = line({"format": "the-lab-backup", "data_version": 19, "saved_at": saved_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
                  "rev": len(records), "records": len(records)})
     for rev, (kind, record_id, data) in enumerate(records, 1):
         text += line({"kind": kind, "id": record_id, "rev": rev, "saved_at": saved_ms, "data": data})
@@ -320,7 +327,8 @@ def main(apk, folder):
     picture("workouts")
     open_tab("Habits", has("strength"))
     picture("habits")
-    open_tab("Food", lowest("About this day"))
+    # The usual breakfast is offered above it, so the rest of the day's options are further down.
+    open_tab("Food", lowest("Copy everything from yesterday"))
 
     # The history is enough to know the calories burned, so choosing a phase takes no typing.
     tap(scroll_down_to("the targets card is visible", lowest("Targets")))
@@ -531,6 +539,8 @@ def main(apk, folder):
     scroll_to("top")
     tap(wait_for("the back button is visible", described("Back")))
     wait_for("the Food tab is back", lowest("Add food"))
+    # Back at its targets card. Left there, the tab would open without its title the next time.
+    scroll_to("top")
     tap(lowest("Today")(screen()))
     wait_for("Today opens", has("kcal left"))
     scroll_to("top")
