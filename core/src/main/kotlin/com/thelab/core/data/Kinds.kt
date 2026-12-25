@@ -15,6 +15,13 @@ import java.util.Locale
  */
 
 val FOOD_ENTRY = EntryKind("food_entry", FoodEntry.serializer(), FoodEntry::check)
+
+/**
+ * Food the owner plans to eat, saved as the entry it becomes once eaten. It has a kind of its own, so that nothing
+ * which adds up what was eaten can count it. Logging it adds a [FOOD_ENTRY] and deletes this. Stays on the phone.
+ */
+val PLANNED_FOOD = EntryKind("planned_food", FoodEntry.serializer(), FoodEntry::check)
+
 val NUTRITION_DAY = DayKind("nutrition_day", NutritionDay.serializer()) { checkDay(it.day) }
 val EXPENDITURE_DAY = DayKind("expenditure_day", ExpenditureDay.serializer(), ExpenditureDay::check)
 val WEIGH_IN = EntryKind("weigh_in", WeighIn.serializer(), WeighIn::check)
