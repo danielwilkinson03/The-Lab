@@ -7,6 +7,8 @@ import com.thelab.core.data.Editor
 import com.thelab.core.data.Equipment
 import com.thelab.core.data.Exercise
 import com.thelab.core.data.LabStore
+import com.thelab.core.data.LIGHTER_WEEK
+import com.thelab.core.data.LighterWeek
 import com.thelab.core.data.Muscle
 import com.thelab.core.data.PLANNED_WORKOUT
 import com.thelab.core.data.PREFERENCES
@@ -29,11 +31,13 @@ import com.thelab.core.data.programs
 import com.thelab.core.data.routinesFor
 import com.thelab.core.data.setMode
 import com.thelab.core.data.undoAutomatic
+import com.thelab.workouts.library.ExerciseLibrary
 import com.thelab.workouts.session.BENCH
 import com.thelab.workouts.session.EIGHT_TO_TWELVE
 import com.thelab.workouts.session.aSet
 import com.thelab.workouts.session.aWorkout
 import com.thelab.workouts.session.anExercise
+import com.thelab.workouts.session.newWorkout
 import com.thelab.workouts.session.planned
 import com.thelab.workouts.session.programChanges
 import kotlinx.coroutines.runBlocking
@@ -118,6 +122,34 @@ class RearrangeTest {
             }
         }
         assertEquals("Monday was answered", listOf(on(TUESDAY)), week(WEDNESDAY)!!.missed.map { it.day })
+    }
+
+    @Test
+    fun aLighterWeekIsForResting() {
+        follow(*upperLower)
+        assertNotNull(week(TUESDAY))
+        accept(TUESDAY)
+        edit { add(LIGHTER_WEEK, LighterWeek(on(THURSDAY), on(THURSDAY).plusDays(6))) }
+        assertNull("nothing is made up for", week(WEDNESDAY))
+        runBlocking {
+            store.read {
+                val moved = oneTimeWorkouts(on(SATURDAY)).single()
+                fun setsOn(day: DayOfWeek) = newWorkout(moved.id, moved.data, on(day).atTime(9, 0).atOffset(ZoneOffset.UTC), ExerciseLibrary.of(RuntimeEnvironment.getApplication())).exercises.map { it.sets.size }
+                assertEquals("before it, as written", listOf(3, 3), setsOn(WEDNESDAY))
+                assertTrue("one that was moved into it is lighter too", setsOn(SATURDAY).all { it < 3 })
+            }
+        }
+    }
+
+    @Test
+    fun theDaysOfTheNextProgramAreLeftAlone() {
+        follow(*upperLower)
+        assertEquals(SATURDAY, week(TUESDAY).moves().getValue("Upper A MONDAY"))
+        edit {
+            addVersion(PROGRAM, Program(monday.minusDays(60), "program-2", "Next example", Program.Order.WEEKDAYS, listOf(routine("Other", FRIDAY, exercises = listOf(squat)))))
+            addVersion(ACTIVE_PROGRAM, ActiveProgram(on(THURSDAY), "program-2"))
+        }
+        assertTrue(week(TUESDAY)?.placed.orEmpty().all { it.day < on(THURSDAY) })
     }
 
     @Test

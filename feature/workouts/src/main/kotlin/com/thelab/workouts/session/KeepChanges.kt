@@ -11,6 +11,7 @@ import com.thelab.core.data.SetType
 import com.thelab.core.data.Workout
 import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.blocks
+import com.thelab.core.data.isLighter
 import com.thelab.core.data.newId
 import com.thelab.core.data.programs
 import java.time.LocalDate
@@ -26,7 +27,7 @@ internal fun Reader.programChanges(workout: Workout, today: LocalDate): List<Pro
     val plans = workout.exercises.mapNotNull { it.planId }
     if (plans.isNotEmpty() && routine.exercises.none { it.id in plans }) return emptyList()
     if (workout.plannedId != null && get(PLANNED_WORKOUT, workout.plannedId!!)?.data?.isCopyOf(routine) != true) return emptyList()
-    return changesFrom(workout, routine)
+    return changesFrom(workout, routine, lighter = isLighter(workout.day))
 }
 
 /** True when the whole routine only moved to another day. */
@@ -46,7 +47,8 @@ private fun List<PlannedExercise>.inBlocks(): List<List<PlannedExercise>> = buil
     }
 }
 
-internal fun changesFrom(workout: Workout, routine: Routine): List<ProgramChange> = buildList {
+/** In a [lighter] week there are fewer sets on purpose, so their number isn't a change to keep. */
+internal fun changesFrom(workout: Workout, routine: Routine, lighter: Boolean = false): List<ProgramChange> = buildList {
     val planned = routine.exercises
     val done = workout.exercises.filter { it.planId != null }.associateBy { it.planId }
 
@@ -62,7 +64,7 @@ internal fun changesFrom(workout: Workout, routine: Routine): List<ProgramChange
             })
         }
         val sets = now.asPlanned()
-        if (sets.map { it.type } != plan.sets.map { it.type }) {
+        if (!lighter && sets.map { it.type } != plan.sets.map { it.type }) {
             add(ProgramChange("${now.exercise.name}: ${setCount(sets)} instead of ${setCount(plan.sets)}") { list ->
                 list.map { if (it.id == plan.id) it.copy(sets = sets) else it }
             })

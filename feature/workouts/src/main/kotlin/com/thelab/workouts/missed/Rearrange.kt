@@ -3,6 +3,7 @@ package com.thelab.workouts.missed
 import com.thelab.core.data.Automation
 import com.thelab.core.data.AutoMode
 import com.thelab.core.data.Editor
+import com.thelab.core.data.LighterWeek
 import com.thelab.core.data.Muscle
 import com.thelab.core.data.PLANNED_WORKOUT
 import com.thelab.core.data.PlannedExercise
@@ -19,6 +20,7 @@ import com.thelab.core.data.activeProgram
 import com.thelab.core.data.automaticChanges
 import com.thelab.core.data.daysThrough
 import com.thelab.core.data.doneSets
+import com.thelab.core.data.lighterWeeks
 import com.thelab.core.data.modeOf
 import com.thelab.core.data.newId
 import com.thelab.core.data.plannedOn
@@ -86,22 +88,27 @@ internal fun Reader.rearranged(today: LocalDate, declinedOn: LocalDate? = null):
     val startsOn = preferences().weekStartsOn
     val first = today.weekStart(startsOn)
     val last = first.plusDays(6)
+    // A lighter week is there to rest, so nothing is made up for in it.
+    val lighter = lighterWeeks()
+    if (first.daysThrough(last).any { day -> lighter.any { day in it } }) return null
+    // Another program can take over in the middle of the week. Its days are its own.
+    val followed = first.daysThrough(last).filter { activeProgram(it)?.data?.programId == program.programId }
     // Whatever was missed before the last answer was part of the question, whether the answer was yes, no or undo.
     val answeredOn = listOfNotNull(declinedOn?.takeIf { it <= today }, automaticChanges(today, 1, MISSED_WORKOUTS).firstOrNull()?.data?.day).maxOrNull()
 
     val trained = between(WORKOUT, first.minusDays(7), today).map { it.data }.filter { it.doneSets.isNotEmpty() }
     val thisWeek = trained.filter { it.day >= first }
     val oneTime = between(PLANNED_WORKOUT, first, last)
-    val open = first.daysThrough(last).flatMap { dueOn(it, program, oneTime, startsOn) }.withoutDone(thisWeek)
+    val open = first.daysThrough(last).flatMap { dueOn(it, program, oneTime, startsOn, lighter) }.withoutDone(thisWeek)
     val missed = open.filter { it.day < today && (answeredOn == null || it.day >= answeredOn) }
     if (missed.isEmpty()) return null
 
     val busy = oneTime.filter { it.data.routineId == null && it.data.day >= today && !wasStarted(it) }.map { it.data.day }.toSet() +
-        thisWeek.filter { it.day == today }.map { it.day }
-    val week = Week(today, last, program, startsOn, trained, open.filter { it.day >= today }, busy)
+        thisWeek.filter { it.day == today }.map { it.day } + first.daysThrough(last).filter { it !in followed }
+    val week = Week(today, last, program, startsOn, lighter, trained, open.filter { it.day >= today }, busy)
     val moved = week.move(missed)
     val left = missed - moved.map { it.due }.toSet()
-    val target = first.daysThrough(last).flatMap { program.plannedOn(it, startsOn) }.flatMap { it.exercises }.setsByMuscle()
+    val target = followed.flatMap { program.plannedOn(it, startsOn, lighter) }.flatMap { it.exercises }.setsByMuscle()
     val done = thisWeek.flatMap { it.doneSets }.filter { (_, set) -> set.type == SetType.WORKING }.groupingBy { (exercise, _) -> exercise.exercise.mainMuscle }.eachCount()
     val placed = moved.withExtras(left, target, done, trained)
 
@@ -117,12 +124,12 @@ internal fun Reader.rearranged(today: LocalDate, declinedOn: LocalDate? = null):
 }
 
 /** What the program had for [day] at the time, and still has now. The owner may have moved a routine to another weekday since. */
-private fun Reader.dueOn(day: LocalDate, program: Program, oneTime: List<Record<PlannedWorkout>>, startsOn: WeekStart): List<Due> {
+private fun Reader.dueOn(day: LocalDate, program: Program, oneTime: List<Record<PlannedWorkout>>, startsOn: WeekStart, lighter: List<LighterWeek>): List<Due> {
     val moved = oneTime.filter { it.data.day == day && it.data.programId == program.programId }
         .map { Due(day, program.programId, it.data.routineId!!, it.data.name, it.data.note, it.data.exercises, it) }
     if (activeProgram(day)?.data?.programId != program.programId) return moved
     val atTheTime = routinesFor(day).map { it.id }
-    val now = program.plannedOn(day, startsOn).filter { it.id in atTheTime && it.exercises.isNotEmpty() && moved.none { due -> due.routineId == it.id } }
+    val now = program.plannedOn(day, startsOn, lighter).filter { it.id in atTheTime && it.exercises.isNotEmpty() && moved.none { due -> due.routineId == it.id } }
     return moved + now.map { Due(day, program.programId, it.id, it.name, it.note, it.exercises, null) }
 }
 
@@ -148,15 +155,15 @@ private fun List<PlannedExercise>.largeMuscles() = setsByMuscle().keys.filter { 
 /** What is known about this week and the days around it, to compare ways of moving workouts. */
 private class Week(
     private val today: LocalDate, private val last: LocalDate, private val program: Program, private val startsOn: WeekStart,
-    trained: List<Workout>, private val coming: List<Due>, private val busy: Set<LocalDate>,
+    private val lighter: List<LighterWeek>, trained: List<Workout>, private val coming: List<Due>, private val busy: Set<LocalDate>,
 ) {
     private val before = trained.groupBy { it.day }.mapValues { (_, workouts) ->
         workouts.flatMap { it.doneSets }.map { (exercise, _) -> exercise.exercise.mainMuscle }.filter { it in LARGE }.toSet()
     }
-    private val after = last.plusDays(1).daysThrough(last.plusDays(7)).associateWith { program.plannedOn(it, startsOn) }
+    private val after = last.plusDays(1).daysThrough(last.plusDays(7)).associateWith { program.plannedOn(it, startsOn, lighter) }
         .filterValues { it.isNotEmpty() }.mapValues { (_, routines) -> routines.flatMap { it.exercises }.largeMuscles() }
 
-    private val asWritten = last.minusDays(6).daysThrough(last).associateWith { program.plannedOn(it, startsOn) }
+    private val asWritten = last.minusDays(6).daysThrough(last).associateWith { program.plannedOn(it, startsOn, lighter) }
         .filterValues { it.isNotEmpty() }.mapValues { (_, routines) -> routines.flatMap { it.exercises }.largeMuscles() } + after
     private val usualClashes = asWritten.clashes(last)
     private val usualRun = maxOf(asWritten.longestRun(), DAYS_IN_A_ROW)
