@@ -49,6 +49,13 @@ A habit the owner ticks can have a `goal`: an amount a day, a unit such as "glas
 ## The weekly review
 One page from the Today screen: `WeeklyReview.kt` in `core/data` collects a week, and `WeeklyReviewScreen.kt` in `app` shows it. It never works out a number itself. Each one comes from the function its own screen uses, so the two can't differ. A piece the owner hid elsewhere is hidden there too.
 
+`WeekReady.kt` tells the owner at 9 on the first morning of a week that the last one is ready, whether or not Claude is connected.
+- It comes once a week, up to three days late if the phone was off, and never for a week with nothing in it or one that was already looked at.
+- Which week was told is kept in the app's settings, not in the saved data, so it is not in backups.
+
+## What's next on Today
+`habitTimes` gives the time of day of each tick, from when its record was last saved. A day that was filled in later has no time. Until there are ticks to learn from, a habit is suggested around its reminder, or 8 PM without one. Missed days never make it less likely.
+
 ## Reminders and the widget
 `HabitsOutside.kt` keeps both up to date after every save, and its `HabitReceiver` gets every tick, alarm and restart. Neither needs the app to be open.
 

@@ -1,12 +1,26 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Only for scanning barcodes. Android asks the owner the first time, and typing the number works without it. -->
+    <!-- For scanning barcodes, reading nutrition labels and photographing a meal. Android asks the owner the first time, and each has a way without it. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- Only for looking up an unknown barcode on Open Food Facts. docs/SECURITY.md says what may use the internet. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
 
     <application>
+        <!-- Lends one photo of a meal to the camera app, and then to the app the owner shares it with. Nothing else is in reach. -->
+        <provider
+            android:name=".photo.MealPhotoProvider"
+            android:authorities="${applicationId}.meal-photos"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/meal_photos" />
+        </provider>
+        <!-- Only the app's own alarm for a new week gets here. -->
+        <receiver
+            android:name=".targets.NewWeekReceiver"
+            android:exported="false" />
         <receiver
             android:name=".today.FoodWidget"
             android:exported="false"
@@ -21,6 +35,17 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/food_widget" />
         </receiver>
+        <!-- Only Android's own Quick Settings may use this. -->
+        <service
+            android:name=".ScanTile"
+            android:exported="true"
+            android:icon="@drawable/ic_scan"
+            android:label="@string/scan_tile_name"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
     </application>
 
 </manifest>

@@ -1,7 +1,7 @@
 {
  "now": "2031-04-05T22:30:00Z",
  "phone_time": "2031-04-06T00:30:00+02:00",
- "last_rev": 327,
+ "last_rev": 329,
  "answers": {
   "get_overview": {
    "today": "2031-04-06",
@@ -125,7 +125,7 @@
    "lifting": {
     "program": "Upper lower",
     "next_up": [
-     "Upper"
+     "Lower"
     ],
     "last_workout": {
      "date": "2031-04-05",
@@ -2070,6 +2070,7 @@
        "sets_not_done": 4
       }
      ],
+     "in_lighter_week": true,
      "ended_at": "2031-04-05T17:59:00+02:00"
     },
     {
@@ -2153,6 +2154,7 @@
        ]
       }
      ],
+     "in_lighter_week": true,
      "ended_at": "2031-04-04T17:59:00+02:00"
     },
     {
@@ -2272,7 +2274,9 @@
        ]
       }
      ],
-     "ended_at": "2031-04-02T17:59:00+02:00"
+     "in_lighter_week": true,
+     "ended_at": "2031-04-02T17:59:00+02:00",
+     "made_easier": true
     },
     {
      "id": "made-up-workout-010",
@@ -2350,6 +2354,7 @@
        "sets_not_done": 1
       }
      ],
+     "in_lighter_week": true,
      "ended_at": "2031-03-31T17:59:00+02:00"
     },
     {
@@ -2740,6 +2745,7 @@
        "sets_not_done": 1
       }
      ],
+     "in_lighter_week": true,
      "ended_at": "2031-03-14T17:59:00+01:00"
     },
     {
@@ -2855,6 +2861,7 @@
        ]
       }
      ],
+     "in_lighter_week": true,
      "ended_at": "2031-03-11T17:59:00+01:00"
     },
     {
@@ -3139,6 +3146,7 @@
      {
       "workout_id": "made-up-workout-011",
       "date": "2031-04-02",
+      "made_easier": true,
       "estimated_max": 204.2,
       "sets": [
        {
@@ -3490,6 +3498,7 @@
      {
       "workout_id": "made-up-workout-011",
       "date": "2031-04-02",
+      "made_easier": true,
       "sets": [
        {
         "weight": -20.0,
@@ -3723,6 +3732,7 @@
      {
       "workout_id": "made-up-workout-011",
       "date": "2031-04-02",
+      "made_easier": true,
       "estimated_max": 45.0,
       "sets": [
        {
@@ -4092,8 +4102,8 @@
    },
    "next_up": [
     {
-     "id": "made-up-upper",
-     "name": "Upper"
+     "id": "made-up-lower",
+     "name": "Lower"
     }
    ],
    "one_time_workouts": [
@@ -4336,7 +4346,7 @@
     "changed_on": "2031-02-20",
     "order": "weekdays",
     "cycle_weeks": 2,
-    "week_now": 1,
+    "week_now": 2,
     "routines": [
      {
       "id": "made-up-fixed-heavy",
@@ -4404,7 +4414,7 @@
    "habits": [
     {
      "id": "made-up-weigh-in",
-     "version": 328,
+     "version": 330,
      "name": "Weigh in",
      "schedule": {
       "weekdays": [
@@ -4479,7 +4489,7 @@
     },
     {
      "id": "made-up-stretch",
-     "version": 329,
+     "version": 331,
      "name": "Stretch",
      "schedule": {
       "weekdays": [
@@ -4567,7 +4577,7 @@
     },
     {
      "id": "made-up-read",
-     "version": 337,
+     "version": 339,
      "name": "Read 10 pages",
      "schedule": {
       "weekdays": null,
@@ -4636,7 +4646,7 @@
     },
     {
      "id": "made-up-shower",
-     "version": 335,
+     "version": 337,
      "name": "Cold shower",
      "schedule": {
       "weekdays": [
@@ -4704,7 +4714,7 @@
     },
     {
      "id": "made-up-protein",
-     "version": 332,
+     "version": 334,
      "name": "Hit protein",
      "schedule": {
       "weekdays": [
@@ -4791,7 +4801,7 @@
     },
     {
      "id": "made-up-log",
-     "version": 333,
+     "version": 335,
      "name": "Log food",
      "schedule": {
       "weekdays": null,
@@ -4866,7 +4876,7 @@
     },
     {
      "id": "made-up-water",
-     "version": 338,
+     "version": 340,
      "name": "Drink water",
      "schedule": {
       "weekdays": [
@@ -4987,7 +4997,7 @@
     },
     {
      "id": "made-up-prep",
-     "version": 339,
+     "version": 341,
      "name": "Meal prep",
      "schedule": {
       "weekdays": [
@@ -5026,5 +5036,5 @@
    ]
   }
  },
- "last_habit_rev": 426
+ "last_habit_rev": 428
 }

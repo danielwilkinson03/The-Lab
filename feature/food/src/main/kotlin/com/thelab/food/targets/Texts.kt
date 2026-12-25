@@ -27,6 +27,13 @@ val Goal.Phase.label get() = when (this) {
     Goal.Phase.CUT -> "Cut"
 }
 
+/** For the middle of a sentence. */
+internal val Goal.Phase?.noun get() = when (this) {
+    Goal.Phase.BULK -> "bulk"
+    Goal.Phase.CUT -> "cut"
+    Goal.Phase.MAINTAIN, null -> "phase"
+}
+
 /** Such as "2,750 kcal". */
 internal fun kcal(cal: Long) = "%,d kcal".format(Locale.US, Nutrient.ENERGY.shown(cal).toLong())
 
@@ -93,10 +100,17 @@ internal fun DayTargets.notes(isToday: Boolean): List<String> = listOfNotNull(ty
 internal fun DayTargets.inBrackets(): String =
     listOfNotNull(type?.label, shiftText(shiftCal)?.replaceFirstChar(Char::lowercase)).joinToString(", ").let { if (it.isEmpty()) "" else " ($it)" }
 
-/** What accepting the weekly update did, for the list of changes. */
+/** What the weekly update did, for the list of changes. */
 internal fun TargetCheck.Update.title() = "Daily calories from ${kcal(old.everyDay.energyCal!!)} to ${kcal(new.everyDay.energyCal!!)}"
 
-/** Why the weekly update suggests these targets. */
+/** Why it isn't applied by itself, although the owner lets the app do that. */
+internal fun TargetCheck.Waits.text(): String? = when (this) {
+    TargetCheck.Waits.CHOSEN -> null
+    TargetCheck.Waits.BIG -> "This is a big change, so it waits for your OK. Check that all your food was logged."
+    TargetCheck.Waits.UNDONE -> "You undid the last update, so this one waits for your OK."
+}
+
+/** Why the weekly update has these targets. */
 internal fun TargetCheck.Update.reason(): String {
     val difference = weeklyChangeG * CAL_PER_WEEKLY_GRAM
     return "You burn about ${kcal(burned.perDayCal)} a day. " + when {
