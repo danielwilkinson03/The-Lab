@@ -152,7 +152,7 @@ class WeeklyReviewTest {
         fun flip(switch: String) = app.onNode(hasText(switch) and isToggleable()).performScrollTo().performClick()
         app.onNodeWithContentDescription("Settings").performClick()
         flip("Workouts")
-        app.onNodeWithContentDescription("Back").performClick()
+        app.onNodeWithContentDescription("Back").performScrollTo().performClick()
         waitFor("Food on 5 days")
         app.onNode(hasText("workouts", substring = true)).assertDoesNotExist()
         app.onNode(hasText("Weekly review") and hasClickAction()).performScrollTo().performClick()
@@ -162,7 +162,7 @@ class WeeklyReviewTest {
 
         app.onNodeWithContentDescription("Settings").performClick()
         flip("Weekly review")
-        app.onNodeWithContentDescription("Back").performClick()
+        app.onNodeWithContentDescription("Back").performScrollTo().performClick()
         app.onNodeWithText("Weekly review").assertDoesNotExist()
     }
 

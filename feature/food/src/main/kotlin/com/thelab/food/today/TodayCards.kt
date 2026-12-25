@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.NavKey
 import com.thelab.core.Navigator
 import com.thelab.core.data.DayStatus
 import com.thelab.core.data.FoodDay
@@ -30,6 +31,7 @@ import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabTheme
 import com.thelab.core.ui.LabUnreadable
 import com.thelab.food.AddFood
+import com.thelab.food.FinishDay
 import com.thelab.food.FoodHome
 import com.thelab.food.R
 import com.thelab.food.log.DayTotals
@@ -57,15 +59,15 @@ fun FoodTodayCards(navigator: Navigator) {
             !failed -> Column(Modifier.alpha(0f).clearAndSetSemantics {}, Arrangement.spacedBy(4.dp)) { WhatsLeft(loading(today)) }
         }
         if (targetsShown && shown != null && shown.first.targets == null) LabHint("Choose a phase in the Food tab to see what's left each day.")
-        LabSecondaryButton(
-            "Add food",
-            onClick = {
-                // The food log goes underneath, because that is where a new entry shows up and can be undone.
-                navigator.open(FoodHome)
-                navigator.openFresh(AddFood.now())
-            },
-            modifier = Modifier.padding(top = 8.dp),
-        )
+        // The food log goes underneath, because that is where a new entry shows up and can be undone.
+        fun openOnLog(screen: NavKey) {
+            navigator.open(FoodHome)
+            navigator.openFresh(screen)
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
+            LabSecondaryButton("Add food", { openOnLog(AddFood.now()) }, Modifier.weight(1f))
+            if (shown != null && canFinish(shown.first)) LabSecondaryButton("Finish my day", { openOnLog(FinishDay.now()) }, Modifier.weight(1f))
+        }
     }
     if (targetsShown && shown?.second == true) {
         LabCard(title = "This week's update is ready", onClick = { navigator.open(TargetsHome) }) {

@@ -16,7 +16,9 @@ import com.thelab.food.targets.TARGETS_PART
 import com.thelab.food.targets.targetScreens
 import com.thelab.food.today.ADD_FOOD_LINK
 import com.thelab.food.today.FILL_PART
+import com.thelab.food.today.FINISH_PART
 import com.thelab.food.today.FOOD_LINK
+import com.thelab.food.today.FinishDayScreen
 import com.thelab.food.today.FoodTodayCards
 
 object FoodFeature : LabFeature {
@@ -24,7 +26,7 @@ object FoodFeature : LabFeature {
     override val home = FoodHome
     override val label = "Food"
     override val icon = R.drawable.ic_food
-    override val parts = listOf(BarcodeScan, TARGETS_PART, FILL_PART, PLAN_PART)
+    override val parts = listOf(BarcodeScan, TARGETS_PART, FILL_PART, FINISH_PART, PLAN_PART)
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
         entry<FoodHome> { FoodHomeScreen(navigator) }
@@ -34,6 +36,7 @@ object FoodFeature : LabFeature {
         entry<LogFood> { LogFoodScreen(it, navigator) }
         entry<ChangeEntry> { ChangeEntryScreen(it, navigator) }
         entry<QuickAdd> { NumbersScreen(record = null, it.slot, navigator, it) }
+        entry<FinishDay> { FinishDayScreen(it, navigator) }
         myFoodsScreens(navigator)
         scanScreens(navigator)
         targetScreens(navigator)
