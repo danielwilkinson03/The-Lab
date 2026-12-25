@@ -27,7 +27,7 @@ A habit the owner ticks can have a `goal`: an amount a day, a unit such as "glas
 - Weeks start on the day the owner chose in Settings.
 
 ## On hold
-While the owner is sick, traveling or swamped (`LIFE_PAUSE`), every habit rests as if it were paused: nothing is planned or missed, the strength score stands still, reminders stay quiet, and a tick is extra. A week with such a day in it is let go for a habit with a number of times a week. No habit is changed for this. `HabitNow.isOnHold` says so for today, and `HabitWeek.daysOnHold` counts the days in a week.
+While the owner is sick, traveling or swamped (`LIFE_PAUSE`), every habit rests as if it were paused: nothing is planned or missed, the strength score stands still, reminders stay quiet, and a tick is extra. A week with such a day in it is let go for a habit with a number of times a week. No habit is changed for this. No reminder moves to another time then, and ticks on those days say nothing about the usual time. `HabitNow.isOnHold` says so for today, and `HabitWeek.daysOnHold` counts the days in a week.
 
 ## Ticking itself
 | `auto` | A day is done when |

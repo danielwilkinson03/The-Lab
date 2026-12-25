@@ -1,7 +1,7 @@
 package com.thelab.workouts.missed
 
-import com.thelab.core.data.Automation
 import com.thelab.core.data.AutoMode
+import com.thelab.core.data.Automation
 import com.thelab.core.data.Editor
 import com.thelab.core.data.Muscle
 import com.thelab.core.data.PLANNED_WORKOUT
@@ -13,7 +13,7 @@ import com.thelab.core.data.Reader
 import com.thelab.core.data.Record
 import com.thelab.core.data.SetGoals
 import com.thelab.core.data.SetType
-import com.thelab.core.data.TimeOff
+import com.thelab.core.data.Standstill
 import com.thelab.core.data.WORKOUT
 import com.thelab.core.data.WeekStart
 import com.thelab.core.data.Workout
@@ -28,7 +28,7 @@ import com.thelab.core.data.plannedOn
 import com.thelab.core.data.preferences
 import com.thelab.core.data.routinesFor
 import com.thelab.core.data.setGoals
-import com.thelab.core.data.timeOff
+import com.thelab.core.data.standstill
 import com.thelab.core.data.wasStarted
 import com.thelab.core.data.weekStart
 import com.thelab.core.data.workoutInProgress
@@ -103,7 +103,7 @@ internal fun Reader.rearranged(today: LocalDate, declinedOn: LocalDate? = null):
     val first = today.weekStart(startsOn)
     val last = first.plusDays(6)
     // A lighter week is there to rest, so nothing is made up for in it.
-    val off = timeOff()
+    val off = standstill()
     if (first.daysThrough(last).any { day -> off.lighter.any { day in it } }) return null
     // While everything is on hold, nothing is asked either.
     if (off.pauses.cover(today)) return null
@@ -143,7 +143,7 @@ internal fun Reader.rearranged(today: LocalDate, declinedOn: LocalDate? = null):
 }
 
 /** What the program had for [day] at the time, and still has now. The owner may have moved a routine to another weekday since. */
-private fun Reader.dueOn(day: LocalDate, program: Program, oneTime: List<Record<PlannedWorkout>>, startsOn: WeekStart, off: TimeOff): List<Due> {
+private fun Reader.dueOn(day: LocalDate, program: Program, oneTime: List<Record<PlannedWorkout>>, startsOn: WeekStart, off: Standstill): List<Due> {
     if (off.pauses.cover(day)) return emptyList() // On hold, so not missed, also when it was moved there.
     val moved = oneTime.filter { it.data.day == day && it.data.programId == program.programId }
         .map { Due(day, program.programId, it.data.routineId!!, it.data.name, it.data.note, it.data.exercises, it) }
@@ -184,7 +184,7 @@ private fun List<PlannedExercise>.largeMuscles() = setsByMuscle().keys.filter { 
 /** What is known about this week and the days around it, to compare ways of moving workouts. */
 private class Week(
     private val today: LocalDate, private val last: LocalDate, private val program: Program, private val startsOn: WeekStart,
-    private val off: TimeOff, trained: List<Workout>, private val coming: List<Due>, private val busy: Set<LocalDate>,
+    private val off: Standstill, trained: List<Workout>, private val coming: List<Due>, private val busy: Set<LocalDate>,
 ) {
     private val before = trained.groupBy { it.day }.mapValues { (_, workouts) ->
         workouts.flatMap { it.doneSets }.map { (exercise, _) -> exercise.exercise.mainMuscle }.filter { it in LARGE }.toSet()

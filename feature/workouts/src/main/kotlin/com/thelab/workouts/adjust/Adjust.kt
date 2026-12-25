@@ -14,6 +14,9 @@ import com.thelab.core.data.WorkoutSet
 import com.thelab.core.data.isLighter
 import com.thelab.core.data.preferences
 import com.thelab.workouts.advice.usualStepG
+import com.thelab.workouts.easeback.Easing
+import com.thelab.workouts.easeback.lighter
+import com.thelab.workouts.easeback.wayBack
 import com.thelab.workouts.easier.REPS_FEWER
 import com.thelab.workouts.gym.Loads
 import com.thelab.workouts.gym.loadsIn
@@ -75,6 +78,12 @@ internal val WorkoutSet.isWellOver: Boolean
         return reps >= (most + margin(most)) * 10
     }
 
+/** Where nothing lighter is close enough, easing back in takes off reps instead. */
+private fun WorkoutSet.repsHeldBack(easing: Easing, loads: Loads): Long {
+    val least = plan?.repsMin ?: return 0
+    return if (weightG?.let { easing.lighter(it, loads) } != null) 0 else least - minOf(least - 1, least * easing.percent / 100).coerceAtLeast(1)
+}
+
 private val WorkoutSet.countedReps get() = if (type != SetType.WORKING || doneAt == null) null else plan?.let(::repsAsPlanned)
 
 /** The set that says how the exercise is going today. */
@@ -127,8 +136,10 @@ internal fun Reader.adjustment(workout: Workout, exerciseId: String): Adjustment
     val done = exercise.lastDone ?: return null
     // On an easier day or in a lighter week, stopping early is the plan, and more reps are no reason for more weight.
     val meantToBeEasy = workout.easier || isLighter(workout.day)
-    val under = done.isWellUnder(if (meantToBeEasy) REPS_FEWER else 0)
-    if (!under && (meantToBeEasy || !done.isWellOver)) return null
+    // The same goes for the way back after time off.
+    val easing = wayBack(exercise, workout).easing?.takeIf { it.steps > 0 }
+    val under = done.isWellUnder(maxOf(if (meantToBeEasy) REPS_FEWER else 0, easing?.let { done.repsHeldBack(it, loadsIn(exercise, workout.gymId)) } ?: 0))
+    if (!under && (meantToBeEasy || easing != null || !done.isWellOver)) return null
     if (get(EXERCISE_SETTINGS, exercise.exerciseId)?.data?.suggest == false) return null
     val plan = done.plan!!
     val old = done.weightG ?: return null

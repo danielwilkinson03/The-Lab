@@ -196,10 +196,10 @@ class LighterWeeksTest {
         val lighter = read { lighterWeeks() }
         for (week in 1..3) for (later in 0L..5L) {
             val on = monday.plusWeeks(later).plusDays(2)
-            assertEquals(week, program.withWeekNow(week, on, WeekStart.MONDAY, TimeOff(lighter, emptyList())).weekOn(on, WeekStart.MONDAY, TimeOff(lighter, emptyList())))
+            assertEquals(week, program.withWeekNow(week, on, WeekStart.MONDAY, Standstill(lighter, emptyList())).weekOn(on, WeekStart.MONDAY, Standstill(lighter, emptyList())))
         }
         val early = lighter.map { it.copy(lastDay = it.day.plusDays(3)) }
-        assertEquals("one that was ended early moves nothing", 3, program.weekOn(monday.plusWeeks(2), WeekStart.MONDAY, TimeOff(early, emptyList())))
-        assertEquals("one from before the cycle doesn't count", 2, program.copy(cycleStart = monday.plusWeeks(2)).weekOn(monday.plusWeeks(3), WeekStart.MONDAY, TimeOff(lighter, emptyList())))
+        assertEquals("one that was ended early moves nothing", 3, program.weekOn(monday.plusWeeks(2), WeekStart.MONDAY, Standstill(early, emptyList())))
+        assertEquals("one from before the cycle doesn't count", 2, program.copy(cycleStart = monday.plusWeeks(2)).weekOn(monday.plusWeeks(3), WeekStart.MONDAY, Standstill(lighter, emptyList())))
     }
 }

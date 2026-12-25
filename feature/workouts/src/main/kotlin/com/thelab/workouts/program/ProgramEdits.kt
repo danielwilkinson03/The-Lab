@@ -2,13 +2,13 @@ package com.thelab.workouts.program
 
 import com.thelab.core.data.Editor
 import com.thelab.core.data.Exercise
-import com.thelab.core.data.TimeOff
 import com.thelab.core.data.PlannedExercise
 import com.thelab.core.data.PlannedSet
 import com.thelab.core.data.Program
 import com.thelab.core.data.Reader
 import com.thelab.core.data.Routine
 import com.thelab.core.data.SetType
+import com.thelab.core.data.Standstill
 import com.thelab.core.data.Tracking
 import com.thelab.core.data.WeekStart
 import com.thelab.core.data.goesOn
@@ -88,7 +88,7 @@ internal val Program.weeks: Int
     get() = if (order == Program.Order.WEEKDAYS) cycleWeeks else routines.maxOfOrNull { it.weekOfBlock() } ?: 1
 
 /** Adds a week that starts out like the last one, for a block or a deload. [weekNow] keeps its number. */
-internal fun Program.withWeekAdded(weekNow: Int, today: LocalDate, weekStart: WeekStart, off: TimeOff): Program {
+internal fun Program.withWeekAdded(weekNow: Int, today: LocalDate, weekStart: WeekStart, off: Standstill): Program {
     val last = weeks
     if (order == Program.Order.WEEKDAYS) {
         val old = if (last == 1) routines.map { it.copy(week = 1) } else routines
@@ -99,7 +99,7 @@ internal fun Program.withWeekAdded(weekNow: Int, today: LocalDate, weekStart: We
     return copy(routines = old + old.filter { it.weekInName() == last }.map { it.copied("${it.name.removeWeek()} · week ${last + 1}") })
 }
 
-internal fun Program.withLastWeekRemoved(weekNow: Int, today: LocalDate, weekStart: WeekStart, off: TimeOff): Program {
+internal fun Program.withLastWeekRemoved(weekNow: Int, today: LocalDate, weekStart: WeekStart, off: Standstill): Program {
     val last = weeks
     if (last == 1) return this
     if (order == Program.Order.WEEKDAYS) {

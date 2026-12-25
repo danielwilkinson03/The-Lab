@@ -172,7 +172,7 @@ class LifePausesTest {
 
     @Test
     fun aLighterWeekInAPauseCountsOnce() {
-        val off = TimeOff(listOf(LighterWeek(monday.plusWeeks(1), monday.plusWeeks(1).plusDays(6))), listOf(LifePause(monday.plusWeeks(1), monday.plusWeeks(2).minusDays(1), LifePause.Reason.SWAMPED, null)))
+        val off = Standstill(listOf(LighterWeek(monday.plusWeeks(1), monday.plusWeeks(1).plusDays(6))), listOf(LifePause(monday.plusWeeks(1), monday.plusWeeks(2).minusDays(1), LifePause.Reason.SWAMPED, null)))
         val program = Program(monday, "program-1", "Example", Program.Order.WEEKDAYS, emptyList(), cycleWeeks = 3, cycleStart = monday)
         assertEquals(2, program.weekOn(monday.plusWeeks(2), WeekStart.MONDAY, off))
         for (week in 1..3) assertEquals(week, program.withWeekNow(week, monday.plusWeeks(5), WeekStart.MONDAY, off).weekOn(monday.plusWeeks(5), WeekStart.MONDAY, off))

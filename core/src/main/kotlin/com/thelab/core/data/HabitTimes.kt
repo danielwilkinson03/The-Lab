@@ -42,13 +42,14 @@ data class ReminderMove(val now: HabitNow, val from: LocalTime, val to: LocalTim
 }
 
 /**
- * The reminders that should come at another time. Empty when the owner switched [REMINDER_TIMES] off.
+ * The reminders that should come at another time. Empty when the owner switched [REMINDER_TIMES] off, and during a
+ * [LifePause].
  *
  * Only days since the reminder got the time it has now count, so what the owner set or put back stays until there is a
  * new pattern. [zoneSince] is the day the phone came to [zone]: earlier ticks would be read by the wrong clock.
  */
 fun Reader.reminderMoves(today: LocalDate, zone: ZoneId, zoneSince: LocalDate? = null): List<ReminderMove> {
-    if (modeOf(REMINDER_TIMES) == AutoMode.OFF) return emptyList()
+    if (modeOf(REMINDER_TIMES) == AutoMode.OFF || lifePause() != null) return emptyList()
     val reminders = raw("kind = ? AND json IS NOT NULL", arrayOf(HABIT_REMINDER.name), "id").associateBy { it.id }
     if (reminders.isEmpty()) return emptyList()
     val changes by lazy { automaticChanges(today, 200, REMINDER_TIMES).flatMap { change -> change.data.touched.map { it to (change.data.undoneAt != null) } } }
@@ -105,12 +106,13 @@ private fun Reader.timesDone(now: HabitNow, from: LocalDate, to: LocalDate, zone
         AutoTick.FOOD_LOGGED -> saved(FOOD_ENTRY).map { it.first.day to it.second }
         // Its start: a reminder that comes when it is usually over is no help.
         AutoTick.WORKOUT -> return between(WORKOUT, from, to).map { it.data }
-            .filter { it.day in now.done && it.at.toLocalDate() == it.day }
+            .filter { it.day in now.done && !now.pauses.cover(it.day) && it.at.toLocalDate() == it.day }
             .groupBy({ it.day }, { it.at.toLocalTime() }).mapValues { (_, times) -> times.min() }
         AutoTick.PROTEIN, AutoTick.CALORIES -> return emptyMap()
     }
+    // Days on hold are no usual days.
     return found.map { (day, at) -> day to at.atZone(zone) }
-        .filter { (day, at) -> day in now.done && at.toLocalDate() == day }
+        .filter { (day, at) -> day in now.done && !now.pauses.cover(day) && at.toLocalDate() == day }
         .groupBy({ it.first }, { it.second.toLocalTime() }).mapValues { (_, times) -> times.min() }
 }
 

@@ -86,7 +86,7 @@ fun Reader.maintenance(today: LocalDate): Long? {
 }
 
 /** What a program with a cycle of weeks stands still for. */
-data class TimeOff(val lighter: List<LighterWeek>, val pauses: List<LifePause>) {
+data class Standstill(val lighter: List<LighterWeek>, val pauses: List<LifePause>) {
     /** How many weeks it stood still from [since], the first day of the cycle, until the week of [day]. */
     internal fun weeksBefore(day: LocalDate, since: LocalDate, weekStart: WeekStart): Int =
         lighter.weeksBefore(day, since) + pausedWeeks(day, since, weekStart)
@@ -105,9 +105,9 @@ data class TimeOff(val lighter: List<LighterWeek>, val pauses: List<LifePause>) 
     }
 
     companion object {
-        val NONE = TimeOff(emptyList(), emptyList())
+        val NONE = Standstill(emptyList(), emptyList())
         private const val MOST_OF_A_WEEK = 4
     }
 }
 
-fun Reader.timeOff() = TimeOff(lighterWeeks(), lifePauses())
+fun Reader.standstill() = Standstill(lighterWeeks(), lifePauses())

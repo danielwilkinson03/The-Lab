@@ -23,17 +23,17 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.thelab.core.Navigator
 import com.thelab.core.data.ACTIVE_PROGRAM
 import com.thelab.core.data.LabStore
-import com.thelab.core.data.TimeOff
 import com.thelab.core.data.PlannedExercise
 import com.thelab.core.data.Program
 import com.thelab.core.data.Routine
+import com.thelab.core.data.Standstill
 import com.thelab.core.data.WeekStart
 import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.follow
-import com.thelab.core.data.timeOff
 import com.thelab.core.data.preferences
 import com.thelab.core.data.programs
 import com.thelab.core.data.saveProgram
+import com.thelab.core.data.standstill
 import com.thelab.core.data.weekOn
 import com.thelab.core.data.withWeekNow
 import com.thelab.core.isShown
@@ -100,7 +100,7 @@ internal sealed interface Page {
 
 /** What the editor starts from. [baseId] is the saved version it changes, or `null` for a new program. */
 /** @property isFirst true while the owner has no program at all. */
-internal class Opened(val program: Program, val baseId: String?, val unit: WeightUnit, val weekStart: WeekStart, val off: TimeOff, val isFirst: Boolean = false)
+internal class Opened(val program: Program, val baseId: String?, val unit: WeightUnit, val weekStart: WeekStart, val off: Standstill, val isFirst: Boolean = false)
 
 /** A program while it is being written. Nothing is saved until the owner is done. */
 @Stable
@@ -181,7 +181,7 @@ internal fun EditProgramScreen(key: EditProgram, navigator: Navigator) {
                     else -> withLibrary(library, if (key.asCopy) saved.data.copied() else saved.data)
                 }
                 if (start == null && !key.asCopy) baseId = saved?.id
-                program?.let { Opened(it, baseId, preferences.weightUnit, preferences.weekStartsOn, timeOff(), isFirst = all.none { program -> !program.data.archived }) }
+                program?.let { Opened(it, baseId, preferences.weightUnit, preferences.weekStartsOn, standstill(), isFirst = all.none { program -> !program.data.archived }) }
             }
         }.onSuccess { opened -> start = opened?.program }
     }

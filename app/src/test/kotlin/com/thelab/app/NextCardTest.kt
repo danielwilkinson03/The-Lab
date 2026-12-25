@@ -24,17 +24,18 @@ import com.thelab.core.data.HABIT_COUNT
 import com.thelab.core.data.Habit
 import com.thelab.core.data.HabitGoal
 import com.thelab.core.data.LabStore
+import com.thelab.core.data.LifePause
 import com.thelab.core.data.Muscle
 import com.thelab.core.data.NUTRITION_DAY
 import com.thelab.core.data.Nutrients
 import com.thelab.core.data.NutritionDay
 import com.thelab.core.data.PLANNED_FOOD
 import com.thelab.core.data.PLANNED_WORKOUT
+import com.thelab.core.data.PROGRAM
 import com.thelab.core.data.PlannedExercise
 import com.thelab.core.data.PlannedSet
 import com.thelab.core.data.PlannedWorkout
 import com.thelab.core.data.Program
-import com.thelab.core.data.PROGRAM
 import com.thelab.core.data.Routine
 import com.thelab.core.data.SetType
 import com.thelab.core.data.Tracking
@@ -43,6 +44,7 @@ import com.thelab.core.data.WORKOUT
 import com.thelab.core.data.WeighIn
 import com.thelab.core.data.saveHabit
 import com.thelab.core.data.setHabitReminder
+import com.thelab.core.data.startLifePause
 import com.thelab.core.ui.LabTheme
 import com.thelab.food.FoodFeature
 import com.thelab.food.log.LocalNow
@@ -166,6 +168,19 @@ class NextCardTest {
     @Test
     @Config(qualifiers = "+night")
     fun itFitsTheDarkLook() = morning("dark")
+
+    @Test
+    fun onHoldTheProgramAndHabitsAreNotBroughtUp() {
+        edit {
+            program()
+            saveHabit(Habit(today.minusDays(9), "stretch-1", "Stretch", DayOfWeek.entries.toList(), null))
+        }
+        show("18:00")
+        waitFor("Start Upper A")
+        edit { startLifePause(LifePause.Reason.SICK, today) }
+        waitFor("On hold while you're sick")
+        compose.waitUntil(10_000) { !isShown("Start Upper A") && !isShown("Check off") }
+    }
 
     @Test
     fun weighingInOpensTheNumberPad() {

@@ -55,6 +55,17 @@ class HabitTimesTest {
     }
 
     @Test
+    fun daysOnHoldSayNothingAboutTheUsualTime() {
+        setUp("21:00")
+        ticks("07:12", "07:05", "07:20", "07:10", "07:08")
+        assertEquals(1, moves().size)
+        edit(today.minusDays(1).atTime(12, 0)) { startLifePause(LifePause.Reason.TRAVELING, today.minusDays(1)) }
+        assertTrue("nothing moves while on hold", moves().isEmpty())
+        edit(today.atTime(5, 0)) { endLifePause(today) }
+        assertTrue("and that day doesn't count, which leaves four", moves().isEmpty())
+    }
+
+    @Test
     fun onlyTheLastTenTimesCount() {
         setUp("21:00")
         ticks(*Array(12) { "20:55" }, *Array(10) { "07:00" })

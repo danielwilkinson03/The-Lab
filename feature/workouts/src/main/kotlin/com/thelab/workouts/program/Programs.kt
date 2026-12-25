@@ -37,7 +37,7 @@ import com.thelab.core.data.routinesFor
 import com.thelab.core.data.routinesOn
 import com.thelab.core.data.saveProgram
 import com.thelab.core.data.setGoals
-import com.thelab.core.data.timeOff
+import com.thelab.core.data.standstill
 import com.thelab.core.data.weekOn
 import com.thelab.core.data.workoutInProgress
 import com.thelab.core.ui.BuildWithClaudeButton
@@ -106,7 +106,7 @@ internal fun ProgramCard(navigator: Navigator) {
 
 /** What the followed program has today, also when it was moved here from another day. */
 private fun Reader.programDay(program: Program, today: LocalDate): List<Routine> =
-    if (program.order == Program.Order.WEEKDAYS) routinesOn(program, today, preferences().weekStartsOn, timeOff()) else routinesFor(today)
+    if (program.order == Program.Order.WEEKDAYS) routinesOn(program, today, preferences().weekStartsOn, standstill()) else routinesFor(today)
 
 /** What the followed program has next, in words. */
 private fun Reader.nextText(today: LocalDate): String {
@@ -201,7 +201,7 @@ private fun Reader.info(library: ExerciseLibrary, programId: String, today: Loca
         program = program,
         active = active,
         nextIds = if (active) programDay(program!!, today).map { it.id }.toSet() else emptySet(),
-        week = program?.weekOn(today, preferences().weekStartsOn, timeOff()) ?: 1,
+        week = program?.weekOn(today, preferences().weekStartsOn, standstill()) ?: 1,
         noMax = byPercent.map { it.exerciseId to it.exercise }.distinctBy { it.first }.filter { (id, _) -> get(EXERCISE_SETTINGS, id)?.data?.maxG == null },
         unit = preferences().weightUnit,
         canStart = active && workoutInProgress() == null,
