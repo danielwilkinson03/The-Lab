@@ -272,7 +272,7 @@ class RearrangeTest {
         assertEquals("it was started", 0, runBlocking { store.read { oneTimeWorkouts(on(SATURDAY)) } }.size)
         val done = runBlocking { store.read { all(WORKOUT) } }.single().data
         val fewer = done.copy(exercises = done.exercises.dropLast(1))
-        assertEquals("changes can still be kept", listOf("Leave out Pulldown"), runBlocking { store.read { programChanges(fewer, on(SATURDAY)) } }.map { it.text })
+        assertEquals("changes can still be kept", listOf("Leave out Pulldown"), runBlocking { store.read { programChanges(fewer, on(SATURDAY), emptyMap()) } }.map { it.text })
     }
 
     @Test

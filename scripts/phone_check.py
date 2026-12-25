@@ -143,14 +143,21 @@ def scroll_to(end):
 
 
 def scroll_down_to(description, condition):
-    """Scrolls down in small steps until [condition] finds something, and returns it."""
-    for _ in range(10):
-        found = condition(screen())
+    """Scrolls down in small steps until [condition] finds something, and returns it. Goes on until the page ends."""
+    before, unmoved = None, 0
+    for _ in range(40):
+        now = screen()
+        found = condition(now)
         if found:
             return found
+        # Three times, because a single swipe can get lost.
+        unmoved = unmoved + 1 if now and now == before else 0
+        if unmoved == 3:
+            break
+        before = now
         adb("shell", "input", "swipe", "500", "1300", "500", "600", "300")
         time.sleep(1)
-    return wait_for(description, condition, seconds=5)
+    return wait_for(description, condition, seconds=20)
 
 
 def hide_keyboard():
@@ -317,7 +324,7 @@ def main(apk, folder):
         print("OK: an exercise can have a note and be changed")
 
     def gym_steps():
-        """Adds a gym with the usual equipment, gives a machine a weight, and works out plates."""
+        """Adds a gym with the usual equipment but no bands, gives a machine a weight, and works out plates."""
         tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
         # The first tap goes to the tab, which may still show another of its pages. The second goes to its first page.
         if not highest_is("Workouts")(screen()):
@@ -335,6 +342,8 @@ def main(apk, folder):
         save_picture(pictures / "phone-gym.png")
 
         scroll_to("bottom")
+        # Nothing in these steps needs a band, so no workout changes. The update check relies on it being saved.
+        tap(wait_for("what the gym doesn't have can be taken off", lowest("Bands")))
         tap(wait_for("a machine can be added", lowest("Add a machine")))
         tap_box(wait_for("the exercise search box is visible", has("Exercise, muscle or equipment")))
         adb("shell", "input", "text", "leg%spress")
@@ -414,7 +423,9 @@ def main(apk, folder):
         adb("shell", "input", "keyevent", "KEYCODE_BACK")
         wait_for("Today shows the tick again", has("1 of 3 done"))
         scroll_to("top")
-        print("OK: the weekly review shows what was logged")
+        wait_for("the workout that is going on is what's next", lowest("Continue workout"))
+        save_picture(pictures / "phone-today-next.png")
+        print("OK: the weekly review shows what was logged, and Today says what's next")
 
     def program_steps():
         """Writes a small program and follows it."""
@@ -467,7 +478,8 @@ def main(apk, folder):
         for key in ["5", "0", "Log"]:
             tap(wait_for(f"the {key} key is visible", described(key)))
         ScreenReader.never_still = True
-        wait_for("the set is logged", lowest("1 of 3 sets done"))
+        # The count of sets is at the top, which may have scrolled away to show the next set.
+        wait_for("the set is logged", has(", set 2"))
         save_picture(pictures / "phone-workout.png")
         ScreenReader.never_still = False
         print("OK: a set can be logged in a workout")
@@ -504,7 +516,10 @@ def main(apk, folder):
 
     def workout_after_restart_steps():
         """The app was closed in the middle of the workout. Everything must still be there, and it can be finished."""
+        wait_for("Today suggests to go on with the workout", lowest("Continue workout"))
         tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
+        # Today says the same about the workout, so this must not look before the tab has changed.
+        wait_for("the Workouts tab opens", highest_is("Workouts"))
         wait_for("the logged set is still there", lowest("1 of 3 sets done"))
         tap(wait_for("the workout can go on", lowest("Continue workout")))
         ScreenReader.never_still = True  # It shows how long ago the last set was.
@@ -641,12 +656,25 @@ def main(apk, folder):
         tap(wait_for("the Workouts tab is visible once the phone is unlocked", unlocked))
         print(adb("shell", "locksettings", "clear", "--old", pin).strip())
         ScreenReader.never_still = False
+        wait_for("the Workouts tab opens", highest_is("Workouts"))
         wait_for("the set from the lock screen is logged", lowest("3 of 3 sets done"))
         print("OK: a set can be logged on the lock screen")
         tap(wait_for("the workout can go on", lowest("Continue workout")))
         tap(scroll_down_to("the workout can be finished", lowest("Finish workout")))
         tap(wait_for("the finish page opens", lowest("Finish")))
         wait_for("the workout is finished", has("done today"))
+        # One more, made easier for the day. The next version must still know that it was.
+        tap(wait_for("a workout can be made easier", lowest("Not feeling it")))
+        ScreenReader.never_still = True
+        wait_for("the workout is an easier one", has("Easier today"))
+        save_picture(pictures / "phone-easier-workout.png")
+        tap(wait_for("a set can be logged", starts("Log ")))
+        wait_for("the set is logged", has(", set 2"))
+        tap(scroll_down_to("the easier workout can be finished", lowest("Finish workout")))
+        ScreenReader.never_still = False
+        tap(wait_for("the finish page opens", lowest("Finish")))
+        wait_for("the easier workout is finished", has("done today: 1 set"))
+        print("OK: a workout can be made easier for a day")
         tap(wait_for("the Today tab is visible", lowest("Today")))
         wait_for("Today opens again", highest_is("Today"))
 
@@ -693,7 +721,8 @@ def main(apk, folder):
         tap(wait_for("the weekly update, the first on the page, can be turned off", highest("Off")))
         save_picture(pictures / "phone-automatic.png")
         tap(wait_for("the back button is visible", described("Back")))
-        wait_for("Settings is underneath", lowest("Weight unit"))  # still scrolled down, so its title is out of sight
+        # Still scrolled down to where the page was opened, so the title of Settings is out of sight.
+        wait_for("Settings is underneath", lambda found: lowest("Automatic changes")(found) and not has("Weekly calorie update")(found))
         print("OK: an automatic change can be turned off")
 
     def widget_steps():
@@ -713,6 +742,44 @@ def main(apk, folder):
         print("OK: the widget matches the food log, and its button opens Add food")
         tap(lowest("Today")(screen()))
         wait_for("Today opens again", lowest("Today"))
+
+    def shortcut_steps():
+        """Holds the app's icon like a person, uses what it offers, and taps the Scan button in Quick Settings."""
+        def hold_icon():
+            adb("shell", "input", "keyevent", "KEYCODE_HOME")
+
+            def swipe_up_to_icon(found):
+                """A slow phone can still be on its way to the Home Screen and miss a swipe, so this swipes until it works."""
+                icon = highest("The Lab")(found)
+                if not icon:
+                    adb("shell", "input", "swipe", "640", "2300", "640", "600", "250")
+                    time.sleep(2)
+                return icon
+
+            time.sleep(1)
+            icon = wait_for("the app's icon is in the list of apps", swipe_up_to_icon)
+            adb("shell", "input", "swipe", *[str(icon[1]), str(icon[2] - 60)] * 2, "1200")
+            wait_for("holding the icon offers all three", lambda found: all(lowest(label)(found) for label in ("Scan food", "Weigh in", "Start workout")))
+
+        hold_icon()
+        save_picture(pictures / "phone-shortcuts.png")
+        # Today already has a weight and a finished workout, so these pages correct the one and offer a choice for the other.
+        for label, title in [("Weigh in", "Change weight"), ("Scan food", "Scan barcode"), ("Start workout", "Start a workout")]:
+            hold_icon()
+            tap(wait_for(f"{label} is offered", lowest(label)))
+            wait_for(f"{label} opens the right page", highest_is(title))
+            print(f"OK: holding the icon and tapping {label} works")
+
+        tile = f"{PACKAGE}/com.thelab.food.ScanTile"
+        adb("shell", "input", "keyevent", "KEYCODE_HOME")
+        adb("shell", "cmd", "statusbar", "add-tile", tile)
+        adb("shell", "cmd", "statusbar", "expand-settings")
+        time.sleep(2)
+        save_picture(pictures / "phone-scan-button.png")
+        tap(wait_for("the Scan button is in Quick Settings", lambda found: lowest("Scan food")(found) or described("Scan food")(found)))
+        wait_for("the Scan button opens the scanner", highest_is("Scan barcode"))
+        adb("shell", "cmd", "statusbar", "remove-tile", tile)
+        print("OK: the Scan button in Quick Settings opens the scanner")
 
     def close_in_background():
         """Ends the app the way Android does when it needs room. Its alarms, widgets and notifications stay."""
@@ -839,7 +906,17 @@ def main(apk, folder):
         """Points the simulated camera at a made-up barcode that no food has, and expects the page for adding it."""
         tap(wait_for("food can be added", lowest("Add food")))
         tap(wait_for("the scan button is visible", lowest("Scan")))
-        tap(wait_for("Android asks to use the camera", has("While using the app")))
+        wait_for("Android asks to use the camera", has("While using the app"))
+
+        def is_allowed(found):
+            """A tap while the question is still sliding in does nothing, so this taps until it is gone."""
+            button = has("While using the app")(found)
+            if button:
+                tap(button)
+                time.sleep(1)
+            return bool(found) and not button
+
+        wait_for("the camera is allowed", is_allowed)
         # Without an answer from Open Food Facts, the app says so and offers the same page.
         wait_for("the barcode is read", has("9521234543213"))
         save_picture(pictures / "phone-scan.png")
@@ -847,12 +924,36 @@ def main(apk, folder):
         if offered:
             tap(offered)
         wait_for("an unknown barcode leads to adding the food", highest_is("New food"))
+        # The same made-up package has a nutrition label. This runs the real reader in the shrunk release app.
+        tap(wait_for("the label can be read", lowest("Read the label with the camera")))
+        wait_for("the camera opens for the label", highest_is("Read the label"))
+        time.sleep(1)
+        save_picture(pictures / "phone-read-label.png")
+        wait_for("the label is read and fills in the page", lambda found: has("Check every number")(found) and has("250")(found), 60)
+        wait_for("the serving is read too", has("1 bar"))
+        save_picture(pictures / "phone-label-filled-in.png")
+        tap(lowest("Food")(screen()))
+        tap(wait_for("the app asks before dropping what was read", lowest("Leave")))
+        # Leaving a form goes back one page, to the scanner it was opened from.
+        wait_for("leaving goes back to the scanner", highest_is("Scan barcode"))
         tap(lowest("Food")(screen()))
         wait_for("tapping the tab again goes back to Food", highest_is("Food"))
-        print("OK: a barcode can be scanned, and an unknown one leads to adding the food")
+        print("OK: a barcode can be scanned, and an unknown one leads to adding the food from its label")
+
+    def photo_steps():
+        """Only opens the page. What the camera and Claude do is checked on the real phone."""
+        tap(wait_for("food can be added", lowest("Add food")))
+        tap(wait_for("the photo button is visible", lowest("Photo")))
+        wait_for("the photo page opens", highest_is("Log from a photo"))
+        wait_for("a photo can be taken", lowest("Take a photo"))
+        save_picture(pictures / "phone-photo.png")
+        tap(lowest("Food")(screen()))
+        wait_for("tapping the tab again goes back to Food", highest_is("Food"))
+        print("OK: the page for logging from a photo opens")
 
     own_food_steps()
     scan_steps()
+    photo_steps()
 
     def habits_count():
         return sum(text == "Habits" for text, _, _ in screen())
@@ -909,6 +1010,7 @@ def main(apk, folder):
     adb("shell", "am", "start", "-W", "-f", "0x10200000", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-n", f"{PACKAGE}/.MainActivity")
     wait_for("the app's icon goes back to the same page", lowest("Quick add"))
     print("OK: the widget and the icon open the same copy of the app")
+    shortcut_steps()
     habit_outside_steps()
     if adb("logcat", "-d", "-b", "crash").strip():
         raise SystemExit("FAILED: the app crashed.\n" + adb("logcat", "-d", "-b", "crash"))

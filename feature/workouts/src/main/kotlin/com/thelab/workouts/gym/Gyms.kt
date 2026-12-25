@@ -30,6 +30,7 @@ import com.thelab.core.data.usualGym
 import com.thelab.core.isShown
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
+import com.thelab.core.ui.LabChips
 import com.thelab.core.ui.LabChoice
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabScreen
@@ -95,8 +96,25 @@ internal suspend fun LabStore.changeGym(id: String, change: (Gym) -> Gym) = edit
     if (new != old) change(GYM, id, new)
 }
 
-/** What most gyms have, to start from. */
-internal fun usualEquipment(name: String, unit: WeightUnit): Gym {
+/** What a new gym starts with. */
+internal enum class GymSize(val label: String) {
+    FULL("Full gym"),
+    DUMBBELLS("Dumbbells only"),
+    NOTHING("No equipment"),
+}
+
+/** What most gyms of this [size] have, to start from. */
+internal fun usualEquipment(name: String, unit: WeightUnit, size: GymSize = GymSize.FULL): Gym {
+    val full = fullGym(name, unit)
+    return when (size) {
+        GymSize.FULL -> full
+        // Racks in hotels and at home rarely go further than this.
+        GymSize.DUMBBELLS -> full.copy(bars = emptyList(), plates = emptyList(), dumbbellsG = full.dumbbellsG.filter { it <= 23_000 }, lacks = USUALLY_THERE)
+        GymSize.NOTHING -> full.copy(bars = emptyList(), plates = emptyList(), dumbbellsG = emptyList(), lacks = USUALLY_THERE)
+    }
+}
+
+private fun fullGym(name: String, unit: WeightUnit): Gym {
     fun grams(vararg weights: Double) = weights.map { unit.grams(Math.round(it * 100)) }
     val inPounds = unit == WeightUnit.LB
     val (bar, curlBar, trapBar) = if (inPounds) grams(45.0, 25.0, 55.0) else grams(20.0, 10.0, 25.0)
@@ -160,6 +178,7 @@ private fun NameForm(key: NameGym, usualUnit: WeightUnit, old: Gym?, navigator: 
     val scope = rememberCoroutineScope()
     var name by rememberSaveable { mutableStateOf(old?.name.orEmpty()) }
     var unit by rememberSaveable { mutableStateOf(usualUnit) }
+    var size by rememberSaveable { mutableStateOf(GymSize.FULL) }
     var saving by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
 
@@ -173,7 +192,7 @@ private fun NameForm(key: NameGym, usualUnit: WeightUnit, old: Gym?, navigator: 
                     store.changeGym(key.gymId) { it.copy(name = typed) }
                     navigator.close(key)
                 } else {
-                    val id = store.edit { add(GYM, usualEquipment(typed, unit)) }
+                    val id = store.edit { add(GYM, usualEquipment(typed, unit, size)) }
                     navigator.close(key)
                     navigator.open(GymInfo(id))
                 }
@@ -202,6 +221,10 @@ private fun NameForm(key: NameGym, usualUnit: WeightUnit, old: Gym?, navigator: 
             singleLine = true,
         )
         if (key.gymId == null) {
+            LabCard(title = "What it has") {
+                LabChips(GymSize.entries, setOf(size), { it.label }, { size = it })
+                LabHint("Only a start. On the next page you change what's different.")
+            }
             LabCard(title = "What its plates are marked in") {
                 LabChoice(WeightUnit.entries, unit, { it.label }, { unit = it })
                 LabHint("This can't be changed later. You can still log in ${usualUnit.label}.")

@@ -178,6 +178,8 @@ const data = {
     program_id: id.nullable(),
     routine_id: id.nullable(),
     gym_id: id.nullable(),
+    // Missing in workouts saved before the app had it.
+    easier: z.boolean().optional(),
     exercises: z.array(
       z.strictObject({
         id,

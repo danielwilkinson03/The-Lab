@@ -19,15 +19,19 @@ import java.time.LocalDate
 /** One thing that was different from the program, which the owner can keep from now on. */
 internal class ProgramChange(val text: String, val apply: (List<PlannedExercise>) -> List<PlannedExercise>)
 
-/** What was different in [workout]. Empty for one without a program, or when its routine is gone. */
-internal fun Reader.programChanges(workout: Workout, today: LocalDate): List<ProgramChange> {
+/**
+ * What was different in [workout]. Empty for one without a program, or when its routine is gone.
+ *
+ * @param gymSwaps what was only swapped because of the gym, which says nothing about the program.
+ */
+internal fun Reader.programChanges(workout: Workout, today: LocalDate, gymSwaps: Map<String, GymSwap>): List<ProgramChange> {
     val program = programs(today).firstOrNull { it.data.programId == workout.programId }?.data?.takeIf { !it.archived }
     val routine = program?.routines?.firstOrNull { it.id == workout.routineId } ?: return emptyList()
     // A workout for one day can take the place of a routine. When it was meant to be different, there is nothing to keep.
     val plans = workout.exercises.mapNotNull { it.planId }
     if (plans.isNotEmpty() && routine.exercises.none { it.id in plans }) return emptyList()
     if (workout.plannedId != null && get(PLANNED_WORKOUT, workout.plannedId!!)?.data?.isCopyOf(routine) != true) return emptyList()
-    return changesFrom(workout, routine, lighter = isLighter(workout.day))
+    return changesFrom(workout.withoutGymSwaps(gymSwaps), routine, lighter = isLighter(workout.day))
 }
 
 /** True when the whole routine only moved to another day. */
@@ -64,7 +68,9 @@ internal fun changesFrom(workout: Workout, routine: Routine, lighter: Boolean = 
             })
         }
         val sets = now.asPlanned()
-        if (!lighter && sets.map { it.type } != plan.sets.map { it.type }) {
+        // Fewer sets on an easier day say nothing about the program.
+        val onlyEasier = workout.easier && SetType.entries.all { type -> sets.count { it.type == type } <= plan.sets.count { it.type == type } }
+        if (!lighter && !onlyEasier && sets.map { it.type } != plan.sets.map { it.type }) {
             add(ProgramChange("${now.exercise.name}: ${setCount(sets)} instead of ${setCount(plan.sets)}") { list ->
                 list.map { if (it.id == plan.id) it.copy(sets = sets) else it }
             })

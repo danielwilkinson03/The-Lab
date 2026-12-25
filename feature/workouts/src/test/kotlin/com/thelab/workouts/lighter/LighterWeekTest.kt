@@ -134,7 +134,7 @@ class LighterWeekTest {
         val bench = lighter.exercises.first().sets.last()
         assertEquals("the same weight, with reps to spare", 80_000L to 7L, bench.weightG to bench.reps)
         assertTrue(store.read { suggestions(lighter.exercises.first(), lighter) }.last()!!.reason.startsWith("Lighter week"))
-        assertEquals("fewer sets are not offered as a change of the program", emptyList<String>(), store.read { programChanges(lighter, today) }.map { it.text })
+        assertEquals("fewer sets are not offered as a change of the program", emptyList<String>(), store.read { programChanges(lighter, today, emptyMap()) }.map { it.text })
 
         // It is done as suggested, and then the week is over.
         store.edit {

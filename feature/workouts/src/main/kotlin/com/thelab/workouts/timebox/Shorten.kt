@@ -153,7 +153,7 @@ private fun Workout.with(choices: Choices): Workout {
 }
 
 /** The lightest go first, and the last of those that are the same, together with the drop sets that go on from them. */
-private fun WorkoutExercise.withFewerSets(count: Int): WorkoutExercise {
+internal fun WorkoutExercise.withFewerSets(count: Int): WorkoutExercise {
     val open = sets.indices.filter { sets[it].type == SetType.WORKING && sets[it].doneAt == null }
     val gone = open.sortedWith(compareBy<Int> { sets[it].plan?.percentTenths ?: 0 }.thenBy { sets[it].weightG ?: sets[it].plan?.weightG ?: 0 }.thenByDescending { it }).take(count)
     var keeps = true

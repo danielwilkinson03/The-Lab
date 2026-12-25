@@ -32,7 +32,7 @@ Covers food, weight, goals, workouts and habits. Habits travel in a way of their
 | weight | `weight_trend_day` | `day`, `weight_g`: the app's trend for that day |
 | goals | `goal` | `effective_from`, `phase`: `bulk`, `cut` or `maintain`, `weekly_change_g`?, `goal_weight_g`? |
 | goals | `targets` | `effective_from`, `every_day`, `training_day`?, `rest_day`?: each holds the nutrients |
-| workouts | `workout` | `day`, `at`, `ended_at`?, `name`, `program_id`?, `routine_id`?, `gym_id`?, `exercises`, `planned_id`?. See Lifting |
+| workouts | `workout` | `day`, `at`, `ended_at`?, `name`, `program_id`?, `routine_id`?, `gym_id`?, `easier`, `exercises`, `planned_id`?. See Lifting |
 | workouts | `program` | `effective_from`, `program_id`, `name`, `order`: `next_in_line` or `weekdays`, `routines`, `cycle_weeks`, `cycle_start`?, `archived` |
 | workouts | `active_program` | `effective_from`, `program_id`? |
 | workouts | `lighter_week` | `day`, `last_day`: the first and last day with half the sets |
@@ -95,6 +95,7 @@ These are the app's own records from `WorkoutKinds.kt`, **without the owner's no
 - The fields inside are in `format.ts`, and the limits are those of `WorkoutKinds.kt`. A field with its usual value must still be sent.
 - A workout and a program carry a copy of each exercise. The relay prefers the newest name: the owner's `exercise`, then the app's list, then the copy.
 - The relay reads the app's exercise list from `feature/workouts/src/main/assets/exercises.txt`, so the list isn't sent.
+- `easier` is true for a workout that was made easier for a day. It is missing in workouts saved before version 17 of the saved data, which means no. The relay shows it as `made_easier`, so that Claude doesn't take the day for a step back.
 - A program changes by adding a version. The newest one per `program_id` counts, and the newest `active_program` says which is followed.
 - What is next goes on from before a `lighter_week` once it is over, and a cycle of weeks stands still for each whole one. See Lighter weeks in `docs/WORKOUTS.md`.
 - A `planned_workout` is a workout for one day, beside the program. It counts as started once a workout has its id as `planned_id`, or an exercise whose `plan_id` is one of its exercises' `id`s, and nothing about it changes then. With `moved_from`, its routine isn't next up on that day: it was moved from there. The app also saves `plan_id` in its exercises, which stays on the phone. One that wasn't started is offered until 7 days after its day.
@@ -152,7 +153,7 @@ Changes Claude suggested travel the other way, outside the sync. The code is `re
 - `propose_change` waits until the first sync has finished, and for targets, habits and programs until the copy is complete.
 - Do this at the start of every sync, and before switching a kind off or disconnecting, because both delete proposals. So does setting the phone up again. A full sync leaves them alone.
 - `type` is the kind of record it would add, and the switch in `SECTION_OF_CHANGE` must be on.
-- For `food_entry`, `change` is the whole record, with source `claude`. It is saved under the id `proposal-` plus the proposal's id.
+- For `food_entry`, `change` is the whole record, with source `claude`, or `claude_estimate` when Claude guessed the portion or the numbers. The app shows that one as an estimate everywhere. It is saved under the id `proposal-` plus the proposal's id.
 - For `recipe`, `change` is the app's whole `Recipe` record from `Kinds.kt`, with source `claude` on every ingredient, and it needs the `nutrition` switch. `amount` times `unit_size` is the `per` that the nutrients are for, except for rounding. It is saved under the id `proposal-` plus the proposal's id, logs nothing as eaten, and never travels back to the relay. If the shape of a saved recipe changes, waiting proposals and `relay/src/recipes.ts` must change with it.
 - For `targets`, `change` has `every_day`, `training_day` and `rest_day`. The app adds `effective_from`, the day of approval. `base_rev` is the `rev` of the targets it was based on, and the app refuses it if others are in force by then.
 
