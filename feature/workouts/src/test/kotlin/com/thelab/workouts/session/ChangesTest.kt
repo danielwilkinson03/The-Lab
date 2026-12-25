@@ -5,6 +5,8 @@ import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.Workout
 import com.thelab.core.data.nextSet
 import com.thelab.core.data.setsInOrder
+import com.thelab.workouts.gym.loadsFor
+import com.thelab.workouts.gym.usualEquipment
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -31,10 +33,31 @@ class ChangesTest {
         assertEquals("b1", workout.next())
         // The bench was taken, so the row came first.
         val rowFirst = workout.tick("set-r1-00", AT)
-        assertEquals("p1", rowFirst.next())
+        assertEquals("the pull-up still has its warm-up to do", "w1", rowFirst.next())
+        assertEquals("p1", rowFirst.removeSet("set-w1-00").next())
         val all = listOf("p1", "d1", "r2", "p2").foldIndexed(rowFirst) { i, now, id -> now.tick("set-$id-00", AT.plusMinutes(i + 1L)) }
         assertEquals("then what was skipped", "b1", all.next())
         assertNull(aWorkout().nextSet)
+    }
+
+    @Test
+    fun warmUpsAddedDuringASupersetComeFirst() {
+        val warmUp = aSet("w2", 20_000, 10, type = SetType.WARM_UP)
+        val going = aWorkout(pull, row).tick("set-p1-00", AT)
+        assertEquals("d1", going.next())
+        val ready = going.tick("set-d1-00", AT.plusMinutes(1)).changeExercise("exercise-row") { it.copy(sets = listOf(warmUp) + it.sets) }
+        assertEquals("w2", ready.next())
+        assertEquals("r1", ready.tick("set-w2-00", AT.plusMinutes(2)).next())
+    }
+
+    @Test
+    fun aDropSetIsAlwaysLighter() {
+        val gym = usualEquipment("Example", WeightUnit.KG)
+        fun drop(weightG: Long) = aWorkout(anExercise("bench", BENCH, aSet("b1", weightG, 8)))
+            .addDrop("exercise-bench", loadsFor(gym, "made-up-bench-press", BENCH, WeightUnit.KG)).exercises[0].sets.last().weightG
+        assertEquals(80_000L, drop(100_000))
+        assertEquals(20_000L, drop(22_500))
+        assertNull("nothing is lighter than the bar", drop(20_000))
     }
 
     @Test
@@ -93,7 +116,7 @@ class ChangesTest {
     fun setsCanBeAddedAndRemoved() {
         val added = workout.addSet("exercise-bench")
         assertEquals(SetNumbers(90_000, 5), added.exercises[0].sets.last().numbers)
-        val drop = workout.tick("set-b1-00", AT).addDrop("exercise-bench", WeightUnit.KG).exercises[0].sets
+        val drop = workout.tick("set-b1-00", AT).addDrop("exercise-bench", loadsFor(null, "made-up-bench-press", BENCH, WeightUnit.KG)).exercises[0].sets
         assertEquals("right after the set that was done", SetType.DROP to 65_000L, drop[1].type to drop[1].weightG)
         assertEquals(SetType.WARM_UP, workout.addWarmUp("exercise-bench").exercises[0].sets.first().type)
         assertEquals(2, workout.removeSet("set-b1-00").exercises[0].sets.size)

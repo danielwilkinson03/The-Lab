@@ -95,7 +95,8 @@ class LoadsTest {
             val totals = sums.mapKeys { (sum, _) -> bar + sum * (if (oneEnd) 1 else 2) }
             val loads = gym.loads(Equipment.BARBELL)
             repeat(20) {
-                val wanted = random.nextInt(0, 60_000)
+                // Never within 0.02 of a real weight, which would count as that weight.
+                val wanted = random.nextInt(0, 12_000) * 5
                 val grams = unit.grams(wanted.toLong())
                 val closest = totals.keys.minWith(compareBy({ abs(it - wanted) }, { it }))
                 val setup = loads.plates(grams)!!
@@ -133,6 +134,19 @@ class LoadsTest {
         assertEquals(LB, loads.unit)
         val setup = loads.plates(KG.g("61.2"))!!
         assertEquals("45 per side" to LB.g("135"), setup.text to setup.weightG)
+    }
+
+    @Test
+    fun weightsTypedInTheOtherUnitStillCount() {
+        for ((plates, own) in listOf(LB to KG, KG to LB)) {
+            val loads = loadsFor(gym(plates, if (plates == LB) "45 25 10 5 2.5" else "20 10 5 2.5 1.25"), "example-1", exercise(Equipment.BARBELL), own)
+            val real = generateSequence(plates.g(if (plates == LB) "45" else "20")) { loads.above(it) }.take(60).toList()
+            // What the owner sees and types, with two decimals.
+            val typed = real.map { own.toGrams(own.shownLoad(it)) }
+            assertTrue(typed.all(loads::has))
+            assertEquals(real.drop(1), typed.dropLast(1).map { loads.above(it) })
+            assertEquals(real.dropLast(1), typed.drop(1).map { loads.below(it) })
+        }
     }
 
     @Test

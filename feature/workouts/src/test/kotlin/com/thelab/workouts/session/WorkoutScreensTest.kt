@@ -373,9 +373,14 @@ class WorkoutScreensTest {
         press("8", "3")
         waitFor("Closest here: 80 kg, 20 + 10 per side")
         picture("workout-gym-typing")
+        // At the bar there is nothing lighter, so that key is gone.
+        press("Delete", "Delete", "2", "0")
+        waitFor("Just the bar")
+        assertEquals(0, compose.onAllNodes(hasContentDescription("Take off", substring = true)).fetchSemanticsNodes().size)
         tap("Gym: A gym")
         tap("Garage")
         compose.waitUntil(10_000) { current().gymId == other }
+        assertEquals("what was typed is kept", 20_000L, current().exercises[0].sets[3].weightG)
     }
 
     @Test

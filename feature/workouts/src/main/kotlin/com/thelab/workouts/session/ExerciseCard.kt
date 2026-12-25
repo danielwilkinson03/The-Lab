@@ -223,7 +223,7 @@ private fun ExerciseMenu(exercise: WorkoutExercise, record: Record<Workout>, uni
                 }
             }
             item("Add a warm-up set") { change("Added a warm-up to $name") { it.addWarmUp(exercise.id) } }
-            item("Add a drop set") { log.change(record.id, "Added a drop set to $name") { it.addDrop(exercise.id, unit, loadsIn(exercise, it.gymId)::nearest) } }
+            item("Add a drop set") { log.change(record.id, "Added a drop set to $name") { it.addDrop(exercise.id, loadsIn(exercise, it.gymId)) } }
             item(if (exercise.note == null) "Add a note" else "Change the note") { writing = true }
             if (exercise.superset != null) {
                 item("Take out of the superset") { change("$name is no longer in a superset") { it.leaveSuperset(exercise.id) } }

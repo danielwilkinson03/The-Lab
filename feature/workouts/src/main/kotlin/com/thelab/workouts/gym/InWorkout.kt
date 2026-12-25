@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.thelab.core.Navigator
+import com.thelab.core.data.EXERCISE_SETTINGS
 import com.thelab.core.data.GYM
 import com.thelab.core.data.Reader
 import com.thelab.core.data.Record
@@ -41,9 +42,28 @@ import java.math.BigDecimal
 internal fun Reader.loadsIn(exercise: WorkoutExercise, gymId: String?) =
     loadsFor(gymId?.let { get(GYM, it) }?.data, exercise.exerciseId, exercise.exercise, preferences().weightUnit)
 
-/** Which gym [workout] is in, under its title. Tapping it picks another. */
+/** The weight for a set planned as a part of the most the owner can lift, such as 85%. */
+internal fun Loads.percentOf(maxG: Long, percentTenths: Long): Long = nearest(maxG * percentTenths / 1000)
+
+/** Goes on at another gym. Percentages are worked out again for what it has, unless the owner changed the weight. */
+internal fun Reader.movedTo(workout: Workout, gymId: String): Workout = workout.copy(
+    gymId = gymId,
+    exercises = workout.exercises.map { exercise ->
+        val max = get(EXERCISE_SETTINGS, exercise.exerciseId)?.data?.maxG ?: return@map exercise
+        val old = loadsIn(exercise, workout.gymId)
+        val new = loadsIn(exercise, gymId)
+        exercise.copy(
+            sets = exercise.sets.map { set ->
+                val percent = set.plan?.takeIf { it.weightG == null }?.percentTenths
+                if (set.doneAt != null || percent == null || set.weightG != old.percentOf(max, percent)) set else set.copy(weightG = new.percentOf(max, percent))
+            },
+        )
+    },
+)
+
+/** Which gym [workout] is in, under its title. Tapping it picks another. [onMenu] saves what is being typed first. */
 @Composable
-internal fun GymLine(workout: Record<Workout>, navigator: Navigator) {
+internal fun GymLine(workout: Record<Workout>, navigator: Navigator, onMenu: () -> Unit) {
     if (!isShown(PLATES_PART)) return
     val gyms = rememberSaved { gyms() }.value ?: return
     // Without any gym there is nothing to pick. The Workouts tab offers to add one.
@@ -51,14 +71,17 @@ internal fun GymLine(workout: Record<Workout>, navigator: Navigator) {
     val log = WorkoutLog.of(LocalContext.current)
     var open by remember { mutableStateOf(false) }
     Box {
-        TextButton(onClick = { open = true }, Modifier.heightIn(min = 48.dp)) {
+        TextButton(onClick = {
+            onMenu()
+            open = true
+        }, Modifier.heightIn(min = 48.dp)) {
             Text("Gym: ${gyms.firstOrNull { it.id == workout.data.gymId }?.data?.name ?: "none"}")
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             for ((id, _, gym) in gyms) {
                 DropdownMenuItem(text = { Text(gym.name) }, onClick = {
                     open = false
-                    log.change(workout.id, "Moved to ${gym.name}") { it.copy(gymId = id) }
+                    log.change(workout.id, "Moved to ${gym.name}") { movedTo(it, id) }
                 })
             }
             DropdownMenuItem(text = { Text("Change or add a gym") }, onClick = {

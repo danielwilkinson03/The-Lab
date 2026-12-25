@@ -6,6 +6,7 @@ import com.thelab.core.data.SetType
 import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.Workout
 import com.thelab.core.data.WorkoutSet
+import com.thelab.workouts.gym.loadsFor
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -39,7 +40,7 @@ class KeepChangesTest {
 
     @Test
     fun moreSetsAreKeptLikeTheOnesBefore() {
-        val more = workout.addSet("exercise-0").addDrop("exercise-0", WeightUnit.KG)
+        val more = workout.addSet("exercise-0").addDrop("exercise-0", loadsFor(null, "made-up-bench-press", BENCH, WeightUnit.KG))
         assertEquals(listOf("Bench press: 4 sets and 1 drop set instead of 3 sets"), more.texts())
         assertEquals(4, more.kept()[0].sets.count { it == EIGHT_TO_TWELVE })
         assertEquals(1, more.kept()[0].sets.count { it.type == SetType.DROP })

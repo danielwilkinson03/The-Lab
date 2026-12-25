@@ -42,12 +42,17 @@ val Workout.setsInOrder: List<Pair<WorkoutExercise, WorkoutSet>>
         warmUps + rounds
     }
 
-/** What to do now: the first set still to do after the last one that was done, or else one that was skipped. */
+/**
+ * What to do now: the first set still to do after the last one that was done, or else one that was skipped. Warm-ups
+ * that were added once the superset was going on come before the exercise's first set.
+ */
 val Workout.nextSet: Pair<WorkoutExercise, WorkoutSet>?
     get() {
         val sets = setsInOrder
         val last = sets.indices.filter { sets[it].second.doneAt != null }.maxWithOrNull(compareBy({ sets[it].second.doneAt!!.toInstant() }, { it }))
-        return (sets.drop((last ?: -1) + 1) + sets).firstOrNull { (_, set) -> set.doneAt == null }
+        val (exercise, next) = (sets.drop((last ?: -1) + 1) + sets).firstOrNull { (_, set) -> set.doneAt == null } ?: return null
+        val open = exercise.sets.drop(exercise.sets.indexOfLast { it.doneAt != null } + 1)
+        return exercise to (open.firstOrNull { it.type == SetType.WARM_UP } ?: next)
     }
 
 /** True when [set] has all its numbers, so that one tap can mark it as done. */

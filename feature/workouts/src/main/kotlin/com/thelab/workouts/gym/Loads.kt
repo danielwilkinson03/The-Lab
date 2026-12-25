@@ -28,6 +28,15 @@ private const val MOST_G = 1_000_000L
  * @property unit what the equipment is marked in.
  */
 class Loads internal constructor(val known: Boolean, val unit: WeightUnit, internal val source: Source) {
+    /**
+     * [grams] in the gym's unit. A weight typed in the owner's other unit is rounded on the way: 65 lb is typed as
+     * 29.48 kg, which is 64.99 lb. That still counts as the weight it stands for.
+     */
+    private fun meant(grams: Long): Long {
+        val exact = unit.hundredths(grams)
+        return source.around(exact).minByOrNull { abs(it - exact) }?.takeIf { abs(it - exact) <= 2 } ?: exact
+    }
+
     /** The closest weight there is. The lighter one when two are as close. */
     fun nearest(grams: Long): Long {
         val wanted = unit.hundredths(grams)
@@ -36,17 +45,17 @@ class Loads internal constructor(val known: Boolean, val unit: WeightUnit, inter
 
     /** The next heavier weight, or `null` when there is none. */
     fun above(grams: Long): Long? {
-        val now = unit.hundredths(grams)
+        val now = meant(grams)
         return source.around(now).filter { it > now }.minOrNull()?.let(unit::grams)
     }
 
     /** The next lighter weight, or `null` when there is none. */
     fun below(grams: Long): Long? {
-        val now = unit.hundredths(grams)
+        val now = meant(grams)
         return source.around(now).filter { it < now }.maxOrNull()?.let(unit::grams)
     }
 
-    fun has(grams: Long): Boolean = unit.hundredths(grams).let { it in source.around(it) }
+    fun has(grams: Long): Boolean = meant(grams).let { it in source.around(it) }
 
     /** What to put on for the closest weight there is, or `null` when this exercise doesn't use plates. */
     fun plates(grams: Long): PlateSetup? {
