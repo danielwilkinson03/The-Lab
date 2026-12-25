@@ -1,20 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.label.ReadLabelScreenTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-25T20:17:21.294Z" hostname="runnervmdxvd2" time="28.205">
+<testsuite name="com.thelab.food.label.ReadLabelScreenTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-25T21:55:31.553Z" hostname="runnervmdxvd2" time="25.81">
   <properties/>
-  <testcase name="aLabelThatIsHardToReadGetsAdvice" classname="com.thelab.food.label.ReadLabelScreenTest" time="0.368"/>
-  <testcase name="withoutTheCameraTypingStillWorks" classname="com.thelab.food.label.ReadLabelScreenTest" time="2.925"/>
-  <testcase name="goingBackChangesNothing" classname="com.thelab.food.label.ReadLabelScreenTest" time="2.287"/>
-  <testcase name="readingASecondTimeReplacesTheFirst" classname="com.thelab.food.label.ReadLabelScreenTest" time="5.04"/>
-  <testcase name="whatCouldNotBeReadKeepsWhatWasThere" classname="com.thelab.food.label.ReadLabelScreenTest" time="4.789"/>
-  <testcase name="readingTheSameLabelAgainUndoesATypo" classname="com.thelab.food.label.ReadLabelScreenTest" time="7.205"/>
-  <testcase name="aReadLabelFillsInTheFormAndIsOnlySavedAfterAskingToSave" classname="com.thelab.food.label.ReadLabelScreenTest" time="5.576"/>
+  <testcase name="aLabelThatIsHardToReadGetsAdvice" classname="com.thelab.food.label.ReadLabelScreenTest" time="0.277"/>
+  <testcase name="withoutTheCameraTypingStillWorks" classname="com.thelab.food.label.ReadLabelScreenTest" time="2.469"/>
+  <testcase name="goingBackChangesNothing" classname="com.thelab.food.label.ReadLabelScreenTest" time="1.712"/>
+  <testcase name="readingASecondTimeReplacesTheFirst" classname="com.thelab.food.label.ReadLabelScreenTest" time="5.078"/>
+  <testcase name="whatCouldNotBeReadKeepsWhatWasThere" classname="com.thelab.food.label.ReadLabelScreenTest" time="4.969"/>
+  <testcase name="readingTheSameLabelAgainUndoesATypo" classname="com.thelab.food.label.ReadLabelScreenTest" time="6.731"/>
+  <testcase name="aReadLabelFillsInTheFormAndIsOnlySavedAfterAskingToSave" classname="com.thelab.food.label.ReadLabelScreenTest" time="4.566"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 

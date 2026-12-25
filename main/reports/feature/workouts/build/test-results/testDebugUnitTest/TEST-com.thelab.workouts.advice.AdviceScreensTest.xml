@@ -1,27 +1,65 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.advice.AdviceScreensTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-25T20:22:22.151Z" hostname="runnervmdxvd2" time="47.166">
+<testsuite name="com.thelab.workouts.advice.AdviceScreensTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-25T22:02:37.796Z" hostname="runnervmdxvd2" time="25.722">
   <properties/>
-  <testcase name="theWorkoutSaysWhyUntilTheWeightIsChanged" classname="com.thelab.workouts.advice.AdviceScreensTest" time="0.864"/>
-  <testcase name="turningItOffKeepsTheRule" classname="com.thelab.workouts.advice.AdviceScreensTest" time="3.568"/>
-  <testcase name="aTypedMaxIsNotLostByMistake" classname="com.thelab.workouts.advice.AdviceScreensTest" time="7.964"/>
-  <testcase name="dark" classname="com.thelab.workouts.advice.AdviceScreensTest" time="2.951"/>
-  <testcase name="aMaxAddedDuringTheWorkoutCanBeUsedRightAway" classname="com.thelab.workouts.advice.AdviceScreensTest" time="2.759"/>
-  <testcase name="light" classname="com.thelab.workouts.advice.AdviceScreensTest" time="2.83"/>
-  <testcase name="theMaxCanBeTypedAndTakenAway" classname="com.thelab.workouts.advice.AdviceScreensTest" time="16.347"/>
-  <testcase name="largeText" classname="com.thelab.workouts.advice.AdviceScreensTest" time="3.097"/>
-  <testcase name="aRuleIsSavedAsItIsTappedAndKeepsTheNote" classname="com.thelab.workouts.advice.AdviceScreensTest" time="6.748"/>
+  <testcase name="theWorkoutSaysWhyUntilTheWeightIsChanged" classname="com.thelab.workouts.advice.AdviceScreensTest" time="0.725"/>
+  <testcase name="turningItOffKeepsTheRule" classname="com.thelab.workouts.advice.AdviceScreensTest" time="1.394"/>
+  <testcase name="aTypedMaxIsNotLostByMistake" classname="com.thelab.workouts.advice.AdviceScreensTest" time="4.277"/>
+  <testcase name="dark" classname="com.thelab.workouts.advice.AdviceScreensTest" time="1.479"/>
+  <testcase name="aMaxAddedDuringTheWorkoutCanBeUsedRightAway" classname="com.thelab.workouts.advice.AdviceScreensTest" time="1.278"/>
+  <testcase name="light" classname="com.thelab.workouts.advice.AdviceScreensTest" time="1.465"/>
+  <testcase name="theMaxCanBeTypedAndTakenAway" classname="com.thelab.workouts.advice.AdviceScreensTest" time="9.481"/>
+  <testcase name="largeText" classname="com.thelab.workouts.advice.AdviceScreensTest" time="1.715"/>
+  <testcase name="aRuleIsSavedAsItIsTappedAndKeepsTheNote" classname="com.thelab.workouts.advice.AdviceScreensTest" time="3.882"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 

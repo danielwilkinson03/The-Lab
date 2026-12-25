@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.claude.ScreenTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-25T21:52:57.657Z" hostname="runnervmdxvd2" time="72.357">
+  <properties/>
+  <testcase name="setupProblemsAreExplained" classname="com.thelab.claude.ScreenTest" time="25.753"/>
+  <testcase name="disconnectingAsksFirstAndSaysWhenItIsNotDone" classname="com.thelab.claude.ScreenTest" time="12.019"/>
+  <testcase name="aLostKeyNeverLooksLikeADeletedCopy" classname="com.thelab.claude.ScreenTest" time="8.591"/>
+  <testcase name="connectsWithAnAddressAndACode" classname="com.thelab.claude.ScreenTest" time="5.567"/>
+  <testcase name="openingTheAppFetchesSuggestionsAndNothingElse" classname="com.thelab.claude.ScreenTest" time="0.331"/>
+  <testcase name="aDisconnectKeepsItsRetriesWhenAnOlderRequestIsRefused" classname="com.thelab.claude.ScreenTest" time="0.741"/>
+  <testcase name="aWrongSetupCodeIsExplained" classname="com.thelab.claude.ScreenTest" time="6.487"/>
+  <testcase name="aDeletedRelayCanBeForgotten" classname="com.thelab.claude.ScreenTest" time="2.747"/>
+  <testcase name="givesACodeToSignClaudeIn" classname="com.thelab.claude.ScreenTest" time="4.768"/>
+  <testcase name="beingOfflineIsExplained" classname="com.thelab.claude.ScreenTest" time="3.94"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

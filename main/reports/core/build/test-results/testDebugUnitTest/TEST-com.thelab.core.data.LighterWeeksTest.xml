@@ -1,16 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.core.data.LighterWeeksTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-25T20:15:08.901Z" hostname="runnervmdxvd2" time="1.738">
+<testsuite name="com.thelab.core.data.LighterWeeksTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-25T21:53:41.016Z" hostname="runnervmdxvd2" time="2.156">
   <properties/>
-  <testcase name="severalLiftsGoingDownTogetherSuggestALighterWeek" classname="com.thelab.core.data.LighterWeeksTest" time="0.142"/>
-  <testcase name="aCycleOfWeeksStandsStill" classname="com.thelab.core.data.LighterWeeksTest" time="0.134"/>
-  <testcase name="aLighterWeekStartsTheCheckOver" classname="com.thelab.core.data.LighterWeeksTest" time="0.073"/>
-  <testcase name="onlyOneIsPlannedAtATimeAndUsedDaysAreKept" classname="com.thelab.core.data.LighterWeeksTest" time="0.206"/>
-  <testcase name="standingStillTakesLongerToTellThanGoingDown" classname="com.thelab.core.data.LighterWeeksTest" time="0.14"/>
-  <testcase name="theNextInLineGoesOnFromBeforeIt" classname="com.thelab.core.data.LighterWeeksTest" time="0.121"/>
-  <testcase name="oneOrTwoStuckLiftsAreNotEnough" classname="com.thelab.core.data.LighterWeeksTest" time="0.185"/>
-  <testcase name="differentPlacesAndGymsAreNotCompared" classname="com.thelab.core.data.LighterWeeksTest" time="0.183"/>
-  <testcase name="daysMadeEasierAreNotDrops" classname="com.thelab.core.data.LighterWeeksTest" time="0.157"/>
-  <testcase name="theUsualWaysToProgressAreNotBeingStuck" classname="com.thelab.core.data.LighterWeeksTest" time="0.373"/>
+  <testcase name="severalLiftsGoingDownTogetherSuggestALighterWeek" classname="com.thelab.core.data.LighterWeeksTest" time="0.177"/>
+  <testcase name="aCycleOfWeeksStandsStill" classname="com.thelab.core.data.LighterWeeksTest" time="0.132"/>
+  <testcase name="aLighterWeekStartsTheCheckOver" classname="com.thelab.core.data.LighterWeeksTest" time="0.152"/>
+  <testcase name="aLiftIsStalledWhenItHasNotBeatenItsBestForWeeks" classname="com.thelab.core.data.LighterWeeksTest" time="0.379"/>
+  <testcase name="onlyOneIsPlannedAtATimeAndUsedDaysAreKept" classname="com.thelab.core.data.LighterWeeksTest" time="0.169"/>
+  <testcase name="aLiftThatMovesInOnePlaceIsNotStalled" classname="com.thelab.core.data.LighterWeeksTest" time="0.193"/>
+  <testcase name="standingStillTakesLongerToTellThanGoingDown" classname="com.thelab.core.data.LighterWeeksTest" time="0.047"/>
+  <testcase name="theNextInLineGoesOnFromBeforeIt" classname="com.thelab.core.data.LighterWeeksTest" time="0.098"/>
+  <testcase name="oneOrTwoStuckLiftsAreNotEnough" classname="com.thelab.core.data.LighterWeeksTest" time="0.114"/>
+  <testcase name="differentPlacesAndGymsAreNotCompared" classname="com.thelab.core.data.LighterWeeksTest" time="0.176"/>
+  <testcase name="daysMadeEasierAreNotDrops" classname="com.thelab.core.data.LighterWeeksTest" time="0.152"/>
+  <testcase name="theUsualWaysToProgressAreNotBeingStuck" classname="com.thelab.core.data.LighterWeeksTest" time="0.3"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
