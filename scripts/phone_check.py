@@ -728,10 +728,17 @@ def main(apk, folder):
         """Holds the app's icon like a person, uses what it offers, and taps the Scan button in Quick Settings."""
         def hold_icon():
             adb("shell", "input", "keyevent", "KEYCODE_HOME")
+
+            def swipe_up_to_icon(found):
+                """A slow phone can still be on its way to the Home Screen and miss a swipe, so this swipes until it works."""
+                icon = highest("The Lab")(found)
+                if not icon:
+                    adb("shell", "input", "swipe", "640", "2300", "640", "600", "250")
+                    time.sleep(2)
+                return icon
+
             time.sleep(1)
-            adb("shell", "input", "swipe", "640", "2300", "640", "600", "250")
-            time.sleep(1)
-            icon = wait_for("the app's icon is in the list of apps", highest("The Lab"))
+            icon = wait_for("the app's icon is in the list of apps", swipe_up_to_icon)
             adb("shell", "input", "swipe", *[str(icon[1]), str(icon[2] - 60)] * 2, "1200")
             wait_for("holding the icon offers all three", lambda found: all(lowest(label)(found) for label in ("Scan food", "Weigh in", "Start workout")))
 
