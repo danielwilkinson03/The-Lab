@@ -533,6 +533,8 @@ def main(apk, folder):
     scroll_to("top")
     tap(wait_for("the back button is visible", described("Back")))
     wait_for("the Food tab is back", lowest("Add food"))
+    # Back at its targets card. Left there, the tab would open without its title the next time.
+    scroll_to("top")
     tap(lowest("Today")(screen()))
     wait_for("Today opens", has("kcal left"))
     scroll_to("top")
