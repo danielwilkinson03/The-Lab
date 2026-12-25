@@ -81,7 +81,7 @@ private inline fun <T> SQLiteDatabase.inTransaction(block: (SQLiteDatabase) -> T
  */
 data class RawRecord(val kind: String, val id: String, val rev: Long, val savedAt: Long, val json: String?)
 
-open class Reader internal constructor(protected val db: SQLiteDatabase) {
+open class Reader internal constructor(internal val db: SQLiteDatabase) {
     /** The app-wide change number of the last save. */
     val rev: Long get() = getState("rev")!!.toLong()
 

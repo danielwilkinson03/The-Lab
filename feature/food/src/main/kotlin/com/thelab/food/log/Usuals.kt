@@ -30,8 +30,11 @@ data class Meal(val entries: List<FoodEntry>) {
 /** The same for every entry of one food. */
 val FoodEntry.foodKey get() = foodId ?: "$source|${name.trim().lowercase()}|${brand?.trim()?.lowercase().orEmpty()}"
 
-/** Numbers typed in without a name say nothing about what was eaten. */
-internal val FoodEntry.isNamed get() = source != QUICK_ADD || name != QUICK_ADD_NAME
+/** The name of an entry that holds the total of a day brought over from MacroFactor. */
+const val WHOLE_DAY_NAME = "Whole day in MacroFactor"
+
+/** Numbers typed in without a name say nothing about what was eaten, and neither does the total of a day. */
+internal val FoodEntry.isNamed get() = (source != QUICK_ADD || name != QUICK_ADD_NAME) && name != WHOLE_DAY_NAME
 
 fun mealsIn(entries: List<FoodEntry>): List<Meal> = entries.groupBy { it.day }.values.flatMap { day ->
     val meals = mutableListOf<MutableList<FoodEntry>>()

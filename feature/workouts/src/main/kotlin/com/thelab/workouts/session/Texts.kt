@@ -115,5 +115,8 @@ internal fun lengthText(from: OffsetDateTime, to: OffsetDateTime): String {
     return if (minutes < 60) "$minutes min" else "${minutes / 60} h ${minutes % 60} min"
 }
 
+/** How long a finished workout took. `null` when nobody knows, as for one brought over from another app. */
+internal fun Workout.lengthText(): String? = endedAt?.takeIf { !it.isEqual(at) }?.let { lengthText(at, it) }
+
 /** A day that a workout is planned for, in the middle of a sentence: "tomorrow", "Tue, Apr 8". */
 internal fun LocalDate.asPlanned(today: LocalDate) = if (this == today.plusDays(1)) "tomorrow" else textWithin(today)

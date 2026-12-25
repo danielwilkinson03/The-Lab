@@ -163,17 +163,27 @@ class HabitTimesTest {
 
     @Test
     fun aWorkoutCountsFromItsStart() {
+        workoutsAt(17, 30)
+        assertMove("21:00", "17:30", 5, 5)
+    }
+
+    @Test
+    fun aWorkoutAtExactlyNoonHasNoKnownTime() {
+        workoutsAt(12, 0)
+        assertTrue(moves().isEmpty())
+    }
+
+    private fun workoutsAt(hour: Int, minute: Int) {
         setUp("21:00", stretch.copy(auto = AutoTick.WORKOUT))
         val press = Exercise("Example press", Muscle.CHEST, emptyList(), Equipment.BARBELL, Tracking.WEIGHT_REPS)
         for (n in 1L..5L) {
             val day = today.minusDays(n)
-            val at = day.atTime(17, 30).atOffset(AT.offset)
+            val at = day.atTime(hour, minute).atOffset(AT.offset)
             val set = WorkoutSet("set-0001", SetType.WORKING, null, at, 80_000, 8, null, null, null)
             edit(day.atTime(20, 0)) {
                 add(WORKOUT, Workout(day, at, at.plusHours(1), "Example", null, null, null, null, listOf(WorkoutExercise("exercise-1", null, "example-press", press, null, null, null, listOf(set)))))
             }
         }
-        assertMove("21:00", "17:30", 5, 5)
     }
 
     @Test

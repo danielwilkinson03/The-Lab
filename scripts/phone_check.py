@@ -4,6 +4,7 @@
 Usage: phone_check.py <app.apk> <folder for pictures>
 Needs `adb` and one running simulated phone. This erases The Lab from that phone first, so it refuses real ones.
 """
+import json
 import os
 import pathlib
 import re
@@ -90,7 +91,8 @@ def wait_for(description, condition, seconds=60):
         if result:
             return result
         time.sleep(0.2)
-    raise SystemExit(f"FAILED: {description}. On screen: {[text for text, _, _ in found]}")
+    now = adb("shell", "date", "'+%F %T'", check=False).strip()
+    raise SystemExit(f"FAILED: {description}. The phone's time: {now}. On screen: {[text for text, _, _ in found]}")
 
 
 def lowest(label):
@@ -727,6 +729,22 @@ def main(apk, folder):
         scroll_down_to("the restore finishes", has("nothing to restore"))
         print("OK: a backup can be saved and restored")
 
+    def import_steps():
+        """Brings over a made-up weigh-in from a file, through Android's own file screen."""
+        with tempfile.TemporaryDirectory() as made_up:
+            export = pathlib.Path(made_up) / "made-up-export.csv"
+            export.write_text("Date,Weight (kg)\n2025-01-15,80.5\n")
+            adb("push", str(export), "/sdcard/Download/made-up-export.csv")
+        tap(scroll_down_to("the import is in Settings", lowest("MacroFactor history")))
+        tap(wait_for("files can be chosen", lowest("Choose export files")))
+        tap(wait_for("the export is listed", has("made-up-export")))
+        tap(wait_for("the import shows what it found", lowest("Import 1 record")))
+        wait_for("the import is saved", has("Imported 1 record."))
+        save_picture(pictures / "phone-import.png")
+        tap(wait_for("the back button is visible", described("Back")))
+        wait_for("Settings opens again", has("MacroFactor history"))
+        print("OK: history can be brought over from a file")
+
     def big_day_steps():
         """Saves calories for a big day, so that the next version is tested with that. The bulk was started before."""
         tap(wait_for("the Food tab is visible", lowest("Food")))
@@ -992,8 +1010,38 @@ def main(apk, folder):
         wait_for("tapping the tab again goes back to Food", highest_is("Food"))
         print("OK: the page for logging from a photo opens")
 
+    def restaurant_steps():
+        """Adds a made-up menu through Android's own file screen and logs something from it."""
+        numbers = {"energy_cal": 650000, "protein_mg": 45000, "carbs_mg": 62000, "fat_mg": 24000, "fiber_mg": None}
+        item = {"id": "test-bowl", "section": "Bowls", "name": "Test bowl", "serving_name": "1 bowl", "serving_weight_mg": None, "nutrients": numbers}
+        menu = {"name": "Testgrill", "source": "example.com", "checked_on": "2031-04-01", "items": [item]}
+        name = "menus-made-up.json"
+        with tempfile.TemporaryDirectory() as made:
+            path = pathlib.Path(made) / name
+            path.write_text(json.dumps({"format": "the-lab-menus-1", "menus": [{"id": "testgrill", "menu": menu}]}))
+            adb("push", str(path), f"/sdcard/Download/{name}")
+        adb("shell", "content", "call", "--uri", "content://media/", "--method", "scan_file", "--arg", f"/sdcard/Download/{name}")
+        tap(wait_for("food can be added", lowest("Add food")))
+        tap(wait_for("restaurants are offered", lowest("Restaurants")))
+        tap(wait_for("a menu can be added", lowest("Add menus from a file")))
+        wait_for("Android's file screen opens", lowest("Recent files"))
+        if not has(name)(screen()):
+            tap(wait_for("its list of places can be opened", described("Show roots")))
+            tap(wait_for("the downloads folder is listed", lowest("Downloads")))
+        tap(wait_for("the menu file is listed", has(name)))
+        wait_for("the menu is added", has("Added Testgrill."))
+        tap(wait_for("the restaurant is listed", lowest("Testgrill")))
+        tap(wait_for("the bowl can be logged with one tap", described("Add Test bowl")))
+        wait_for("the bowl is logged", described("Take back Test bowl"))
+        save_picture(pictures / "phone-restaurant.png")
+        tap(lowest("Food")(screen()))
+        wait_for("tapping the tab again goes back to Food", highest_is("Food"))
+        wait_for("the log shows the bowl", has("Test bowl"))
+        print("OK: a restaurant's menu can be added from a file and logged from")
+
     own_food_steps()
     scan_steps()
+    restaurant_steps()
     photo_steps()
 
     def habits_count():
@@ -1012,6 +1060,7 @@ def main(apk, folder):
     claude_steps()
     automatic_steps()
     backup_steps()
+    import_steps()
     scroll_to("top")
     # The switch is the highest "Habits" on screen; the tab is below it.
     both = lambda found: len([item for item in found if item[0] == "Habits"]) == 2 and highest("Habits")(found)

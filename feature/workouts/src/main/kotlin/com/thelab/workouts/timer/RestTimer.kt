@@ -11,6 +11,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import com.thelab.core.Background
 import com.thelab.core.FeaturePart
 import com.thelab.core.FeatureVisibility
@@ -113,10 +114,14 @@ class RestTimer private constructor(private val app: Context) {
             post(COUNTDOWN_ID, countdown(rest))
         } else {
             val loud = endedRest == rest.id && rest.endsAt != null
+            val shown = notifications.activeNotifications.firstOrNull { it.id == READY_ID }?.notification
+            // The alarm often starts the app, which then looks at everything saved as well. If that made the notification
+            // a quiet one, Android would cut off the sound that is just playing.
+            val rang = shown?.channelId == LOUD && shown.extras.getString(RestReceiver.REST) == rest.id
             // Otherwise the owner swiped it away, or it is about to be posted by the alarm.
-            val wanted = loud || rest.endsAt == null || notifications.activeNotifications.any { it.id == READY_ID }
+            val wanted = loud || rest.endsAt == null || shown != null
             if (rest.endsAt == null) alarms.cancel(alarm(null))
-            if (wanted) post(READY_ID, ready(rest, loud))
+            if (wanted) post(READY_ID, ready(rest, loud || rang, rang))
             notifications.cancel(COUNTDOWN_ID)
         }
     }
@@ -149,10 +154,13 @@ class RestTimer private constructor(private val app: Context) {
         addAction(action("Skip rest", RestReceiver.SKIP, rest))
     }.build()
 
-    private fun ready(rest: Rest, loud: Boolean): Notification {
+    /** @param rang whether it made its sound already. It never does twice. */
+    private fun ready(rest: Rest, loud: Boolean, rang: Boolean): Notification {
         val title = if (loud) "Rest over: ${rest.next.exercise.name}" else "Next: ${rest.next.exercise.name}"
         return notification(rest, if (loud) LOUD else QUIET, title, null) { setShowWhen(false) }
             .setTimeoutAfter(FORGOTTEN_MS)
+            .setOnlyAlertOnce(rang)
+            .addExtras(Bundle().apply { putString(RestReceiver.REST, rest.id) })
             // Without its numbers a set can only be done in the app.
             .apply { if (rest.canTick) addAction(action("Log set", RestReceiver.LOG, rest)) }
             .build()

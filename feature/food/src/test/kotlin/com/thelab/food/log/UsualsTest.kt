@@ -63,7 +63,7 @@ class UsualsTest {
     @Test
     fun numbersWithoutANameAreNotAFood() {
         val quick = { day: Long -> oats(day, "08:00").copy(name = QUICK_ADD_NAME, source = QUICK_ADD, amount = null, unit = null) }
-        val history = (1L..3L).flatMap { listOf(quick(it), quick(it).copy(name = "Office lunch")) }
+        val history = (1L..3L).flatMap { listOf(quick(it), quick(it).copy(name = WHOLE_DAY_NAME, source = "macrofactor"), quick(it).copy(name = "Office lunch")) }
         assertEquals(listOf("Office lunch"), foods(history).map { it.name })
         assertEquals(listOf("Office lunch"), meals(history).single().entries.map { it.name })
     }

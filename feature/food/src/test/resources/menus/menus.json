@@ -1,0 +1,165 @@
+{
+ "format": "the-lab-menus-1",
+ "menus": [
+  {
+   "id": "examplegrill",
+   "menu": {
+    "name": "Example Grill",
+    "source": "example.com/nutrition",
+    "checked_on": "2031-04-01",
+    "items": [
+     {
+      "id": "grilled-chicken-bowl",
+      "section": "Bowls",
+      "name": "Grilled chicken bowl",
+      "serving_name": "1 bowl",
+      "serving_weight_mg": 510000,
+      "nutrients": {
+       "energy_cal": 650000,
+       "protein_mg": 45000,
+       "carbs_mg": 62000,
+       "fat_mg": 24000,
+       "fiber_mg": 11000
+      }
+     },
+     {
+      "id": "steak-bowl",
+      "section": "Bowls",
+      "name": "Steak bowl",
+      "serving_name": "1 bowl",
+      "serving_weight_mg": 520000,
+      "nutrients": {
+       "energy_cal": 720000,
+       "protein_mg": 41000,
+       "carbs_mg": 63000,
+       "fat_mg": 33000,
+       "fiber_mg": 10000
+      }
+     },
+     {
+      "id": "chicken",
+      "section": "Build your own",
+      "name": "Chicken",
+      "serving_name": "4 oz",
+      "serving_weight_mg": 113000,
+      "nutrients": {
+       "energy_cal": 180000,
+       "protein_mg": 32000,
+       "carbs_mg": 0,
+       "fat_mg": 7000,
+       "fiber_mg": 0
+      }
+     },
+     {
+      "id": "white-rice",
+      "section": "Build your own",
+      "name": "White rice",
+      "serving_name": "4 oz",
+      "serving_weight_mg": 113000,
+      "nutrients": {
+       "energy_cal": 210000,
+       "protein_mg": 4000,
+       "carbs_mg": 40000,
+       "fat_mg": 4000,
+       "fiber_mg": 1000
+      }
+     },
+     {
+      "id": "black-beans",
+      "section": "Build your own",
+      "name": "Black beans",
+      "serving_name": "4 oz",
+      "serving_weight_mg": 113000,
+      "nutrients": {
+       "energy_cal": 130000,
+       "protein_mg": 8000,
+       "carbs_mg": 22000,
+       "fat_mg": 1500,
+       "fiber_mg": 7000
+      }
+     },
+     {
+      "id": "guacamole",
+      "section": "Build your own",
+      "name": "Guacamole",
+      "serving_name": "4 oz",
+      "serving_weight_mg": 113000,
+      "nutrients": {
+       "energy_cal": 230000,
+       "protein_mg": 2000,
+       "carbs_mg": 8000,
+       "fat_mg": 22000,
+       "fiber_mg": 6000
+      }
+     },
+     {
+      "id": "lemonade-1-medium",
+      "section": "Drinks",
+      "name": "Lemonade",
+      "serving_name": "1 medium",
+      "serving_weight_mg": null,
+      "nutrients": {
+       "energy_cal": 220000,
+       "protein_mg": 0,
+       "carbs_mg": 56000,
+       "fat_mg": 0,
+       "fiber_mg": null
+      }
+     },
+     {
+      "id": "lemonade-1-large",
+      "section": "Drinks",
+      "name": "Lemonade",
+      "serving_name": "1 large",
+      "serving_weight_mg": null,
+      "nutrients": {
+       "energy_cal": 310000,
+       "protein_mg": 0,
+       "carbs_mg": 79000,
+       "fat_mg": 0,
+       "fiber_mg": null
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "madeupburger",
+   "menu": {
+    "name": "Made-Up Burger",
+    "source": "example.com/burgers",
+    "checked_on": "2030-05-01",
+    "items": [
+     {
+      "id": "cheeseburger",
+      "section": "Burgers",
+      "name": "Cheeseburger",
+      "serving_name": "1 burger",
+      "serving_weight_mg": 215000,
+      "nutrients": {
+       "energy_cal": 540000,
+       "protein_mg": 28000,
+       "carbs_mg": 41000,
+       "fat_mg": 29000,
+       "fiber_mg": 2000
+      }
+     },
+     {
+      "id": "french-fries",
+      "section": "Sides",
+      "name": "French fries",
+      "serving_name": "1 small",
+      "serving_weight_mg": null,
+      "nutrients": {
+       "energy_cal": 320000,
+       "protein_mg": 4000,
+       "carbs_mg": 43000,
+       "fat_mg": 15000,
+       "fiber_mg": 4000
+      }
+     }
+    ]
+   }
+  }
+ ]
+}
