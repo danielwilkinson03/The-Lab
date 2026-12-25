@@ -45,8 +45,10 @@ import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
 import com.thelab.workouts.DoWorkout
 import com.thelab.workouts.library.ExerciseLibrary
+import com.thelab.workouts.session.GymSwapMemory
 import com.thelab.workouts.session.ProblemLine
 import com.thelab.workouts.session.WorkoutLog
+import com.thelab.workouts.session.fittedAtStart
 import com.thelab.workouts.session.newWorkout
 import com.thelab.workouts.session.now
 import com.thelab.workouts.session.programChanges
@@ -79,23 +81,24 @@ private class ToShorten(val routine: Routine?, val workout: Workout, val pace: P
 /** Empty when the routine or the workout is gone. */
 private fun Reader.toShorten(key: ShortOnTime, today: LocalDate, library: ExerciseLibrary): List<ToShorten> {
     val routine = programs(today).firstOrNull { it.data.programId == key.programId }?.data?.routines?.firstOrNull { it.id == key.routineId }
-    val workout = if (key.workoutId != null) get(WORKOUT, key.workoutId)?.data?.takeIf { it.endedAt == null } else routine?.let { newWorkout(key.programId, it, now(), library) }
+    val workout = if (key.workoutId != null) get(WORKOUT, key.workoutId)?.data?.takeIf { it.endedAt == null } else routine?.let { newWorkout(key.programId, it, now(), library) }?.let { fittedAtStart(it, library, today)?.workout ?: it }
     return listOfNotNull(workout?.let { ToShorten(routine, it, paceFor(it)) })
 }
 
 /** What [short] does differently from the program that [long] didn't. The finish page doesn't ask to keep it. */
-private fun Reader.differences(long: Workout, short: Workout): Set<String> {
+private fun Reader.differences(long: Workout, short: Workout, gymSwaps: GymSwapMemory): Set<String> {
     val today = LocalDate.now()
-    return programChanges(short, today).map { it.text }.toSet() - programChanges(long, today).map { it.text }.toSet()
+    val swaps = gymSwaps.now.value.swaps
+    return programChanges(short, today, swaps).map { it.text }.toSet() - programChanges(long, today, swaps).map { it.text }.toSet()
 }
 
 /** Shortens a workout that is going on so that it ends in [seconds]. Works from what is saved by then, as every change does. */
-private fun shorten(log: WorkoutLog, limits: TimeLimits, workoutId: String, text: String, seconds: Long, endsAt: Instant, refused: Set<String>) {
+private fun shorten(log: WorkoutLog, limits: TimeLimits, gymSwaps: GymSwapMemory, workoutId: String, text: String, seconds: Long, endsAt: Instant, refused: Set<String>) {
     val before = limits.of(workoutId)
     limits.set(TimeLimit(workoutId, endsAt, refused, before?.differences.orEmpty()))
     log.change(workoutId, text) { workout ->
         val short = workout.shortened(seconds, paceFor(workout), refused).workout
-        limits.set(TimeLimit(workoutId, endsAt, refused, before?.differences.orEmpty() + differences(workout, short)))
+        limits.set(TimeLimit(workoutId, endsAt, refused, before?.differences.orEmpty() + differences(workout, short, gymSwaps)))
         short
     }
 }
@@ -105,6 +108,7 @@ private fun ShortOnTimeScreen(key: ShortOnTime, navigator: Navigator) {
     val context = LocalContext.current
     val log = rememberWorkoutLog()
     val limits = TimeLimits.of(context)
+    val gymSwaps = GymSwapMemory.of(context)
     val library = ExerciseLibrary.of(context)
     val clock = LocalRestClock.current
     val today = rememberToday()
@@ -130,7 +134,7 @@ private fun ShortOnTimeScreen(key: ShortOnTime, navigator: Navigator) {
     fun start(routine: Routine) {
         var differences: Set<String>? = null
         log.start(key.programId, routine, shape = { workout ->
-            workout.shortened(picked * 60L, paceFor(workout), refused.toSet()).workout.also { differences = differences(workout, it) }
+            workout.shortened(picked * 60L, paceFor(workout), refused.toSet()).workout.also { differences = differences(workout, it, gymSwaps) }
         }) { id ->
             // Without them, another workout was still going on and is opened instead.
             differences?.let { limits.set(TimeLimit(id, clock().plusSeconds(picked * 60L), refused.toSet(), it)) }
@@ -147,7 +151,7 @@ private fun ShortOnTimeScreen(key: ShortOnTime, navigator: Navigator) {
             isLeaving = true
             limits.usualMinutes = picked
             if (found.routine != null) return@LabButton start(found.routine)
-            shorten(log, limits, key.workoutId!!, "Shortened to $minutes min", picked * 60L, clock().plusSeconds(picked * 60L), refused.toSet())
+            shorten(log, limits, gymSwaps, key.workoutId!!, "Shortened to $minutes min", picked * 60L, clock().plusSeconds(picked * 60L), refused.toSet())
             navigator.close(key)
         })
     }) {
@@ -226,6 +230,7 @@ internal fun CatchUpLine(record: Record<Workout>) {
     if (!isShown(SHORT_ON_TIME_PART)) return
     val log = rememberWorkoutLog()
     val limits = TimeLimits.of(LocalContext.current)
+    val gymSwaps = GymSwapMemory.of(LocalContext.current)
     val clock = LocalRestClock.current
     val (standing, pace) = standing(record) ?: return
     val limit = limits.of(record.id) ?: return
@@ -238,7 +243,7 @@ internal fun CatchUpLine(record: Record<Workout>) {
         LabHint(short.shortcuts.filter { it.isOn }.joinToString(". ") { it.text })
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilledTonalButton({
-                shorten(log, limits, record.id, "Shortened to ${pace.minutesLeft(short.workout)} min", there * 60L, limit.endsAt ?: clock(), limit.refused)
+                shorten(log, limits, gymSwaps, record.id, "Shortened to ${pace.minutesLeft(short.workout)} min", there * 60L, limit.endsAt ?: clock(), limit.refused)
             }, Modifier.weight(1f).heightIn(min = 52.dp), shape = MaterialTheme.shapes.small) { Text("Catch up") }
             TextButton({ limits.set(limit.copy(endsAt = null)) }, Modifier.heightIn(min = 52.dp)) { Text("Keep everything") }
         }

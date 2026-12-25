@@ -3,6 +3,7 @@ package com.thelab.workouts
 import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.thelab.core.AppShortcut
 import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
 import com.thelab.core.data.LIGHTER_WEEKS
@@ -26,8 +27,11 @@ import com.thelab.workouts.lighter.lighterScreens
 import com.thelab.workouts.lighter.rememberLighterNews
 import com.thelab.workouts.program.ProgramCard
 import com.thelab.workouts.program.programScreens
+import com.thelab.workouts.session.GYM_SWAPS
 import com.thelab.workouts.session.REPS_IN_RESERVE
+import com.thelab.workouts.session.START_LINK
 import com.thelab.workouts.session.SessionCard
+import com.thelab.workouts.session.StartNow
 import com.thelab.workouts.session.TAKEN_PART
 import com.thelab.workouts.session.WorkoutTodayCard
 import com.thelab.workouts.session.sessionScreens
@@ -44,7 +48,9 @@ object WorkoutsFeature : LabFeature {
     override val label = "Workouts"
     override val icon = R.drawable.ic_workouts
     override val parts = listOf(REST_TIMER_PART, REPS_IN_RESERVE, PLATES_PART, TAKEN_PART, ESTIMATED_MAX_PART, GOALS_PART, WEEKLY_SETS_PART, SET_GOALS_PART, ADVICE_PART, SHORT_ON_TIME_PART, NOT_FEELING_IT_PART)
-    override val automations = listOf(LIGHTER_WEEKS)
+    override val shortcuts = listOf(AppShortcut("workouts.start", "Start workout", R.drawable.ic_workouts, START_LINK))
+
+    override val automations = listOf(LIGHTER_WEEKS, GYM_SWAPS)
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
         entry<WorkoutsHome> { WorkoutsHomeScreen(navigator) }
@@ -60,8 +66,12 @@ object WorkoutsFeature : LabFeature {
         libraryScreens(navigator)
     }
 
-    override fun screenAt(link: String): NavKey? =
-        if (link.startsWith(WORKOUT_LINK)) DoWorkout(link.removePrefix(WORKOUT_LINK)) else null
+    override fun screenAt(link: String): NavKey? = when {
+        // Looks like a workout's link too, so it comes first.
+        link == START_LINK -> StartNow(opened = System.currentTimeMillis())
+        link.startsWith(WORKOUT_LINK) -> DoWorkout(link.removePrefix(WORKOUT_LINK))
+        else -> null
+    }
 
     @Composable
     override fun TodayCard(navigator: Navigator) = WorkoutTodayCard(navigator)

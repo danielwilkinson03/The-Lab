@@ -41,7 +41,7 @@ Where pieces meet:
 - **Show a finished workout** with the `PastWorkout` key. `newRecords` says which of its sets are records, for a workout that is still going on too.
 - Screens that more than one piece opens have their key in `WorkoutScreens.kt`.
 
-Version 4 of the saved data already has nearly every kind and field these pieces should need. Version 6 added `one_end` (L6), and version 7 the owner's rule for the next weight, `progression` (L5), version 14 the strength `goal`, version 15 `LIGHTER_WEEK`, and version 17 `easier` on a workout. Whoever needs another follows the steps in `docs/SAVED_DATA.md`.
+Version 4 of the saved data already has nearly every kind and field these pieces should need. Version 6 added `one_end` (L6), and version 7 the owner's rule for the next weight, `progression` (L5), version 14 the strength `goal`, version 15 `LIGHTER_WEEK`, version 16 what a gym doesn't have, and version 17 `easier` on a workout. Whoever needs another follows the steps in `docs/SAVED_DATA.md`.
 
 **Before merging a piece that saves something**, log a made-up one in `exercise_steps` of `scripts/phone_check.py`, or in new steps beside it. Every build updates the last release on a simulated phone and compares every saved record, but only of the kinds that script logged. So far those are a note, a rule for the next weight and a strength goal (`EXERCISE_SETTINGS`), a changed exercise (`EXERCISE`), a gym with a machine (`GYM`), a program that is followed (`PROGRAM`, `ACTIVE_PROGRAM`), a goal for weekly sets (`SET_GOALS`), workouts (`WORKOUT`), one of them made easier, and a planned lighter week (`LIGHTER_WEEK`).
 
@@ -113,6 +113,17 @@ The app only suggests one. The owner starts it, from the suggestion or from the 
 - **What fits:** the same main muscle, the same large helping muscles (a fly is no press), and counted the same way. What the gym surely doesn't have is left out. Most machines aren't listed at a gym, so those count as possible, and as there once they were done there.
 - **Best first:** other equipment than what is taken, then what was done most in the last 90 days, then common ones.
 - What was taken is remembered for this workout in the app's settings, not in the history.
+
+## At another gym
+`session/GymSwaps.kt`. Picking a gym in a workout, or starting one there, swaps every exercise that gym can't do at once, with one Undo. It is the automation `GYM_SWAPS`, on Do it until the owner changes that. On Ask me first, the workout shows the swaps with a button. The program never changes.
+
+- **What a gym can do** comes from `equipmentAt(gymId, today).has(...)`: first what the owner said (`machines`, `lacks`, `missing_exercises`), then what was done there before, then its bars, plates and dumbbells. `null` means that nothing says so. Such an exercise stays.
+- **The swap** comes from `swapsFor`, like for a taken machine, but with what is surely there first. Nothing that needs a stand counts as sure at a gym without bars (`NEED_A_STAND`).
+- **Back at a gym that has it**, the original returns with its own plan, unless sets of the swap were done.
+- **"Not at this gym"** in the menu of an exercise swaps that one and remembers it for the gym, on any setting.
+- **The finish page** looks at the workout through `withoutGymSwaps`, so it never asks to keep a swap that was only for the gym. Pass `GymSwapMemory` to `programChanges` for that.
+- What was swapped is remembered for the latest workout in the app's settings, not in the history.
+- `lacks` and `missing_exercises` stay on the phone for now: the relay doesn't know them yet.
 
 ## Records
 All in `LiftRecords.kt`. Nothing is saved: records are worked out from finished workouts each time, so correcting an old set corrects them too.

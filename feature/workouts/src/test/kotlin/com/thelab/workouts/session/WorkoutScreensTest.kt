@@ -35,6 +35,7 @@ import com.thelab.core.ui.LabTheme
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.workouts.gym.usualEquipment
 import com.thelab.testing.saveScreenshot
+import com.thelab.workouts.DoWorkout
 import com.thelab.workouts.ProgramInfo
 import com.thelab.workouts.WorkoutsFeature
 import com.thelab.workouts.WorkoutsHome
@@ -130,6 +131,55 @@ class WorkoutScreensTest {
     private fun workouts() = runBlocking { store.read { all(WORKOUT) } }.map { it.data }
     private fun current(): Workout = runBlocking { store.read { workoutInProgress() } }!!.data
     private fun done() = current().doneSets.map { (_, set) -> set.weightG to set.reps }
+
+    /** The way in from holding the app's icon. */
+    private fun startFromTheIcon() {
+        screens = listOf(WorkoutsHome, WorkoutsFeature.screenAt("the-lab:workouts/start")!!)
+        show()
+    }
+
+    @Test
+    fun theIconStartsWhatIsNextAndThenGoesOnWithIt() {
+        history()
+        startFromTheIcon()
+        waitFor("Log 80 kg × 10")
+        assertEquals("Upper A", current().name)
+        assertEquals(2, screens.size)
+        screens = listOf(WorkoutsHome, WorkoutsFeature.screenAt("the-lab:workouts/start")!!)
+        compose.waitUntil(10_000) {
+            compose.waitForIdle()
+            screens.last() is DoWorkout
+        }
+        assertEquals(3, workouts().size)
+    }
+
+    @Test
+    fun theIconStartsAWorkoutPlannedForTodayBeforeTheProgram() {
+        history()
+        planOnce(once("Hotel", today, "routine-push"))
+        startFromTheIcon()
+        compose.waitUntil(10_000) {
+            compose.waitForIdle()
+            screens.last() is DoWorkout
+        }
+        assertEquals("Hotel", current().name)
+        assertEquals(3, workouts().size)
+    }
+
+    @Test
+    fun theIconAsksFirstWhenAWorkoutWasAlreadyDoneToday() {
+        history()
+        val at = now()
+        val done = aWorkout(anExercise("squat", PLANK, aSet("s2").copy(seconds = 60, doneAt = at)), at = at, endedAt = at, routineId = "routine-push")
+        runBlocking { store.edit { add(WORKOUT, done) } }
+        startFromTheIcon()
+        waitFor("Start without a plan")
+        assertEquals(3, workouts().size)
+        tap("Start without a plan")
+        waitFor("Add exercise")
+        assertEquals(4, workouts().size)
+        assertEquals(2, screens.size)
+    }
 
     private fun lookAround(suffix: String) {
         history()
@@ -534,7 +584,7 @@ class WorkoutScreensTest {
         assertEquals("the numbers are filled in from last time", 8L, current().exercises.first().sets.first().reps)
         val id = runBlocking { store.read { workoutInProgress() } }!!.id
         val workout = current()
-        assertEquals("it was never meant to be like the program", emptyList<Any>(), runBlocking { store.read { programChanges(workout, today) } })
+        assertEquals("it was never meant to be like the program", emptyList<Any>(), runBlocking { store.read { programChanges(workout, today, emptyMap()) } })
         runBlocking {
             store.edit { change(WORKOUT, id, workout.copy(endedAt = now(), exercises = workout.exercises.map { e -> e.copy(sets = e.sets.map { it.copy(reps = 5, doneAt = now()) }) })) }
         }
