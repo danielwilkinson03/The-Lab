@@ -23,6 +23,7 @@ import com.thelab.food.targets.TARGETS_PART
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.merge
@@ -63,9 +64,8 @@ object FoodWidgets {
     private val oneAtATime = Mutex()
 
     /** Call when the app starts. Draws every widget now, after each save and when something is hidden or shown. */
-    fun keepUpToDate(app: Context) {
+    fun keepUpToDate(app: Context): Job =
         scope.launch { merge(LabStore.of(app).everySave, FeatureVisibility.changes(app)).conflate().collect { draw(app) } }
-    }
 
     /** One at a time, so that an older number never lands on top of a newer one. */
     internal suspend fun draw(app: Context, now: ZonedDateTime = ZonedDateTime.now()) = oneAtATime.withLock {

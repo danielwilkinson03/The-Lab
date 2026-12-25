@@ -55,6 +55,7 @@ import com.thelab.food.log.LocalNow
 import com.thelab.food.log.dayLog
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -227,7 +228,7 @@ class TodayAndWidgetTest {
         val manager = shadowOf(AppWidgetManager.getInstance(app))
         val id = manager.createWidget(FoodWidget::class.java, R.layout.food_widget_message)
         fun shown() = manager.getViewFor(id).words()
-        FoodWidgets.keepUpToDate(app)
+        val updates = FoodWidgets.keepUpToDate(app)
         save(food(LUNCH, LocalDate.now()), from = LocalDate.now())
         compose.waitUntil(10_000) {
             shadowOf(app.mainLooper).idle()
@@ -242,6 +243,8 @@ class TodayAndWidgetTest {
         assertEquals(LocalDate.now().plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli(), alarm.triggerAtMs)
         val component = shadowOf(alarm.operation).savedIntent.component
         assertEquals(ComponentName(app, FoodWidget::class.java), component)
+        // Otherwise it goes on in the background, and its trouble with a phone that is gone fails the next test.
+        runBlocking { updates.cancelAndJoin() }
     }
 
     private companion object {
