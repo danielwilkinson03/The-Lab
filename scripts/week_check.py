@@ -252,10 +252,13 @@ def main(apk, folder):
     open_tab("Workouts", has("Next: Full body"))
     tap(wait_for("the workout can be started", lowest("Start Full body")))
     ScreenReader.never_still = True
+    names = [name for name, *_ in EXERCISES.values()]
     started = time.time()
     for done in range(1, 10):
         tap(wait_for(f"set {done} can be logged with one tap", starts("Log ")))
-        wait_for(f"set {done} is logged", lowest(f"{done} of 9 sets done"))
+        # The page follows along to the next exercise, so the line above the button is what always shows.
+        upcoming = f"{names[done // 3]}, set {done % 3 + 1}" if done < 9 else "Finish workout"
+        wait_for(f"set {done} is logged", lowest(upcoming))
         if done == 4:
             picture("workout")
     print(f"OK: nine sets took {time.time() - started:.0f} seconds to log")
