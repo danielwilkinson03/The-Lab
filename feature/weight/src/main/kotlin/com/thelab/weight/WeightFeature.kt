@@ -18,6 +18,7 @@ import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
+import java.time.ZonedDateTime
 
 private const val WEIGH_IN_LINK = "the-lab:weight/log"
 
@@ -58,4 +59,7 @@ object WeightFeature : LabFeature {
             LabHint(if (weighIn == null) "No weigh-in yet today. Tap to log it." else "Weighed in at ${unit.text(weighIn.weightG)} today")
         }
     }
+
+    @Composable
+    override fun nextSteps(navigator: Navigator, now: ZonedDateTime) = weightNextSteps(navigator, now)
 }

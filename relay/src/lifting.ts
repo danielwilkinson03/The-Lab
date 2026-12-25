@@ -272,6 +272,7 @@ function showWorkout({ id, data }: Row, unit: WeightUnit, lighter: LighterWeek[]
     ...(workout.ended_at === null ? { still_going_on: true } : { ended_at: workout.ended_at }),
     ...(isLighter(workout.day, lighter) ? { in_lighter_week: true } : {}),
     ...known({ program_id: workout.program_id, routine_id: workout.routine_id, gym_id: workout.gym_id }),
+    ...(workout.easier ? { made_easier: true } : {}),
     exercises: workout.exercises.map((exercise) => {
       const open = exercise.sets.filter((set) => set.done_at === null).length;
       const planned = exercise.sets.flatMap((set) => set.plan ?? []);
@@ -338,13 +339,13 @@ export async function getExerciseHistory(env: Env, { exercise_id, limit, skip }:
     env.DB.prepare(
       `SELECT r.id AS workout_id, r.day AS day, e.value ->> '$.exercise.name' AS name, e.value ->> '$.exercise.tracking' AS tracking,
          s.value ->> 'type' AS type, s.value ->> 'weight_g' AS weight_g, s.value ->> 'reps' AS reps, s.value ->> 'rir_tenths' AS rir_tenths,
-         s.value ->> 'seconds' AS seconds, s.value ->> 'distance_cm' AS distance_cm
+         s.value ->> 'seconds' AS seconds, s.value ->> 'distance_cm' AS distance_cm, r.data ->> 'easier' AS easier
        FROM ${DONE_SETS} AND instr(r.search, ' ' || ?1 || ' ') > 0 AND e.value ->> 'exercise_id' = ?1
        ORDER BY r.day, r.sort_at, r.rev, r.id, e.key, s.key`,
     ).bind(exercise_id),
   ]);
   requireOn(state, 'workouts');
-  const sets = rows[2] as (DoneSet & { name: string })[];
+  const sets = rows[2] as (DoneSet & { name: string; easier: number | null })[];
   const exercise = library(rows[1] as Row[]).get(exercise_id)?.exercise;
   if (!exercise && !sets.length) throw new Explain('There is no exercise with that exercise_id. Look it up with find_exercises.');
   const unit = preferencesFrom(rows[0] as { data: string }[]).weight_unit;
@@ -364,6 +365,7 @@ export async function getExerciseHistory(env: Env, { exercise_id, limit, skip }:
       return {
         workout_id: session[0]!.workout_id,
         date: session[0]!.day,
+        ...(session[0]!.easier ? { made_easier: true } : {}),
         ...(best ? { estimated_max: weight(best.value, unit) } : {}),
         sets: session.map((set) => showSet(set, unit)),
       };

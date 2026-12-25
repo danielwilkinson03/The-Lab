@@ -16,6 +16,7 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 | L5 Next-weight advice (built) | `advice` | Suggested weight and reps, with the reason |
 | L6 Plates and warm-ups (built) | `gym` | Every change to a `GYM`, plates per side, warm-up sets |
 | Short on time (built) | `timebox` | How long a workout takes, and making it fit in less |
+| Not feeling it (built) | `easier` | Making a workout easier for one day, and going back |
 | L7 History and records (built) | `history` | Past workouts, records, weekly sets, and `ExerciseHistory` on an exercise's page |
 | Strength goals (built) | `goals` | The goal of an exercise, its card and the Strength goals page |
 | Lighter weeks (built) | `lighter` | Every change to `LIGHTER_WEEK`, and the suggestion to take one |
@@ -40,9 +41,9 @@ Where pieces meet:
 - **Show a finished workout** with the `PastWorkout` key. `newRecords` says which of its sets are records, for a workout that is still going on too.
 - Screens that more than one piece opens have their key in `WorkoutScreens.kt`.
 
-Version 4 of the saved data already has nearly every kind and field these pieces should need. Version 6 added `one_end` (L6), and version 7 the owner's rule for the next weight, `progression` (L5), version 14 the strength `goal`, version 15 `LIGHTER_WEEK`, and version 16 what a gym doesn't have. Whoever needs another follows the steps in `docs/SAVED_DATA.md`.
+Version 4 of the saved data already has nearly every kind and field these pieces should need. Version 6 added `one_end` (L6), and version 7 the owner's rule for the next weight, `progression` (L5), version 14 the strength `goal`, version 15 `LIGHTER_WEEK`, version 16 what a gym doesn't have, and version 17 `easier` on a workout. Whoever needs another follows the steps in `docs/SAVED_DATA.md`.
 
-**Before merging a piece that saves something**, log a made-up one in `exercise_steps` of `scripts/phone_check.py`, or in new steps beside it. Every build updates the last release on a simulated phone and compares every saved record, but only of the kinds that script logged. So far those are a note, a rule for the next weight and a strength goal (`EXERCISE_SETTINGS`), a changed exercise (`EXERCISE`), a gym with a machine (`GYM`), a program that is followed (`PROGRAM`, `ACTIVE_PROGRAM`), a goal for weekly sets (`SET_GOALS`), a workout (`WORKOUT`) and a planned lighter week (`LIGHTER_WEEK`).
+**Before merging a piece that saves something**, log a made-up one in `exercise_steps` of `scripts/phone_check.py`, or in new steps beside it. Every build updates the last release on a simulated phone and compares every saved record, but only of the kinds that script logged. So far those are a note, a rule for the next weight and a strength goal (`EXERCISE_SETTINGS`), a changed exercise (`EXERCISE`), a gym with a machine (`GYM`), a program that is followed (`PROGRAM`, `ACTIVE_PROGRAM`), a goal for weekly sets (`SET_GOALS`), workouts (`WORKOUT`), one of them made easier, and a planned lighter week (`LIGHTER_WEEK`).
 
 ## What is saved
 The classes and their comments are in `WorkoutKinds.kt`.
@@ -160,6 +161,17 @@ In `LiftGoals.kt`. Only the goal and the day it was set are saved. `progress` wo
 - **The time limit** is in the app's settings and not in the history (`TimeLimit.kt`), with what the owner turned down. When a workout runs 3 minutes or more behind, its screen offers to shorten the rest with one tap.
 - **The finish page** leaves out differences that only saved time, so that nobody makes a rushed day the plan by accident.
 - The next weight goes by the sets that were in the workout, so a shortened one can still lead to more weight.
+
+## Not feeling it
+`madeEasier` in `easier/Easier.kt` makes what is left of a workout easier, with one tap: before the start, or on the workout's screen. It never touches a set that was done, and never changes a program.
+
+- **Sets:** two thirds of the working sets stay, rounded up, so 3 become 2 and 4 become 3. The lightest go first, as in `shortened`. Drop sets and rest-pauses go. No exercise is left out.
+- **Weight:** about 10% less, at what the gym has, also where the program names the weight. Where there is none like that, such as an empty bar or a pull-up without added weight, it is 2 reps fewer. Worked-out warm-ups are worked out again.
+- **`easier` is saved on the workout**, because this must never look like getting weaker. `lastTime`, `suggestions`, the check for lighter weeks (`checkLifts`) and the forecast of strength goals look past these workouts, and the line in an exercise's chart skips their dots. Use `withoutEasier` in anything new that looks at how a lift is going.
+- Records and weekly sets still count the sets, because they were really done, and the program moves on to the next workout.
+- While `easier` is on, `filled` and `suggestions` give easier numbers, so a swap or another gym fits in by itself.
+- **"Back to full"** is there until the first easier set is done. After that, the light set would count as a normal one. What the workout was before is in the app's settings (`Befores.kt`), not in the history.
+- **The finish page** doesn't offer to keep the lower number of sets.
 
 ## Rest timer
 - It follows every save, so nothing has to start or stop it. `Rest.kt` works out the rest, and `RestTimer` makes the notification and the alarm fit it.
