@@ -26,6 +26,13 @@ val Goal.Phase.label get() = when (this) {
     Goal.Phase.CUT -> "Cut"
 }
 
+/** For the middle of a sentence. */
+internal val Goal.Phase?.noun get() = when (this) {
+    Goal.Phase.BULK -> "bulk"
+    Goal.Phase.CUT -> "cut"
+    Goal.Phase.MAINTAIN, null -> "phase"
+}
+
 /** Such as "2,750 kcal". */
 internal fun kcal(cal: Long) = "%,d kcal".format(Locale.US, Nutrient.ENERGY.shown(cal).toLong())
 

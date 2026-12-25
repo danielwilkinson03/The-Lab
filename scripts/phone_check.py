@@ -408,6 +408,36 @@ def main(apk, folder):
         ScreenReader.never_still = False
         print("OK: a set can be logged in a workout")
 
+    def season_steps():
+        """Starts a bulk, and plans a cut after it that switches to the program written before."""
+        tap(wait_for("the Food tab is visible", lowest("Food")))
+        # The first tap goes to the tab, which may still show another of its pages. The second goes to its first page.
+        if not highest_is("Food")(screen()):
+            tap(wait_for("the Food tab is visible", lowest("Food")))
+        wait_for("the Food tab opens", highest_is("Food"))
+        tap(scroll_down_to("the targets card is visible", lowest("Targets")))
+        tap(wait_for("a phase can be chosen", lowest("Choose a phase")))
+        wait_for("the calories burned are asked for", has("Calories you burn a day"))
+        for key in [*"2800", "Next", "Next", "Next"]:
+            tap(wait_for(f"the {key} key is visible", described(key)))
+        wait_for("the targets are worked out", highest_is("Daily targets"))
+        tap(wait_for("the bulk can be started", described("Start")))
+        wait_for("the bulk has started", has("Since today"))
+        tap(wait_for("the planner is visible", lowest("Bulk and cut plan")))
+        tap(wait_for("the next block can be planned", lowest("Plan next block")))
+        wait_for("the form opens on a later day", has("You'd weigh about"))
+        tap(scroll_down_to("a program can be picked", highest("My program")))
+        for key in ["Next", "Next", "Next"]:
+            tap(wait_for(f"the {key} key is visible", described(key)))
+        wait_for("the cut's targets are worked out", highest_is("Daily targets"))
+        tap(wait_for("the cut can be planned", described("Plan")))
+        scroll_down_to("the cut is planned", has("Cut from"))
+        save_picture(pictures / "phone-bulk-and-cut-plan.png")
+        # The bulk above it names the same program, so this looks below the cut's own title.
+        scroll_down_to("the cut has its program", lambda found: has("Cut from")(found) and any(
+            text == "Lifting program: My program" and y > has("Cut from")(found)[2] for text, _, y in found))
+        print("OK: a bulk can be started, and a cut planned with its own program")
+
     def workout_after_restart_steps():
         """The app was closed in the middle of the workout. Everything must still be there, and it can be finished."""
         tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
@@ -769,6 +799,8 @@ def main(apk, folder):
     wait_for("Settings opens", highest_is("Settings"))
     scroll_to("bottom")
     widget_steps()
+    # After the widget, which is checked without targets.
+    season_steps()
 
     # Opened by a widget first, then by its icon: there must be one copy, still showing the same page.
     adb("shell", "am", "force-stop", PACKAGE)

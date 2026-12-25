@@ -2,21 +2,29 @@ package com.thelab.food.targets
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import androidx.navigation3.runtime.NavKey
+import com.thelab.core.FeatureVisibility
+import com.thelab.core.LocalFeatureVisibility
 import com.thelab.core.Navigator
 import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.FoodEntry
@@ -26,6 +34,7 @@ import com.thelab.core.data.LabStore
 import com.thelab.core.data.Nutrients
 import com.thelab.core.data.PREFERENCES
 import com.thelab.core.data.Preferences
+import com.thelab.core.data.Program
 import com.thelab.core.data.TARGETS
 import com.thelab.core.data.TargetCheck
 import com.thelab.core.data.Targets
@@ -33,7 +42,12 @@ import com.thelab.core.data.WEIGH_IN
 import com.thelab.core.data.WeekStart
 import com.thelab.core.data.WeighIn
 import com.thelab.core.data.WeightUnit
+import com.thelab.core.data.activeProgram
+import com.thelab.core.data.follow
 import com.thelab.core.data.nutrientsFor
+import com.thelab.core.data.saveProgram
+import com.thelab.core.data.season
+import com.thelab.core.data.startPhase
 import com.thelab.core.ui.LabTheme
 import com.thelab.core.ui.inFull
 import com.thelab.testing.PIXEL_9_PRO
@@ -84,7 +98,7 @@ class TargetsTest {
 
     private fun targets() = runBlocking { store.read { all(TARGETS) } }.map { it.data }
 
-    private fun show(first: NavKey = TargetsHome) = compose.setContent {
+    private fun show(first: NavKey = TargetsHome, hidden: Set<String> = emptySet()) = compose.setContent {
         var screens by remember { mutableStateOf(listOf(first)) }
         val navigator = object : Navigator {
             override fun open(screen: NavKey) {
@@ -95,12 +109,16 @@ class TargetsTest {
                 screens = if (screens.size > 1) screens.dropLast(1) else listOf(TargetsHome)
             }
         }
-        LabTheme {
-            Surface(color = MaterialTheme.colorScheme.background) {
-                when (val screen = screens.last()) {
-                    is EditTargets -> EditTargetsScreen(screen, navigator)
-                    ChoosePhase -> ChoosePhaseScreen(navigator)
-                    else -> TargetsScreen(navigator)
+        CompositionLocalProvider(LocalFeatureVisibility provides remember { FeatureVisibility(hidden) }) {
+            LabTheme {
+                Surface(color = MaterialTheme.colorScheme.background) {
+                    when (val screen = screens.last()) {
+                        is EditTargets -> EditTargetsScreen(screen, navigator)
+                        ChoosePhase -> ChoosePhaseScreen(navigator)
+                        SeasonHome -> SeasonScreen(navigator)
+                        is PlanBlock -> ChoosePhaseScreen(navigator, screen)
+                        else -> TargetsScreen(navigator)
+                    }
                 }
             }
         }
@@ -226,9 +244,9 @@ class TargetsTest {
     }
 
     @Test
-    fun aPhaseCanBePlannedAndDropped() {
+    fun aPhaseCanBePlannedAndDroppedWithoutThePlanner() {
         fillWeeks()
-        show()
+        show(hidden = setOf(SEASON_PART.id))
         tap("Change phase")
         tap("Start later")
         waitFor("OK")
@@ -248,6 +266,135 @@ class TargetsTest {
         tap("Drop this plan")
         compose.waitUntil(10_000) { goals().size == 1 }
         assertEquals(listOf(bulkTargets), targets())
+    }
+
+    /** Two programs, the first one followed. */
+    private fun programs() = runBlocking {
+        store.edit {
+            for (name in listOf("Bulk, 5 days", "Cut, 4 days")) saveProgram(Program(today, "program-${name.take(3).lowercase()}", name, Program.Order.NEXT_IN_LINE, emptyList()), today)
+            follow("program-bul", today)
+        }
+    }
+
+    private fun followed(day: LocalDate) = runBlocking { store.read { activeProgram(day) } }?.data?.name
+
+    @Test
+    fun aWholeCycleCanBePlannedChangedAndDropped() {
+        fillWeeks()
+        programs()
+        show()
+        tap("Bulk and cut plan")
+        // At 200 g a week the goal weight is about 16 weeks away.
+        waitFor("185.2 lb by about")
+        picture("season-one-block")
+        tap("Plan next block")
+        waitFor("Plan a block")
+        waitFor("You'd weigh about 185.")
+        val cutDay = runBlocking { store.read { season(today) } }.nextStart()
+        compose.onNodeWithText("Cut, 4 days").performScrollTo().performClick()
+        picture("season-plan-block")
+        type("1")
+        key("Next")
+        type("175")
+        key("Next")
+        waitFor("Protein")
+        key("Plan")
+        waitFor("Cut from")
+        assertEquals(Goal(cutDay, Goal.Phase.CUT, -454, 79_379), goals().last())
+        assertEquals("Bulk, 5 days", followed(cutDay.minusDays(1)))
+        assertEquals("Cut, 4 days", followed(cutDay))
+
+        tap("Plan next block")
+        // The day the goal weight is reached, or a fraction of a day's change past it.
+        waitFor("You'd weigh about 17")
+        tap("Maintain")
+        tap("Next")
+        waitFor("Protein")
+        key("Plan")
+        waitFor("Maintain from")
+        picture("season-light")
+        compose.onNodeWithText("Maintain from", substring = true).performScrollTo()
+        picture("season-light-below")
+
+        val before = goals()
+        compose.onAllNodesWithText("Change").onFirst().performScrollTo().performClick()
+        waitFor("Change this block")
+        compose.onNodeWithText("175").assertExists()
+        type("0.5")
+        key("Next")
+        key("Next")
+        waitFor("Protein")
+        key("Plan")
+        waitFor("Lose 0.5 lb a week")
+        waitFor("Too short for your goal weight")
+        assertEquals(3, goals().size)
+        assertEquals("the others stay as they were", listOf(before[0], before[2]), listOf(goals()[0], goals()[2]))
+        assertEquals("the program comes along", "Cut, 4 days", followed(cutDay))
+        picture("season-too-short")
+
+        compose.onAllNodesWithText("Drop this plan").onFirst().performScrollTo().performClick()
+        compose.waitUntil(10_000) { goals().size == 2 }
+        assertEquals("Bulk, 5 days", followed(cutDay))
+        assertEquals(bulk, goals().first())
+        assertEquals(bulkTargets, targets().first())
+    }
+
+    /** A finished cut, a bulk going on, and two planned blocks. */
+    private fun fillCycle() {
+        fillWeeks()
+        programs()
+        runBlocking {
+            store.edit {
+                addVersion(GOAL, Goal(today.minusDays(100), Goal.Phase.CUT, -400, null))
+                for (n in 100 downTo 41) {
+                    val day = today.minusDays(n.toLong())
+                    add(WEIGH_IN, WeighIn(day, day.atTime(7, 0).atZone(ZoneId.systemDefault()).toOffsetDateTime(), 80_000 + (n - 41) * 60L))
+                }
+                val cut = today.plusWeeks(12)
+                startPhase(Goal(cut, Goal.Phase.CUT, -454, null), Targets(cut, nutrientsFor(2_100_000, 170, 60), null, null), today, "program-cut")
+                startPhase(Goal(cut.plusWeeks(9), Goal.Phase.MAINTAIN, 0, null), Targets(cut.plusWeeks(9), nutrientsFor(2_600_000, 160, 80), null, null), today)
+            }
+        }
+    }
+
+    @Test
+    fun theTimelineShowsThePastAndWhatToExpect() {
+        fillCycle()
+        show(SeasonHome)
+        waitFor("Expected weight")
+        picture("season-cycle")
+        compose.onNodeWithContentDescription("Chart of your weight trend", substring = true).performTouchInput { click(Offset(width * 0.8f, height / 2f)) }
+        waitFor("expected")
+        compose.onNodeWithText("Before this").performScrollTo()
+        waitFor("Cut, ${today.minusDays(100).text(today)} to ${bulkDay.minusDays(1).text(today)}: −")
+        picture("season-cycle-below")
+        val page = runBlocking { store.read { seasonPage(today) } }
+        val text = askAbout(page, programsShown = true)!!
+        for (words in page.season.ahead.flatMap { page.about(it, programsShown = true) } + "Lifting program: Cut, 4 days") {
+            assertTrue(words, compose.onAllNodes(hasText(words)).fetchSemanticsNodes().isNotEmpty())
+            assertTrue("$words in: $text", words in text)
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun theTimelineInTheDarkWithLargeText() {
+        RuntimeEnvironment.setFontScale(1.5f)
+        fillCycle()
+        show(SeasonHome)
+        waitFor("Expected weight")
+        picture("season-dark-large-text")
+    }
+
+    @Test
+    fun withWorkoutsHiddenNothingMentionsPrograms() {
+        fillCycle()
+        show(SeasonHome, hidden = setOf(WORKOUTS_ID))
+        waitFor("Expected weight")
+        compose.onNodeWithText("Lifting program", substring = true).assertDoesNotExist()
+        tap("Plan next block")
+        waitFor("Plan a block")
+        compose.onNodeWithText("Lifting program").assertDoesNotExist()
     }
 
     @Test

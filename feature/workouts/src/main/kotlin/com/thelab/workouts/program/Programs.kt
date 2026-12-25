@@ -20,6 +20,7 @@ import com.thelab.core.data.EXERCISE_SETTINGS
 import com.thelab.core.data.Editor
 import com.thelab.core.data.Exercise
 import com.thelab.core.data.LabStore
+import com.thelab.core.data.PlannedSwitch
 import com.thelab.core.data.Program
 import com.thelab.core.data.Reader
 import com.thelab.core.data.Routine
@@ -27,6 +28,7 @@ import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.activeProgram
 import com.thelab.core.data.follow
 import com.thelab.core.data.nextPlannedDay
+import com.thelab.core.data.plannedSwitches
 import com.thelab.core.data.preferences
 import com.thelab.core.data.programs
 import com.thelab.core.data.routinesFor
@@ -41,6 +43,7 @@ import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
+import com.thelab.core.ui.textWithin
 import com.thelab.workouts.DoWorkout
 import com.thelab.workouts.ExerciseInfo
 import com.thelab.workouts.ProgramInfo
@@ -168,6 +171,8 @@ private data class Info(
     val noMax: List<Pair<String, Exercise>>,
     val unit: WeightUnit,
     val canStart: Boolean,
+    /** The switches planned with a bulk or cut that are about this program. */
+    val switches: List<PlannedSwitch>,
 )
 
 private fun Reader.info(library: ExerciseLibrary, programId: String, today: LocalDate): Info {
@@ -182,6 +187,7 @@ private fun Reader.info(library: ExerciseLibrary, programId: String, today: Loca
         noMax = byPercent.map { it.exerciseId to it.exercise }.distinctBy { it.first }.filter { (id, _) -> get(EXERCISE_SETTINGS, id)?.data?.maxG == null },
         unit = preferences().weightUnit,
         canStart = active && workoutInProgress() == null,
+        switches = plannedSwitches(today).filter { active || it.program.programId == programId },
     )
 }
 
@@ -212,6 +218,16 @@ private fun ProgramInfoScreen(key: ProgramInfo, navigator: Navigator) {
         if (info == null) return@LabScreen
         if (program == null) return@LabScreen LabHint("This program isn't there anymore.")
         LabHint(aboutText(program, info))
+        for ((goal, next) in info.switches) {
+            val day = "On ${goal.effectiveFrom.textWithin(today)}, when your ${goal.phase.name.lowercase().replace("maintain", "maintenance")} starts,"
+            LabHint(
+                when {
+                    next.archived -> "$day the plan was to switch to ${next.name}, but it was put away."
+                    next.programId == program.programId -> "$day you'll follow this one."
+                    else -> "$day you'll switch to ${next.name}."
+                },
+            )
+        }
         for ((id, exercise) in info.noMax) {
             LabCard(title = "No max for ${exercise.name}", onClick = { navigator.open(ExerciseInfo(id)) }) {
                 LabHint("The percentages below can't become weights until it has one.")

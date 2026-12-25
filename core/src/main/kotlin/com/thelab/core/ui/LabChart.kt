@@ -14,6 +14,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -32,14 +33,19 @@ import kotlin.math.roundToInt
 
 data class ChartPoint(val day: LocalDate, val value: Double)
 
+/** A day where something else begins, with a short name such as "Cut". */
+data class ChartMark(val day: LocalDate, val label: String)
+
 /**
  * Something over time: [dots] for what was measured and [lines] for how it goes. Leave a day out when it has nothing,
  * and start a new line where one shouldn't cross a gap. The end of the last line is marked as where things are now.
  *
- * @param from must be before [today], which is where the chart ends.
+ * @param from must be before [today], which is where the chart ends unless [until] is later.
  * @param description what a screen reader says.
  * @param picked the day to mark. Say its numbers in words above the chart.
  * @param onPick called with the day that was touched, which may have nothing on it.
+ * @param expected what may come after today, drawn as a dashed line so that it never looks measured.
+ * @param marks in order. Each gets a line with its name at the top.
  */
 @Composable
 fun LabChart(
@@ -50,6 +56,9 @@ fun LabChart(
     description: String,
     picked: LocalDate?,
     onPick: (LocalDate) -> Unit,
+    until: LocalDate = today,
+    expected: List<ChartPoint> = emptyList(),
+    marks: List<ChartMark> = emptyList(),
 ) {
     val line = MaterialTheme.colorScheme.primary
     val dot = MaterialTheme.colorScheme.outline
@@ -57,8 +66,8 @@ fun LabChart(
     val surface = MaterialTheme.colorScheme.surfaceContainerLow
     val labels = MaterialTheme.typography.labelMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
     val measurer = rememberTextMeasurer()
-    val scale = remember(dots, lines) { ChartScale.around((dots + lines.flatten()).map { it.value }) }
-    val lastIndex = ChronoUnit.DAYS.between(from, today).toInt()
+    val scale = remember(dots, lines, expected) { ChartScale.around((dots + lines.flatten() + expected).map { it.value }) }
+    val lastIndex = ChronoUnit.DAYS.between(from, until).toInt()
     val pickNow by rememberUpdatedState(onPick)
 
     // Room for the numbers on the left. Both the drawing and the finger use it, so it is set once here.
@@ -79,8 +88,8 @@ fun LabChart(
             .height(220.dp)
             .padding(top = 8.dp)
             .semantics { contentDescription = description }
-            .pointerInput(from, today, axis) { detectTapGestures { pick(it.x, size.width) } }
-            .pointerInput(from, today, axis) {
+            .pointerInput(from, until, axis) { detectTapGestures { pick(it.x, size.width) } }
+            .pointerInput(from, until, axis) {
                 detectHorizontalDragGestures { change, _ ->
                     pick(change.position.x, size.width)
                     change.consume()
@@ -88,7 +97,7 @@ fun LabChart(
             },
     ) {
         val textHeight = measurer.measure("0", labels).size.height
-        val top = textHeight / 2f
+        val top = textHeight / 2f + if (marks.isEmpty()) 0f else textHeight + 4.dp.toPx()
         val bottom = size.height - textHeight - 8.dp.toPx()
         val left = axis + edge
         val right = size.width - edge
@@ -101,9 +110,26 @@ fun LabChart(
             val text = measurer.measure("${value.roundToInt()}", labels)
             drawText(text, topLeft = Offset(axis - 8.dp.toPx() - text.size.width, y(value) - textHeight / 2f))
         }
-        drawText(measurer.measure(from.text(today), labels), topLeft = Offset(axis, size.height - textHeight))
-        val end = measurer.measure("Today", labels)
+        val start = measurer.measure(from.text(today), labels)
+        drawText(start, topLeft = Offset(axis, size.height - textHeight))
+        val end = measurer.measure(until.text(today), labels)
         drawText(end, topLeft = Offset(size.width - end.size.width, size.height - textHeight))
+        if (until > today) {
+            val now = measurer.measure("Today", labels)
+            val nowLeft = x(today) - now.size.width / 2f
+            val gap = 8.dp.toPx()
+            if (nowLeft > axis + start.size.width + gap && nowLeft + now.size.width + gap < size.width - end.size.width) {
+                drawText(now, topLeft = Offset(nowLeft, size.height - textHeight))
+            }
+        }
+
+        for ((i, mark) in marks.withIndex()) {
+            val place = x(mark.day)
+            drawLine(grid, Offset(place, 0f), Offset(place, bottom), 1.dp.toPx())
+            val room = (marks.getOrNull(i + 1)?.let { x(it.day) } ?: size.width) - place - 4.dp.toPx()
+            val name = measurer.measure(mark.label, labels)
+            if (name.size.width <= room) drawText(name, topLeft = Offset(place + 4.dp.toPx(), 0f))
+        }
 
         picked?.let { drawLine(dot, Offset(x(it), top), Offset(x(it), bottom), 1.dp.toPx()) }
 
@@ -117,6 +143,12 @@ fun LabChart(
         val path = Path()
         for (points in lines) points.map(::place).forEachIndexed { i, (x, y) -> if (i == 0) path.moveTo(x, y) else path.lineTo(x, y) }
         drawPath(path, line, style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        if (expected.isNotEmpty()) {
+            val ahead = Path()
+            expected.map(::place).forEachIndexed { i, (x, y) -> if (i == 0) ahead.moveTo(x, y) else ahead.lineTo(x, y) }
+            val dashes = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 6.dp.toPx()))
+            drawPath(ahead, line, style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = dashes))
+        }
         // Also the only sign of the line on its first day, when there is nothing to draw it to.
         lines.lastOrNull()?.lastOrNull()?.let {
             drawCircle(surface, 6.dp.toPx(), place(it))

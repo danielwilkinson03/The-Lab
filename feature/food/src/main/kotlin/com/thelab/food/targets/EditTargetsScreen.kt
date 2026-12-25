@@ -44,7 +44,11 @@ private data class Before(val targets: Targets?, val weightG: Long?)
 @Composable
 internal fun EditTargetsScreen(key: EditTargets, navigator: Navigator) {
     val today = rememberToday()
-    val saved = rememberSaved(today) { Before(inForce(TARGETS, today)?.data, trendWeight(today)) }
+    val saved = rememberSaved(today) { 
+        // Changing a planned phase starts from what was planned for it.
+        val day = key.phase?.replaces?.let(LocalDate::parse)?.takeIf { it > today } ?: today
+        Before(inForce(TARGETS, day)?.data, trendWeight(today))
+    }
     val before = saved.value
     if (before == null) LabScreen("Daily targets", onBack = navigator::back) { if (saved.unreadable) LabUnreadable() }
     else EditTargetsForm(key.phase, before, today, navigator)
@@ -90,7 +94,7 @@ private fun EditTargetsForm(phase: NewPhase?, before: Before, today: LocalDate, 
                 val now = LocalDate.now()
                 val day = maxOf(from ?: now, now)
                 val new = old?.changedTo(nutrients, day) ?: Targets(day, nutrients, null, null)
-                if (phase != null) startPhase(Goal(day, phase.phase, phase.weeklyChangeG, phase.goalWeightG), new, now)
+                if (phase != null) startPhase(Goal(day, phase.phase, phase.weeklyChangeG, phase.goalWeightG), new, now, phase.programId, phase.replaces?.let(LocalDate::parse))
                 else if (new.everyDay != old?.everyDay) addVersion(TARGETS, new)
             }
         }

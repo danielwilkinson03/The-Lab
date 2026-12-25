@@ -12,7 +12,7 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 | L1 Exercise library (built) | `library` | Finding, making and changing exercises, and their notes |
 | L2 Workout screen (built) | `session` | Every change to a `WORKOUT`, and the Workouts card on Today |
 | L3 Lock screen timer (built) | `timer` | The notification, the countdown in the workout screen, and how long to rest |
-| L4 Programs (built) | `program` | Every change to `PROGRAM` and `ACTIVE_PROGRAM` |
+| L4 Programs (built) | `program` | Every change to `PROGRAM` and `ACTIVE_PROGRAM`, except a switch planned with a bulk or cut |
 | L5 Next-weight advice (built) | `advice` | Suggested weight and reps, with the reason |
 | L6 Plates and warm-ups (built) | `gym` | Every change to a `GYM`, plates per side, warm-up sets |
 | L7 History and records (built) | `history` | Past workouts, records, weekly sets, and `ExerciseHistory` on an exercise's page |
@@ -47,7 +47,7 @@ The classes and their comments are in `WorkoutKinds.kt`.
 - **A set counts only once `done_at` is filled in.** Use `doneSets`. Before that, its numbers are suggestions. Sets that were skipped stay that way in a finished workout.
 - **A workout never looks anything up to show what happened.** It has its own copy of each exercise (name and muscles) and of each set's plan. Changing a program or an exercise, or deleting one, can't change history.
 - **`PROGRAM`** is one version of one program. A change adds a version with the same `program_id`, so save once when the owner is done, not on every tap. `programs(day)` gives the current ones. Ids of routines and planned exercises stay the same between versions, because workouts point to them. To delete a program, set `archived`.
-- **`ACTIVE_PROGRAM`** says which program is followed from a day on, so switching for a bulk or a cut is one tap and leaves the programs alone.
+- **`ACTIVE_PROGRAM`** says which program is followed from a day on, so switching for a bulk or a cut is one tap and leaves the programs alone. A block in the bulk and cut planner can bring its own program: that is a version from the block's first day, saved by `startPhase`. So the newest version may not have started yet. Ask `activeProgram(day)`, change it with `follow`, which leaves planned switches alone, and find those with `plannedSwitches`.
 - **`EXERCISE`** has the owner's own exercises, and changed ones of the app under their usual id. Clearing one of those brings the original back.
 - **`EXERCISE_SETTINGS`** is what holds for an exercise everywhere: note, rest, the max that percentages are taken of, whether to suggest weights, and the rule for them. Read it again and use `copy` when changing one of them.
 - **`GYM`** lists bars, plates, dumbbells and what each machine can be set to. A machine goes before the gym's bars, so it is also how one exercise gets a bar of its own. Until the owner gives a plate-loaded machine a weight, only its plates count. A workout remembers its gym.
