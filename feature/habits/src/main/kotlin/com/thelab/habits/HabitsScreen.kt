@@ -12,6 +12,7 @@ import com.thelab.core.Navigator
 import com.thelab.core.data.HabitNow
 import com.thelab.core.data.habits
 import com.thelab.core.isShown
+import com.thelab.core.ui.AskClaudeButton
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
@@ -27,10 +28,14 @@ internal fun HabitsScreen(navigator: Navigator) {
     val saved = rememberSaved(today) { habits(today) }
     val saver = rememberSaver()
     val habits = saved.value
+    val withStrength = isShown(HabitsFeature.STRENGTH)
     val new = { navigator.open(EditHabit()) }
     LabScreen(
         title = HabitsFeature.label,
-        actions = { if (!habits.isNullOrEmpty()) LabIconButton(R.drawable.ic_add, "New habit", new) },
+        actions = {
+            AskClaudeButton(habits?.let { askAbout(it, today, withStrength) })
+            if (!habits.isNullOrEmpty()) LabIconButton(R.drawable.ic_add, "New habit", new)
+        },
         bottom = if (habits?.isEmpty() == true) ({ LabButton("Add a habit", new) }) else null,
     ) {
         if (saved.unreadable) LabUnreadable()
