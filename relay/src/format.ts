@@ -125,6 +125,8 @@ const data = {
     training_day: z.strictObject(nutrients).nullable(),
     rest_day: z.strictObject(nutrients).nullable(),
   }),
+  /** What a day has more or less than its targets, to save for a big day. */
+  target_shift: z.strictObject({ day, energy_cal: z.int().min(-10_000_000).max(10_000_000) }),
   preferences: z.strictObject({
     weight_unit: z.enum(['kg', 'lb']),
     week_starts_on: z.enum(['monday', 'sunday', 'saturday']),
@@ -161,7 +163,15 @@ const data = {
   }),
   active_program: z.strictObject({ effective_from: day, program_id: id.nullable() }),
   lighter_week: z.strictObject({ day, last_day: day }),
-  planned_workout: z.strictObject({ day, name: z.string(), program_id: id.nullable(), routine_id: id.nullable(), exercises: z.array(plannedExercise) }),
+  planned_workout: z.strictObject({
+    day,
+    name: z.string(),
+    program_id: id.nullable(),
+    routine_id: id.nullable(),
+    exercises: z.array(plannedExercise),
+    /** Older apps leave this out, and planned_id below too. */
+    moved_from: day.nullable().default(null),
+  }),
   workout: z.strictObject({
     day,
     at: time,
@@ -170,6 +180,8 @@ const data = {
     program_id: id.nullable(),
     routine_id: id.nullable(),
     gym_id: id.nullable(),
+    // Missing in workouts saved before the app had it.
+    easier: z.boolean().optional(),
     exercises: z.array(
       z.strictObject({
         id,
@@ -193,6 +205,7 @@ const data = {
         ),
       }),
     ),
+    planned_id: id.nullable().default(null),
   }),
 };
 export type Kind = keyof typeof data;
@@ -205,7 +218,7 @@ export type StoredKind = Kind | 'habit';
 export const KINDS: Record<Section, StoredKind[]> = {
   nutrition: ['food_entry', 'nutrition_day', 'expenditure_day'],
   weight: ['weigh_in', 'weight_trend_day'],
-  goals: ['goal', 'targets'],
+  goals: ['goal', 'targets', 'target_shift'],
   habits: ['habit'],
   workouts: ['workout', 'program', 'active_program', 'planned_workout', 'exercise', 'exercise_settings', 'gym', 'lighter_week'],
 };

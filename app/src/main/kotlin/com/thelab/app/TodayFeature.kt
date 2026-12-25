@@ -16,7 +16,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object TodayHome : NavKey
 
-/** The first tab: a failed backup, one card from each feature that isn't hidden, what Claude suggested, the weekly review, and the way into Settings. */
+/** The first tab: a failed backup, what's next, one card from each feature that isn't hidden, what Claude suggested, the weekly review, what works for the owner, and the way into Settings. */
 class TodayFeature(private val features: List<LabFeature>) : LabFeature {
     override val id = "today"
     override val home = TodayHome
@@ -30,24 +30,34 @@ class TodayFeature(private val features: List<LabFeature>) : LabFeature {
                 actions = { LabIconButton(R.drawable.ic_settings, "Settings") { navigator.open(Settings) } },
             ) {
                 BackupProblemCard(onOpen = { navigator.open(Settings) })
-                ProposalsCard(onOpen = { navigator.open(Proposals) })
                 val visibility = LocalFeatureVisibility.current
                 val shown = features.filter { visibility.isShown(it.id) }
+                NextCard(shown, navigator)
+                ProposalsCard(onOpen = { navigator.open(Proposals) })
                 shown.forEach { it.TodayCard(navigator) }
-                if (shown.isNotEmpty()) WeeklyReviewCard(navigator)
+                if (shown.isNotEmpty()) {
+                    WeeklyReviewCard(navigator)
+                    PatternsCard(navigator)
+                }
                 if (shown.isEmpty()) LabHint("Everything is hidden. Turn features back on in Settings, at the top right.")
             }
         }
         entry<Proposals> { ProposalsScreen(onBack = navigator::back) }
-        entry<WeeklyReview> { WeeklyReviewScreen(navigator) }
+        entry<WeeklyReview> { WeeklyReviewScreen(it, navigator) }
+        entry<Patterns> { PatternsScreen(navigator) }
         entry<Settings> { SettingsScreen(features, navigator) }
         entry<ImportHistory> { ImportScreen(navigator) }
         entry<Automatic> { AutomaticScreen(features, onBack = navigator::back) }
         entry<ClaudeConnection> { ClaudeConnectionScreen(onOpenSuggestions = { navigator.open(Proposals) }, onBack = navigator::back) }
     }
 
-    /** From the warning that a backup failed. */
-    override fun screenAt(link: String): NavKey? = if (link == BACKUP_LINK) Settings else null
+    /** From the warning that a backup failed, and the news that a week is ready. */
+    override fun screenAt(link: String): NavKey? = when (link) {
+        BACKUP_LINK -> Settings
+        REVIEW_LINK -> WeeklyReview()
+        COACHING_LINK -> WeeklyReview(withClaude = true)
+        else -> null
+    }
 
     @Composable
     override fun TodayCard(navigator: Navigator) = Unit

@@ -308,9 +308,12 @@ data class PlannedExercise(
     val note: String? = null,
     /** When to add weight, or `null` for the rule in [ExerciseSettings]. */
     val progression: Progression? = null,
+    /** In a [PlannedWorkout]: the exercise of the program that this is a copy of. */
+    @SerialName("plan_id") val planId: String? = null,
 ) {
     internal fun check() {
         checkId(id)
+        planId?.let(::checkId)
         checkId(exerciseId)
         exercise.check()
         sets.forEach(PlannedSet::check)
@@ -320,8 +323,9 @@ data class PlannedExercise(
 }
 
 /**
- * One workout for one day, such as at a hotel. Doing it makes a normal [Workout], whose exercises remember where they
- * came from as `plan_id`. That is how the app knows that this one was started, so nothing has to change here.
+ * One workout for one day, such as at a hotel, or a workout of the program that was moved. Doing it makes a normal
+ * [Workout] that remembers it as `planned_id`. That is how the app knows that this one was started, so nothing has to
+ * change here.
  */
 @Serializable
 data class PlannedWorkout(
@@ -331,11 +335,20 @@ data class PlannedWorkout(
     @SerialName("program_id") val programId: String?,
     @SerialName("routine_id") val routineId: String?,
     val exercises: List<PlannedExercise>,
+    /**
+     * The day the program had this routine on, which is free now. `null` when nothing makes room, also for a workout
+     * that was missed before it was moved: that day is over.
+     */
+    @SerialName("moved_from") val movedFrom: Day? = null,
+    /** The note of the routine it is a copy of. */
+    val note: String? = null,
 ) {
     internal fun check() {
         checkDay(day)
         checkName(name)
         require((programId == null) == (routineId == null)) { "a routine belongs to a program" }
+        movedFrom?.let(::checkDay)
+        require(movedFrom == null || routineId != null) { "only a routine of a program can move" }
         programId?.let(::checkId)
         routineId?.let(::checkId)
         require(exercises.isNotEmpty()) { "a workout needs an exercise" }
@@ -454,13 +467,17 @@ data class Workout(
     @SerialName("gym_id") val gymId: String?,
     val note: String?,
     val exercises: List<WorkoutExercise>,
+    /** The owner didn't feel up to all of it, so it was made easier. It says nothing about how strong they are: see [withoutEasier]. */
+    val easier: Boolean = false,
+    /** The [PlannedWorkout] it was started from. */
+    @SerialName("planned_id") val plannedId: String? = null,
 ) {
     internal fun check() {
         checkDay(day)
         checkMoment(at)
         endedAt?.let(::checkMoment)
         checkName(name)
-        listOfNotNull(programId, routineId, gymId).forEach(::checkId)
+        listOfNotNull(programId, routineId, gymId, plannedId).forEach(::checkId)
         exercises.forEach(WorkoutExercise::check)
         checkDifferent(exercises.map { it.id } + exercises.flatMap { exercise -> exercise.sets.map { it.id } })
     }

@@ -63,9 +63,10 @@ One write tool, `propose_change`:
 All of these are built. A tool answers only while its kind of data is switched on.
 
 ## Inside the app
-- An **Ask Claude** button (built, `AskClaude.kt` in `core/`) on the Food, Targets, Weight, Habits, Weekly review, workout, records, weekly sets and lighter week screens shows a short text summary of that screen, then opens Android's share sheet with it. It needs no relay. The owner sees the whole text before sharing it, and nothing is sent without that tap. Food names get the same cleaning as on the relay. One switch in Settings hides the button everywhere. New main screens get the button too.
+- An **Ask Claude** button (built, `AskClaude.kt` in `core/`) on the Food, Targets, Weight, Habits, Weekly review, What works for me, workout, records, weekly sets and lighter week screens shows a short text summary of that screen, then opens Android's share sheet with it. It needs no relay. The owner sees the whole text before sharing it, and nothing is sent without that tap. Food names get the same cleaning as on the relay. One switch in Settings hides the button everywhere. New main screens get the button too.
 - A **Claude's suggestions** inbox (built), with a count on the Today screen while something waits. The app looks for new suggestions each time it comes to the front, so coming back from a chat with Claude is enough to see them.
 - **Build with Claude** buttons (built, `BuildWithClaudeButton`) where a program or a workout is made. They share a request the same way as Ask Claude, with the followed program and without the owner's notes. The same switch hides them.
+- **Review with Claude** (built, `askForCoaching`) on the weekly review and on the notification that a week is ready. It shares the week's numbers with a request to go through them like a coach, after showing all of it. Without the relay, Claude writes its advice in the chat. With it, Claude also reads the weeks before and can propose changes to targets, programs and habits. How it should coach is in `INSTRUCTIONS` in `relay/src/tools.ts`. There is no new tool and no new data.
 - A **Claude connection** screen: on/off for each kind of data, last sync time, and **Disconnect and delete the copy**. Switching a kind off deletes its rows from the relay and blocks its tools.
 
 ## Security

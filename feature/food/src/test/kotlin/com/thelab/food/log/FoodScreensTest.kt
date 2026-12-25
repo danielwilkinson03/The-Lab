@@ -1,5 +1,6 @@
 package com.thelab.food.log
 
+import android.app.NotificationManager
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
@@ -28,6 +29,7 @@ import androidx.navigation3.runtime.entryProvider
 import com.thelab.core.FeatureVisibility
 import com.thelab.core.LocalFeatureVisibility
 import com.thelab.core.Navigator
+import com.thelab.core.data.AutoMode
 import com.thelab.core.data.DayStatus
 import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.FoodEntry
@@ -39,6 +41,7 @@ import com.thelab.core.data.Recipe
 import com.thelab.core.data.TARGETS
 import com.thelab.core.data.Targets
 import com.thelab.core.data.foodDays
+import com.thelab.core.data.modeOf
 import com.thelab.core.ui.LabTheme
 import com.thelab.food.FoodFeature
 import com.thelab.food.FoodHome
@@ -46,6 +49,7 @@ import com.thelab.food.LogFood
 import com.thelab.food.library.FoodLibrary
 import com.thelab.food.library.FoodOrigin
 import com.thelab.food.today.FILL_PART
+import com.thelab.food.usual.USUAL_MEALS
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
 import kotlinx.coroutines.runBlocking
@@ -55,6 +59,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.LocalDate
 
@@ -259,6 +264,19 @@ class FoodScreensTest {
         waitForEntries(0)
         waitFor("Usual around now")
         assertEquals("other days are untouched", 5, entries(TODAY.minusDays(1)).size)
+    }
+
+    @Test
+    fun theUsualMealOffersItsNotificationUntilThatIsAnswered() {
+        val notifications = shadowOf(RuntimeEnvironment.getApplication().getSystemService(NotificationManager::class.java))
+        notifications.setNotificationsEnabled(false)
+        show(*history)
+        waitFor("Allow notifications")
+        picture("food-usual-meal-notification")
+        compose.onNodeWithText("No thanks").performScrollTo().performClick()
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText("No thanks")).fetchSemanticsNodes().isEmpty() }
+        assertEquals(AutoMode.OFF, runBlocking { store.read { modeOf(USUAL_MEALS) } })
+        compose.onNodeWithText("Log this meal").assertExists()
     }
 
     @Test

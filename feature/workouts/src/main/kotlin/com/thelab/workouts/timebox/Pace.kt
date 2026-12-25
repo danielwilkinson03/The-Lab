@@ -52,10 +52,11 @@ private fun plainSeconds(workout: Workout, usualRest: (WorkoutExercise) -> Long)
         }
         walk + secondsBetween(workout, exercise, set, next, nextSet, usualRest(exercise))
     }
-    return toDo.sumOf { (_, set) -> set.seconds() } + between.sum()
+    return toDo.sumOf { (_, set) -> set.secondsToDo() } + between.sum()
 }
 
-private fun WorkoutSet.seconds(): Long {
+/** How long doing it takes, with getting ready and writing it down. */
+internal fun WorkoutSet.secondsToDo(): Long {
     val distance = distanceCm ?: plan?.distanceCm
     val work = seconds ?: plan?.seconds
         // A carry goes at a walk, and anything long at an easy run.

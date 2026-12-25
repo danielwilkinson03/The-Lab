@@ -29,7 +29,7 @@ internal data class Shortened(val workout: Workout, val shortcuts: List<Shortcut
 }
 
 /** Muscles that are trained by the lifts a workout is built around. Direct work for any other muscle is small. */
-private val LARGE = setOf(
+internal val LARGE = setOf(
     Muscle.CHEST, Muscle.FRONT_DELTS, Muscle.LATS, Muscle.UPPER_BACK, Muscle.LOWER_BACK, Muscle.QUADS, Muscle.HAMSTRINGS, Muscle.GLUTES,
 )
 
@@ -153,7 +153,7 @@ private fun Workout.with(choices: Choices): Workout {
 }
 
 /** The lightest go first, and the last of those that are the same, together with the drop sets that go on from them. */
-private fun WorkoutExercise.withFewerSets(count: Int): WorkoutExercise {
+internal fun WorkoutExercise.withFewerSets(count: Int): WorkoutExercise {
     val open = sets.indices.filter { sets[it].type == SetType.WORKING && sets[it].doneAt == null }
     val gone = open.sortedWith(compareBy<Int> { sets[it].plan?.percentTenths ?: 0 }.thenBy { sets[it].weightG ?: sets[it].plan?.weightG ?: 0 }.thenByDescending { it }).take(count)
     var keeps = true

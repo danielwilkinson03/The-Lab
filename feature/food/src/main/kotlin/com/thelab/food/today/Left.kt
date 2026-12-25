@@ -15,9 +15,9 @@ import java.util.Locale
 /* What is left to eat, for the Today screen and the Home Screen widget alike. */
 
 /** A day's food and the targets that applied on it. */
-internal data class DayFood(val food: FoodDay, val targets: Nutrients?, val type: DayType? = null)
+internal data class DayFood(val food: FoodDay, val targets: Nutrients?, val type: DayType? = null, val shiftCal: Long = 0)
 
-internal fun Reader.dayFood(today: LocalDate) = dayTargets(today).let { DayFood(foodDays(today, today).single(), it?.nutrients, it?.type) }
+internal fun Reader.dayFood(today: LocalDate) = dayTargets(today).let { DayFood(foodDays(today, today).single(), it?.nutrients, it?.type, it?.shiftCal ?: 0) }
 
 /**
  * One nutrient of a day. [eaten] and [target] are rounded as in the food log, so that [left] is always exactly the
