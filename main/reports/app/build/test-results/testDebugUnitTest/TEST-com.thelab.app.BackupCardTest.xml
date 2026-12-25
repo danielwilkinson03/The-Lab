@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.BackupCardTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-25T22:51:19.031Z" hostname="runnervmdxvd2" time="31.691">
+<testsuite name="com.thelab.app.BackupCardTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-25T23:13:50.557Z" hostname="ip-10-0-130-2" time="26.606">
   <properties/>
-  <testcase name="aBackupReplacesDamagedData" classname="com.thelab.app.BackupCardTest" time="8.434"/>
-  <testcase name="deletedEntriesComeBackOnlyWhenAsked" classname="com.thelab.app.BackupCardTest" time="6.626"/>
-  <testcase name="problemsAreExplained" classname="com.thelab.app.BackupCardTest" time="2.744"/>
-  <testcase name="cancellingARestoreChangesNothing" classname="com.thelab.app.BackupCardTest" time="3.928"/>
-  <testcase name="savesABackupAndBringsBackADeletedApp" classname="com.thelab.app.BackupCardTest" time="3.43"/>
-  <testcase name="damagedDataIsExplainedInsteadOfClosingTheApp" classname="com.thelab.app.BackupCardTest" time="1.21"/>
-  <testcase name="savesOnThePhoneAndGoesBackToIt" classname="com.thelab.app.BackupCardTest" time="5.3"/>
+  <testcase name="aBackupReplacesDamagedData" classname="com.thelab.app.BackupCardTest" time="7.145"/>
+  <testcase name="deletedEntriesComeBackOnlyWhenAsked" classname="com.thelab.app.BackupCardTest" time="6.121"/>
+  <testcase name="problemsAreExplained" classname="com.thelab.app.BackupCardTest" time="2.473"/>
+  <testcase name="cancellingARestoreChangesNothing" classname="com.thelab.app.BackupCardTest" time="2.609"/>
+  <testcase name="savesABackupAndBringsBackADeletedApp" classname="com.thelab.app.BackupCardTest" time="2.798"/>
+  <testcase name="damagedDataIsExplainedInsteadOfClosingTheApp" classname="com.thelab.app.BackupCardTest" time="0.843"/>
+  <testcase name="savesOnThePhoneAndGoesBackToIt" classname="com.thelab.app.BackupCardTest" time="4.594"/>
   <system-out><![CDATA[Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
 Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
 Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
@@ -41,6 +41,7 @@ dalvik.system.CloseGuard$CloseGuardException: Explicit termination method 'close
 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:720)
 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:707)
 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 ]]></system-err>
 </testsuite>

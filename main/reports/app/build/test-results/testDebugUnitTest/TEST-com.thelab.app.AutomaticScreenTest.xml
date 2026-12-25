@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.AutomaticScreenTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-25T22:52:45.042Z" hostname="runnervmdxvd2" time="12.112">
+<testsuite name="com.thelab.app.AutomaticScreenTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-25T23:15:15.137Z" hostname="ip-10-0-130-2" time="11.854">
   <properties/>
-  <testcase name="undoesTheNewestChange" classname="com.thelab.app.AutomaticScreenTest" time="3.27"/>
-  <testcase name="dark" classname="com.thelab.app.AutomaticScreenTest" time="2.744"/>
-  <testcase name="aLongListOpensInParts" classname="com.thelab.app.AutomaticScreenTest" time="2.969"/>
-  <testcase name="choosesWhatMayHappen" classname="com.thelab.app.AutomaticScreenTest" time="3.116"/>
+  <testcase name="undoesTheNewestChange" classname="com.thelab.app.AutomaticScreenTest" time="3.611"/>
+  <testcase name="dark" classname="com.thelab.app.AutomaticScreenTest" time="3.016"/>
+  <testcase name="aLongListOpensInParts" classname="com.thelab.app.AutomaticScreenTest" time="3.229"/>
+  <testcase name="choosesWhatMayHappen" classname="com.thelab.app.AutomaticScreenTest" time="1.988"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
@@ -13,5 +13,7 @@ System.logW: A resource failed to call close.
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 ]]></system-err>
 </testsuite>

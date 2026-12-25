@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.PatternsScreenTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-25T22:52:25.699Z" hostname="runnervmdxvd2" time="16.753">
+<testsuite name="com.thelab.app.PatternsScreenTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-25T23:14:33.624Z" hostname="ip-10-0-130-2" time="18.903">
   <properties/>
-  <testcase name="halfAYearIsReadQuickly" classname="com.thelab.app.PatternsScreenTest" time="0.932"/>
-  <testcase name="aPatternIsShownWithHowSureItIs" classname="com.thelab.app.PatternsScreenTest" time="4.182"/>
-  <testcase name="largeTextStillFits" classname="com.thelab.app.PatternsScreenTest" time="4.312"/>
-  <testcase name="withoutHistoryItSaysWhatItNeeds" classname="com.thelab.app.PatternsScreenTest" time="2.004"/>
-  <testcase name="itCanBeHidden" classname="com.thelab.app.PatternsScreenTest" time="2.104"/>
-  <testcase name="darkMode" classname="com.thelab.app.PatternsScreenTest" time="3.205"/>
-  <system-out><![CDATA[Half a year of patterns took 68 ms
+  <testcase name="halfAYearIsReadQuickly" classname="com.thelab.app.PatternsScreenTest" time="0.876"/>
+  <testcase name="aPatternIsShownWithHowSureItIs" classname="com.thelab.app.PatternsScreenTest" time="3.288"/>
+  <testcase name="largeTextStillFits" classname="com.thelab.app.PatternsScreenTest" time="4.241"/>
+  <testcase name="withoutHistoryItSaysWhatItNeeds" classname="com.thelab.app.PatternsScreenTest" time="3.127"/>
+  <testcase name="itCanBeHidden" classname="com.thelab.app.PatternsScreenTest" time="3.497"/>
+  <testcase name="darkMode" classname="com.thelab.app.PatternsScreenTest" time="3.854"/>
+  <system-out><![CDATA[Half a year of patterns took 60 ms
 ]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
@@ -15,15 +15,11 @@ System.logW: A resource failed to call close.
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 ]]></system-err>
 </testsuite>
