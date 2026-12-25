@@ -70,7 +70,7 @@ class ExerciseLibrary private constructor(private val context: Context) {
     }
 
     companion object {
-        private const val RECENT_DAYS = 90L
+        internal const val RECENT_DAYS = 90L
 
         @SuppressLint("StaticFieldLeak") // Only ever holds the app itself.
         private var current: Pair<Context, ExerciseLibrary>? = null
