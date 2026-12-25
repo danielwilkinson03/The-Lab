@@ -13,6 +13,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -39,6 +40,7 @@ import com.thelab.core.data.WeekStart
 import com.thelab.core.data.WeighIn
 import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.daysThrough
+import com.thelab.core.data.habits
 import com.thelab.core.data.saveHabit
 import com.thelab.core.data.setHabitDone
 import com.thelab.core.ui.LabTheme
@@ -46,6 +48,8 @@ import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -130,6 +134,39 @@ class HabitsScreensTest {
     private fun checks() = runBlocking { store.read { all(HABIT_CHECK) } }.map { it.data.habitId to it.data.day }
 
     private fun versions() = runBlocking { store.read { all(HABIT) } }.map { it.data }
+
+    @Test
+    fun askClaudeSharesWhatIsOnThePage() {
+        fill()
+        show()
+        waitFor("Stretch")
+        picture("habits-ask-button")
+        val habits = runBlocking { store.read { habits(today) } }
+        val text = askAbout(habits, today, withStrength = true)!!
+        compose.onNodeWithContentDescription("Ask Claude").performClick()
+        waitFor("This is everything that gets shared.")
+        compose.onNode(isDialog()).saveScreenshot("habits-ask-claude")
+        compose.onNodeWithText(text).assertExists()
+        compose.onNodeWithText("Cancel").performClick()
+        val listed = text.lines().filter { it.startsWith("- ") }
+        assertEquals(5, listed.size)
+        for (habit in habits.filterNot { it.habit.paused }) {
+            compose.onNodeWithText(habit.summary(withStrength = true), substring = true).assertExists()
+            val done = if (habit.isDoneToday) "done today" else if (habit.isForToday) "not done yet today" else "not needed today"
+            assertTrue(text, "- ${habit.habit.name}: ${habit.summary(withStrength = true)} · $done" in listed)
+        }
+        assertFalse("the page doesn't show paused habits", "Cold shower" in text)
+    }
+
+    @Test
+    fun askClaudeLeavesOutWhatThePageHides() {
+        assertNull(askAbout(emptyList(), today, withStrength = true))
+        edit { saveHabit(habit("Cold shower", paused = true)) }
+        assertNull(askAbout(runBlocking { store.read { habits(today) } }, today, withStrength = true))
+        edit { saveHabit(habit("Stretch")) }
+        val text = askAbout(runBlocking { store.read { habits(today) } }, today, withStrength = false)!!
+        assertFalse(text, "trength" in text)
+    }
 
     @Test
     fun aFirstHabitIsMadeAndTickedWithOneTap() {

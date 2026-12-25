@@ -174,6 +174,8 @@ class ProgramScreensTest {
     @Test
     fun aProgramCanBeWrittenFromNothing() {
         show()
+        // Until the card knows that there are no programs, it opens the list of them.
+        waitFor("Write it the way you train")
         tap("Your program")
         waitFor("New program")
         picture("program-new")
