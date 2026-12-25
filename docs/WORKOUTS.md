@@ -190,7 +190,10 @@ After two weeks or more without a workout, weights can start lighter and build b
 - **The answer holds** for everything missed before that day: yes, "Leave it as it is" and Undo are not followed by the same question. "Leave it as it is" is kept in the app's settings.
 - With Do it, it happens when Today or the Workouts tab is opened, not at midnight.
 - Changing the program doesn't change workouts that were already moved. They can be removed under "Do something else".
-- A training day for the food targets moves along. The day that was missed stays one.
+- A training day for the food targets moves along. The day that was missed stays one, also when the workout is moved again or a move is undone later: `plannedDays` looks up in the list of automatic changes where each workout was planned on that day.
+
+## Everything at once
+Two tests do random things in random order, to find what goes wrong between features. `TogetherTest` does a whole workout with every button, and `PastDaysTest` lives through weeks of changing targets, plans and programs. Add a new button or a new automatic change to them, and run them with more than the usual few: `SEEDS=300 ./gradlew :feature:workouts:testDebugUnitTest --tests '*TogetherTest*' --tests '*PastDaysTest*'`.
 
 ## Records
 All in `LiftRecords.kt`. Nothing is saved: records are worked out from finished workouts each time, so correcting an old set corrects them too.
