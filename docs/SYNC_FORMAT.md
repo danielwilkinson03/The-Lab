@@ -36,6 +36,7 @@ Covers food, weight, goals, workouts and habits. Habits travel in a way of their
 | workouts | `program` | `effective_from`, `program_id`, `name`, `order`: `next_in_line` or `weekdays`, `routines`, `cycle_weeks`, `cycle_start`?, `archived` |
 | workouts | `active_program` | `effective_from`, `program_id`? |
 | workouts | `lighter_week` | `day`, `last_day`: the first and last day with half the sets |
+| workouts | `life_pause` | `day`, `last_day`?: the first and last day everything was on hold. No last day means it still is. The app also saves why and the calories, and never sends those |
 | workouts | `planned_workout` | `day`, `name`, `program_id`?, `routine_id`?, `exercises` (planned exercises, like in a program) |
 | workouts | `exercise` | `name`, `main_muscle`, `other_muscles`, `equipment`, `tracking` |
 | workouts | `exercise_settings` | `rest_s`?, `max_g`?, `suggest`, `progression`? |
@@ -65,6 +66,7 @@ The app's screens must follow the same rules, so Claude's answers match them.
 - Averages use finished days that were logged or fasted. They leave out missing days, `partial` days and today. If the phone hasn't synced today, the relay counts up to the day of the last sync instead and says so.
 - With separate targets, a day uses `training_day` when at least one set was done in a workout, or when the program followed that day has fixed weekdays and planned something for it. Any other day uses `rest_day`. Either one missing means `every_day`. `every_day` is the average day: the weekly update compares it with the calories burned and moves all three by the same amount. When the owner types both kinds of day, `withDays` works out `every_day` from how many of the seven are training days.
 - A nutrient's average uses only the days where at least one entry had a value for it.
+- During a `life_pause` the app shows calories that hold the weight instead. Those aren't sent: the relay still answers with the owner's own targets, and `on_hold_since` says that they wait.
 - The goal or targets in force on a day are the ones with the latest `effective_from` on or before it. If two share a date, the higher `rev` wins.
 
 ## The weight trend
@@ -96,6 +98,7 @@ These are the app's own records from `WorkoutKinds.kt`, **without the owner's no
 - A workout and a program carry a copy of each exercise. The relay prefers the newest name: the owner's `exercise`, then the app's list, then the copy.
 - The relay reads the app's exercise list from `feature/workouts/src/main/assets/exercises.txt`, so the list isn't sent.
 - A program changes by adding a version. The newest one per `program_id` counts, and the newest `active_program` says which is followed.
+- A program holds its place during a `life_pause`: one with fixed weekdays plans nothing on those days, and a cycle of weeks stands still for each week with at least 4 of them. See On hold in `docs/WORKOUTS.md`.
 - What is next goes on from before a `lighter_week` once it is over, and a cycle of weeks stands still for each whole one. See Lighter weeks in `docs/WORKOUTS.md`.
 - A `planned_workout` is a workout for one day, beside the program. It counts as started once a workout has an exercise whose `plan_id` is one of its exercises' `id`s, and nothing about it changes then. One that wasn't started is offered until 7 days after its day.
 - Records, estimated maxes and weekly sets are worked out on both sides (`LiftRecords.kt` and `records.ts`) by the rules in `docs/WORKOUTS.md`. `make_fixture.py` does the same sums separately, and tests compare all three.

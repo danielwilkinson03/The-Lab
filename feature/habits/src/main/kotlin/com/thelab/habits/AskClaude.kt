@@ -13,7 +13,7 @@ internal fun askAbout(habits: List<HabitNow>, today: LocalDate, withStrength: Bo
     return askClaudeText(
         "My habits, as of ${today.inFull()}",
         *forToday.map { "- ${it.line(withStrength)} · ${if (it.isDoneToday) "done today" else "not done yet today"}" }.toTypedArray(),
-        *others.map { "- ${it.line(withStrength)} · not needed today" }.toTypedArray(),
+        *others.map { "- ${it.line(withStrength)} · ${if (it.isOnHold) "on hold" else "not needed today"}" }.toTypedArray(),
         if (withStrength) "\nStrength goes from 0 to 100%. It rises each time I do the habit and falls a little when I miss a planned time." else null,
     )
 }

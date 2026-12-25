@@ -233,7 +233,7 @@ class SameAnswersAsClaudeTest {
         assertEquals(answer.at("next_up").objects().map { it.text("id") }, read { routinesFor(today) }.map { it.id })
         val fixed = answers.at("get_programs_fixed", "program").jsonObject
         val program = read { programs(today) }.single { it.data.programId == fixed.text("program_id") }.data
-        assertEquals(fixed.getValue("week_now").jsonPrimitive.int, program.weekOn(today, read { preferences() }.weekStartsOn, read { lighterWeeks() }))
+        assertEquals(fixed.getValue("week_now").jsonPrimitive.int, program.weekOn(today, read { preferences() }.weekStartsOn, read { timeOff() }))
     }
 
     /** The owner's notes and [phoneOnly] are left out of what is sent, and nothing else is. */

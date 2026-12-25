@@ -84,6 +84,7 @@ private val KINDS = mapOf(
     ),
     "active_program" to Outgoing(WORKOUTS, "effective_from", "program_id"),
     "lighter_week" to Outgoing(WORKOUTS, "day", "last_day"),
+    "life_pause" to Outgoing(WORKOUTS, "day", "last_day"), // Never why.
     "planned_workout" to Outgoing(WORKOUTS, Fields("day", "name", "program_id", "routine_id", "exercises", inside = mapOf("exercises" to PLANNED_EXERCISE))),
     "exercise" to Outgoing(WORKOUTS, EXERCISE),
     "exercise_settings" to Outgoing(WORKOUTS, Fields("rest_s", "max_g", "suggest", "progression", inside = mapOf("progression" to RULE))),

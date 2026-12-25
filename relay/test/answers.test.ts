@@ -178,6 +178,32 @@ test('a program with fixed days says what is planned today, and one that was put
   expect((await call('get_overview')).lifting).toMatchObject({ program: null, next_up: [] });
 });
 
+test('a program holds its place while everything is on hold', async () => {
+  const add = (kind: string, rev: number, data: object, id = `made-up-later-${rev}`) => ({ kind, id, rev, deleted: false, data });
+  const last = records.length;
+  const fixed = records.filter((r) => r.kind === 'program').map((r) => r.data).find((p) => p.program_id === 'made-up-program-fixed');
+  await sync([
+    add('active_program', last + 1, { effective_from: '2031-04-06', program_id: fixed.program_id }),
+    add('life_pause', last + 2, { day: '2031-04-06', last_day: null }, 'made-up-pause'),
+  ], { mode: 'changes', from: last, to: last + 2 });
+  expect(await call('get_programs')).toMatchObject({ on_hold_since: '2031-04-06', next_up: [], program: { week_now: 2 } });
+  expect((await call('get_overview')).lifting).toMatchObject({ on_hold_since: '2031-04-06', next_up: [] });
+  vi.setSystemTime(new Date('2031-04-13T10:00:00Z'));
+  ({ call } = await claude((await signIn()).access_token));
+  const back = async (rev: number, last_day: string) => {
+    await sync([add('life_pause', rev, { day: '2031-04-06', last_day }, 'made-up-pause')], { mode: 'changes', from: rev - 1, to: rev, time: '2031-04-13T12:00:00+02:00' });
+    return call('get_programs');
+  };
+  const week = await back(last + 3, '2031-04-09');
+  expect(week).toMatchObject({ next_up: [{ name: 'Light' }], program: { week_now: 2 } });
+  expect(week.on_hold_since).toBeUndefined();
+  // Three days are too few to take the week again.
+  expect((await back(last + 4, '2031-04-08')).program.week_now).toBe(1);
+  // What the owner has it for never leaves the phone.
+  const why = add('life_pause', last + 5, { day: '2031-04-06', last_day: null, reason: 'sick' });
+  expect((await sync([why], { mode: 'changes', from: last + 4, to: last + 5 })).status).toBe(400);
+});
+
 test('habits go back as many weeks as asked for', async () => {
   const sent = habits.sent.habits;
   const { habits: whole } = await call('get_habits', { weeks: 26 });

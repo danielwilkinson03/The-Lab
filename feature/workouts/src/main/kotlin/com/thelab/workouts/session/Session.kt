@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.thelab.core.Navigator
+import com.thelab.core.data.LifePause
 import com.thelab.core.data.PlannedExercise
 import com.thelab.core.data.PlannedWorkout
 import com.thelab.core.data.Program
@@ -26,8 +27,10 @@ import com.thelab.core.data.Workout
 import com.thelab.core.data.activeProgram
 import com.thelab.core.data.doneSets
 import com.thelab.core.data.isLighter
+import com.thelab.core.data.lifePause
 import com.thelab.core.data.oneTimeWorkouts
 import com.thelab.core.data.routinesFor
+import com.thelab.core.data.whileText
 import com.thelab.core.data.workoutInProgress
 import com.thelab.core.ui.BuildWithClaudeButton
 import com.thelab.core.ui.LabButton
@@ -104,7 +107,7 @@ private fun Reader.insteadOf(key: PickExercise, all: List<LibraryExercise>, toda
  */
 private data class Day(
     val today: LocalDate, val goingOn: Record<Workout>?, val program: Program?, val toDo: List<Routine>, val done: List<Workout>, val oneTime: List<Record<PlannedWorkout>>,
-    val lighter: Boolean,
+    val lighter: Boolean, val pause: LifePause?,
 ) {
     /** These go before the program. */
     val oneTimeToday = oneTime.filter { it.data.day == today }
@@ -118,7 +121,7 @@ private fun Reader.dayOf(today: LocalDate): Day {
     val toDo = if (program?.order == Program.Order.WEEKDAYS) planned.filter { routine -> done.none { it.routineId == routine.id } } else planned
     val oneTime = oneTimeWorkouts(today)
     val replaced = oneTime.filter { it.data.day == today }.map { it.data.routineId }
-    return Day(today, workoutInProgress(), program, toDo.filter { it.id !in replaced }, done, oneTime, isLighter(today))
+    return Day(today, workoutInProgress(), program, toDo.filter { it.id !in replaced }, done, oneTime, isLighter(today), lifePause())
 }
 
 private fun Workout.summary() = "$name done today: ${doneText()} in ${lengthText(at, endedAt!!)}"
@@ -154,11 +157,12 @@ internal fun SessionCard(navigator: Navigator) {
             LabHint(oneTime.data.exercises.contents())
             LabButton("Start ${oneTime.data.name}", onClick = { log.startPlanned(oneTime.id, open) }, Modifier.padding(top = 8.dp))
         } else if (next != null) {
+            day.pause?.let { LabHint("On hold ${it.reason.whileText}. This is where you go on.") }
             LabHint(next.contents())
             LabButton("Start ${next.name}", onClick = { log.start(day.program?.programId, next, then = open) }, Modifier.padding(top = 8.dp))
             ShortOnTimeButton(day.program?.programId, next, navigator)
         } else if (day.program != null && day.done.isEmpty()) {
-            LabHint("Nothing is planned for today.")
+            LabHint(day.pause?.let { "Your program is on hold ${it.reason.whileText}. You can still train." } ?: "Nothing is planned for today.")
         }
         if (day.program != null || day.oneTime.isNotEmpty()) LabSecondaryButton("Do something else", onClick = { navigator.open(StartWorkout) })
         else LabButton("Start a workout", onClick = { log.start(null, null, then = open) }, Modifier.padding(top = 8.dp))
@@ -215,6 +219,7 @@ internal fun WorkoutTodayCard(navigator: Navigator) {
             day == null -> Text("")
             goingOn != null -> Text("${goingOn.data.name} is going on: ${goingOn.data.progressText().replaceFirstChar(Char::lowercase)}")
             day.done.isNotEmpty() -> day.done.forEach { Text(it.summary()) }
+            day.program != null && day.pause != null && day.oneTimeToday.isEmpty() -> Text("Your program is on hold ${day.pause.reason.whileText}.")
             day.toDo.isNotEmpty() || day.oneTimeToday.isNotEmpty() -> Text("Next: ${(day.oneTimeToday.map { it.data.name } + day.toDo.map { it.name }).joinToString()}" + if (day.lighter && day.oneTimeToday.isEmpty()) ", with half the sets" else "")
             day.program != null -> Text("Nothing is planned for today.")
             else -> Text("No workout yet today.")

@@ -154,6 +154,9 @@ sealed interface TargetCheck {
     /** The owner turned [WEEKLY_TARGETS] off. */
     data object Off : TargetCheck
 
+    /** In a [LifePause] what the owner eats and weighs says little, so the targets wait until it is over. */
+    data object OnHold : TargetCheck
+
     /** Already set or updated this week. The next look is on [next]. */
     data class Later(val next: LocalDate) : TargetCheck
 
@@ -172,6 +175,7 @@ fun Reader.checkTargets(today: LocalDate, weekStartsOn: WeekStart): TargetCheck 
     val goal = inForce(GOAL, today)?.data ?: return TargetCheck.NotSetUp
     val old = inForce(TARGETS, today)?.data ?: return TargetCheck.NotSetUp
     val oldEnergy = old.everyDay.energyCal ?: return TargetCheck.NotSetUp
+    if (lifePause() != null) return TargetCheck.OnHold
     val week = today.weekStart(weekStartsOn)
     if (old.effectiveFrom >= week) return TargetCheck.Later(week.plusWeeks(1))
 

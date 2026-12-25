@@ -23,14 +23,14 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.thelab.core.Navigator
 import com.thelab.core.data.ACTIVE_PROGRAM
 import com.thelab.core.data.LabStore
-import com.thelab.core.data.LighterWeek
+import com.thelab.core.data.TimeOff
 import com.thelab.core.data.PlannedExercise
 import com.thelab.core.data.Program
 import com.thelab.core.data.Routine
 import com.thelab.core.data.WeekStart
 import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.follow
-import com.thelab.core.data.lighterWeeks
+import com.thelab.core.data.timeOff
 import com.thelab.core.data.preferences
 import com.thelab.core.data.programs
 import com.thelab.core.data.saveProgram
@@ -100,7 +100,7 @@ internal sealed interface Page {
 
 /** What the editor starts from. [baseId] is the saved version it changes, or `null` for a new program. */
 /** @property isFirst true while the owner has no program at all. */
-internal class Opened(val program: Program, val baseId: String?, val unit: WeightUnit, val weekStart: WeekStart, val lighter: List<LighterWeek>, val isFirst: Boolean = false)
+internal class Opened(val program: Program, val baseId: String?, val unit: WeightUnit, val weekStart: WeekStart, val off: TimeOff, val isFirst: Boolean = false)
 
 /** A program while it is being written. Nothing is saved until the owner is done. */
 @Stable
@@ -113,7 +113,7 @@ internal class Draft(program: Program, page: Page, val opened: Opened, val today
     var undo by mutableStateOf<Pair<String, Program>?>(null)
         private set
 
-    val weekNow get() = program.weekOn(today, opened.weekStart, opened.lighter)
+    val weekNow get() = program.weekOn(today, opened.weekStart, opened.off)
 
     fun change(new: Program) {
         program = new
@@ -181,7 +181,7 @@ internal fun EditProgramScreen(key: EditProgram, navigator: Navigator) {
                     else -> withLibrary(library, if (key.asCopy) saved.data.copied() else saved.data)
                 }
                 if (start == null && !key.asCopy) baseId = saved?.id
-                program?.let { Opened(it, baseId, preferences.weightUnit, preferences.weekStartsOn, lighterWeeks(), isFirst = all.none { program -> !program.data.archived }) }
+                program?.let { Opened(it, baseId, preferences.weightUnit, preferences.weekStartsOn, timeOff(), isFirst = all.none { program -> !program.data.archived }) }
             }
         }.onSuccess { opened -> start = opened?.program }
     }
@@ -328,13 +328,13 @@ private fun WeeksCard(draft: Draft) {
         LabHint("For a block with a deload, or weeks A and B. A new week starts as a copy of the last one.")
         if (weeks > 1 && program.order == Program.Order.WEEKDAYS) {
             Text("This week is")
-            LabChips((1..weeks).toList(), setOf(draft.weekNow), { "Week $it" }, { draft.change(program.withWeekNow(it, draft.today, draft.opened.weekStart, draft.opened.lighter)) })
+            LabChips((1..weeks).toList(), setOf(draft.weekNow), { "Week $it" }, { draft.change(program.withWeekNow(it, draft.today, draft.opened.weekStart, draft.opened.off)) })
         }
         LabSecondaryButton(if (weeks == 1) "Add a second week" else "Add week ${weeks + 1}", onClick = {
-            draft.change(program.withWeekAdded(draft.weekNow, draft.today, draft.opened.weekStart, draft.opened.lighter))
+            draft.change(program.withWeekAdded(draft.weekNow, draft.today, draft.opened.weekStart, draft.opened.off))
         }, enabled = weeks < 52)
         if (weeks > 1) LabSecondaryButton("Remove week $weeks", onClick = {
-            draft.takeOut("week $weeks", program.withLastWeekRemoved(draft.weekNow, draft.today, draft.opened.weekStart, draft.opened.lighter))
+            draft.takeOut("week $weeks", program.withLastWeekRemoved(draft.weekNow, draft.today, draft.opened.weekStart, draft.opened.off))
         })
     }
 }

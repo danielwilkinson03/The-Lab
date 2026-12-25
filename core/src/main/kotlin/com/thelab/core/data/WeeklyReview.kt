@@ -66,14 +66,14 @@ fun Reader.weekReview(today: LocalDate, weeksAgo: Long): WeekReview {
             goal = inForce(GOAL, through)?.data,
         ),
         lifting = weekLifting(from, through),
-        habits = habitWeeks(from, 1, today).flatMap { it.weeks }.filter { week -> !week.habit.paused || week.days.any { it != HabitDay.NONE } || (week.counted ?: 0) > 0 },
+        habits = habitWeeks(from, 1, today).flatMap { it.weeks }.filter { week -> !week.habit.paused && week.daysOnHold < week.days.size || week.days.any { it != HabitDay.NONE } || (week.counted ?: 0) > 0 },
     )
 }
 
 private fun Reader.weekFood(from: LocalDate, through: LocalDate, today: LocalDate): WeekFood {
     val days = foodDays(from, through)
     val lookup = dayTargets(from, through)
-    val versions = days.map { day -> lookup.versionOn(day.day)?.let { listOf(it.everyDay, it.trainingDay, it.restDay) } }.distinct()
+    val versions = days.map { day -> lookup.maintenanceOn(day.day)?.let(::listOf) ?: lookup.versionOn(day.day)?.let { listOf(it.everyDay, it.trainingDay, it.restDay) } }.distinct()
     val counted = days.filter { it.day < today && (it.status == DayStatus.LOGGED || it.status == DayStatus.FASTED) }.ifEmpty { days }
     val targets = counted.map { lookup.on(it.day) }
     return WeekFood(

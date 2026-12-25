@@ -12,6 +12,7 @@ import com.thelab.core.data.Program
 import com.thelab.core.data.Routine
 import com.thelab.core.data.SetType
 import com.thelab.core.data.Tracking
+import com.thelab.core.data.TimeOff
 import com.thelab.core.data.WeekStart
 import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.follow
@@ -143,35 +144,35 @@ class ProgramEditsTest {
     @Test
     fun weeksOfABlockInLineAreWrittenOut() {
         val one = program(routine(name = "Upper"), routine(name = "Lower"))
-        val two = one.withWeekAdded(1, today, WeekStart.MONDAY, emptyList())
+        val two = one.withWeekAdded(1, today, WeekStart.MONDAY, TimeOff.NONE)
         assertEquals(listOf("Upper · week 1", "Lower · week 1", "Upper · week 2", "Lower · week 2"), two.routines.map { it.name })
-        val three = two.withWeekAdded(1, today, WeekStart.MONDAY, emptyList())
+        val three = two.withWeekAdded(1, today, WeekStart.MONDAY, TimeOff.NONE)
         assertEquals(3, three.weeks)
         assertEquals(6, three.routines.size)
-        assertEquals(two, three.withLastWeekRemoved(1, today, WeekStart.MONDAY, emptyList()))
-        assertEquals(one, two.withLastWeekRemoved(1, today, WeekStart.MONDAY, emptyList()))
+        assertEquals(two, three.withLastWeekRemoved(1, today, WeekStart.MONDAY, TimeOff.NONE))
+        assertEquals(one, two.withLastWeekRemoved(1, today, WeekStart.MONDAY, TimeOff.NONE))
     }
 
     @Test
     fun weeksOnFixedDaysTakeTurnsAndKeepTheirPlace() {
         val monday = routine(name = "Upper").copy(weekdays = listOf(DayOfWeek.MONDAY))
         val one = program(monday).copy(order = Program.Order.WEEKDAYS)
-        val two = one.withWeekAdded(1, today, WeekStart.MONDAY, emptyList())
+        val two = one.withWeekAdded(1, today, WeekStart.MONDAY, TimeOff.NONE)
         assertEquals(listOf(1, 2), two.routines.map { it.week })
         assertEquals(listOf(DayOfWeek.MONDAY), two.routines.last().weekdays)
         val later = today.plusWeeks(1)
-        assertEquals(2, two.weekOn(later, WeekStart.MONDAY, emptyList()))
-        val three = two.withWeekAdded(2, later, WeekStart.MONDAY, emptyList())
-        assertEquals("it is still the second week", 2, three.weekOn(later, WeekStart.MONDAY, emptyList()))
-        assertEquals(1, three.weekOn(later.plusWeeks(2), WeekStart.MONDAY, emptyList()))
-        assertEquals(1, three.withWeekNow(1, later, WeekStart.MONDAY, emptyList()).weekOn(later, WeekStart.MONDAY, emptyList()))
-        assertEquals(one, three.withLastWeekRemoved(2, later, WeekStart.MONDAY, emptyList()).withLastWeekRemoved(2, later, WeekStart.MONDAY, emptyList()))
+        assertEquals(2, two.weekOn(later, WeekStart.MONDAY, TimeOff.NONE))
+        val three = two.withWeekAdded(2, later, WeekStart.MONDAY, TimeOff.NONE)
+        assertEquals("it is still the second week", 2, three.weekOn(later, WeekStart.MONDAY, TimeOff.NONE))
+        assertEquals(1, three.weekOn(later.plusWeeks(2), WeekStart.MONDAY, TimeOff.NONE))
+        assertEquals(1, three.withWeekNow(1, later, WeekStart.MONDAY, TimeOff.NONE).weekOn(later, WeekStart.MONDAY, TimeOff.NONE))
+        assertEquals(one, three.withLastWeekRemoved(2, later, WeekStart.MONDAY, TimeOff.NONE).withLastWeekRemoved(2, later, WeekStart.MONDAY, TimeOff.NONE))
     }
 
     @Test
     fun onlyWhatFitsTheOrderIsSaved() = runBlocking {
         val fixed = program(routine().copy(name = " ", weekdays = listOf(DayOfWeek.FRIDAY, DayOfWeek.MONDAY), note = " "))
-            .copy(order = Program.Order.WEEKDAYS).withWeekAdded(1, today, WeekStart.MONDAY, emptyList())
+            .copy(order = Program.Order.WEEKDAYS).withWeekAdded(1, today, WeekStart.MONDAY, TimeOff.NONE)
         val inLine = fixed.copy(order = Program.Order.NEXT_IN_LINE)
         store.edit { saveProgram(inLine, today) }
         val saved = store.read { all(PROGRAM) }.single().data

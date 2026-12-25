@@ -92,6 +92,15 @@ The editor (`program/EditProgram.kt`) is one screen with pages inside, so that n
 - **Not up or down:** after more than 4 weeks without the exercise. One workout that was more than 10% lighter is looked past.
 - **What the gym has** decides the last step, through `loadsIn`. Moving to another gym during a workout works out again what the owner didn't change.
 
+## On hold
+While the owner is sick, traveling or swamped (`LIFE_PAUSE`, `core/data/LifePauses.kt`), the program holds its place. The switch is on Today, not in this module.
+
+- **Fixed weekdays:** nothing is planned on those days, so nothing is missed.
+- **Next in line:** the next workout stays the next one, and can still be started.
+- **A cycle of weeks** stands still for each calendar week with at least 4 days on hold, so that week is taken again. A week that was also a whole lighter week counts once.
+- **How lifts are going** starts over after a pause, so coming back weaker doesn't look like being stuck.
+- Workouts done anyway count as usual. Pass `timeOff()`, which holds lighter weeks and pauses, to anything that asks which week a program is on.
+
 ## Lighter weeks
 The app only suggests one. The owner starts it, from the suggestion or from the program's page, and can end it any day. The code is in `core/data/LighterWeeks.kt` and `feature/workouts/lighter`.
 

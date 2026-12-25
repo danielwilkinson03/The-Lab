@@ -301,8 +301,8 @@ class ProposalsTest {
             sent("prog-0003", "program", same.replace("\"week_now\":null", "\"week_now\":3"), fixed.rev),
         )
         val start = read { preferences() }.weekStartsOn
-        fun week(id: String) = (programChange(id) as ProposedChange.SetProgram).program.weekOn(today, start, emptyList())
-        assertEquals(fixed.data.weekOn(today, start, emptyList()), week("prog-0001"))
+        fun week(id: String) = (programChange(id) as ProposedChange.SetProgram).program.weekOn(today, start, TimeOff.NONE)
+        assertEquals(fixed.data.weekOn(today, start, TimeOff.NONE), week("prog-0001"))
         assertEquals(2, week("prog-0002"))
         assertNull("there is no week 3", read { get(PROPOSAL, "prog-0003") })
     }

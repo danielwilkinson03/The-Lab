@@ -236,6 +236,21 @@ def check_copies(saved):
     print(f"OK: automatic backups from {len(names)} days are kept, and the newest has all {len(in_copy):,} records")
 
 
+def check_history(past):
+    """Everything that was restored must still be there, exactly as it was. Answers with all that is saved."""
+    if adb("logcat", "-d", "-b", "crash").replace("--------- beginning of crash", "").strip():
+        raise SystemExit("FAILED: the app crashed.\n" + adb("logcat", "-d", "-b", "crash"))
+    saved, _ = saved_on_phone(with_settings=False)
+    problems = []
+    for kind, record_id, data in past:
+        now = saved.get((kind, record_id))
+        problems += compare({(kind, record_id): {"json": data}}, {(kind, record_id): now} if now else {})
+    if problems:
+        raise SystemExit(f"FAILED: {len(problems)} records were lost or changed:\n" + "\n".join(problems[:20]))
+    print(f"OK: all {len(past):,} restored records are unchanged")
+    return saved
+
+
 def quick_add(kcal):
     tap(wait_for("food can be added", lowest("Add food")))
     tap(wait_for("quick add is offered", lowest("Quick add")))
@@ -423,19 +438,38 @@ def main(apk, folder):
     wait_for("the food is logged", lowest("Done"))
     back_up()
 
-    if adb("logcat", "-d", "-b", "crash").replace("--------- beginning of crash", "").strip():
-        raise SystemExit("FAILED: the app crashed.\n" + adb("logcat", "-d", "-b", "crash"))
+    check_copies(check_history(past))  # This closes the app.
+    open_app()
 
-    # Everything that was restored must still be there, exactly as it was.
-    saved, _ = saved_on_phone(with_settings=False)
-    problems = []
-    for kind, record_id, data in past:
-        now = saved.get((kind, record_id))
-        problems += compare({(kind, record_id): {"json": data}}, {(kind, record_id): now} if now else {})
-    if problems:
-        raise SystemExit(f"FAILED: {len(problems)} records were lost or changed:\n" + "\n".join(problems[:20]))
-    print(f"OK: all {len(past):,} restored records are unchanged")
-    check_copies(saved)
+    # Swamped from Monday, and back on Tuesday. Everything waits, and then goes on as it was.
+    tap(wait_for("the Today tab is visible", lowest("Today")))
+    wait_for("Today opens", highest_is("Today"))
+    tap(scroll_down_to("everything can be put on hold", lowest("Sick, traveling or swamped?")))
+    wait_for("the page opens", highest_is("On hold"))
+    picture("before-hold")
+    tap(wait_for("a reason can be chosen", lowest("I'm swamped")))
+    wait_for("everything is on hold", has("Since today"))
+    tuesday = monday + datetime.timedelta(days=1)
+    set_clock(tuesday, "07:30")
+    adb("shell", "am", "force-stop", PACKAGE)
+    open_app()
+    wait_for("it is still on hold the next day", has("day 2"))
+    picture("on-hold")
+    open_tab("Habits", has("on hold until you're back"))
+    picture("on-hold-habits")
+    open_tab("Food", has("On hold"))
+    picture("on-hold-food")
+    open_tab("Today", lowest("I'm back"))
+    tap(lowest("I'm back")(screen()))
+    wait_for("Tuesday has its own targets again", has("2,600 kcal left"))
+    picture("back")
+    open_tab("Habits", has("strength"))
+    if has("on hold")(screen()):
+        raise SystemExit("FAILED: the habits are still on hold")
+    pauses = [fields["json"] for (kind, _), fields in check_history(past).items() if kind == "life_pause"]
+    if [(pause["day"], pause["last_day"]) for pause in pauses] != [(str(monday), str(monday))]:
+        raise SystemExit(f"FAILED: Monday should be the one day on hold, not {pauses}")
+    print("OK: a day on hold passes, and everything goes on as it was")
 
 
 if __name__ == "__main__":

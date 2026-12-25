@@ -79,11 +79,16 @@ internal fun Targets.extras(): List<String> = listOfNotNull(
     restDay?.let { "Rest days: ${it.text()}" },
 )
 
-internal val DayType.label get() = if (this == DayType.TRAINING) "training day" else "rest day"
+internal val DayType.label
+    get() = when (this) {
+        DayType.TRAINING -> "training day"
+        DayType.REST -> "rest day"
+        DayType.ON_HOLD -> "on hold"
+    }
 
 /** Which targets a day has. A rest day can still become a training day, so today's says how. */
 internal fun DayType.explained(isToday: Boolean): String =
-    if (this == DayType.REST && isToday) "Rest day targets, until you log a set in a workout" else "${label.replaceFirstChar(Char::uppercase)} targets"
+    if (this == DayType.ON_HOLD) "On hold, so these calories hold your weight" else if (this == DayType.REST && isToday) "Rest day targets, until you log a set in a workout" else "${label.replaceFirstChar(Char::uppercase)} targets"
 
 /** What accepting the weekly update did, for the list of changes. */
 internal fun TargetCheck.Update.title() = "Daily calories from ${kcal(old.everyDay.energyCal!!)} to ${kcal(new.everyDay.energyCal!!)}"
@@ -99,6 +104,8 @@ internal fun TargetCheck.Update.reason(): String {
     }
 }
 
+internal const val ON_HOLD = "Waits until you're back. You can turn that off on Today."
+internal const val CALORIES_ON_HOLD = "Everything is on hold now, so your calories stay the same until you're back."
 internal const val ON_TRACK = "Your targets still fit. Nothing to change."
 internal const val TOO_LITTLE_DATA = "There's too little logged to judge your targets, so they stay as they are."
 

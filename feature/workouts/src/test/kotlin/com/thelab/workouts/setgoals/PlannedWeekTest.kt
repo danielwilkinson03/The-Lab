@@ -11,6 +11,7 @@ import com.thelab.core.data.SetGoal
 import com.thelab.core.data.SetProgress
 import com.thelab.core.data.SetType
 import com.thelab.core.data.Tracking
+import com.thelab.core.data.TimeOff
 import com.thelab.core.data.WeekStart
 import com.thelab.workouts.program.withWeekAdded
 import org.junit.Assert.assertEquals
@@ -73,7 +74,7 @@ class PlannedWeekTest {
 
     @Test
     fun aWrittenBlockCountsWeekByWeek() {
-        val block = program(Program.Order.NEXT_IN_LINE, routine("Upper", sets(4, Muscle.CHEST)), routine("Lower", sets(4, Muscle.QUADS))).withWeekAdded(1, today, WeekStart.MONDAY, emptyList())
+        val block = program(Program.Order.NEXT_IN_LINE, routine("Upper", sets(4, Muscle.CHEST)), routine("Lower", sets(4, Muscle.QUADS))).withWeekAdded(1, today, WeekStart.MONDAY, TimeOff.NONE)
         assertEquals(4, block.routines.size)
         for (week in 1..2) assertEquals(mapOf(Muscle.CHEST to 4, Muscle.QUADS to 4), block.plannedWeek(week, 6).all())
     }

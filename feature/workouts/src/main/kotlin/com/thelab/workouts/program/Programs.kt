@@ -27,13 +27,14 @@ import com.thelab.core.data.Routine
 import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.activeProgram
 import com.thelab.core.data.follow
-import com.thelab.core.data.lighterWeeks
+import com.thelab.core.data.lifePause
 import com.thelab.core.data.nextPlannedDay
 import com.thelab.core.data.plannedSwitches
 import com.thelab.core.data.preferences
 import com.thelab.core.data.programs
 import com.thelab.core.data.routinesFor
 import com.thelab.core.data.saveProgram
+import com.thelab.core.data.timeOff
 import com.thelab.core.data.weekOn
 import com.thelab.core.data.workoutInProgress
 import com.thelab.core.ui.BuildWithClaudeButton
@@ -54,9 +55,9 @@ import com.thelab.workouts.library.ExerciseLibrary
 import com.thelab.workouts.lighter.LighterWeekInfo
 import com.thelab.workouts.session.ProblemLine
 import com.thelab.workouts.session.rememberWorkoutLog
+import java.time.LocalDate
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
-import java.time.LocalDate
 
 /** Makes a program, or changes the one with [programId]. With [asCopy], it makes a new one that starts out the same. */
 @Serializable
@@ -103,6 +104,7 @@ private fun Reader.nextText(today: LocalDate): String {
     val program = activeProgram(today)?.data ?: return ""
     val planned = routinesFor(today).joinToString { it.name }
     if (program.routines.isEmpty()) return "Nothing in it yet"
+    if (lifePause() != null) return if (planned.isEmpty()) "On hold until you're back" else "On hold until you're back. Next: $planned"
     if (program.order == Program.Order.NEXT_IN_LINE) return "Next: $planned"
     if (planned.isNotEmpty()) return "Today: $planned"
     val (day, routines) = nextPlannedDay(today) ?: return "No days picked yet"
@@ -188,7 +190,7 @@ private fun Reader.info(library: ExerciseLibrary, programId: String, today: Loca
         program = program,
         active = active,
         nextIds = if (active) routinesFor(today).map { it.id }.toSet() else emptySet(),
-        week = program?.weekOn(today, preferences().weekStartsOn, lighterWeeks()) ?: 1,
+        week = program?.weekOn(today, preferences().weekStartsOn, timeOff()) ?: 1,
         noMax = byPercent.map { it.exerciseId to it.exercise }.distinctBy { it.first }.filter { (id, _) -> get(EXERCISE_SETTINGS, id)?.data?.maxG == null },
         unit = preferences().weightUnit,
         canStart = active && workoutInProgress() == null,
