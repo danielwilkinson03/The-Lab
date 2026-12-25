@@ -28,6 +28,10 @@ import com.thelab.core.data.PREFERENCES
 import com.thelab.core.data.Preferences
 import com.thelab.core.data.TARGETS
 import com.thelab.core.data.TargetCheck
+import com.thelab.core.data.WEEKLY_TARGETS
+import com.thelab.core.data.automaticChanges
+import com.thelab.core.data.setMode
+import com.thelab.core.data.AutoMode
 import com.thelab.core.data.Targets
 import com.thelab.core.data.WEIGH_IN
 import com.thelab.core.data.WeekStart
@@ -164,8 +168,21 @@ class TargetsTest {
         assertEquals(today, new.effectiveFrom)
         assertTrue(new.everyDay.energyCal!! > old.everyDay.energyCal!! - 300_000)
         assertEquals(160_000L, new.everyDay.proteinMg)
+        val change = runBlocking { store.read { automaticChanges(today, 5, WEEKLY_TARGETS) } }.single()
+        assertEquals("Daily calories from ${kcal(old.everyDay.energyCal!!)} to ${kcal(new.everyDay.energyCal!!)}", change.data.title)
+        assertTrue(change.canUndo && !change.data.byItself)
         compose.onNodeWithText("Calories burned").performScrollTo()
         picture("targets-burned-light")
+    }
+
+    @Test
+    fun noWeeklyUpdateWhenItIsOff() {
+        fillWeeks()
+        runBlocking { store.edit { setMode(WEEKLY_TARGETS, AutoMode.OFF) } }
+        show()
+        waitFor("Calories burned")
+        compose.onNodeWithText("This week's update").assertDoesNotExist()
+        compose.onNodeWithText("Next update").assertDoesNotExist()
     }
 
     @Test
@@ -323,8 +340,9 @@ class TargetsTest {
         compose.onNodeWithText("Training days: 2,950 kcal", substring = true).assertExists()
         compose.onNode(isRoot()).saveScreenshot("targets-training-and-rest")
         compose.onNodeWithText("Use 2,750 kcal every day").performScrollTo().performClick()
-        waitFor("2,750 kcal")
         compose.waitUntil(10_000) { targets().last() == bulkTargets.copy(effectiveFrom = today) }
-        compose.onNodeWithText("Rest day targets", substring = true).assertDoesNotExist()
+        // The screen follows a moment after the save.
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText("Rest day targets", substring = true)).fetchSemanticsNodes().isEmpty() }
+        waitFor("2,750 kcal")
     }
 }

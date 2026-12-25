@@ -1,7 +1,7 @@
 package com.thelab.workouts.library
 
-import android.annotation.SuppressLint
 import android.content.Context
+import com.thelab.core.OnePerApp
 import com.thelab.core.data.EXERCISE
 import com.thelab.core.data.Equipment
 import com.thelab.core.data.Exercise
@@ -72,16 +72,10 @@ class ExerciseLibrary private constructor(private val context: Context) {
     companion object {
         internal const val RECENT_DAYS = 90L
 
-        @SuppressLint("StaticFieldLeak") // Only ever holds the app itself.
-        private var current: Pair<Context, ExerciseLibrary>? = null
+        private val one = OnePerApp { ExerciseLibrary(it) }
 
         /** The app's one library. */
-        @Synchronized
-        fun of(context: Context): ExerciseLibrary {
-            val app = context.applicationContext
-            current?.let { (owner, library) -> if (owner === app) return library }
-            return ExerciseLibrary(app).also { current = app to it }
-        }
+        fun of(context: Context): ExerciseLibrary = one.of(context)
     }
 }
 

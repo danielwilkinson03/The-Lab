@@ -115,10 +115,20 @@ private fun Nutrients.takingUp(change: Long): Nutrients {
 
 private fun Long.toWholeGrams() = (this / 1000.0).roundToLong() * 1000
 
+val WEEKLY_TARGETS = Automation(
+    id = "weekly-targets",
+    label = "Weekly calorie update",
+    description = "Once a week, moves your daily calories to fit what you really burn.",
+    modes = listOf(AutoMode.ASK, AutoMode.OFF),
+)
+
 /** Whether the targets need changing this week. */
 sealed interface TargetCheck {
     /** No phase or no targets yet. */
     data object NotSetUp : TargetCheck
+
+    /** The owner turned [WEEKLY_TARGETS] off. */
+    data object Off : TargetCheck
 
     /** Already set or updated this week. The next look is on [next]. */
     data class Later(val next: LocalDate) : TargetCheck
@@ -134,6 +144,7 @@ sealed interface TargetCheck {
 
 /** Looks once a week, from the owner's first day of the week, at whether the targets still fit. Changes nothing. */
 fun Reader.checkTargets(today: LocalDate, weekStartsOn: WeekStart): TargetCheck {
+    if (modeOf(WEEKLY_TARGETS) == AutoMode.OFF) return TargetCheck.Off
     val goal = inForce(GOAL, today)?.data ?: return TargetCheck.NotSetUp
     val old = inForce(TARGETS, today)?.data ?: return TargetCheck.NotSetUp
     val oldEnergy = old.everyDay.energyCal ?: return TargetCheck.NotSetUp
