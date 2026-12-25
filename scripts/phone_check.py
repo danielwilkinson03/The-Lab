@@ -386,8 +386,8 @@ def main(apk, folder):
 
     food_steps()
     exercise_steps()
-    habit_steps()
     program_steps()
+    habit_steps()
     tap(wait_for("the Today tab is visible", lowest("Today")))
     tap(wait_for("the settings button is visible", lambda _: lowest("Settings")(screen("content-desc"))))
     wait_for("Settings opens", highest_is("Settings"))
