@@ -37,6 +37,10 @@ import com.thelab.core.data.Preferences
 import com.thelab.core.data.Program
 import com.thelab.core.data.TARGETS
 import com.thelab.core.data.TargetCheck
+import com.thelab.core.data.WEEKLY_TARGETS
+import com.thelab.core.data.automaticChanges
+import com.thelab.core.data.setMode
+import com.thelab.core.data.AutoMode
 import com.thelab.core.data.Targets
 import com.thelab.core.data.WEIGH_IN
 import com.thelab.core.data.WeekStart
@@ -98,7 +102,7 @@ class TargetsTest {
 
     private fun targets() = runBlocking { store.read { all(TARGETS) } }.map { it.data }
 
-    private fun show(first: NavKey = TargetsHome, hidden: Set<String> = emptySet()) = compose.setContent {
+    private fun show(first: NavKey = TargetsHome, visibility: FeatureVisibility = FeatureVisibility()) = compose.setContent {
         var screens by remember { mutableStateOf(listOf(first)) }
         val navigator = object : Navigator {
             override fun open(screen: NavKey) {
@@ -109,11 +113,12 @@ class TargetsTest {
                 screens = if (screens.size > 1) screens.dropLast(1) else listOf(TargetsHome)
             }
         }
-        CompositionLocalProvider(LocalFeatureVisibility provides remember { FeatureVisibility(hidden) }) {
+        CompositionLocalProvider(LocalFeatureVisibility provides visibility) {
             LabTheme {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     when (val screen = screens.last()) {
                         is EditTargets -> EditTargetsScreen(screen, navigator)
+                        EditDayTargets -> EditDayTargetsScreen(navigator)
                         ChoosePhase -> ChoosePhaseScreen(navigator)
                         SeasonHome -> SeasonScreen(navigator)
                         is PlanBlock -> ChoosePhaseScreen(navigator, screen)
@@ -182,8 +187,21 @@ class TargetsTest {
         assertEquals(today, new.effectiveFrom)
         assertTrue(new.everyDay.energyCal!! > old.everyDay.energyCal!! - 300_000)
         assertEquals(160_000L, new.everyDay.proteinMg)
+        val change = runBlocking { store.read { automaticChanges(today, 5, WEEKLY_TARGETS) } }.single()
+        assertEquals("Daily calories from ${kcal(old.everyDay.energyCal!!)} to ${kcal(new.everyDay.energyCal!!)}", change.data.title)
+        assertTrue(change.canUndo && !change.data.byItself)
         compose.onNodeWithText("Calories burned").performScrollTo()
         picture("targets-burned-light")
+    }
+
+    @Test
+    fun noWeeklyUpdateWhenItIsOff() {
+        fillWeeks()
+        runBlocking { store.edit { setMode(WEEKLY_TARGETS, AutoMode.OFF) } }
+        show()
+        waitFor("Calories burned")
+        compose.onNodeWithText("This week's update").assertDoesNotExist()
+        compose.onNodeWithText("Next update").assertDoesNotExist()
     }
 
     @Test
@@ -246,7 +264,7 @@ class TargetsTest {
     @Test
     fun aPhaseCanBePlannedAndDroppedWithoutThePlanner() {
         fillWeeks()
-        show(hidden = setOf(SEASON_PART.id))
+        show(visibility = FeatureVisibility(setOf(SEASON_PART.id)))
         tap("Change phase")
         tap("Start later")
         waitFor("OK")
@@ -405,7 +423,7 @@ class TargetsTest {
     @Test
     fun withWorkoutsHiddenNothingMentionsPrograms() {
         fillCycle()
-        show(SeasonHome, hidden = setOf(WORKOUTS_ID))
+        show(SeasonHome, visibility = FeatureVisibility(setOf(WORKOUTS_ID)))
         waitFor("Expected weight")
         compose.onNodeWithText("Lifting program", substring = true).assertDoesNotExist()
         tap("Plan next block")
@@ -486,8 +504,99 @@ class TargetsTest {
         compose.onNodeWithText("Training days: 2,950 kcal", substring = true).assertExists()
         compose.onNode(isRoot()).saveScreenshot("targets-training-and-rest")
         compose.onNodeWithText("Use 2,750 kcal every day").performScrollTo().performClick()
-        waitFor("2,750 kcal")
         compose.waitUntil(10_000) { targets().last() == bulkTargets.copy(effectiveFrom = today) }
-        compose.onNodeWithText("Rest day targets", substring = true).assertDoesNotExist()
+        // The screen follows a moment after the save.
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText("Rest day targets", substring = true)).fetchSemanticsNodes().isEmpty() }
+        waitFor("2,750 kcal")
+    }
+
+    @Test
+    fun trainingAndRestDaysCanBeTyped() {
+        fillWeeks()
+        show()
+        waitFor("Set training and rest days")
+        compose.onNodeWithText("Set training and rest days").performScrollTo()
+        picture("targets-set-days-button")
+        tap("Set training and rest days")
+        waitFor("Training days a week")
+        picture("targets-days-first")
+        type("3100")
+        // No program and no workouts say how many days a week, so the app asks.
+        key("Save")
+        waitFor("Type how many days a week you train")
+        type("9")
+        key("Save")
+        waitFor("Type how many days a week you train")
+        type("4")
+        compose.onAllNodesWithText("Calories")[1].performScrollTo().performClick()
+        type("1000")
+        key("Save")
+        waitFor("On a rest day, protein and fat alone come to 1,360 kcal")
+        picture("targets-days-refused")
+        assertEquals("nothing is saved yet", listOf(bulkTargets), targets())
+        type("2700")
+        waitFor("179 kcal more than now")
+        compose.onNodeWithText("On a rest day,", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Average day").performScrollTo()
+        picture("targets-days-typed")
+        key("Save")
+        waitFor("Rest day targets, until you log a set")
+        val typed = Targets(today, nutrientsFor(2_929_000, 160, 80), nutrientsFor(3_100_000, 160, 80), nutrientsFor(2_700_000, 160, 80))
+        assertEquals("the past keeps its targets", listOf(bulkTargets, typed), targets())
+        compose.onNodeWithText("Change by hand").performScrollTo()
+        picture("targets-days-saved")
+
+        // Coming back shows what was typed, and saving it unchanged adds nothing.
+        tap("Change by hand")
+        waitFor("Average day")
+        compose.onNodeWithText("3100").assertExists()
+        compose.onNodeWithText("2700").assertExists()
+        compose.onNode(hasText("Training days a week") and hasText("4")).assertExists()
+        key("Save")
+        waitFor("Rest day targets, until you log a set")
+        assertEquals(2, targets().size)
+    }
+
+    @Test
+    fun aPlannedPhaseKeepsItsOwnTargets() {
+        fillWeeks()
+        val planned = bulkTargets.copy(effectiveFrom = today.plusDays(20))
+        runBlocking { store.edit { addVersion(TARGETS, planned) } }
+        show(EditDayTargets)
+        waitFor("has its own targets, which stay as they are")
+        type("3000")
+        compose.onNodeWithText("Training days a week").performScrollTo().performClick()
+        type("3")
+        key("Save")
+        compose.waitUntil(10_000) { targets().size == 3 }
+        assertEquals(planned, targets().last())
+    }
+
+    @Test
+    fun theDaysPageCanBeHidden() {
+        fillWeeks()
+        runBlocking { store.edit { addVersion(TARGETS, bulkTargets.copy(effectiveFrom = today, trainingDay = nutrientsFor(2_950_000, 165, 80))) } }
+        show(visibility = FeatureVisibility(setOf(DAY_TARGETS_PART.id)))
+        waitFor("Training days: 2,950 kcal")
+        compose.onNodeWithText("Change by hand").performScrollTo().performClick()
+        waitFor("These are for an average day.")
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun trainingAndRestDaysInDark() {
+        fillWeeks()
+        show(EditDayTargets)
+        waitFor("Training days a week")
+        picture("targets-days-dark")
+    }
+
+    @Test
+    fun trainingAndRestDaysInLargeText() {
+        RuntimeEnvironment.setFontScale(1.5f)
+        fillWeeks()
+        show(EditDayTargets)
+        waitFor("Training days a week")
+        picture("targets-days-large-text")
     }
 }

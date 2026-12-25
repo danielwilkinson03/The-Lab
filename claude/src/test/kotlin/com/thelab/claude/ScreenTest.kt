@@ -211,4 +211,20 @@ class ScreenTest {
         assertTrue(sent.isEmpty())
         assertEquals(Phase.DISCONNECTING, saved.connection.value!!.phase)
     }
+
+    @Test
+    fun openingTheAppFetchesSuggestionsAndNothingElse() = runBlocking {
+        sync.checkSuggestions().join()
+        assertEquals("not connected", emptyList<String>(), sent)
+        saved.update { connected }
+        sync.checkSuggestions().join()
+        assertEquals(listOf("GET https://relay.example/proposals"), sent)
+        failure = IOException("offline")
+        sync.checkSuggestions().join()
+        assertNull("being offline for a moment is no problem to report", sync.connection.value!!.problem)
+        saved.update { connected.copy(phase = Phase.DISCONNECTING) }
+        failure = null
+        sync.checkSuggestions().join()
+        assertEquals(1, sent.size)
+    }
 }

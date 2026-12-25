@@ -134,4 +134,4 @@ private fun EditTargetsForm(phase: NewPhase?, before: Before, today: LocalDate, 
     }
 }
 
-private fun wholeGrams(mg: Long) = BigDecimal(Math.round(mg / 1000.0))
+internal fun wholeGrams(mg: Long) = BigDecimal(Math.round(mg / 1000.0))

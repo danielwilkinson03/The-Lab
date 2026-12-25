@@ -85,6 +85,9 @@ internal val DayType.label get() = if (this == DayType.TRAINING) "training day" 
 internal fun DayType.explained(isToday: Boolean): String =
     if (this == DayType.REST && isToday) "Rest day targets, until you log a set in a workout" else "${label.replaceFirstChar(Char::uppercase)} targets"
 
+/** What accepting the weekly update did, for the list of changes. */
+internal fun TargetCheck.Update.title() = "Daily calories from ${kcal(old.everyDay.energyCal!!)} to ${kcal(new.everyDay.energyCal!!)}"
+
 /** Why the weekly update suggests these targets. */
 internal fun TargetCheck.Update.reason(): String {
     val difference = weeklyChangeG * CAL_PER_WEEKLY_GRAM

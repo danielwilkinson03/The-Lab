@@ -1,7 +1,7 @@
 package com.thelab.workouts.timebox
 
-import android.annotation.SuppressLint
 import android.content.Context
+import com.thelab.core.OnePerApp
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.time.Instant
@@ -46,14 +46,8 @@ internal class TimeLimits private constructor(app: Context) {
     fun of(workoutId: String): TimeLimit? = limits.value?.takeIf { it.workoutId == workoutId }
 
     companion object {
-        @SuppressLint("StaticFieldLeak") // Only ever holds the app itself.
-        private var current: Pair<Context, TimeLimits>? = null
+        private val one = OnePerApp { TimeLimits(it) }
 
-        @Synchronized
-        fun of(context: Context): TimeLimits {
-            val app = context.applicationContext
-            current?.let { (owner, limits) -> if (owner === app) return limits }
-            return TimeLimits(app).also { current = app to it }
-        }
+        fun of(context: Context): TimeLimits = one.of(context)
     }
 }

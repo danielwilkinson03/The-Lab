@@ -95,6 +95,8 @@ const progression = z
   .nullable();
 const superset = z.int().nullable();
 
+const plannedExercise = z.strictObject({ id, exercise_id: id, exercise, sets: z.array(plannedSet), superset, rest_s: seconds, progression });
+
 const data = {
   food_entry: z.strictObject({
     day,
@@ -150,9 +152,7 @@ const data = {
         name: z.string(),
         weekdays: z.array(z.enum(WEEKDAYS)),
         week: z.int().min(1).max(52).nullable(),
-        exercises: z.array(
-          z.strictObject({ id, exercise_id: id, exercise, sets: z.array(plannedSet), superset, rest_s: seconds, progression }),
-        ),
+        exercises: z.array(plannedExercise),
       }),
     ),
     cycle_weeks: z.int().min(1).max(52),
@@ -160,6 +160,7 @@ const data = {
     archived: z.boolean(),
   }),
   active_program: z.strictObject({ effective_from: day, program_id: id.nullable() }),
+  planned_workout: z.strictObject({ day, name: z.string(), program_id: id.nullable(), routine_id: id.nullable(), exercises: z.array(plannedExercise) }),
   workout: z.strictObject({
     day,
     at: time,
@@ -205,7 +206,7 @@ export const KINDS: Record<Section, StoredKind[]> = {
   weight: ['weigh_in', 'weight_trend_day'],
   goals: ['goal', 'targets'],
   habits: ['habit'],
-  workouts: ['workout', 'program', 'active_program', 'exercise', 'exercise_settings', 'gym'],
+  workouts: ['workout', 'program', 'active_program', 'planned_workout', 'exercise', 'exercise_settings', 'gym'],
 };
 const SECTION_OF = Object.fromEntries(SECTIONS.flatMap((s) => KINDS[s].map((k) => [k, s]))) as Partial<
   Record<StoredKind, Section>
