@@ -49,6 +49,7 @@ import com.thelab.food.custom.RECIPE_PREFIX
 import com.thelab.food.custom.RecipeOnce
 import com.thelab.food.custom.RecipeOnceSaver
 import com.thelab.food.library.Food
+import com.thelab.food.today.watchLeft
 import java.math.BigDecimal
 import java.time.ZonedDateTime
 
@@ -59,6 +60,7 @@ fun LogFoodScreen(key: LogFood, navigator: Navigator) {
     val now = LocalNow.current
     var slot by rememberSaveable(stateSaver = Slot.Saver) { mutableStateOf(key.slot) }
     val today = rememberNow().toLocalDate()
+    val left = watchLeft(slot.day ?: today)
     val (found, failed) = watch(
         "log-${key.foodId}-${key.entryId}",
         read = {
@@ -109,6 +111,7 @@ fun LogFoodScreen(key: LogFood, navigator: Navigator) {
         },
         // The amount chosen before the recipe was changed, or else last time's.
         start = chosen?.let { (amount, unit) -> (changed ?: food).portionLike(BigDecimal(amount), unit) } ?: last?.let((changed ?: food)::portionLike),
+        left = left,
     ) { portion ->
         ProblemLine(null)
         SlotPicker(slot) { slot = it }

@@ -14,6 +14,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -39,6 +40,8 @@ import com.thelab.food.library.choices
 import com.thelab.food.library.isSameAs
 import com.thelab.food.library.isUnit
 import com.thelab.food.library.usualPortion
+import com.thelab.food.today.DayFood
+import com.thelab.food.today.FillChoices
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.util.Locale
@@ -48,15 +51,17 @@ import kotlin.math.abs
  * Shows where a food's numbers come from and asks how much of it. [action] is the main key, such as "Log".
  *
  * @param start the amount to begin with, such as last time's. Otherwise one usual serving.
+ * @param left what is left on the day it is for, to offer amounts that fill it.
  * @param extra shown below the amount. Gets what is chosen so far, or `null` while no number is typed.
  */
 @Composable
-fun FoodAmountScreen(
+internal fun FoodAmountScreen(
     food: Food,
     action: String,
     onBack: () -> Unit,
     onDone: (Portion) -> Unit,
     start: Portion? = null,
+    left: DayFood? = null,
     extra: @Composable ColumnScope.(Portion?) -> Unit = {},
 ) {
     val first = start ?: remember(food) { food.usualPortion() }
@@ -65,8 +70,10 @@ fun FoodAmountScreen(
     // Not the place in the list, because changing the owner's own food changes the list.
     var chosen by rememberSaveable(food.id) { mutableStateOf(choices.first(first.serving::isSameAs).key) }
     var startAmount by rememberSaveable(food.id) { mutableStateOf(first.amount.toPlainString()) }
+    // Counts the amounts filled in, because one can follow another in the same unit.
+    var filled by rememberSaveable(food.id) { mutableIntStateOf(0) }
     val serving = choices.find { it.key == chosen } ?: choices.first()
-    val entry = rememberNumberEntry(BigDecimal(startAmount), key = "${food.id} $chosen")
+    val entry = rememberNumberEntry(BigDecimal(startAmount), key = "${food.id} $chosen $filled")
     val portion = entry.value?.let { Portion(food, it, serving) }
 
     LabScreen(
@@ -110,6 +117,13 @@ fun FoodAmountScreen(
                     },
                     label = { Text(choice.label) },
                 )
+            }
+        }
+        if (left != null) {
+            FillChoices(left, food, serving, portion) {
+                startAmount = it.amount.toPlainString()
+                chosen = it.serving.key
+                filled++
             }
         }
         extra(portion)

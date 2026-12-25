@@ -3,8 +3,11 @@ package com.thelab.food.log
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
@@ -22,6 +25,8 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
+import com.thelab.core.FeatureVisibility
+import com.thelab.core.LocalFeatureVisibility
 import com.thelab.core.Navigator
 import com.thelab.core.data.DayStatus
 import com.thelab.core.data.FOOD_ENTRY
@@ -40,6 +45,7 @@ import com.thelab.food.FoodHome
 import com.thelab.food.LogFood
 import com.thelab.food.library.FoodLibrary
 import com.thelab.food.library.FoodOrigin
+import com.thelab.food.today.FILL_PART
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
 import kotlinx.coroutines.runBlocking
@@ -61,6 +67,7 @@ class FoodScreensTest {
 
     private val store = LabStore.of(RuntimeEnvironment.getApplication())
     private var now = time("08:05")
+    private var visibility by mutableStateOf(FeatureVisibility())
 
     private object Screens : Navigator {
         val stack = mutableStateListOf<NavKey>(FoodHome)
@@ -82,7 +89,7 @@ class FoodScreensTest {
         Screens.stack.apply { clear(); add(FoodHome) }
         val provider = entryProvider<NavKey> { with(FoodFeature) { screens(Screens) } }
         compose.setContent {
-            CompositionLocalProvider(LocalNow provides { now }) {
+            CompositionLocalProvider(LocalNow provides { now }, LocalFeatureVisibility provides visibility) {
                 LabTheme {
                     Surface(color = MaterialTheme.colorScheme.background) {
                         val key = Screens.stack.last()
@@ -130,6 +137,55 @@ class FoodScreensTest {
     fun largeText() {
         RuntimeEnvironment.setFontScale(1.5f)
         saveDay("large-text")
+    }
+
+    private fun fill(suffix: String) {
+        now = time("18:30")
+        val food = runBlocking { FoodLibrary.of(RuntimeEnvironment.getApplication()).search("chicken breast").first { it.name == "Chicken breast, skinless, roasted" } }
+        show(oats(0, "07:55"), milk(0, "07:55"), chicken(0, "12:20"), rice(0, "12:20"), bar(0, "15:00"))
+        compose.runOnUiThread { Screens.open(LogFood(food.id)) }
+        waitFor("Fill what's left today")
+        // 175 g is the target, and 102.6 g was eaten.
+        compose.onNodeWithText("Protein · 234 g").performScrollTo().performClick()
+        waitFor("Protein: 72.4 g left. After this: calories")
+        picture("food-fill-$suffix")
+    }
+
+    @Test
+    fun oneTapFillsInWhatReachesATarget() {
+        fill("light")
+        // Another one in the same unit replaces it, and typing still does too.
+        compose.onNodeWithText("Calories · ", substring = true).performScrollTo().performClick()
+        waitFor("Calories: ")
+        compose.onNodeWithText("Protein · 234 g").performScrollTo().performClick()
+        waitFor("Protein: ")
+        compose.onNodeWithContentDescription("Log").performClick()
+        waitForEntries(6)
+        entries().single { it.weightMg == 234_000L }.let { assertEquals(234.0 to "g", it.amount to it.unit) }
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun fillDark() = fill("dark")
+
+    @Test
+    fun fillLargeText() {
+        RuntimeEnvironment.setFontScale(1.5f)
+        fill("large-text")
+    }
+
+    @Test
+    fun fillFollowsTheChosenDayAndCanBeHidden() {
+        visibility = FeatureVisibility(hidden = setOf(FILL_PART.id))
+        show(chicken(0, "12:20"))
+        compose.runOnUiThread { Screens.open(LogFood(null, Slot(TODAY.minusDays(1)), runBlocking { store.read { between(FOOD_ENTRY, TODAY, TODAY) } }.single().id)) }
+        waitFor("How much?")
+        compose.waitForIdle()
+        compose.onNodeWithText("Fill what's left", substring = true).assertDoesNotExist()
+        visibility = FeatureVisibility()
+        waitFor("Fill what's left yesterday")
+        // Nothing was logged yesterday, so all 175 g are left.
+        waitFor("Protein · 565 g")
     }
 
     /** The totals are the ones [saveDay] puts on the page. */
