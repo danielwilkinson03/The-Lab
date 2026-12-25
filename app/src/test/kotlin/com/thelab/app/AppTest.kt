@@ -294,10 +294,12 @@ class AppTest {
     fun savingAHabitClosesTheFormOnScreen() {
         val habit = Habit(LocalDate.now(), "habit-0001", "Stretch", DayOfWeek.entries.toList(), null)
         runBlocking { LabStore.of(app.activity).edit { saveHabit(habit) } }
+        // In the evening, Today suggests the habit at the top too. That card has buttons, and can't be tapped itself.
+        val row = hasText("Stretch") and hasClickAction()
         for (tab in listOf("Today", "Habits")) {
             tapTab(tab)
-            waitFor("Stretch")
-            app.onNodeWithText("Stretch").performScrollTo().performClick()
+            app.waitUntil(5_000) { app.onAllNodes(row).fetchSemanticsNodes().isNotEmpty() }
+            app.onNode(row).performScrollTo().performClick()
             waitFor("Change habit")
             app.onNodeWithText("Change habit").performScrollTo().performClick()
             waitFor("Who ticks it")
