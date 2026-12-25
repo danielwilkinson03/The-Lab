@@ -1,6 +1,9 @@
-/home/runner/work/The-Lab/The-Lab/feature/food/src/main/kotlin/com/thelab/food/log/AddFoodScreen.kt:62: Warning: Creating a MutableState object with a mutable collection type [MutableCollectionMutableState from androidx.compose.runtime]
+/home/runner/work/The-Lab/The-Lab/feature/food/src/main/kotlin/com/thelab/food/log/AddFoodScreen.kt:64: Warning: Creating a MutableState object with a mutable collection type [MutableCollectionMutableState from androidx.compose.runtime]
     var added by rememberSaveable { mutableStateOf(hashMapOf<String, ArrayList<String>>()) }
                                     ~~~~~~~~~~~~~~
+/home/runner/work/The-Lab/The-Lab/feature/food/src/main/kotlin/com/thelab/food/plan/PlanCards.kt:110: Warning: Creating a MutableState object with a mutable collection type [MutableCollectionMutableState from androidx.compose.runtime]
+    var chosen by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
+                                     ~~~~~~~~~~~~~~
 
    Explanation for issues of type "MutableCollectionMutableState":
    Writes to mutable collections inside a MutableState will not cause a
@@ -46,4 +49,4 @@
    performance if you pre-mix the background with your drawable and use that
    resulting image or color as a custom theme background instead.
 
-0 errors, 4 warnings
+0 errors, 5 warnings
