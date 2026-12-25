@@ -1,38 +1,47 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.weight.WeightTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-24T23:13:25.107Z" hostname="ip-10-0-140-177" time="59.469">
+<testsuite name="com.thelab.weight.WeightTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-24T23:51:47.174Z" hostname="runnervmdxvd2" time="64.01">
   <properties/>
-  <testcase name="aDeletedWeighInCanBeBroughtBack" classname="com.thelab.weight.WeightTest" time="22.135"/>
-  <testcase name="theFirstWeighInStartsTheTrendAndSettlesTheUnit" classname="com.thelab.weight.WeightTest" time="6.286"/>
-  <testcase name="monthsDark" classname="com.thelab.weight.WeightTest" time="2.206"/>
-  <testcase name="aDayLoggedFromAnotherTabMeanwhileIsCorrectedNotDoubled" classname="com.thelab.weight.WeightTest" time="2.055"/>
-  <testcase name="undoSurvivesAndroidClosingTheApp" classname="com.thelab.weight.WeightTest" time="1.818"/>
-  <testcase name="theTodayCardOpensTheNumberPadUntilTodayIsLogged" classname="com.thelab.weight.WeightTest" time="2.813"/>
-  <testcase name="theFirstDaysChartEndsToday" classname="com.thelab.weight.WeightTest" time="0.718"/>
-  <testcase name="monthsLargeText" classname="com.thelab.weight.WeightTest" time="1.9"/>
-  <testcase name="correctingKeepsTheTimeAndSavingUnchangedChangesNothing" classname="com.thelab.weight.WeightTest" time="4.013"/>
-  <testcase name="aSlipOfTheFingerIsQuestionedOnce" classname="com.thelab.weight.WeightTest" time="3.7"/>
-  <testcase name="damagedDataDoesNotCloseTheApp" classname="com.thelab.weight.WeightTest" time="0.115"/>
-  <testcase name="nothingToAskBeforeTheFirstWeighIn" classname="com.thelab.weight.WeightTest" time="0.149"/>
-  <testcase name="theChartUsesRoundNumbers" classname="com.thelab.weight.WeightTest" time="0.067"/>
-  <testcase name="aMissedDayCanBeFilledInLater" classname="com.thelab.weight.WeightTest" time="2.771"/>
-  <testcase name="monthsLight" classname="com.thelab.weight.WeightTest" time="1.515"/>
-  <testcase name="askClaudeSharesTheNumbersOnThePage" classname="com.thelab.weight.WeightTest" time="1.633"/>
+  <testcase name="aDeletedWeighInCanBeBroughtBack" classname="com.thelab.weight.WeightTest" time="19.725"/>
+  <testcase name="theFirstWeighInStartsTheTrendAndSettlesTheUnit" classname="com.thelab.weight.WeightTest" time="7.426"/>
+  <testcase name="monthsDark" classname="com.thelab.weight.WeightTest" time="2.325"/>
+  <testcase name="aDayLoggedFromAnotherTabMeanwhileIsCorrectedNotDoubled" classname="com.thelab.weight.WeightTest" time="2.983"/>
+  <testcase name="undoSurvivesAndroidClosingTheApp" classname="com.thelab.weight.WeightTest" time="2.403"/>
+  <testcase name="theTodayCardOpensTheNumberPadUntilTodayIsLogged" classname="com.thelab.weight.WeightTest" time="4.242"/>
+  <testcase name="theFirstDaysChartEndsToday" classname="com.thelab.weight.WeightTest" time="0.874"/>
+  <testcase name="monthsLargeText" classname="com.thelab.weight.WeightTest" time="2.632"/>
+  <testcase name="correctingKeepsTheTimeAndSavingUnchangedChangesNothing" classname="com.thelab.weight.WeightTest" time="4.779"/>
+  <testcase name="aSlipOfTheFingerIsQuestionedOnce" classname="com.thelab.weight.WeightTest" time="4.24"/>
+  <testcase name="damagedDataDoesNotCloseTheApp" classname="com.thelab.weight.WeightTest" time="0.085"/>
+  <testcase name="nothingToAskBeforeTheFirstWeighIn" classname="com.thelab.weight.WeightTest" time="0.145"/>
+  <testcase name="theChartUsesRoundNumbers" classname="com.thelab.weight.WeightTest" time="0.111"/>
+  <testcase name="aMissedDayCanBeFilledInLater" classname="com.thelab.weight.WeightTest" time="3.489"/>
+  <testcase name="monthsLight" classname="com.thelab.weight.WeightTest" time="1.828"/>
+  <testcase name="askClaudeSharesTheNumbersOnThePage" classname="com.thelab.weight.WeightTest" time="1.484"/>
   <system-out><![CDATA[Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
 ]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 ]]></system-err>
 </testsuite>
