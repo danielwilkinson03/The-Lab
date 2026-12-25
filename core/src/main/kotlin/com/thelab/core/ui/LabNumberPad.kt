@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -36,6 +37,8 @@ import java.math.BigDecimal
  * numbers on a page, pass the one that is selected. Put it in the `bottom` of a [LabScreen].
  *
  * @param step adds keys that raise and lower the number by this much, such as 2.5.
+ * @param stepDown when lowering goes by another amount than raising, such as on a rack with uneven gaps. With one of
+ *   the two `null`, that key is left out: there is nothing heavier or lighter.
  * @param action the large key's label, such as "Next" or "Log set".
  */
 @Composable
@@ -45,6 +48,7 @@ fun LabNumberPad(
     onAction: () -> Unit,
     modifier: Modifier = Modifier,
     step: BigDecimal? = null,
+    stepDown: BigDecimal? = step,
 ) {
     Row(modifier = modifier.fillMaxWidth().height(264.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Column(modifier = Modifier.weight(3f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -64,15 +68,16 @@ fun LabNumberPad(
             Key("Delete", Modifier.weight(1f), onClick = entry::backspace) {
                 Icon(painterResource(R.drawable.ic_backspace), contentDescription = null)
             }
-            if (step != null) {
-                val amount = step.plain()
+            val hasSteps = step != null || stepDown != null
+            if (hasSteps) {
                 val small = MaterialTheme.typography.titleMedium
-                TextKey("+$amount", Modifier.weight(1f), "Add $amount", small) { entry.step(step) }
-                TextKey("−$amount", Modifier.weight(1f), "Take off $amount", small) { entry.step(-step) }
+                // The other keys stay where they are when one of these is missing.
+                if (step == null) Spacer(Modifier.weight(1f)) else TextKey("+${step.plain()}", Modifier.weight(1f), "Add ${step.plain()}", small) { entry.step(step) }
+                if (stepDown == null) Spacer(Modifier.weight(1f)) else TextKey("−${stepDown.plain()}", Modifier.weight(1f), "Take off ${stepDown.plain()}", small) { entry.step(-stepDown) }
             }
             TextKey(
                 text = action,
-                modifier = Modifier.weight(if (step == null) 3f else 1f),
+                modifier = Modifier.weight(if (hasSteps) 1f else 3f),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
                 onClick = onAction,
