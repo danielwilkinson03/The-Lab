@@ -101,6 +101,17 @@ The editor (`program/EditProgram.kt`) is one screen with pages inside, so that n
 - **After a weight was changed halfway** to fit the day, all sets go on from one weight (`goOnFrom`): the one that was too heavy that day, or the heaviest that went well. One bad day is no reason to go down.
 - **What the gym has** decides the last step, through `loadsIn`. Moving to another gym during a workout works out again what the owner didn't change.
 
+## On hold
+While the owner is sick, traveling or swamped (`LIFE_PAUSE`, `core/data/LifePauses.kt`), the program holds its place. The switch is on Today, not in this module.
+
+- **Fixed weekdays:** nothing is planned on those days, so nothing is missed.
+- **Next in line:** the next workout stays the next one, and can still be started.
+- **A cycle of weeks** stands still for each calendar week with at least 4 days on hold, so that week is taken again. A week that was also a whole lighter week counts once.
+- **How lifts are going** starts over after a pause, so coming back weaker doesn't look like being stuck.
+- **What the app does by itself waits too:** a missed workout isn't asked about and those days don't count as missed, weekly sets don't change when this week or the last has a day on hold, and Next on Today doesn't bring up the program.
+- Easing back in goes by days without a workout, on hold or not: strength fades either way.
+- Workouts done anyway count as usual. Pass `standstill()`, which holds lighter weeks and pauses, to anything that asks which week a program is on.
+
 ## Lighter weeks
 The app only suggests one. The owner starts it, from the suggestion or from the program's page, and can end it any day. The code is in `core/data/LighterWeeks.kt` and `feature/workouts/lighter`.
 
@@ -117,8 +128,8 @@ The app only suggests one. The owner starts it, from the suggestion or from the 
 When a lift hasn't moved for weeks, the app offers one specific change to the program. The code is in `stuck/Stuck.kt`, and `stalledLifts` in `core/data/LighterWeeks.kt` finds the lifts. It is on the page for automatic changes as `STUCK_LIFTS`, with Ask me first and Off. It saves nothing new: a yes adds a version of the program, which Undo takes back.
 
 - **When:** at least 3 workouts and 14 days without beating the best one before them. It compares like a lighter week does, but with the best time and not with the last few steps. So it also finds a lift that goes a little up and down, or fails again at the weight it was built back up to.
-- **Not** right after a step down in weight or while building up from it, while holding on to all the reps, or when another place in the program goes up. In a cut, only a lift that got worse counts.
-- **A lighter week comes first.** While one is suggested, going on or planned, nothing is offered here.
+- **Not** right after a step down in weight or while building up from it, while holding on to all the reps, or when another place in the program goes up. In a cut, only a lift that got worse counts. Easier days, the way back after time off and lighter weeks are looked past.
+- **A lighter week comes first.** While one is suggested, going on or planned, nothing is offered here. The same goes for days on hold and easing back in.
 - **Other reps:** 8–12 becomes 5–8, for example, and low reps become 8–12. Exercises without a large helping muscle never go below 8. Only where every set has the same range, and the exercise is done with a weight.
 - **A close variation:** the first of `swapsFor` that isn't in the program yet. It comes first when other reps were tried in the last 12 weeks, unless the lift has a strength goal.
 - **Left alone:** exercises where the program names a weight or percentage, and those added on the spot.

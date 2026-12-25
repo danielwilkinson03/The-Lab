@@ -19,7 +19,9 @@ import com.thelab.core.data.EXERCISE_SETTINGS
 import com.thelab.core.data.ExerciseSettings
 import com.thelab.core.data.GOAL
 import com.thelab.core.data.Goal
+import com.thelab.core.data.LIFE_PAUSE
 import com.thelab.core.data.LabStore
+import com.thelab.core.data.LifePause
 import com.thelab.core.data.LiftGoal
 import com.thelab.core.data.PlannedExercise
 import com.thelab.core.data.PlannedSet
@@ -31,6 +33,7 @@ import com.thelab.core.data.automaticChanges
 import com.thelab.core.data.planLighterWeek
 import com.thelab.core.data.saveProgram
 import com.thelab.core.data.setMode
+import com.thelab.core.data.startLifePause
 import com.thelab.core.data.undoAutomatic
 import com.thelab.core.ui.LabTheme
 import com.thelab.testing.PIXEL_9_PRO
@@ -224,6 +227,10 @@ class StuckTest {
         }
         assertEquals("holding on in a cut is good", 0, news().lifts.size)
         runBlocking { store.edit { addVersion(GOAL, Goal(today, Goal.Phase.BULK, null, null)) } }
+        assertEquals(1, news().lifts.size)
+        runBlocking { store.edit { startLifePause(LifePause.Reason.TRAVELING, today) } }
+        assertEquals("on hold", 0, news().lifts.size)
+        runBlocking { store.edit { all(LIFE_PAUSE).forEach { delete(LIFE_PAUSE, it.id) } } }
         assertEquals(1, news().lifts.size)
         runBlocking { store.edit { planLighterWeek(today.plusDays(3), today) } }
         assertEquals("a lighter week comes first", 0, news().lifts.size)

@@ -27,6 +27,7 @@ import com.thelab.core.data.doWhenAsked
 import com.thelab.core.data.doneSets
 import com.thelab.core.data.easeBacks
 import com.thelab.core.data.liftTrends
+import com.thelab.core.data.lifePauses
 import com.thelab.core.data.lighterWeeks
 import com.thelab.core.data.modeOf
 import com.thelab.core.data.preferences
@@ -106,6 +107,7 @@ internal fun Reader.checkSets(today: LocalDate, library: ExerciseLibrary): SetCh
     if (program.weeks > 1) return blocked("Your program has several weeks that differ. It already says when there are more or fewer sets, so the app leaves them alone.")
     if (activeProgram(lastWeek)?.data?.programId != program.programId) return blocked("You started this program less than a full week ago. The first check comes after a whole week with it.")
     if (lighterWeeks().any { it.day <= thisWeek.plusDays(6) && it.lastDay >= lastWeek }) return blocked("Nothing changes around a lighter week.")
+    if (lifePauses().any { it.day <= today && (it.lastDay ?: today) >= lastWeek }) return blocked("Nothing changes around days on hold.")
     if (easeBacks().any { it.steps > 0 && it.day <= thisWeek.plusDays(6) && it.lastDay >= lastWeek }) return blocked("Nothing changes while you ease back in after time off.")
     if (checkLifts(today).suggestsLighterWeek && modeOf(LIGHTER_WEEKS) != AutoMode.OFF) return blocked("Several lifts are stuck at the same time. A lighter week comes first.")
     if (workoutInProgress() != null) return blocked("A workout is still going on. The check comes after it.")

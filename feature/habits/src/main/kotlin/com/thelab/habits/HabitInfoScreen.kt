@@ -94,10 +94,11 @@ internal fun HabitInfoScreen(key: HabitInfo, navigator: Navigator) {
         SaveFailed(saver)
         LabCard(title = if (habit.paused) "Paused" else habit.scheduleText) {
             if (habit.timesAWeek != null && !habit.paused) LabHint("${now.doneThisWeek} of ${habit.timesAWeek} done this week")
+            if (now.isOnHold && !habit.paused) LabHint("On hold until you're back. Nothing is missed until then.")
             habit.auto?.let { LabHint(it.explanation) }
             habit.goal?.let { LabHint("A day is done at ${it.withUnit(it.amount)}.") }
             saved.value!!.remindAt?.let {
-                if (isShown(HabitsFeature.REMINDERS) && !habit.paused) LabHint("Reminds you at ${it.text(LocalContext.current)} if it isn't done yet.")
+                if (isShown(HabitsFeature.REMINDERS) && !habit.paused && !now.isOnHold) LabHint("Reminds you at ${it.text(LocalContext.current)} if it isn't done yet.")
             }
             if (now.needsTarget) Text("You have no ${if (habit.auto == AutoTick.PROTEIN) "protein" else "calorie"} target yet. Set one in the Food tab.")
         }

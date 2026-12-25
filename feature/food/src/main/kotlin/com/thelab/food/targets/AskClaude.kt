@@ -26,6 +26,7 @@ internal fun askAbout(page: TargetsPage, today: LocalDate): String? {
         is TargetCheck.Update -> lines += "This week's update suggests, but I haven't accepted: ${check.new.everyDay.text()}. ${check.reason()}"
         is TargetCheck.OnTrack -> lines += "This week's update: $ON_TRACK"
         is TargetCheck.TooLittleData -> lines += "This week's update: $TOO_LITTLE_DATA"
+        TargetCheck.OnHold -> page.now?.let { lines += "Everything is on hold in the app now, so today's target is to hold my weight: ${it.nutrients.text()}. The rest applies again after that." }
         is TargetCheck.Later -> page.updated?.let { lines += "This week's update, applied by itself on ${it.data.day.text(today)}: ${it.data.title}. ${it.data.why}" }
         TargetCheck.NotSetUp, TargetCheck.Off -> Unit
     }

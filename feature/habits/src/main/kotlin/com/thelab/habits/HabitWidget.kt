@@ -56,7 +56,7 @@ internal object HabitWidgets {
         val forToday = habits.filter { it.isForToday }
         return when {
             habits.isEmpty() -> message(app, R.string.habit_widget_none)
-            forToday.isEmpty() -> message(app, R.string.habit_widget_nothing_today)
+            forToday.isEmpty() -> message(app, if (habits.any { it.isOnHold }) R.string.habit_widget_on_hold else R.string.habit_widget_nothing_today)
             else -> list(app, forToday)
         }
     }

@@ -60,7 +60,7 @@ internal fun HabitsScreen(navigator: Navigator) {
         if (isShown(HabitsFeature.REMINDERS) && active.any { it.habit.habitId in saved.value!!.withReminder }) RemindersBlockedCard()
         val (forToday, others) = active.partition { it.isForToday }
         LabCard(title = "Today") {
-            if (forToday.isEmpty()) LabHint(if (active.isEmpty()) "All your habits are paused." else "Nothing is planned for today.")
+            if (forToday.isEmpty()) LabHint(if (active.isEmpty()) "All your habits are paused." else active.nothingToday)
             Rows(forToday, saver, navigator)
         }
         if (isShown(HabitsFeature.REMINDERS)) ReminderMovesCard(saved.value!!.moves, saver, onRefused = { refused++ })
@@ -98,7 +98,7 @@ internal fun HabitsTodayCard(navigator: Navigator) {
         val forToday = habits.filter { it.isForToday }
         when {
             habits.isEmpty() -> LabHint("No habits yet. Tap to add one.")
-            forToday.isEmpty() -> LabHint("Nothing is planned for today.")
+            forToday.isEmpty() -> LabHint(habits.nothingToday)
             else -> Text(forToday.doneText(), style = MaterialTheme.typography.titleLarge)
         }
         SaveFailed(saver)

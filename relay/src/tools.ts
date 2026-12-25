@@ -779,6 +779,7 @@ function buildServer(env: Env) {
     'get_overview',
     'Overview',
     'Goal, current targets, recent food averages, weight trend, estimated calories burned and preferences. Start here. ' +
+      '"on_hold_since" under "lifting" means the owner has everything on hold from that day: habits and the program wait, and the app shows calories that hold their weight instead of "targets". Nothing missed in that time is a setback. ' +
       SHIFTS_EXPLAINED,
     {},
     (env, input) => getOverview(env, input),
@@ -854,7 +855,7 @@ function buildServer(env: Env) {
   add(
     'get_programs',
     'Programs, gyms and rules',
-    'The program the owner follows, set by set, with what comes next, the names of the others, and workouts planned for a single day. "lighter_week" is one going on or planned: half the sets, with the program unchanged. ' +
+    'The program the owner follows, set by set, with what comes next, the names of the others, and workouts planned for a single day. "lighter_week" is one going on or planned: half the sets, with the program unchanged. "on_hold_since" is there while the owner has everything on hold: the program waits in its place. ' +
       'Also what each gym can load, and what is set for single exercises: the max that percentages are taken of, rest, and the rule for the next weight.',
     { program_id: z.string().max(200).optional().describe('Shows this program instead of the one that is followed') },
     getPrograms,

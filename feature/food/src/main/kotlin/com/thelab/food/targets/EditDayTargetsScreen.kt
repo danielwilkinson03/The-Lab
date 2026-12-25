@@ -19,6 +19,7 @@ import com.thelab.core.data.Nutrient
 import com.thelab.core.data.Nutrients
 import com.thelab.core.data.TARGETS
 import com.thelab.core.data.Targets
+import com.thelab.core.data.lifePause
 import com.thelab.core.data.nutrientsFor
 import com.thelab.core.data.plannedTrainingDaysAWeek
 import com.thelab.core.data.proteinAndFatCal
@@ -49,6 +50,7 @@ private data class DaysBefore(
     val recent: Int?,
     /** When a planned phase brings targets of its own. */
     val nextTargets: LocalDate?,
+    val onHold: Boolean,
 )
 
 /** Separate targets for training and rest days. The average day that the weekly update works with follows from them. */
@@ -62,6 +64,7 @@ internal fun EditDayTargetsScreen(navigator: Navigator) {
             planned = plannedTrainingDaysAWeek(today),
             recent = recentTrainingDaysAWeek(today),
             nextTargets = all(TARGETS).map { it.data.effectiveFrom }.filter { it > today }.minOrNull(),
+            onHold = lifePause() != null,
         )
     }
     val before = saved.value
@@ -177,6 +180,7 @@ private fun EditDayTargetsForm(old: Targets, before: DaysBefore, today: LocalDat
             )
         },
     ) {
+        if (before.onHold) LabHint(CALORIES_ON_HOLD)
         Day("Training day", training)
         Day("Rest day", rest)
         Field("Training days a week", daysAWeek, null)

@@ -272,6 +272,21 @@ def check_copies(saved):
     print(f"OK: automatic backups from {len(names)} days are kept, and the newest has all {len(in_copy):,} records")
 
 
+def check_history(past):
+    """Everything that was restored must still be there, exactly as it was. Closes the app, and answers with all that is saved."""
+    saved, _ = saved_on_phone(with_settings=False)
+    problems = []
+    for kind, record_id, data, *_ in past:
+        if kind == "habit_reminder":
+            data = data | {"time": "07:10"}  # the better time that was accepted
+        now = saved.get((kind, record_id))
+        problems += compare({(kind, record_id): {"json": data}}, {(kind, record_id): now} if now else {})
+    if problems:
+        raise SystemExit(f"FAILED: {len(problems)} records were lost or changed:\n" + "\n".join(problems[:20]))
+    print(f"OK: all {len(past):,} restored records are as they were, but for the reminder that was moved")
+    return saved
+
+
 def quick_add(kcal):
     tap(wait_for("food can be added", lowest("Add food")))
     tap(wait_for("quick add is offered", lowest("Quick add")))
@@ -558,18 +573,37 @@ def main(apk, folder):
     wait_for("the food is logged", lowest("Done"))
     back_up()
 
-    # Everything that was restored must still be there, exactly as it was.
-    saved, _ = saved_on_phone(with_settings=False)
-    problems = []
-    for kind, record_id, data, *_ in past:
-        if kind == "habit_reminder":
-            data = data | {"time": "07:10"}  # the better time that was accepted
-        now = saved.get((kind, record_id))
-        problems += compare({(kind, record_id): {"json": data}}, {(kind, record_id): now} if now else {})
-    if problems:
-        raise SystemExit(f"FAILED: {len(problems)} records were lost or changed:\n" + "\n".join(problems[:20]))
-    print(f"OK: all {len(past):,} restored records are as they were, but for the reminder that was moved")
-    check_copies(saved)
+    check_copies(check_history(past))
+
+    # Swamped from Monday, and back on Tuesday. Everything waits, and then goes on as it was.
+    open_app()
+    wait_for("Today opens", highest_is("Today"))
+    tap(scroll_down_to("everything can be put on hold", lowest("Sick, traveling or swamped?")))
+    wait_for("the page opens", highest_is("On hold"))
+    picture("before-hold")
+    tap(wait_for("a reason can be chosen", lowest("I'm swamped")))
+    wait_for("everything is on hold", has("Since today"))
+    set_clock(monday + datetime.timedelta(days=1), "07:30")
+    adb("shell", "am", "force-stop", PACKAGE)
+    open_app()
+    wait_for("it is still on hold the next day", has("day 2"))
+    picture("on-hold")
+    open_tab("Habits", has("on hold until you're back"))
+    picture("on-hold-habits")
+    open_tab("Food", has("On hold"))
+    picture("on-hold-food")
+    open_tab("Today", lowest("I'm back"))
+    tap(lowest("I'm back")(screen()))
+    # A rest day, with a little less for the big day on Saturday.
+    scroll_down_to("Tuesday has its own targets again", has("2,450 kcal left"))
+    picture("back")
+    open_tab("Habits", has("strength"))
+    if has("on hold")(screen()):
+        raise SystemExit("FAILED: the habits are still on hold")
+    pauses = [fields["json"] for (kind, _), fields in check_history(past).items() if kind == "life_pause"]
+    if [(pause["day"], pause["last_day"]) for pause in pauses] != [(str(monday), str(monday))]:
+        raise SystemExit(f"FAILED: Monday should be the one day on hold, not {pauses}")
+    print("OK: a day on hold passes, and everything goes on as it was")
 
     # Over two weeks later: Friday's workout is still open, and the next one can start lighter.
     set_clock(monday + datetime.timedelta(days=17), "17:00")

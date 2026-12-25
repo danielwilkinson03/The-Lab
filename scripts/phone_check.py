@@ -828,7 +828,7 @@ def main(apk, folder):
 
     def habit_outside_steps():
         """Ticks a habit on the Home Screen and another from its reminder, each time with the app closed.
-        Keep this last: it changes the phone's clock."""
+        Keep this near the end: it changes the phone's clock."""
         def on_home_screen(words):
             """The launcher puts a new widget on the next page when the first is full."""
             def look(_):
@@ -912,6 +912,20 @@ def main(apk, folder):
         adb("shell", "input", "keyevent", "KEYCODE_HOME")
         wait_for("the widget shows the tick from the reminder", on_home_screen("Read, done"))
         print("OK: a habit can be ticked from its reminder without opening the app")
+
+    def life_pause_steps():
+        """Puts everything on hold, from Today."""
+        adb("shell", "am", "force-stop", PACKAGE)
+        adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
+        wait_for("Today opens", highest_is("Today"))
+        tap(scroll_down_to("everything can be put on hold", lowest("Sick, traveling or swamped?")))
+        wait_for("its page opens", highest_is("On hold"))
+        tap(wait_for("a reason can be chosen", lowest("I'm traveling")))
+        wait_for("everything is on hold", has("Since today"))
+        save_picture(pictures / "phone-on-hold.png")
+        tap(wait_for("the Habits tab is visible", lowest("Habits")))
+        wait_for("the habits are on hold too", has("on hold until you're back"))
+        print("OK: everything can be put on hold")
 
     def described(label):
         return lambda _: lowest(label)(screen("content-desc"))
@@ -1040,6 +1054,8 @@ def main(apk, folder):
     shortcut_steps()
     big_day_steps()
     habit_outside_steps()
+    # Last, because it changes every tab. It stays on: ending it on its first day leaves nothing to compare.
+    life_pause_steps()
     if adb("logcat", "-d", "-b", "crash").strip():
         raise SystemExit("FAILED: the app crashed.\n" + adb("logcat", "-d", "-b", "crash"))
 

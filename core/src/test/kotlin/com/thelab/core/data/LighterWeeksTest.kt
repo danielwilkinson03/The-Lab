@@ -155,6 +155,9 @@ class LighterWeeksTest {
         assertEquals("better last time", 0, stalled(at(80.0, 9, 9), at(80.0, 9, 9), at(80.0, 9, 8), at(80.0, 9, 9), at(80.0, 10, 9)).size)
         assertEquals("just backed off", 0, stalled(at(80.0, 9, 8), at(80.0, 9, 8), at(80.0, 8, 8), at(75.0, 9, 9)).size)
         assertEquals("building up again", 0, stalled(at(80.0, 9, 8), at(80.0, 8, 8), at(75.0, 8, 8), at(75.0, 9, 9)).size)
+        assertEquals(1, stalled(*Array(5) { at(80.0, 9, 9) }).size)
+        edit { all(WORKOUT).forEach { change(WORKOUT, it.id, it.data.copy(easier = it.data.day < monday.minusDays(8))) } }
+        assertEquals("easier days say nothing", 0, read { stalledLifts(monday) }.size)
         assertEquals("holding on to all the reps", 0, stalled(*Array(5) { at(80.0, 12, 12) }).size)
     }
 
@@ -231,10 +234,10 @@ class LighterWeeksTest {
         val lighter = read { lighterWeeks() }
         for (week in 1..3) for (later in 0L..5L) {
             val on = monday.plusWeeks(later).plusDays(2)
-            assertEquals(week, program.withWeekNow(week, on, WeekStart.MONDAY, lighter).weekOn(on, WeekStart.MONDAY, lighter))
+            assertEquals(week, program.withWeekNow(week, on, WeekStart.MONDAY, Standstill(lighter, emptyList())).weekOn(on, WeekStart.MONDAY, Standstill(lighter, emptyList())))
         }
         val early = lighter.map { it.copy(lastDay = it.day.plusDays(3)) }
-        assertEquals("one that was ended early moves nothing", 3, program.weekOn(monday.plusWeeks(2), WeekStart.MONDAY, early))
-        assertEquals("one from before the cycle doesn't count", 2, program.copy(cycleStart = monday.plusWeeks(2)).weekOn(monday.plusWeeks(3), WeekStart.MONDAY, lighter))
+        assertEquals("one that was ended early moves nothing", 3, program.weekOn(monday.plusWeeks(2), WeekStart.MONDAY, Standstill(early, emptyList())))
+        assertEquals("one from before the cycle doesn't count", 2, program.copy(cycleStart = monday.plusWeeks(2)).weekOn(monday.plusWeeks(3), WeekStart.MONDAY, Standstill(lighter, emptyList())))
     }
 }

@@ -21,6 +21,8 @@ import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.activeProgram
 import com.thelab.core.data.automaticChanges
 import com.thelab.core.data.doWhenAsked
+import com.thelab.core.data.easeBack
+import com.thelab.core.data.lifePause
 import com.thelab.core.data.lighterWeek
 import com.thelab.core.data.modeOf
 import com.thelab.core.data.preferences
@@ -81,14 +83,15 @@ internal data class AllStuck(val lifts: List<StuckNews>, val justChanged: PastCh
 
 /**
  * Every lift to bring up, with what to do about it. None when the owner turned it off, or while a lighter week is going on
- * or planned: that comes first.
+ * or planned: that comes first. It also waits while everything is on hold, and on the way back after time off.
  */
 internal fun Reader.stuckNews(today: LocalDate, now: OffsetDateTime, library: ExerciseLibrary): AllStuck {
     val changes = automaticChanges(today, 20, STUCK_LIFTS)
     val justChanged = changes.firstOrNull { it.data.day == today && it.canUndo }
     val unit = preferences().weightUnit
     val program = activeProgram(today)?.data
-    if (program == null || modeOf(STUCK_LIFTS) == AutoMode.OFF || lighterWeek(today) != null) return AllStuck(emptyList(), justChanged, unit)
+    val waits = lighterWeek(today) != null || easeBack(today) != null || lifePause() != null
+    if (program == null || modeOf(STUCK_LIFTS) == AutoMode.OFF || waits) return AllStuck(emptyList(), justChanged, unit)
     val undone = changes.filter { change -> change.data.undoneAt?.let { it.toLocalDate() > today.minusDays(QUIET_DAYS) } == true }.map { it.data.title }
     val cutting = inForce(GOAL, today)?.data?.phase == Goal.Phase.CUT
     val lifts = stalledLifts(today)

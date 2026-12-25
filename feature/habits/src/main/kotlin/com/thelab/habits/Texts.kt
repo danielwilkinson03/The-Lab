@@ -38,6 +38,9 @@ internal fun HabitNow.summary(withStrength: Boolean): String = listOfNotNull(
     if (withStrength) "strength $strength%" else null,
 ).joinToString(" · ")
 
+/** In place of today's list. */
+internal val List<HabitNow>.nothingToday get() = if (any { it.isOnHold }) "Your habits are on hold until you're back." else "Nothing is planned for today."
+
 /** Such as "2 of 5 done", for the habits on today's list. */
 internal fun List<HabitNow>.doneText() = "${count { it.isDoneToday }} of $size done"
 

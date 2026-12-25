@@ -127,9 +127,10 @@ internal fun liftingTests(workouts: List<Workout>, lighter: List<LighterWeek>, e
     return tests
 }
 
-/** Whether it was done, or `null` on a day it was paused, didn't exist yet or ticked itself. */
+/** Whether it was done, or `null` on a day it was paused or on hold, didn't exist yet or ticked itself. */
 private fun HabitNow.sideOn(day: LocalDate): Boolean? = when {
     day in done -> true
+    pauses.cover(day) -> null
     versions.lastOrNull { it.effectiveFrom <= day }?.let { !it.paused && it.auto == null } == true -> false
     else -> null
 }

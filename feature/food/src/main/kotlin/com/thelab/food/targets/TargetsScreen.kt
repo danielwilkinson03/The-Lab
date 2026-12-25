@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.thelab.core.Navigator
 import com.thelab.core.data.BurnedCheck
 import com.thelab.core.data.DayTargets
+import com.thelab.core.data.DayType
 import com.thelab.core.data.Editor
 import com.thelab.core.data.GOAL
 import com.thelab.core.data.Goal
@@ -54,9 +55,9 @@ import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
-import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.OffsetDateTime
+import kotlinx.coroutines.launch
 
 internal data class TargetsPage(
     val preferences: Preferences,
@@ -198,6 +199,7 @@ private fun CheckCard(page: TargetsPage, today: LocalDate, save: Save) {
                 modifier = Modifier.padding(top = 8.dp),
             )
         }
+        TargetCheck.OnHold -> LabCard(title = "This week's update") { LabHint(ON_HOLD) }
         is TargetCheck.OnTrack -> LabCard(title = "This week's update") { LabHint(ON_TRACK) }
         is TargetCheck.TooLittleData -> LabCard(title = "This week's update") {
             LabHint(TOO_LITTLE_DATA)
@@ -221,6 +223,7 @@ private fun TodaysTargetsCard(targets: Targets, now: DayTargets?, today: LocalDa
     LabCard(title = "Daily targets") {
         now?.notes(isToday = true)?.forEach { LabHint(it) }
         TargetNumbers(now?.nutrients ?: targets.everyDay)
+        if (now?.type == DayType.ON_HOLD) LabHint("Once you're back: ${targets.everyDay.text()}")
         targets.extras().forEach { LabHint(it) }
         LabHint("Since ${targets.effectiveFrom.text(today)}")
         val daysShown = isShown(DAY_TARGETS_PART)
