@@ -620,7 +620,7 @@ def main(apk, folder):
         adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
         tap(wait_for("the settings button is visible", described("Settings")))
         wait_for("Settings opens", highest_is("Settings"))
-        tap(wait_for("the Habits switch is visible", highest("Habits")))
+        tap(scroll_down_to("the Habits switch is visible", highest("Habits")))
         wait_for("the Habits tab is back", lambda _: habits_count() > 1)
         scroll_to("bottom")
         tap(wait_for("the habits widget can be added", lowest("Add the habits widget")))
