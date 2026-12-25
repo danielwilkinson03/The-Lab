@@ -24,6 +24,8 @@ import com.thelab.weight.changeOrWhyNot
 import com.thelab.weight.changes
 import com.thelab.weight.text
 import com.thelab.workouts.WorkoutsFeature
+import com.thelab.workouts.history.ESTIMATED_MAX_PART
+import com.thelab.workouts.history.WEEKLY_SETS_PART
 import com.thelab.workouts.library.label
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -38,8 +40,8 @@ internal class Shown(visibility: FeatureVisibility) {
     val targets = food && visibility.isShown(TARGETS_PART.id)
     val weight = visibility.isShown(WeightFeature.id)
     val workouts = visibility.isShown(WorkoutsFeature.id)
-    val weeklySets = visibility.isShown("workouts.weekly_sets")
-    val estimatedMax = visibility.isShown("workouts.estimated_max")
+    val weeklySets = visibility.isShown(WEEKLY_SETS_PART.id)
+    val estimatedMax = visibility.isShown(ESTIMATED_MAX_PART.id)
     val habits = visibility.isShown(HabitsFeature.id)
     val strength = visibility.isShown(HabitsFeature.STRENGTH.id)
 }

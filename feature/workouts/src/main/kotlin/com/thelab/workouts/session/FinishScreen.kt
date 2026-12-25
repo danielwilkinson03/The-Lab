@@ -13,11 +13,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.thelab.core.Navigator
+import com.thelab.core.data.Best
 import com.thelab.core.data.Record
 import com.thelab.core.data.WORKOUT
+import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.Workout
 import com.thelab.core.data.doneSets
 import com.thelab.core.data.goesOn
+import com.thelab.core.data.newRecords
+import com.thelab.core.data.preferences
+import com.thelab.core.isShown
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
@@ -28,8 +33,11 @@ import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
 import com.thelab.workouts.DoWorkout
+import com.thelab.workouts.history.ESTIMATED_MAX_PART
+import com.thelab.workouts.history.Line
+import com.thelab.workouts.history.recordText
 
-private class Ending(val workout: Record<Workout>?, val changes: List<ProgramChange>)
+private class Ending(val workout: Record<Workout>?, val changes: List<ProgramChange>, val records: Map<String, List<Best>>, val unit: WeightUnit)
 
 /** Sums up a workout, asks what to keep in the program, and ends it. */
 @Composable
@@ -39,7 +47,7 @@ internal fun FinishScreen(key: FinishWorkout, navigator: Navigator) {
     val id = key.workoutId
     val saved = rememberSaved(id, today) {
         val workout = get(WORKOUT, id)
-        Ending(workout, workout?.let { programChanges(it.data, today) }.orEmpty())
+        Ending(workout, workout?.let { programChanges(it.data, today) }.orEmpty(), workout?.let { newRecords(id, it.data) }.orEmpty(), preferences().weightUnit)
     }
 
     fun leave() {
@@ -88,6 +96,15 @@ internal fun FinishScreen(key: FinishWorkout, navigator: Navigator) {
             val skipped = workout.exercises.sumOf { exercise -> exercise.sets.count { it.doneAt == null && !it.type.goesOn } }
             if (!done) LabHint("No set is ticked off yet, so there is nothing to finish. Go back to log one, or delete this workout.")
             else if (skipped > 0) LabHint(if (skipped == 1) "1 set wasn't done and won't count." else "$skipped sets weren't done and won't count.")
+        }
+        val records = saved.value!!.records.mapValues { (_, bests) -> bests.filter { it != Best.ESTIMATED_MAX || isShown(ESTIMATED_MAX_PART) } }
+        if (records.values.any { it.isNotEmpty() }) {
+            LabCard(title = "New records") {
+                for ((exercise, set) in workout.doneSets) for (best in records[set.id].orEmpty()) {
+                    val tracking = exercise.exercise.tracking
+                    Line(exercise.exercise.name, set.text(tracking, saved.value!!.unit), hint = best.recordText(tracking, set).replaceFirstChar(Char::uppercase))
+                }
+            }
         }
         if (done && changes.isNotEmpty()) {
             LabCard(title = "Keep for next time?") {
