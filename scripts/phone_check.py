@@ -215,8 +215,8 @@ def main(apk, folder):
         def button_named(description):
             return lambda _: next((item for item in screen("content-desc") if item[0] == description), None)
 
-        def type_and_log(number):
-            for key in [*number, "Log"]:
+        def type_and_log(number, action="Log"):
+            for key in [*number, action]:
                 tap(wait_for(f"the {key} key is visible", button_named(key)))
 
         tap(wait_for("the Food tab is visible", lowest("Food")))
@@ -240,6 +240,18 @@ def main(apk, folder):
         wait_for("the log shows both", lambda found: has("540 kcal")(found) and has("Chicken breast")(found))
         save_picture(pictures / "phone-food-logged.png")
         print("OK: a food can be searched for and logged")
+
+        tap(wait_for("the next day can be opened", button_named("Day after")))
+        wait_for("tomorrow is empty", has("Nothing planned yet"))
+        tap(wait_for("food can be planned", lowest("Plan food")))
+        tap(wait_for("quick add is offered for the plan", lowest("Quick add")))
+        type_and_log("321", "Plan")
+        tap(wait_for("planning goes back", lowest("Done")))
+        wait_for("the plan shows it", lambda found: has(", planned")(found) and has("321 kcal")(found))
+        save_picture(pictures / "phone-food-planned.png")
+        tap(wait_for("today can be opened again", button_named("Day before")))
+        wait_for("today's log is unchanged", lambda found: has("540 kcal")(found) and not has("321 kcal")(found))
+        print("OK: food can be planned for tomorrow without counting as eaten")
 
         tap(wait_for("Claude can be asked", button_named("Ask Claude")))
         wait_for("the text to share shows first", has("This is everything that gets shared"))

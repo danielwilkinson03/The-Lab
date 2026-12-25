@@ -45,6 +45,7 @@ Covers food, weight, goals, workouts and habits. Habits travel in a way of their
 
 - **`energy_cal` is small calories: 1 kcal is 1,000.** The `_mg` fields are thousandths of a gram.
 - The app also saves `food_id` with a `food_entry`, to find the food again. It stays on the phone: leave it out of a sync.
+- Food that is only planned (`planned_food`) stays on the phone, so Claude never mistakes it for eaten.
 - A `food_entry` carries its own copy of the nutrition for the amount eaten.
 - `name`, `brand` and `unit` can be any length. The relay strips invisible characters and shortens them to 100, 60 and 30.
 - Limits: dates from 2000 to 2099, weights above 0 and up to 1,000,000 g, other whole numbers from 0 to 100,000,000, `amount` from 0 to 1,000,000, `weekly_change_g` from -10,000 to 10,000. The app must not save anything outside them, because one refused record holds up the whole sync.
