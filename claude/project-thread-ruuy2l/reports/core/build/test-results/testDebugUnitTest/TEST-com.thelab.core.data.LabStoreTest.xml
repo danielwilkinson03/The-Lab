@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.core.data.LabStoreTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-25T07:26:07.889Z" hostname="runnervmdxvd2" time="2.923">
+<testsuite name="com.thelab.core.data.LabStoreTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-25T08:03:39.129Z" hostname="runnervmdxvd2" time="2.706">
   <properties/>
-  <testcase name="aDeletedEntryCanBePutBack" classname="com.thelab.core.data.LabStoreTest" time="0.129"/>
-  <testcase name="importingTwiceAddsNoDuplicatesAndDoesNotBringBackDeletedEntries" classname="com.thelab.core.data.LabStoreTest" time="0.142"/>
+  <testcase name="aDeletedEntryCanBePutBack" classname="com.thelab.core.data.LabStoreTest" time="0.123"/>
+  <testcase name="importingTwiceAddsNoDuplicatesAndDoesNotBringBackDeletedEntries" classname="com.thelab.core.data.LabStoreTest" time="0.122"/>
   <testcase name="savingTheSameThingAgainIsNotAChange" classname="com.thelab.core.data.LabStoreTest" time="0.15"/>
-  <testcase name="screensHearAboutEverySave" classname="com.thelab.core.data.LabStoreTest" time="0.245"/>
-  <testcase name="approvingAProposalAndItsChangeAreSavedTogether" classname="com.thelab.core.data.LabStoreTest" time="0.142"/>
-  <testcase name="eachSaveRaisesTheChangeNumberOnceAndDeletingLeavesAMarker" classname="com.thelab.core.data.LabStoreTest" time="0.134"/>
-  <testcase name="aDamagedFileIsNeverDeleted" classname="com.thelab.core.data.LabStoreTest" time="0.097"/>
-  <testcase name="aSaveFinishesEvenIfTheScreenCloses" classname="com.thelab.core.data.LabStoreTest" time="0.091"/>
-  <testcase name="switchingPhaseKeepsWhatAppliedBefore" classname="com.thelab.core.data.LabStoreTest" time="0.127"/>
-  <testcase name="onlyAPhaseThatHasNotStartedCanBeCancelled" classname="com.thelab.core.data.LabStoreTest" time="0.095"/>
-  <testcase name="manySavesAtOnceAllArrive" classname="com.thelab.core.data.LabStoreTest" time="0.988"/>
-  <testcase name="aFailedSaveChangesNothing" classname="com.thelab.core.data.LabStoreTest" time="0.108"/>
-  <testcase name="timesKeepTheirOffsetAndNeverUseZ" classname="com.thelab.core.data.LabStoreTest" time="0.137"/>
-  <testcase name="savedDataIsThereAfterTheAppRestarts" classname="com.thelab.core.data.LabStoreTest" time="0.131"/>
-  <testcase name="valuesTheRelayWouldRefuseAreNeverSaved" classname="com.thelab.core.data.LabStoreTest" time="0.139"/>
+  <testcase name="screensHearAboutEverySave" classname="com.thelab.core.data.LabStoreTest" time="0.18"/>
+  <testcase name="approvingAProposalAndItsChangeAreSavedTogether" classname="com.thelab.core.data.LabStoreTest" time="0.15"/>
+  <testcase name="eachSaveRaisesTheChangeNumberOnceAndDeletingLeavesAMarker" classname="com.thelab.core.data.LabStoreTest" time="0.125"/>
+  <testcase name="aDamagedFileIsNeverDeleted" classname="com.thelab.core.data.LabStoreTest" time="0.105"/>
+  <testcase name="aSaveFinishesEvenIfTheScreenCloses" classname="com.thelab.core.data.LabStoreTest" time="0.09"/>
+  <testcase name="switchingPhaseKeepsWhatAppliedBefore" classname="com.thelab.core.data.LabStoreTest" time="0.115"/>
+  <testcase name="onlyAPhaseThatHasNotStartedCanBeCancelled" classname="com.thelab.core.data.LabStoreTest" time="0.097"/>
+  <testcase name="manySavesAtOnceAllArrive" classname="com.thelab.core.data.LabStoreTest" time="0.985"/>
+  <testcase name="aFailedSaveChangesNothing" classname="com.thelab.core.data.LabStoreTest" time="0.107"/>
+  <testcase name="timesKeepTheirOffsetAndNeverUseZ" classname="com.thelab.core.data.LabStoreTest" time="0.105"/>
+  <testcase name="savedDataIsThereAfterTheAppRestarts" classname="com.thelab.core.data.LabStoreTest" time="0.119"/>
+  <testcase name="valuesTheRelayWouldRefuseAreNeverSaved" classname="com.thelab.core.data.LabStoreTest" time="0.108"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

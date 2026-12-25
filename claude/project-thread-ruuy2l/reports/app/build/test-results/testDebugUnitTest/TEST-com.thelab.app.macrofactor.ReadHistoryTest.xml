@@ -1,19 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.macrofactor.ReadHistoryTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-25T07:28:13.946Z" hostname="runnervmdxvd2" time="0.519">
+<testsuite name="com.thelab.app.macrofactor.ReadHistoryTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-25T08:05:39.111Z" hostname="runnervmdxvd2" time="0.51">
   <properties/>
-  <testcase name="turnsOfASupersetComeTogether" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.048"/>
-  <testcase name="asksForTheUnitWhenThereIsNone" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.044"/>
-  <testcase name="readsLengths" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.047"/>
+  <testcase name="turnsOfASupersetComeTogether" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.041"/>
+  <testcase name="asksForTheUnitWhenThereIsNone" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.041"/>
+  <testcase name="readsLengths" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.035"/>
   <testcase name="readsWorkouts" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.033"/>
-  <testcase name="readsFood" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.032"/>
-  <testcase name="oneSheetCanHaveWeightAndDailyTotals" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.038"/>
-  <testcase name="readsWeight" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.029"/>
-  <testcase name="plansAndEstimatesAreNotHistory" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.033"/>
-  <testcase name="badRowsAreReportedAndTheRestIsRead" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.029"/>
-  <testcase name="datesWithSlashesAreOnlyReadWhenTheyAreClear" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.035"/>
-  <testcase name="mergedCellsGoOnFromTheRowAbove" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.046"/>
-  <testcase name="otherFilesAreRefused" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.035"/>
-  <testcase name="readsCsvWithQuotesAndOtherWaysToWriteThings" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.051"/>
+  <testcase name="readsExercisesTheOwnerMade" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.032"/>
+  <testcase name="readsFood" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.035"/>
+  <testcase name="oneSheetCanHaveWeightAndDailyTotals" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.031"/>
+  <testcase name="readsWeight" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.031"/>
+  <testcase name="plansAndEstimatesAreNotHistory" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.032"/>
+  <testcase name="badRowsAreReportedAndTheRestIsRead" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.03"/>
+  <testcase name="datesWithSlashesAreOnlyReadWhenTheyAreClear" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.031"/>
+  <testcase name="mergedCellsGoOnFromTheRowAbove" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.05"/>
+  <testcase name="otherFilesAreRefused" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.046"/>
+  <testcase name="readsCsvWithQuotesAndOtherWaysToWriteThings" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.03"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
