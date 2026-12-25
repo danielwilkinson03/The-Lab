@@ -1,0 +1,94 @@
+package com.thelab.core.ui
+
+import android.content.Context
+import android.content.Intent
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import com.thelab.core.FeaturePart
+import com.thelab.core.R
+import com.thelab.core.isShown
+import java.text.Normalizer
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+/** One switch for the button on every screen. It belongs to no tab, so Settings lists it by itself. */
+val ASK_CLAUDE_PART = FeaturePart("claude.ask", "Ask Claude button", "Shares a page's numbers with Claude, once you've seen the text")
+
+/**
+ * Goes in the `actions` of a [LabScreen]. Shows [text] and shares it with an app the owner picks. Nothing leaves the
+ * phone before that.
+ *
+ * @param text the page's numbers in words, made with [askClaudeText] from the same functions as the page itself, so
+ * that the two always match. `null` while there is nothing to share, which leaves the button out.
+ */
+@Composable
+fun AskClaudeButton(text: String?) {
+    if (text == null || !isShown(ASK_CLAUDE_PART)) return
+    var open by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    LabIconButton(R.drawable.ic_ask_claude, "Ask Claude") { open = true }
+    if (!open) return
+    AlertDialog(
+        onDismissRequest = { open = false },
+        title = { Text("Ask Claude") },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                LabHint("This is everything that gets shared. Tap Share, pick Claude, then type your question there.")
+                Surface(color = MaterialTheme.colorScheme.surfaceContainerLowest, shape = MaterialTheme.shapes.medium) {
+                    Text(text, Modifier.fillMaxWidth().padding(12.dp), style = MaterialTheme.typography.bodyMedium)
+                }
+                LabHint("To keep your chats out of AI training, turn off \"Help improve our AI models\" in Claude's settings.")
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                open = false
+                context.share(text)
+            }) { Text("Share") }
+        },
+        dismissButton = { TextButton(onClick = { open = false }) { Text("Cancel") } },
+    )
+}
+
+private fun Context.share(text: String) =
+    startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
+
+/** What goes to Claude: where the numbers come from, then [lines]. A `null` line is left out. */
+fun askClaudeText(vararg lines: String?): String =
+    (listOf("From The Lab, the app I track my food, weight, workouts and habits in. These are the numbers for my question.", "") + lines.filterNotNull())
+        .joinToString("\n")
+
+/** Such as "Sat, Apr 5, 2031". Claude may read it on another day, so "today" is not enough. */
+fun LocalDate.inFull(): String = format(DateTimeFormatter.ofPattern("EEE, MMM d, yyyy", Locale.US))
+
+/**
+ * A name from a food database or from typing, as one short line. It could hold text aimed at Claude, so it gets the
+ * same cleaning as in the relay's `cleanText`.
+ */
+fun String.asName(most: Int): String {
+    val clean = Normalizer.normalize(this, Normalizer.Form.NFC)
+        .replace(HIDDEN) { if (it.value.any { char -> char.isWhitespace() }) " " else "" }
+        .trim()
+    return if (clean.codePointCount(0, clean.length) <= most) clean else clean.substring(0, clean.offsetByCodePoints(0, most)).trim()
+}
+
+/** Everything invisible, and every kind of space and line break. */
+private val HIDDEN = Regex("[\\p{C}\\p{Z}]+")

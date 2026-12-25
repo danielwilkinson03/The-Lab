@@ -1,7 +1,7 @@
 # The Lab
 Wellness and self-improvement app for diet and macro tracking, weightlifting, and habit-building. Native Android app; the test device is a Pixel 9 Pro. No other platform for now.
 
-Five tabs so far. Food can be logged: search (USDA foods, kept on the phone), barcode scanning, usual foods and meals, custom foods, recipes, quick add, copying and undo. Today shows what's left to eat, and so does a Home Screen widget. Bulk, cut and maintain phases set weekly targets. Weight works: weigh-ins, trend and chart. The Workouts tab has the exercise library, programs (any split, order and set scheme), and the history, records and weekly sets of finished workouts; doing a workout is not built yet. The Habits tab is a placeholder. Storage, backup, restore and the sync to Claude's relay are built, but the relay is not online.
+Five tabs so far. Food can be logged: search (USDA foods, kept on the phone), barcode scanning, usual foods and meals, custom foods, recipes, quick add, copying and undo. Today shows what's left to eat, and so does a Home Screen widget. Bulk, cut and maintain phases set weekly targets. Weight works: weigh-ins, trend and chart. The Workouts tab has the exercise library, programs (any split, order and set scheme), the workout screen, where one tap logs a set, and the history, records and weekly sets of finished workouts. Habits work: check-off, schedules, a strength score, and habits that tick themselves. Habit reminders and a habit widget are not built yet. Storage, backup, restore and the sync to Claude's relay are built, but the relay is not online.
 
 Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 
@@ -18,6 +18,7 @@ Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 ## Layout
 - `app/`: the frame around everything: the tab bar, the Today and Settings screens, the inbox for Claude's suggestions, and the list of features in `MainActivity.kt`.
 - `core/`: what features share. `LabFeature` is the contract for a tab; `data/` holds everything the owner logs, and the sums shared by screens and Claude; `ui/` has the theme and the shared page, card, buttons, switch row, choice row, chips, progress bar, chart and number pad, plus `rememberSaved` for reading saved data in a screen and `confirmLeaving` for forms. Build screens from these; `SampleScreensTest` shows them in use. Macro colors come from `LabTheme.macros`.
+- `AskClaudeButton` (in `core/`) shares a page's numbers with Claude. Give every new main screen one, and build its text from the same functions as the page.
 - `claude/`: the sync to the owner's relay and the Claude connection screen. `ClaudeSync` does the work, `Outgoing.kt` lists every field that may leave the phone, and `SyncJob` runs it in the background.
 - `core-testing/`: test helpers, including `saveScreenshot` and the Pixel 9 Pro screen size.
 - `feature/food`, `feature/weight`, `feature/workouts`, `feature/habits`: one module per tab. In `feature/food`, `library/` finds foods, `custom/` holds the owner's own foods and recipes, `log/` saves and shows what was eaten, and `today/` works out what's left for the Today screen and the widget; open its screens with the keys in `FoodScreens.kt` and `MyFoods.kt`, and make every change to the log through `FoodLog`, which gives each one an Undo. In `feature/workouts` each piece has its own package. Features never depend on each other, so each can be built in its own branch.
@@ -29,6 +30,7 @@ Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 - `docs/SAVED_DATA.md`: how to save and read data, and the steps for changing what is saved. Read before any feature that logs or shows something.
 - `docs/FOOD_DATA.md`: where food numbers come from and how to refresh them. Read before changing food search, barcode lookup or the food database.
 - `docs/WORKOUTS.md`: how the lifting pieces fit together, what they save, and the exercise list. Read before any lifting work.
+- `docs/HABITS.md`: how habits are saved, scored and ticked automatically. Read before any habit work.
 - `docs/SYNC_FORMAT.md`: the exact records, units and rounding shared by the app and the relay. Read before building saved data or sync, or changing how a number is worked out.
 - `relay/`: the small private server Claude reads from. `fixtures/` holds made-up data with its right answers, for the app's tests too. After changing `make_fixture.py`, run `python3 fixtures/make_fixture.py`.
 

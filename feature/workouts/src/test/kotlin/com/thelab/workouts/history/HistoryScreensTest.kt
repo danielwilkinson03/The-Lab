@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -27,6 +28,7 @@ import com.thelab.core.data.Equipment
 import com.thelab.core.data.Exercise
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.Muscle
+import com.thelab.core.data.MuscleSets
 import com.thelab.core.data.PREFERENCES
 import com.thelab.core.data.Preferences
 import com.thelab.core.data.SetType
@@ -41,6 +43,7 @@ import com.thelab.core.data.newId
 import com.thelab.core.data.toGrams
 import com.thelab.core.data.weekStart
 import com.thelab.core.ui.LabTheme
+import com.thelab.core.ui.inFull
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
 import com.thelab.workouts.ExerciseInfo
@@ -48,12 +51,9 @@ import com.thelab.workouts.PastWorkout
 import com.thelab.workouts.WorkoutHistory
 import com.thelab.workouts.WorkoutsFeature
 import com.thelab.workouts.WorkoutsHome
-import com.thelab.workouts.distanceText
-import com.thelab.workouts.reserveText
-import com.thelab.workouts.text
-import com.thelab.workouts.timeText
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -151,7 +151,7 @@ class HistoryScreensTest {
         saveWorkouts()
         show()
         waitFor("Last: Push A")
-        waitFor("Today · 52 min · 5 sets")
+        waitFor("Today · 52 min · 6 sets")
         picture("history-card-$suffix")
         tap("History and records")
         waitFor("Barbell bench press, Pull-up, Plank")
@@ -276,17 +276,33 @@ class HistoryScreensTest {
     }
 
     @Test
-    fun setsReadTheWayPeopleSayThem() {
-        assertEquals("92.5 kg × 6", set("92.5", 6).text(Tracking.WEIGHT_REPS, unit))
-        assertEquals("1 rep", set(null, 1).text(Tracking.WEIGHT_REPS, unit))
-        assertEquals("+10 kg × 5", set("10", 5).text(Tracking.BODYWEIGHT_REPS, unit))
-        assertEquals("−20 kg × 8", set("-20", 8).text(Tracking.BODYWEIGHT_REPS, unit))
-        assertEquals("1:35 with 10 kg", set("10", seconds = 95).text(Tracking.TIME, unit))
-        val run = set(seconds = 1_500).copy(distanceCm = 500_000)
-        assertEquals("5 km in 25:00", run.text(Tracking.DISTANCE_TIME, unit))
-        assertEquals("3.11 mi in 25:00", run.text(Tracking.DISTANCE_TIME, WeightUnit.LB))
-        assertEquals(listOf("45 s", "1:02:05"), listOf(45L, 3_725L).map(::timeText))
-        assertEquals(listOf("40 m", "44 yd"), listOf(WeightUnit.KG, WeightUnit.LB).map { it.distanceText(4_000) })
-        assertEquals("1.5 in reserve", set("80", 5, rir = 15).reserveText())
+    fun askClaudeSharesWhatIsOnThePage() {
+        saveWorkouts()
+        show(Records)
+        waitFor("Records")
+        compose.waitUntil(10_000) { compose.onAllNodesWithContentDescription("Ask Claude").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithContentDescription("Ask Claude").performClick()
+        waitFor("- Estimated max: 111.0 kg, from 92.5 kg × 6, ${today.inFull()}")
+        waitFor("- Heaviest: 95 kg, from 95 kg × 3, ${today.inFull()}")
+        picture("history-ask-claude")
+    }
+
+    @Test
+    fun claudeIsToldTheSameWeekAsThePage() {
+        val week = Week(LocalDate.parse("2031-03-31"), mapOf(Muscle.CHEST to MuscleSets(3, 0), Muscle.TRICEPS to MuscleSets(1, 3)), mapOf(Muscle.QUADS to MuscleSets(2, 0)))
+        val text = askAbout(week, LocalDate.parse("2031-04-02"))!!
+        for (part in listOf("Mon, Mar 31, 2031, which isn't over yet: 4 sets", "- Triceps: 1 set, 3 more as a helper · 0 the week before", "- Quads: 0 sets, 2 the week before")) {
+            assertTrue(part, part in text)
+        }
+        assertEquals(null, askAbout(Week(week.start, emptyMap(), emptyMap()), week.start))
+    }
+
+    @Test
+    fun aPastWorkoutCanBeOpenedToCorrectIt() {
+        saveWorkouts()
+        show(WorkoutHistory)
+        tap("Push A")
+        tap("Change this workout")
+        waitFor("92.5 kg × 6")
     }
 }

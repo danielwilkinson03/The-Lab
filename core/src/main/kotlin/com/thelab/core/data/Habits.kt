@@ -1,0 +1,207 @@
+package com.thelab.core.data
+
+import java.math.BigDecimal
+import java.time.LocalDate
+import kotlin.math.pow
+import kotlin.math.roundToInt
+import kotlin.math.sqrt
+
+/*
+ * Questions about habits that more than one place asks: the Habits tab, Today, and later the widget, reminders, the
+ * weekly review and Claude. docs/HABITS.md has the rules in words.
+ */
+
+/** Older unpaused days can't move the strength score by a whole percent, so they aren't read for it. */
+private const val STRENGTH_DAYS = 400
+
+/** After this many times in a row, a daily habit is halfway from where it was to 100%. */
+private const val HALFWAY_TIMES = 13.0
+
+/** A habit as it stands [today]. */
+data class HabitNow(
+    /** Every version of it, oldest first. */
+    val versions: List<Habit>,
+    val today: LocalDate,
+    /** The days the owner ticked. See [Reader.habits] for how far back these sets go. */
+    val ticked: Set<LocalDate>,
+    /** The days that ticked themselves. */
+    val byItself: Set<LocalDate>,
+    /** Planned for that very day, and it didn't happen. Days of a "times a week" habit are never in here. */
+    val missed: Set<LocalDate>,
+    val doneThisWeek: Int,
+    /** From 0 to 100. */
+    val strength: Int,
+    /** True when it waits for a target the owner hasn't set, so it can't tick itself yet. */
+    val needsTarget: Boolean,
+) {
+    /** The version that applies today. */
+    val habit: Habit get() = versions.last()
+
+    val done: Set<LocalDate> = ticked + byItself
+
+    val isDoneToday get() = today in done
+
+    /** Belongs on today's list. A habit that was done stays on it, so that nothing jumps away when ticked. */
+    val isForToday: Boolean
+        get() = !habit.paused && (isDoneToday || habit.weekdays?.contains(today.dayOfWeek) ?: (doneThisWeek < habit.perWeek))
+
+    /** False for days that are up to what was logged, by the rule the habit had then. */
+    fun canChange(day: LocalDate): Boolean = day !in byItself && (day in ticked || versions.on(day).auto == null)
+}
+
+/** Every habit in the order they were made, paused ones included. The days go back a little over a year, not counting pauses. */
+fun Reader.habits(today: LocalDate): List<HabitNow> =
+    habitVersions(today).groupBy { it.habitId }.values.let { all -> habitsNow(all, all.minOfOrNull { Timeline(it).strengthFrom(today) } ?: today, today) }
+
+/** One habit with its whole history, or `null` when it doesn't exist. */
+fun Reader.habit(habitId: String, today: LocalDate): HabitNow? {
+    val versions = habitVersions(today).filter { it.habitId == habitId }
+    if (versions.isEmpty()) return null
+    val firstTick = all(HABIT_CHECK).firstOrNull { it.data.habitId == habitId }?.data?.day
+    return habitsNow(listOf(versions), minOf(Timeline(versions).strengthFrom(today), versions.first().effectiveFrom, firstTick ?: today), today).single()
+}
+
+/**
+ * Oldest first. Nobody plans a version for later: one with a later date was saved while the phone's date was ahead, such
+ * as before a flight west. It applies now, or a new habit would vanish and a change would seem to do nothing.
+ */
+private fun Reader.habitVersions(today: LocalDate): List<Habit> =
+    all(HABIT).map { it.data }.map { if (it.effectiveFrom > today) it.copy(effectiveFrom = today) else it }
+
+/** Ticks a habit for a day, or takes the tick away. Setting what is already so changes nothing. */
+fun Editor.setHabitDone(habitId: String, day: LocalDate, done: Boolean) {
+    if (done) set(HABIT_CHECK, "$habitId-$day", HabitCheck(day, habitId)) else clear(HABIT_CHECK, "$habitId-$day")
+}
+
+/** Adds [habit], or a new version of it from its `effective_from` on when something about it changed. */
+fun Editor.saveHabit(habit: Habit) {
+    val old = all(HABIT).lastOrNull { it.data.habitId == habit.habitId }?.data
+    // The phone's date can have been ahead before. An earlier version would never apply.
+    val new = if (old == null) habit else habit.copy(effectiveFrom = maxOf(habit.effectiveFrom, old.effectiveFrom))
+    if (new != old?.copy(effectiveFrom = new.effectiveFrom)) addVersion(HABIT, new)
+}
+
+private fun Reader.habitsNow(all: Collection<List<Habit>>, from: LocalDate, today: LocalDate): List<HabitNow> {
+    if (all.isEmpty()) return emptyList()
+    val weekStartsOn = preferences().weekStartsOn
+    val week = today.weekStart(weekStartsOn)
+    val checks = between(HABIT_CHECK, from, today).groupBy({ it.data.habitId }, { it.data.day })
+    val automatic = automaticDays(all.flatten(), from, today)
+    val targets = all(TARGETS).map { it.data }
+    return all.map { versions ->
+        val timeline = Timeline(versions) { rule, day -> targets.canTick(rule, day) }
+        val ticked = checks[versions.first().habitId].orEmpty().toSet()
+        val byItself = automatic.filter { (day, rules) -> day >= timeline.since && versions.on(day).auto in rules }.keys
+        val done = ticked + byItself
+        HabitNow(
+            versions = versions,
+            today = today,
+            ticked = ticked,
+            byItself = byItself,
+            missed = maxOf(from, timeline.since).daysThrough(today.minusDays(1)).filter { it !in done && timeline.isPlanned(it) }.toSet(),
+            doneThisWeek = done.count { it >= week },
+            strength = (timeline.strength(done, today, weekStartsOn) * 100).roundToInt(),
+            needsTarget = !targets.canTick(versions.last().auto, today),
+        )
+    }
+}
+
+/** What each day had that can tick a habit. Reads only what one of the [habits] asks for. */
+private fun Reader.automaticDays(habits: List<Habit>, from: LocalDate, today: LocalDate): Map<LocalDate, Set<AutoTick>> {
+    val rules = habits.mapNotNull { it.auto }.toSet()
+    if (rules.isEmpty()) return emptyMap()
+    val start = maxOf(from, habits.filter { it.auto != null }.minOf { it.effectiveFrom })
+    val found = mutableMapOf<LocalDate, MutableSet<AutoTick>>()
+    fun tick(day: LocalDate, rule: AutoTick) = found.getOrPut(day, ::mutableSetOf).add(rule)
+
+    if (AutoTick.WEIGH_IN in rules) between(WEIGH_IN, start, today).forEach { tick(it.data.day, AutoTick.WEIGH_IN) }
+    if (AutoTick.WORKOUT in rules) {
+        between(WORKOUT, start, today).map { it.data }.filter { it.endedAt != null && it.doneSets.isNotEmpty() }.forEach { tick(it.day, AutoTick.WORKOUT) }
+    }
+    if (rules.any { it == AutoTick.PROTEIN || it == AutoTick.CALORIES || it == AutoTick.FOOD_LOGGED }) {
+        val targets = all(TARGETS).map { it.data }
+        for (food in foodDays(start, today)) {
+            if (food.status == DayStatus.LOGGED || food.status == DayStatus.FASTED) tick(food.day, AutoTick.FOOD_LOGGED)
+            val target = targets.on(food.day) ?: continue
+            if (food.reachedProtein(target)) tick(food.day, AutoTick.PROTEIN)
+            if (food.isNearCalories(target)) tick(food.day, AutoTick.CALORIES)
+        }
+    }
+    return found
+}
+
+/** The target the food screens show for a day. A target for training days has to be added there and here together. */
+private fun List<Targets>.on(day: LocalDate): Nutrients? = lastOrNull { it.effectiveFrom <= day }?.everyDay
+
+/** False on days without the target that [rule] waits for. Such a day is nobody's miss. */
+private fun List<Targets>.canTick(rule: AutoTick?, day: LocalDate): Boolean = when (rule) {
+    AutoTick.PROTEIN -> (on(day)?.proteinMg ?: 0) > 0
+    AutoTick.CALORIES -> (on(day)?.energyCal ?: 0) > 0
+    else -> true
+}
+
+/** Compares what the screens show, so that "175.0 / 175.0 g" is never short by a crumb. Enough is enough on a partial day too. */
+private fun FoodDay.reachedProtein(target: Nutrients): Boolean {
+    val wanted = target.proteinMg?.takeIf { it > 0 } ?: return false
+    return Nutrient.PROTEIN.shown(totals.proteinMg ?: return false) >= Nutrient.PROTEIN.shown(wanted)
+}
+
+/** Needs the whole day: with a part of it missing, nobody knows the total. */
+private fun FoodDay.isNearCalories(target: Nutrients): Boolean {
+    if (status != DayStatus.LOGGED || Nutrient.ENERGY in unknown) return false
+    val wanted = target.energyCal?.takeIf { it > 0 } ?: return false
+    val off = (Nutrient.ENERGY.shown(totals.energyCal ?: return false) - Nutrient.ENERGY.shown(wanted)).abs()
+    return off * BigDecimal.TEN <= Nutrient.ENERGY.shown(wanted)
+}
+
+/** The version on [day]. Days from before the habit was made, ticked later, go by its first one. */
+private fun List<Habit>.on(day: LocalDate): Habit = lastOrNull { it.effectiveFrom <= day } ?: first()
+
+/** All [versions] of one habit, oldest first. [canTick] is false on days when an automatic one has nothing to go by. */
+private class Timeline(private val versions: List<Habit>, private val canTick: (AutoTick?, LocalDate) -> Boolean = { _, _ -> true }) {
+    val since: LocalDate = versions.first().effectiveFrom
+
+    private fun expects(day: LocalDate) = day >= since && versions.on(day).let { !it.paused && canTick(it.auto, day) }
+
+    /** Planned for this very day. */
+    fun isPlanned(day: LocalDate): Boolean = expects(day) && versions.on(day).weekdays?.contains(day.dayOfWeek) == true
+
+    /** The day the strength score starts from. Paused days don't use up its reach, so a long pause can't wear it down. */
+    fun strengthFrom(today: LocalDate): LocalDate {
+        var day = today
+        var left = STRENGTH_DAYS - 1
+        while (left > 0) {
+            day = day.minusDays(1)
+            if (day < since || !versions.on(day).paused) left--
+        }
+        return day
+    }
+
+    /**
+     * From 0 to 1. Each time it is done closes part of the gap to 1, and each planned time that is missed takes the
+     * same part off. So one miss costs a little, never everything, and extra times always help. The part is larger
+     * for a habit that comes up less often, because otherwise a weekly one would take years to build.
+     *
+     * Today only counts once it is done. A "times a week" habit is short only when its week is over.
+     */
+    fun strength(done: Set<LocalDate>, today: LocalDate, weekStartsOn: WeekStart): Double {
+        var strength = 0.0
+        val start = maxOf(strengthFrom(today), minOf(since, done.minOrNull() ?: since))
+        for (day in start.daysThrough(today)) {
+            val keep = 0.5.pow(1 / (HALFWAY_TIMES * sqrt(versions.on(day).perWeek / 7.0)))
+            if (day in done) strength = strength * keep + 1 - keep
+            if (day == today) break
+            if (day !in done && isPlanned(day)) strength *= keep
+            if (day.plusDays(1).dayOfWeek == weekStartsOn.day) strength *= keep.pow(shortInWeek(day, done, start))
+        }
+        return strength
+    }
+
+    /** How many times were left undone in the week that ends on [last]. Weeks with a change or a pause in them are let go. */
+    private fun shortInWeek(last: LocalDate, done: Set<LocalDate>, start: LocalDate): Int {
+        val days = last.minusDays(6).daysThrough(last)
+        if (days.first() < start) return 0
+        val times = days.map { day -> versions.on(day).timesAWeek.takeIf { expects(day) } ?: return 0 }
+        return maxOf(0, times.min() - days.count { it in done })
+    }
+}

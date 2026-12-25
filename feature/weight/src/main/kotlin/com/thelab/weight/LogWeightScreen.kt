@@ -145,7 +145,7 @@ private fun EntryScreen(key: LogWeight, day: LocalDate, today: LocalDate, latest
     LabScreen(
         title = if (editing == null) "Log weight" else "Change weight",
         onBack = onDone,
-        bottom = { LabNumberPad(entry, action = "Save", onAction = ::onSave, step = BigDecimal("0.1")) },
+        bottom = { LabNumberPad(entry, action = "Save", onAction = { onSave() }, step = BigDecimal("0.1")) },
     ) {
         LabNumberField(day.text(today), entry, selected = true, onSelect = {}, Modifier.fillMaxWidth(), unit = unit.name.lowercase())
         message?.let { Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }

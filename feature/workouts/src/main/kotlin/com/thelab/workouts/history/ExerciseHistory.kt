@@ -37,7 +37,7 @@ import com.thelab.core.ui.rememberToday
 import com.thelab.core.ui.text
 import com.thelab.core.ui.textWithin
 import com.thelab.workouts.PastWorkout
-import com.thelab.workouts.text
+import com.thelab.workouts.session.text
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import kotlin.math.abs
@@ -115,13 +115,13 @@ private fun Best.unitText(unit: WeightUnit) = when (this) {
     Best.ESTIMATED_MAX, Best.WEIGHT -> ", in ${unit.name.lowercase()}"
     Best.REPS -> ""
     Best.TIME -> ", in seconds"
-    Best.DISTANCE -> if (unit == WeightUnit.KG) ", in meters" else ", in yards"
+    Best.DISTANCE -> if (unit == WeightUnit.KG) ", in meters" else ", in feet"
 }
 
 private fun BestSet.number(unit: WeightUnit): Double = when (best) {
     Best.ESTIMATED_MAX, Best.WEIGHT -> unit.shown(value).toDouble()
     Best.REPS, Best.TIME -> value.toDouble()
-    Best.DISTANCE -> value / if (unit == WeightUnit.KG) 100.0 else 91.44
+    Best.DISTANCE -> value / if (unit == WeightUnit.KG) 100.0 else 30.48
 }
 
 @Composable

@@ -22,20 +22,20 @@ import com.thelab.core.data.GOAL
 import com.thelab.core.data.Goal
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.LoggedWeek
-import com.thelab.core.data.Nutrient
 import com.thelab.core.data.Nutrients
 import com.thelab.core.data.Preferences
 import com.thelab.core.data.Reader
 import com.thelab.core.data.TARGETS
 import com.thelab.core.data.TargetCheck
 import com.thelab.core.data.Targets
+import com.thelab.core.data.WEIGHT_TREND_DAY
+import com.thelab.core.data.WEIGH_IN
 import com.thelab.core.data.burned
 import com.thelab.core.data.cancelPhase
 import com.thelab.core.data.checkTargets
-import com.thelab.core.data.isReached
 import com.thelab.core.data.preferences
 import com.thelab.core.data.trendWeight
-import com.thelab.core.data.weeksLeft
+import com.thelab.core.ui.AskClaudeButton
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
@@ -47,18 +47,20 @@ import com.thelab.core.ui.rememberToday
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-private data class TargetsPage(
+internal data class TargetsPage(
     val preferences: Preferences,
     val goal: Goal?,
     val targets: Targets?,
     /** Phases that haven't started, with their own targets. */
     val planned: List<Pair<Goal, Targets?>>,
     val weightG: Long?,
+    /** The last day that [weightG] rests on, which can be long ago. */
+    val weightDay: LocalDate?,
     val check: TargetCheck,
     val burned: BurnedCheck,
 )
 
-private fun Reader.targetsPage(today: LocalDate): TargetsPage {
+internal fun Reader.targetsPage(today: LocalDate): TargetsPage {
     val preferences = preferences()
     return TargetsPage(
         preferences = preferences,
@@ -67,6 +69,7 @@ private fun Reader.targetsPage(today: LocalDate): TargetsPage {
         planned = all(GOAL).map { it.data }.filter { it.effectiveFrom > today }
             .map { goal -> goal to inForce(TARGETS, goal.effectiveFrom)?.data?.takeIf { it.effectiveFrom == goal.effectiveFrom } },
         weightG = trendWeight(today),
+        weightDay = latest(WEIGHT_TREND_DAY, today)?.data?.day ?: latest(WEIGH_IN, today)?.data?.day,
         check = checkTargets(today, preferences.weekStartsOn),
         burned = burned(today),
     )
@@ -99,6 +102,7 @@ internal fun TargetsScreen(navigator: Navigator) {
     LabScreen(
         title = "Targets",
         onBack = navigator::back,
+        actions = { AskClaudeButton(page?.let { askAbout(it, today) }) },
         bottom = {
             LabButton(if (page?.goal == null) "Choose a phase" else "Change phase", onClick = { navigator.open(ChoosePhase) }, enabled = page != null)
         },
@@ -132,15 +136,7 @@ private fun PhaseCard(goal: Goal, weightG: Long?, preferences: Preferences, toda
     LabCard(title = goal.phase.label) {
         Text(goal.paceText(unit).replaceFirstChar(Char::uppercase), style = MaterialTheme.typography.titleLarge)
         LabHint("Since ${goal.effectiveFrom.text(today)}")
-        val goalWeight = goal.goalWeightG ?: return@LabCard
-        val weeks = weightG?.let(goal::weeksLeft)
-        LabHint(
-            when {
-                weightG != null && goal.isReached(weightG) -> "You've reached your goal weight of ${unit.text(goalWeight)}. Change phase whenever you like."
-                weeks != null -> "Goal weight ${unit.text(goalWeight)}, in about ${if (weeks == 1L) "1 week" else "$weeks weeks"} at this pace"
-                else -> "Goal weight ${unit.text(goalWeight)}"
-            },
-        )
+        goal.goalWeightText(weightG, unit)?.let { LabHint(it) }
     }
 }
 
@@ -155,15 +151,7 @@ private fun CheckCard(page: TargetsPage, today: LocalDate, save: Save) {
             Text("${kcal(new.energyCal!!)} a day", style = MaterialTheme.typography.headlineMedium)
             LabHint("Now ${kcal(old.energyCal!!)}")
             if (new.macros().isNotEmpty()) Text(new.macros(), style = MaterialTheme.typography.bodyLarge)
-            val difference = check.weeklyChangeG * CAL_PER_WEEKLY_GRAM
-            LabHint(
-                "You burn about ${kcal(check.burned.perDayCal)} a day. " + when {
-                    check.atLeast -> "Your pace would need less than ${kcal(new.energyCal!!)}, which is as low as the app goes. Consider a slower cut."
-                    difference == 0L -> "Eating the same holds your weight."
-                    difference > 0 -> "Your pace needs about ${kcal(difference)} a day more than that."
-                    else -> "Your pace needs about ${kcal(-difference)} a day less than that."
-                },
-            )
+            LabHint(check.reason())
             LabSecondaryButton(
                 "Use from today",
                 onClick = {
@@ -178,9 +166,9 @@ private fun CheckCard(page: TargetsPage, today: LocalDate, save: Save) {
                 modifier = Modifier.padding(top = 8.dp),
             )
         }
-        is TargetCheck.OnTrack -> LabCard(title = "This week's update") { LabHint("Your targets still fit. Nothing to change.") }
+        is TargetCheck.OnTrack -> LabCard(title = "This week's update") { LabHint(ON_TRACK) }
         is TargetCheck.TooLittleData -> LabCard(title = "This week's update") {
-            LabHint("There's too little logged to judge your targets, so they stay as they are.")
+            LabHint(TOO_LITTLE_DATA)
         }
         is TargetCheck.Later -> LabCard(title = "Next update") { LabHint("Your targets were set this week. The next look is on ${check.next.text(today)}.") }
     }
@@ -190,10 +178,7 @@ private fun CheckCard(page: TargetsPage, today: LocalDate, save: Save) {
 private fun TodaysTargetsCard(targets: Targets, today: LocalDate, onEdit: () -> Unit) {
     LabCard(title = "Daily targets") {
         TargetNumbers(targets.everyDay)
-        targets.everyDay.fiberMg?.let { LabHint("${Nutrient.FIBER.grams(it)} fiber") }
-        for ((label, day) in listOf("Training days" to targets.trainingDay, "Rest days" to targets.restDay)) {
-            if (day != null) LabHint("$label: ${day.energyCal?.let { "${kcal(it)}, " }.orEmpty()}${day.macros()}")
-        }
+        targets.extras().forEach { LabHint(it) }
         LabHint("Since ${targets.effectiveFrom.text(today)}")
         LabSecondaryButton("Change by hand", onClick = onEdit, modifier = Modifier.padding(top = 8.dp))
     }
@@ -211,11 +196,8 @@ private fun BurnedCard(check: BurnedCheck, preferences: Preferences, today: Loca
         val estimate = check.estimate
         val needs = "Each week needs food on ${LoggedWeek.FOOD_DAYS_NEEDED} days and ${LoggedWeek.WEIGH_IN_DAYS_NEEDED} weigh-ins."
         if (estimate != null) {
-            Text("About ${kcal(estimate.perDayCal)} a day", style = MaterialTheme.typography.titleLarge)
-            LabHint("${estimate.reason(preferences.weightUnit)} This is an estimate, and can be off by 100 kcal or more.")
-            if (estimate.daysLeftOut > 0) {
-                LabHint(if (estimate.daysLeftOut == 1) "1 day without a full food log was taken as average." else "${estimate.daysLeftOut} days without a full food log were taken as average.")
-            }
+            Text(estimate.text(), style = MaterialTheme.typography.titleLarge)
+            estimate.explained(preferences.weightUnit).forEach { LabHint(it) }
         } else if (check.weeks.none { it.foodDays > 0 }) {
             LabHint("Worked out from what you eat and how your weight moves. It takes about three weeks to learn. $needs")
             return@LabCard

@@ -57,7 +57,7 @@ One write tool, `propose_change`:
 Tools arrive with their data: food and weight in piece C1, workouts in C2, habits with H3. So far `get_overview`, `get_nutrition`, `search_food_log`, `get_weight_trend`, `list_proposals` and `propose_change` exist.
 
 ## Inside the app
-- An **Ask Claude** button on the main screens opens Android's share sheet with a short text summary of that screen. It needs no relay, so it ships first. The owner sees the text before sharing it, and nothing is sent without that tap.
+- An **Ask Claude** button (built, `AskClaude.kt` in `core/`) on the Food, Targets, Weight, Habits, workout, records and weekly sets screens shows a short text summary of that screen, then opens Android's share sheet with it. It needs no relay. The owner sees the whole text before sharing it, and nothing is sent without that tap. Food names get the same cleaning as on the relay. One switch in Settings hides the button everywhere. New main screens get the button too.
 - A **Claude's suggestions** inbox (built), with a count on the Today screen while something waits.
 - A **Claude connection** screen: on/off for each kind of data, last sync time, and **Disconnect and delete the copy**. Switching a kind off deletes its rows from the relay and blocks its tools.
 
@@ -86,7 +86,7 @@ The exact fields, units and rounding are in `docs/SYNC_FORMAT.md`.
 ## Build steps
 | Step | Done when |
 |---|---|
-| C1a Ask Claude button | The shared summary matches the numbers on the screen |
+| C1a Ask Claude button (built) | The shared summary matches the numbers on the screen |
 | C1b Relay and read tools (built) | On made-up data, every tool's numbers match the app's, and requests without a valid sign-in are refused |
 | C1c Sync and connection screen (built) | Going offline loses nothing, syncing twice adds no duplicates, an interrupted sync is reported as incomplete, a reinstall can reconnect, and switching a kind off or disconnecting leaves none of its rows |
 | C1d Proposals (built) | Nothing changes without Approve, existing history is identical before and after, and a repeated or interrupted proposal adds one entry |

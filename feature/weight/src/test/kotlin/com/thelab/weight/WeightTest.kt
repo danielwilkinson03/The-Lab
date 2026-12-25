@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -143,6 +144,37 @@ class WeightTest {
 
     @Test
     fun monthsLight() = months("light")
+
+    @Test
+    fun askClaudeSharesTheNumbersOnThePage() {
+        fillMonths(120)
+        show()
+        waitFor("Over 28 days")
+        compose.onNodeWithContentDescription("Ask Claude").performClick()
+        waitFor("This is everything that gets shared.")
+        compose.onNode(isDialog()).saveScreenshot("weight-ask-claude")
+        val history = runBlocking { store.read { weightHistory(today) } }
+        val text = askAbout(history, today)!!
+        compose.onNodeWithText(text).assertExists()
+        compose.onNodeWithText("Cancel").performClick()
+        val trend = history.trend!!
+        val shown = listOf(trend.weightG.let(WeightUnit.LB::text), WeightUnit.LB.changeText(trend.change7DaysG!!), WeightUnit.LB.changeText(trend.change28DaysG!!))
+        for (number in shown) {
+            compose.onNodeWithText(number).assertExists()
+            assertTrue(number, number in text)
+        }
+        val listed = text.lines().filter { it.startsWith("- ") }
+        assertEquals(14, listed.size)
+        assertTrue(listed.first(), listed.first().endsWith(": No weigh-in"))
+        for (line in listed) assertTrue(line, compose.onAllNodes(hasText(line.substringAfterLast(": "))).fetchSemanticsNodes().isNotEmpty())
+    }
+
+    @Test
+    fun nothingToAskBeforeTheFirstWeighIn() {
+        show()
+        waitFor("Your trend starts with one weigh-in")
+        compose.onNodeWithContentDescription("Ask Claude").assertDoesNotExist()
+    }
 
     @Test
     @Config(qualifiers = "+night")

@@ -141,7 +141,8 @@ private class TabNavigator(
     }
 
     override fun close(screen: NavKey) {
-        stacks.find { it.size > 1 && it.last() == screen }?.let { it.removeAt(it.lastIndex) }
+        // The same screen can be open in two tabs. The one on screen is the one that asked.
+        (listOf(stacks[tab]) + stacks).find { it.size > 1 && it.last() == screen }?.let { it.removeAt(it.lastIndex) }
     }
 
     override fun back() {

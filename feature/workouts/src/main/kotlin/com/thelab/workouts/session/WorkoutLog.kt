@@ -1,0 +1,148 @@
+package com.thelab.workouts.session
+
+import android.annotation.SuppressLint
+import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.thelab.core.data.Editor
+import com.thelab.core.data.LabStore
+import com.thelab.core.data.Reader
+import com.thelab.core.data.Routine
+import com.thelab.core.data.WORKOUT
+import com.thelab.core.data.Workout
+import com.thelab.core.data.programs
+import com.thelab.core.data.workoutInProgress
+import com.thelab.workouts.library.ExerciseLibrary
+import com.thelab.workouts.program.saveProgram
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+/** The last thing that was changed in a workout, and how to take it back. */
+class WorkoutChange(val workoutId: String, val text: String, val deleted: Boolean = false, internal val revert: Editor.() -> Unit)
+
+/**
+ * Every change to a workout goes through here, also from the timer's notification. Each one is saved right away, in
+ * the order of the taps, and can be undone. It belongs to the app instead of a screen, because a save must not stop
+ * when its screen closes.
+ */
+class WorkoutLog internal constructor(private val store: LabStore, private val library: ExerciseLibrary) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val oneAtATime = Mutex()
+
+    var lastChange by mutableStateOf<WorkoutChange?>(null)
+        private set
+
+    /** Set when the last save failed. */
+    var failure by mutableStateOf<String?>(null)
+        private set
+
+    /** Starts [routine], or a workout without a plan. If one is still going on, [then] gets that one instead. */
+    fun start(programId: String?, routine: Routine?, then: (String) -> Unit) = save(then) {
+        workoutInProgress()?.id ?: add(WORKOUT, newWorkout(programId, routine, now(), library))
+    }
+
+    /** Saves what [change] makes of the workout as it is now. [text] says what was done, such as "Removed Squat". */
+    fun change(workoutId: String, text: String, change: Reader.(Workout) -> Workout) = save<Unit>({}) { undo ->
+        val before = get(WORKOUT, workoutId)?.data ?: return@save
+        val after = change(before)
+        if (after == before) return@save
+        change(WORKOUT, workoutId, after)
+        val saved = get(WORKOUT, workoutId)?.data
+        // Every later change replaces this one, so there is nothing newer that going back could lose.
+        undo.set(WorkoutChange(workoutId, text) { if (get(WORKOUT, workoutId)?.data == saved) change(WORKOUT, workoutId, before) })
+    }
+
+    /** Marks a set as done with the numbers it has. Does nothing when it is done already or has none. */
+    fun tick(workoutId: String, setId: String) = change(workoutId, "Set logged") { it.tick(setId, now()) }
+
+    /**
+     * Ends a workout. One that was left open ends at its last set.
+     *
+     * @param keep what to change in the program from now on.
+     */
+    internal fun finish(workoutId: String, name: String, note: String?, keep: List<ProgramChange>, then: () -> Unit) = save<Unit>({ then() }) { undo ->
+        // A double tap must not keep the same changes twice.
+        val workout = get(WORKOUT, workoutId)?.data?.takeIf { it.endedAt == null } ?: return@save
+        val now = now()
+        change(WORKOUT, workoutId, workout.copy(name = name, note = note, endedAt = endOf(workout, now)))
+        val program = programs(now.toLocalDate()).firstOrNull { it.data.programId == workout.programId }?.data
+        if (keep.isNotEmpty() && program != null) saveProgram(program.with(keep, workout.routineId), now.toLocalDate())
+        undo.set(null)
+    }
+
+    /** Takes back the end of a workout. Not while another one is going on. */
+    internal fun goOn(workoutId: String) = save<Unit>({}) { undo ->
+        val workout = get(WORKOUT, workoutId)?.data ?: return@save
+        if (workoutInProgress() == null) change(WORKOUT, workoutId, workout.copy(endedAt = null))
+        undo.set(null)
+    }
+
+    internal fun delete(workoutId: String, then: () -> Unit) = save<Unit>({ then() }) { undo ->
+        val workout = get(WORKOUT, workoutId) ?: return@save
+        delete(WORKOUT, workoutId)
+        undo.set(WorkoutChange(workoutId, "Deleted ${workout.data.name}", deleted = true) {
+            if (get(WORKOUT, workoutId) == null) undoDelete(WORKOUT, workout)
+        })
+    }
+
+    fun undo() {
+        val change = lastChange ?: return
+        save<Unit>({}) { undo ->
+            change.revert(this)
+            undo.set(null)
+        }
+    }
+
+    fun forget(change: WorkoutChange) {
+        if (lastChange === change) lastChange = null
+    }
+
+    fun forgetFailure() {
+        failure = null
+    }
+
+    /** What the owner can take back after a save. Without a call to [set], that stays what it was. */
+    private class Undo {
+        var isSet = false
+            private set
+        var change: WorkoutChange? = null
+            private set
+
+        fun set(change: WorkoutChange?) {
+            this.change = change
+            isSet = true
+        }
+    }
+
+    /** [then] isn't called when the save failed. The last change then stays undoable. */
+    private fun <T> save(then: (T) -> Unit, block: Editor.(Undo) -> T) {
+        scope.launch {
+            oneAtATime.withLock {
+                failure = null
+                val undo = Undo()
+                runCatching { store.edit { block(undo) } }.onSuccess {
+                    if (undo.isSet) lastChange = undo.change
+                    then(it)
+                }.onFailure { failure = "That didn't save. Nothing was changed." }
+            }
+        }
+    }
+
+    companion object {
+        @SuppressLint("StaticFieldLeak") // Only ever holds the app itself.
+        private var current: Pair<Context, WorkoutLog>? = null
+
+        /** The app's one workout log. */
+        @Synchronized
+        fun of(context: Context): WorkoutLog {
+            val app = context.applicationContext
+            current?.let { (owner, log) -> if (owner === app) return log }
+            return WorkoutLog(LabStore.of(app), ExerciseLibrary.of(app)).also { current = app to it }
+        }
+    }
+}

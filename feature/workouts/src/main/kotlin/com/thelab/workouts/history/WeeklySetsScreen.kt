@@ -18,6 +18,7 @@ import com.thelab.core.data.Reader
 import com.thelab.core.data.muscleSets
 import com.thelab.core.data.preferences
 import com.thelab.core.data.weekStart
+import com.thelab.core.ui.AskClaudeButton
 import com.thelab.core.ui.LabBar
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
@@ -37,7 +38,22 @@ import java.time.LocalDate
 internal data object WeeklySets : NavKey
 
 /** @property before the week before it, to compare with. */
-private data class Week(val start: LocalDate, val sets: Map<Muscle, MuscleSets>, val before: Map<Muscle, MuscleSets>)
+internal data class Week(val start: LocalDate, val sets: Map<Muscle, MuscleSets>, val before: Map<Muscle, MuscleSets>) {
+    /** A muscle that got nothing this week is still there if it was trained the week before. */
+    val muscles = MuscleGroup.entries.flatMap { it.muscles.toList() }.filter { it in sets || (before[it]?.main ?: 0) > 0 }
+    val total = sets.values.sumOf { it.main }
+
+    fun main(muscle: Muscle) = sets[muscle]?.main ?: 0
+
+    /** What stands below a muscle's own sets. */
+    fun hint(muscle: Muscle): String {
+        val helping = sets[muscle]?.helping ?: 0
+        return listOfNotNull("$helping more as a helper".takeIf { helping > 0 }, "${before[muscle]?.main ?: 0} the week before").joinToString(" · ")
+    }
+}
+
+internal const val WHAT_COUNTS =
+    "Each working set counts once, for the exercise's main muscle. Warm-ups, runs, rides and carries don't count, and a drop set is part of the set before it."
 
 private fun Reader.week(today: LocalDate, weeksAgo: Long): Week {
     val start = today.weekStart(preferences().weekStartsOn).minusWeeks(weeksAgo)
@@ -52,6 +68,7 @@ internal fun WeeklySetsScreen(navigator: Navigator) {
     LabScreen(
         title = "Weekly sets",
         onBack = navigator::back,
+        actions = { AskClaudeButton(saved.value?.let { askAbout(it, today) }) },
         bottom = {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 LabSecondaryButton("Week before", { weeksAgo++ }, Modifier.weight(1f))
@@ -66,22 +83,14 @@ internal fun WeeklySetsScreen(navigator: Navigator) {
             1L -> "Last week"
             else -> "Week of ${week.start.text(today)}"
         }
-        LabCard(title = "$title · ${setsText(week.sets.values.sumOf { it.main })}") {
-            // A muscle that got nothing this week still shows if it was trained the week before.
-            val muscles = MuscleGroup.entries.flatMap { it.muscles.toList() }.filter { it in week.sets || (week.before[it]?.main ?: 0) > 0 }
-            if (muscles.isEmpty()) LabHint("No sets in finished workouts.")
-            val most = muscles.maxOfOrNull { week.sets[it]?.main ?: 0 } ?: 0
-            for (muscle in muscles) {
-                val (main, helping) = week.sets[muscle] ?: MuscleSets(0, 0)
-                val before = week.before[muscle]?.main ?: 0
-                val hint = listOfNotNull("$helping more as a helper".takeIf { helping > 0 }, "$before the week before").joinToString(" · ")
-                Line(muscle.label, setsText(main), hint = hint)
-                LabBar(if (most == 0) 0f else main.toFloat() / most)
+        LabCard(title = "$title · ${setsText(week.total)}") {
+            if (week.muscles.isEmpty()) LabHint("No sets in finished workouts.")
+            val most = week.muscles.maxOfOrNull(week::main) ?: 0
+            for (muscle in week.muscles) {
+                Line(muscle.label, setsText(week.main(muscle)), hint = week.hint(muscle))
+                LabBar(if (most == 0) 0f else week.main(muscle).toFloat() / most)
             }
         }
-        LabHint(
-            "Each working set counts once, for the exercise's main muscle. Warm-ups, runs, rides and carries don't count, and a drop set is part of the set before it.",
-            Modifier.padding(horizontal = 16.dp),
-        )
+        LabHint(WHAT_COUNTS, Modifier.padding(horizontal = 16.dp))
     }
 }

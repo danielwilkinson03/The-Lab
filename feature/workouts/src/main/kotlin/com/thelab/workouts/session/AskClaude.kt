@@ -1,0 +1,31 @@
+package com.thelab.workouts.session
+
+import com.thelab.core.data.SetType
+import com.thelab.core.data.WeightUnit
+import com.thelab.core.data.Workout
+import com.thelab.core.data.WorkoutExercise
+import com.thelab.core.ui.asName
+import com.thelab.core.ui.askClaudeText
+import com.thelab.core.ui.inFull
+import java.time.LocalDate
+
+/** A workout for Claude: the plan, the sets done so far and last time's. Notes stay out. `null` without exercises. */
+internal fun askAbout(workout: Workout, lastTimes: Map<String, LastTime>, unit: WeightUnit, today: LocalDate): String? {
+    if (workout.exercises.isEmpty()) return null
+    val going = if (workout.endedAt == null) ", still going on" else ""
+    return askClaudeText(
+        "My workout ${workout.name.asName(100)} on ${workout.day.inFull()}$going: ${workout.progressText()}",
+        *workout.exercises.flatMap { it.lines(lastTimes[it.id], unit, today) }.toTypedArray(),
+    )
+}
+
+private fun WorkoutExercise.lines(lastTime: LastTime?, unit: WeightUnit, today: LocalDate): List<String> {
+    val aim = sharedAim(unit)
+    val done = sets.filter { it.doneAt != null }.map { set ->
+        val plan = set.plan?.aim(unit)?.takeIf { aim == null }?.let { "planned $it" }
+        val rir = set.rirTenths?.let { "${rirText(it)} in reserve" }
+        val name = if (set.type == SetType.WORKING) "" else "${nameOf(set)}: "
+        "- $name${listOfNotNull(set.text(exercise.tracking, unit), rir, plan).joinToString(", ")}"
+    }
+    return listOfNotNull("", exercise.name.asName(100), aim?.let { "Plan: $it" }, lastTime?.text(exercise.tracking, unit, today)) + done.ifEmpty { listOf("- No sets done") }
+}

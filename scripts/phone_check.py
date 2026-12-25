@@ -137,6 +137,17 @@ def scroll_to(end):
     time.sleep(1)
 
 
+def scroll_down_to(description, condition):
+    """Scrolls down in small steps until [condition] finds something, and returns it."""
+    for _ in range(10):
+        found = condition(screen())
+        if found:
+            return found
+        adb("shell", "input", "swipe", "500", "1700", "500", "1000", "300")
+        time.sleep(1)
+    return wait_for(description, condition, seconds=5)
+
+
 def hide_keyboard():
     if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
         adb("shell", "input", "keyevent", "KEYCODE_BACK")
@@ -232,6 +243,17 @@ def main(apk, folder):
         save_picture(pictures / "phone-food-logged.png")
         print("OK: a food can be searched for and logged")
 
+        tap(wait_for("Claude can be asked", button_named("Ask Claude")))
+        wait_for("the text to share shows first", has("This is everything that gets shared"))
+        save_picture(pictures / "phone-ask-claude.png")
+        tap(wait_for("the text can be shared", lowest("Share")))
+        # Android's own share sheet, which belongs to another app than The Lab.
+        wait_for("Android asks which app", lambda found: found and not has("everything that gets shared")(found) and has("From The Lab")(found))
+        save_picture(pictures / "phone-ask-claude-share.png")
+        adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        wait_for("the Food tab is back", highest_is("Food"))
+        print("OK: the numbers on a page can be shared")
+
     def exercise_steps():
         """Finds an exercise in the list that comes with the app, adds a note to it and changes it."""
         tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
@@ -258,9 +280,30 @@ def main(apk, folder):
         save_picture(pictures / "phone-exercise-changed.png")
         print("OK: an exercise can have a note and be changed")
 
+    def habit_steps():
+        """Makes a habit, ticks it off, and looks for the tick on the Today screen. The update check relies on both being saved."""
+        tap(wait_for("the Habits tab is visible", lowest("Habits")))
+        tap(wait_for("a habit can be added", lowest("Add a habit")))
+        tap_box(wait_for("the habit's name can be typed", lowest("Name")))
+        adb("shell", "input", "text", "Stretch")
+        wait_for("the habit's name is typed", lowest("Stretch"))
+        hide_keyboard()
+        tap(wait_for("the habit can be saved", lowest("Save")))
+        wait_for("the habit is in the list", has("strength 0%"))
+        tap(wait_for("the habit's tick is visible", described("Stretch")))
+        wait_for("the tick raises the strength", has("strength 5%"))
+        save_picture(pictures / "phone-habit-ticked.png")
+        tap(lowest("Today")(screen()))
+        scroll_to("bottom")
+        wait_for("Today shows the tick", has("1 of 1 done"))
+        save_picture(pictures / "phone-today-habits.png")
+        scroll_to("top")
+        print("OK: a habit can be made and ticked")
+
     def program_steps():
         """Writes a small program and follows it."""
         tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
+        wait_for("the program card has loaded", has("Write it the way you train"))
         tap(wait_for("a program can be written", highest("Your program")))
         wait_for("the program form opens", highest_is("New program"))
         tap(wait_for("a workout can be added", lowest("Add a workout")))
@@ -268,7 +311,8 @@ def main(apk, folder):
         tap(wait_for("exercises can be added", lowest("Add exercises")))
         tap_box(wait_for("the exercise search box is visible", has("Exercise, muscle or equipment")))
         adb("shell", "input", "text", "leg%spress")
-        tap(wait_for("the exercise is found", highest("Leg press")))
+        # The box says it too, sometimes with a capital from the keyboard. Once both do, the lower one is the exercise.
+        tap(wait_for("the exercise is found", lambda found: lowest("Leg press")(found) if sum(text.lower() == "leg press" for text, _, _ in found) == 2 else None))
         wait_for("the exercise is added", has("Added: Leg press"))
         hide_keyboard()
         tap(wait_for("the list can be closed", lowest("Done")))
@@ -280,6 +324,34 @@ def main(apk, folder):
         wait_for("the program is followed", has("Next: Workout A"))
         save_picture(pictures / "phone-program.png")
         print("OK: a program can be written and followed")
+
+    def workout_steps():
+        """Starts the program's workout and logs a set. It stays open, to be found after a restart."""
+        tap(wait_for("the program's workout can be started", lowest("Start Workout A")))
+        # The program says how many reps, and the weight is still to be typed.
+        tap(wait_for("the set asks for its weight", lowest("Type the numbers")))
+        for key in ["5", "0", "Log"]:
+            tap(wait_for(f"the {key} key is visible", described(key)))
+        wait_for("the set is logged", lowest("1 of 3 sets done"))
+        save_picture(pictures / "phone-workout.png")
+        print("OK: a set can be logged in a workout")
+
+    def workout_after_restart_steps():
+        """The app was closed in the middle of the workout. Everything must still be there, and it can be finished."""
+        tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
+        wait_for("the logged set is still there", lowest("1 of 3 sets done"))
+        tap(wait_for("the workout can go on", lowest("Continue workout")))
+        tap(wait_for("the workout can be finished", lowest("Finish workout")))
+        tap(wait_for("the finish page opens", lowest("Finish")))
+        wait_for("the workout is finished", has("done today: 1 set"))
+        save_picture(pictures / "phone-workout-finished.png")
+        tap(scroll_down_to("the history card is visible", lowest("History and records")))
+        tap(wait_for("the finished workout is in the history", lowest("Workout A")))
+        wait_for("the finished workout shows its set", lowest("Set 1"))
+        save_picture(pictures / "phone-past-workout.png")
+        tap(wait_for("the Today tab is visible", lowest("Today")))
+        wait_for("Today opens again", highest_is("Today"))
+        print("OK: a workout goes on after the app was closed, can be finished, and is in the history")
 
     def backup_steps():
         """Saves a backup and brings it back, through Android's own file screens."""
@@ -364,6 +436,8 @@ def main(apk, folder):
     food_steps()
     exercise_steps()
     program_steps()
+    workout_steps()
+    habit_steps()
     tap(wait_for("the Today tab is visible", lowest("Today")))
     tap(wait_for("the settings button is visible", lambda _: lowest("Settings")(screen("content-desc"))))
     wait_for("Settings opens", highest_is("Settings"))
@@ -388,6 +462,7 @@ def main(apk, folder):
     if habits_count():
         raise SystemExit("FAILED: Habits came back after restarting the app")
     print("OK: Habits stays hidden after a restart")
+    workout_after_restart_steps()
 
     tap(wait_for("the settings button is visible", described("Settings")))
     wait_for("Settings opens", highest_is("Settings"))

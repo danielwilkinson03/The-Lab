@@ -32,6 +32,7 @@ import com.thelab.core.data.finishedWorkouts
 import com.thelab.core.data.newRecords
 import com.thelab.core.data.preferences
 import com.thelab.core.isShown
+import com.thelab.core.ui.AskClaudeButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabScreen
@@ -39,10 +40,13 @@ import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
+import com.thelab.workouts.DoWorkout
 import com.thelab.workouts.ExerciseInfo
 import com.thelab.workouts.PastWorkout
-import com.thelab.workouts.reserveText
-import com.thelab.workouts.text
+import com.thelab.workouts.session.REPS_IN_RESERVE
+import com.thelab.workouts.session.askAbout
+import com.thelab.workouts.session.rirText
+import com.thelab.workouts.session.text
 
 private const val PAGE = 20
 
@@ -89,6 +93,7 @@ internal fun PastWorkoutScreen(key: PastWorkout, navigator: Navigator) {
             else -> past.workout.name
         },
         onBack = navigator::back,
+        actions = { AskClaudeButton(past?.workout?.let { askAbout(it, emptyMap(), past.unit, today) }) },
     ) {
         if (saved.unreadable) LabUnreadable()
         val workout = past?.workout ?: return@LabScreen
@@ -103,6 +108,7 @@ internal fun PastWorkoutScreen(key: PastWorkout, navigator: Navigator) {
                 SetLines(exercise, sets, past.unit) { set -> past.records[set.id].orEmpty().filter { maxShown || it != Best.ESTIMATED_MAX } }
             }
         }
+        LabSecondaryButton("Change this workout", onClick = { navigator.open(DoWorkout(key.workoutId)) })
     }
 }
 
@@ -110,6 +116,7 @@ internal fun PastWorkoutScreen(key: PastWorkout, navigator: Navigator) {
 @Composable
 internal fun SetLines(exercise: WorkoutExercise, sets: List<WorkoutSet>, unit: WeightUnit, records: (WorkoutSet) -> List<Best> = { emptyList() }) {
     var number = 0
+    val rirShown = isShown(REPS_IN_RESERVE)
     for (set in sets) {
         val label = when (set.type) {
             SetType.WORKING -> "Set ${++number}"
@@ -117,7 +124,7 @@ internal fun SetLines(exercise: WorkoutExercise, sets: List<WorkoutSet>, unit: W
             SetType.DROP -> "Drop set"
             SetType.REST_PAUSE -> "Rest-pause"
         }
-        Line(label, set.text(exercise.exercise.tracking, unit), hint = set.reserveText())
+        Line(label, set.text(exercise.exercise.tracking, unit), hint = set.rirTenths?.takeIf { rirShown }?.let { "${rirText(it)} in reserve" })
         for (best in records(set)) {
             Text(
                 "Record: ${best.recordText(exercise.exercise.tracking, set)}",
@@ -128,7 +135,7 @@ internal fun SetLines(exercise: WorkoutExercise, sets: List<WorkoutSet>, unit: W
     }
 }
 
-private fun Best.recordText(tracking: Tracking, set: WorkoutSet) = when (this) {
+internal fun Best.recordText(tracking: Tracking, set: WorkoutSet) = when (this) {
     Best.ESTIMATED_MAX -> "highest estimated max"
     Best.WEIGHT -> if (tracking == Tracking.BODYWEIGHT_REPS && (set.weightG ?: 0) <= 0) "least help" else "heaviest weight"
     Best.REPS -> "most reps"

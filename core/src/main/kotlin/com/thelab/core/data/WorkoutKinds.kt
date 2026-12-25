@@ -393,9 +393,9 @@ object WeekdaySerializer : KSerializer<DayOfWeek> {
     override fun deserialize(decoder: Decoder): DayOfWeek = DayOfWeek.valueOf(decoder.decodeString().uppercase())
 }
 
-private fun checkName(name: String) = require(name.isNotBlank()) { "a name is missing" }
+internal fun checkName(name: String) = require(name.isNotBlank()) { "a name is missing" }
 
-private fun checkId(id: String) = require(ID.matches(id)) { "an id needs 8 to 64 letters, digits, - or _" }
+internal fun checkId(id: String) = require(ID.matches(id)) { "an id needs 8 to 64 letters, digits, - or _" }
 
 private fun checkDifferent(ids: List<String>) = require(ids.distinct().size == ids.size) { "an id is used twice" }
 

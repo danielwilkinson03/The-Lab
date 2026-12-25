@@ -1,0 +1,126 @@
+package com.thelab.workouts.session
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import com.thelab.core.Navigator
+import com.thelab.core.data.Best
+import com.thelab.core.data.Record
+import com.thelab.core.data.WORKOUT
+import com.thelab.core.data.WeightUnit
+import com.thelab.core.data.Workout
+import com.thelab.core.data.doneSets
+import com.thelab.core.data.goesOn
+import com.thelab.core.data.newRecords
+import com.thelab.core.data.preferences
+import com.thelab.core.isShown
+import com.thelab.core.ui.LabButton
+import com.thelab.core.ui.LabCard
+import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabScreen
+import com.thelab.core.ui.LabSecondaryButton
+import com.thelab.core.ui.LabSwitchRow
+import com.thelab.core.ui.LabUnreadable
+import com.thelab.core.ui.rememberSaved
+import com.thelab.core.ui.rememberToday
+import com.thelab.workouts.DoWorkout
+import com.thelab.workouts.history.ESTIMATED_MAX_PART
+import com.thelab.workouts.history.Line
+import com.thelab.workouts.history.recordText
+
+private class Ending(val workout: Record<Workout>?, val changes: List<ProgramChange>, val records: Map<String, List<Best>>, val unit: WeightUnit)
+
+/** Sums up a workout, asks what to keep in the program, and ends it. */
+@Composable
+internal fun FinishScreen(key: FinishWorkout, navigator: Navigator) {
+    val log = rememberWorkoutLog()
+    val today = rememberToday()
+    val id = key.workoutId
+    val saved = rememberSaved(id, today) {
+        val workout = get(WORKOUT, id)
+        Ending(workout, workout?.let { programChanges(it.data, today) }.orEmpty(), workout?.let { newRecords(id, it.data) }.orEmpty(), preferences().weightUnit)
+    }
+
+    fun leave() {
+        navigator.close(key)
+        navigator.close(DoWorkout(id))
+    }
+
+    val workout = saved.value?.workout?.data
+    if (workout == null) {
+        return LabScreen("Finish workout", onBack = navigator::back) {
+            if (saved.unreadable) LabUnreadable()
+            if (saved.value != null) LabHint("This workout was deleted.")
+        }
+    }
+    val changes = saved.value!!.changes
+    var name by rememberSaveable { mutableStateOf(workout.name) }
+    var note by rememberSaveable { mutableStateOf(workout.note.orEmpty()) }
+    // By text, because that is what the owner agreed to. A change that isn't there any more is simply not kept.
+    var keep by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    val done = workout.doneSets.isNotEmpty()
+    val newName = name.trim().ifEmpty { UNPLANNED_NAME }
+    val newNote = note.trim().ifEmpty { null }
+
+    /** Back to the workout. What was typed here goes along, so that it isn't lost. */
+    fun goBack() {
+        if (newName != workout.name || newNote != workout.note) log.change(id, "Changed the name or note") { it.copy(name = newName, note = newNote) }
+        navigator.close(key)
+    }
+    InsteadOfLeaving { goBack() }
+    BackHandler { goBack() }
+
+    LabScreen(
+        title = "Finish workout",
+        onBack = { goBack() },
+        bottom = {
+            ProblemLine()
+            if (done) {
+                LabButton("Finish", onClick = {
+                    log.finish(id, newName, newNote, changes.filter { it.text in keep }) { leave() }
+                })
+            }
+        },
+    ) {
+        LabCard(title = workout.name) {
+            Text("${workout.doneText()} in ${lengthText(workout.at, endOf(workout, now()))}")
+            val skipped = workout.exercises.sumOf { exercise -> exercise.sets.count { it.doneAt == null && !it.type.goesOn } }
+            if (!done) LabHint("No set is ticked off yet, so there is nothing to finish. Go back to log one, or delete this workout.")
+            else if (skipped > 0) LabHint(if (skipped == 1) "1 set wasn't done and won't count." else "$skipped sets weren't done and won't count.")
+        }
+        val records = saved.value!!.records.mapValues { (_, bests) -> bests.filter { it != Best.ESTIMATED_MAX || isShown(ESTIMATED_MAX_PART) } }
+        if (records.values.any { it.isNotEmpty() }) {
+            LabCard(title = "New records") {
+                for ((exercise, set) in workout.doneSets) for (best in records[set.id].orEmpty()) {
+                    val tracking = exercise.exercise.tracking
+                    Line(exercise.exercise.name, set.text(tracking, saved.value!!.unit), hint = best.recordText(tracking, set).replaceFirstChar(Char::uppercase))
+                }
+            }
+        }
+        if (done && changes.isNotEmpty()) {
+            LabCard(title = "Keep for next time?") {
+                LabHint("You did this differently from your program. What you turn on changes the program from now on. The rest was just for today.")
+                for (change in changes) {
+                    LabSwitchRow(change.text, change.text in keep, { on -> keep = if (on) keep + change.text else keep - change.text })
+                }
+            }
+        }
+        if (done) {
+            val sentences = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
+            if (workout.routineId == null) {
+                OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text("Name") }, singleLine = true, keyboardOptions = sentences)
+            }
+            OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), label = { Text("Note (optional)") }, keyboardOptions = sentences)
+        }
+        LabSecondaryButton("Delete this workout", onClick = { log.delete(id) { leave() } })
+    }
+}

@@ -8,6 +8,7 @@ import androidx.navigation3.runtime.NavKey
 import com.thelab.core.LabFeature
 import com.thelab.core.LocalFeatureVisibility
 import com.thelab.core.Navigator
+import com.thelab.core.ui.ASK_CLAUDE_PART
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabScreen
@@ -44,6 +45,12 @@ fun SettingsScreen(features: List<LabFeature>, navigator: Navigator) {
                     }
                 }
             }
+            LabSwitchRow(
+                label = ASK_CLAUDE_PART.label,
+                checked = visibility.isShown(ASK_CLAUDE_PART.id),
+                onChange = { visibility.setShown(ASK_CLAUDE_PART.id, it) },
+                description = ASK_CLAUDE_PART.description,
+            )
         }
         UnitsCard()
         LabCard(title = "Claude connection", onClick = { navigator.open(ClaudeConnection) }) {

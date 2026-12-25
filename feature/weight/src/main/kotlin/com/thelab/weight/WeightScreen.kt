@@ -30,6 +30,7 @@ import com.thelab.core.data.daysThrough
 import com.thelab.core.data.preferences
 import com.thelab.core.data.trendNow
 import com.thelab.core.data.weightDays
+import com.thelab.core.ui.AskClaudeButton
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabChoice
@@ -43,7 +44,7 @@ import com.thelab.core.ui.text
 import com.thelab.core.ui.textWithin
 import java.time.LocalDate
 
-private data class WeightHistory(
+internal data class WeightHistory(
     val unit: WeightUnit,
     val trend: TrendNow?,
     val weighIns: Map<LocalDate, List<Record<WeighIn>>>,
@@ -51,7 +52,7 @@ private data class WeightHistory(
     val days: List<WeightDay>,
 )
 
-private fun Reader.weightHistory(today: LocalDate): WeightHistory {
+internal fun Reader.weightHistory(today: LocalDate): WeightHistory {
     val weighIns = all(WEIGH_IN).filter { it.data.day <= today }.groupBy { it.data.day }
     val days = weighIns.keys.minOrNull()?.let { weightDays(it, today) }.orEmpty()
     return WeightHistory(preferences().weightUnit, trendNow(today), weighIns, days)
@@ -65,6 +66,7 @@ internal fun WeightScreen(navigator: Navigator) {
     val todays = history?.weighIns?.get(today)?.first()
     LabScreen(
         title = WeightFeature.label,
+        actions = { AskClaudeButton(history?.let { askAbout(it, today) }) },
         bottom = {
             LabButton(
                 text = if (todays == null) "Log today's weight" else "Change today's weight",
@@ -92,9 +94,7 @@ private fun TrendCard(unit: WeightUnit, trend: TrendNow, today: LocalDate) {
     LabCard(title = "Trend") {
         Text(unit.text(trend.weightG), style = MaterialTheme.typography.displaySmall)
         LabHint(if (trend.day == today) "Estimated from your weigh-ins" else "Estimated from your weigh-ins up to ${trend.day.textWithin(today)}")
-        for ((label, change) in listOf("Over 7 days" to trend.change7DaysG, "Over 28 days" to trend.change28DaysG)) {
-            Line(label, change?.let(unit::changeText) ?: "Not enough data yet", quiet = change == null)
-        }
+        for ((label, change) in trend.changes) Line(label, unit.changeOrWhyNot(change), quiet = change == null)
     }
 }
 
@@ -114,7 +114,7 @@ private fun ChartCard(history: WeightHistory, today: LocalDate) {
 
 @Composable
 private fun WeighInsCard(history: WeightHistory, today: LocalDate, onOpen: (LogWeight) -> Unit) {
-    var shown by rememberSaveable { mutableIntStateOf(14) }
+    var shown by rememberSaveable { mutableIntStateOf(DAYS_LISTED) }
     // A week back at least, so that days from before the first weigh-in can be filled in too.
     val first = minOf(history.days.firstOrNull()?.day ?: today, today.minusDays(6))
     val from = maxOf(first, today.minusDays(shown - 1L))
@@ -123,7 +123,7 @@ private fun WeighInsCard(history: WeightHistory, today: LocalDate, onOpen: (LogW
         for (day in from.daysThrough(today).asReversed()) {
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             val weighIns = history.weighIns[day].orEmpty()
-            if (weighIns.isEmpty()) Line(day.text(today), "No weigh-in", quiet = true) { onOpen(LogWeight("$day")) }
+            if (weighIns.isEmpty()) Line(day.text(today), NO_WEIGH_IN, quiet = true) { onOpen(LogWeight("$day")) }
             for (weighIn in weighIns) {
                 Line(day.text(today), history.unit.text(weighIn.data.weightG)) { onOpen(LogWeight("$day", weighIn.id)) }
             }

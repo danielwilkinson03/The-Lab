@@ -1,17 +1,23 @@
 package com.thelab.habits
 
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.thelab.core.FeaturePart
 import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
-import com.thelab.core.ui.LabCard
-import com.thelab.core.ui.LabScreen
 import kotlinx.serialization.Serializable
 
 @Serializable
 data object HabitsHome : NavKey
+
+/** One habit: its score, its history, and the way to change it. */
+@Serializable
+data class HabitInfo(val habitId: String) : NavKey
+
+/** Makes a habit, or changes the one with [habitId]. */
+@Serializable
+data class EditHabit(val habitId: String? = null) : NavKey
 
 object HabitsFeature : LabFeature {
     override val id = "habits"
@@ -19,14 +25,15 @@ object HabitsFeature : LabFeature {
     override val label = "Habits"
     override val icon = R.drawable.ic_habits
 
+    internal val STRENGTH = FeaturePart("habits.strength", "Strength score", "How steady each habit is, from 0 to 100%.")
+    override val parts = listOf(STRENGTH)
+
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
-        entry<HabitsHome> {
-            LabScreen(title = label) { Text("Habit tracking isn't built yet.") }
-        }
+        entry<HabitsHome> { HabitsScreen(navigator) }
+        entry<HabitInfo> { HabitInfoScreen(it, navigator) }
+        entry<EditHabit> { EditHabitScreen(it, navigator) }
     }
 
     @Composable
-    override fun TodayCard(navigator: Navigator) {
-        LabCard(title = label, icon = icon, onClick = { navigator.open(HabitsHome) }) { Text("Habit tracking isn't built yet.") }
-    }
+    override fun TodayCard(navigator: Navigator) = HabitsTodayCard(navigator)
 }
