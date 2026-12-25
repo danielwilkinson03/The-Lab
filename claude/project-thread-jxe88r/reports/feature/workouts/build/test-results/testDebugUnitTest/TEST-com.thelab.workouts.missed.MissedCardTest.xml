@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.workouts.missed.MissedCardTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-25T20:48:19.691Z" hostname="runnervmdxvd2" time="6.266">
+  <properties/>
+  <testcase name="byItselfItIsDoneOnceAndCanBeStarted" classname="com.thelab.workouts.missed.MissedCardTest" time="1.06"/>
+  <testcase name="leavingItIsRemembered" classname="com.thelab.workouts.missed.MissedCardTest" time="0.916"/>
+  <testcase name="dark" classname="com.thelab.workouts.missed.MissedCardTest" time="2.099"/>
+  <testcase name="light" classname="com.thelab.workouts.missed.MissedCardTest" time="2.016"/>
+  <testcase name="todaySaysSo" classname="com.thelab.workouts.missed.MissedCardTest" time="0.104"/>
+  <testcase name="offSaysNothing" classname="com.thelab.workouts.missed.MissedCardTest" time="0.067"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>
