@@ -1,16 +1,15 @@
 package com.thelab.workouts.session
 
 import com.thelab.core.data.Exercise
-import com.thelab.core.data.GYM
 import com.thelab.core.data.Reader
 import com.thelab.core.data.Routine
-import com.thelab.core.data.WORKOUT
 import com.thelab.core.data.Workout
 import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.WorkoutSet
 import com.thelab.core.data.blocks
 import com.thelab.core.data.doneSets
 import com.thelab.core.data.newId
+import com.thelab.core.data.usualGym
 import com.thelab.workouts.library.ExerciseLibrary
 import java.time.Duration
 import java.time.OffsetDateTime
@@ -36,7 +35,7 @@ internal fun Reader.newWorkout(programId: String?, routine: Routine?, now: Offse
         name = routine?.name ?: UNPLANNED_NAME,
         programId = programId.takeIf { routine != null },
         routineId = routine?.id,
-        gymId = usualGymId(now),
+        gymId = usualGym()?.id,
         note = routine?.note,
         exercises = routine?.exercises.orEmpty().map { planned ->
             WorkoutExercise(
@@ -59,9 +58,3 @@ internal fun Reader.newWorkout(programId: String?, routine: Routine?, now: Offse
 /** An exercise added on the spot, with as many sets as last time. */
 internal fun Reader.newExercise(exerciseId: String, exercise: Exercise, workout: Workout) =
     filled(WorkoutExercise(newId(), null, exerciseId, exercise, null, null, null, emptyList()), workout)
-
-/** Where the last workout was, or else the first gym. */
-private fun Reader.usualGymId(now: OffsetDateTime): String? {
-    val gyms = all(GYM).map { it.id }
-    return latest(WORKOUT, now.toLocalDate())?.data?.gymId?.takeIf { it in gyms } ?: gyms.firstOrNull()
-}
