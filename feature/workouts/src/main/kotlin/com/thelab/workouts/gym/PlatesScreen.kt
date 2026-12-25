@@ -20,6 +20,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
@@ -46,6 +47,7 @@ import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabNumberField
 import com.thelab.core.ui.LabNumberPad
 import com.thelab.core.ui.LabScreen
+import com.thelab.core.ui.LabTheme
 import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberNumberEntry
 import com.thelab.core.ui.rememberSaved
@@ -149,6 +151,20 @@ private fun WarmUps(typed: Long, loads: Loads) {
     }
 }
 
+/** The colors that competition plates have, with one for text on them. Lighter plates have none here. */
+@Composable
+private fun plateColors(weightG: Long, unit: WeightUnit): Pair<Color, Color> {
+    val colors = MaterialTheme.colorScheme
+    val macros = LabTheme.macros
+    // Light text on red and blue in light mode, dark text on their brighter versions in dark mode.
+    return when (unit.shownLoad(weightG).toInt()) {
+        if (unit == WeightUnit.KG) 25 else 55 -> macros.protein to colors.onPrimary
+        if (unit == WeightUnit.KG) 20 else 45 -> macros.fat to colors.onPrimary
+        if (unit == WeightUnit.KG) 15 else 35 -> macros.carbs to Color.Black
+        else -> colors.surfaceContainerHighest to colors.onSurface
+    }
+}
+
 /** One side of the bar, from the inside out. Screen readers skip it, because the same is in words above it. */
 @Composable
 private fun PlatePicture(setup: PlateSetup) {
@@ -163,16 +179,17 @@ private fun PlatePicture(setup: PlateSetup) {
         Box(Modifier.width(28.dp).height(10.dp).background(metal, MaterialTheme.shapes.extraSmall))
         for (size in each) {
             val share = size.toFloat() / heaviest
+            val (color, onColor) = plateColors(size, setup.unit)
             Box(
                 Modifier.weight(1f, fill = false).widthIn(max = 40.dp).fillMaxWidth().height((32 + 44 * share).dp)
-                    .background(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.shapes.extraSmall),
+                    .background(color, MaterialTheme.shapes.extraSmall),
                 contentAlignment = Alignment.Center,
             ) {
                 // With too many plates for numbers to fit, the words above still say it all.
                 if (each.size <= 7) {
                     Text(
                         setup.unit.shownLoad(size).toPlainString(),
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        color = onColor,
                         style = MaterialTheme.typography.labelMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Visible,
