@@ -47,7 +47,6 @@ import com.thelab.food.log.rice
 import com.thelab.food.log.time
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
-import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -56,6 +55,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import java.time.LocalDate
 
 /** Uses the real screens and the real saved data, at a made-up time. */
 @RunWith(RobolectricTestRunner::class)
