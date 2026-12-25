@@ -3,6 +3,7 @@ package com.thelab.app
 import android.app.Application
 import com.thelab.claude.ClaudeSync
 import com.thelab.food.today.FoodWidgets
+import com.thelab.workouts.timer.RestTimer
 
 /** Runs before any screen, and also when Android starts the app only to work in the background. */
 class LabApp : Application() {
@@ -10,5 +11,6 @@ class LabApp : Application() {
         super.onCreate()
         ClaudeSync.of(this).keepUpToDate()
         FoodWidgets.keepUpToDate(this)
+        RestTimer.of(this).keepUpToDate()
     }
 }

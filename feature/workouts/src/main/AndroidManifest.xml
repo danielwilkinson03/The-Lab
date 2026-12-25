@@ -1,0 +1,16 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Only for the rest timer. Android asks the owner, and the timer in the workout screen works without it. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Keeps the countdown at the top of the lock screen. -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+    <!-- Ends the rest on the second while the phone sleeps. Android grants it to timers without asking. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+
+    <application>
+        <receiver
+            android:name=".timer.RestReceiver"
+            android:exported="false" />
+    </application>
+
+</manifest>
