@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.workouts.timebox.ShortOnTimeScreensTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-25T09:46:52.084Z" hostname="ip-10-0-128-15" time="25.19">
+  <properties/>
+  <testcase name="aShortWorkoutLeavesTheProgramAlone" classname="com.thelab.workouts.timebox.ShortOnTimeScreensTest" time="7.233"/>
+  <testcase name="dark" classname="com.thelab.workouts.timebox.ShortOnTimeScreensTest" time="3.594"/>
+  <testcase name="aShortcutCanBeTurnedDown" classname="com.thelab.workouts.timebox.ShortOnTimeScreensTest" time="3.392"/>
+  <testcase name="light" classname="com.thelab.workouts.timebox.ShortOnTimeScreensTest" time="3.211"/>
+  <testcase name="fallingBehindOffersToCatchUpWithOneTapAndUndo" classname="com.thelab.workouts.timebox.ShortOnTimeScreensTest" time="5.077"/>
+  <testcase name="largeText" classname="com.thelab.workouts.timebox.ShortOnTimeScreensTest" time="2.667"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

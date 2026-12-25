@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.food.targets.TargetsTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-25T09:47:16.988Z" hostname="ip-10-0-128-15" time="36.843">
+  <properties/>
+  <testcase name="theWeeklyUpdateExplainsItselfAndWaitsForAYes" classname="com.thelab.food.targets.TargetsTest" time="1.118"/>
+  <testcase name="largeTextStillFits" classname="com.thelab.food.targets.TargetsTest" time="2.67"/>
+  <testcase name="trainingAndRestDaysInDark" classname="com.thelab.food.targets.TargetsTest" time="0.246"/>
+  <testcase name="separateTrainingAndRestDaysShowAndCanBeUndone" classname="com.thelab.food.targets.TargetsTest" time="0.509"/>
+  <testcase name="changingByHandStartsTodayAndNeedsRoomForTheMacros" classname="com.thelab.food.targets.TargetsTest" time="4.253"/>
+  <testcase name="weeksWithTooLittleDataAreFlagged" classname="com.thelab.food.targets.TargetsTest" time="0.192"/>
+  <testcase name="aPhaseCanBePlannedAndDropped" classname="com.thelab.food.targets.TargetsTest" time="3.815"/>
+  <testcase name="noWeeklyUpdateWhenItIsOff" classname="com.thelab.food.targets.TargetsTest" time="0.074"/>
+  <testcase name="dark" classname="com.thelab.food.targets.TargetsTest" time="0.836"/>
+  <testcase name="askClaudeSaysHowOldTheWeightIs" classname="com.thelab.food.targets.TargetsTest" time="0.043"/>
+  <testcase name="theDaysPageCanBeHidden" classname="com.thelab.food.targets.TargetsTest" time="0.533"/>
+  <testcase name="aPlannedPhaseKeepsItsOwnTargets" classname="com.thelab.food.targets.TargetsTest" time="2.755"/>
+  <testcase name="startsABulkFromNothing" classname="com.thelab.food.targets.TargetsTest" time="5.647"/>
+  <testcase name="trainingAndRestDaysInLargeText" classname="com.thelab.food.targets.TargetsTest" time="0.456"/>
+  <testcase name="switchingToACutKeepsThePast" classname="com.thelab.food.targets.TargetsTest" time="4.527"/>
+  <testcase name="askClaudeSharesTheNumbersOnThePage" classname="com.thelab.food.targets.TargetsTest" time="0.372"/>
+  <testcase name="trainingAndRestDaysCanBeTyped" classname="com.thelab.food.targets.TargetsTest" time="8.788"/>
+  <system-out><![CDATA[Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
+]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>
