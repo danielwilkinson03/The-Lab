@@ -16,12 +16,17 @@ import com.thelab.core.data.CUSTOM_FOOD
 import com.thelab.core.data.CustomFood
 import com.thelab.core.data.Nutrients
 import com.thelab.core.data.withoutLeadingZeros
+import com.thelab.core.isShown
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.NumberEntry
 import com.thelab.core.ui.rememberNumberEntry
+import com.thelab.food.label.LabelCamera
+import com.thelab.food.label.LabelCameraView
+import com.thelab.food.label.LabelReading
+import com.thelab.food.label.ReadLabelScreen
 import com.thelab.food.looksWrong
 import java.math.BigDecimal
 
@@ -32,14 +37,18 @@ import java.math.BigDecimal
  * @param start what a new food's form begins with, when it corrects one from the food database or, with a [barcode], was found online.
  */
 @Composable
-fun EditFoodScreen(id: String?, barcode: String?, onBack: () -> Unit, onSaved: (id: String) -> Unit, start: CustomFood? = null) {
+fun EditFoodScreen(id: String?, barcode: String?, onBack: () -> Unit, onSaved: (id: String) -> Unit, start: CustomFood? = null) =
+    EditFoodScreen(id, barcode, onBack, onSaved, start) { isLit, onSee, onFail, modifier -> LabelCamera(isLit, onSee, onFail, modifier) }
+
+@Composable
+internal fun EditFoodScreen(id: String?, barcode: String?, onBack: () -> Unit, onSaved: (id: String) -> Unit, start: CustomFood?, camera: LabelCameraView) {
     EditRecord(CUSTOM_FOOD, id, "food", onBack, onSaved) { saved, editor ->
-        FoodForm(saved, start, barcode?.let(::withoutLeadingZeros), editor, onBack)
+        FoodForm(saved, start, barcode?.let(::withoutLeadingZeros), editor, onBack, camera)
     }
 }
 
 @Composable
-private fun FoodForm(saved: CustomFood?, start: CustomFood?, scanned: String?, editor: Editor<CustomFood>, onBack: () -> Unit) {
+private fun FoodForm(saved: CustomFood?, start: CustomFood?, scanned: String?, editor: Editor<CustomFood>, onBack: () -> Unit, camera: LabelCameraView) {
     val before = saved ?: start
     val barcode = before?.barcode ?: scanned
     var name by rememberSaveable { mutableStateOf(before?.name.orEmpty()) }
@@ -47,12 +56,23 @@ private fun FoodForm(saved: CustomFood?, start: CustomFood?, scanned: String?, e
     var serving by rememberSaveable { mutableStateOf(before?.servingName ?: "1 serving") }
     var inMilliliters by rememberSaveable { mutableStateOf(before?.servingVolumeUl != null) }
 
-    val size = FormNumber("One serving is", if (inMilliliters) "ml" else "g", entry(before?.servingWeightMg ?: before?.servingVolumeUl))
-    val calories = FormNumber("Calories", "kcal", entry(before?.nutrients?.energyCal))
-    val fat = FormNumber("Fat", "g", entry(before?.nutrients?.fatMg))
-    val carbs = FormNumber("Carbs", "g", entry(before?.nutrients?.carbsMg))
-    val fiber = FormNumber("Fiber", "g", entry(before?.nutrients?.fiberMg))
-    val protein = FormNumber("Protein", "g", entry(before?.nutrients?.proteinMg))
+    // What the form's numbers start from after the camera read a label, and which of them it couldn't read.
+    var filled by rememberSaveable { mutableStateOf<HashMap<String, String>?>(null) }
+    var unread by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
+    var isReading by rememberSaveable { mutableStateOf(false) }
+
+    @Composable
+    fun number(label: String, unit: String, first: Long?) = FormNumber(
+        label,
+        unit,
+        rememberNumberEntry(filled.let { if (it == null) first?.let { n -> BigDecimal.valueOf(n, 3) } else it[label]?.toBigDecimalOrNull() }, maxDecimals = 2, key = filled),
+    )
+    val size = number("One serving is", if (inMilliliters) "ml" else "g", before?.servingWeightMg ?: before?.servingVolumeUl)
+    val calories = number("Calories", "kcal", before?.nutrients?.energyCal)
+    val fat = number("Fat", "g", before?.nutrients?.fatMg)
+    val carbs = number("Carbs", "g", before?.nutrients?.carbsMg)
+    val fiber = number("Fiber", "g", before?.nutrients?.fiberMg)
+    val protein = number("Protein", "g", before?.nutrients?.proteinMg)
     val numbers = rememberFormNumbers(size, calories, fat, carbs, fiber, protein)
 
     val nutrients = Nutrients(
@@ -64,6 +84,24 @@ private fun FoodForm(saved: CustomFood?, start: CustomFood?, scanned: String?, e
     )
 
     val leave = confirmLeaving(listOf(name, brand, serving, "$inMilliliters") + numbers.all.map { it.entry.text }, onBack)
+    if (isReading) {
+        ReadLabelScreen(
+            onBack = { isReading = false },
+            onRead = { label ->
+                val read = listOf(size to label.serving?.size, calories to label.calories, fat to label.fat, carbs to label.carbs, fiber to label.fiber, protein to label.protein)
+                // A number that couldn't be read keeps what was typed.
+                filled = HashMap(read.mapNotNull { (number, value) -> (value?.toPlainString() ?: number.entry.text).ifEmpty { null }?.let { number.label to it } }.toMap())
+                unread = ArrayList(read.filter { it.second == null }.map { (number, _) -> if (number === size) "the serving size" else number.label.lowercase() })
+                label.serving?.let {
+                    inMilliliters = it.inMilliliters
+                    if (it.name != null) serving = it.name
+                }
+                isReading = false
+            },
+            camera = camera,
+        )
+        return
+    }
     val missing = listOfNotNull(
         "a name".takeIf { name.isBlank() },
         "a serving".takeIf { serving.isBlank() },
@@ -98,7 +136,12 @@ private fun FoodForm(saved: CustomFood?, start: CustomFood?, scanned: String?, e
             )
         },
     ) {
-        if (saved == null && start != null && scanned != null) {
+        if (filled != null) {
+            LabHint(
+                "Read from the label. Check every number before saving." +
+                    if (unread.isEmpty()) "" else " It couldn't read ${unread.joinToString(", ")}.",
+            )
+        } else if (saved == null && start != null && scanned != null) {
             LabHint("Filled in from Open Food Facts, which anyone can edit. Check every number against your label before saving.")
         } else if (start != null) {
             LabHint("Change what doesn't match your label. From then on your version is used, and past entries stay as they are.")
@@ -106,6 +149,12 @@ private fun FoodForm(saved: CustomFood?, start: CustomFood?, scanned: String?, e
             LabHint("No food found for barcode $barcode. Add it once from the label, and the next scan finds it.")
         } else if (barcode != null) {
             LabHint("Barcode $barcode")
+        }
+        if (isShown(LabelReading)) {
+            LabSecondaryButton("Read the label with the camera", {
+                numbers.select(null)
+                isReading = true
+            })
         }
         NameField("Name", name, { name = it }, numbers)
         NameField("Brand (optional)", brand, { brand = it }, numbers, capitals = KeyboardCapitalization.Words)
@@ -127,8 +176,5 @@ private fun FoodForm(saved: CustomFood?, start: CustomFood?, scanned: String?, e
         }
     }
 }
-
-@Composable
-private fun entry(thousandths: Long?): NumberEntry = rememberNumberEntry(thousandths?.let { BigDecimal.valueOf(it, 3) }, maxDecimals = 2)
 
 internal fun NumberEntry.thousandths(): Long? = value?.movePointRight(3)?.toLong()

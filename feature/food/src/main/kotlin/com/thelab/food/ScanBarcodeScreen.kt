@@ -1,17 +1,7 @@
 package com.thelab.food
 
-import android.Manifest
-import android.app.Activity
-import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.SystemClock
-import android.provider.Settings
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.LocalActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -56,9 +46,6 @@ import com.thelab.core.FeaturePart
 import com.thelab.core.Navigator
 import com.thelab.core.data.CustomFood
 import com.thelab.core.ui.LabButton
-import com.thelab.core.ui.LabCard
-import com.thelab.core.ui.LabHint
-import com.thelab.core.ui.LabIconButton
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.food.library.Food
@@ -236,13 +223,7 @@ private fun ScanPage(
         title = "Scan barcode",
         onBack = onBack,
         actions = {
-            if (isCameraOn) {
-                LabIconButton(
-                    icon = if (isLit) R.drawable.ic_flashlight_off else R.drawable.ic_flashlight_on,
-                    description = if (isLit) "Turn off the light" else "Turn on the light",
-                    onClick = { isLit = !isLit },
-                )
-            }
+            if (isCameraOn) LightButton(isLit) { isLit = it }
         },
         bottom = { LabSecondaryButton("Type the number", onType) },
     ) {
@@ -276,17 +257,15 @@ private fun ScanPage(
                 },
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
-        } else if (hasFailed) {
-            LabCard(title = "The camera didn't open") {
-                LabHint("Another app may be using it, or camera access may be off for the whole phone. You can type the number instead.")
-                LabSecondaryButton("Try again", { hasFailed = false })
-            }
         } else {
-            LabCard(title = "Scanning needs the camera") {
-                LabHint("Barcodes are read on this phone. No picture is saved or sent anywhere.")
-                LabButton(if (permission.needsSettings) "Open phone settings" else "Allow the camera", permission.ask)
-                if (permission.needsSettings) LabHint("There, tap Permissions, Camera, then Allow only while using the app.")
-            }
+            CameraIsOff(
+                permission = permission,
+                hasFailed = hasFailed,
+                onRetry = { hasFailed = false },
+                needed = "Scanning needs the camera",
+                about = "Barcodes are read on this phone. No picture is saved or sent anywhere.",
+                instead = "You can type the number instead.",
+            )
         }
     }
 }
@@ -355,43 +334,6 @@ private fun TypeBarcode(
         )
     }
 }
-
-private class CameraPermission(val isGranted: Boolean, val needsSettings: Boolean, val ask: () -> Unit)
-
-/** Asks once when the scanner first opens. After two refusals Android stops asking, and only its settings help. */
-@Composable
-private fun rememberCameraPermission(): CameraPermission {
-    val context = LocalContext.current
-    val activity = LocalActivity.current
-    var isGranted by remember { mutableStateOf(context.hasCamera()) }
-    var needsSettings by rememberSaveable { mutableStateOf(false) }
-    var hasAsked by rememberSaveable { mutableStateOf(false) }
-    // Android also says "can't ask again" when the first question was only dismissed, so that alone proves nothing.
-    var wasRefused by rememberSaveable { mutableStateOf(false) }
-    val request = rememberLauncherForActivityResult(RequestPermission()) { granted ->
-        isGranted = granted
-        needsSettings = !granted && wasRefused && activity?.canAskAgain() == false
-        wasRefused = !granted
-    }
-    // The owner may be coming back from the phone's settings.
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { isGranted = context.hasCamera() }
-    LaunchedEffect(Unit) {
-        if (!isGranted && !hasAsked) {
-            hasAsked = true
-            request.launch(Manifest.permission.CAMERA)
-        }
-    }
-    return CameraPermission(isGranted, needsSettings) {
-        if (needsSettings) context.openAppSettings() else request.launch(Manifest.permission.CAMERA)
-    }
-}
-
-private fun Context.hasCamera() = checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
-
-private fun Activity.canAskAgain() = shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)
-
-private fun Context.openAppSettings() =
-    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
 
 private const val STORE_LABEL =
     "The store printed this label for this one package, so its number can't be looked up. Search for the food by name instead."
