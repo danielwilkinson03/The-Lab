@@ -9,6 +9,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import com.thelab.core.Background
 import com.thelab.core.FeaturePart
 import com.thelab.core.FeatureVisibility
 import com.thelab.core.data.LabStore
@@ -20,9 +21,6 @@ import com.thelab.core.openAppAt
 import com.thelab.core.ui.ASK_CLAUDE_PART
 import com.thelab.weight.changeText
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
@@ -60,15 +58,13 @@ private const val DAYS_APART = 4L
 /** When to look again after the saved data couldn't be read. */
 private val RETRY = Duration.ofHours(1)
 
-private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-
 /** Tells the owner once a week that last week can be looked back on. It works without the connection to Claude. */
 internal object WeekReady {
     private val oneAtATime = Mutex()
 
     /** Call when the app starts. Looks again after each save and when something is hidden or shown. */
     fun keepUpToDate(app: Context) {
-        scope.launch { merge(LabStore.of(app).everySave, FeatureVisibility.changes(app)).conflate().collect { update(app) } }
+        Background.of(app).launch { merge(LabStore.of(app).everySave, FeatureVisibility.changes(app)).conflate().collect { update(app) } }
     }
 
     /** Shows the news if it is due, and sets the alarm for the next time. It is safe to run at any time. */
@@ -157,7 +153,7 @@ internal object WeekReady {
 class WeekReadyReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val pending: PendingResult? = goAsync()
-        scope.launch {
+        Background.of(context).launch {
             try {
                 WeekReady.update(context.applicationContext)
             } finally {

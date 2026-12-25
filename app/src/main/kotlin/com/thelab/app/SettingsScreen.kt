@@ -51,7 +51,7 @@ fun SettingsScreen(features: List<LabFeature>, navigator: Navigator) {
                 }
             }
             val notifications = rememberNotificationPermission()
-            for (part in listOf(WEEKLY_REVIEW_PART, WEEK_READY_PART, ASK_CLAUDE_PART, SHORTCUTS_PART)) {
+            for (part in listOf(NEXT_PART, WEEKLY_REVIEW_PART, WEEK_READY_PART, ASK_CLAUDE_PART, SHORTCUTS_PART)) {
                 val inside = part == WEEK_READY_PART
                 if (inside && !visibility.isShown(WEEKLY_REVIEW_PART.id)) continue
                 LabSwitchRow(

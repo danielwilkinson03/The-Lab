@@ -53,6 +53,9 @@ One page from the Today screen: `WeeklyReview.kt` in `core/data` collects a week
 - It comes once a week, up to three days late if the phone was off, and never for a week with nothing in it or one that was already looked at.
 - Which week was told is kept in the app's settings, not in the saved data, so it is not in backups.
 
+## What's next on Today
+`habitTimes` gives the time of day of each tick, from when its record was last saved. A day that was filled in later has no time. Until there are ticks to learn from, a habit is suggested around its reminder, or 8 PM without one. Missed days never make it less likely.
+
 ## Reminders and the widget
 `HabitsOutside.kt` keeps both up to date after every save, and its `HabitReceiver` gets every tick, alarm and restart. Neither needs the app to be open.
 

@@ -222,7 +222,7 @@ class WeeklyReviewTest {
         app.onNodeWithText("Cancel").performClick()
         app.onNodeWithContentDescription("Back").performClick()
 
-        app.onNodeWithContentDescription("Settings").performClick()
+        app.onNodeWithContentDescription("Settings").performScrollTo().performClick()
         app.onNodeWithText("Tell me when my week is ready").performScrollTo()
         app.onNode(isRoot()).saveScreenshot("settings-week-ready")
         flip("Weekly review")
