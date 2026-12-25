@@ -323,6 +323,12 @@ def main(apk, folder):
         def phone_time():
             return float(adb("shell", "date", "+%s.%N"))
 
+        # A simulated phone has no lock screen until it gets a PIN. It should lock at once, and show what the timer says.
+        pin = "1234"
+        print(adb("shell", "locksettings", "set-pin", pin).strip())
+        for setting, value in (("lock_screen_lock_after_timeout", "0"), ("lock_screen_show_notifications", "1"),
+                               ("lock_screen_allow_private_notifications", "1")):
+            adb("shell", "settings", "put", "secure", setting, value)
         tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
         tap(wait_for("the program's workout can be started", lowest("Start Workout A")))
         ScreenReader.never_still = True
@@ -351,8 +357,6 @@ def main(apk, folder):
         if tuple(map(int, version.split("."))) >= (36, 1) and "PROMOTED_ONGOING" not in countdown:
             raise SystemExit("FAILED: the countdown isn't a Live Update.\n" + countdown)
         # From here on nothing of the app runs: only Android's own countdown and alarm are left.
-        # Otherwise Android waits a few seconds after the screen goes off before it locks.
-        adb("shell", "settings", "put", "secure", "lock_screen_lock_after_timeout", "0")
         adb("shell", "input", "keyevent", "KEYCODE_HOME")
         adb("shell", "input", "keyevent", "KEYCODE_SLEEP")
         while adb("shell", "pidof", PACKAGE, check=False).strip():
@@ -393,6 +397,7 @@ def main(apk, folder):
             if time.time() > deadline:
                 raise SystemExit(f"FAILED: the timer stays after the last set. Notifications: {notifications()}")
             time.sleep(1)
+        print(adb("shell", "locksettings", "clear", "--old", pin).strip())
         adb("shell", "wm", "dismiss-keyguard")
         ScreenReader.never_still = False
         adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
