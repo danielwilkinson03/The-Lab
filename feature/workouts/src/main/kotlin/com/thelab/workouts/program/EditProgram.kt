@@ -36,6 +36,7 @@ import com.thelab.core.data.programs
 import com.thelab.core.data.saveProgram
 import com.thelab.core.data.weekOn
 import com.thelab.core.data.withWeekNow
+import com.thelab.core.isShown
 import com.thelab.core.ui.BuildWithClaudeButton
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
@@ -49,6 +50,8 @@ import com.thelab.core.ui.confirmLeaving
 import com.thelab.core.ui.rememberToday
 import com.thelab.workouts.library.ExerciseLibrary
 import com.thelab.workouts.library.ExercisePicker
+import com.thelab.workouts.setgoals.ProgramGoalsCard
+import com.thelab.workouts.setgoals.SET_GOALS_PART
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -310,6 +313,10 @@ private fun WholePage(key: EditProgram, draft: Draft, onLeave: () -> Unit, navig
             draft.page = Page.OneRoutine(new.routines.last().id)
         })
         if (program.routines.isNotEmpty()) WeeksCard(draft)
+        // Last, because it changes height when its goals arrive.
+        if (program.routines.isNotEmpty() && isShown(SET_GOALS_PART)) {
+            ProgramGoalsCard(program, if (program.order == Program.Order.WEEKDAYS) draft.weekNow else 1, navigator)
+        }
     }
 }
 

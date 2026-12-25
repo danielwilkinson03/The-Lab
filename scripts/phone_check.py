@@ -424,6 +424,25 @@ def main(apk, folder):
         save_picture(pictures / "phone-program.png")
         print("OK: a program can be written and followed")
 
+    def set_goal_steps():
+        """Sets a goal for a muscle's weekly sets. The update check relies on it being saved."""
+        tap(scroll_down_to("the history card is visible", lowest("History and records")))
+        tap(wait_for("the weekly sets can be opened", lowest("Weekly sets")))
+        tap(wait_for("goals can be set", lowest("Set weekly goals")))
+        wait_for("the form opens", highest_is("Weekly set goals"))
+        tap(wait_for("the chest can have a goal", lowest("Chest")))
+        for key in "12":
+            tap(wait_for(f"the {key} key is visible", described(key)))
+        save_picture(pictures / "phone-set-goals.png")
+        tap(wait_for("the goal can be saved", lowest("Save")))
+        wait_for("the weekly page compares with the goal", has("0 of 12 sets"))
+        save_picture(pictures / "phone-weekly-sets.png")
+        for page in ["History", "Workouts"]:
+            tap(wait_for("the back button is visible", described("Back")))
+            wait_for(f"{page} opens again", highest_is(page))
+        scroll_to("top")
+        print("OK: a muscle can have a goal for its weekly sets")
+
     def workout_steps():
         """Starts the program's workout and logs a set. It stays open, to be found after a restart."""
         tap(wait_for("the program's workout can be started", lowest("Start Workout A")))
@@ -796,6 +815,7 @@ def main(apk, folder):
     exercise_steps()
     gym_steps()
     program_steps()
+    set_goal_steps()
     workout_steps()
     habit_steps()
     tap(wait_for("the Today tab is visible", lowest("Today")))
