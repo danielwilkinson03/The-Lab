@@ -118,6 +118,41 @@ class LighterWeeksTest {
         assertEquals(0, read { checkLifts(monday.minusDays(8)) }.compared)
     }
 
+    private fun stalled(vararg weeks: WorkoutExercise): List<StuckLift> {
+        oneLift(*weeks)
+        return read { stalledLifts(monday) }
+    }
+
+    @Test
+    fun aLiftIsStalledWhenItHasNotBeatenItsBestForWeeks() {
+        fun at(kg: Double, vararg reps: Long) = lift("A", kg, *reps)
+        val upAndDown = stalled(at(80.0, 9, 9), at(80.0, 10, 9), at(80.0, 9, 8), at(80.0, 9, 9), at(80.0, 10, 9)).single()
+        assertEquals("as good as the best, but no better", listOf(10L, 9L) to false, upAndDown.before.map { it.reps } to upAndDown.dropped)
+        assertEquals(monday.minusDays(22) to 4, upAndDown.beforeOn to upAndDown.workouts)
+        assertEquals("planned-A", upAndDown.planId)
+        assertTrue("worse than the best", stalled(at(80.0, 10, 9), at(80.0, 9, 9), at(80.0, 9, 8), at(80.0, 9, 9)).single().dropped)
+        assertEquals("back at the weight it failed at", 1, stalled(at(80.0, 9, 8), at(80.0, 8, 8), at(75.0, 9, 9), at(77.5, 9, 9), at(80.0, 8, 8)).size)
+
+        assertEquals("too soon to tell", 0, stalled(at(80.0, 10, 9), at(80.0, 9, 9), at(80.0, 9, 8)).size)
+        assertEquals("better last time", 0, stalled(at(80.0, 9, 9), at(80.0, 9, 9), at(80.0, 9, 8), at(80.0, 9, 9), at(80.0, 10, 9)).size)
+        assertEquals("just backed off", 0, stalled(at(80.0, 9, 8), at(80.0, 9, 8), at(80.0, 8, 8), at(75.0, 9, 9)).size)
+        assertEquals("building up again", 0, stalled(at(80.0, 9, 8), at(80.0, 8, 8), at(75.0, 8, 8), at(75.0, 9, 9)).size)
+        assertEquals("holding on to all the reps", 0, stalled(*Array(5) { at(80.0, 12, 12) }).size)
+    }
+
+    @Test
+    fun aLiftThatMovesInOnePlaceIsNotStalled() {
+        val same = lift("Bench", 90.0, 9, 9, place = "plan-heavy")
+        val light = { reps: Long -> lift("Bench", 60.0, reps, reps, place = "plan-light") }
+        weekly(listOf(same, light(8)), listOf(same, light(9)), listOf(same, light(10)), listOf(same, light(11)))
+        assertEquals(0, read { stalledLifts(monday) }.size)
+        edit { all(WORKOUT).forEach { delete(WORKOUT, it.id) } }
+        weekly(*Array(4) { listOf(same, light(9)) })
+        assertEquals(setOf("plan-heavy", "plan-light"), read { stalledLifts(monday) }.map { it.planId }.toSet())
+        edit { add(LIGHTER_WEEK, LighterWeek(monday.minusDays(12), monday.minusDays(6))) }
+        assertEquals("a lighter week starts it over", 0, read { stalledLifts(monday) }.size)
+    }
+
     @Test
     fun onlyOneIsPlannedAtATimeAndUsedDaysAreKept() {
         edit { planLighterWeek(monday.minusDays(1), monday) }

@@ -142,6 +142,13 @@ private fun WorkoutSet.repsWith(rirTenths: Long?): Long {
     return reps!! * 10 + if (left == null || rirTenths == null) 0 else left - rirTenths
 }
 
+/** With the reps in reserve that were planned, where the owner didn't write any down, as in [repsWith]. */
+private fun WorkoutSet.maxNow(): Long? {
+    val weight = weightG?.takeIf { it > 0 } ?: return null
+    val done = reps ?: return null
+    return estimatedMaxG(weight, done, rirTenths ?: plan?.rirTenths) ?: estimatedMaxG(weight, done, rirTenths)
+}
+
 private class Advisor(
     private val rule: Progression,
     private val maxG: Long?,
@@ -280,7 +287,7 @@ private class Advisor(
     private fun withoutHistory(goal: Goal, rirToday: Long?): Suggestion {
         val last = history.map { (_, past) -> past.sets.filter { it.counts } }.firstOrNull { it.isNotEmpty() }
             ?: return Suggestion(null, goal.enough, "First time. Pick a weight you can do for ${goal.text}.")
-        val known = if (bodyweight) null else last.mapNotNull { set -> set.weightG?.takeIf { it > 0 }?.let { estimatedMaxG(it, set.reps!!, set.rirTenths) }?.let { it to set } }.maxByOrNull { it.first }
+        val known = if (bodyweight) null else last.mapNotNull { set -> set.maxNow()?.let { it to set } }.maxByOrNull { it.first }
         if (known == null) return Suggestion(last.first().weightG?.let(::again), goal.enough, "The number of reps is new, so this starts from the weight you used last.")
         val (max, best) = known
         val reps = (goal.enough + goal.most + 1) / 2

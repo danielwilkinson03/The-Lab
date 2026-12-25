@@ -19,6 +19,7 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 | L7 History and records (built) | `history` | Past workouts, records, weekly sets, and `ExerciseHistory` on an exercise's page |
 | Strength goals (built) | `goals` | The goal of an exercise, its card and the Strength goals page |
 | Lighter weeks (built) | `lighter` | Every change to `LIGHTER_WEEK`, and the suggestion to take one |
+| Stuck lifts (built) | `stuck` | Suggesting other reps or a variation for a lift that hasn't moved for weeks |
 | Weekly set goals (built) | `setgoals` | Every change to `SET_GOALS`, and the program editor's card that compares with them |
 
 Where pieces meet:
@@ -86,7 +87,7 @@ The editor (`program/EditProgram.kt`) is one screen with pages inside, so that n
 
 - **Which rule:** the planned exercise's `progression`, then the one in `EXERCISE_SETTINGS`, then `Progression()`. `suggest` turns it all off for an exercise.
 - **The program wins.** A weight or percentage in the plan is used as it is, rounded to what the gym has.
-- **What it compares with:** past sets with the same least and most reps, wherever they are in the program. When one place is clearly lighter than another, such as a heavy and a light day, each looks only at itself. A new number of reps starts from the estimated max.
+- **What it compares with:** past sets with the same least and most reps, wherever they are in the program. When one place is clearly lighter than another, such as a heavy and a light day, each looks only at itself. A new number of reps starts from the estimated max, which counts the planned reps in reserve when none were written down.
 - **Up:** when every set reached the reps, in as many workouts in a row as the rule says. Reps in reserve count: 10 reps with 5 left is as good as 13 with 2 left.
 - **Down:** after so many workouts in a row with a set below the least reps.
 - **Not up or down:** after more than 4 weeks without the exercise. One workout that was more than 10% lighter is looked past.
@@ -103,6 +104,17 @@ The app only suggests one. The owner starts it, from the suggestion or from the 
 - **Afterwards** everything goes on from before it: `lastTime` and `suggestions` look past its workouts, the next in line follows the last workout before it, and a cycle of weeks stands still for each whole one (`weekOn`). Use `withoutLighter` in anything new that looks at how a lift is going.
 - Records and weekly sets still count its sets, because they were really done.
 - `relay/src/lifting.ts` has the same rules for what is next.
+
+## Stuck lifts
+When a lift hasn't moved for weeks, the app offers one specific change to the program. The code is in `stuck/Stuck.kt`, and `stalledLifts` in `core/data/LighterWeeks.kt` finds the lifts. It is on the page for automatic changes as `STUCK_LIFTS`, with Ask me first and Off. It saves nothing new: a yes adds a version of the program, which Undo takes back.
+
+- **When:** at least 3 workouts and 14 days without beating the best one before them. It compares like a lighter week does, but with the best time and not with the last few steps. So it also finds a lift that goes a little up and down, or fails again at the weight it was built back up to.
+- **Not** right after a step down in weight or while building up from it, while holding on to all the reps, or when another place in the program goes up. In a cut, only a lift that got worse counts.
+- **A lighter week comes first.** While one is suggested, going on or planned, nothing is offered here.
+- **Other reps:** 8–12 becomes 5–8, for example, and low reps become 8–12. Exercises without a large helping muscle never go below 8. Only where every set has the same range, and the exercise is done with a weight.
+- **A close variation:** the first of `swapsFor` that isn't in the program yet. It comes first when other reps were tried in the last 12 weeks, unless the lift has a strength goal.
+- **Left alone:** exercises where the program names a weight or percentage, and those added on the spot.
+- The same exercise with the same goal in two workouts changes in both. "Not now" and undoing keep that lift quiet for two weeks.
 
 ## When a machine is taken
 `session/Taken.kt`. "Taken?" next to the next set goes around that exercise in one tap, with Undo. It saves nothing new: only the order or the exercises of this workout change. The program and the sets that were done stay as they are.
