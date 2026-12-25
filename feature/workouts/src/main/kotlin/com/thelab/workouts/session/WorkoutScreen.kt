@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -173,7 +174,7 @@ internal fun WorkoutScreen(key: DoWorkout, navigator: Navigator) {
                 )
             } else {
                 UndoLine(id)
-                if (goingOn) NextUp(record, shown.unit, onEdit = { set, at -> edit(set, at) }, onFinish = { navigator.open(FinishWorkout(id)) })
+                if (goingOn) NextUp(record, shown.unit, onEdit = { set, at -> edit(set, at) }, onFinish = { navigator.open(FinishWorkout(id)) }, onSwap = { navigator.open(PickExercise(id, it)) })
             }
         },
     ) {
@@ -220,7 +221,7 @@ internal fun InsteadOfLeaving(action: () -> Unit) {
 
 /** Logs the next set with one tap, or opens the number pad when its numbers aren't known yet. */
 @Composable
-private fun NextUp(record: Record<Workout>, unit: WeightUnit, onEdit: (WorkoutSet, SetField) -> Unit, onFinish: () -> Unit) {
+private fun NextUp(record: Record<Workout>, unit: WeightUnit, onEdit: (WorkoutSet, SetField) -> Unit, onFinish: () -> Unit, onSwap: (String) -> Unit) {
     val log = rememberWorkoutLog()
     val workout = record.data
     LastSetRir(record)
@@ -233,9 +234,28 @@ private fun NextUp(record: Record<Workout>, unit: WeightUnit, onEdit: (WorkoutSe
     }
     val (exercise, set) = next
     PlatesLine(exercise, set.weightG, workout.gymId)
-    LabHint("${exercise.exercise.name}, ${exercise.nameOf(set)}", Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-    // A double tap must not log the set after this one too.
+    // A double tap must not log the set after this one too, or go around two exercises.
     var justLogged by remember { mutableStateOf(false) }
+    var goingAround by remember { mutableStateOf(false) }
+    if (goingAround) {
+        LaunchedEffect(Unit) {
+            delay(DOUBLE_TAP)
+            goingAround = false
+        }
+    }
+    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+        LabHint("${exercise.exercise.name}, ${exercise.nameOf(set)}", Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite })
+        if (isShown(TAKEN_PART)) {
+            TextButton(
+                onClick = {
+                    if (goingAround) return@TextButton
+                    goingAround = true
+                    log.goAround(record.id, exercise.id, orElse = { onSwap(exercise.id) })
+                },
+                Modifier.heightIn(min = 48.dp).semantics { contentDescription = "${exercise.exercise.name} is taken" },
+            ) { Text("Taken?") }
+        }
+    }
     if (justLogged) {
         LaunchedEffect(set.id) {
             delay(DOUBLE_TAP)

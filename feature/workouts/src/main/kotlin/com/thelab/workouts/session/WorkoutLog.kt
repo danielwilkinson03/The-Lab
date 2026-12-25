@@ -32,7 +32,7 @@ class WorkoutChange(val workoutId: String, val text: String, val deleted: Boolea
  * the order of the taps, and can be undone. It belongs to the app instead of a screen, because a save must not stop
  * when its screen closes.
  */
-class WorkoutLog internal constructor(private val store: LabStore, private val library: ExerciseLibrary) {
+class WorkoutLog internal constructor(private val store: LabStore, private val library: ExerciseLibrary, private val takenToday: TakenToday) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val oneAtATime = Mutex()
 
@@ -55,8 +55,24 @@ class WorkoutLog internal constructor(private val store: LabStore, private val l
     /** Saves what [change] makes of the workout as it is now. [text] says what was done, such as "Removed Squat". */
     fun change(workoutId: String, text: String, change: Reader.(Workout) -> Workout) = save<Unit>({}) { undo ->
         val before = get(WORKOUT, workoutId)?.data ?: return@save
-        val after = change(before)
-        if (after == before) return@save
+        saveChange(workoutId, before, change(before), text, undo)
+    }
+
+    /**
+     * Goes around an exercise whose equipment is taken, in the way [wayAround] finds best. When there is none, [orElse]
+     * is called and nothing changes. A second call for the same exercise finds another way.
+     */
+    internal fun goAround(workoutId: String, exerciseId: String, orElse: () -> Unit) = save<String?>({ taken ->
+        if (taken == null) orElse() else takenToday.add(workoutId, taken)
+    }) { undo ->
+        val before = get(WORKOUT, workoutId)?.data ?: return@save null
+        val way = wayAround(before, exerciseId, takenToday.of(workoutId), library, now().toLocalDate()) ?: return@save null
+        saveChange(workoutId, before, way.workout, way.text, undo)
+        before.exercises.first { it.id == exerciseId }.exerciseId
+    }
+
+    private fun Editor.saveChange(workoutId: String, before: Workout, after: Workout, text: String, undo: Undo) {
+        if (after == before) return
         change(WORKOUT, workoutId, after)
         val saved = get(WORKOUT, workoutId)?.data
         // Every later change replaces this one, so there is nothing newer that going back could lose.
@@ -146,7 +162,7 @@ class WorkoutLog internal constructor(private val store: LabStore, private val l
         fun of(context: Context): WorkoutLog {
             val app = context.applicationContext
             current?.let { (owner, log) -> if (owner === app) return log }
-            return WorkoutLog(LabStore.of(app), ExerciseLibrary.of(app)).also { current = app to it }
+            return WorkoutLog(LabStore.of(app), ExerciseLibrary.of(app), TakenToday(app)).also { current = app to it }
         }
     }
 }

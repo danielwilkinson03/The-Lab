@@ -86,6 +86,15 @@ The editor (`program/EditProgram.kt`) is one screen with pages inside, so that n
 - **Not up or down:** after more than 4 weeks without the exercise. One workout that was more than 10% lighter is looked past.
 - **What the gym has** decides the last step, through `loadsIn`. Moving to another gym during a workout works out again what the owner didn't change.
 
+## When a machine is taken
+`session/Taken.kt`. "Taken?" next to the next set goes around that exercise in one tap, with Undo. It saves nothing new: only the order or the exercises of this workout change. The program and the sets that were done stay as they are.
+
+- **First a new order:** a later exercise goes ahead when the taken one wasn't started and doesn't need the muscle the other one trains. In a superset, only the taken exercise is swapped.
+- **Then a swap**, also for an exercise that is taken again: the first of `swapsFor`, which is also the list on top of the swap page. The sets that are left get their numbers from `filled`, and worked-out warm-ups are worked out again.
+- **What fits:** the same main muscle, the same large helping muscles (a fly is no press), and counted the same way. What the gym surely doesn't have is left out. Most machines aren't listed at a gym, so those count as possible, and as there once they were done there.
+- **Best first:** other equipment than what is taken, then what was done most in the last 90 days, then common ones.
+- What was taken is remembered for this workout in the app's settings, not in the history.
+
 ## Records
 All in `LiftRecords.kt`. Nothing is saved: records are worked out from finished workouts each time, so correcting an old set corrects them too.
 
