@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.habits.HabitsOutsideTest" tests="23" skipped="0" failures="0" errors="0" timestamp="2026-12-25T16:29:01.704Z" hostname="ip-10-0-141-224" time="18.722">
+  <properties/>
+  <testcase name="aReminderComesLaterWhenTheDataCannotBeReadAtItsTime" classname="com.thelab.habits.HabitsOutsideTest" time="8.269"/>
+  <testcase name="theWidgetSaysWhyItIsEmpty" classname="com.thelab.habits.HabitsOutsideTest" time="0.957"/>
+  <testcase name="hidingOrRemovingRemindersTakesThemAway" classname="com.thelab.habits.HabitsOutsideTest" time="0.217"/>
+  <testcase name="aReminderLeavesOnceTheHabitIsDoneAnywhere" classname="com.thelab.habits.HabitsOutsideTest" time="0.266"/>
+  <testcase name="aSwipedReminderDoesNotComeBackWhenMoreIsCounted" classname="com.thelab.habits.HabitsOutsideTest" time="0.243"/>
+  <testcase name="yesterdaysReminderIsGoneInTheMorning" classname="com.thelab.habits.HabitsOutsideTest" time="0.254"/>
+  <testcase name="dark" classname="com.thelab.habits.HabitsOutsideTest" time="2.348"/>
+  <testcase name="light" classname="com.thelab.habits.HabitsOutsideTest" time="1.053"/>
+  <testcase name="eachTapOnTheWidgetAdds" classname="com.thelab.habits.HabitsOutsideTest" time="0.433"/>
+  <testcase name="theWidgetListsTodaysHabits" classname="com.thelab.habits.HabitsOutsideTest" time="0.198"/>
+  <testcase name="aTapAfterMidnightCountsForTheDayOfTheReminder" classname="com.thelab.habits.HabitsOutsideTest" time="0.163"/>
+  <testcase name="largeText" classname="com.thelab.habits.HabitsOutsideTest" time="1.234"/>
+  <testcase name="aReminderAddsAndFollowsTheAmountUntilItIsReached" classname="com.thelab.habits.HabitsOutsideTest" time="0.242"/>
+  <testcase name="remindsOnceAtItsTimeAndDoneTicksItWithoutOpeningTheApp" classname="com.thelab.habits.HabitsOutsideTest" time="0.218"/>
+  <testcase name="aButtonFromBeforeTheHabitWasChangedDoesNothing" classname="com.thelab.habits.HabitsOutsideTest" time="0.151"/>
+  <testcase name="damagedDataNeitherCrashesNorTakesRemindersAway" classname="com.thelab.habits.HabitsOutsideTest" time="0.076"/>
+  <testcase name="aTimeThatHasPassedTodayWaitsForTomorrow" classname="com.thelab.habits.HabitsOutsideTest" time="0.137"/>
+  <testcase name="aTapOnTheWidgetTicksAndASecondOneTakesItBack" classname="com.thelab.habits.HabitsOutsideTest" time="0.383"/>
+  <testcase name="theWidgetIsDrawnAgainAtMidnight" classname="com.thelab.habits.HabitsOutsideTest" time="0.212"/>
+  <testcase name="theWidgetCannotTickWhatTicksItself" classname="com.thelab.habits.HabitsOutsideTest" time="0.172"/>
+  <testcase name="staysQuietWhenThereIsNothingToDo" classname="com.thelab.habits.HabitsOutsideTest" time="0.201"/>
+  <testcase name="aTripToAnotherTimeZoneKeepsTheTimeOnTheClock" classname="com.thelab.habits.HabitsOutsideTest" time="0.193"/>
+  <testcase name="aPhoneThatWasOffCatchesUpForTodayOnly" classname="com.thelab.habits.HabitsOutsideTest" time="0.195"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+dalvik.system.CloseGuard$CloseGuardException: Explicit termination method 'close' not called
+	at dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$openWithCallSite(CloseGuard.java:287)
+	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java)
+	at dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$open(CloseGuard.java:257)
+	at dalvik.system.CloseGuard.open(CloseGuard.java)
+	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openInner(SQLiteDatabase.java:1190)
+	at android.database.sqlite.SQLiteDatabase.openInner(SQLiteDatabase.java)
+	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$open(SQLiteDatabase.java:1169)
+	at android.database.sqlite.SQLiteDatabase.open(SQLiteDatabase.java)
+	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:1033)
+	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)
+	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:1022)
+	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)
+	at android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getDatabaseLocked(SQLiteOpenHelper.java:390)
+	at android.database.sqlite.SQLiteOpenHelper.getDatabaseLocked(SQLiteOpenHelper.java)
+	at android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getWritableDatabase(SQLiteOpenHelper.java:332)
+	at android.database.sqlite.SQLiteOpenHelper.getWritableDatabase(SQLiteOpenHelper.java)
+	at com.thelab.core.data.LabStore$edit$2.invokeSuspend(LabStore.kt:37)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)
+	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:113)
+	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:589)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:823)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:720)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:707)
+
+System.logW: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+dalvik.system.CloseGuard$CloseGuardException: Explicit termination method 'close' not called
+	at dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$openWithCallSite(CloseGuard.java:287)
+	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java)
+	at dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$open(CloseGuard.java:257)
+	at dalvik.system.CloseGuard.open(CloseGuard.java)
+	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openInner(SQLiteDatabase.java:1190)
+	at android.database.sqlite.SQLiteDatabase.openInner(SQLiteDatabase.java)
+	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$open(SQLiteDatabase.java:1169)
+	at android.database.sqlite.SQLiteDatabase.open(SQLiteDatabase.java)
+	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:1033)
+	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)
+	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:1022)
+	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)
+	at android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getDatabaseLocked(SQLiteOpenHelper.java:390)
+	at android.database.sqlite.SQLiteOpenHelper.getDatabaseLocked(SQLiteOpenHelper.java)
+	at android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getWritableDatabase(SQLiteOpenHelper.java:332)
+	at android.database.sqlite.SQLiteOpenHelper.getWritableDatabase(SQLiteOpenHelper.java)
+	at com.thelab.core.data.LabStore$edit$2.invokeSuspend(LabStore.kt:37)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)
+	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:113)
+	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:589)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:823)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:720)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:707)
+
+System.logW: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+dalvik.system.CloseGuard$CloseGuardException: Explicit termination method 'close' not called
+	at dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$openWithCallSite(CloseGuard.java:287)
+	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java)
+	at dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$open(CloseGuard.java:257)
+	at dalvik.system.CloseGuard.open(CloseGuard.java)
+	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openInner(SQLiteDatabase.java:1190)
+	at android.database.sqlite.SQLiteDatabase.openInner(SQLiteDatabase.java)
+	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$open(SQLiteDatabase.java:1169)
+	at android.database.sqlite.SQLiteDatabase.open(SQLiteDatabase.java)
+	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:1033)
+	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)
+	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:1022)
+	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)
+	at android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getDatabaseLocked(SQLiteOpenHelper.java:390)
+	at android.database.sqlite.SQLiteOpenHelper.getDatabaseLocked(SQLiteOpenHelper.java)
+	at android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getWritableDatabase(SQLiteOpenHelper.java:332)
+	at android.database.sqlite.SQLiteOpenHelper.getWritableDatabase(SQLiteOpenHelper.java)
+	at com.thelab.core.data.LabStore$edit$2.invokeSuspend(LabStore.kt:37)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)
+	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:113)
+	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:589)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:823)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:720)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:707)
+
+System.logW: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+dalvik.system.CloseGuard$CloseGuardException: Explicit termination method 'close' not called
+	at dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$openWithCallSite(CloseGuard.java:287)
+	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java)
+	at dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$open(CloseGuard.java:257)
+	at dalvik.system.CloseGuard.open(CloseGuard.java)
+	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openInner(SQLiteDatabase.java:1190)
+	at android.database.sqlite.SQLiteDatabase.openInner(SQLiteDatabase.java)
+	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$open(SQLiteDatabase.java:1169)
+	at android.database.sqlite.SQLiteDatabase.open(SQLiteDatabase.java)
+	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:1033)
+	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)
+	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:1022)
+	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)
+	at android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getDatabaseLocked(SQLiteOpenHelper.java:390)
+	at android.database.sqlite.SQLiteOpenHelper.getDatabaseLocked(SQLiteOpenHelper.java)
+	at android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getWritableDatabase(SQLiteOpenHelper.java:332)
+	at android.database.sqlite.SQLiteOpenHelper.getWritableDatabase(SQLiteOpenHelper.java)
+	at com.thelab.core.data.LabStore$edit$2.invokeSuspend(LabStore.kt:37)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)
+	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:113)
+	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:589)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:823)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:720)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:707)
+
+Intent = Intent { act=com.thelab.habits.TICK flg=0x10000000 xflg=0x4 cmp=com.thelab.habits.test/com.thelab.habits.HabitReceiver bnds=[0,0][1140,144] (has extras) }; Matching wrappers: [Wrapper[receiver=[com.thelab.habits.HabitReceiver@3a0828e], context=[android.app.ContextImpl@6af478af], intentFilter=[android.content.IntentFilter@214e9715]]]
+Intent = Intent { act=com.thelab.habits.TICK flg=0x10000000 xflg=0x4 cmp=com.thelab.habits.test/com.thelab.habits.HabitReceiver bnds=[0,0][1140,144] (has extras) }; Matching wrappers: [Wrapper[receiver=[com.thelab.habits.HabitReceiver@3a0828e], context=[android.app.ContextImpl@6af478af], intentFilter=[android.content.IntentFilter@214e9715]]]
+Intent = Intent { act=com.thelab.habits.TICK flg=0x10000000 xflg=0x4 cmp=com.thelab.habits.test/com.thelab.habits.HabitReceiver bnds=[0,0][1140,144] (has extras) }; Matching wrappers: [Wrapper[receiver=[com.thelab.habits.HabitReceiver@3a0828e], context=[android.app.ContextImpl@6af478af], intentFilter=[android.content.IntentFilter@214e9715]]]
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+Intent = Intent { act=com.thelab.habits.ALARM cmp=com.thelab.habits.test/com.thelab.habits.HabitReceiver }; Matching wrappers: [Wrapper[receiver=[com.thelab.habits.HabitReceiver@651bc161], context=[android.app.ContextImpl@195ead6f], intentFilter=[android.content.IntentFilter@329689ef]]]
+Intent = Intent { act=com.thelab.habits.TICK flg=0x10000000 xflg=0x4 cmp=com.thelab.habits.test/com.thelab.habits.HabitReceiver bnds=[0,0][1140,144] (has extras) }; Matching wrappers: [Wrapper[receiver=[com.thelab.habits.HabitReceiver@651bc161], context=[android.app.ContextImpl@195ead6f], intentFilter=[android.content.IntentFilter@329689ef]]]
+Intent = Intent { act=com.thelab.habits.TICK flg=0x10000000 xflg=0x4 cmp=com.thelab.habits.test/com.thelab.habits.HabitReceiver bnds=[0,0][1140,144] (has extras) }; Matching wrappers: [Wrapper[receiver=[com.thelab.habits.HabitReceiver@651bc161], context=[android.app.ContextImpl@195ead6f], intentFilter=[android.content.IntentFilter@329689ef]]]
+Intent = Intent { act=com.thelab.habits.ALARM cmp=com.thelab.habits.test/com.thelab.habits.HabitReceiver }; Matching wrappers: [Wrapper[receiver=[com.thelab.habits.HabitReceiver@628f8335], context=[android.app.ContextImpl@4e9ba6b], intentFilter=[android.content.IntentFilter@4f39f2c8]]]
+Intent = Intent { act=com.thelab.habits.TICK flg=0x10000000 xflg=0x4 cmp=com.thelab.habits.test/com.thelab.habits.HabitReceiver bnds=[0,0][1140,144] }; Matching wrappers: [Wrapper[receiver=[com.thelab.habits.HabitReceiver@7452f8b5], context=[android.app.ContextImpl@1528d31b], intentFilter=[android.content.IntentFilter@56dee738]]]
+]]></system-err>
+</testsuite>
