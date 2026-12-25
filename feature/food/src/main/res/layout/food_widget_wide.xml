@@ -26,6 +26,7 @@
             android:text="@string/food_widget_sample_calories"
             android:textColor="@color/widget_text"
             android:textSize="34sp"
+            android:fontFamily="sans-serif-condensed"
             android:textStyle="bold" />
 
         <TextView
@@ -98,6 +99,7 @@
                     android:text="@string/food_widget_sample_protein"
                     android:textColor="@color/widget_text"
                     android:textSize="13sp"
+                    android:fontFamily="sans-serif-condensed"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -138,6 +140,7 @@
                 android:text="@string/food_widget_sample_carbs"
                 android:textColor="@color/widget_text"
                 android:textSize="13sp"
+                android:fontFamily="sans-serif-condensed"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -177,6 +180,7 @@
                 android:text="@string/food_widget_sample_fat"
                 android:textColor="@color/widget_text"
                 android:textSize="13sp"
+                android:fontFamily="sans-serif-condensed"
                 android:textStyle="bold" />
         </LinearLayout>
 

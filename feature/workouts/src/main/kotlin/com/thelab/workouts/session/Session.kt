@@ -38,6 +38,9 @@ import com.thelab.workouts.R
 import com.thelab.workouts.WorkoutsHome
 import com.thelab.workouts.library.ExerciseLibrary
 import com.thelab.workouts.library.ExercisePicker
+import com.thelab.workouts.library.FirstChoices
+import com.thelab.workouts.library.LibraryExercise
+import com.thelab.workouts.timebox.ShortOnTimeButton
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
 
@@ -65,9 +68,11 @@ internal fun EntryProviderScope<NavKey>.sessionScreens(navigator: Navigator) {
 private fun PickExerciseScreen(key: PickExercise, navigator: Navigator) {
     val log = rememberWorkoutLog()
     val library = ExerciseLibrary.of(LocalContext.current)
+    val today = rememberToday()
+    val taken = TakenToday(LocalContext.current)
     // The page still takes taps while it closes.
     var picked by remember { mutableStateOf(false) }
-    ExercisePicker(if (key.swapId == null) "Add exercise" else "Swap exercise", navigator, onBack = navigator::back, onPick = pick@{ choice ->
+    ExercisePicker(if (key.swapId == null) "Add exercise" else "Swap exercise", navigator, onBack = navigator::back, first = { all -> insteadOf(key, all, today, taken) }, onPick = pick@{ choice ->
         if (picked) return@pick
         picked = true
         val name = choice.exercise.name
@@ -75,10 +80,17 @@ private fun PickExerciseScreen(key: PickExercise, navigator: Navigator) {
             // As it is now, in case it was just changed on another page.
             val exercise = library.find(this, choice.id)?.exercise ?: choice.exercise
             if (key.swapId == null) workout.addExercise(newExercise(choice.id, exercise, workout))
-            else workout.swap(key.swapId, choice.id, exercise) { filled(it, workout) }
+            else swappedFor(workout, key.swapId, choice.id, exercise)
         }
         navigator.close(key)
     })
+}
+
+/** The best swaps for the exercise that makes room, or `null` when one is added. */
+private fun Reader.insteadOf(key: PickExercise, all: List<LibraryExercise>, today: LocalDate, taken: TakenToday): FirstChoices? {
+    val workout = get(WORKOUT, key.workoutId)?.data ?: return null
+    val old = workout.exercises.firstOrNull { it.id == key.swapId } ?: return null
+    return FirstChoices("Instead of ${old.exercise.name}", swapsFor(old, workout, all, today, taken.of(key.workoutId)).take(6))
 }
 
 /** What there is to do on a day, and what was done already. */
@@ -123,12 +135,13 @@ internal fun SessionCard(navigator: Navigator) {
         day.done.forEach { LabHint(it.summary()) }
         if (next != null) {
             LabHint(next.contents())
-            LabButton("Start ${next.name}", onClick = { log.start(day.program?.programId, next, open) }, Modifier.padding(top = 8.dp))
+            LabButton("Start ${next.name}", onClick = { log.start(day.program?.programId, next, then = open) }, Modifier.padding(top = 8.dp))
+            ShortOnTimeButton(day.program?.programId, next, navigator)
         } else if (day.program != null && day.done.isEmpty()) {
             LabHint("Nothing is planned for today.")
         }
         if (day.program != null) LabSecondaryButton("Do something else", onClick = { navigator.open(StartWorkout) })
-        else LabButton("Start a workout", onClick = { log.start(null, null, open) }, Modifier.padding(top = 8.dp))
+        else LabButton("Start a workout", onClick = { log.start(null, null, then = open) }, Modifier.padding(top = 8.dp))
     }
 }
 
@@ -146,9 +159,9 @@ private fun StartScreen(navigator: Navigator) {
         if (saved.unreadable) LabUnreadable()
         val program = saved.value?.program
         for (routine in program?.routines.orEmpty()) {
-            LabCard(title = routine.name, onClick = { log.start(program!!.programId, routine, open) }) { LabHint(routine.contents()) }
+            LabCard(title = routine.name, onClick = { log.start(program!!.programId, routine, then = open) }) { LabHint(routine.contents()) }
         }
-        if (saved.value != null) LabSecondaryButton("Start without a plan", onClick = { log.start(null, null, open) })
+        if (saved.value != null) LabSecondaryButton("Start without a plan", onClick = { log.start(null, null, then = open) })
     }
 }
 

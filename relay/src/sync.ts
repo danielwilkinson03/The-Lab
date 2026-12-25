@@ -17,7 +17,7 @@ import {
   sectionsBody,
   startBody,
 } from './format';
-import { saveAnswers, unanswered } from './proposals';
+import { SECTION_OF_CHANGE, saveAnswers, unanswered } from './proposals';
 import { newSignInCode, revokeClaude } from './signin';
 import { type Env, type State, getState, isOn, log, sha256, wasReplaced } from './state';
 
@@ -156,7 +156,10 @@ async function setSections(body: unknown, env: Env, keyHash: string) {
   const wanted = check(sectionsBody, body);
   const turnedOn = SECTIONS.map((s, i) => `(${s}_on = 0 AND ?${i + 2} = 1)`).join(' OR ');
   const changed = SECTIONS.map((s, i) => `${s}_on <> ?${i + 2}`).join(' OR ');
-  const off = SECTIONS.filter((section) => !wanted[section]).flatMap((section) => KINDS[section]);
+  const off = SECTIONS.filter((section) => !wanted[section]);
+  // A recipe can be proposed but is never copied, so the two lists differ.
+  const offKinds = off.flatMap((section) => KINDS[section]);
+  const offChanges = Object.entries(SECTION_OF_CHANGE).flatMap(([type, section]) => (off.includes(section) ? [type] : []));
   await env.DB.batch([
     // Turning a kind on needs a full sync, because the phone has not been sending it.
     env.DB.prepare(
@@ -165,10 +168,10 @@ async function setSections(body: unknown, env: Env, keyHash: string) {
          ${SECTIONS.map((s, i) => `${s}_on = ?${i + 2}`).join(', ')}, ${CANCEL_SYNC}
        WHERE key_hash = ?1 AND (${changed})`,
     ).bind(keyHash, ...SECTIONS.map((section) => Number(wanted[section]))),
-    ...['records WHERE kind', 'proposals WHERE type'].map((rows) =>
+    ...([['records WHERE kind', offKinds], ['proposals WHERE type', offChanges]] as const).map(([rows, gone]) =>
       env.DB.prepare(
         `DELETE FROM ${rows} IN (SELECT value FROM json_each(?2)) AND (SELECT key_hash FROM state) = ?1`,
-      ).bind(keyHash, JSON.stringify(off)),
+      ).bind(keyHash, JSON.stringify(gone)),
     ),
   ]);
   return status(env, await getState(env.DB));
@@ -277,7 +280,11 @@ async function saveHabits(body: unknown, env: Env, state: State) {
     id: habit.id,
     rev: habit.version,
     place: String(place).padStart(4, '0'),
-    data: JSON.stringify({ ...habit, name: cleanText(habit.name, 100) || '(unnamed)' }),
+    data: JSON.stringify({
+      ...habit,
+      name: cleanText(habit.name, 100) || '(unnamed)',
+      goal: habit.goal && { ...habit.goal, unit: habit.goal.unit && (cleanText(habit.goal.unit, 40) || null) },
+    }),
   }));
   const running = '(SELECT sync_id FROM state) = ?2';
   await env.DB.batch([

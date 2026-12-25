@@ -1,30 +1,42 @@
 package com.thelab.core.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SelectableChipColors
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
@@ -35,7 +47,7 @@ import java.util.Locale
 /** The page's main action. Large enough to hit mid-workout; use at most one per screen. */
 @Composable
 fun LabButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    Button(onClick = onClick, modifier = modifier.fillMaxWidth().heightIn(min = 60.dp), enabled = enabled) {
+    Button(onClick = onClick, modifier = modifier.fillMaxWidth().heightIn(min = 60.dp), enabled = enabled, shape = MaterialTheme.shapes.small) {
         Text(text, style = MaterialTheme.typography.titleMedium)
     }
 }
@@ -43,7 +55,7 @@ fun LabButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
 /** Any other action on the page. */
 @Composable
 fun LabSecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    FilledTonalButton(onClick = onClick, modifier = modifier.fillMaxWidth().heightIn(min = 52.dp), enabled = enabled) {
+    FilledTonalButton(onClick = onClick, modifier = modifier.fillMaxWidth().heightIn(min = 52.dp), enabled = enabled, shape = MaterialTheme.shapes.small) {
         Text(text, style = MaterialTheme.typography.labelLarge)
     }
 }
@@ -81,8 +93,11 @@ fun <T> LabChoice(options: List<T>, selected: T, label: (T) -> String, onChange:
             SegmentedButton(
                 selected = option == selected,
                 onClick = { onChange(option) },
-                shape = SegmentedButtonDefaults.itemShape(index, options.size),
+                shape = SegmentedButtonDefaults.itemShape(index, options.size, MaterialTheme.shapes.small),
                 modifier = Modifier.heightIn(min = 48.dp),
+                colors = MaterialTheme.colorScheme.run {
+                    SegmentedButtonDefaults.colors(activeContainerColor = primary, activeContentColor = onPrimary, inactiveContainerColor = surfaceContainerLow)
+                },
                 icon = {},
             ) { Text(label(option), maxLines = 1) }
         }
@@ -110,6 +125,7 @@ fun <T> LabChips(
                 onClick = { onTap(option) },
                 label = { Text(label(option), style = MaterialTheme.typography.bodyLarge, maxLines = 1) },
                 modifier = Modifier.heightIn(min = 48.dp),
+                colors = labChipColors(),
             )
         }
     }
@@ -118,6 +134,12 @@ fun <T> LabChips(
     } else {
         FlowRow(modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(4.dp)) { chips() }
     }
+}
+
+/** For a [FilterChip] outside [LabChips]. A picked one is as solid as the page's main button. */
+@Composable
+fun labChipColors(): SelectableChipColors = MaterialTheme.colorScheme.run {
+    FilterChipDefaults.filterChipColors(containerColor = surfaceContainerLow, selectedContainerColor = primary, selectedLabelColor = onPrimary)
 }
 
 /** Smaller, quieter text that explains what is next to it. */
@@ -168,18 +190,53 @@ fun LabProgress(
 fun progressText(amount: BigDecimal, target: BigDecimal?, unit: String, decimals: Int): String =
     listOfNotNull(amount, target).joinToString(" / ") { format(it, decimals) } + " $unit"
 
-/** A bar filled up to [share], from 0 to 1. Screen readers skip it, so say the same in words next to it. */
+/**
+ * A bar filled up to [share], from 0 to 1, above the marks of a ruler: one for every tenth. Screen readers skip it, so
+ * say the same in words next to it.
+ */
 @Composable
 fun LabBar(share: Float, color: Color = MaterialTheme.colorScheme.primary) {
-    LinearProgressIndicator(
-        progress = { share.coerceIn(0f, 1f) },
-        modifier = Modifier.fillMaxWidth().heightIn(min = 8.dp).clearAndSetSemantics {},
-        color = color,
-        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-        strokeCap = StrokeCap.Round,
-        gapSize = 0.dp,
-        drawStopIndicator = {},
-    )
+    val paper = LabTheme.paper
+    val marks = MaterialTheme.colorScheme.onSurfaceVariant
+    val empty = MaterialTheme.colorScheme.surfaceContainerLowest
+    Canvas(Modifier.fillMaxWidth().height(18.dp).clearAndSetSemantics {}) {
+        val thin = 1.dp.toPx()
+        val bar = Size(size.width, 10.dp.toPx())
+        drawRect(empty, size = bar)
+        drawRect(color, size = bar.copy(width = bar.width * share.coerceIn(0f, 1f)))
+        drawRect(paper.line, Offset(thin / 2, thin / 2), Size(bar.width - thin, bar.height - thin), style = Stroke(thin))
+        for (tenth in 0..10) {
+            val x = thin / 2 + (size.width - thin) * tenth / 10
+            val length = if (tenth % 5 == 0) 6.dp else 4.dp
+            drawLine(marks, Offset(x, 12.dp.toPx()), Offset(x, (12.dp + length).toPx()), thin)
+        }
+    }
+}
+
+/** The same as [LabBar], bent into a ring with [middle] inside. For the one number a page is about. Grows with the text. */
+@Composable
+fun LabRing(share: Float, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary, middle: @Composable ColumnScope.() -> Unit) {
+    val paper = LabTheme.paper
+    val marks = MaterialTheme.colorScheme.onSurfaceVariant
+    val empty = MaterialTheme.colorScheme.surfaceContainerLowest
+    val scale = LocalDensity.current.fontScale.coerceIn(1f, 1.6f)
+    Box(modifier.size(140.dp * scale), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val thin = 1.dp.toPx()
+            val thick = 14.dp.toPx()
+            val radius = size.minDimension / 2 - 15.dp.toPx()
+            for (mark in 0 until 20) rotate(mark * 18f) {
+                drawLine(marks, Offset(center.x, 0f), Offset(center.x, (if (mark % 5 == 0) 6.dp else 4.dp).toPx()), thin)
+            }
+            drawCircle(empty, radius, style = Stroke(thick))
+            drawArc(
+                color, startAngle = -90f, sweepAngle = 360 * share.coerceIn(0f, 1f), useCenter = false,
+                topLeft = center - Offset(radius, radius), size = Size(2 * radius, 2 * radius), style = Stroke(thick),
+            )
+            for (edge in listOf(-thick / 2, thick / 2)) drawCircle(paper.line, radius + edge, style = Stroke(thin))
+        }
+        Column(Modifier.width(88.dp * scale), horizontalAlignment = Alignment.CenterHorizontally, content = middle)
+    }
 }
 
 private fun format(value: BigDecimal, decimals: Int): String = "%,.${decimals}f".format(Locale.US, value)

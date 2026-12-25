@@ -1,5 +1,7 @@
 package com.thelab.habits
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
@@ -19,9 +21,12 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import com.thelab.core.Navigator
 import com.thelab.core.data.AutoTick
 import com.thelab.core.data.Habit
+import com.thelab.core.data.HabitGoal
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.WeekStart
 import com.thelab.core.data.habitReminders
@@ -30,6 +35,7 @@ import com.thelab.core.data.newId
 import com.thelab.core.data.preferences
 import com.thelab.core.data.saveHabit
 import com.thelab.core.data.setHabitReminder
+import com.thelab.core.isShown
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabChips
@@ -73,16 +79,25 @@ private fun EditForm(key: EditHabit, existing: Existing, navigator: Navigator) {
     }
     var days by rememberSaveable { mutableStateOf(ArrayList(old?.weekdays?.takeIf { it.size < 7 }.orEmpty())) }
     var times by rememberSaveable { mutableIntStateOf(old?.timesAWeek ?: 3) }
+    var counts by rememberSaveable { mutableStateOf(old?.goal != null) }
+    var amount by rememberSaveable { mutableStateOf(old?.goal?.amount?.toString().orEmpty()) }
+    var unit by rememberSaveable { mutableStateOf(old?.goal?.unit.orEmpty()) }
+    var step by rememberSaveable { mutableStateOf("${old?.goal?.step ?: 1}") }
     var remindAt by rememberSaveable { mutableStateOf(existing.remindAt) }
     var message by rememberSaveable { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
 
     fun save() {
         val typed = name.trim()
+        val counting = counts && auto == null
+        val number = amount.toIntOrNull() ?: 0
+        val each = step.toIntOrNull() ?: 0
         message = when {
             typed.isEmpty() -> "Type a name first."
             existing.habits.any { it.habitId != id && it.name.equals(typed, ignoreCase = true) } -> "There is already a habit with that name."
             plan == Plan.CERTAIN_DAYS && days.isEmpty() -> "Pick at least one day."
+            counting && number == 0 -> "Type the amount for a day."
+            counting && each == 0 -> "Type how much each tap adds."
             else -> null
         }
         if (message != null || saving) return
@@ -92,7 +107,8 @@ private fun EditForm(key: EditHabit, existing: Existing, navigator: Navigator) {
             Plan.CERTAIN_DAYS -> days.sorted()
             Plan.TIMES_A_WEEK -> null
         }
-        val habit = Habit(LocalDate.now(), id, typed, weekdays, times.takeIf { weekdays == null }, auto, old?.paused ?: false)
+        val goal = if (counting) HabitGoal(number, unit.trim().ifEmpty { null }, each) else null
+        val habit = Habit(LocalDate.now(), id, typed, weekdays, times.takeIf { weekdays == null }, auto, old?.paused ?: false, goal)
         scope.launch {
             try {
                 store.edit {
@@ -107,7 +123,7 @@ private fun EditForm(key: EditHabit, existing: Existing, navigator: Navigator) {
         }
     }
 
-    val filledIn = listOf(name, "$auto", "$plan", "$days", "$times", "$remindAt")
+    val filledIn = listOf(name, "$auto", "$plan", "$days", "$times", "$remindAt", "$counts", amount, unit, step)
     val atStart = rememberSaveable { ArrayList(filledIn) }
     val leave = confirmLeaving(changed = filledIn != atStart, onLeave = navigator::back)
     LabScreen(
@@ -155,7 +171,49 @@ private fun EditForm(key: EditHabit, existing: Existing, navigator: Navigator) {
             })
             LabHint(auto?.explanation ?: "You tick it with one tap, here or on the Today screen.")
         }
+        if (auto == null && (isShown(HabitsFeature.AMOUNTS) || old?.goal != null)) {
+            LabCard(title = "What makes a day done") {
+                LabChips(listOf(false, true), setOf(counts), { if (it) "An amount" else "One tick" }, {
+                    counts = it
+                    message = null
+                })
+                if (counts) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        NumberInput("Amount a day", amount, Modifier.weight(1f)) {
+                            amount = it
+                            message = null
+                        }
+                        OutlinedTextField(
+                            value = unit,
+                            onValueChange = { unit = it.take(MOST_UNIT) },
+                            modifier = Modifier.weight(1f),
+                            label = { Text("Unit") },
+                            placeholder = { Text("glasses") },
+                            singleLine = true,
+                        )
+                    }
+                    NumberInput("Each tap adds", step, Modifier.fillMaxWidth()) {
+                        step = it
+                        message = null
+                    }
+                }
+                LabHint(if (counts) "Such as 8 glasses with 1 for each tap, or 20 minutes with 5." else "For a habit that is either done or not.")
+            }
+        }
         ReminderCard(remindAt) { remindAt = it }
         if (old != null) LabHint("A change counts from today. Past days stay as they were.")
     }
 }
+
+private const val MOST_UNIT = 20
+
+/** A whole number of up to five digits, which is as much as a goal can have. */
+@Composable
+private fun NumberInput(label: String, value: String, modifier: Modifier, onChange: (String) -> Unit) = OutlinedTextField(
+    value = value,
+    onValueChange = { typed -> onChange(typed.filter { it in '0'..'9' }.take(5)) },
+    modifier = modifier,
+    label = { Text(label) },
+    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+    singleLine = true,
+)

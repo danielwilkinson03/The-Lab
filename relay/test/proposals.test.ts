@@ -42,6 +42,17 @@ const twoDays = {
   ] }],
 };
 const program = (changes: object = {}) => ({ reason: 'You can only train twice a week for now.', change: { ...twoDays, ...changes } });
+const chili = {
+  type: 'recipe', name: 'Made-up turkey chili', servings: 4,
+  ingredients: [
+    { name: 'Ground turkey', brand: 'Example Farm', amount: 1, unit: 'lb', weight_g: 453.6, energy_kcal: 680, protein_g: 85, carbs_g: 0, fat_g: 36, fiber_g: 0 },
+    { name: 'Garlic', amount: 3, unit: '1 clove', weight_g: 10, energy_kcal: 14.9, protein_g: 0.64, carbs_g: 3.3, fat_g: 0.05, fiber_g: 0.21 },
+    { name: 'Kidney beans', amount: 400, unit: 'grams', weight_g: 400, energy_kcal: 508, protein_g: 34.8, carbs_g: 91.2, fat_g: 2, fiber_g: 29.6 },
+    { name: 'Broth', amount: 250, unit: 'ml', weight_g: null, energy_kcal: 10, protein_g: 1, carbs_g: 1, fat_g: 0, fiber_g: null },
+    { name: 'Spice mix', amount: 1, unit: '1 packet', weight_g: null, energy_kcal: 90, protein_g: 3, carbs_g: 15, fat_g: 2, fiber_g: 5 },
+  ],
+};
+const recipe = (changes: object = {}) => ({ reason: 'You sent a photo of the page.', change: { ...chili, ...changes } });
 const waiting = async () => (await phone('GET', 'proposals')).body.proposals as any[];
 const answer = (id: string, status: string) =>
   phone('POST', 'proposals', { answers: [{ id, status, decided_at: '2031-04-06T08:00:00+02:00' }] });
@@ -58,6 +69,8 @@ test('proposals reach the phone as the app expects them, and the copy is untouch
   await call('propose_change', habit());
   vi.advanceTimersByTime(1000);
   await call('propose_change', program());
+  vi.advanceTimersByTime(1000);
+  await call('propose_change', recipe());
   // The app's own tests read the same file.
   const anyIdAndTime = { id: expect.stringMatching(/^[a-f0-9-]{36}$/), at: expect.stringMatching(/^2031-04-06T00:3\d:\d\d\+02:00$/) };
   expect(await waiting()).toEqual(onThePhone.proposals.map((proposal) => ({ ...proposal, ...anyIdAndTime })));
@@ -194,11 +207,27 @@ test('only the connected phone can fetch or answer', async () => {
   expect((await phone('POST', 'proposals', { answers: [{ id: 'made-up-1', status: 'waiting', decided_at: '2031-04-06T08:00:00+02:00' }] })).status).toBe(400);
 });
 
+test('a daily amount can be suggested, and stays unless it is changed', async () => {
+  const daily_goal = { amount: 20, unit: 'minutes', each_tap_adds: 5 };
+  await call('propose_change', habit({ daily_goal }));
+  expect((await waiting())[0]).toMatchObject({ change: { goal: { amount: 20, unit: 'minutes', step: 5 } } });
+  const refused = async (changes: object) => (await call('propose_change', habit(changes))).error as string;
+  expect(await refused({ name: 'Weigh myself', ticks_itself_by: 'weigh_in', daily_goal })).toContain('daily_goal');
+
+  const water = (await call('get_habits')).habits.find((h: any) => h.name === 'Drink water');
+  const change = { habit_id: water.id, based_on_version: water.version, name: 'Drink water', weekdays: water.schedule.weekdays };
+  expect(await refused(change)).toContain('nothing to change');
+  const kept = await call('propose_change', habit({ ...change, name: 'Water' }));
+  expect(kept.proposal.change.daily_goal).toEqual(water.daily_goal);
+  const dropped = await call('propose_change', habit({ ...change, daily_goal: null }));
+  expect(dropped.proposal.change.daily_goal).toBeNull();
+});
+
 test('a habit can be changed, but only from how it is now', async () => {
   const change = { habit_id: stretch.id, based_on_version: stretch.version, name: 'Stretch', weekdays: null, times_a_week: 5 };
   const { proposal } = await call('propose_change', habit(change));
-  expect(proposal.change).toEqual({ habit_id: stretch.id, name: 'Stretch', weekdays: null, times_a_week: 5, ticks_itself_by: null, paused: false });
-  expect((await waiting())[0]).toMatchObject({ type: 'habit', base_rev: stretch.version, change: { auto: null } });
+  expect(proposal.change).toEqual({ habit_id: stretch.id, name: 'Stretch', weekdays: null, times_a_week: 5, ticks_itself_by: null, paused: false, daily_goal: null });
+  expect((await waiting())[0]).toMatchObject({ type: 'habit', base_rev: stretch.version, change: { auto: null, goal: null } });
   const refused = async (changes: object) => (await call('propose_change', habit(changes))).error as string;
   expect(await refused({ ...change, based_on_version: stretch.version - 1 })).toContain('get_habits');
   expect(await refused({ ...change, habit_id: 'never-existed' })).toContain('no habit');
@@ -291,4 +320,42 @@ test('a program can be switched to as it is, and one that was put away can come 
   await phone('PUT', 'sections', { ...ALL_ON, workouts: false });
   expect(await waiting()).toEqual([]);
   expect((await call('propose_change', program())).error).toContain('switched off');
+});
+
+test('a recipe shows one serving, and what the app could not save or show rightly is refused', async () => {
+  const { proposal, next } = await call('propose_change', recipe());
+  expect(next).toContain('Nothing has changed yet');
+  // 1302.9 kcal in four servings. The broth has no fiber listed, so the dish has none either.
+  expect(proposal.change).toMatchObject({ servings: 4, one_serving: { energy_kcal: 326, protein_g: 31.1, carbs_g: 27.6, fat_g: 10, fiber_g: null } });
+  expect(proposal.change.ingredients).toEqual(['Ground turkey, 1 × 1 lb', 'Garlic, 3 × 1 clove', 'Kidney beans, 400 g', 'Broth, 250 ml', 'Spice mix, 1 × 1 packet']);
+  expect((await call('propose_change', recipe())).note).toContain('already proposed');
+
+  const [turkey] = chili.ingredients;
+  const refused = async (changes: object) => (await call('propose_change', recipe(changes))).error as string;
+  const one = (changes: object) => refused({ ingredients: [{ ...turkey, ...changes }] });
+  expect(await refused({ name: '\u200b' })).toContain('recipe a name');
+  expect(await refused({ ingredients: [] })).toBeTruthy();
+  expect(await refused({ servings: 0 })).toBeTruthy();
+  expect(await refused({ steps: 'Cook it.' })).toBeTruthy();
+  expect(await one({ name: ' ' })).toContain('ingredient a name');
+  expect(await one({ unit: ' ' })).toContain('unit');
+  expect(await one({ amount: 0 })).toBeTruthy();
+  expect(await one({ amount: 1, unit: 'g' })).toContain('is not 453.6 g');
+  expect(await one({ weight_g: 45.36 })).toContain('weigh more');
+  expect(await refused({ ingredients: Array(2).fill({ ...turkey, energy_kcal: 60_000 }) })).toContain('more calories');
+  expect(await waiting()).toHaveLength(1);
+
+  await phone('PUT', 'sections', { ...ALL_ON, nutrition: false });
+  expect(await waiting()).toEqual([]);
+  expect(await refused({})).toContain('switched off');
+});
+
+test('the same recipe can be proposed again only once a sync has followed its approval', async () => {
+  const { id } = (await call('propose_change', recipe())).proposal;
+  await answer(id, 'approved');
+  expect((await call('propose_change', recipe())).proposal).toMatchObject({ id, status: 'approved' });
+  vi.setSystemTime(new Date('2031-04-06T07:00:00Z'));
+  ({ call } = await claude((await signIn()).access_token));
+  await sync([], { mode: 'changes', from: records.length, to: records.length, time: '2031-04-06T09:00:00+02:00' });
+  expect((await call('propose_change', recipe())).proposal).toMatchObject({ status: 'waiting', id: expect.not.stringMatching(id) });
 });

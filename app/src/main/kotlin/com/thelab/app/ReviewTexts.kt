@@ -19,6 +19,7 @@ import com.thelab.food.targets.label
 import com.thelab.food.targets.paceText
 import com.thelab.food.targets.text
 import com.thelab.habits.HabitsFeature
+import com.thelab.habits.withUnit
 import com.thelab.weight.WeightFeature
 import com.thelab.weight.changeOrWhyNot
 import com.thelab.weight.changes
@@ -112,6 +113,7 @@ internal fun HabitWeek.fact(): Fact = Fact(
 )
 
 internal fun HabitWeek.note(strengthShown: Boolean): String? = listOfNotNull(
+    habit.goal?.let { goal -> "${goal.withUnit(counted ?: 0)} in all" },
     if (strengthShown) "strength $strength%" else null,
     if (planned > 0 && extra > 0) "${days(extra)} more without a plan" else null,
     if (habit.paused) "paused" else null,
