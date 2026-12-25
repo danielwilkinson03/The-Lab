@@ -52,7 +52,7 @@ import kotlin.math.abs
  *
  * @param start the amount to begin with, such as last time's. Otherwise one usual serving.
  * @param left what is left on the day it is for, to offer amounts that fill it.
- * @param extra shown below the amount.
+ * @param extra shown below the amount. Gets what is chosen so far, or `null` while no number is typed.
  */
 @Composable
 internal fun FoodAmountScreen(
@@ -62,7 +62,7 @@ internal fun FoodAmountScreen(
     onDone: (Portion) -> Unit,
     start: Portion? = null,
     left: DayFood? = null,
-    extra: @Composable ColumnScope.() -> Unit = {},
+    extra: @Composable ColumnScope.(Portion?) -> Unit = {},
 ) {
     val first = start ?: remember(food) { food.usualPortion() }
     // Last time's serving may have changed or gone since. It is still what was eaten, so it stays a choice.
@@ -126,7 +126,7 @@ internal fun FoodAmountScreen(
                 filled++
             }
         }
-        extra()
+        extra(portion)
         LabHint(food.origin.explanation)
         if (food.nutrients.looksWrong()) {
             LabHint("These calories don't match the protein, carbs and fat. That is normal for alcohol, fiber and sugar-free sweeteners. Otherwise, check the label.")
