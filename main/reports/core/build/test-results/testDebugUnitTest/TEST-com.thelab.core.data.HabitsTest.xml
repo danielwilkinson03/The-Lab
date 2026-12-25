@@ -1,32 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.core.data.HabitsTest" tests="26" skipped="0" failures="0" errors="0" timestamp="2026-12-25T10:18:40.543Z" hostname="ip-10-0-142-215" time="3.997">
+<testsuite name="com.thelab.core.data.HabitsTest" tests="26" skipped="0" failures="0" errors="0" timestamp="2026-12-25T11:40:12.202Z" hostname="runnervmdxvd2" time="4.467">
   <properties/>
-  <testcase name="aHabitSavedWhileThePhonesDateWasAheadAppliesNow" classname="com.thelab.core.data.HabitsTest" time="0.374"/>
-  <testcase name="aDayWithAGoalIsDoneOnceEnoughIsCounted" classname="com.thelab.core.data.HabitsTest" time="0.281"/>
-  <testcase name="habitsKeepTheirOrderAndUnknownOnesAreNull" classname="com.thelab.core.data.HabitsTest" time="0.117"/>
-  <testcase name="timesAWeekCanBeAnyDaysAndIsOnlyShortWhenTheWeekIsOver" classname="com.thelab.core.data.HabitsTest" time="0.141"/>
-  <testcase name="daysWithoutAPlanCostNothingAndExtraOnesHelp" classname="com.thelab.core.data.HabitsTest" time="0.135"/>
-  <testcase name="changingWhatMakesADayDoneLeavesPastDaysAlone" classname="com.thelab.core.data.HabitsTest" time="0.167"/>
-  <testcase name="aPauseOfYearsDoesNotWearTheScoreDown" classname="com.thelab.core.data.HabitsTest" time="0.156"/>
-  <testcase name="tapsThatComeAtTheSameTimeAllCount" classname="com.thelab.core.data.HabitsTest" time="0.258"/>
-  <testcase name="todayOnlyCountsOnceItIsDone" classname="com.thelab.core.data.HabitsTest" time="0.1"/>
-  <testcase name="loggingWeighingAndTrainingTickThemselves" classname="com.thelab.core.data.HabitsTest" time="0.246"/>
-  <testcase name="aFinishedWeekKeepsItsStrengthLater" classname="com.thelab.core.data.HabitsTest" time="0.169"/>
-  <testcase name="caloriesNeedAWholeDayWithinTenPercent" classname="com.thelab.core.data.HabitsTest" time="0.244"/>
-  <testcase name="yearsOfHistoryStayVisible" classname="com.thelab.core.data.HabitsTest" time="0.107"/>
-  <testcase name="onlyTheOwnersOwnDaysCanBeChanged" classname="com.thelab.core.data.HabitsTest" time="0.13"/>
-  <testcase name="aWeekKnowsWhatWasCounted" classname="com.thelab.core.data.HabitsTest" time="0.105"/>
-  <testcase name="proteinTicksItselfByTheTargetOfThatDay" classname="com.thelab.core.data.HabitsTest" time="0.207"/>
-  <testcase name="habitsThatMakeNoSenseAreNeverSaved" classname="com.thelab.core.data.HabitsTest" time="0.086"/>
-  <testcase name="daysWithoutATargetAreNotMissed" classname="com.thelab.core.data.HabitsTest" time="0.107"/>
-  <testcase name="aDayFromBeforeTheHabitWasMadeCanBeTicked" classname="com.thelab.core.data.HabitsTest" time="0.105"/>
-  <testcase name="oneMissedDayLowersTheScoreWithoutResettingIt" classname="com.thelab.core.data.HabitsTest" time="0.129"/>
-  <testcase name="aPauseCostsNothingAndKeepsHistory" classname="com.thelab.core.data.HabitsTest" time="0.129"/>
-  <testcase name="aTickFromBeforeTheGoalCanStillBeTakenAwayToday" classname="com.thelab.core.data.HabitsTest" time="0.068"/>
-  <testcase name="aWeekLooksBackWithTheScheduleOfThatWeek" classname="com.thelab.core.data.HabitsTest" time="0.109"/>
-  <testcase name="aWeekThatStartedHalfwayIsNeverShort" classname="com.thelab.core.data.HabitsTest" time="0.061"/>
-  <testcase name="switchingToAutomaticKeepsTheOwnersTicks" classname="com.thelab.core.data.HabitsTest" time="0.115"/>
-  <testcase name="aNewScheduleLeavesPastDaysAsTheyWere" classname="com.thelab.core.data.HabitsTest" time="0.116"/>
+  <testcase name="aHabitSavedWhileThePhonesDateWasAheadAppliesNow" classname="com.thelab.core.data.HabitsTest" time="0.159"/>
+  <testcase name="aDayWithAGoalIsDoneOnceEnoughIsCounted" classname="com.thelab.core.data.HabitsTest" time="0.219"/>
+  <testcase name="habitsKeepTheirOrderAndUnknownOnesAreNull" classname="com.thelab.core.data.HabitsTest" time="0.152"/>
+  <testcase name="timesAWeekCanBeAnyDaysAndIsOnlyShortWhenTheWeekIsOver" classname="com.thelab.core.data.HabitsTest" time="0.23"/>
+  <testcase name="daysWithoutAPlanCostNothingAndExtraOnesHelp" classname="com.thelab.core.data.HabitsTest" time="0.183"/>
+  <testcase name="changingWhatMakesADayDoneLeavesPastDaysAlone" classname="com.thelab.core.data.HabitsTest" time="0.222"/>
+  <testcase name="aPauseOfYearsDoesNotWearTheScoreDown" classname="com.thelab.core.data.HabitsTest" time="0.166"/>
+  <testcase name="tapsThatComeAtTheSameTimeAllCount" classname="com.thelab.core.data.HabitsTest" time="0.329"/>
+  <testcase name="todayOnlyCountsOnceItIsDone" classname="com.thelab.core.data.HabitsTest" time="0.192"/>
+  <testcase name="loggingWeighingAndTrainingTickThemselves" classname="com.thelab.core.data.HabitsTest" time="0.343"/>
+  <testcase name="aFinishedWeekKeepsItsStrengthLater" classname="com.thelab.core.data.HabitsTest" time="0.13"/>
+  <testcase name="caloriesNeedAWholeDayWithinTenPercent" classname="com.thelab.core.data.HabitsTest" time="0.216"/>
+  <testcase name="yearsOfHistoryStayVisible" classname="com.thelab.core.data.HabitsTest" time="0.133"/>
+  <testcase name="onlyTheOwnersOwnDaysCanBeChanged" classname="com.thelab.core.data.HabitsTest" time="0.172"/>
+  <testcase name="aWeekKnowsWhatWasCounted" classname="com.thelab.core.data.HabitsTest" time="0.053"/>
+  <testcase name="proteinTicksItselfByTheTargetOfThatDay" classname="com.thelab.core.data.HabitsTest" time="0.2"/>
+  <testcase name="habitsThatMakeNoSenseAreNeverSaved" classname="com.thelab.core.data.HabitsTest" time="0.081"/>
+  <testcase name="daysWithoutATargetAreNotMissed" classname="com.thelab.core.data.HabitsTest" time="0.135"/>
+  <testcase name="aDayFromBeforeTheHabitWasMadeCanBeTicked" classname="com.thelab.core.data.HabitsTest" time="0.117"/>
+  <testcase name="oneMissedDayLowersTheScoreWithoutResettingIt" classname="com.thelab.core.data.HabitsTest" time="0.197"/>
+  <testcase name="aPauseCostsNothingAndKeepsHistory" classname="com.thelab.core.data.HabitsTest" time="0.169"/>
+  <testcase name="aTickFromBeforeTheGoalCanStillBeTakenAwayToday" classname="com.thelab.core.data.HabitsTest" time="0.13"/>
+  <testcase name="aWeekLooksBackWithTheScheduleOfThatWeek" classname="com.thelab.core.data.HabitsTest" time="0.101"/>
+  <testcase name="aWeekThatStartedHalfwayIsNeverShort" classname="com.thelab.core.data.HabitsTest" time="0.123"/>
+  <testcase name="switchingToAutomaticKeepsTheOwnersTicks" classname="com.thelab.core.data.HabitsTest" time="0.116"/>
+  <testcase name="aNewScheduleLeavesPastDaysAsTheyWere" classname="com.thelab.core.data.HabitsTest" time="0.136"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
