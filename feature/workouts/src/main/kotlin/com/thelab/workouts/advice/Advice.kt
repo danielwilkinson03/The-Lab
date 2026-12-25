@@ -17,6 +17,8 @@ import com.thelab.core.data.programs
 import com.thelab.core.data.shownLoad
 import com.thelab.core.data.toGrams
 import com.thelab.core.data.workoutsWith
+import com.thelab.workouts.adjust.isWellOver
+import com.thelab.workouts.adjust.isWellUnder
 import com.thelab.workouts.gym.Loads
 import com.thelab.workouts.gym.loadsIn
 import com.thelab.workouts.gym.percentOf
@@ -114,6 +116,20 @@ private class Attempt(val workout: Workout, val planId: String?, val sets: List<
     /** The set that says most about the one at [place]. */
     fun at(place: Int) = done.getOrElse(place) { done.last() }
 
+    /**
+     * The set to go on from at [place]. Where the weight was changed halfway to fit that day, all sets go on from one:
+     * the one that turned out too heavy, because one bad day is no reason to go down, or else the heaviest that went well.
+     */
+    fun goOnFrom(goal: Goal, place: Int): WorkoutSet {
+        done.forEachIndexed { i, set ->
+            val weight = set.weightG ?: return@forEachIndexed
+            val next = done.drop(i + 1).mapNotNull { it.weightG }
+            if (set.isWellUnder && next.any { it < weight }) return set
+            if (set.isWellOver && next.any { it > weight }) return done.filter { it.weightG != null && it.reps!! >= (goal.least ?: 1) }.maxBy { it.weightG!! }
+        }
+        return at(place)
+    }
+
     fun missed(goal: Goal) = goal.least != null && done.any { it.reps!! < goal.least }
 
     fun sameWeightAs(other: Attempt) = done.first().weightG == other.done.first().weightG
@@ -187,7 +203,7 @@ private class Advisor(
 
     private fun goOn(goal: Goal, place: Int, rirToday: List<Long?>, attempts: List<Attempt>): Suggestion {
         val last = attempts.first()
-        val set = last.at(place)
+        val set = last.goOnFrom(goal, place)
         val byReps = rule.method == Progression.Method.REPS_THEN_WEIGHT
         val target = if (byReps) goal.most else goal.enough
         fun reached(attempt: Attempt) =

@@ -53,6 +53,7 @@ import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
 import com.thelab.workouts.DoWorkout
+import com.thelab.workouts.adjust.AdjustLine
 import com.thelab.workouts.gym.GymLine
 import com.thelab.workouts.gym.PlatesLine
 import com.thelab.workouts.timebox.CatchUpLine
@@ -234,6 +235,7 @@ private fun NextUp(record: Record<Workout>, unit: WeightUnit, onEdit: (WorkoutSe
         return
     }
     val (exercise, set) = next
+    AdjustLine(record, exercise)
     // A double tap must not log the set after this one too, or go around two exercises.
     var justLogged by remember { mutableStateOf(false) }
     var goingAround by remember { mutableStateOf(false) }

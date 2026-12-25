@@ -46,6 +46,7 @@ import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.confirmLeaving
 import com.thelab.core.ui.rememberNumberEntry
 import com.thelab.core.ui.rememberSaved
+import com.thelab.workouts.adjust.Adjustments
 import com.thelab.workouts.gym.text
 import com.thelab.workouts.library.changeSettings
 import com.thelab.workouts.session.rememberWorkoutLog
@@ -91,7 +92,8 @@ internal fun AdviceLine(exercise: WorkoutExercise, workout: Record<Workout>) {
     val set = exercise.sets[next]
     val weight = suggestion.weightG
     // The program names this weight, or there is none yet: it only came to light during the workout, such as with a new max.
-    val isNew = weight != null && weight != set.weightG && (set.weightG == null || set.plan?.percentTenths != null)
+    val isAdjusted = Adjustments.of(LocalContext.current).of(workout.id).chose(set)
+    val isNew = weight != null && weight != set.weightG && !isAdjusted && (set.weightG == null || set.plan?.percentTenths != null)
     if (weight == null || weight == set.weightG || isNew) Text(suggestion.reason)
     if (isNew) {
         val log = rememberWorkoutLog()

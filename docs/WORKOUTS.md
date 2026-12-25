@@ -16,6 +16,7 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 | L5 Next-weight advice (built) | `advice` | Suggested weight and reps, with the reason |
 | L6 Plates and warm-ups (built) | `gym` | Every change to a `GYM`, plates per side, warm-up sets |
 | Short on time (built) | `timebox` | How long a workout takes, and making it fit in less |
+| Weight for the sets left (built) | `adjust` | Changing the sets still to do when one was well off the plan |
 | L7 History and records (built) | `history` | Past workouts, records, weekly sets, and `ExerciseHistory` on an exercise's page |
 
 Where pieces meet:
@@ -85,6 +86,7 @@ The editor (`program/EditProgram.kt`) is one screen with pages inside, so that n
 - **Up:** when every set reached the reps, in as many workouts in a row as the rule says. Reps in reserve count: 10 reps with 5 left is as good as 13 with 2 left.
 - **Down:** after so many workouts in a row with a set below the least reps.
 - **Not up or down:** after more than 4 weeks without the exercise. One workout that was more than 10% lighter is looked past.
+- **After a weight was changed halfway** to fit the day, all sets go on from one weight (`goOnFrom`): the one that was too heavy that day, or the heaviest that went well. One bad day is no reason to go down.
 - **What the gym has** decides the last step, through `loadsIn`. Moving to another gym during a workout works out again what the owner didn't change.
 
 ## When a machine is taken
@@ -95,6 +97,17 @@ The editor (`program/EditProgram.kt`) is one screen with pages inside, so that n
 - **What fits:** the same main muscle, the same large helping muscles (a fly is no press), and counted the same way. What the gym surely doesn't have is left out. Most machines aren't listed at a gym, so those count as possible, and as there once they were done there.
 - **Best first:** other equipment than what is taken, then what was done most in the last 90 days, then common ones.
 - What was taken is remembered for this workout in the app's settings, not in the history.
+
+## When a set is well off the plan
+`adjustment` in `adjust/Adjust.kt` gives the sets still to do of that exercise a weight that fits today. `WorkoutLog` calls it in the same save as the set, also one logged from the lock screen. It is the automation `SETS_LEFT`: it happens by itself, unless the owner picks "Ask me first" or "Off" (`docs/AUTOMATIONS.md`). It never touches a set that was done, nor the program.
+
+- **Well off** is 2 reps or more below the least or above the most, or a fifth of the reps for long sets. Reps in reserve count: 8 with none left is like 6 with 2 left. Only a set with a plan can be off.
+- **The new weight** comes from the formula for the estimated max, for reps inside the plan, at what the gym has. At most 10% up or 20% down at once, because the next set can change it again. Added weight or help on a bodyweight exercise moves one usual step.
+- **Which sets:** those with the same plan. Drop sets and rest-pauses follow their set. A weight or percentage named by the program only goes down, and "5 or more" is never too many.
+- **"Keep 80 kg"** puts the weight back, and leaves that exercise alone for the rest of the workout. Undoing it on the page in Settings does the same.
+- **Correcting or taking back a set**, or typing its reps in reserve afterwards, takes back what it had changed and looks again.
+- Exercises for which the owner turned suggestions off are left alone.
+- What was changed is remembered for this workout in the app's settings (`Adjustments.kt`), not in the history.
 
 ## Records
 All in `LiftRecords.kt`. Nothing is saved: records are worked out from finished workouts each time, so correcting an old set corrects them too.
