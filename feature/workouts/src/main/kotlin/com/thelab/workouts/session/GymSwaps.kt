@@ -1,6 +1,5 @@
 package com.thelab.workouts.session
 
-import android.annotation.SuppressLint
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.thelab.core.OnePerApp
 import com.thelab.core.data.AutoMode
 import com.thelab.core.data.Automation
 import com.thelab.core.data.GYM
@@ -198,15 +198,9 @@ internal class GymSwapMemory private constructor(app: Context) {
         private val FORMAT = Json { ignoreUnknownKeys = true }
         private val SWAPS = MapSerializer(String.serializer(), GymSwap.serializer())
 
-        @SuppressLint("StaticFieldLeak") // Only ever holds the app itself.
-        private var current: Pair<Context, GymSwapMemory>? = null
+        private val one = OnePerApp { app -> GymSwapMemory(app) }
 
-        @Synchronized
-        fun of(context: Context): GymSwapMemory {
-            val app = context.applicationContext
-            current?.let { (owner, memory) -> if (owner === app) return memory }
-            return GymSwapMemory(app).also { current = app to it }
-        }
+        fun of(context: Context): GymSwapMemory = one.of(context)
     }
 }
 

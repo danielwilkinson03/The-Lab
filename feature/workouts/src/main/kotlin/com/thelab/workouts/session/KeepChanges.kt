@@ -24,6 +24,9 @@ internal class ProgramChange(val text: String, val apply: (List<PlannedExercise>
 internal fun Reader.programChanges(workout: Workout, today: LocalDate, gymSwaps: Map<String, GymSwap>): List<ProgramChange> {
     val program = programs(today).firstOrNull { it.data.programId == workout.programId }?.data?.takeIf { !it.archived }
     val routine = program?.routines?.firstOrNull { it.id == workout.routineId } ?: return emptyList()
+    // A workout for one day can take the place of a routine. It was meant to be different, so there is nothing to keep.
+    val plans = workout.exercises.mapNotNull { it.planId }
+    if (plans.isNotEmpty() && routine.exercises.none { it.id in plans }) return emptyList()
     return changesFrom(workout.withoutGymSwaps(gymSwaps), routine)
 }
 

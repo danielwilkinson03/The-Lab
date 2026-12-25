@@ -92,7 +92,7 @@ test('switching a kind off blocks it and deletes its rows', async () => {
   await phone('PUT', 'sections', { ...ALL_ON, nutrition: false });
   const kinds = (await env.DB.prepare('SELECT DISTINCT kind FROM records ORDER BY kind').all()).results.map((r) => r.kind);
   expect(kinds).toEqual([
-    'active_program', 'exercise', 'exercise_settings', 'goal', 'gym', 'habit', 'preferences', 'program', 'targets', 'weigh_in', 'weight_trend_day', 'workout',
+    'active_program', 'exercise', 'exercise_settings', 'goal', 'gym', 'habit', 'planned_workout', 'preferences', 'program', 'targets', 'weigh_in', 'weight_trend_day', 'workout',
   ]);
   expect((await call('get_nutrition', twoWeeks)).error).toContain('switched off');
   expect((await call('search_food_log')).error).toContain('switched off');

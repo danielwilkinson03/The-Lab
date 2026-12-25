@@ -6,8 +6,10 @@ import com.thelab.core.data.GYM
 import com.thelab.core.data.Gym
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.PREFERENCES
+import com.thelab.core.data.PLANNED_WORKOUT
 import com.thelab.core.data.PlannedExercise
 import com.thelab.core.data.PlannedSet
+import com.thelab.core.data.PlannedWorkout
 import com.thelab.core.data.Preferences
 import com.thelab.core.data.SetType
 import com.thelab.core.data.WORKOUT
@@ -239,6 +241,18 @@ class GymSwapsTest {
     }
 
     private fun changes() = runBlocking { store.read { automaticChanges(today, 10, GYM_SWAPS) } }
+
+    @Test
+    fun aWorkoutPlannedForOneDayFitsTheGymTooWhenItStarts() {
+        gym("Hotel", GymSize.DUMBBELLS)
+        val planned = runBlocking { store.edit { add(PLANNED_WORKOUT, PlannedWorkout(today, "Once", null, null, push.exercises)) } }
+        var id: String? = null
+        log.startPlanned(planned) { id = it }
+        until { id != null }
+        assertTrue(current().data.names().none { "barbell" in it || "cable" in it })
+        assertEquals(push.exercises.map { it.id }, current().data.exercises.map { it.planId })
+        assertTrue(changes().single().canUndo)
+    }
 
     @Test
     fun pickingAGymSwapsAndUndoGoesBackToTheOldOne() {

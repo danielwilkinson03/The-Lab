@@ -1,14 +1,15 @@
 package com.thelab.workouts.session
 
-import android.annotation.SuppressLint
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.thelab.core.OnePerApp
 import com.thelab.core.data.AutoMode
 import com.thelab.core.data.Editor
 import com.thelab.core.data.GYM
 import com.thelab.core.data.LabStore
+import com.thelab.core.data.PLANNED_WORKOUT
 import com.thelab.core.data.Reader
 import com.thelab.core.data.Record
 import com.thelab.core.data.Routine
@@ -133,6 +134,21 @@ class WorkoutLog internal constructor(private val store: LabStore, private val l
     /** Leaves the exercises as they are, although the gym says that it can't do them. */
     internal fun keepAtThisGym(workout: Workout) = gymSwaps.now.value.let { known -> gymSwaps.set(known.copy(leave = known.leave + workout.exercises.map { it.id })) }
 
+
+    /** Starts the workout that was planned for one day under [plannedId]. */
+    internal fun startPlanned(plannedId: String, then: (String) -> Unit) = save<String?>({ if (it != null) then(it) }) { undo ->
+        workoutInProgress()?.id ?: get(PLANNED_WORKOUT, plannedId)?.let { startNew(newWorkout(it.data, now(), library), { workout -> workout }, undo) }
+    }
+
+    /** Takes away a workout that was planned for one day. */
+    internal fun removePlanned(plannedId: String) = save<Unit>({}) { undo ->
+        val planned = get(PLANNED_WORKOUT, plannedId) ?: return@save
+        delete(PLANNED_WORKOUT, plannedId)
+        undo.set(WorkoutChange(plannedId, "Removed ${planned.data.name}", deleted = true) {
+            if (get(PLANNED_WORKOUT, plannedId) == null) undoDelete(PLANNED_WORKOUT, planned)
+        })
+    }
+
     /** Saves what [change] makes of the workout as it is now. [text] says what was done, such as "Removed Squat". */
     fun change(workoutId: String, text: String, change: Reader.(Workout) -> Workout) = save<Unit>({}) { undo ->
         val before = get(WORKOUT, workoutId)?.data ?: return@save
@@ -247,15 +263,9 @@ class WorkoutLog internal constructor(private val store: LabStore, private val l
     }
 
     companion object {
-        @SuppressLint("StaticFieldLeak") // Only ever holds the app itself.
-        private var current: Pair<Context, WorkoutLog>? = null
+        private val one = OnePerApp { app -> WorkoutLog(LabStore.of(app), ExerciseLibrary.of(app), TakenToday(app), GymSwapMemory.of(app)) }
 
         /** The app's one workout log. */
-        @Synchronized
-        fun of(context: Context): WorkoutLog {
-            val app = context.applicationContext
-            current?.let { (owner, log) -> if (owner === app) return log }
-            return WorkoutLog(LabStore.of(app), ExerciseLibrary.of(app), TakenToday(app), GymSwapMemory.of(app)).also { current = app to it }
-        }
+        fun of(context: Context): WorkoutLog = one.of(context)
     }
 }

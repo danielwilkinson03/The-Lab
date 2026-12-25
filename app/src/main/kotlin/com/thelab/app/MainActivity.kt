@@ -9,6 +9,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.thelab.claude.ClaudeSync
 import com.thelab.core.FeatureVisibility
 import com.thelab.core.LocalFeatureVisibility
 import com.thelab.core.link
@@ -36,6 +37,12 @@ class MainActivity : ComponentActivity() {
                 LabTheme { LabShell(features, link, onLinkOpened = { link = null }) }
             }
         }
+    }
+
+    /** Also when coming back from a chat with Claude, where something may just have been suggested. */
+    override fun onStart() {
+        super.onStart()
+        ClaudeSync.of(this).checkSuggestions()
     }
 
     override fun onNewIntent(intent: Intent) {

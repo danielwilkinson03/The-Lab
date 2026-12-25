@@ -140,7 +140,7 @@ def scroll_down_to(description, condition):
         found = condition(screen())
         if found:
             return found
-        adb("shell", "input", "swipe", "500", "1700", "500", "1000", "300")
+        adb("shell", "input", "swipe", "500", "1300", "500", "600", "300")
         time.sleep(1)
     return wait_for(description, condition, seconds=5)
 
@@ -616,7 +616,7 @@ def main(apk, folder):
         tap(wait_for("the weekly update can be turned off", lowest("Off")))
         save_picture(pictures / "phone-automatic.png")
         tap(wait_for("the back button is visible", described("Back")))
-        wait_for("Settings is underneath", highest_is("Settings"))
+        wait_for("Settings is underneath", lowest("Weight unit"))  # still scrolled down, so its title is out of sight
         print("OK: an automatic change can be turned off")
 
     def widget_steps():

@@ -38,9 +38,15 @@ import com.thelab.testing.saveScreenshot
 import com.thelab.workouts.ProgramInfo
 import com.thelab.workouts.WorkoutsFeature
 import com.thelab.workouts.WorkoutsHome
+import com.thelab.core.data.PLANNED_WORKOUT
+import com.thelab.core.data.PlannedWorkout
+import com.thelab.core.data.oneTimeWorkouts
+import com.thelab.core.data.routinesFor
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
@@ -490,5 +496,65 @@ class WorkoutScreensTest {
         compose.waitUntil(10_000) { done().size == 2 }
         assertEquals(-20_000L, current().doneSets.last().second.weightG)
         compose.onAllNodes(hasText("−20 kg")).onFirst().assertIsDisplayed()
+    }
+
+    private fun planOnce(vararg planned: PlannedWorkout) = runBlocking { store.edit { planned.forEachIndexed { i, one -> addOnce(PLANNED_WORKOUT, "made-up-once-$i", one) } } }
+
+    private fun once(name: String, day: LocalDate, routineId: String? = null) = PlannedWorkout(
+        day, name, "program-1".takeIf { routineId != null }, routineId,
+        listOf(planned("once-pull-$name", PULL_UP, List(2) { PlannedSet(repsMin = 5) }), planned("once-plank-$name", PLANK, listOf(PlannedSet(seconds = 30)))),
+    )
+
+    @Test
+    fun aWorkoutForOneDayComesBeforeTheProgramAndTakesItsPlace() {
+        history()
+        val before = runBlocking { store.read { programs(today) } }
+        planOnce(once("Hotel", today, "routine-push"), once("Beach", today.plusDays(1)), once("Old", today.minusDays(8)))
+        show()
+        waitFor("Start Hotel")
+        assertFalse("its routine makes room", shows("Start Upper A"))
+        picture("one-time-workout-home")
+        tap("Do something else")
+        waitFor("Planned for tomorrow, just this once")
+        assertTrue(shows("Planned for today, just this once"))
+        assertFalse("nobody did it for a week", shows("Old"))
+        picture("one-time-workout-choices")
+
+        // Removing one can be undone.
+        compose.onAllNodes(hasText("Remove it")).onLast().performScrollTo().performClick()
+        waitFor("Removed Beach")
+        compose.waitUntil(10_000) { !shows("Start Beach") }
+        tap("Undo")
+        waitFor("Start Beach")
+
+        scrollAndTap("Start Hotel")
+        waitFor("Pull-up")
+        assertEquals("routine-push" to "Hotel", current().let { it.routineId to it.name })
+        assertEquals(listOf("Pull-up", "Plank"), current().exercises.map { it.exercise.name })
+        assertEquals("the numbers are filled in from last time", 8L, current().exercises.first().sets.first().reps)
+        val id = runBlocking { store.read { workoutInProgress() } }!!.id
+        val workout = current()
+        assertEquals("it was never meant to be like the program", emptyList<Any>(), runBlocking { store.read { programChanges(workout, today, emptyMap()) } })
+        runBlocking {
+            store.edit { change(WORKOUT, id, workout.copy(endedAt = now(), exercises = workout.exercises.map { e -> e.copy(sets = e.sets.map { it.copy(reps = 5, doneAt = now()) }) })) }
+        }
+        assertEquals(listOf("Beach"), runBlocking { store.read { oneTimeWorkouts(today) } }.map { it.data.name })
+        assertEquals("the program goes on after it", listOf("Lower A"), runBlocking { store.read { routinesFor(today) } }.map { it.name })
+        assertEquals(before, runBlocking { store.read { programs(today) } })
+    }
+
+    @Test
+    fun aWorkoutForOneDayNeedsNoProgram() {
+        planOnce(once("Hotel", today))
+        show()
+        tap("Do something else")
+        waitFor("Start without a plan")
+        tap("Plan a workout with Claude")
+        waitFor("I don't follow a program now.")
+        picture("one-time-workout-ask-claude")
+        tap("Cancel")
+        scrollAndTap("Start Hotel")
+        waitFor("Plank")
+        assertNull(current().programId)
     }
 }
