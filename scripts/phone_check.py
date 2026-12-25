@@ -376,7 +376,7 @@ def main(apk, folder):
         wait_for("the logged set is still there", lowest("1 of 3 sets done"))
         tap(wait_for("the workout can go on", lowest("Continue workout")))
         ScreenReader.never_still = True  # It shows how long ago the last set was.
-        tap(wait_for("the workout can be finished", lowest("Finish workout")))
+        tap(scroll_down_to("the workout can be finished", lowest("Finish workout")))
         ScreenReader.never_still = False
         tap(wait_for("the finish page opens", lowest("Finish")))
         wait_for("the workout is finished", has("done today: 1 set"))
@@ -490,7 +490,7 @@ def main(apk, folder):
         wait_for("the set from the lock screen is logged", lowest("3 of 3 sets done"))
         print("OK: a set can be logged on the lock screen")
         tap(wait_for("the workout can go on", lowest("Continue workout")))
-        tap(wait_for("the workout can be finished", lowest("Finish workout")))
+        tap(scroll_down_to("the workout can be finished", lowest("Finish workout")))
         tap(wait_for("the finish page opens", lowest("Finish")))
         wait_for("the workout is finished", has("done today"))
         tap(wait_for("the Today tab is visible", lowest("Today")))
