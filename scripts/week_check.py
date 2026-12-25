@@ -558,9 +558,6 @@ def main(apk, folder):
     wait_for("the food is logged", lowest("Done"))
     back_up()
 
-    if adb("logcat", "-d", "-b", "crash").replace("--------- beginning of crash", "").strip():
-        raise SystemExit("FAILED: the app crashed.\n" + adb("logcat", "-d", "-b", "crash"))
-
     # Everything that was restored must still be there, exactly as it was.
     saved, _ = saved_on_phone(with_settings=False)
     problems = []
@@ -573,6 +570,27 @@ def main(apk, folder):
         raise SystemExit(f"FAILED: {len(problems)} records were lost or changed:\n" + "\n".join(problems[:20]))
     print(f"OK: all {len(past):,} restored records are as they were, but for the reminder that was moved")
     check_copies(saved)
+
+    # Over two weeks later: Friday's workout is still open, and the next one can start lighter.
+    set_clock(monday + datetime.timedelta(days=17), "17:00")
+    adb("shell", "am", "force-stop", PACKAGE)
+    open_app()
+    open_tab("Workouts", lowest("Continue workout"))
+    tap(wait_for("the old workout can be opened", lowest("Continue workout")))
+    tap(scroll_down_to("it can be finished", lowest("Finish workout")))
+    tap(wait_for("the finish page opens", lowest("Finish")))
+    wait_for("the break was noticed", lowest("Welcome back"))
+    picture("welcome-back")
+    tap(scroll_down_to("lighter weights are offered", lowest("Ease back in")))
+    wait_for("the way back has started", lowest("Easing back in"))
+    scroll_to("top")
+    tap(wait_for("the workout can be started", starts("Start ")))
+    wait_for("the first weight is lighter", has("Easing back in after 2 weeks off"))
+    picture("easing-back-in")
+    print("OK: after time off, a workout starts lighter")
+
+    if adb("logcat", "-d", "-b", "crash").replace("--------- beginning of crash", "").strip():
+        raise SystemExit("FAILED: the app crashed.\n" + adb("logcat", "-d", "-b", "crash"))
 
 
 if __name__ == "__main__":

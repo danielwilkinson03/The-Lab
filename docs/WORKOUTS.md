@@ -24,6 +24,7 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 | Strength goals (built) | `goals` | The goal of an exercise, its card and the Strength goals page |
 | Lighter weeks (built) | `lighter` | Every change to `LIGHTER_WEEK`, and the suggestion to take one |
 | Stuck lifts (built) | `stuck` | Suggesting other reps or a variation for a lift that hasn't moved for weeks |
+| After time off (built) | `easeback` | How much lighter each lift is after a break, and the card that offers it |
 | Weekly sets that adjust (built) | `adjust` | Which muscles get a set more or fewer each week, and `extraSets` in `SET_GOALS` |
 | Weekly set goals (built) | `setgoals` | Every change to `SET_GOALS`, and the program editor's card that compares with them |
 
@@ -46,9 +47,9 @@ Where pieces meet:
 - **Show a finished workout** with the `PastWorkout` key. `newRecords` says which of its sets are records, for a workout that is still going on too.
 - Screens that more than one piece opens have their key in `WorkoutScreens.kt`.
 
-Version 4 of the saved data already has nearly every kind and field these pieces should need. Version 6 added `one_end` (L6), and version 7 the owner's rule for the next weight, `progression` (L5), version 14 the strength `goal`, version 15 `LIGHTER_WEEK`, version 16 what a gym doesn't have, version 17 `easier` on a workout, and version 20 `extra_sets` in `SET_GOALS`. Whoever needs another follows the steps in `docs/SAVED_DATA.md`.
+Version 4 of the saved data already has nearly every kind and field these pieces should need. Version 6 added `one_end` (L6), and version 7 the owner's rule for the next weight, `progression` (L5), version 14 the strength `goal`, version 15 `LIGHTER_WEEK`, version 16 what a gym doesn't have, version 17 `easier` on a workout, version 20 `extra_sets` in `SET_GOALS`, and version 21 `EASE_BACK`. Whoever needs another follows the steps in `docs/SAVED_DATA.md`.
 
-**Before merging a piece that saves something**, log a made-up one in `exercise_steps` of `scripts/phone_check.py`, or in new steps beside it. Every build updates the last release on a simulated phone and compares every saved record, but only of the kinds that script logged. So far those are a note, a rule for the next weight and a strength goal (`EXERCISE_SETTINGS`), a changed exercise (`EXERCISE`), a gym with a machine (`GYM`), a program that is followed (`PROGRAM`, `ACTIVE_PROGRAM`), a goal for weekly sets (`SET_GOALS`), workouts (`WORKOUT`), one of them made easier, and a planned lighter week (`LIGHTER_WEEK`).
+**Before merging a piece that saves something**, log a made-up one in `exercise_steps` of `scripts/phone_check.py`, or in new steps beside it. Every build updates the last release on a simulated phone and compares every saved record, but only of the kinds that script logged. So far those are a note, a rule for the next weight and a strength goal (`EXERCISE_SETTINGS`), a changed exercise (`EXERCISE`), a gym with a machine (`GYM`), a program that is followed (`PROGRAM`, `ACTIVE_PROGRAM`), a goal for weekly sets (`SET_GOALS`), workouts (`WORKOUT`), one of them made easier, and a planned lighter week (`LIGHTER_WEEK`). `EASE_BACK` is missing, because it takes two weeks off: `scripts/week_check.py` tries it, but updates aren't tested with one.
 
 ## What is saved
 The classes and their comments are in `WorkoutKinds.kt`.
@@ -63,6 +64,7 @@ The classes and their comments are in `WorkoutKinds.kt`.
 - **`EXERCISE_SETTINGS`** is what holds for an exercise everywhere: note, rest, the max that percentages are taken of, whether to suggest weights, the rule for them, and the goal. Read it again and use `copy` when changing one of them.
 - **`GYM`** lists bars, plates, dumbbells and what each machine can be set to. A machine goes before the gym's bars, so it is also how one exercise gets a bar of its own. Until the owner gives a plate-loaded machine a weight, only its plates count. A workout remembers its gym.
 - **`LIGHTER_WEEK`** has the first and last day of a lighter week. Every workout on those days counts as a lighter one, so nothing is marked on the workout itself.
+- **`EASE_BACK`** has the days on which the owner comes back from a break, and how many steps lighter it starts. With 0 steps they chose their usual weights. Which lift is how far isn't saved: it is worked out from the workouts.
 - **`SET_GOALS`** has all goals for weekly sets at once, from a day on. Save with `saveSetGoals`, and read with `setGoals(day)`, where the day is the last one of the week, so that past weeks keep the goals they had.
 
 A program fits in like this:
@@ -95,7 +97,7 @@ The editor (`program/EditProgram.kt`) is one screen with pages inside, so that n
 - **What it compares with:** past sets with the same least and most reps, wherever they are in the program. When one place is clearly lighter than another, such as a heavy and a light day, each looks only at itself. A new number of reps starts from the estimated max, which counts the planned reps in reserve when none were written down.
 - **Up:** when every set reached the reps, in as many workouts in a row as the rule says. Reps in reserve count: 10 reps with 5 left is as good as 13 with 2 left.
 - **Down:** after so many workouts in a row with a set below the least reps.
-- **Not up or down:** after more than 4 weeks without the exercise. One workout that was more than 10% lighter is looked past.
+- **Not up or down:** after more than 4 weeks without the exercise, unless the owner is easing back in (see below). One workout that was more than 10% lighter is looked past.
 - **After a weight was changed halfway** to fit the day, all sets go on from one weight (`goOnFrom`): the one that was too heavy that day, or the heaviest that went well. One bad day is no reason to go down.
 - **What the gym has** decides the last step, through `loadsIn`. Moving to another gym during a workout works out again what the owner didn't change.
 
@@ -121,6 +123,18 @@ When a lift hasn't moved for weeks, the app offers one specific change to the pr
 - **A close variation:** the first of `swapsFor` that isn't in the program yet. It comes first when other reps were tried in the last 12 weeks, unless the lift has a strength goal.
 - **Left alone:** exercises where the program names a weight or percentage, and those added on the spot.
 - The same exercise with the same goal in two workouts changes in both. "Not now" and undoing keep that lift quiet for two weeks.
+
+## After time off
+After two weeks or more without a workout, weights can start lighter and build back up. `core/data/EaseBack.kt` says when and how much, and `easeback/Easing.kt` what that means for one lift. It is on the page for automatic changes as `EASE_BACK_IN`, and asks first unless the owner chose otherwise.
+
+- **How much lighter:** in steps of 5% of the usual weight. 2 steps after 2 weeks off, 3 after 4 weeks, 4 after 8 weeks and 6 after 16 weeks. A break while still easing back in counts together with the one before.
+- **Back up:** one step each time a lift is done, so a lift that starts 15% lighter is at its usual weight the fourth time. After as many weeks as there were steps, everything is back to usual anyway.
+- **It follows what was done.** More weight than suggested skips steps. The usual weight ends it for that lift. Too few reps keeps the weight for one more workout, and after a second time that weight is the one to go on from.
+- **What changes:** every set still to do, with weights and percentages from the program, warm-ups and drop sets too. A weight chosen for a one-day workout stays. Without a lighter weight close enough, such as for pull-ups, it is fewer reps. Lifts with suggestions turned off, timed ones and distances stay as they are. The program never changes.
+- **When it is offered:** on the Workouts tab, and in a workout until its first set is done. With Do it, it starts together with the next workout. Either way "Use my usual weights" ends it, and that is remembered for this break.
+- **Afterwards** the first time back at the usual weight isn't heavier than before the break, and then the owner's rule goes on. `wayBack` leaves out the workouts on the way there, so `lastTime` and `suggestions` look past them. The check for stuck lifts, the pace of strength goals and "What works for me" look past those days.
+- **Together with the others:** "Not feeling it" takes its share off as well, and such a day is no step back up. A set with many reps is no reason for more weight in the sets left, because it was light on purpose. Weekly sets don't adjust until the way back is over.
+- Records and weekly sets still count the sets. The record stays on the phone: Claude sees the gap and the workouts themselves.
 
 ## When a machine is taken
 `session/Taken.kt`. "Taken?" next to the next set goes around that exercise in one tap, with Undo. It saves nothing new: only the order or the exercises of this workout change. The program and the sets that were done stay as they are.

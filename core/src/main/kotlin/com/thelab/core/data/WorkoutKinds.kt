@@ -38,6 +38,9 @@ val WORKOUT = EntryKind("workout", Workout.serializer(), Workout::check)
 /** The lighter weeks the owner took or planned. Never two at the same time: see [planLighterWeek]. */
 val LIGHTER_WEEK = EntryKind("lighter_week", LighterWeek.serializer(), LighterWeek::check)
 
+/** Times the owner came back after a break. Save them with the functions in `EaseBack.kt`. */
+val EASE_BACK = EntryKind("ease_back", EaseBack.serializer(), EaseBack::check)
+
 @Serializable
 enum class Muscle {
     @SerialName("chest") CHEST,
@@ -424,6 +427,32 @@ data class LighterWeek(
         checkDay(day)
         checkDay(lastDay)
         require(lastDay in day..day.plusDays(6)) { "a lighter week has one to seven days" }
+    }
+}
+
+/**
+ * How the owner came back after time off: with lighter weights that go up a step each time a lift is done, until it is
+ * back at its usual weight.
+ */
+@Serializable
+data class EaseBack(
+    /** The first day back. */
+    val day: Day,
+    /** No lift is held back after this day. */
+    @SerialName("last_day") val lastDay: Day,
+    /** The day of the last workout before the break. */
+    @SerialName("off_since") val offSince: Day,
+    /** How many steps of 5% below the usual weight each lift starts. 0 when the owner chose the usual weights right away. */
+    val steps: Int,
+) {
+    operator fun contains(other: LocalDate) = steps > 0 && other in day..lastDay
+
+    internal fun check() {
+        checkDay(day)
+        checkDay(lastDay)
+        checkDay(offSince)
+        require(offSince < day && lastDay >= day) { "the days are out of order" }
+        require(steps in 0..10) { "steps is out of range" }
     }
 }
 

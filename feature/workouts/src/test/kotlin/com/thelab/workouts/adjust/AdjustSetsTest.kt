@@ -5,6 +5,8 @@ import com.thelab.core.data.Editor
 import com.thelab.core.data.Equipment
 import com.thelab.core.data.Exercise
 import com.thelab.core.data.ExtraSets
+import com.thelab.core.data.EASE_BACK
+import com.thelab.core.data.EaseBack
 import com.thelab.core.data.LIGHTER_WEEK
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.LighterWeek
@@ -184,6 +186,14 @@ class AdjustSetsTest {
         assertEquals(listOf(0, 1), changes())
         assertEquals("You did 4 of 5 sets last week, so it says too little.", check().goals[0].why)
         assertEquals("no workout in the week before", "You did 0 of 1 workouts last week, so it says too little.", check(monday.plusDays(7)).goals[0].why)
+    }
+
+    @Test
+    fun nothingChangesOnTheWayBackAfterTimeOff() {
+        train(Lift("bench", BENCH, rising), Lift("squat", squat, rising))
+        edit { add(EASE_BACK, EaseBack(monday.minusDays(5), monday.plusDays(8), monday.minusDays(30), 2)) }
+        assertEquals("Nothing changes while you ease back in after time off.", check().blocked)
+        assertFalse(adjust())
     }
 
     @Test
