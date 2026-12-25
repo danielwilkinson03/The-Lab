@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.LabShellTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-25T13:11:04.298Z" hostname="runnervmdxvd2" time="15.27">
+<testsuite name="com.thelab.app.LabShellTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-25T14:08:00.869Z" hostname="ip-10-0-142-198" time="10.505">
   <properties/>
-  <testcase name="aPartOfAFeatureCanBeHidden" classname="com.thelab.app.LabShellTest" time="3.139"/>
-  <testcase name="hidingTheOpenTabShowsTodayAndShowingItAgainKeepsHalfTypedText" classname="com.thelab.app.LabShellTest" time="2.546"/>
-  <testcase name="halfTypedTextSurvivesAndroidClosingTheApp" classname="com.thelab.app.LabShellTest" time="1.558"/>
-  <testcase name="aLinkToAHiddenFeatureStaysOnToday" classname="com.thelab.app.LabShellTest" time="0.192"/>
-  <testcase name="aSlowSaveClosesOnlyItsOwnScreen" classname="com.thelab.app.LabShellTest" time="1.946"/>
-  <testcase name="hidingEverythingStillLeavesAWayBack" classname="com.thelab.app.LabShellTest" time="2.077"/>
-  <testcase name="tappingTheOpenTabReturnsToItsFirstScreen" classname="com.thelab.app.LabShellTest" time="1.384"/>
-  <testcase name="halfTypedTextSurvivesSwitchingTabs" classname="com.thelab.app.LabShellTest" time="2.408"/>
+  <testcase name="aPartOfAFeatureCanBeHidden" classname="com.thelab.app.LabShellTest" time="3.62"/>
+  <testcase name="hidingTheOpenTabShowsTodayAndShowingItAgainKeepsHalfTypedText" classname="com.thelab.app.LabShellTest" time="1.56"/>
+  <testcase name="halfTypedTextSurvivesAndroidClosingTheApp" classname="com.thelab.app.LabShellTest" time="0.688"/>
+  <testcase name="aLinkToAHiddenFeatureStaysOnToday" classname="com.thelab.app.LabShellTest" time="0.205"/>
+  <testcase name="aSlowSaveClosesOnlyItsOwnScreen" classname="com.thelab.app.LabShellTest" time="1.103"/>
+  <testcase name="hidingEverythingStillLeavesAWayBack" classname="com.thelab.app.LabShellTest" time="1.353"/>
+  <testcase name="tappingTheOpenTabReturnsToItsFirstScreen" classname="com.thelab.app.LabShellTest" time="0.998"/>
+  <testcase name="halfTypedTextSurvivesSwitchingTabs" classname="com.thelab.app.LabShellTest" time="0.963"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
@@ -23,7 +23,18 @@ System.logW: A resource failed to call close.
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 ]]></system-err>

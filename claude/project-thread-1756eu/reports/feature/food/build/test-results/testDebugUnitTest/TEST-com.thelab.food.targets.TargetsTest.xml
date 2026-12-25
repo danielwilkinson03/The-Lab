@@ -1,34 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.targets.TargetsTest" tests="22" skipped="0" failures="0" errors="0" timestamp="2026-12-25T13:11:25.778Z" hostname="runnervmdxvd2" time="132.266">
+<testsuite name="com.thelab.food.targets.TargetsTest" tests="22" skipped="0" failures="0" errors="0" timestamp="2026-12-25T14:08:57.546Z" hostname="ip-10-0-142-198" time="47.792">
   <properties/>
-  <testcase name="theWeeklyUpdateExplainsItselfAndWaitsForAYes" classname="com.thelab.food.targets.TargetsTest" time="2.536"/>
-  <testcase name="largeTextStillFits" classname="com.thelab.food.targets.TargetsTest" time="5.936"/>
-  <testcase name="aWholeCycleCanBePlannedChangedAndDropped" classname="com.thelab.food.targets.TargetsTest" time="23.661"/>
-  <testcase name="trainingAndRestDaysInDark" classname="com.thelab.food.targets.TargetsTest" time="0.58"/>
-  <testcase name="separateTrainingAndRestDaysShowAndCanBeUndone" classname="com.thelab.food.targets.TargetsTest" time="2.049"/>
-  <testcase name="changingByHandStartsTodayAndNeedsRoomForTheMacros" classname="com.thelab.food.targets.TargetsTest" time="10.195"/>
-  <testcase name="weeksWithTooLittleDataAreFlagged" classname="com.thelab.food.targets.TargetsTest" time="0.466"/>
-  <testcase name="theProgramsShowWithoutScrollingWhileCaloriesAreStillTyped" classname="com.thelab.food.targets.TargetsTest" time="0.537"/>
-  <testcase name="noWeeklyUpdateWhenItIsOff" classname="com.thelab.food.targets.TargetsTest" time="0.308"/>
-  <testcase name="dark" classname="com.thelab.food.targets.TargetsTest" time="2.043"/>
-  <testcase name="askClaudeSaysHowOldTheWeightIs" classname="com.thelab.food.targets.TargetsTest" time="0.177"/>
-  <testcase name="theDaysPageCanBeHidden" classname="com.thelab.food.targets.TargetsTest" time="1.506"/>
-  <testcase name="aPlannedPhaseKeepsItsOwnTargets" classname="com.thelab.food.targets.TargetsTest" time="6.112"/>
-  <testcase name="withWorkoutsHiddenNothingMentionsPrograms" classname="com.thelab.food.targets.TargetsTest" time="2.008"/>
-  <testcase name="startsABulkFromNothing" classname="com.thelab.food.targets.TargetsTest" time="14.32"/>
-  <testcase name="theTimelineInTheDarkWithLargeText" classname="com.thelab.food.targets.TargetsTest" time="1.585"/>
-  <testcase name="trainingAndRestDaysInLargeText" classname="com.thelab.food.targets.TargetsTest" time="1.68"/>
-  <testcase name="theTimelineShowsThePastAndWhatToExpect" classname="com.thelab.food.targets.TargetsTest" time="1.232"/>
-  <testcase name="switchingToACutKeepsThePast" classname="com.thelab.food.targets.TargetsTest" time="12.804"/>
-  <testcase name="aPhaseCanBePlannedAndDroppedWithoutThePlanner" classname="com.thelab.food.targets.TargetsTest" time="14.745"/>
-  <testcase name="askClaudeSharesTheNumbersOnThePage" classname="com.thelab.food.targets.TargetsTest" time="1.577"/>
-  <testcase name="trainingAndRestDaysCanBeTyped" classname="com.thelab.food.targets.TargetsTest" time="26.178"/>
+  <testcase name="theWeeklyUpdateExplainsItselfAndWaitsForAYes" classname="com.thelab.food.targets.TargetsTest" time="0.793"/>
+  <testcase name="largeTextStillFits" classname="com.thelab.food.targets.TargetsTest" time="2.12"/>
+  <testcase name="aWholeCycleCanBePlannedChangedAndDropped" classname="com.thelab.food.targets.TargetsTest" time="8.818"/>
+  <testcase name="trainingAndRestDaysInDark" classname="com.thelab.food.targets.TargetsTest" time="0.256"/>
+  <testcase name="separateTrainingAndRestDaysShowAndCanBeUndone" classname="com.thelab.food.targets.TargetsTest" time="0.633"/>
+  <testcase name="changingByHandStartsTodayAndNeedsRoomForTheMacros" classname="com.thelab.food.targets.TargetsTest" time="4.477"/>
+  <testcase name="weeksWithTooLittleDataAreFlagged" classname="com.thelab.food.targets.TargetsTest" time="0.222"/>
+  <testcase name="theProgramsShowWithoutScrollingWhileCaloriesAreStillTyped" classname="com.thelab.food.targets.TargetsTest" time="0.198"/>
+  <testcase name="noWeeklyUpdateWhenItIsOff" classname="com.thelab.food.targets.TargetsTest" time="0.112"/>
+  <testcase name="dark" classname="com.thelab.food.targets.TargetsTest" time="0.765"/>
+  <testcase name="askClaudeSaysHowOldTheWeightIs" classname="com.thelab.food.targets.TargetsTest" time="0.045"/>
+  <testcase name="theDaysPageCanBeHidden" classname="com.thelab.food.targets.TargetsTest" time="0.455"/>
+  <testcase name="aPlannedPhaseKeepsItsOwnTargets" classname="com.thelab.food.targets.TargetsTest" time="2.884"/>
+  <testcase name="withWorkoutsHiddenNothingMentionsPrograms" classname="com.thelab.food.targets.TargetsTest" time="0.558"/>
+  <testcase name="startsABulkFromNothing" classname="com.thelab.food.targets.TargetsTest" time="5.894"/>
+  <testcase name="theTimelineInTheDarkWithLargeText" classname="com.thelab.food.targets.TargetsTest" time="0.484"/>
+  <testcase name="trainingAndRestDaysInLargeText" classname="com.thelab.food.targets.TargetsTest" time="0.448"/>
+  <testcase name="theTimelineShowsThePastAndWhatToExpect" classname="com.thelab.food.targets.TargetsTest" time="0.335"/>
+  <testcase name="switchingToACutKeepsThePast" classname="com.thelab.food.targets.TargetsTest" time="4.777"/>
+  <testcase name="aPhaseCanBePlannedAndDroppedWithoutThePlanner" classname="com.thelab.food.targets.TargetsTest" time="3.959"/>
+  <testcase name="askClaudeSharesTheNumbersOnThePage" classname="com.thelab.food.targets.TargetsTest" time="0.551"/>
+  <testcase name="trainingAndRestDaysCanBeTyped" classname="com.thelab.food.targets.TargetsTest" time="9.001"/>
   <system-out><![CDATA[Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
 ]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
@@ -40,16 +38,6 @@ System.logW: A resource failed to call close.
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
@@ -59,16 +47,24 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 ]]></system-err>
 </testsuite>
