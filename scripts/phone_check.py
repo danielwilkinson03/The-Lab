@@ -129,9 +129,17 @@ def tap_box(item):
 def scroll_to(end):
     """Goes to the "top" or "bottom" of a page, however long it gets as features are added."""
     start, stop = ("700", "2100") if end == "top" else ("2100", "700")
-    for _ in range(4):
-        adb("shell", "input", "swipe", "500", start, "500", stop, "300")
-    time.sleep(1)
+    before = None
+    for _ in range(10):
+        for _ in range(4):
+            adb("shell", "input", "swipe", "500", start, "500", stop, "300")
+        time.sleep(1)
+        now = screen()
+        # Swiping changes nothing once the end is reached.
+        if now and now == before:
+            return
+        before = now
+    raise SystemExit(f"FAILED: the {end} of the page is reached. On screen: {[text for text, _, _ in before]}")
 
 
 def scroll_down_to(description, condition):
@@ -290,6 +298,14 @@ def main(apk, folder):
         scroll_down_to("the rule is saved", has("the least reps"))
         print("OK: an exercise can have its own rule for the next weight")
 
+        tap(scroll_down_to("a goal can be set", lowest("Set a goal")))
+        wait_for("the goal form opens", highest_is("Strength goal"))
+        for key in ["3", "1", "5", "Save"]:
+            tap(wait_for(f"the {key} key is visible", described(key)))
+        scroll_down_to("the goal is saved", has("Goal: 315 "))
+        save_picture(pictures / "phone-strength-goal.png")
+        print("OK: an exercise can have a strength goal")
+
         tap(scroll_down_to("the exercise can be changed", lowest("Change this exercise")))
         wait_for("the form opens", highest_is("Change exercise"))
         tap(wait_for("the equipment can be changed", highest("Kettlebell")))
@@ -424,6 +440,25 @@ def main(apk, folder):
         save_picture(pictures / "phone-program.png")
         print("OK: a program can be written and followed")
 
+    def set_goal_steps():
+        """Sets a goal for a muscle's weekly sets. The update check relies on it being saved."""
+        tap(scroll_down_to("the history card is visible", lowest("History and records")))
+        tap(wait_for("the weekly sets can be opened", lowest("Weekly sets")))
+        tap(wait_for("goals can be set", lowest("Set weekly goals")))
+        wait_for("the form opens", highest_is("Weekly set goals"))
+        tap(wait_for("the chest can have a goal", lowest("Chest")))
+        for key in "12":
+            tap(wait_for(f"the {key} key is visible", described(key)))
+        save_picture(pictures / "phone-set-goals.png")
+        tap(wait_for("the goal can be saved", lowest("Save")))
+        wait_for("the weekly page compares with the goal", has("0 of 12 sets"))
+        save_picture(pictures / "phone-weekly-sets.png")
+        for page in ["History", "Workouts"]:
+            tap(wait_for("the back button is visible", described("Back")))
+            wait_for(f"{page} opens again", highest_is(page))
+        scroll_to("top")
+        print("OK: a muscle can have a goal for its weekly sets")
+
     def workout_steps():
         """Starts the program's workout and logs a set. It stays open, to be found after a restart."""
         tap(wait_for("the program's workout can be started", lowest("Start Workout A")))
@@ -436,6 +471,36 @@ def main(apk, folder):
         save_picture(pictures / "phone-workout.png")
         ScreenReader.never_still = False
         print("OK: a set can be logged in a workout")
+
+    def season_steps():
+        """Starts a bulk, and plans a cut after it that switches to the program written before."""
+        tap(wait_for("the Food tab is visible", lowest("Food")))
+        # The first tap goes to the tab, which may still show another of its pages. The second goes to its first page.
+        if not highest_is("Food")(screen()):
+            tap(wait_for("the Food tab is visible", lowest("Food")))
+        wait_for("the Food tab opens", highest_is("Food"))
+        tap(scroll_down_to("the targets card is visible", lowest("Targets")))
+        tap(wait_for("a phase can be chosen", lowest("Choose a phase")))
+        wait_for("the calories burned are asked for", has("Calories you burn a day"))
+        for key in [*"2800", "Next", "Next", "Next"]:
+            tap(wait_for(f"the {key} key is visible", described(key)))
+        wait_for("the targets are worked out", highest_is("Daily targets"))
+        tap(wait_for("the bulk can be started", described("Start")))
+        wait_for("the bulk has started", has("Since today"))
+        tap(scroll_down_to("the planner is visible", lowest("Bulk and cut plan")))
+        tap(scroll_down_to("the next block can be planned", lowest("Plan next block")))
+        wait_for("the form opens on a later day", has("You'd weigh about"))
+        tap(scroll_down_to("a program can be picked", highest("My program")))
+        for key in ["Next", "Next", "Next"]:
+            tap(wait_for(f"the {key} key is visible", described(key)))
+        wait_for("the cut's targets are worked out", highest_is("Daily targets"))
+        tap(wait_for("the cut can be planned", described("Plan")))
+        scroll_down_to("the cut is planned", has("Cut from"))
+        save_picture(pictures / "phone-bulk-and-cut-plan.png")
+        # The bulk above it names the same program, so this looks below the cut's own title.
+        scroll_down_to("the cut has its program", lambda found: has("Cut from")(found) and any(
+            text == "Lifting program: My program" and y > has("Cut from")(found)[2] for text, _, y in found))
+        print("OK: a bulk can be started, and a cut planned with its own program")
 
     def workout_after_restart_steps():
         """The app was closed in the middle of the workout. Everything must still be there, and it can be finished."""
@@ -585,6 +650,20 @@ def main(apk, folder):
         tap(wait_for("the Today tab is visible", lowest("Today")))
         wait_for("Today opens again", highest_is("Today"))
 
+    def lighter_week_steps():
+        """Plans a lighter week from the program's page. It starts next week, so the workouts above keep all their sets."""
+        tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
+        wait_for("the Workouts tab opens", highest_is("Workouts"))
+        tap(scroll_down_to("the program is visible", has("Next: Workout A")))
+        tap(scroll_down_to("a lighter week can be taken", lowest("Take a lighter week")))
+        wait_for("its page opens", highest_is("Lighter week"))
+        save_picture(pictures / "phone-lighter-week.png")
+        tap(wait_for("it can start next week", lowest("Use it next week")))
+        wait_for("it is planned", lowest("Call it off"))
+        tap(wait_for("the Today tab is visible", lowest("Today")))
+        wait_for("Today opens again", highest_is("Today"))
+        print("OK: a lighter week can be planned")
+
     def backup_steps():
         """Lets Android run the automatic backup, then saves one to a file and brings it back, through Android's own file screens."""
         def button(label):
@@ -611,7 +690,7 @@ def main(apk, folder):
         scroll_to("top")
         tap(scroll_down_to("the page for automatic changes can be opened", lowest("Automatic changes")))
         wait_for("the page opens", has("Weekly calorie update"))
-        tap(wait_for("the weekly update can be turned off", lowest("Off")))
+        tap(wait_for("the weekly update, the first on the page, can be turned off", highest("Off")))
         save_picture(pictures / "phone-automatic.png")
         tap(wait_for("the back button is visible", described("Back")))
         wait_for("Settings is underneath", lowest("Weight unit"))  # still scrolled down, so its title is out of sight
@@ -782,6 +861,7 @@ def main(apk, folder):
     exercise_steps()
     gym_steps()
     program_steps()
+    set_goal_steps()
     workout_steps()
     habit_steps()
     tap(wait_for("the Today tab is visible", lowest("Today")))
@@ -811,11 +891,14 @@ def main(apk, folder):
     print("OK: Habits stays hidden after a restart")
     workout_after_restart_steps()
     rest_steps()
+    lighter_week_steps()
 
     tap(wait_for("the settings button is visible", described("Settings")))
     wait_for("Settings opens", highest_is("Settings"))
     scroll_to("bottom")
     widget_steps()
+    # After the widget, which is checked without targets.
+    season_steps()
 
     # Opened by a widget first, then by its icon: there must be one copy, still showing the same page.
     adb("shell", "am", "force-stop", PACKAGE)
