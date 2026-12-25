@@ -182,6 +182,7 @@ internal fun WorkoutScreen(key: DoWorkout, navigator: Navigator) {
         LabHint(if (workout.endedAt == null) workout.progressText() else "${workout.day.shortText(rememberToday()).replaceFirstChar(Char::uppercase)} · ${lengthText(workout.at, workout.endedAt!!)} · ${workout.doneText()}")
         workout.note?.let { Text(it) }
         GymLine(record, navigator, onMenu = { closeEditor() })
+        GymSwapLine(record)
         TimeLine(record, navigator, onOpen = { closeEditor() })
         val next = if (goingOn) workout.nextSet?.second?.id else null
         for (exercise in workout.exercises) {

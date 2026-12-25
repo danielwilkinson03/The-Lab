@@ -92,7 +92,7 @@ internal fun GymLine(workout: Record<Workout>, navigator: Navigator, onMenu: () 
             for ((id, _, gym) in gyms) {
                 DropdownMenuItem(text = { Text(gym.name) }, onClick = {
                     open = false
-                    log.change(workout.id, "Moved to ${gym.name}") { movedTo(it, id) }
+                    log.moveTo(workout.id, id)
                 })
             }
             DropdownMenuItem(text = { Text("Change or add a gym") }, onClick = {

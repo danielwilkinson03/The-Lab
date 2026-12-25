@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 from phone_check import PACKAGE, adb, highest_is, lowest, tap, wait_for
 
@@ -19,6 +20,12 @@ DATA = f"/data/data/{PACKAGE}"
 ESTIMATES = {"weight_trend_day", "expenditure_day"}
 # What the old version's check always logs. Without these, "nothing was lost" would prove nothing.
 MUST_BE_LOGGED = {"weigh_in", "food_entry"}
+# Steps that a published version's own script can stumble on although its app is fine, and what they should have been.
+# Only the copy made for this run is changed. Once a version with the right step is published, its line here can go.
+REPAIRS = {
+    # v0.1.379 looked for a row that is just out of sight when the page was opened from a little higher up.
+    'wait_for("Settings is underneath", lowest("Weight unit"))': 'wait_for("Settings is underneath", lowest("Automatic changes"))',
+}
 
 
 def lost(old, new, where):
@@ -85,7 +92,15 @@ def version():
     return next(line.strip() for line in adb("shell", "dumpsys", "package", PACKAGE).splitlines() if "versionName=" in line)
 
 
+def repaired(script):
+    for fault, repair in REPAIRS.items():
+        script = script.replace(fault, repair)
+    return script
+
+
 def main(old_apk, old_check, new_apk):
+    script = Path(old_check)
+    script.write_text(repaired(script.read_text()))
     with tempfile.TemporaryDirectory() as pictures:
         # This also refuses to touch a real phone.
         # It starts by erasing the app, so it can try again when a tap gets lost. That version passed its checks before it

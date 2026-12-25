@@ -254,16 +254,23 @@ fun Goal.weeksLeft(weightG: Long): Long? {
     return if (left == 0L || (left > 0) != (pace > 0)) null else (left + pace - (if (pace > 0) 1 else -1)) / pace
 }
 
-/** Starts a phase and its targets together, on the same day. One planned for that day before is replaced. */
-fun Editor.startPhase(goal: Goal, targets: Targets, today: LocalDate) {
-    require(goal.effectiveFrom == targets.effectiveFrom) { "a phase and its targets start on the same day" }
-    if (goal.effectiveFrom > today) cancelPhase(goal.effectiveFrom, today)
+/**
+ * Starts a phase and its targets together, on the same day. One planned for that day before is replaced.
+ *
+ * @param programId the lifting program to follow from then on, or `null` to leave that alone.
+ * @param replaces the day of a planned phase that this one is a change of. It goes, even when the new one starts on another day.
+ */
+fun Editor.startPhase(goal: Goal, targets: Targets, today: LocalDate, programId: String? = null, replaces: LocalDate? = null) {
+    val day = goal.effectiveFrom
+    require(day == targets.effectiveFrom) { "a phase and its targets start on the same day" }
+    if (replaces != null && replaces > today) cancelPhase(replaces, today)
+    if (day > today) cancelPhase(day, today)
     addVersion(GOAL, goal)
     addVersion(TARGETS, targets)
+    if (programId != null) if (day > today) addVersion(ACTIVE_PROGRAM, ActiveProgram(day, programId)) else follow(programId, today)
 }
 
-/** Drops a phase that hasn't started, with the targets planned for the same day. */
+/** Drops a phase that hasn't started, with the targets and the program planned for the same day. */
 fun Editor.cancelPhase(day: LocalDate, today: LocalDate) {
-    between(GOAL, day, day).forEach { cancelPlanned(GOAL, it.id, today) }
-    between(TARGETS, day, day).forEach { cancelPlanned(TARGETS, it.id, today) }
+    for (kind in listOf(GOAL, TARGETS, ACTIVE_PROGRAM)) between(kind, day, day).forEach { cancelPlanned(kind, it.id, today) }
 }

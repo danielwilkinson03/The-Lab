@@ -352,10 +352,11 @@ def main(apk, folder):
     picture("training-and-rest-days-average")
     type_keys(["Save"])
     wait_for("the targets are saved", highest_is("Targets"))
-    # The food log is still scrolled down to its targets card, which hides its title.
+    # The food log is still scrolled down to its targets card, which hides its title and the kind of day.
     tap(lowest("Food")(screen()))
-    wait_for("the food log is back", has("Rest day targets"))
+    wait_for("the food log is back", lowest("Add food"))
     scroll_to("top")
+    wait_for("the food log says it is a rest day", has("Rest day targets"))
     open_tab("Food", has("2,600"))
     tap(lowest("Today")(screen()))
     wait_for("Friday starts as a rest day", has("2,600 kcal left"))
@@ -381,6 +382,13 @@ def main(apk, folder):
     open_app()
     open_tab("Food", has("640"))
     print("OK: food stays logged when the app is stopped right after")
+    # Over a year of meals to choose from, and nothing may be saved by looking.
+    tap(wait_for("the day can be finished", lowest("Finish my day")))
+    wait_for("a dinner is suggested", has("kcal left after this"))
+    picture("finish-my-day")
+    tap(wait_for("the back button is visible", described("Back")))
+    wait_for("the Food tab is back", has("640"))
+    print("OK: a dinner that fits what's left is suggested")
     # And closed with a number half typed. Nothing may be logged.
     quick_add("99")
     stop_dead()
