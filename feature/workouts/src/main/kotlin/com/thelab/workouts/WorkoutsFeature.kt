@@ -23,6 +23,8 @@ import com.thelab.workouts.session.REPS_IN_RESERVE
 import com.thelab.workouts.session.SessionCard
 import com.thelab.workouts.session.WorkoutTodayCard
 import com.thelab.workouts.session.sessionScreens
+import com.thelab.workouts.setgoals.SET_GOALS_PART
+import com.thelab.workouts.setgoals.setGoalScreens
 import com.thelab.workouts.timer.REST_TIMER_PART
 import com.thelab.workouts.timer.WORKOUT_LINK
 
@@ -31,13 +33,14 @@ object WorkoutsFeature : LabFeature {
     override val home = WorkoutsHome
     override val label = "Workouts"
     override val icon = R.drawable.ic_workouts
-    override val parts = listOf(REST_TIMER_PART, REPS_IN_RESERVE, PLATES_PART, ESTIMATED_MAX_PART, WEEKLY_SETS_PART, ADVICE_PART)
+    override val parts = listOf(REST_TIMER_PART, REPS_IN_RESERVE, PLATES_PART, ESTIMATED_MAX_PART, WEEKLY_SETS_PART, SET_GOALS_PART, ADVICE_PART)
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
         entry<WorkoutsHome> { WorkoutsHomeScreen(navigator) }
         sessionScreens(navigator)
         programScreens(navigator)
         historyScreens(navigator)
+        setGoalScreens(navigator)
         gymScreens(navigator)
         adviceScreens(navigator)
         libraryScreens(navigator)

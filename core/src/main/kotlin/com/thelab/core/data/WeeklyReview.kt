@@ -41,8 +41,11 @@ data class WeekFood(
 /** @property trend where the trend stood at the end, or `null` when the week has none. */
 data class WeekWeight(val weighInDays: Int, val days: Int, val trend: TrendNow?, val goal: Goal?)
 
-/** @property records how many new ones there were, as the pages of the workouts show them. */
-data class WeekLifting(val workouts: Int, val muscles: Map<Muscle, MuscleSets>, val records: Map<Best, Int>) {
+/**
+ * @property records how many new ones there were, as the pages of the workouts show them.
+ * @property goals the goals for sets a week that applied, with what was done.
+ */
+data class WeekLifting(val workouts: Int, val muscles: Map<Muscle, MuscleSets>, val records: Map<Best, Int>, val goals: List<SetProgress>) {
     val sets: Int get() = muscles.values.sumOf { it.main }
 }
 
@@ -91,9 +94,11 @@ private fun List<Nutrients>.averaged(): Nutrients =
 
 private fun Reader.weekLifting(from: LocalDate, through: LocalDate): WeekLifting {
     val workouts = between(WORKOUT, from, through).filter { it.data.endedAt != null }
+    val muscles = muscleSets(from, through)
     return WeekLifting(
         workouts = workouts.size,
-        muscles = muscleSets(from, through),
+        muscles = muscles,
         records = workouts.flatMap { (id, _, workout) -> newRecords(id, workout).values.flatten() }.groupingBy { it }.eachCount(),
+        goals = setGoals(through)?.goals.orEmpty().progress(muscles),
     )
 }
