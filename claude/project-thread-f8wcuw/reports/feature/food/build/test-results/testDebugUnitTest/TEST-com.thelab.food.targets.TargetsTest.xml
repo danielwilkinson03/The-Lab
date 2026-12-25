@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.targets.TargetsTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-24T23:39:53.707Z" hostname="runnervmdxvd2" time="29.267">
+<testsuite name="com.thelab.food.targets.TargetsTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-25T02:30:17.228Z" hostname="ip-10-0-133-201" time="39.704">
   <properties/>
-  <testcase name="theWeeklyUpdateExplainsItselfAndWaitsForAYes" classname="com.thelab.food.targets.TargetsTest" time="0.884"/>
-  <testcase name="largeTextStillFits" classname="com.thelab.food.targets.TargetsTest" time="2.691"/>
-  <testcase name="changingByHandStartsTodayAndNeedsRoomForTheMacros" classname="com.thelab.food.targets.TargetsTest" time="5.711"/>
-  <testcase name="weeksWithTooLittleDataAreFlagged" classname="com.thelab.food.targets.TargetsTest" time="0.219"/>
-  <testcase name="aPhaseCanBePlannedAndDropped" classname="com.thelab.food.targets.TargetsTest" time="5.431"/>
-  <testcase name="dark" classname="com.thelab.food.targets.TargetsTest" time="0.912"/>
-  <testcase name="startsABulkFromNothing" classname="com.thelab.food.targets.TargetsTest" time="7.502"/>
-  <testcase name="switchingToACutKeepsThePast" classname="com.thelab.food.targets.TargetsTest" time="5.913"/>
-  <system-out><![CDATA[]]></system-out>
+  <testcase name="theWeeklyUpdateExplainsItselfAndWaitsForAYes" classname="com.thelab.food.targets.TargetsTest" time="1.313"/>
+  <testcase name="largeTextStillFits" classname="com.thelab.food.targets.TargetsTest" time="4.291"/>
+  <testcase name="changingByHandStartsTodayAndNeedsRoomForTheMacros" classname="com.thelab.food.targets.TargetsTest" time="7.165"/>
+  <testcase name="weeksWithTooLittleDataAreFlagged" classname="com.thelab.food.targets.TargetsTest" time="0.623"/>
+  <testcase name="aPhaseCanBePlannedAndDropped" classname="com.thelab.food.targets.TargetsTest" time="7.815"/>
+  <testcase name="dark" classname="com.thelab.food.targets.TargetsTest" time="1.56"/>
+  <testcase name="askClaudeSaysHowOldTheWeightIs" classname="com.thelab.food.targets.TargetsTest" time="0.169"/>
+  <testcase name="startsABulkFromNothing" classname="com.thelab.food.targets.TargetsTest" time="9.073"/>
+  <testcase name="switchingToACutKeepsThePast" classname="com.thelab.food.targets.TargetsTest" time="6.982"/>
+  <testcase name="askClaudeSharesTheNumbersOnThePage" classname="com.thelab.food.targets.TargetsTest" time="0.696"/>
+  <system-out><![CDATA[Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
+]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
@@ -32,6 +32,21 @@ System.logW: A resource failed to call SQLiteConnectionPool.close.
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 ]]></system-err>

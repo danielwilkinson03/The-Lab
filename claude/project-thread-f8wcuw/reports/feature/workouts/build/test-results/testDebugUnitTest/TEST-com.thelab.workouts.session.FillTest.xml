@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.session.FillTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-24T23:40:58.361Z" hostname="runnervmdxvd2" time="0.125">
+<testsuite name="com.thelab.workouts.session.FillTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-25T02:31:02.744Z" hostname="ip-10-0-133-201" time="0.665">
   <properties/>
-  <testcase name="suggestionsReplaceLastTimesNumbers" classname="com.thelab.workouts.session.FillTest" time="0.026"/>
-  <testcase name="heavyAndLightDaysOfOneExerciseStayApart" classname="com.thelab.workouts.session.FillTest" time="0.021"/>
-  <testcase name="lastTimesNumbersAreFilledInSetBySet" classname="com.thelab.workouts.session.FillTest" time="0.017"/>
-  <testcase name="theProgramsOwnWeightWins" classname="com.thelab.workouts.session.FillTest" time="0.019"/>
-  <testcase name="anOldWorkoutIsOnlyComparedWithOlderOnes" classname="com.thelab.workouts.session.FillTest" time="0.021"/>
-  <testcase name="aFirstTimeOnlyKnowsThePlan" classname="com.thelab.workouts.session.FillTest" time="0.019"/>
+  <testcase name="suggestionsReplaceLastTimesNumbers" classname="com.thelab.workouts.session.FillTest" time="0.102"/>
+  <testcase name="heavyAndLightDaysOfOneExerciseStayApart" classname="com.thelab.workouts.session.FillTest" time="0.09"/>
+  <testcase name="anotherGymWorksOutPercentagesAgain" classname="com.thelab.workouts.session.FillTest" time="0.066"/>
+  <testcase name="lastTimesNumbersAreFilledInSetBySet" classname="com.thelab.workouts.session.FillTest" time="0.1"/>
+  <testcase name="aRestPauseSetKeepsTheWeightOfItsSet" classname="com.thelab.workouts.session.FillTest" time="0.095"/>
+  <testcase name="anotherGymSuggestsOnlyWhatItHas" classname="com.thelab.workouts.session.FillTest" time="0.06"/>
+  <testcase name="theProgramsOwnWeightWins" classname="com.thelab.workouts.session.FillTest" time="0.05"/>
+  <testcase name="anOldWorkoutIsOnlyComparedWithOlderOnes" classname="com.thelab.workouts.session.FillTest" time="0.04"/>
+  <testcase name="aFirstTimeOnlyKnowsThePlan" classname="com.thelab.workouts.session.FillTest" time="0.049"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
