@@ -11,8 +11,10 @@ import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.Workout
 import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.WorkoutSet
+import com.thelab.core.data.isLighter
 import com.thelab.core.data.preferences
 import com.thelab.workouts.advice.usualStepG
+import com.thelab.workouts.easier.REPS_FEWER
 import com.thelab.workouts.gym.Loads
 import com.thelab.workouts.gym.loadsIn
 import com.thelab.workouts.session.changeExercise
@@ -53,12 +55,14 @@ private fun WorkoutSet.repsAsPlanned(plan: PlannedSet): Long? =
     reps?.let { it * 10 + if (rirTenths == null || plan.rirTenths == null) 0 else rirTenths!! - plan.rirTenths!! }
 
 /** Done, with clearly fewer reps than the least that was planned. */
-internal val WorkoutSet.isWellUnder: Boolean
-    get() {
-        val least = plan?.repsMin ?: return false
-        val reps = countedReps ?: return false
-        return reps <= (least - margin(least)) * 10
-    }
+internal val WorkoutSet.isWellUnder: Boolean get() = isWellUnder(fewer = 0)
+
+/** @param fewer how many reps less than planned were asked for today. */
+private fun WorkoutSet.isWellUnder(fewer: Long): Boolean {
+    val least = plan?.repsMin ?: return false
+    val reps = countedReps ?: return false
+    return reps <= (least - fewer - margin(least)) * 10
+}
 
 /**
  * Done, with clearly more reps than the most that was planned. Never for "5 or more", where more is the idea, and not
@@ -121,8 +125,10 @@ internal fun Reader.adjustment(workout: Workout, exerciseId: String): Adjustment
     val tracking = exercise.exercise.tracking
     if (tracking != Tracking.WEIGHT_REPS && tracking != Tracking.BODYWEIGHT_REPS) return null
     val done = exercise.lastDone ?: return null
-    val under = done.isWellUnder
-    if (!under && !done.isWellOver) return null
+    // On an easier day or in a lighter week, stopping early is the plan, and more reps are no reason for more weight.
+    val meantToBeEasy = workout.easier || isLighter(workout.day)
+    val under = done.isWellUnder(if (meantToBeEasy) REPS_FEWER else 0)
+    if (!under && (meantToBeEasy || !done.isWellOver)) return null
     if (get(EXERCISE_SETTINGS, exercise.exerciseId)?.data?.suggest == false) return null
     val plan = done.plan!!
     val old = done.weightG ?: return null

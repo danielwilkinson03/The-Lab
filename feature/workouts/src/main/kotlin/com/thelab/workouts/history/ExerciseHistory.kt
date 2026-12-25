@@ -16,12 +16,20 @@ import androidx.compose.ui.unit.dp
 import com.thelab.core.Navigator
 import com.thelab.core.data.Best
 import com.thelab.core.data.BestSet
+import com.thelab.core.data.EXERCISE_SETTINGS
+import com.thelab.core.data.GoalProgress
+import com.thelab.core.data.LiftGoal
 import com.thelab.core.data.LiftSession
+import com.thelab.core.data.LighterWeek
+import com.thelab.core.data.Outlook
 import com.thelab.core.data.SetType
+import com.thelab.core.data.Tracking
 import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.bestAtEachWeight
 import com.thelab.core.data.liftSessions
+import com.thelab.core.data.lighterWeeks
 import com.thelab.core.data.preferences
+import com.thelab.core.data.progress
 import com.thelab.core.data.records
 import com.thelab.core.data.shown
 import com.thelab.core.isShown
@@ -37,22 +45,29 @@ import com.thelab.core.ui.rememberToday
 import com.thelab.core.ui.text
 import com.thelab.core.ui.textWithin
 import com.thelab.workouts.PastWorkout
+import com.thelab.workouts.goals.GoalCard
+import com.thelab.workouts.goals.goalsShown
+import com.thelab.workouts.session.loadText
 import com.thelab.workouts.session.text
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import kotlin.math.abs
 
-private data class Lift(val unit: WeightUnit, val sessions: List<LiftSession>)
+private data class Lift(val unit: WeightUnit, val sessions: List<LiftSession>, val goal: LiftGoal?, val lighter: List<LighterWeek>)
 
 private const val FEW = 5
 
 /** Past sets and records of one exercise, for the bottom of its page. */
 @Composable
-internal fun ExerciseHistory(exerciseId: String, navigator: Navigator) {
+internal fun ExerciseHistory(exerciseId: String, tracking: Tracking, navigator: Navigator) {
     val today = rememberToday()
-    val saved = rememberSaved(exerciseId) { Lift(preferences().weightUnit, liftSessions(exerciseId)) }
+    val saved = rememberSaved(exerciseId) { Lift(preferences().weightUnit, liftSessions(exerciseId), get(EXERCISE_SETTINGS, exerciseId)?.data?.goal, lighterWeeks()) }
     if (saved.unreadable) LabUnreadable()
-    val (unit, sessions) = saved.value ?: return
+    val (unit, sessions, savedGoal) = saved.value ?: return
+    // Without weight there is no estimated max to compare a goal with.
+    val goalsShown = goalsShown() && tracking == Tracking.WEIGHT_REPS
+    val progress = remember(sessions, savedGoal, today, goalsShown) { savedGoal?.takeIf { goalsShown }?.let { sessions.progress(it, today, saved.value?.lighter.orEmpty()) } }
+    if (goalsShown) GoalCard(exerciseId, progress, unit, today, navigator)
     if (sessions.isEmpty()) {
         LabCard(title = "History") { LabHint("Your sets and records show up here after a finished workout.") }
         return
@@ -60,7 +75,7 @@ internal fun ExerciseHistory(exerciseId: String, navigator: Navigator) {
     val maxShown = isShown(ESTIMATED_MAX_PART)
     val records = remember(sessions, maxShown) { sessions.records().filter { maxShown || it.best != Best.ESTIMATED_MAX } }
     if (records.isNotEmpty()) LabCard(title = "Records") { RecordLines(records, unit, today) }
-    records.firstOrNull()?.let { ChartCard(it, sessions, unit, today) }
+    records.firstOrNull()?.let { ChartCard(it, sessions, unit, today, progress.takeIf { _ -> it.best == Best.ESTIMATED_MAX }) }
     val bests = remember(sessions) { sessions.bestAtEachWeight() }
     // One line would only repeat the heaviest set above.
     if (bests.size > 1) BestSetsCard(bests, unit, today)
@@ -73,7 +88,7 @@ private enum class Range(val label: String, val days: Long?) {
 
 /** The best set of each workout, by whatever this exercise is measured in first. */
 @Composable
-private fun ChartCard(record: BestSet, sessions: List<LiftSession>, unit: WeightUnit, today: LocalDate) {
+private fun ChartCard(record: BestSet, sessions: List<LiftSession>, unit: WeightUnit, today: LocalDate, goal: GoalProgress?) {
     val best = record.best
     // The best of each day, oldest first. A workout can be dated ahead of a phone that changed time zone.
     val tops = remember(sessions, best, today) {
@@ -86,28 +101,43 @@ private fun ChartCard(record: BestSet, sessions: List<LiftSession>, unit: Weight
     val inRange = tops.filter { it.day >= from }
     LabCard(title = "${record.label()} over time") {
         val top = inRange.firstOrNull { it.day == picked }
+        val easier = remember(sessions) { sessions.filter { it.workout.easier }.map { it.workoutId }.toSet() }
+        val aside = if (inRange.any { it.workoutId in easier }) " Days you made easier are off the line." else ""
         LabHint(
             when {
                 inRange.isEmpty() -> "Not done in this time."
-                top == null -> "Best set of each workout${best.unitText(unit)}. Touch a dot to read it."
+                top == null -> "Best set of each workout${best.unitText(unit)}. Touch a dot to read it.$aside"
                 best == Best.ESTIMATED_MAX -> "${top.day.text(today)}: ${top.valueText(unit)}, from ${top.set.text(top.tracking, unit)}"
                 else -> "${top.day.text(today)}: ${top.set.text(top.tracking, unit)}"
             },
         )
         if (inRange.isNotEmpty()) {
             val points = remember(inRange, unit) { inRange.map { ChartPoint(it.day, it.number(unit)) } }
+            // At most as far ahead as it looks back, so that a far goal doesn't squeeze the past together.
+            val farthest = today.plusDays(ChronoUnit.DAYS.between(from, today))
+            val ahead = remember(goal, unit, farthest) { goal?.pace(farthest).orEmpty().map { (day, grams) -> ChartPoint(day, unit.shown(grams).toDouble()) } }
             LabChart(
                 dots = points,
-                lines = listOf(points),
+                lines = listOf(points.filterIndexed { i, _ -> inRange[i].workoutId !in easier }),
                 from = from,
                 today = today,
-                description = "Chart of ${points.size} days, from ${from.textWithin(today)} to today",
+                description = "Chart of ${points.size} days, from ${from.textWithin(today)} to today" + goal?.let { ", with your goal of ${unit.loadText(it.goal.weightG, bodyweight = false)}" }.orEmpty(),
                 picked = top?.day,
                 onPick = { day -> picked = inRange.minBy { abs(ChronoUnit.DAYS.between(it.day, day)) }.day },
+                goal = goal?.let { unit.shown(it.goal.weightG).toDouble() },
+                ahead = ahead,
             )
         }
         LabChoice(Range.entries, range, { it.label }, { range = it }, Modifier.padding(top = 8.dp))
     }
+}
+
+/** Where the pace of the last weeks leads, up to the goal or to [farthest]. Empty when there is no forecast. */
+private fun GoalProgress.pace(farthest: LocalDate): List<Pair<LocalDate, Long>> {
+    val (day, paceDay, paceG) = outlook as? Outlook.Expected ?: return emptyList()
+    val end = minOf(day, farthest)
+    val share = ChronoUnit.DAYS.between(paceDay, end).toDouble() / ChronoUnit.DAYS.between(paceDay, day)
+    return listOf(paceDay to paceG.toLong(), end to (paceG + (goal.weightG - paceG) * share).toLong())
 }
 
 /** The unit of [number], for the text above the chart. */

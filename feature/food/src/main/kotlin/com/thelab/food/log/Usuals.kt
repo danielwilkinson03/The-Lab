@@ -2,6 +2,8 @@ package com.thelab.food.log
 
 import com.thelab.core.data.FoodEntry
 import com.thelab.core.data.Record
+import com.thelab.food.plan.PlannedMeal
+import com.thelab.food.plan.isAround
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalTime
@@ -73,6 +75,19 @@ fun usualMeals(history: List<FoodEntry>, today: LocalDate, time: LocalTime, limi
     return buildList {
         for (meal in ranked) if (size < limit && none { it.alike(meal) >= ALIKE }) add(meal)
     }
+}
+
+/** When [meal] or one like it was eaten around [time], on each day it was. */
+fun timesOf(meal: Meal, history: List<FoodEntry>, time: LocalTime): Map<LocalDate, LocalTime> =
+    mealsIn(history).filter { it.entries.first().isAround(time) && meal.alike(it) >= ALIKE }.associate { it.day to it.entries.first().at.toLocalTime() }
+
+/**
+ * Whether this usual meal is worth offering at [now]: none of it is in [eaten], and nothing in [planned] takes its place.
+ * Eaten a little early still counts, so this looks around the meal's usual time as well as around now.
+ */
+fun Meal.isStillOpen(now: LocalTime, eaten: List<FoodEntry>, planned: List<PlannedMeal>): Boolean {
+    val times = listOf(now, entries.first().at.toLocalTime())
+    return eaten.none { it.foodKey in foods && times.any(it::isAround) } && planned.none { times.any(it::isAround) }
 }
 
 /**

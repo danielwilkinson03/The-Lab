@@ -52,6 +52,10 @@ import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.food.custom.RecipePreview
+import com.thelab.food.log.FoodLog
+import com.thelab.food.log.UndoLine
+import com.thelab.food.log.isClaudesEstimate
+import com.thelab.food.log.rememberFoodLog
 import com.thelab.food.targets.label
 import com.thelab.food.targets.paceText
 import com.thelab.habits.dailyText
@@ -99,8 +103,12 @@ fun ProposalsScreen(onBack: () -> Unit, now: () -> OffsetDateTime = OffsetDateTi
     val model = proposalsModel(now)
     val state by model.state.collectAsStateWithLifecycle()
     // At the bottom, so it is in view wherever the answered suggestion was in the list.
-    val message: (@Composable ColumnScope.() -> Unit)? = model.message?.let {
-        { Text(it, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+    val log = rememberFoodLog()
+    val message: (@Composable ColumnScope.() -> Unit)? = if (model.message == null && log.lastChange == null && log.failure == null) null else {
+        {
+            model.message?.let { Text(it, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+            UndoLine()
+        }
     }
     LabScreen(title = "Claude's suggestions", onBack = onBack, bottom = message) {
         LabHint("Nothing changes unless you approve it.")
@@ -178,6 +186,7 @@ private fun title(change: ProposedChange) = when (change) {
 @Composable
 private fun Food(entry: FoodEntry, dayNow: FoodDay) {
     Text(listOfNotNull(entry.name, entry.brand).joinToString(", "), style = MaterialTheme.typography.titleLarge)
+    if (entry.isClaudesEstimate) LabHint("An estimate. The real numbers can be well off. You can change the amount in the Food tab after you approve it.")
     val portion = listOfNotNull(
         entry.amount?.let { listOfNotNull(number(BigDecimal.valueOf(it)), entry.unit).joinToString(" ") },
         entry.weightMg?.takeIf { entry.unit != "g" }?.let { "${number(BigDecimal.valueOf(it, 3))} g" },
@@ -330,10 +339,15 @@ private sealed interface Inbox {
 @Composable
 private fun proposalsModel(now: () -> OffsetDateTime): ProposalsModel {
     val app = LocalContext.current.applicationContext
-    return viewModel { ProposalsModel(LabStore.of(app), { ExerciseLibrary.of(app) }, now) }
+    return viewModel { ProposalsModel(LabStore.of(app), FoodLog.of(app), { ExerciseLibrary.of(app) }, now) }
 }
 
-private class ProposalsModel(private val store: LabStore, private val library: () -> ExerciseLibrary, private val now: () -> OffsetDateTime) : ViewModel() {
+private class ProposalsModel(
+    private val store: LabStore,
+    private val log: FoodLog,
+    private val library: () -> ExerciseLibrary,
+    private val now: () -> OffsetDateTime,
+) : ViewModel() {
     val state = store.watch<Inbox> { inbox(now()) }
         // Without this, damaged data would close the app on Today, before the owner can reach Restore in Settings.
         .retryWhen { _, _ ->
@@ -362,7 +376,11 @@ private class ProposalsModel(private val store: LabStore, private val library: (
         val change = proposal.change
         when {
             !store.approve(proposal.id, now()) -> "That suggestion can't be used any more. Nothing was changed."
-            change is ProposedChange.AddFood -> "Added to your food log."
+            change is ProposedChange.AddFood -> {
+                log.approved(proposal.id, change.entry)
+                // The line with Undo says it.
+                null
+            }
             change is ProposedChange.AddRecipe -> "Added to your recipes. Find it in the Food tab when you add food."
             change is ProposedChange.SetHabit -> if (change.now == null) "Added to your habits." else "Your habit was changed."
             change is ProposedChange.SetProgram -> if (change.now == null) "Added to your programs." else "Your program was changed."
@@ -379,7 +397,7 @@ private class ProposalsModel(private val store: LabStore, private val library: (
         if (proposal.change is ProposedChange.OutOfDate) "Removed. Nothing was changed." else "Rejected. Nothing was changed."
     }
 
-    private fun run(block: suspend () -> String) {
+    private fun run(block: suspend () -> String?) {
         if (busy) return
         busy = true
         viewModelScope.launch {

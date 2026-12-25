@@ -30,6 +30,8 @@ import com.thelab.food.LogFood
 import com.thelab.food.MyFoods
 import com.thelab.food.QuickAdd
 import com.thelab.food.ScanBarcode
+import com.thelab.food.photo.PHOTO_PART
+import com.thelab.food.photo.PhotoMeal
 import java.time.ZonedDateTime
 
 /** What is usually eaten around a slot's time. The numbers are the foods' current ones, ready to log. */
@@ -80,10 +82,17 @@ fun AddFoodScreen(start: Slot, navigator: Navigator) {
                 slot = it
                 added = hashMapOf()
             }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (isShown(BarcodeScan)) LabSecondaryButton("Scan", { navigator.open(ScanBarcode(slot)) }, Modifier.weight(1f))
-                LabSecondaryButton("My foods", { navigator.open(MyFoods(slot)) }, Modifier.weight(1f))
-                LabSecondaryButton("Quick add", { navigator.open(QuickAdd(slot)) }, Modifier.weight(1f))
+            val ways = listOfNotNull(
+                ("Scan" to ScanBarcode(slot)).takeIf { isShown(BarcodeScan) },
+                // Claude can only suggest food that was eaten.
+                ("Photo" to PhotoMeal(slot)).takeIf { isShown(PHOTO_PART) && !plan },
+                "My foods" to MyFoods(slot),
+                "Quick add" to QuickAdd(slot),
+            )
+            for (row in ways.chunked(if (ways.size == 4) 2 else 3)) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { (label, screen) -> LabSecondaryButton(label, { navigator.open(screen) }, Modifier.weight(1f)) }
+                }
             }
             val (usuals, failed) = rememberUsuals(slot, opened)
             if (failed) LabUnreadable()

@@ -83,7 +83,7 @@ internal fun AdviceCard(exerciseId: String, tracking: Tracking, settings: Exerci
 internal fun AdviceLine(exercise: WorkoutExercise, workout: Record<Workout>) {
     if (!isShown(ADVICE_PART) || workout.data.endedAt != null) return
     // Only what the suggestions depend on, so that the line doesn't blink after every tap.
-    val saved = rememberSaved(workout.id, workout.data.gymId, exercise.planId, exercise.exerciseId, exercise.sets.map { it.type to it.plan }) {
+    val saved = rememberSaved(workout.id, workout.data.gymId, exercise.planId, exercise.exerciseId, workout.data.easier, exercise.sets.map { it.type to it.plan }) {
         suggestions(exercise, workout.data) to preferences().weightUnit
     }.value ?: return
     val (suggested, unit) = saved

@@ -4,7 +4,9 @@ import com.thelab.core.data.EXERCISE_SETTINGS
 import com.thelab.core.data.ExerciseSettings
 import com.thelab.core.data.GYM
 import com.thelab.core.data.Gym
+import com.thelab.core.data.LIGHTER_WEEK
 import com.thelab.core.data.LabStore
+import com.thelab.core.data.LighterWeek
 import com.thelab.core.data.PREFERENCES
 import com.thelab.core.data.PlannedSet
 import com.thelab.core.data.Preferences
@@ -138,6 +140,24 @@ class AdjustTest {
             val new = after(bench(done(weight, reps, plan), open(1, weight, 5, plan)))?.get(1) ?: continue
             assertTrue("$plan $reps $weight: $new", new.first!! in weight * 75 / 100..maxOf(weight * 3 / 2, weight + 2_500) && new.first!! > 0 && new.second!! >= 0)
         }
+    }
+
+    @Test
+    fun aLighterWeekOnlyGoesDown() {
+        val day = aWorkout().day
+        runBlocking { store.edit { add(LIGHTER_WEEK, LighterWeek(day, day.plusDays(6))) } }
+        fun lighter(reps: Long) = adjustment(bench(done(80_000, reps), open(1, 80_000)))
+        assertNull(lighter(15))
+        assertNull("stopping 2 reps early was the plan", lighter(6))
+        assertEquals("67.5 kg", lighter(4)!!.to)
+    }
+
+    @Test
+    fun anEasierDayOnlyGoesDown() {
+        fun easier(reps: Long) = aWorkout(bench(done(80_000, reps), open(1, 80_000))).copy(easier = true).let { runBlocking { store.read { adjustment(it, "exercise-bench") } } }
+        assertNull(easier(15))
+        assertNull("stopping 2 reps early was the plan", easier(6))
+        assertEquals("67.5 kg", easier(4)!!.to)
     }
 
     @Test
