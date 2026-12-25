@@ -27,11 +27,13 @@ import com.thelab.core.LocalFeatureVisibility
 import com.thelab.core.Navigator
 import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.LabStore
+import com.thelab.core.data.PLANNED_FOOD
 import com.thelab.core.data.RESTAURANT_MENU
 import com.thelab.core.ui.LabTheme
 import com.thelab.food.AddFood
 import com.thelab.food.FoodFeature
 import com.thelab.food.log.LocalNow
+import com.thelab.food.log.Slot
 import com.thelab.food.log.TODAY
 import com.thelab.food.log.time
 import com.thelab.testing.PIXEL_9_PRO
@@ -160,6 +162,40 @@ class RestaurantScreensTest {
         waitFor("This menu was removed.")
         assertEquals(listOf("Made-Up Burger"), runBlocking { store.read { all(RESTAURANT_MENU) } }.map { it.data.name })
         assertEquals(310_000L, entries().single().energyCal)
+    }
+
+    @Test
+    fun foodForAnotherDayIsPlannedInsteadOfLogged() {
+        val tomorrow = TODAY.plusDays(1)
+        addMenus()
+        show(OpenMenu("menu-examplegrill", Slot(day = tomorrow, hour = 12)))
+        waitFor("Grilled chicken bowl")
+        compose.onNodeWithContentDescription("Add Grilled chicken bowl").performScrollTo().performClick()
+        waitFor("Planned Grilled chicken bowl")
+        compose.waitUntil(10_000) { compose.onAllNodes(hasContentDescription("Take back Grilled chicken bowl")).fetchSemanticsNodes().isNotEmpty() }
+        val (planned, eaten) = runBlocking { store.read { between(PLANNED_FOOD, tomorrow, tomorrow) to between(FOOD_ENTRY, TODAY, tomorrow) } }
+        assertEquals(listOf("Grilled chicken bowl"), planned.map { it.data.name })
+        assertEquals(0, eaten.size)
+    }
+
+    @Test
+    fun aLongMenuIsShownInParts() {
+        addMenus()
+        runBlocking {
+            store.edit {
+                val menu = get(RESTAURANT_MENU, "menu-examplegrill")!!.data
+                val drinks = (1..120).map { menu.items.first().copy(id = "drink-$it", section = "Drinks", name = "Drink number $it") }
+                set(RESTAURANT_MENU, "menu-examplegrill", menu.copy(items = drinks))
+            }
+        }
+        show(OpenMenu("menu-examplegrill"))
+        waitFor("Drink number 50")
+        compose.onNodeWithText("Drink number 51").assertDoesNotExist()
+        compose.onNodeWithText("Show more (70 left)").performScrollTo().performClick()
+        waitFor("Drink number 100")
+        compose.onNodeWithText("Show more (20 left)").performScrollTo().performClick()
+        waitFor("Drink number 120")
+        compose.onNodeWithText("Show more", substring = true).assertDoesNotExist()
     }
 
     @Test

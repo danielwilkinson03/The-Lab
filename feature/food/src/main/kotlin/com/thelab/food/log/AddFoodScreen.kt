@@ -54,7 +54,7 @@ fun rememberUsuals(slot: Slot, now: ZonedDateTime): Watched<Usuals> {
     }
 }
 
-/** Finds food to log: usual foods first, and search as soon as something is typed. */
+/** Finds food to log or plan: usual foods first, and search as soon as something is typed. */
 @Composable
 fun AddFoodScreen(start: Slot, navigator: Navigator) {
     val now = LocalNow.current

@@ -37,8 +37,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.FoodEntry
+import com.thelab.core.data.PLANNED_FOOD
 import com.thelab.core.ui.LabHint
+import com.thelab.core.isShown
 import com.thelab.food.R
+import com.thelab.food.plan.PLAN_DAYS
+import com.thelab.food.plan.PLAN_PART
 import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.LocalTime
@@ -93,11 +97,12 @@ fun rememberOneTapLog(slot: Slot): OneTapLog {
     val log = rememberFoodLog()
     var added by rememberSaveable(slot) { mutableStateOf(hashMapOf<String, ArrayList<String>>()) }
     val day = slot.at(rememberNow()).day
-    val saved = watch("ids-$day", { between(FOOD_ENTRY, day, day).map { it.id }.toSet() }).value.orEmpty()
+    val plan = slot.isPlan()
+    val saved = watch("ids-$day-$plan", { between(if (plan) PLANNED_FOOD else FOOD_ENTRY, day, day).map { it.id }.toSet() }).value.orEmpty()
     return OneTapLog(added, saved) { key, entries ->
         val ids = added[key].orEmpty()
-        if (ids.any { it in saved }) log.takeBack(ids, entries)
-        else log.addNow(entries, slot.at(now())) { added = HashMap(added).apply { put(key, ArrayList(it)) } }
+        if (ids.any { it in saved }) log.takeBack(ids, entries, plan)
+        else log.addNow(entries, slot.at(now()), plan) { added = HashMap(added).apply { put(key, ArrayList(it)) } }
     }
 }
 
@@ -135,17 +140,27 @@ fun ProblemLine(problem: String?) {
     Text(text, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyLarge)
 }
 
-/** The day and time that food is logged at, each with a menu to change it. */
+/**
+ * The day and time that food is logged at or planned for, each with a menu to change it.
+ *
+ * @param plans offers the days ahead instead of the ones before.
+ * @param isSaved for food already in the log: what was eaten can't move to a day that hasn't come yet.
+ */
 @Composable
-fun SlotPicker(slot: Slot, onChange: (Slot) -> Unit) {
+fun SlotPicker(slot: Slot, plans: Boolean = slot.isPlan(), isSaved: Boolean = false, onChange: (Slot) -> Unit) {
     val now = rememberNow()
     val today = now.toLocalDate()
     val day = slot.day ?: today
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        LabHint("Log to", Modifier.weight(1f))
-        val days = ((-1L..7L).map(today::minusDays) + day).distinct().sortedDescending()
+        LabHint(if (plans) "Plan for" else "Log to", Modifier.weight(1f))
+        val near = when {
+            plans -> 0L..PLAN_DAYS
+            isSaved && isShown(PLAN_PART) -> -7L..0L
+            else -> -7L..1L
+        }
+        val days = (near.map(today::plusDays) + day).distinct().let { if (plans) it.sorted() else it.sortedDescending() }
         Choice("Day", day.shortName(today), days.map { it.shortName(today) to { onChange(slot.copy(day = it.takeIf { it != today })) } })
-        val canBeNow = slot.canBeNow(now)
+        val canBeNow = !plans && slot.canBeNow(now)
         val nowOption = if (canBeNow) listOf("Now" to { onChange(slot.copy(hour = null)) }) else emptyList()
         Choice(
             "Time",
@@ -184,6 +199,9 @@ fun LocalDate.shortName(today: LocalDate): String = when (ChronoUnit.DAYS.betwee
     1L -> "Tomorrow"
     else -> format(if (year == today.year) DAY else DAY_AND_YEAR)
 }
+
+/** A [shortName] in the middle of a sentence. */
+internal fun String.inSentence() = if (this == "Today" || this == "Yesterday" || this == "Tomorrow") lowercase() else this
 
 private val HOUR = DateTimeFormatter.ofPattern("h a", Locale.US)
 private val DAY = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.US)

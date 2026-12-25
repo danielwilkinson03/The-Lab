@@ -10,11 +10,14 @@ import com.thelab.food.log.ChangeEntryScreen
 import com.thelab.food.log.FoodHomeScreen
 import com.thelab.food.log.LogFoodScreen
 import com.thelab.food.log.NumbersScreen
+import com.thelab.food.plan.PLAN_PART
+import com.thelab.food.plan.WeekPlanScreen
 import com.thelab.food.restaurants.Restaurants
 import com.thelab.food.restaurants.restaurantScreens
 import com.thelab.food.targets.TARGETS_PART
 import com.thelab.food.targets.targetScreens
 import com.thelab.food.today.ADD_FOOD_LINK
+import com.thelab.food.today.FILL_PART
 import com.thelab.food.today.FOOD_LINK
 import com.thelab.food.today.FoodTodayCards
 
@@ -23,10 +26,12 @@ object FoodFeature : LabFeature {
     override val home = FoodHome
     override val label = "Food"
     override val icon = R.drawable.ic_food
-    override val parts = listOf(BarcodeScan, Restaurants, TARGETS_PART)
+    override val parts = listOf(BarcodeScan, Restaurants, TARGETS_PART, FILL_PART, PLAN_PART)
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
         entry<FoodHome> { FoodHomeScreen(navigator) }
+        entry<FoodOn> { FoodHomeScreen(navigator, it.day, navigator::back) }
+        entry<WeekPlan> { WeekPlanScreen(navigator) }
         entry<AddFood> { AddFoodScreen(it.slot, navigator) }
         entry<LogFood> { LogFoodScreen(it, navigator) }
         entry<ChangeEntry> { ChangeEntryScreen(it, navigator) }

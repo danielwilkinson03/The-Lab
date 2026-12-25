@@ -17,7 +17,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -56,6 +58,7 @@ import com.thelab.food.log.LocalNow
 import com.thelab.food.log.Slot
 import com.thelab.food.log.UndoLine
 import com.thelab.food.log.at
+import com.thelab.food.log.isPlan
 import com.thelab.food.log.kcalText
 import com.thelab.food.log.rememberNow
 import com.thelab.food.log.rememberOneTapLog
@@ -138,7 +141,7 @@ private fun MenuScreen(key: OpenMenu, navigator: Navigator) {
         return
     }
     val menu = record.data
-    val foods = record.foods()
+    val foods = remember(record) { record.foods() }
     val now = LocalNow.current
     val time = key.slot.at(now())
     val oneTap = rememberOneTapLog(key.slot)
@@ -146,6 +149,8 @@ private fun MenuScreen(key: OpenMenu, navigator: Navigator) {
     var query by rememberSaveable { mutableStateOf("") }
     val sections = menu.items.map { it.section }.distinct()
     var chosen by rememberSaveable { mutableStateOf(sections.first()) }
+    // A coffee menu has hundreds of drinks under one heading, too many to draw at once.
+    var shownItems by rememberSaveable(chosen) { mutableIntStateOf(AT_ONCE) }
     val section = if (chosen in sections) chosen else sections.first()
 
     @Composable
@@ -165,7 +170,7 @@ private fun MenuScreen(key: OpenMenu, navigator: Navigator) {
         onBack = navigator::back,
         bottom = {
             val added = foods.filter { oneTap.isAdded(it.id) }
-            if (added.size > 1) LabHint("Added here: ${added.size} items, ${added.map { it.usualPortion().nutrients }.total().kcalText()}")
+            if (added.size > 1) LabHint("${if (key.slot.isPlan()) "Planned" else "Added"} here: ${added.size} items, ${added.map { it.usualPortion().nutrients }.total().kcalText()}")
             UndoLine()
             LabButton("Done", navigator::back)
         },
@@ -173,11 +178,16 @@ private fun MenuScreen(key: OpenMenu, navigator: Navigator) {
         SearchBox(query, { query = it }, focus::clearFocus, hint = "Search this menu")
         if (query.isNotBlank()) {
             // Naming the restaurant again would match everything on its menu.
-            val matches = foods.map { it.copy(brand = null) }.matching(query).map { match -> foods.first { it.id == match.id } }
-            if (matches.isEmpty()) LabHint("Nothing on this menu matches “${query.trim()}”.") else Items("Matches", matches.take(50))
+            val matches = remember(foods, query) {
+                val byId = foods.associateBy { it.id }
+                foods.map { it.copy(brand = null) }.matching(query).map { byId.getValue(it.id) }
+            }
+            if (matches.isEmpty()) LabHint("Nothing on this menu matches “${query.trim()}”.") else Items("Matches", matches.take(AT_ONCE))
         } else {
             if (sections.size > 1) LabChips(sections, listOf(section), { it }, { chosen = it }, inOneRow = true)
-            Items(section, foods.zip(menu.items).filter { (_, item) -> item.section == section }.map { it.first })
+            val listed = foods.zip(menu.items).filter { (_, item) -> item.section == section }.map { it.first }
+            Items(section, listed.take(shownItems))
+            if (listed.size > shownItems) LabSecondaryButton("Show more (${listed.size - shownItems} left)", { shownItems += AT_ONCE })
         }
         LabHint("From ${menu.source}, checked ${DATE.format(menu.checkedOn)}.")
         if (menu.isOld(rememberNow().toLocalDate())) LabHint(OLD)
@@ -251,5 +261,6 @@ private class MenusModel(private val store: LabStore, private val files: Content
 /** Restaurants change recipes and portions every few months. */
 private fun RestaurantMenu.isOld(today: LocalDate) = checkedOn.plusMonths(6) < today
 
+private const val AT_ONCE = 50
 private const val OLD = "These numbers are over 6 months old. Ask Claude for a newer menu file."
 private val DATE = DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US)

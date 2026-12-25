@@ -60,6 +60,7 @@ enum class FoodOrigin(
     CUSTOM("custom", "Your food", "You typed these numbers in, or checked them against the label."),
     RECIPE("recipe", "Your recipe", "Added up from the ingredients you chose."),
     MENU("restaurant_menu", "Restaurant menu", "From the restaurant's own published numbers, for one standard serving. What you were served may be a little more or less."),
+    CLAUDE("claude", "From Claude", "Claude's numbers, which you approved. They can be estimates."),
     /** Only for showing. A food rebuilt from an old entry keeps that entry's own `source` when it is logged again. */
     PAST_ENTRY("past_entry", "From your log", "The numbers you logged last time."),
 }
