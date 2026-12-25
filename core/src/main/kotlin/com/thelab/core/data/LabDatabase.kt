@@ -37,7 +37,7 @@ internal class LabDatabase(context: Context) : SQLiteOpenHelper(context, "the-la
         // 6 added one_end to a gym's machines. An older one reads as loaded on both sides.
         // 7 added progression to exercise settings and planned exercises. An older one reads as having no rule of its own.
         // 8 added habit reminders.
-        // 9 added goals for weekly sets. New kinds need no steps.
+        // 9 added planned food. New kinds need no steps.
         check(oldVersion in 1..<newVersion) { "No steps to bring saved data from version $oldVersion to $newVersion" }
     }
 
