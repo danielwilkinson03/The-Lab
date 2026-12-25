@@ -48,6 +48,7 @@ object FoodFeature : LabFeature {
         entry<ChangeEntry> { ChangeEntryScreen(it, navigator) }
         entry<QuickAdd> { NumbersScreen(record = null, it.slot, navigator, it) }
         entry<PhotoMeal> { PhotoMealScreen(it, navigator) }
+        entry<FinishDay> { FinishDayScreen(it, navigator) }
         myFoodsScreens(navigator)
         scanScreens(navigator)
         targetScreens(navigator)

@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
 import com.thelab.core.FeatureVisibility
 import com.thelab.core.LocalFeatureVisibility
 import com.thelab.core.Navigator
@@ -189,7 +190,10 @@ class FinishScreenTest {
         compose.onNode(isRoot()).saveScreenshot("finish-day-button-today")
         compose.onNodeWithText("Finish my day").performClick()
         assertEquals(FoodHome, opened.first())
-        assertTrue(opened.last() is FinishDay)
+        val page = opened.last()
+        assertTrue(page is FinishDay)
+        // The app closes when it's asked for a page that the feature doesn't list.
+        entryProvider<NavKey> { with(FoodFeature) { screens(navigator) } }(page)
     }
 
     @Test
