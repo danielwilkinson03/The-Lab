@@ -26,6 +26,7 @@ import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.FoodEntry
 import com.thelab.core.data.Nutrient
 import com.thelab.core.data.Nutrients
+import com.thelab.core.data.PLANNED_FOOD
 import com.thelab.core.data.Record
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
@@ -62,6 +63,7 @@ fun LogFoodScreen(key: LogFood, navigator: Navigator) {
         },
         prepare = { (_, last) -> Pair(key.foodId?.let { log.find(it) }, last) },
     )
+    val plan = slot.isPlan()
     if (failed) return LabScreen("Log food", onBack = navigator::back) { LabUnreadable() }
     val (current, last) = found ?: return LabScreen("Log food", onBack = navigator::back) {}
     if (current == null && last != null && !last.hasAmount) return NumbersScreen(null, key.slot, navigator, key, like = last)
@@ -70,12 +72,12 @@ fun LogFoodScreen(key: LogFood, navigator: Navigator) {
 
     FoodAmountScreen(
         food = food,
-        action = "Log",
+        action = if (plan) "Plan" else "Log",
         onBack = navigator::back,
         onDone = { portion ->
             val time = slot.at(now())
             val entry = if (current != null) portion.toEntry(time) else last!!.copy(day = time.day, at = time.at).with(portion)
-            log.add(listOf(entry)) { navigator.close(key) }
+            log.add(listOf(entry), plan) { navigator.close(key) }
         },
         start = last?.let(food::portionLike),
     ) {
@@ -85,20 +87,20 @@ fun LogFoodScreen(key: LogFood, navigator: Navigator) {
     }
 }
 
-/** Changes how much was eaten or when, or deletes the entry. The numbers stay those that were logged. */
+/** Changes how much was eaten or planned and when, or deletes the entry. The numbers stay those that were logged. */
 @Composable
 fun ChangeEntryScreen(key: ChangeEntry, navigator: Navigator) {
     val id = key.entryId
     val now = LocalNow.current
-    val (shown, failed) = watch("change-$id", { get(FOOD_ENTRY, id) })
+    val (shown, failed) = watch("change-$id", { get(if (key.planned) PLANNED_FOOD else FOOD_ENTRY, id) })
     if (failed) return LabScreen("Change entry", onBack = navigator::back) { LabUnreadable() }
     val record = shown ?: return LabScreen("Change entry", onBack = navigator::back) {}
     val entry = record.data
-    if (!entry.hasAmount) return NumbersScreen(record, Slot(), navigator, key)
+    if (!entry.hasAmount) return NumbersScreen(record, Slot(plan = key.planned), navigator, key)
 
     val log = rememberFoodLog()
     // The real date, not "today", which would become another day if this page is still open at midnight.
-    var slot by rememberSaveable(stateSaver = Slot.Saver) { mutableStateOf(Slot(entry.day, entry.at.hour)) }
+    var slot by rememberSaveable(stateSaver = Slot.Saver) { mutableStateOf(Slot(entry.day, entry.at.hour, key.planned)) }
     val food = entry.asFood()
     FoodAmountScreen(
         food = food,
@@ -106,13 +108,13 @@ fun ChangeEntryScreen(key: ChangeEntry, navigator: Navigator) {
         onBack = navigator::back,
         onDone = { portion ->
             val changed = entry.movedTo(slot, now()).with(portion)
-            log.change(record, changed) { navigator.close(key) }
+            log.change(record, changed, key.planned) { navigator.close(key) }
         },
         start = food.portionLike(entry),
     ) {
         ProblemLine(null)
-        SlotPicker(slot) { slot = it }
-        LabSecondaryButton("Delete", { log.delete(listOf(record)) { navigator.close(key) } })
+        SlotPicker(slot, plans = key.planned, isSaved = true) { slot = it }
+        LabSecondaryButton(if (key.planned) "Remove from plan" else "Delete", { log.delete(listOf(record), key.planned) { navigator.close(key) } })
     }
 }
 
@@ -121,6 +123,7 @@ fun ChangeEntryScreen(key: ChangeEntry, navigator: Navigator) {
  *
  * @param record the entry to change, if any.
  * @param key this screen's own.
+ * @param start where a new entry goes. For [record], only whether it is planned.
  * @param like an entry to log again, with its numbers filled in.
  */
 @Composable
@@ -128,7 +131,8 @@ fun NumbersScreen(record: Record<FoodEntry>?, start: Slot, navigator: Navigator,
     val log = rememberFoodLog()
     val now = LocalNow.current
     val old = record?.data ?: like
-    var slot by rememberSaveable(stateSaver = Slot.Saver) { mutableStateOf(record?.data?.let { Slot(it.day, it.at.hour) } ?: start) }
+    var slot by rememberSaveable(stateSaver = Slot.Saver) { mutableStateOf(record?.data?.let { Slot(it.day, it.at.hour, start.plan) } ?: start) }
+    val plan = if (record != null) start.plan else slot.isPlan()
     val name = rememberTextFieldState(old?.name?.takeIf { it != QUICK_ADD_NAME }.orEmpty())
     var typingName by rememberSaveable { mutableStateOf(false) }
     var selected by rememberSaveable { mutableStateOf(Nutrient.ENERGY) }
@@ -157,7 +161,7 @@ fun NumbersScreen(record: Record<FoodEntry>?, start: Slot, navigator: Navigator,
         )
         problem = if (numbers.copy(fiberMg = null) == Nutrients.UNKNOWN) "Type at least one number first." else entry.problem
         if (problem != null) return
-        if (record == null) log.add(listOf(entry)) { navigator.close(key) } else log.change(record, entry) { navigator.close(key) }
+        if (record == null) log.add(listOf(entry), plan) { navigator.close(key) } else log.change(record, entry, plan) { navigator.close(key) }
     }
 
     LabScreen(
@@ -165,7 +169,7 @@ fun NumbersScreen(record: Record<FoodEntry>?, start: Slot, navigator: Navigator,
         onBack = navigator::back,
         bottom = {
             // The keyboard for the name needs this space.
-            if (!typingName) LabNumberPad(fields.getValue(selected).entry, if (record == null) "Log" else "Save", ::save)
+            if (!typingName) LabNumberPad(fields.getValue(selected).entry, if (record != null) "Save" else if (plan) "Plan" else "Log", ::save)
         },
     ) {
         ProblemLine(problem)
@@ -192,8 +196,8 @@ fun NumbersScreen(record: Record<FoodEntry>?, start: Slot, navigator: Navigator,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
             onKeyboardAction = { focus.clearFocus() },
         )
-        SlotPicker(slot) { slot = it }
-        if (record != null) LabSecondaryButton("Delete", { log.delete(listOf(record)) { navigator.close(key) } })
+        SlotPicker(slot, plans = plan, isSaved = record != null) { slot = it }
+        if (record != null) LabSecondaryButton(if (plan) "Remove from plan" else "Delete", { log.delete(listOf(record), plan) { navigator.close(key) } })
     }
 }
 
