@@ -53,6 +53,7 @@ import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
 import com.thelab.workouts.DoWorkout
+import com.thelab.workouts.easier.EasierLine
 import com.thelab.workouts.gym.GymLine
 import com.thelab.workouts.gym.PlatesLine
 import com.thelab.workouts.timebox.CatchUpLine
@@ -183,6 +184,7 @@ internal fun WorkoutScreen(key: DoWorkout, navigator: Navigator) {
         workout.note?.let { Text(it) }
         GymLine(record, navigator, onMenu = { closeEditor() })
         TimeLine(record, navigator, onOpen = { closeEditor() })
+        EasierLine(record, onTap = { closeEditor() })
         val next = if (goingOn) workout.nextSet?.second?.id else null
         for (exercise in workout.exercises) {
             ExerciseCard(

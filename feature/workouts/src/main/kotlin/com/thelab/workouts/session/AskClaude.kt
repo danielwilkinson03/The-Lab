@@ -15,6 +15,7 @@ internal fun askAbout(workout: Workout, lastTimes: Map<String, LastTime>, unit: 
     val going = if (workout.endedAt == null) ", still going on" else ""
     return askClaudeText(
         "My workout ${workout.name.asName(100)} on ${workout.day.inFull()}$going: ${workout.progressText()}",
+        *listOfNotNull("I made it easier for that day, with fewer sets and less weight.".takeIf { workout.easier }).toTypedArray(),
         *workout.exercises.flatMap { it.lines(lastTimes[it.id], unit, today) }.toTypedArray(),
     )
 }

@@ -86,10 +86,12 @@ private fun ChartCard(record: BestSet, sessions: List<LiftSession>, unit: Weight
     val inRange = tops.filter { it.day >= from }
     LabCard(title = "${record.label()} over time") {
         val top = inRange.firstOrNull { it.day == picked }
+        val easier = remember(sessions) { sessions.filter { it.workout.easier }.map { it.workoutId }.toSet() }
+        val aside = if (inRange.any { it.workoutId in easier }) " Days you made easier are off the line." else ""
         LabHint(
             when {
                 inRange.isEmpty() -> "Not done in this time."
-                top == null -> "Best set of each workout${best.unitText(unit)}. Touch a dot to read it."
+                top == null -> "Best set of each workout${best.unitText(unit)}. Touch a dot to read it.$aside"
                 best == Best.ESTIMATED_MAX -> "${top.day.text(today)}: ${top.valueText(unit)}, from ${top.set.text(top.tracking, unit)}"
                 else -> "${top.day.text(today)}: ${top.set.text(top.tracking, unit)}"
             },
@@ -98,7 +100,7 @@ private fun ChartCard(record: BestSet, sessions: List<LiftSession>, unit: Weight
             val points = remember(inRange, unit) { inRange.map { ChartPoint(it.day, it.number(unit)) } }
             LabChart(
                 dots = points,
-                lines = listOf(points),
+                lines = listOf(points.filterIndexed { i, _ -> inRange[i].workoutId !in easier }),
                 from = from,
                 today = today,
                 description = "Chart of ${points.size} days, from ${from.textWithin(today)} to today",

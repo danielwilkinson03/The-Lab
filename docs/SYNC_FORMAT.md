@@ -32,7 +32,7 @@ Covers food, weight, goals, workouts and habits. Habits travel in a way of their
 | weight | `weight_trend_day` | `day`, `weight_g`: the app's trend for that day |
 | goals | `goal` | `effective_from`, `phase`: `bulk`, `cut` or `maintain`, `weekly_change_g`?, `goal_weight_g`? |
 | goals | `targets` | `effective_from`, `every_day`, `training_day`?, `rest_day`?: each holds the nutrients |
-| workouts | `workout` | `day`, `at`, `ended_at`?, `name`, `program_id`?, `routine_id`?, `gym_id`?, `exercises`. See Lifting |
+| workouts | `workout` | `day`, `at`, `ended_at`?, `name`, `program_id`?, `routine_id`?, `gym_id`?, `easier`, `exercises`. See Lifting |
 | workouts | `program` | `effective_from`, `program_id`, `name`, `order`: `next_in_line` or `weekdays`, `routines`, `cycle_weeks`, `cycle_start`?, `archived` |
 | workouts | `active_program` | `effective_from`, `program_id`? |
 | workouts | `exercise` | `name`, `main_muscle`, `other_muscles`, `equipment`, `tracking` |
@@ -93,6 +93,7 @@ These are the app's own records from `WorkoutKinds.kt`, **without the owner's no
 - The fields inside are in `format.ts`, and the limits are those of `WorkoutKinds.kt`. A field with its usual value must still be sent.
 - A workout and a program carry a copy of each exercise. The relay prefers the newest name: the owner's `exercise`, then the app's list, then the copy.
 - The relay reads the app's exercise list from `feature/workouts/src/main/assets/exercises.txt`, so the list isn't sent.
+- `easier` is true for a workout that was made easier for a day. It is missing in workouts saved before version 11 of the saved data, which means no. The relay shows it as `made_easier`, so that Claude doesn't take the day for a step back.
 - A program changes by adding a version. The newest one per `program_id` counts, and the newest `active_program` says which is followed.
 - Records, estimated maxes and weekly sets are worked out on both sides (`LiftRecords.kt` and `records.ts`) by the rules in `docs/WORKOUTS.md`. `make_fixture.py` does the same sums separately, and tests compare all three.
 

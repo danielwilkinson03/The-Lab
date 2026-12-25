@@ -357,6 +357,8 @@ data class Workout(
     @SerialName("gym_id") val gymId: String?,
     val note: String?,
     val exercises: List<WorkoutExercise>,
+    /** The owner didn't feel up to all of it, so it was made easier. It says nothing about how strong they are: see [withoutEasier]. */
+    val easier: Boolean = false,
 ) {
     internal fun check() {
         checkDay(day)

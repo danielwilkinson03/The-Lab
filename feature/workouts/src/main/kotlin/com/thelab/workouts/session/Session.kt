@@ -1,5 +1,7 @@
 package com.thelab.workouts.session
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,6 +38,7 @@ import com.thelab.core.ui.rememberToday
 import com.thelab.workouts.DoWorkout
 import com.thelab.workouts.R
 import com.thelab.workouts.WorkoutsHome
+import com.thelab.workouts.easier.NotFeelingItButton
 import com.thelab.workouts.library.ExerciseLibrary
 import com.thelab.workouts.library.ExercisePicker
 import com.thelab.workouts.library.FirstChoices
@@ -136,7 +139,10 @@ internal fun SessionCard(navigator: Navigator) {
         if (next != null) {
             LabHint(next.contents())
             LabButton("Start ${next.name}", onClick = { log.start(day.program?.programId, next, then = open) }, Modifier.padding(top = 8.dp))
-            ShortOnTimeButton(day.program?.programId, next, navigator)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ShortOnTimeButton(day.program?.programId, next, navigator, Modifier.weight(1f))
+                NotFeelingItButton(day.program?.programId, next, onStart = open, Modifier.weight(1f))
+            }
         } else if (day.program != null && day.done.isEmpty()) {
             LabHint("Nothing is planned for today.")
         }

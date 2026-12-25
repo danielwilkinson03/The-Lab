@@ -419,7 +419,7 @@ def did(plan, exercise_id, number, day, minute, done):
     return {"id": f"made-up-set-{number:05d}", "type": plan["type"], "plan": plan, "done_at": at(day, 17, minute) if done else None, **result}
 
 
-def workout(day, plan, program_id, finished=True, skip=0.08, name=None):
+def workout(day, plan, program_id, finished=True, skip=0.08, name=None, easier=False):
     exercises, minute = [], 1
     for place, wanted in enumerate(plan["exercises"]):
         sets = []
@@ -430,7 +430,7 @@ def workout(day, plan, program_id, finished=True, skip=0.08, name=None):
         exercises.append({"id": f"made-up-done-{len(workouts):03d}-{place}", "plan_id": wanted["id"], "exercise_id": wanted["exercise_id"],
                           "exercise": wanted["exercise"], "superset": wanted["superset"], "rest_s": wanted["rest_s"], "note": wanted["note"], "sets": sets})
     data = {"day": str(day), "at": at(day, 17, 0), "ended_at": at(day, 17, 59) if finished else None, "name": name or plan["name"],
-            "program_id": program_id, "routine_id": plan["id"], "gym_id": "made-up-gym" if len(workouts) % 2 else None, "note": "Made-up note: tired", "exercises": exercises}
+            "program_id": program_id, "routine_id": plan["id"], "gym_id": "made-up-gym" if len(workouts) % 2 else None, "note": "Made-up note: tired", "exercises": exercises, "easier": easier}
     workout_id = f"made-up-workout-{len(workouts):03d}"
     save_lifting("workout", workout_id, data)
     workouts.append((workout_id, data))
@@ -439,7 +439,7 @@ def workout(day, plan, program_id, finished=True, skip=0.08, name=None):
 for days_ago in (41, 38, 34, 31, 28):
     workout(TODAY - timedelta(days=days_ago), FIXED["routines"][0], "made-up-program-fixed")
 for turn, days_ago in enumerate((26, 23, 20, 18, 16, 6, 4, 2)):  # with more than a week off
-    workout(TODAY - timedelta(days=days_ago), [upper(3 if days_ago > 13 else 4), LOWER][turn % 2], "made-up-program")
+    workout(TODAY - timedelta(days=days_ago), [upper(3 if days_ago > 13 else 4), LOWER][turn % 2], "made-up-program", easier=days_ago == 4)
 workout(TODAY - timedelta(days=1), upper(4), "made-up-program", skip=1, name="Opened by mistake")  # finished with nothing done
 workout(TODAY, upper(4), "made-up-program", finished=False, skip=0.5)
 workouts.sort(key=lambda w: (w[1]["day"], instant(w[1])), reverse=True)
@@ -480,6 +480,7 @@ def shown_set(s):
 def shown_workout(workout_id, w):
     result = {"id": workout_id, "date": w["day"], "name": w["name"], "started_at": w["at"], "program_id": w["program_id"], "routine_id": w["routine_id"], "exercises": []}
     result.update({"ended_at": w["ended_at"]} if w["ended_at"] else {"still_going_on": True})
+    result.update({"made_easier": True} if w["easier"] else {})
     for e in w["exercises"]:
         left = sum(s["done_at"] is None for s in e["sets"])
         result["exercises"].append({"exercise_id": e["exercise_id"], "name": e["exercise"]["name"], **told(superset=e["superset"]),
@@ -520,9 +521,10 @@ def history(exercise_id):
             s, workout_id, day = next(x for x in counted if value(x[0]) == most)
             bests.append({"record": record, "value": shown(most)[0], "unit": shown(most)[1], "date": day, "workout_id": workout_id, "set": shown_set(s)})
     result = []
+    made_easier = {workout_id for workout_id, w in finished_workouts if w["easier"]}
     for workout_id, day, done in sessions:
         guesses = [estimate(s) for s in done if tracking == "weight_reps" and estimate(s)]
-        result.append({"workout_id": workout_id, "date": day, **({"estimated_max": lb(max(guesses))} if guesses else {}), "sets": [shown_set(s) for s in done]})
+        result.append({"workout_id": workout_id, "date": day, **({"made_easier": True} if workout_id in made_easier else {}), **({"estimated_max": lb(max(guesses))} if guesses else {}), "sets": [shown_set(s) for s in done]})
     return {"unit": "lb", "exercise": {"id": exercise_id, **EXERCISES[exercise_id]}, "records": bests, "times_done": len(sessions), "sessions": result}
 
 

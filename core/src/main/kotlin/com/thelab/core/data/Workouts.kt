@@ -73,6 +73,12 @@ fun Reader.workoutInProgress(): Record<Workout>? = newestWith(WORKOUT, GOING_ON,
 fun Reader.workoutsWith(exerciseId: String, limit: Int): List<Record<Workout>> =
     newestWith(WORKOUT, "\"exercise_id\":\"$exerciseId\"", limit, without = GOING_ON)
 
+/**
+ * Without the workouts that were made easier for a day, for anything that looks at how a lift is going. All of them if
+ * there are no others.
+ */
+fun List<Workout>.withoutEasier(): List<Workout> = filterNot { it.easier }.ifEmpty { this }
+
 /** The owner's gyms by name, so that changing one doesn't move it. */
 fun Reader.gyms(): List<Record<Gym>> = all(GYM).sortedWith(compareBy({ it.data.name.lowercase() }, { it.id }))
 

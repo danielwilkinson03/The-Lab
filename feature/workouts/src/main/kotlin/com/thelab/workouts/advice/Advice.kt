@@ -16,7 +16,10 @@ import com.thelab.core.data.preferences
 import com.thelab.core.data.programs
 import com.thelab.core.data.shownLoad
 import com.thelab.core.data.toGrams
+import com.thelab.core.data.withoutEasier
 import com.thelab.core.data.workoutsWith
+import com.thelab.workouts.easier.REPS_FEWER
+import com.thelab.workouts.easier.easier
 import com.thelab.workouts.gym.Loads
 import com.thelab.workouts.gym.loadsIn
 import com.thelab.workouts.gym.percentOf
@@ -55,13 +58,15 @@ fun Reader.suggestions(exercise: WorkoutExercise, workout: Workout): List<Sugges
     val planned = exercise.planId?.let { id ->
         programs(workout.day).firstNotNullOfOrNull { program -> program.data.routines.firstNotNullOfOrNull { it.exercises.firstOrNull { planned -> planned.id == id } } }
     }
-    val history = workoutsWith(exercise.exerciseId, LOOK_BACK).map { it.data }.filter { it.at < workout.at }
+    // A day that was made easier says nothing about what the owner can lift.
+    val history = workoutsWith(exercise.exerciseId, LOOK_BACK).map { it.data }.filter { it.at < workout.at }.withoutEasier()
+    val loads = loadsIn(exercise, workout.gymId)
     val advisor = Advisor(
         // An exercise swapped in for today keeps the plan's id, but not a rule that was made for the other one.
         rule = planned?.takeIf { it.exerciseId == exercise.exerciseId }?.progression ?: settings.progression ?: Progression(),
         maxG = settings.maxG,
         bodyweight = tracking == Tracking.BODYWEIGHT_REPS,
-        loads = loadsIn(exercise, workout.gymId),
+        loads = loads,
         unit = unit,
         planId = exercise.planId,
         history = history.flatMap { past -> past.exercises.filter { it.exerciseId == exercise.exerciseId }.asReversed().map { past to it } },
@@ -82,7 +87,16 @@ fun Reader.suggestions(exercise: WorkoutExercise, workout: Workout): List<Sugges
                 val place = places.getOrDefault(goal, 0).also { places[goal] = it + 1 }
                 advisor.next(goal, place, today.getValue(goal).map { it.plan?.rirTenths })
             }
-        }
+        }?.let { if (workout.easier) it.madeEasier(loads, tracking, unit) else it }
+    }
+}
+
+private fun Suggestion.madeEasier(loads: Loads, tracking: Tracking, unit: WeightUnit): Suggestion {
+    val (weight, fewer) = loads.easier(weightG, reps, tracking)
+    return when {
+        weight != weightG -> Suggestion(weight, fewer, "Easier today: ${unit.text(weight!!)} instead of ${unit.text(weightG!!)}.")
+        fewer != reps -> Suggestion(weight, fewer, "Easier today: stop $REPS_FEWER reps early.")
+        else -> this
     }
 }
 

@@ -43,6 +43,7 @@ import com.thelab.core.ui.rememberToday
 import com.thelab.workouts.DoWorkout
 import com.thelab.workouts.ExerciseInfo
 import com.thelab.workouts.PastWorkout
+import com.thelab.workouts.easier.EASIER_HINT
 import com.thelab.workouts.session.REPS_IN_RESERVE
 import com.thelab.workouts.session.askAbout
 import com.thelab.workouts.session.rirText
@@ -98,6 +99,7 @@ internal fun PastWorkoutScreen(key: PastWorkout, navigator: Navigator) {
         if (saved.unreadable) LabUnreadable()
         val workout = past?.workout ?: return@LabScreen
         LabHint(workout.summary(today))
+        if (workout.easier) LabHint(EASIER_HINT)
         workout.note?.let { Text(it) }
         val done = workout.exercises.map { it to it.sets.filter { set -> set.doneAt != null } }.filter { (_, sets) -> sets.isNotEmpty() }
         if (done.isEmpty()) LabHint("No sets were done in this workout.")

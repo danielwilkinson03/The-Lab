@@ -318,7 +318,7 @@ class WorkoutScreensTest {
         tap("Remove from this workout")
         waitFor("Removed Pull-up")
         compose.waitUntil(10_000) { current().exercises.size == 2 }
-        press("Log set 1 of Cable row")
+        compose.onNode(hasContentDescription("Log set 1 of Cable row")).performScrollTo().performClick()
         compose.waitUntil(10_000) { done().size == 1 }
         scrollAndTap("Finish workout")
         waitFor("Keep for next time?")
