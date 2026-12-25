@@ -178,9 +178,12 @@ class RestTimerTest {
         soundAlarm(USUAL_REST_S)
         assertEquals("Rest over: Made-up press a", shown()!!.title)
         assertEquals(LOUD, shown()!!.channelId)
-        // Any later save must not make a second sound.
+        assertEquals(0, shown()!!.flags and Notification.FLAG_ONLY_ALERT_ONCE)
+        // Any later save must not make a second sound, nor cut off this one, which a change to the quiet channel does.
         update(USUAL_REST_S + 5)
-        assertEquals(QUIET, shown()!!.channelId)
+        assertEquals("Rest over: Made-up press a", shown()!!.title)
+        assertEquals(LOUD, shown()!!.channelId)
+        assertEquals(Notification.FLAG_ONLY_ALERT_ONCE, shown()!!.flags and Notification.FLAG_ONLY_ALERT_ONCE)
         // Once swiped away, it stays away.
         notifications.cancelAll()
         update(USUAL_REST_S + 6)

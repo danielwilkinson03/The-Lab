@@ -91,7 +91,7 @@ def wait_for(description, condition, seconds=60):
         if result:
             return result
         time.sleep(0.2)
-    now = adb("shell", "date", "+%F %T", check=False).strip()
+    now = adb("shell", "date", "'+%F %T'", check=False).strip()
     raise SystemExit(f"FAILED: {description}. The phone's time: {now}. On screen: {[text for text, _, _ in found]}")
 
 
