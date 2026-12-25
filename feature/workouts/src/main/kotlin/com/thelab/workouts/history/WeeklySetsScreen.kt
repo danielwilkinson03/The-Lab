@@ -32,6 +32,7 @@ import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
 import com.thelab.core.ui.text
+import com.thelab.workouts.adjust.AdjustSetsInfo
 import com.thelab.workouts.library.MuscleGroup
 import com.thelab.workouts.library.label
 import com.thelab.workouts.setgoals.EditSetGoals
@@ -133,6 +134,7 @@ internal fun WeeklySetsScreen(navigator: Navigator) {
         }
         if (goals.isNotEmpty() && others.isNotEmpty()) LabCard(title = "Without a goal") { Rows(others) }
         if (withGoals) LabSecondaryButton(if (goals.isEmpty()) "Set weekly goals" else "Change your goals", { navigator.open(EditSetGoals) })
+        if (goals.isNotEmpty()) LabSecondaryButton("Sets that adjust themselves", { navigator.open(AdjustSetsInfo) })
         LabHint(WHAT_COUNTS, Modifier.padding(horizontal = 16.dp))
     }
 }

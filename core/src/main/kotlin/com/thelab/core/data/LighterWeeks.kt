@@ -86,15 +86,27 @@ data class LiftCheck(val stuck: List<StuckLift>, val compared: Int) {
     val suggestsLighterWeek get() = stuck.size >= LEAST_STUCK && stuck.size * 2 >= compared
 }
 
-/**
- * Looks at every lift of the last weeks for ones that are stuck: down over 3 workouts in a row, or no better over 4.
- * It starts again after each lighter week.
- */
+/** Looks at every lift of the last weeks for ones that are stuck. */
 fun Reader.checkLifts(today: LocalDate): LiftCheck {
-    val lifts = liftPlaces(today).map { places -> places.mapNotNull { trend(it, today) } }.filter { it.isNotEmpty() }
+    val lifts = liftTrends(today)
+    return LiftCheck(lifts.mapNotNull { it.stuck }.sortedBy { !it.dropped }, lifts.size)
+}
+
+/**
+ * How one lift is going.
+ *
+ * @property goesUp it was better the last time, or holds on to all the reps the program asks for.
+ * @property stuck set when it went down over 3 workouts in a row, or got no better over 4. Never together with [goesUp].
+ */
+data class LiftTrend(val exerciseId: String, val exercise: Exercise, val goesUp: Boolean, val stuck: StuckLift?)
+
+/** Every lift that was done often enough in the weeks up to [today] to tell. It starts again after each lighter week. */
+fun Reader.liftTrends(today: LocalDate): List<LiftTrend> = liftPlaces(today).mapNotNull { all ->
+    val places = all.mapNotNull { trend(it, today) }.ifEmpty { return@mapNotNull null }
     // Going up in one place is enough to not be stuck.
-    val stuck = lifts.mapNotNull { places -> places.firstNotNullOfOrNull { it.stuck }.takeIf { places.none(Trend::goesUp) } }
-    return LiftCheck(stuck.sortedBy { !it.dropped }, lifts.size)
+    val goesUp = places.any(Trend::goesUp)
+    val (id, exercise) = all.first().first().exercise.let { it.exerciseId to it.exercise }
+    LiftTrend(id, exercise, goesUp, places.firstNotNullOfOrNull { it.stuck }.takeIf { !goesUp })
 }
 
 /**

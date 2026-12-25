@@ -97,8 +97,10 @@ internal class NotNow(context: Context, file: String = "lighter_week", private v
 }
 
 /** Such as "Bench press, Squat and Cable row", or with "2 more" at the end of a long list. */
-internal fun List<StuckLift>.names(): String {
-    val names = map { it.name }.let { if (it.size > 4) it.take(3) + "${it.size - 3} more" else it }
+internal fun List<StuckLift>.names(): String = map { it.name }.inWords()
+
+internal fun List<String>.inWords(): String {
+    val names = if (size > 4) take(3) + "${size - 3} more" else this
     return if (names.size < 2) names.joinToString() else names.dropLast(1).joinToString() + " and " + names.last()
 }
 
