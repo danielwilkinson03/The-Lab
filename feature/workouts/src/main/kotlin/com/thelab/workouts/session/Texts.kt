@@ -113,3 +113,6 @@ internal fun lengthText(from: OffsetDateTime, to: OffsetDateTime): String {
     val minutes = Duration.between(from, to).toMinutes().coerceAtLeast(0)
     return if (minutes < 60) "$minutes min" else "${minutes / 60} h ${minutes % 60} min"
 }
+
+/** How long a finished workout took. `null` when nobody knows, as for one brought over from another app. */
+internal fun Workout.lengthText(): String? = endedAt?.takeIf { !it.isEqual(at) }?.let { lengthText(at, it) }

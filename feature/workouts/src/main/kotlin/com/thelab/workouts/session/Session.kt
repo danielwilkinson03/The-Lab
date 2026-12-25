@@ -93,7 +93,7 @@ private fun Reader.dayOf(today: LocalDate): Day {
     return Day(workoutInProgress(), program, toDo, done)
 }
 
-private fun Workout.summary() = "$name done today: ${doneText()} in ${lengthText(at, endedAt!!)}"
+private fun Workout.summary() = "$name done today: ${doneText()}" + lengthText()?.let { " in $it" }.orEmpty()
 
 /** Continues the workout that is going on, or starts today's. */
 @Composable

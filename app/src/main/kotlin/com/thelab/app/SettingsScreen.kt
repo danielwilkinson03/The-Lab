@@ -25,6 +25,9 @@ data object Settings : NavKey
 @Serializable
 data object ClaudeConnection : NavKey
 
+@Serializable
+data object ImportHistory : NavKey
+
 /** Opened from the gear on Today. Each group of settings is one card. */
 @Composable
 fun SettingsScreen(features: List<LabFeature>, navigator: Navigator) {
@@ -56,6 +59,9 @@ fun SettingsScreen(features: List<LabFeature>, navigator: Navigator) {
             LabHint("Let Claude read your numbers, and choose which ones.")
         }
         BackupCard()
+        LabCard(title = "MacroFactor history", onClick = { navigator.open(ImportHistory) }) {
+            LabHint("Bring over the food, weigh-ins and workouts you logged before The Lab.")
+        }
         if (LocalFeatureVisibility.current.isShown(FoodFeature.id)) FoodWidgetCard()
         if (LocalFeatureVisibility.current.isShown(HabitsFeature.id)) HabitWidgetCard()
         LabHint("Version ${BuildConfig.VERSION_NAME}")

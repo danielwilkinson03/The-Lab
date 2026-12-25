@@ -571,6 +571,22 @@ def main(apk, folder):
         scroll_down_to("the restore finishes", has("nothing to restore"))
         print("OK: a backup can be saved and restored")
 
+    def import_steps():
+        """Brings over a made-up weigh-in from a file, through Android's own file screen."""
+        with tempfile.TemporaryDirectory() as made_up:
+            export = pathlib.Path(made_up) / "made-up-export.csv"
+            export.write_text("Date,Weight (kg)\n2025-01-15,80.5\n")
+            adb("push", str(export), "/sdcard/Download/made-up-export.csv")
+        tap(scroll_down_to("the import is in Settings", lowest("MacroFactor history")))
+        tap(wait_for("files can be chosen", lowest("Choose export files")))
+        tap(wait_for("the export is listed", has("made-up-export")))
+        tap(wait_for("the import shows what it found", lowest("Import 1 record")))
+        wait_for("the import is saved", has("Imported 1 record."))
+        save_picture(pictures / "phone-import.png")
+        tap(wait_for("the back button is visible", described("Back")))
+        wait_for("Settings opens again", has("MacroFactor history"))
+        print("OK: history can be brought over from a file")
+
     def widget_steps():
         """Puts the widget on the real Home Screen, compares its number with the food log, and uses its button."""
         tap(wait_for("the widget can be added", lowest("Add the food widget")))
@@ -743,6 +759,7 @@ def main(apk, folder):
     wait_for("Settings opens", highest_is("Settings"))
     claude_steps()
     backup_steps()
+    import_steps()
     scroll_to("top")
     # The switch is the highest "Habits" on screen; the tab is below it.
     both = lambda found: len([item for item in found if item[0] == "Habits"]) == 2 and highest("Habits")(found)

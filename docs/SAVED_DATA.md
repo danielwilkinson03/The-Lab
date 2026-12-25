@@ -62,3 +62,15 @@ Settings has Save and Restore. A backup is one compressed text file with every r
 - A restore checks the whole file first, then adds what is missing. Where both sides have a record, the one saved last stays. It never removes anything that was only on the phone, and asks before bringing back what was deleted since.
 - Hidden tabs and other display choices are not in the backup.
 - Android's cloud backup stays off for this app, so these files are the only copy outside the phone.
+
+## Bringing over MacroFactor history
+Settings > MacroFactor history reads MacroFactor's export files (`app/.../macrofactor/`), shows what it found, and saves only after a yes. `ImportPlan.kt` has the rules:
+
+- **MacroFactor doesn't publish its columns.** `Column` in `Values.kt` lists the names that are recognized. A row that can't be read is shown to the owner, never guessed. Sheets with plans, targets or estimates are left out.
+- **Ids start with `mf-`** and come from the row itself: day, time and name for a food, the day for a weigh-in, day and name for a workout. Never change how they are made, or importing again would add everything twice.
+- **The owner's own log goes first.** A day with food logged in The Lab gets no food from MacroFactor. Weigh-ins and workouts work the same way, each on their own.
+- A day with only a daily total gets one entry for it, which goes away once that day's separate foods are imported.
+- Something the owner deleted after importing comes back only when asked. "Remove what was imported" deletes every `mf-` record and nothing else.
+- An export has no start time for a workout, so it starts at noon. Without a length it ends when it starts, and screens then leave the length out (`Workout.lengthText`).
+- A guessed exercise name is shown to check, and MacroFactor's own name stays in the note.
+- Real exports are personal. Tests use `MadeUpExport.kt`.
