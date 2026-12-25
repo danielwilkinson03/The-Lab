@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.custom.OwnFoodsInLibraryTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-25T00:21:06.822Z" hostname="runnervmdxvd2" time="7.453">
+<testsuite name="com.thelab.food.custom.OwnFoodsInLibraryTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-25T00:41:51.496Z" hostname="runnervmdxvd2" time="7.549">
   <properties/>
-  <testcase name="aCorrectedFoodReplacesThePackagedOneEverywhere" classname="com.thelab.food.custom.OwnFoodsInLibraryTest" time="2.238"/>
-  <testcase name="foodsCanStillBeSearchedWhenOneOfMineIsUnreadable" classname="com.thelab.food.custom.OwnFoodsInLibraryTest" time="1.872"/>
-  <testcase name="aShortBarcodeIsFoundToo" classname="com.thelab.food.custom.OwnFoodsInLibraryTest" time="1.339"/>
-  <testcase name="aRecipeCanBeSearchedAndFoundAgain" classname="com.thelab.food.custom.OwnFoodsInLibraryTest" time="1.976"/>
+  <testcase name="aCorrectedFoodReplacesThePackagedOneEverywhere" classname="com.thelab.food.custom.OwnFoodsInLibraryTest" time="2.484"/>
+  <testcase name="foodsCanStillBeSearchedWhenOneOfMineIsUnreadable" classname="com.thelab.food.custom.OwnFoodsInLibraryTest" time="1.578"/>
+  <testcase name="aShortBarcodeIsFoundToo" classname="com.thelab.food.custom.OwnFoodsInLibraryTest" time="1.325"/>
+  <testcase name="aRecipeCanBeSearchedAndFoundAgain" classname="com.thelab.food.custom.OwnFoodsInLibraryTest" time="2.14"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
 dalvik.system.CloseGuard$CloseGuardException: Explicit termination method 'close' not called

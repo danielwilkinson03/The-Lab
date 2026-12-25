@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.session.KeepChangesTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-25T00:23:30.805Z" hostname="runnervmdxvd2" time="0.031">
+<testsuite name="com.thelab.workouts.session.KeepChangesTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-25T00:45:59.695Z" hostname="runnervmdxvd2" time="0.011">
   <properties/>
-  <testcase name="aFixedWeightIsNotKeptForAnotherExercise" classname="com.thelab.workouts.session.KeepChangesTest" time="0.004"/>
-  <testcase name="anotherOrderAndSupersetsAreKept" classname="com.thelab.workouts.session.KeepChangesTest" time="0.004"/>
-  <testcase name="aMissingPartnerStaysInItsSuperset" classname="com.thelab.workouts.session.KeepChangesTest" time="0.001"/>
-  <testcase name="aSwapIsKeptWithItsPlan" classname="com.thelab.workouts.session.KeepChangesTest" time="0.002"/>
+  <testcase name="aFixedWeightIsNotKeptForAnotherExercise" classname="com.thelab.workouts.session.KeepChangesTest" time="0.003"/>
+  <testcase name="anotherOrderAndSupersetsAreKept" classname="com.thelab.workouts.session.KeepChangesTest" time="0.001"/>
+  <testcase name="aMissingPartnerStaysInItsSuperset" classname="com.thelab.workouts.session.KeepChangesTest" time="0.0"/>
+  <testcase name="aSwapIsKeptWithItsPlan" classname="com.thelab.workouts.session.KeepChangesTest" time="0.001"/>
   <testcase name="addedAndRemovedExercisesAreKept" classname="com.thelab.workouts.session.KeepChangesTest" time="0.003"/>
-  <testcase name="moreSetsAreKeptLikeTheOnesBefore" classname="com.thelab.workouts.session.KeepChangesTest" time="0.004"/>
-  <testcase name="onlyTheRoutineOfTheWorkoutChanges" classname="com.thelab.workouts.session.KeepChangesTest" time="0.004"/>
-  <testcase name="nothingDifferentMeansNothingToKeep" classname="com.thelab.workouts.session.KeepChangesTest" time="0.002"/>
-  <testcase name="anAddedExerciseJoinsTheSupersetItWasDoneIn" classname="com.thelab.workouts.session.KeepChangesTest" time="0.003"/>
+  <testcase name="moreSetsAreKeptLikeTheOnesBefore" classname="com.thelab.workouts.session.KeepChangesTest" time="0.001"/>
+  <testcase name="onlyTheRoutineOfTheWorkoutChanges" classname="com.thelab.workouts.session.KeepChangesTest" time="0.001"/>
+  <testcase name="nothingDifferentMeansNothingToKeep" classname="com.thelab.workouts.session.KeepChangesTest" time="0.0"/>
+  <testcase name="anAddedExerciseJoinsTheSupersetItWasDoneIn" classname="com.thelab.workouts.session.KeepChangesTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
