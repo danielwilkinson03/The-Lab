@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.thelab.core.data.Editor
 import com.thelab.core.data.LabStore
+import com.thelab.core.data.PLANNED_WORKOUT
 import com.thelab.core.data.Reader
 import com.thelab.core.data.Record
 import com.thelab.core.data.Routine
@@ -46,6 +47,20 @@ class WorkoutLog internal constructor(private val store: LabStore, private val l
     /** Starts [routine], or a workout without a plan. If one is still going on, [then] gets that one instead. */
     fun start(programId: String?, routine: Routine?, then: (String) -> Unit) {
         save(then) { workoutInProgress()?.id ?: add(WORKOUT, newWorkout(programId, routine, now(), library)) }
+    }
+
+    /** Starts the workout that was planned for one day under [plannedId]. */
+    internal fun startPlanned(plannedId: String, then: (String) -> Unit) = save<String?>({ if (it != null) then(it) }) {
+        workoutInProgress()?.id ?: get(PLANNED_WORKOUT, plannedId)?.let { add(WORKOUT, newWorkout(it.data, now(), library)) }
+    }
+
+    /** Takes away a workout that was planned for one day. */
+    internal fun removePlanned(plannedId: String) = save<Unit>({}) { undo ->
+        val planned = get(PLANNED_WORKOUT, plannedId) ?: return@save
+        delete(PLANNED_WORKOUT, plannedId)
+        undo.set(WorkoutChange(plannedId, "Removed ${planned.data.name}", deleted = true) {
+            if (get(PLANNED_WORKOUT, plannedId) == null) undoDelete(PLANNED_WORKOUT, planned)
+        })
     }
 
     /** Saves what [change] makes of the workout as it is now. [text] says what was done, such as "Removed Squat". */

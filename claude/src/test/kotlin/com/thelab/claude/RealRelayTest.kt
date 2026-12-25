@@ -3,6 +3,14 @@ package com.thelab.claude
 import com.thelab.claude.Connection.Phase
 import com.thelab.core.data.Equipment
 import com.thelab.core.data.Exercise
+import com.thelab.core.data.EXERCISE
+import com.thelab.core.data.EXERCISE_SETTINGS
+import com.thelab.core.data.GOAL
+import com.thelab.core.data.Goal
+import com.thelab.core.data.WORKOUT
+import com.thelab.core.data.Workout
+import com.thelab.core.data.WorkoutExercise
+import com.thelab.core.data.oneTimeWorkouts
 import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.Muscle
@@ -48,10 +56,11 @@ import java.io.IOException
 import java.net.URI
 import java.net.HttpURLConnection
 import java.time.OffsetDateTime
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 import kotlinx.serialization.json.Json
 
-private val LIFTING = setOf("exercise", "exercise_settings", "gym", "program", "active_program", "workout")
+private val LIFTING = setOf("exercise", "exercise_settings", "gym", "program", "active_program", "planned_workout", "workout")
 
 /** The app's sync against the real relay code. Run it with scripts/test_sync.sh; otherwise it is skipped. */
 @RunWith(RobolectricTestRunner::class)
@@ -588,5 +597,52 @@ class RealRelayTest {
         connect()
         val code = sync.newSignInCode()
         assertTrue(Regex("[A-Z2-9]{4}-[A-Z2-9]{4}").matches(code.code))
+    }
+
+    @Test
+    fun aWorkoutClaudePlansForOneDayGoesBackAndForth() = runBlocking {
+        clock = OffsetDateTime.now()
+        val today = clock.toLocalDate()
+        connect()
+        sync.run()
+        val input = """{"change":{"type":"planned_workout","day":"${today.plusDays(1)}","name":"Hotel gym","weight_unit":"lb","exercises":[
+            {"exercise_id":"std-pull-up","sets":[{"count":2,"reps_min":5}]},
+            {"new_exercise":{"name":"Suitcase squat","main_muscle":"quads","equipment":"other","tracking":"weight_reps"},"sets":[{"reps_min":12}]}]},"reason":"Made-up reason"}""".replace("\n", "")
+        claude("propose_change", input)
+        // Opening the app is enough to see it.
+        sync.checkSuggestions().join()
+        assertTrue(store.approve(store.read { waitingProposals(clock) }.single().id, clock))
+        assertTrue(sync.run())
+        assertSameAsPhone()
+        val planned = store.read { oneTimeWorkouts(today) }.single()
+        fun waiting() = claude("get_programs", "{}").getValue("one_time_workouts").jsonArray.map { it.jsonObject.text("id") }
+        assertEquals("Claude can change it later", listOf(planned.id), waiting())
+
+        val exercise = planned.data.exercises.last()
+        assertEquals("the new exercise is in the list now", "Suitcase squat", store.read { get(EXERCISE, exercise.exerciseId) }!!.data.name)
+        val doing = WorkoutExercise("made-up-doing", exercise.id, exercise.exerciseId, exercise.exercise, null, null, null, emptyList())
+        store.edit { add(WORKOUT, Workout(today, clock.truncatedTo(ChronoUnit.SECONDS), null, "Hotel gym", null, null, null, null, listOf(doing))) }
+        assertTrue(sync.run())
+        assertEquals("it was started", emptyList<String>(), waiting())
+        assertEquals(emptyList<Any>(), store.read { oneTimeWorkouts(today) })
+    }
+
+    @Test
+    fun aPhaseAndExerciseSettingsAreChangedOnceApproved() = runBlocking {
+        clock = OffsetDateTime.now()
+        connect()
+        sync.run()
+        claude("propose_change", """{"change":{"type":"exercise_settings","weight_unit":"kg","exercises":[{"exercise_id":"std-pull-up","rest_seconds":90}]},"reason":"Made-up reason"}""")
+        val goal = """{"type":"goal","based_on_version":null,"phase":"maintain","weight_unit":"kg","weekly_change":0,"goal_weight":null,
+            "every_day":{"energy_kcal":2400,"protein_g":160,"carbs_g":260,"fat_g":80,"fiber_g":null},"training_day":null,"rest_day":null}""".replace("\n", "")
+        claude("propose_change", """{"change":$goal,"reason":"Made-up reason"}""")
+        assertTrue(sync.run())
+        val waiting = store.read { waitingProposals(clock) }
+        assertEquals(2, waiting.size)
+        waiting.forEach { assertTrue(store.approve(it.id, clock)) }
+        assertTrue(sync.run())
+        assertSameAsPhone()
+        assertEquals(90L, store.read { get(EXERCISE_SETTINGS, "std-pull-up") }!!.data.restS)
+        assertEquals(Goal.Phase.MAINTAIN, store.read { inForce(GOAL, clock.toLocalDate()) }!!.data.phase)
     }
 }

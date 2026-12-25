@@ -11,10 +11,16 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import com.thelab.core.data.ACTIVE_PROGRAM
+import com.thelab.core.data.EXERCISE
+import com.thelab.core.data.EXERCISE_SETTINGS
 import com.thelab.core.data.Equipment
 import com.thelab.core.data.Exercise
+import com.thelab.core.data.ExerciseSettings
 import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.FoodEntry
+import com.thelab.core.data.GOAL
+import com.thelab.core.data.Goal
 import com.thelab.core.data.HABIT
 import com.thelab.core.data.Habit
 import com.thelab.core.data.LabStore
@@ -34,6 +40,7 @@ import com.thelab.core.data.Weekday
 import com.thelab.core.data.activeProgram
 import com.thelab.core.data.follow
 import com.thelab.core.data.habits
+import com.thelab.core.data.oneTimeWorkouts
 import com.thelab.core.data.programs
 import com.thelab.core.data.receiveProposals
 import com.thelab.core.data.saveHabit
@@ -338,5 +345,115 @@ class ProposalsScreenTest {
         show()
         waitFor("Nothing waiting")
         compose.onNodeWithText("When you agree on a change", substring = true).assertIsDisplayed()
+    }
+
+    private val pullUp = """{"name":"Pull-up","main_muscle":"lats","other_muscles":["biceps"],"equipment":"bodyweight","tracking":"bodyweight_reps"}"""
+
+    private fun suggestion(id: String, type: String, base: Long?, reason: String, change: String) =
+        """{"id":"$id","type":"$type","base_rev":$base,"at":"2031-04-05T09:00:00-05:00","reason":"$reason","change":$change}"""
+
+    private fun followed(): Long = runBlocking {
+        val lower = Routine("made-up-lower", "Lower", listOf(planned("squat", "Squat", 3)))
+        val home = Program(today.minusDays(20), "made-up-home", "Home days", Program.Order.NEXT_IN_LINE, listOf(Routine("made-up-any", "Any day", listOf(planned("row", "Row", 3)))))
+        store.edit {
+            saveProgram(Program(today.minusDays(20), "made-up-program", "Upper lower", Program.Order.NEXT_IN_LINE, listOf(lower)), today.minusDays(20))
+            saveProgram(home, today.minusDays(20))
+            follow("made-up-program", today.minusDays(20))
+        }
+        store.read { inForce(ACTIVE_PROGRAM, today) }!!.rev
+    }
+
+    private val hotel = suggestion(
+        "once-0001", "planned_workout", null, "The hotel has no barbell, and you have 30 minutes.",
+        """{"planned_workout_id":null,"day":"2031-04-06","name":"Hotel gym","program_id":"made-up-program","routine_id":"made-up-lower","exercises":[
+        {"exercise_id":"std-pull-up","exercise":$pullUp,"sets":[{"type":"working","reps_min":5,"reps_max":8,"weight_g":null,"percent_tenths":null,"rir_tenths":null,"seconds":null,"distance_cm":null}],"superset":1,"rest_s":60},
+        {"exercise_id":null,"exercise":{"name":"Suitcase squat","main_muscle":"quads","other_muscles":["glutes"],"equipment":"other","tracking":"weight_reps"},
+        "sets":[{"type":"working","reps_min":12,"reps_max":15,"weight_g":null,"percent_tenths":null,"rir_tenths":20,"seconds":null,"distance_cm":null}],"superset":1,"rest_s":null}]}""",
+    )
+
+    private fun aWorkoutForOneDay(name: String) {
+        followed()
+        receive(hotel)
+        show()
+        waitFor("For tomorrow, just this once.")
+        compose.onNodeWithText("Takes the place of Lower. Your program goes on after it, and stays as it is.").assertExists()
+        compose.onNodeWithText("Superset: with Pull-up", substring = true).assertExists()
+        compose.onNodeWithText("New in your list of exercises").assertExists()
+        compose.onNodeWithText("Quads · also glutes", substring = true).assertExists()
+        compose.onNode(isRoot()).saveScreenshot("suggestions-workout-$name")
+        compose.onNodeWithText("Approve").performScrollTo()
+        compose.onNode(isRoot()).saveScreenshot("suggestions-workout-$name-more")
+    }
+
+    @Test
+    fun aWorkoutForOneDayIsShownWholeAndPlanned() {
+        aWorkoutForOneDay("light")
+        assertEquals("nothing happens before yes", 0, runBlocking { store.read { oneTimeWorkouts(today) } }.size)
+        tapFirst("Approve")
+        waitFor("Planned. Find it in the Workouts tab")
+        assertEquals("Hotel gym", runBlocking { store.read { oneTimeWorkouts(today) } }.single().data.name)
+        assertEquals(listOf("Suitcase squat"), runBlocking { store.read { all(EXERCISE) } }.map { it.data.name })
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun aWorkoutForOneDayFitsWithLargeText() {
+        RuntimeEnvironment.setFontScale(1.5f)
+        aWorkoutForOneDay("dark-large-text")
+    }
+
+    @Test
+    fun anotherProgramAndExerciseSettingsShowWhatChanges() {
+        val rev = followed()
+        runBlocking { store.edit { set(EXERCISE_SETTINGS, "std-pull-up", ExerciseSettings(note = "Wide grip", restS = 120)) } }
+        receive(
+            suggestion("foll-0001", "active_program", rev, "You are home for two weeks.", """{"program_id":"made-up-home"}"""),
+            suggestion(
+                "sett-0001", "exercise_settings", null, "You said the rests feel too long.",
+                """{"exercises":[{"exercise_id":"std-pull-up","exercise":$pullUp,"was":{"rest_s":120,"max_g":null,"suggest":true,"progression":null},
+                "now":{"rest_s":90,"max_g":20000,"suggest":true,"progression":{"method":"weight","step_g":null,"good_workouts":2,"bad_workouts":null,"back_off_tenths":100}}}]}""",
+            ),
+        )
+        show()
+        waitFor("Follow another program")
+        compose.onNodeWithText("Instead of Upper lower, from today on. That one stays saved.").assertExists()
+        compose.onNodeWithText("Rest: 2:00 → 1:30").assertExists()
+        compose.onNodeWithText("Next weights: the usual rule → Adds", substring = true).assertExists()
+        compose.onNodeWithText("Suggested weights", substring = true).assertDoesNotExist()
+        compose.onNode(isRoot()).saveScreenshot("suggestions-follow-and-settings")
+        tapFirst("Approve")
+        waitFor("You're following Home days now.")
+        tapFirst("Approve")
+        waitFor("The settings were changed.")
+        assertEquals("Home days", runBlocking { store.read { activeProgram(today) } }!!.data.name)
+        assertEquals("Wide grip" to 90L, runBlocking { store.read { get(EXERCISE_SETTINGS, "std-pull-up") } }!!.data.let { it.note to it.restS })
+    }
+
+    @Test
+    fun aNewPhaseShowsItsPaceAndTargets() {
+        val base = runBlocking {
+            store.edit {
+                addVersion(GOAL, Goal(today.minusDays(30), Goal.Phase.BULK, 227, null))
+                addVersion(GOAL, Goal(today.plusDays(30), Goal.Phase.MAINTAIN, null, null))
+            }
+            store.read { inForce(GOAL, today) }!!.rev
+        }
+        receive(
+            suggestion(
+                "goal-0001", "goal", base, "You want to be leaner by summer.",
+                """{"phase":"cut","weekly_change_g":-454,"goal_weight_g":77111,"targets":{"every_day":{"energy_cal":2300000,"protein_mg":180000,"carbs_mg":215000,"fat_mg":80000,"fiber_mg":null},"training_day":null,"rest_day":null}}""",
+            ),
+        )
+        show()
+        waitFor("Start a new phase")
+        compose.onNodeWithText("Bulk → Cut").assertExists()
+        compose.onNodeWithText("2,750 → 2,300 kcal").assertExists()
+        compose.onNodeWithText("The maintain phase you planned", substring = true).assertExists()
+        compose.onNode(isRoot()).saveScreenshot("suggestions-phase")
+        tapFirst("Approve")
+        waitFor("Your new phase and its targets start today.")
+        assertEquals(Goal.Phase.CUT, runBlocking { store.read { inForce(GOAL, today) } }!!.data.phase)
+        assertEquals(2_300_000L, targetsToday().everyDay.energyCal)
+        waitFor("New phase")
     }
 }
