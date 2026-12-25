@@ -64,7 +64,7 @@ import java.time.temporal.ChronoUnit
 import java.util.UUID
 import kotlinx.serialization.json.Json
 
-private val LIFTING = setOf("exercise", "exercise_settings", "gym", "program", "active_program", "planned_workout", "workout")
+private val LIFTING = setOf("exercise", "exercise_settings", "gym", "program", "active_program", "planned_workout", "workout", "lighter_week")
 
 /** The app's sync against the real relay code. Run it with scripts/test_sync.sh; otherwise it is skipped. */
 @RunWith(RobolectricTestRunner::class)
@@ -126,7 +126,7 @@ class RealRelayTest {
     private fun lastProposal() = claude("list_proposals", "{}").getValue("proposals").jsonArray.first().jsonObject
 
     private fun proposeFood(name: String) {
-        val input = """{"change":{"type":"food_entry","name":"$name","brand":null,"amount":1,"unit":"bowl","weight_g":null,
+        val input = """{"change":{"type":"food_entry","name":"$name","brand":null,"is_estimate":true,"amount":1,"unit":"bowl","weight_g":null,
             "energy_kcal":521,"protein_g":31.3,"carbs_g":60,"fat_g":14,"fiber_g":null,"eaten_at":"${clock.toLocalDateTime().minusMinutes(5).toString().take(16)}"},
             "reason":"Made-up reason"}""".replace("\n", "")
         assertEquals("waiting", claude("propose_change", input).getValue("proposal").jsonObject.text("status"))
@@ -564,7 +564,8 @@ class RealRelayTest {
         assertSameAsPhone()
 
         assertTrue(store.approve(waiting.id, clock))
-        assertEquals("Made-up chili", (store.read { all(FOOD_ENTRY) } - before.toSet()).single().data.name)
+        val added = (store.read { all(FOOD_ENTRY) } - before.toSet()).single().data
+        assertEquals("Made-up chili" to "claude_estimate", added.name to added.source)
         assertTrue(sync.run())
         assertSameAsPhone()
         assertEquals("approved", lastProposal().text("status"))

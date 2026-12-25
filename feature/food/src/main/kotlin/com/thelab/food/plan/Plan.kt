@@ -85,7 +85,7 @@ internal fun Reader.planDays(from: LocalDate, to: LocalDate): List<PlanDay> {
 }
 
 internal fun PlanDay.withPlan(targetsShown: Boolean) =
-    DayFood(food.withPlanned(planned.flatMap { it.entries }), targets?.nutrients.takeIf { targetsShown }, targets?.type.takeIf { targetsShown })
+    DayFood(food.withPlanned(planned.flatMap { it.entries }), targets?.nutrients.takeIf { targetsShown }, targets?.type.takeIf { targetsShown }, targets?.shiftCal?.takeIf { targetsShown } ?: 0)
 
 /** What is left of the targets once the plan is eaten: calories, then macros. Without targets, what it adds up to. */
 internal fun DayFood.openText(): Pair<String, String> {

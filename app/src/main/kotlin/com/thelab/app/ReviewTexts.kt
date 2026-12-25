@@ -11,6 +11,7 @@ import com.thelab.core.data.WeekWeight
 import com.thelab.core.data.WeightUnit
 import com.thelab.core.ui.asName
 import com.thelab.core.ui.askClaudeText
+import com.thelab.core.ui.buildWithClaudeText
 import com.thelab.core.ui.inFull
 import com.thelab.core.ui.progressText
 import com.thelab.food.FoodFeature
@@ -28,6 +29,8 @@ import com.thelab.workouts.WorkoutsFeature
 import com.thelab.workouts.history.ESTIMATED_MAX_PART
 import com.thelab.workouts.history.WEEKLY_SETS_PART
 import com.thelab.workouts.library.label
+import com.thelab.workouts.setgoals.SET_GOALS_PART
+import com.thelab.workouts.setgoals.summary
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -42,6 +45,7 @@ internal class Shown(visibility: FeatureVisibility) {
     val weight = visibility.isShown(WeightFeature.id)
     val workouts = visibility.isShown(WorkoutsFeature.id)
     val weeklySets = visibility.isShown(WEEKLY_SETS_PART.id)
+    val setGoals = visibility.isShown(SET_GOALS_PART.id)
     val estimatedMax = visibility.isShown(ESTIMATED_MAX_PART.id)
     val habits = visibility.isShown(HabitsFeature.id)
     val strength = visibility.isShown(HabitsFeature.STRENGTH.id)
@@ -78,7 +82,7 @@ internal fun WeekFood.notes(targetsShown: Boolean): List<String> {
         "The real average may be higher. Some food has no value for: $missingValues.".takeIf { missingValues.isNotEmpty() },
         "Left out: ${days(average.daysMissing)} without anything logged.".takeIf { average.daysMissing > 0 },
         "Left out: ${days(average.daysPartial)} you marked as partial.".takeIf { average.daysPartial > 0 },
-        "Your target is the average of your training and rest days.".takeIf { targetsShown && targetsDiffer },
+        "Your target differed by day. This is the average of the same days.".takeIf { targetsShown && targetsDiffer },
         "Your targets changed this week, so there isn't one to compare with.".takeIf { targetsShown && targetsChanged },
     )
 }
@@ -101,6 +105,10 @@ internal fun WeekLifting.facts(estimatedMaxShown: Boolean): List<Fact> = listOfN
 /** Such as "Chest 12, Lats 10", most first. */
 internal fun WeekLifting.perMuscle(): String? = muscles.filterValues { it.main > 0 }.entries.sortedByDescending { it.value.main }
     .joinToString(", ") { (muscle, sets) -> "${muscle.label} ${sets.main}" }.ifEmpty { null }
+
+/** What was short of the owner's goals for weekly sets, or over them. A week without workouts gets no list of everything it missed. */
+internal fun WeekReview.setGoals(shown: Shown): String? =
+    if (shown.setGoals && lifting.workouts > 0) lifting.goals.summary(going = through < from.plusDays(6)) else null
 
 internal fun HabitWeek.fact(): Fact = Fact(
     habit.name,
@@ -138,7 +146,29 @@ internal fun WeekReview.highlights(shown: Shown): String = listOfNotNull(
 ).joinToString(" · ").replaceFirstChar(Char::uppercase)
 
 /** The review page for Claude, or `null` when the page has no numbers. */
-internal fun askAbout(review: WeekReview, today: LocalDate, shown: Shown): String? {
+internal fun askAbout(review: WeekReview, today: LocalDate, shown: Shown): String? =
+    numbers(review, today, shown)?.let { askClaudeText(*it.toTypedArray()) }
+
+/** Asks Claude to go through the week like a coach, with the numbers of [askAbout]. */
+internal fun askForCoaching(review: WeekReview, today: LocalDate, shown: Shown): String? {
+    val numbers = numbers(review, today, shown) ?: return null
+    val changeable = listOfNotNull("my targets".takeIf { shown.targets }, "my program".takeIf { shown.workouts }, "my habits".takeIf { shown.habits })
+    val to = when (changeable.size) {
+        0 -> ""
+        1 -> ", to ${changeable.single()}"
+        else -> ", to ${changeable.dropLast(1).joinToString(", ")} or ${changeable.last()}"
+    }
+    val request = listOfNotNull(
+        "Go through my week with me, like a coach.",
+        "Start with what went well and what stands out, in a few sentences. Compare it with the weeks before if you can see them.",
+        "Then suggest at most three changes for the week ahead$to, and ask me about each one.",
+        "One odd week is no reason to change anything, so tell me when it's best to carry on as I am.",
+        "The app already suggests new calories when my weight trend calls for it, so leave that to the app.".takeIf { shown.targets },
+    ).joinToString(" ")
+    return buildWithClaudeText(request, *numbers.toTypedArray())
+}
+
+private fun numbers(review: WeekReview, today: LocalDate, shown: Shown): List<String>? {
     if (review.isEmpty) return null
     val so = if (review.through == today) ", so far" else ""
     val lines = mutableListOf("My week from ${review.from.inFull()} to ${review.through.inFull()}$so. The app wrote this, so \"you\" is me.")
@@ -160,12 +190,12 @@ internal fun askAbout(review: WeekReview, today: LocalDate, shown: Shown): Strin
         section("Weight", *weight.facts(review.unit, today).map { it.text }.toTypedArray(), weight.plan(review.unit)?.takeIf { shown.targets })
     }
     if (shown.workouts) review.lifting.let { lifting ->
-        section("Lifting", *lifting.facts(shown.estimatedMax).map { it.text }.toTypedArray(), lifting.perMuscle()?.takeIf { shown.weeklySets }?.let { "Sets for each main muscle: $it" })
+        section("Lifting", *lifting.facts(shown.estimatedMax).map { it.text }.toTypedArray(), lifting.perMuscle()?.takeIf { shown.weeklySets }?.let { "Sets for each main muscle: $it" }, *review.setGoals(shown)?.lines().orEmpty().toTypedArray())
     }
     if (shown.habits && review.habits.isNotEmpty()) {
         section("Habits", *review.habits.map { week -> listOfNotNull(week.fact().run { "${label.asName(100)}: $value" }, week.note(shown.strength)).joinToString(" · ") }.toTypedArray())
     }
-    return askClaudeText(*lines.toTypedArray())
+    return lines
 }
 
 private fun days(count: Int) = if (count == 1) "1 day" else "$count days"

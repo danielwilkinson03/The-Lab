@@ -1,7 +1,9 @@
 package com.thelab.core.ui
 
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -53,11 +55,12 @@ fun AskClaudeButton(text: String?) {
  *
  * @param label says what gets made, such as "Build one with Claude".
  * @param text the request, made with [buildWithClaudeText]. `null` leaves the button out.
+ * @param startOpen shows the request right away, for when the owner already asked for it outside the app.
  */
 @Composable
-fun BuildWithClaudeButton(label: String, text: String?) {
+fun BuildWithClaudeButton(label: String, text: String?, startOpen: Boolean = false) {
     if (text == null || !isShown(ASK_CLAUDE_PART)) return
-    var open by rememberSaveable { mutableStateOf(false) }
+    var open by rememberSaveable { mutableStateOf(startOpen) }
     LabSecondaryButton(label, onClick = { open = true })
     if (!open) return
     ShareDialog(
@@ -80,21 +83,35 @@ private fun ShareDialog(title: String, hint: String, text: String, onClose: () -
                 Surface(color = MaterialTheme.colorScheme.surfaceContainerLowest, shape = MaterialTheme.shapes.medium) {
                     Text(text, Modifier.fillMaxWidth().padding(12.dp), style = MaterialTheme.typography.bodyMedium)
                 }
-                LabHint("To keep your chats out of AI training, turn off \"Help improve our AI models\" in Claude's settings.")
+                LabHint(KEEP_OUT_OF_TRAINING)
             }
         },
         confirmButton = {
             TextButton(onClick = {
                 onClose()
-                context.share(text)
+                context.shareWithApp(text)
             }) { Text("Share") }
         },
         dismissButton = { TextButton(onClick = onClose) { Text("Cancel") } },
     )
 }
 
-private fun Context.share(text: String) =
-    startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
+/** Belongs next to every button that shares something with Claude. */
+const val KEEP_OUT_OF_TRAINING = "To keep your chats out of AI training, turn off \"Help improve our AI models\" in Claude's settings."
+
+/**
+ * Opens Android's share sheet. Show the owner everything that is in it first.
+ *
+ * @param photo a JPEG of a `FileProvider`. Only the app that gets picked may read it.
+ */
+fun Context.shareWithApp(text: String, photo: Uri? = null) {
+    val share = Intent(Intent.ACTION_SEND).setType(if (photo == null) "text/plain" else "image/jpeg").putExtra(Intent.EXTRA_TEXT, text)
+    if (photo != null) {
+        share.putExtra(Intent.EXTRA_STREAM, photo).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        share.clipData = ClipData.newRawUri(null, photo)
+    }
+    startActivity(Intent.createChooser(share, null))
+}
 
 /** What goes to Claude: where the numbers come from, then [lines]. A `null` line is left out. */
 fun askClaudeText(vararg lines: String?): String =

@@ -5,8 +5,8 @@ import kotlin.math.abs
 import kotlin.math.roundToLong
 
 /*
- * Turning a phase and the calories burned into what to eat. A bulk eats more than it burns, a cut less. Nothing
- * here saves anything: the owner sees every change first and decides.
+ * Turning a phase and the calories burned into what to eat. A bulk eats more than it burns, a cut less. The sums
+ * save nothing. The weekly update is applied in feature/food, by itself or after a yes, as the owner chose.
  */
 
 /** The app never suggests eating less than this, however fast the cut. */
@@ -14,6 +14,12 @@ const val LEAST_CAL = 1_200_000L
 
 /** A difference smaller than this is within the error of the estimate, so it is not worth a change. */
 private const val WORTH_CHANGING_CAL = 50_000L
+
+/**
+ * A bigger change than this always waits for a yes. Real needs rarely move this much in a week, but days with half of the
+ * food logged look exactly like it, and must not cut the owner's food by themselves.
+ */
+private const val MOST_BY_ITSELF_CAL = 500_000L
 
 private const val PROTEIN_CAL_PER_G = 4_000L
 private const val CARBS_CAL_PER_G = 4_000L
@@ -110,6 +116,9 @@ fun Targets.trainingDaysAWeek(): Int? {
     return ((average - rest) * 7 / (training - rest).toDouble()).roundToLong().toInt().takeIf { it in 1..7 }
 }
 
+/** The same day with other calories. The macros move along, as they do for a weekly update. */
+internal fun Nutrients.withEnergy(energyCal: Long): Nutrients = copy(energyCal = energyCal).takingUp(energyCal - (this.energyCal ?: energyCal))
+
 private fun Nutrients.movedBy(change: Long): Nutrients {
     val energy = energyCal ?: return this
     return copy(energyCal = maxOf(LEAST_CAL, energy + change)).takingUp(maxOf(LEAST_CAL, energy + change) - energy)
@@ -143,7 +152,7 @@ val WEEKLY_TARGETS = Automation(
     id = "weekly-targets",
     label = "Weekly calorie update",
     description = "Once a week, moves your daily calories to fit what you really burn.",
-    modes = listOf(AutoMode.ASK, AutoMode.OFF),
+    usual = AutoMode.DO_IT,
 )
 
 /** Whether the targets need changing this week. */
@@ -162,27 +171,73 @@ sealed interface TargetCheck {
 
     data class OnTrack(val burned: Burned) : TargetCheck
 
-    /** @property atLeast true when the pace would need less food than [LEAST_CAL]. */
-    data class Update(val old: Targets, val new: Targets, val burned: Burned, val weeklyChangeG: Long, val atLeast: Boolean) : TargetCheck
+    /**
+     * @property atLeast true when the pace would need less food than [LEAST_CAL].
+     * @property waits why it needs a yes, or `null` when the app may apply it by itself.
+     */
+    data class Update(
+        val old: Targets,
+        val new: Targets,
+        val burned: Burned,
+        val weeklyChangeG: Long,
+        val atLeast: Boolean,
+        val waits: Waits?,
+    ) : TargetCheck
+
+    enum class Waits {
+        /** The owner wants to be asked. */
+        CHOSEN,
+
+        /** Large enough to be a gap in the food log. */
+        BIG,
+
+        /** The owner undid the last update, and still has the targets from before it. */
+        UNDONE,
+    }
 }
 
-/** Looks once a week, from the owner's first day of the week, at whether the targets still fit. Changes nothing. */
+/**
+ * Looks once a week, from the owner's first day of the week, at whether the targets still fit. Changes nothing.
+ *
+ * On [AutoMode.DO_IT] it goes by what was known on that first day, so targets that fit on Monday don't move by themselves
+ * on Thursday. Only when that was too little does it look again each day.
+ */
 fun Reader.checkTargets(today: LocalDate, weekStartsOn: WeekStart): TargetCheck {
-    if (modeOf(WEEKLY_TARGETS) == AutoMode.OFF) return TargetCheck.Off
+    val mode = modeOf(WEEKLY_TARGETS)
+    if (mode == AutoMode.OFF) return TargetCheck.Off
     val goal = inForce(GOAL, today)?.data ?: return TargetCheck.NotSetUp
     val old = inForce(TARGETS, today)?.data ?: return TargetCheck.NotSetUp
     val oldEnergy = old.everyDay.energyCal ?: return TargetCheck.NotSetUp
     val week = today.weekStart(weekStartsOn)
     if (old.effectiveFrom >= week) return TargetCheck.Later(week.plusWeeks(1))
 
-    val check = burned(today)
+    val check = (if (mode == AutoMode.DO_IT) burned(week).takeIf { it.estimate != null } else null) ?: burned(today)
     val burned = check.estimate ?: return TargetCheck.TooLittleData(check.weeks)
     val pace = goal.weeklyChangeG ?: usualPace(goal.phase, trendWeight(today))
     val wanted = energyFor(burned.perDayCal, pace)
     val energy = maxOf(LEAST_CAL, wanted)
     if (abs(energy - oldEnergy) < WORTH_CHANGING_CAL) return TargetCheck.OnTrack(burned)
-    return TargetCheck.Update(old, old.movedTo(energy, today), burned, pace, atLeast = wanted < LEAST_CAL)
+    val waits = when {
+        mode != AutoMode.DO_IT -> TargetCheck.Waits.CHOSEN
+        wentBackTo(old, today) -> TargetCheck.Waits.UNDONE
+        abs(energy - oldEnergy) > MOST_BY_ITSELF_CAL -> TargetCheck.Waits.BIG
+        else -> null
+    }
+    return TargetCheck.Update(old, old.movedTo(energy, today), burned, pace, atLeast = wanted < LEAST_CAL, waits)
 }
+
+/** True while [targets] are what the owner got back by undoing the last weekly update. */
+private fun Reader.wentBackTo(targets: Targets, today: LocalDate): Boolean {
+    val last = automaticChanges(today, 1, WEEKLY_TARGETS).firstOrNull()?.data ?: return false
+    return last.undoneAt != null && last.touched.any { change ->
+        change.kind == TARGETS.name && change.before != null &&
+            LabJson.decodeFromJsonElement(Targets.serializer(), change.before).copy(effectiveFrom = targets.effectiveFrom) == targets
+    }
+}
+
+/** This week's update that the app applied by itself, as long as it can be undone. */
+fun Reader.updatedByItself(today: LocalDate, weekStartsOn: WeekStart): PastChange? =
+    automaticChanges(today, 1, WEEKLY_TARGETS).firstOrNull { it.canUndo && it.data.byItself && it.data.day >= today.weekStart(weekStartsOn) }
 
 /** The latest trend weight, or the latest weigh-in when there is no trend yet. */
 fun Reader.trendWeight(today: LocalDate): Long? =
@@ -202,16 +257,23 @@ fun Goal.weeksLeft(weightG: Long): Long? {
     return if (left == 0L || (left > 0) != (pace > 0)) null else (left + pace - (if (pace > 0) 1 else -1)) / pace
 }
 
-/** Starts a phase and its targets together, on the same day. One planned for that day before is replaced. */
-fun Editor.startPhase(goal: Goal, targets: Targets, today: LocalDate) {
-    require(goal.effectiveFrom == targets.effectiveFrom) { "a phase and its targets start on the same day" }
-    if (goal.effectiveFrom > today) cancelPhase(goal.effectiveFrom, today)
+/**
+ * Starts a phase and its targets together, on the same day. One planned for that day before is replaced.
+ *
+ * @param programId the lifting program to follow from then on, or `null` to leave that alone.
+ * @param replaces the day of a planned phase that this one is a change of. It goes, even when the new one starts on another day.
+ */
+fun Editor.startPhase(goal: Goal, targets: Targets, today: LocalDate, programId: String? = null, replaces: LocalDate? = null) {
+    val day = goal.effectiveFrom
+    require(day == targets.effectiveFrom) { "a phase and its targets start on the same day" }
+    if (replaces != null && replaces > today) cancelPhase(replaces, today)
+    if (day > today) cancelPhase(day, today)
     addVersion(GOAL, goal)
     addVersion(TARGETS, targets)
+    if (programId != null) if (day > today) addVersion(ACTIVE_PROGRAM, ActiveProgram(day, programId)) else follow(programId, today)
 }
 
-/** Drops a phase that hasn't started, with the targets planned for the same day. */
+/** Drops a phase that hasn't started, with the targets and the program planned for the same day. */
 fun Editor.cancelPhase(day: LocalDate, today: LocalDate) {
-    between(GOAL, day, day).forEach { cancelPlanned(GOAL, it.id, today) }
-    between(TARGETS, day, day).forEach { cancelPlanned(TARGETS, it.id, today) }
+    for (kind in listOf(GOAL, TARGETS, ACTIVE_PROGRAM)) between(kind, day, day).forEach { cancelPlanned(kind, it.id, today) }
 }

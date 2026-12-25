@@ -20,12 +20,14 @@ internal fun askAbout(page: TargetsPage, today: LocalDate): String? {
     if (targets != null) {
         lines += "${if (targets.differByDay) "Targets for an average day" else "Daily targets"} since ${targets.effectiveFrom.text(today)}: ${targets.everyDay.text()}"
         lines += targets.extras()
+        for (day in page.weeks.flatMap { it.open }) shiftText(day.shiftCal)?.let { lines += "${day.day.inFull()}: ${kcal(day.energyCal!!)}. $it" }
     }
     when (val check = page.check) {
         is TargetCheck.Update -> lines += "This week's update suggests, but I haven't accepted: ${check.new.everyDay.text()}. ${check.reason()}"
         is TargetCheck.OnTrack -> lines += "This week's update: $ON_TRACK"
         is TargetCheck.TooLittleData -> lines += "This week's update: $TOO_LITTLE_DATA"
-        is TargetCheck.Later, TargetCheck.NotSetUp, TargetCheck.Off -> Unit
+        is TargetCheck.Later -> page.updated?.let { lines += "This week's update, applied by itself on ${it.data.day.text(today)}: ${it.data.title}. ${it.data.why}" }
+        TargetCheck.NotSetUp, TargetCheck.Off -> Unit
     }
     val estimate = page.burned.estimate
     if (estimate == null) lines += "Calories burned: Not enough data yet" else {

@@ -3,7 +3,7 @@
 
 Usage: week_check.py <app.apk> <folder for pictures>
 phone_check.py looks at each feature on an empty phone. This looks at what only shows with time and a full history:
-restoring a big backup, how fast screens open, midnight, targets that differ by day, a whole workout, the weekly
+restoring a big backup, how fast screens open, midnight, targets that differ by day and update themselves, a whole workout, the weekly
 review, automatic backups, and the app being closed right after a tap. At the end it compares every restored record with the phone's.
 This erases The Lab from that phone first, so it refuses real ones.
 """
@@ -13,6 +13,7 @@ import hashlib
 import json
 import pathlib
 import re
+import sqlite3
 import sys
 import tempfile
 import time
@@ -210,14 +211,35 @@ def copies():
     return sorted((name for name in names if name.startswith("copy-")), key=lambda name: int(name.split("-")[1]))
 
 
+def all_backed_up():
+    """Asks the app's own database, the way AutoBackup does, whether anything was logged after the newest automatic backup."""
+    with tempfile.TemporaryDirectory() as folder:
+        for name in adb("shell", f"ls {DATA}/databases").split():
+            if name.startswith("the-lab.db"):
+                adb("pull", f"{DATA}/databases/{name}", f"{folder}/{name}", check=False)
+        connection = sqlite3.connect(f"{folder}/the-lab.db")
+        try:
+            newest = connection.execute("SELECT CAST(value AS INTEGER) FROM state WHERE name = 'auto_backup_rev'").fetchone()
+            # The list of automatic changes doesn't make the app save a backup either.
+            left_out = ", ".join(f"'{kind}'" for kind in (*ESTIMATES, "automatic_change"))
+            changed = connection.execute(f"SELECT COUNT(*) FROM records WHERE rev > ? AND kind NOT IN ({left_out})", newest or (0,))
+            return changed.fetchone() == (0,)
+        except sqlite3.DatabaseError:
+            return False  # Copied in the middle of a save. The next look gets a whole one.
+        finally:
+            connection.close()
+
+
 def back_up():
-    """Has Android run the automatic backup now, and waits until everything logged so far is in it."""
-    before = copies()
+    """
+    Has Android run the automatic backup now, and waits until everything logged so far is in it. The app may have saved a
+    copy by itself moments ago, because it does when the last one is a day old. Then there is nothing left to save.
+    """
     adb("shell", "cmd", "jobscheduler", "run", "-f", PACKAGE, "4201")
     deadline = time.time() + 60
-    while copies() == before:
+    while not all_backed_up():
         if time.time() > deadline:
-            raise SystemExit(f"FAILED: the automatic backup didn't run. On the phone: {before}")
+            raise SystemExit(f"FAILED: the automatic backup didn't run. On the phone: {copies()}")
         time.sleep(0.5)
 
 
@@ -351,6 +373,8 @@ def main(apk, folder):
     adb("shell", "cmd", "statusbar", "expand-notifications")
     wait_for("the usual breakfast comes up", lowest("Your usual breakfast"))
     picture("usual-meal-notification")
+    if not lowest("Log it")(screen()):  # Folded.
+        tap(wait_for("the notification can be unfolded", described("Expand")))
     tap(wait_for("it can be logged", lowest("Log it")))
     wait_for("breakfast is logged from the notification", has("Logged Overnight oats"))
     picture("usual-meal-logged")
@@ -378,10 +402,11 @@ def main(apk, folder):
     picture("training-and-rest-days-average")
     type_keys(["Save"])
     wait_for("the targets are saved", highest_is("Targets"))
-    # The food log is still scrolled down to its targets card, which hides its title.
+    # The food log is still scrolled down to its targets card, which hides its title and the kind of day.
     tap(lowest("Food")(screen()))
-    wait_for("the food log is back", has("Rest day targets"))
+    wait_for("the food log is back", lowest("Add food"))
     scroll_to("top")
+    wait_for("the food log says it is a rest day", has("Rest day targets"))
     open_tab("Food", has("2,600"))
     tap(lowest("Today")(screen()))
     wait_for("Friday starts as a rest day", has("2,600 kcal left"))
@@ -407,6 +432,13 @@ def main(apk, folder):
     open_app()
     open_tab("Food", has("640"))
     print("OK: food stays logged when the app is stopped right after")
+    # Over a year of meals to choose from, and nothing may be saved by looking.
+    tap(wait_for("the day can be finished", lowest("Finish my day")))
+    wait_for("a dinner is suggested", has("kcal left after this"))
+    picture("finish-my-day")
+    tap(wait_for("the back button is visible", described("Back")))
+    wait_for("the Food tab is back", has("640"))
+    print("OK: a dinner that fits what's left is suggested")
     # And closed with a number half typed. Nothing may be logged.
     quick_add("99")
     stop_dead()
@@ -424,26 +456,74 @@ def main(apk, folder):
     adb("shell", "am", "force-stop", PACKAGE)
     open_app()
     wait_for("Today opens", highest_is("Today"))
+    # The first update after the phase started. Nobody taps anything for it.
+    scroll_down_to("the weekly update was applied by itself", has("Daily calories from 2,829 kcal to"))
     picture("monday-today")
+    scroll_to("top")
     open_tab("Workouts", has("Full body"))
     picture("monday-workouts")
-    tap(lowest("Today")(screen()))
-    tap(scroll_down_to("the weekly review is visible", lowest("Weekly review")))
+
+    # At nine the app says that the week is ready, even while it is closed. Its button goes straight to the request to Claude.
+    adb("shell", "pm", "grant", PACKAGE, "android.permission.POST_NOTIFICATIONS")
+    adb("shell", "input", "keyevent", "KEYCODE_HOME")
+    time.sleep(2)
+    adb("shell", "am", "kill", PACKAGE)
+    # Half an hour later than that, it's too late to bring up the usual breakfast, so the news is alone in the list.
+    set_clock(monday, "09:30")
+    adb("shell", "cmd", "statusbar", "expand-notifications")
+    wait_for("the week is ready", lowest("Your week is ready"))
+    picture("week-ready")
+    if not lowest("Review with Claude")(screen()):  # Folded.
+        tap(wait_for("the notification can be unfolded", described("Expand")))
+    tap(wait_for("Claude can review it", lowest("Review with Claude")))
+    wait_for("the request shows before anything is shared", has("like a coach"))
+    picture("review-with-claude")
+    tap(wait_for("it can be left", lowest("Cancel")))
+    if any("channel=week_ready" in line for line in adb("shell", "dumpsys", "notification", "--noredact").splitlines() if "NotificationRecord(" in line):
+        raise SystemExit("FAILED: the news stays after the review was opened")
+    print("OK: with the app closed, the news that the week is ready came and led to the review")
     wait_for("it shows last week", has("Last week"))
     wait_for("it has last week's numbers", has("Calories"))
     picture("review")
     scroll_to("bottom")
     picture("review-bottom")
     tap(wait_for("the Today tab is visible", lowest("Today")))
+    wait_for("Today opens", highest_is("Today"))
+    tap(scroll_down_to("the patterns card is visible", lowest("What works for me")))
+    wait_for("the patterns of a long history are worked out", has("Better workouts"))
+    picture("patterns")
+    tap(wait_for("the Today tab is visible", lowest("Today")))
     open_tab("Weight", has("Estimated from your weigh-ins"))
     picture("monday-weight")
     open_tab("Food", described("Day before"))
     tap(scroll_down_to("the targets card is visible", has("Bulk")))
     wait_for("the targets open", highest_is("Targets"))
+    scroll_down_to("the update can be undone", lowest("Undo"))
     picture("monday-targets")
-
+    tap(lowest("Undo")(screen()))
+    wait_for("the targets are back", has("Your targets were set this week."))
+    scroll_to("top")
+    print("OK: the targets update themselves once a week, and that can be undone")
+    # A dinner out on Saturday, which the five days before it save for.
+    tap(scroll_down_to("a big day can be planned", lowest("Plan a big day")))
+    wait_for("the page for a big day opens", highest_is("Save for a big day"))
+    picture("big-day")
+    scroll_down_to("the week keeps its total", has("No change"))
+    picture("big-day-week")
+    type_keys(["Save"])
+    scroll_down_to("the big day is planned", lowest("Change it"))
+    picture("big-day-planned")
+    scroll_to("top")
     tap(wait_for("the back button is visible", described("Back")))
     wait_for("the Food tab is back", lowest("Add food"))
+    tap(lowest("Today")(screen()))
+    wait_for("Today opens", has("kcal left"))
+    scroll_to("top")
+    scroll_down_to("Today saves for the big day", has("150 kcal less than usual"))
+    scroll_down_to("Today has less to eat", has("2,450 kcal left"))
+    picture("big-day-today")
+    print("OK: a big day takes a little from the days before it")
+    open_tab("Food", lowest("Add food"))
     quick_add("310")
     type_keys(["Log"])
     wait_for("the food is logged", lowest("Done"))

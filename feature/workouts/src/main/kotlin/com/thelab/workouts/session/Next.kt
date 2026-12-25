@@ -71,7 +71,7 @@ internal fun workoutNextSteps(navigator: Navigator, now: ZonedDateTime): NextSte
     val step = NextStep(
         id = "workout-${next.id}",
         title = next.name,
-        details = listOfNotNull(next.contents(), if (time.learned) time.at.usuallyAround() else null),
+        details = listOfNotNull(next.contents(), if (day.lighter) "A lighter week, with half the sets" else null, if (time.learned) time.at.usuallyAround() else null),
         action = "Start ${next.name}",
         // Planned for today, so it is on offer all day once nothing else fits better.
         fit = if (onFixedDays) maxOf(time.fit, STILL_TO_DO) else time.fit,

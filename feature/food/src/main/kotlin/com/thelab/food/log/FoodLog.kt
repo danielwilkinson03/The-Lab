@@ -60,6 +60,13 @@ class FoodLog(private val store: LabStore, private val lookUp: suspend (String) 
         ids to LastChange(text) { ids.forEach { delete(kind, it) } }
     }
 
+    /** Lets the owner take back a suggestion of Claude's that was just approved. Approving saves the [entry] itself. */
+    fun approved(proposalId: String, entry: FoodEntry) {
+        // The id that docs/SYNC_FORMAT.md gives it.
+        val id = "proposal-$proposalId"
+        lastChange = LastChange("Added ${entry.name}") { if (get(FOOD_ENTRY, id) != null) delete(FOOD_ENTRY, id) }
+    }
+
     /** Turns [planned] food into what was eaten, all in one save. Each keeps its planned time, or gets the time [at]. */
     fun logPlanned(planned: List<Record<FoodEntry>>, at: LogTime?) = save<Unit>("plan ${planned.map { it.id }}", {}) {
         // Another screen may have logged or removed some of it a moment ago.
