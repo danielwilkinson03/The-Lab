@@ -144,6 +144,20 @@ def described(label):
     return lambda _: lowest(label)(screen("content-desc"))
 
 
+def tap_in_notification(description, title, button):
+    """Android folds notifications, and puts those of one app in a group that is folded too. This unfolds what it takes."""
+    for _ in range(4):
+        news = wait_for(f"{description}: the notification is there", has(title))
+        if lowest(button)(screen()):
+            break
+        # Every notification has the same arrow, so this takes the one closest to the right title.
+        arrows = [item for item in screen("content-desc") if item[0] == "Expand"]
+        if arrows:
+            tap(min(arrows, key=lambda item: abs(item[2] - news[2])))
+        time.sleep(1.5)
+    tap(wait_for(description, lowest(button)))
+
+
 def set_clock(day, clock):
     """[clock] is hours, minutes and seconds."""
     adb("shell", "date", f"{day:%m%d}{clock[:2]}{clock[3:5]}{day:%Y}.{clock[6:] or '00'}")
@@ -330,11 +344,14 @@ def main(apk, folder):
     adb("shell", "am", "force-stop", PACKAGE)
     keep_day(THURSDAY, "07:35")
     open_app()
-    # It is 7:30. The made-up history has a weigh-in at 7:10 and breakfast after 8 on every day.
+    # It is 7:30. The made-up history has a weigh-in and a stretch at 7:10, and breakfast after 8.
     wait_for("Today suggests to weigh in", has("Usually around 7:15 AM"))
     picture("today-after-restore")
     time.sleep(1)  # A suggestion that just appeared ignores taps for a moment.
     tap(wait_for("a suggestion can be put off", lowest("Not now")))
+    wait_for("the habit that is usually done now is next", has("Check off"))
+    time.sleep(1)
+    tap(wait_for("it can be put off too", lowest("Not now")))
     wait_for("the usual breakfast is next", has("Your usual breakfast"))
     picture("today-next-breakfast")
     print("OK: Today suggests what is usually done at this time")
@@ -427,15 +444,13 @@ def main(apk, folder):
     adb("shell", "cmd", "statusbar", "expand-notifications")
     wait_for("the usual breakfast comes up", lowest("Your usual breakfast"))
     picture("usual-meal-notification")
-    if not lowest("Log it")(screen()):  # Folded.
-        tap(wait_for("the notification can be unfolded", described("Expand")))
-    tap(wait_for("it can be logged", lowest("Log it")))
+    tap_in_notification("it can be logged", "Your usual breakfast", "Log it")
     wait_for("breakfast is logged from the notification", has("Logged Overnight oats"))
     picture("usual-meal-logged")
     adb("shell", "cmd", "statusbar", "collapse")
     wait_for("the food log has it", has("Overnight oats"))
     adb("shell", "cmd", "statusbar", "expand-notifications")
-    tap(wait_for("it can be undone", lowest("Undo")))
+    tap_in_notification("it can be undone", "Logged Overnight oats", "Undo")
     wait_for("the notification leaves", lambda found: not has("Logged Overnight oats")(found))
     adb("shell", "cmd", "statusbar", "collapse")
     wait_for("Friday is empty again", has("Copy everything from yesterday"))
@@ -522,19 +537,19 @@ def main(apk, folder):
     adb("shell", "input", "keyevent", "KEYCODE_HOME")
     time.sleep(2)
     adb("shell", "am", "kill", PACKAGE)
-    # Half an hour later than that, it's too late to bring up the usual breakfast, so the news is alone in the list.
+    # Half an hour later than that, it's too late to bring up the usual breakfast, so only a habit's reminder is beside the news.
     set_clock(monday, "09:30")
     adb("shell", "cmd", "statusbar", "expand-notifications")
     wait_for("the week is ready", lowest("Your week is ready"))
     picture("week-ready")
-    if not lowest("Review with Claude")(screen()):  # Folded.
-        tap(wait_for("the notification can be unfolded", described("Expand")))
-    tap(wait_for("Claude can review it", lowest("Review with Claude")))
+    tap_in_notification("Claude can review it", "Your week is ready", "Review with Claude")
     wait_for("the request shows before anything is shared", has("like a coach"))
     picture("review-with-claude")
     tap(wait_for("it can be left", lowest("Cancel")))
-    if any("channel=week_ready" in line for line in adb("shell", "dumpsys", "notification", "--noredact").splitlines() if "NotificationRecord(" in line):
-        raise SystemExit("FAILED: the news stays after the review was opened")
+    # By its number, WEEK_READY_ID: Android's own group around several notifications can carry the same channel.
+    left = [line.strip() for line in adb("shell", "dumpsys", "notification", "--noredact").splitlines() if "NotificationRecord(" in line and PACKAGE in line]
+    if any(" id=30 " in line for line in left):
+        raise SystemExit("FAILED: the news stays after the review was opened:\n" + "\n".join(left))
     print("OK: with the app closed, the news that the week is ready came and led to the review")
     wait_for("it shows last week", has("Last week"))
     wait_for("it has last week's numbers", has("Calories"))
@@ -625,7 +640,7 @@ def main(apk, folder):
     tap(wait_for("the old workout can be opened", lowest("Continue workout")))
     tap(scroll_down_to("it can be finished", lowest("Finish workout")))
     tap(wait_for("the finish page opens", lowest("Finish")))
-    wait_for("the break was noticed", lowest("Welcome back"))
+    scroll_down_to("the break was noticed", lowest("Welcome back"))
     picture("welcome-back")
     tap(scroll_down_to("lighter weights are offered", lowest("Ease back in")))
     wait_for("the way back has started", lowest("Easing back in"))
