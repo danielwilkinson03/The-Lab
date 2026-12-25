@@ -143,14 +143,21 @@ def scroll_to(end):
 
 
 def scroll_down_to(description, condition):
-    """Scrolls down in small steps until [condition] finds something, and returns it."""
-    for _ in range(10):
-        found = condition(screen())
+    """Scrolls down in small steps until [condition] finds something, and returns it. Goes on until the page ends."""
+    before, unmoved = None, 0
+    for _ in range(40):
+        now = screen()
+        found = condition(now)
         if found:
             return found
+        # Three times, because a single swipe can get lost.
+        unmoved = unmoved + 1 if now and now == before else 0
+        if unmoved == 3:
+            break
+        before = now
         adb("shell", "input", "swipe", "500", "1300", "500", "600", "300")
         time.sleep(1)
-    return wait_for(description, condition, seconds=5)
+    return wait_for(description, condition, seconds=20)
 
 
 def hide_keyboard():
@@ -707,7 +714,8 @@ def main(apk, folder):
         tap(wait_for("the weekly update, the first on the page, can be turned off", highest("Off")))
         save_picture(pictures / "phone-automatic.png")
         tap(wait_for("the back button is visible", described("Back")))
-        wait_for("Settings is underneath", lowest("Weight unit"))  # still scrolled down, so its title is out of sight
+        # Still scrolled down to where the page was opened, so the title of Settings is out of sight.
+        wait_for("Settings is underneath", lambda found: lowest("Automatic changes")(found) and not has("Weekly calorie update")(found))
         print("OK: an automatic change can be turned off")
 
     def widget_steps():
@@ -732,10 +740,17 @@ def main(apk, folder):
         """Holds the app's icon like a person, uses what it offers, and taps the Scan button in Quick Settings."""
         def hold_icon():
             adb("shell", "input", "keyevent", "KEYCODE_HOME")
+
+            def swipe_up_to_icon(found):
+                """A slow phone can still be on its way to the Home Screen and miss a swipe, so this swipes until it works."""
+                icon = highest("The Lab")(found)
+                if not icon:
+                    adb("shell", "input", "swipe", "640", "2300", "640", "600", "250")
+                    time.sleep(2)
+                return icon
+
             time.sleep(1)
-            adb("shell", "input", "swipe", "640", "2300", "640", "600", "250")
-            time.sleep(1)
-            icon = wait_for("the app's icon is in the list of apps", highest("The Lab"))
+            icon = wait_for("the app's icon is in the list of apps", swipe_up_to_icon)
             adb("shell", "input", "swipe", *[str(icon[1]), str(icon[2] - 60)] * 2, "1200")
             wait_for("holding the icon offers all three", lambda found: all(lowest(label)(found) for label in ("Scan food", "Weigh in", "Start workout")))
 
