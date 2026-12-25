@@ -6,6 +6,7 @@ import com.thelab.core.data.PlannedSet
 import com.thelab.core.data.Program
 import com.thelab.core.data.Reader
 import com.thelab.core.data.Routine
+import com.thelab.core.data.SetGoals
 import com.thelab.core.data.SetType
 import com.thelab.core.data.WORKOUT
 import com.thelab.core.data.doneSets
@@ -40,16 +41,27 @@ internal fun Program.timesAWeek(routine: Routine, workoutsAWeek: Int?): Int = wh
 internal fun shareOf(extra: Int, place: Int, times: Int): Int =
     if (place >= times) 0 else extra.sign * ((abs(extra) + times - 1 - place) / times)
 
-/** The routine as it is done in a workout that starts [at]: the program's sets, with what the app changed. */
-internal fun Reader.withExtraSets(programId: String, routine: Routine, at: OffsetDateTime): Routine {
-    val day = at.toLocalDate()
-    val goals = setGoals(day)?.takeIf { it.extraSets.isNotEmpty() } ?: return routine
-    val program = programs(day).firstOrNull { it.data.programId == programId }?.data ?: return routine
-    val place = between(WORKOUT, day.weekStart(preferences().weekStartsOn), day).map { it.data }
-        .count { it.programId == programId && it.routineId == routine.id && it.at.toInstant() < at.toInstant() && it.doneSets.isNotEmpty() }
-    val times = program.timesAWeek(routine, goals.workoutsAWeek)
-    return routine.copy(exercises = routine.exercises.map { it.withMoreSets(shareOf(goals.extraSets.of(it), place, times)) })
+/** What the app adds to or takes from each exercise of [routine], by its id, in the workout at [place] of the week. */
+internal fun Program.extraSetsAt(place: Int, routine: Routine, goals: SetGoals?): Map<String, Int> {
+    val extra = goals?.extraSets?.ifEmpty { null } ?: return emptyMap()
+    val times = timesAWeek(routine, goals.workoutsAWeek)
+    return routine.exercises.associate { it.id to shareOf(extra.of(it), place, times) }.filterValues { it != 0 }
 }
+
+/** The same for a workout of the program that starts [at]. */
+internal fun Reader.extraSetsAt(at: OffsetDateTime, programId: String, routineId: String): Map<String, Int> {
+    val day = at.toLocalDate()
+    val goals = setGoals(day)?.takeIf { it.extraSets.isNotEmpty() } ?: return emptyMap()
+    val program = programs(day).firstOrNull { it.data.programId == programId }?.data
+    val routine = program?.routines?.firstOrNull { it.id == routineId } ?: return emptyMap()
+    val place = between(WORKOUT, day.weekStart(preferences().weekStartsOn), day).map { it.data }
+        .count { it.programId == programId && it.routineId == routineId && it.at.toInstant() < at.toInstant() && it.doneSets.isNotEmpty() }
+    return program.extraSetsAt(place, routine, goals)
+}
+
+/** With what the app adds or takes away, by the id in the program. A copy that moved to another day still knows that id. */
+internal fun List<PlannedExercise>.withMoreSets(counts: Map<String, Int>): List<PlannedExercise> =
+    map { it.withMoreSets(counts[it.planId ?: it.id] ?: 0) }
 
 /** Where the set that is added or taken away is one of several that are the same. So a top set always stays the only one. */
 internal val PlannedExercise.canChangeSets: Boolean

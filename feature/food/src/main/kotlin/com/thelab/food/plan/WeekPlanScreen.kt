@@ -36,7 +36,9 @@ import com.thelab.food.log.total
 import com.thelab.food.log.totalLines
 import com.thelab.food.log.watch
 import com.thelab.food.targets.TARGETS_PART
+import com.thelab.food.targets.inBrackets
 import com.thelab.food.targets.label
+import com.thelab.food.targets.shiftText
 import java.time.LocalDate
 import java.time.ZonedDateTime
 
@@ -76,6 +78,7 @@ private fun DayCard(day: PlanDay, name: String, targetsShown: Boolean, onClick: 
     LabCard(title = name, onClick = onClick) {
         val withPlan = day.withPlan(targetsShown)
         withPlan.type?.let { LabHint(it.label.replaceFirstChar(Char::uppercase)) }
+        shiftText(withPlan.shiftCal)?.let { LabHint(it) }
         if (day.food.entries > 0) Line("Already logged", day.food.totals.kcalText())
         day.planned.forEach { meal ->
             Line("${hourName(meal.hour)}  ${meal.entries.joinToString(", ") { it.name }}", meal.entries.map { it.nutrients }.total().kcalText())
@@ -103,7 +106,7 @@ internal fun askAboutPlan(days: List<PlanDay>, targetsShown: Boolean): String = 
     "My meal plan. None of the planned food has been eaten yet.",
     *days.flatMap { day ->
         val withPlan = day.withPlan(targetsShown)
-        val type = withPlan.type?.let { " (${it.label})" }.orEmpty()
+        val type = day.targets?.takeIf { targetsShown }?.inBrackets().orEmpty()
         listOf("", "${day.day.inFull()}$type") + when {
             day.isEmpty -> listOf("Nothing planned yet.")
             else -> listOfNotNull(day.food.totals.takeIf { day.food.entries > 0 }?.let { "Already logged: ${it.kcalText()}" }) +

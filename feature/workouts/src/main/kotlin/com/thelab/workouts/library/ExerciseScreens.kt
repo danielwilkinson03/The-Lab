@@ -120,7 +120,7 @@ internal fun ExerciseInfoScreen(key: ExerciseInfo, navigator: Navigator) {
         NoteCard(info.settings.note) { note ->
             save({}) { changeSettings(id) { copy(note = note) } }
         }
-        RestCard(info.settings.restS) { seconds ->
+        RestCard(id, info.settings.restS) { seconds ->
             save({}) { changeSettings(id) { copy(restS = seconds) } }
         }
         AdviceCard(id, exercise.exercise.tracking, info.settings, info.unit, navigator) { save({}, it) }

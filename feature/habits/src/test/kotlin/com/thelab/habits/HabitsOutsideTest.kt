@@ -27,6 +27,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.thelab.core.FeatureVisibility
+import com.thelab.core.data.AutoMode
 import com.thelab.core.data.AutoTick
 import com.thelab.core.data.Editor
 import com.thelab.core.data.HABIT_CHECK
@@ -34,12 +35,16 @@ import com.thelab.core.data.HABIT_COUNT
 import com.thelab.core.data.Habit
 import com.thelab.core.data.HabitGoal
 import com.thelab.core.data.LabStore
+import com.thelab.core.data.REMINDER_TIMES
 import com.thelab.core.data.WEIGH_IN
 import com.thelab.core.data.WeighIn
+import com.thelab.core.data.automaticChanges
+import com.thelab.core.data.habitReminders
 import com.thelab.core.data.saveHabit
 import com.thelab.core.data.setHabitAmount
 import com.thelab.core.data.setHabitDone
 import com.thelab.core.data.setHabitReminder
+import com.thelab.core.data.setMode
 import com.thelab.core.ui.LabTheme
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
@@ -60,6 +65,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.ZonedDateTime
 
 /** Reminders and the widget on made-up habits at a made-up time. No screen of the app is open in any of these. */
@@ -320,6 +326,72 @@ class HabitsOutsideTest {
         SQLiteDatabase.openDatabase(app.getDatabasePath("the-lab.db").path, null, SQLiteDatabase.OPEN_READWRITE).use { it.execSQL("ALTER TABLE away RENAME TO records") }
         update(at("08:30"))
         assertEquals(listOf("Stretch"), titles())
+    }
+
+    private val mornings = List(6) { "07:00" }
+    private fun reminderTime() = runBlocking { store.read { habitReminders() } }[stretch.habitId]
+    private fun choose(mode: AutoMode) = edit { setMode(REMINDER_TIMES, mode) }
+
+    private fun usedAt(times: List<String>, reminder: String = "21:00") {
+        edit { saveHabit(stretch) }
+        runBlocking { app.usedAt(stretch.habitId, reminder, times, today) }
+    }
+
+    @Test
+    fun aReminderOnlyMovesByItselfWhenAllowed() {
+        usedAt(mornings)
+        for (mode in listOf(null, AutoMode.ASK, AutoMode.OFF)) {
+            mode?.let(::choose)
+            update(at("05:00"))
+            assertEquals(LocalTime.of(21, 0), reminderTime())
+        }
+        choose(AutoMode.DO_IT)
+        update(at("05:00"))
+        assertEquals(LocalTime.of(7, 0), reminderTime())
+        assertEquals("the alarm follows at once", at("07:00").toInstant().toEpochMilli(), nextReminder()!!.triggerAtMs)
+        val change = runBlocking { store.read { automaticChanges(today, 5) } }.single()
+        assertEquals("Stretch reminder from 9:00 PM to 7:00 AM", change.data.title)
+        assertEquals("You usually do it around 7:00 AM: 6 of the last 6 times.", change.data.why)
+        assertTrue(change.canUndo)
+        val rev = runBlocking { store.read { rev } }
+        update(at("05:01"))
+        assertEquals("and that was all", rev, runBlocking { store.read { rev } })
+        update(at("07:00"))
+        assertEquals(listOf("Stretch"), titles())
+    }
+
+    @Test
+    fun movingAReminderNeverCostsTodaysOne() {
+        usedAt(mornings)
+        choose(AutoMode.DO_IT)
+        update(at("12:00"))
+        assertEquals("7:00 is over, so it waits", LocalTime.of(21, 0), reminderTime())
+        update(at("21:00"))
+        assertEquals("today's still came", listOf("Stretch"), titles())
+        assertEquals("then it moved", LocalTime.of(7, 0), reminderTime())
+        update(at("21:01"))
+        assertEquals("and what is on screen stays", listOf("Stretch"), titles())
+        assertEquals(at("07:00", today.plusDays(1)).toInstant().toEpochMilli(), nextReminder()!!.triggerAtMs)
+    }
+
+    @Test
+    fun aTripToAnotherTimeZoneDoesNotMoveReminders() {
+        usedAt(List(6) { "21:00" })
+        choose(AutoMode.DO_IT)
+        update(at("05:00"))
+        for (hour in listOf(5, 6)) {
+            update(at("0$hour:30", zone = ZoneOffset.ofHours(at("05:00").offset.totalSeconds / 3600 - 6)))
+            assertEquals(LocalTime.of(21, 0), reminderTime())
+        }
+    }
+
+    @Test
+    fun hiddenRemindersStayWhereTheyAre() {
+        usedAt(mornings)
+        choose(AutoMode.DO_IT)
+        FeatureVisibility.load(app).setShown(HabitsFeature.REMINDERS.id, false)
+        update(at("05:00"))
+        assertEquals(LocalTime.of(21, 0), reminderTime())
     }
 
     /** Draws the widget the way a Home Screen would. */

@@ -2,6 +2,8 @@ package com.thelab.food.log
 
 import com.thelab.core.data.FoodEntry
 import com.thelab.core.data.Record
+import com.thelab.food.plan.PlannedMeal
+import com.thelab.food.plan.isAround
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalTime
@@ -29,7 +31,7 @@ data class Meal(val entries: List<FoodEntry>) {
 val FoodEntry.foodKey get() = foodId ?: "$source|${name.trim().lowercase()}|${brand?.trim()?.lowercase().orEmpty()}"
 
 /** Numbers typed in without a name say nothing about what was eaten. */
-private val FoodEntry.isNamed get() = source != QUICK_ADD || name != QUICK_ADD_NAME
+internal val FoodEntry.isNamed get() = source != QUICK_ADD || name != QUICK_ADD_NAME
 
 fun mealsIn(entries: List<FoodEntry>): List<Meal> = entries.groupBy { it.day }.values.flatMap { day ->
     val meals = mutableListOf<MutableList<FoodEntry>>()
@@ -75,6 +77,19 @@ fun usualMeals(history: List<FoodEntry>, today: LocalDate, time: LocalTime, limi
     }
 }
 
+/** When [meal] or one like it was eaten around [time], on each day it was. */
+fun timesOf(meal: Meal, history: List<FoodEntry>, time: LocalTime): Map<LocalDate, LocalTime> =
+    mealsIn(history).filter { it.entries.first().isAround(time) && meal.alike(it) >= ALIKE }.associate { it.day to it.entries.first().at.toLocalTime() }
+
+/**
+ * Whether this usual meal is worth offering at [now]: none of it is in [eaten], and nothing in [planned] takes its place.
+ * Eaten a little early still counts, so this looks around the meal's usual time as well as around now.
+ */
+fun Meal.isStillOpen(now: LocalTime, eaten: List<FoodEntry>, planned: List<PlannedMeal>): Boolean {
+    val times = listOf(now, entries.first().at.toLocalTime())
+    return eaten.none { it.foodKey in foods && times.any(it::isAround) } && planned.none { times.any(it::isAround) }
+}
+
 /**
  * The meals of an ordinary day in the order they are eaten, for planning one ahead. At most one for each time of day,
  * and none that is rare next to the others: a dinner that is always different is left open.
@@ -96,16 +111,18 @@ fun usualDay(history: List<FoodEntry>, today: LocalDate): List<Meal> {
     return chosen.sortedBy { meal -> meal.entries.first().at.toLocalDateTime().minusDays(meal.day.toEpochDay()) }
 }
 
-fun FoodEntry.isAround(time: LocalTime): Boolean {
-    val apart = abs(ChronoUnit.MINUTES.between(at.toLocalTime(), time))
+fun FoodEntry.isAround(time: LocalTime) = at.toLocalTime().isAround(time)
+
+internal fun LocalTime.isAround(time: LocalTime): Boolean {
+    val apart = abs(ChronoUnit.MINUTES.between(this, time))
     return minOf(apart, 24 * 60 - apart) <= AROUND_MINUTES
 }
 
-private fun LocalDate.weight(today: LocalDate) = 0.5.pow(abs(ChronoUnit.DAYS.between(this, today)) / HALF_AS_MUCH_DAYS)
+internal fun LocalDate.weight(today: LocalDate) = 0.5.pow(abs(ChronoUnit.DAYS.between(this, today)) / HALF_AS_MUCH_DAYS)
 
-private val SAME_MEAL: Duration = Duration.ofMinutes(45)
+internal val SAME_MEAL: Duration = Duration.ofMinutes(45)
 private const val AROUND_MINUTES = 90
 private const val HALF_AS_MUCH_DAYS = 21.0
 private const val OTHER_TIMES = 0.15
-private const val ALIKE = 0.5
+internal const val ALIKE = 0.5
 private const val RARE = 0.25

@@ -100,9 +100,15 @@ internal fun GymInfoScreen(id: String, navigator: Navigator) {
     var deleted by rememberSaveable { mutableStateOf<String?>(null) }
     var failed by remember { mutableStateOf(false) }
     val saved = rememberSaved(id) {
-        listOfNotNull(get(GYM, id)?.data).map { gym -> gym to gym.machines.map { it to (library.find(this, it.exerciseId)?.exercise?.name ?: "Deleted exercise") } }
+        fun name(exerciseId: String) = library.find(this, exerciseId)?.exercise?.name ?: "Deleted exercise"
+        listOfNotNull(get(GYM, id)?.data).map { gym -> Triple(gym, gym.machines.map { it to name(it.exerciseId) }, gym.missingExercises.map { it to name(it) }) }
     }
     val found = saved.value?.firstOrNull()
+
+    fun change(change: (Gym) -> Gym) {
+        scope.launch { failed = runCatching { store.changeGym(id, change) }.isFailure }
+    }
+
     LabScreen(found?.first?.name ?: if (saved.value == null) "Gym" else "Gym deleted", onBack = navigator::back) {
         if (saved.unreadable) LabUnreadable()
         if (failed) Problem()
@@ -118,7 +124,7 @@ internal fun GymInfoScreen(id: String, navigator: Navigator) {
             }
             return@LabScreen
         }
-        val (gym, machines) = found
+        val (gym, machines, missing) = found
         val unit = gym.weightUnit
         LabHint("Check that this matches your gym. Tap anything to change it.")
         LabCard(title = "Bars") {
@@ -142,6 +148,16 @@ internal fun GymInfoScreen(id: String, navigator: Navigator) {
             }
             LabSecondaryButton("Add a machine", onClick = { navigator.open(PickMachine(id)) })
         }
+        LabCard(title = "Also has") {
+            LabChips(USUALLY_THERE, USUALLY_THERE - gym.lacks.toSet(), { it.many }, { kind ->
+                change { it.copy(lacks = if (kind in it.lacks) it.lacks - kind else it.lacks + kind) }
+            })
+            LabHint("Tap what isn't there to take it off. A workout here then swaps every exercise that needs it.")
+            missing.forEach { (exerciseId, name) ->
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                TapRow("No $name", "Tap if this gym does have it.") { change { it.withAgain(exerciseId) } }
+            }
+        }
         LabSecondaryButton("Work out plates here", onClick = { navigator.open(Plates(id)) })
         LabSecondaryButton("Rename this gym", onClick = { navigator.open(NameGym(id)) })
         LabSecondaryButton("Delete this gym", onClick = {
@@ -158,6 +174,15 @@ internal fun GymInfoScreen(id: String, navigator: Navigator) {
         })
     }
 }
+
+private val Equipment.many
+    get() = when (this) {
+        Equipment.CABLE -> "Cables"
+        Equipment.MACHINE -> "Weight machines"
+        Equipment.BAND -> "Bands"
+        Equipment.OTHER -> label
+        else -> "${label}s"
+    }
 
 private fun barWeight(bar: Gym.Bar, unit: WeightUnit) = if (bar.weightG == 0L) "0 ${unit.label}, only the plates count" else unit.text(bar.weightG)
 
@@ -412,7 +437,9 @@ internal fun EditMachineScreen(key: EditMachine, navigator: Navigator) = WithGym
     fun set(then: () -> Unit = {}, change: (Gym.Machine?) -> Gym.Machine?) = open.change(then) { gym ->
         val old = gym.machines.firstOrNull { it.exerciseId == key.exerciseId }
         val new = change(old)
-        gym.copy(machines = if (old == null) gym.machines + listOfNotNull(new) else gym.machines.mapNotNull { if (it === old) new else it })
+        val changed = gym.copy(machines = if (old == null) gym.machines + listOfNotNull(new) else gym.machines.mapNotNull { if (it === old) new else it })
+        // Adding a machine says that it is there after all.
+        if (new == null) changed else changed.withAgain(key.exerciseId)
     }
 
     val above: @Composable () -> Unit = {

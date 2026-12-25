@@ -2,19 +2,15 @@ package com.thelab.workouts.session
 
 import android.content.Context
 import com.thelab.core.FeaturePart
-import com.thelab.core.data.Equipment
 import com.thelab.core.data.Exercise
-import com.thelab.core.data.Gym
-import com.thelab.core.data.GYM
 import com.thelab.core.data.Muscle
 import com.thelab.core.data.Reader
 import com.thelab.core.data.SetType
-import com.thelab.core.data.WORKOUT
 import com.thelab.core.data.Workout
 import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.blocks
 import com.thelab.core.data.doneSets
-import com.thelab.workouts.gym.BARS
+import com.thelab.workouts.gym.equipmentAt
 import com.thelab.workouts.gym.withWarmUps
 import com.thelab.workouts.library.ExerciseLibrary
 import com.thelab.workouts.library.LibraryExercise
@@ -70,40 +66,30 @@ private fun Workout.firstInstead(id: String, taken: Set<String>): Pair<WorkoutEx
  * what the owner does most at a gym that has it, then the most common ones. What the gym surely doesn't have is left out.
  *
  * @param all every exercise, with how often each was done lately.
+ * @param certain puts what the gym surely has before everything else. For when nothing is taken, but a gym lacks something.
  */
-internal fun Reader.swapsFor(exercise: WorkoutExercise, workout: Workout, all: List<LibraryExercise>, today: LocalDate, taken: Set<String> = emptySet()): List<LibraryExercise> {
+internal fun Reader.swapsFor(
+    exercise: WorkoutExercise, workout: Workout, all: List<LibraryExercise>, today: LocalDate, taken: Set<String> = emptySet(), certain: Boolean = false,
+): List<LibraryExercise> {
     val old = exercise.exercise
-    val gym = workout.gymId?.let { get(GYM, it) }?.data
-    val doneHere = between(WORKOUT, today.minusDays(ExerciseLibrary.RECENT_DAYS), today)
-        // Before the owner added a gym, workouts had none.
-        .filter { it.data.gymId == workout.gymId || it.data.gymId == null }
-        .flatMap { past -> past.data.doneSets.map { (done, _) -> done.exerciseId } }.toSet()
+    val here = equipmentAt(workout.gymId, today)
     val used = workout.exercises.map { it.exerciseId } + taken
-    val busy = all.filter { it.id in taken && it.exercise.mainMuscle == old.mainMuscle }.map { it.exercise.equipment } + old.equipment
-
-    fun LibraryExercise.isHere() = id in doneHere || gym?.has(this) == true
+    val busy = if (certain) emptyList() else all.filter { it.id in taken && it.exercise.mainMuscle == old.mainMuscle }.map { it.exercise.equipment } + old.equipment
     val possible = all.filter { other ->
         val new = other.exercise
         other.id !in used && other.id != exercise.exerciseId && new.mainMuscle == old.mainMuscle &&
             (if (old.countsReps) new.countsReps else new.tracking == old.tracking) &&
-            (other.id in doneHere || gym?.has(other) != false)
+            here.has(other.id, new) != false
     }
+    fun LibraryExercise.isHere() = here.has(id, this.exercise) == true
     return possible.filter { it.exercise.movesLike(old) || old.saysLittle(exercise.exerciseId) || it.exercise.saysLittle(it.id) }.ifEmpty { possible }.sortedWith(
-        compareBy<LibraryExercise> { it.exercise.equipment in busy }
+        compareBy<LibraryExercise> { certain && !it.isHere() }
+            .thenBy { it.exercise.equipment in busy }
             .thenByDescending { if (it.isHere()) it.uses else 0 }
             .thenByDescending { it.common || it.origin == LibraryExercise.Origin.OWN }
             .thenByDescending { it.isHere() }
             .thenByDescending { it.exercise.sharedWith(old) },
     )
-}
-
-/** Whether a gym has what [item] needs, or `null` when it doesn't say, as for most machines. */
-private fun Gym.has(item: LibraryExercise): Boolean? = if (machines.any { it.exerciseId == item.id }) true else when (val equipment = item.exercise.equipment) {
-    in BARS -> bars.any { it.equipment == equipment }
-    Equipment.DUMBBELL -> dumbbellsG.isNotEmpty()
-    Equipment.PLATE_LOADED -> if (plates.isEmpty()) false else null
-    Equipment.BODYWEIGHT -> true
-    else -> null
 }
 
 /** Large muscles that help in a press, a row or a squat, but not in a fly, a pulldown with straight arms or a leg extension. */

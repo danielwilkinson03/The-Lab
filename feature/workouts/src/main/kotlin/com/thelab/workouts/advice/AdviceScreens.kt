@@ -46,6 +46,7 @@ import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.confirmLeaving
 import com.thelab.core.ui.rememberNumberEntry
 import com.thelab.core.ui.rememberSaved
+import com.thelab.workouts.adjust.Adjustments
 import com.thelab.workouts.gym.text
 import com.thelab.workouts.library.changeSettings
 import com.thelab.workouts.session.rememberWorkoutLog
@@ -82,7 +83,7 @@ internal fun AdviceCard(exerciseId: String, tracking: Tracking, settings: Exerci
 internal fun AdviceLine(exercise: WorkoutExercise, workout: Record<Workout>) {
     if (!isShown(ADVICE_PART) || workout.data.endedAt != null) return
     // Only what the suggestions depend on, so that the line doesn't blink after every tap.
-    val saved = rememberSaved(workout.id, workout.data.gymId, exercise.planId, exercise.exerciseId, exercise.sets.map { it.type to it.plan }) {
+    val saved = rememberSaved(workout.id, workout.data.gymId, exercise.planId, exercise.exerciseId, workout.data.easier, exercise.sets.map { it.type to it.plan }) {
         suggestions(exercise, workout.data) to preferences().weightUnit
     }.value ?: return
     val (suggested, unit) = saved
@@ -91,7 +92,8 @@ internal fun AdviceLine(exercise: WorkoutExercise, workout: Record<Workout>) {
     val set = exercise.sets[next]
     val weight = suggestion.weightG
     // The program names this weight, or there is none yet: it only came to light during the workout, such as with a new max.
-    val isNew = weight != null && weight != set.weightG && (set.weightG == null || set.plan?.percentTenths != null)
+    val isAdjusted = Adjustments.of(LocalContext.current).of(workout.id).chose(set)
+    val isNew = weight != null && weight != set.weightG && !isAdjusted && (set.weightG == null || set.plan?.percentTenths != null)
     if (weight == null || weight == set.weightG || isNew) Text(suggestion.reason)
     if (isNew) {
         val log = rememberWorkoutLog()

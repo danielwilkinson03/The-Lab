@@ -27,6 +27,8 @@ import com.thelab.core.data.PLANNED_FOOD
 import com.thelab.core.data.RECIPE
 import com.thelab.core.data.Recipe
 import com.thelab.core.data.TARGETS
+import com.thelab.core.data.TARGET_SHIFT
+import com.thelab.core.data.TargetShift
 import com.thelab.core.data.Targets
 import com.thelab.core.ui.LabTheme
 import com.thelab.food.FoodFeature
@@ -364,5 +366,22 @@ class PlanScreensTest {
         assertEquals(true, "Calories: 849 / 2,800 kcal" in text.substringAfter("With the plan / daily target:"))
         val plan = askAboutPlan(runBlocking { store.read { planDays(TODAY, tomorrow) } }, targetsShown = true)
         assertEquals(true, "None of the planned food has been eaten yet." in plan && plan.endsWith("Sun, Apr 6, 2031\nNothing planned yet."))
+    }
+
+    @Test
+    fun aDayAheadCanSaveForABigDayAndSaysSo() {
+        runBlocking { store.edit { set(TARGET_SHIFT, TargetShift(tomorrow, 700_000)); set(TARGET_SHIFT, TargetShift(TODAY, -150_000)) } }
+        show()
+        waitFor("150 kcal less than usual, for a big day")
+        waitFor("/ 2,650 kcal")
+        compose.onNodeWithContentDescription("Day after").performClick()
+        waitFor("Big day: 700 kcal more than usual")
+        waitFor("/ 3,500 kcal")
+        picture("plan-big-day")
+        compose.onNodeWithContentDescription("Day after").performClick()
+        waitFor("Save calories for this day")
+        tap("Save calories for this day")
+        // The page itself goes by the real clock, so TargetsTest looks at the rest of it.
+        waitFor("Save for a big day")
     }
 }

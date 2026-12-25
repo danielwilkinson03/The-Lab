@@ -21,6 +21,7 @@ import com.thelab.core.data.Tracking
 import com.thelab.core.data.WORKOUT
 import com.thelab.core.data.Workout
 import com.thelab.core.data.automaticChanges
+import com.thelab.core.data.liftTrends
 import com.thelab.core.data.programs
 import com.thelab.core.data.saveProgram
 import com.thelab.core.data.saveSetGoals
@@ -115,7 +116,7 @@ class AdjustSetsTest {
         val workout = start(monday)
         assertEquals(listOf(6, 4), workout.counts())
         assertEquals("the new set is like the others", EIGHT_TO_TWELVE, workout.exercises.first().sets.last().plan)
-        assertEquals("it isn't offered as a change of the program", emptyList<String>(), read { programChanges(workout, monday) }.map { it.text })
+        assertEquals("it isn't offered as a change of the program", emptyList<String>(), read { programChanges(workout, monday, emptyMap()) }.map { it.text })
         assertEquals(listOf(6, 4), read { setGoals(monday) }!!.goals.map { it.sets })
         assertEquals("last week keeps its goals", listOf(5, 5), read { setGoals(monday.minusDays(1)) }!!.goals.map { it.sets })
         val change = read { automaticChanges(monday, 5) }.single()
@@ -159,6 +160,14 @@ class AdjustSetsTest {
         train(Lift("bench", BENCH, rising, rir = 20), Lift("squat", squat, falling, rir = 10))
         assertEquals(listOf(1, -1), changes())
         assertEquals("Bench press is going up, with about 2 reps left.", check().goals[0].why)
+    }
+
+    @Test
+    fun anEasierDayIsNoSetback() {
+        train(Lift("bench", BENCH, listOf(8L, 9, 10, 4)), Lift("squat", squat, steady + 10L))
+        assertFalse("a drop", read { liftTrends(monday) }.single { it.exercise == BENCH }.goesUp)
+        edit { all(WORKOUT).last().let { change(WORKOUT, it.id, it.data.copy(easier = true)) } }
+        assertTrue("it goes by the days before", read { liftTrends(monday) }.single { it.exercise == BENCH }.goesUp)
     }
 
     @Test

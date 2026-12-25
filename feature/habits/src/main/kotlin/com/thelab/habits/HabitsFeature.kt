@@ -6,7 +6,9 @@ import androidx.navigation3.runtime.NavKey
 import com.thelab.core.FeaturePart
 import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
+import com.thelab.core.data.REMINDER_TIMES
 import kotlinx.serialization.Serializable
+import java.time.ZonedDateTime
 
 @Serializable
 data object HabitsHome : NavKey
@@ -29,6 +31,7 @@ object HabitsFeature : LabFeature {
     internal val AMOUNTS = FeaturePart("habits.amounts", "Amounts", "Lets a new habit count toward an amount, such as 8 glasses. Habits that already do keep counting.")
     internal val REMINDERS = FeaturePart("habits.reminders", "Reminders", "A notification at a time you set, if a habit isn't done by then.")
     override val parts = listOf(STRENGTH, AMOUNTS, REMINDERS)
+    override val automations = listOf(REMINDER_TIMES)
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
         entry<HabitsHome> { HabitsScreen(navigator) }
@@ -40,4 +43,7 @@ object HabitsFeature : LabFeature {
 
     @Composable
     override fun TodayCard(navigator: Navigator) = HabitsTodayCard(navigator)
+
+    @Composable
+    override fun nextSteps(navigator: Navigator, now: ZonedDateTime) = habitNextSteps(now)
 }
