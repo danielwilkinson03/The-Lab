@@ -41,6 +41,7 @@ import com.thelab.workouts.library.ExerciseLibrary
 import com.thelab.workouts.library.ExercisePicker
 import com.thelab.workouts.library.FirstChoices
 import com.thelab.workouts.library.LibraryExercise
+import com.thelab.workouts.timebox.ShortOnTimeButton
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
 
@@ -135,12 +136,13 @@ internal fun SessionCard(navigator: Navigator) {
         day.done.forEach { LabHint(it.summary()) }
         if (next != null) {
             LabHint(next.contents())
-            LabButton("Start ${next.name}", onClick = { log.start(day.program?.programId, next, open) }, Modifier.padding(top = 8.dp))
+            LabButton("Start ${next.name}", onClick = { log.start(day.program?.programId, next, then = open) }, Modifier.padding(top = 8.dp))
+            ShortOnTimeButton(day.program?.programId, next, navigator)
         } else if (day.program != null && day.done.isEmpty()) {
             LabHint("Nothing is planned for today.")
         }
         if (day.program != null) LabSecondaryButton("Do something else", onClick = { navigator.open(StartWorkout) })
-        else LabButton("Start a workout", onClick = { log.start(null, null, open) }, Modifier.padding(top = 8.dp))
+        else LabButton("Start a workout", onClick = { log.start(null, null, then = open) }, Modifier.padding(top = 8.dp))
     }
 }
 
@@ -158,9 +160,9 @@ private fun StartScreen(navigator: Navigator) {
         if (saved.unreadable) LabUnreadable()
         val program = saved.value?.program
         for (routine in program?.routines.orEmpty()) {
-            LabCard(title = routine.name, onClick = { log.start(program!!.programId, routine, open) }) { LabHint(routine.contents()) }
+            LabCard(title = routine.name, onClick = { log.start(program!!.programId, routine, then = open) }) { LabHint(routine.contents()) }
         }
-        if (saved.value != null) LabSecondaryButton("Start without a plan", onClick = { log.start(null, null, open) })
+        if (saved.value != null) LabSecondaryButton("Start without a plan", onClick = { log.start(null, null, then = open) })
     }
 }
 
