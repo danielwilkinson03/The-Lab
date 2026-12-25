@@ -281,8 +281,8 @@ class RealRelayTest {
     @Test
     fun goingOfflineAtAnyPointLosesNothing() = runBlocking {
         connect()
-        // Enough for three parts of 200, all with the same change number.
-        store.edit { repeat(450) { add(WEIGH_IN, weighIn(70_000L + it)) } }
+        // Enough for three parts of 100, all with the same change number.
+        store.edit { repeat(250) { add(WEIGH_IN, weighIn(70_000L + it)) } }
         // Each round breaks a different request, first on the way there and then on the way back.
         for (loseAnswer in listOf(false, true)) {
             for (failAt in 1..12) {
@@ -309,7 +309,7 @@ class RealRelayTest {
     @Test
     fun anInterruptedFirstSyncIsReportedAndCarriesOnWhereItWas() = runBlocking {
         connect()
-        store.edit { repeat(450) { add(WEIGH_IN, weighIn(70_000L + it)) } }
+        store.edit { repeat(250) { add(WEIGH_IN, weighIn(70_000L + it)) } }
         before = { _, path, body -> if (path == "records" && body!!.text("part") == "3") throw IOException("offline") }
         assertFalse(sync.run())
         assertEquals(Problem.UNREACHABLE, now().problem)

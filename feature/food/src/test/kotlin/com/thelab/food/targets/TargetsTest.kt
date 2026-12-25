@@ -311,4 +311,20 @@ class TargetsTest {
         waitFor("Your targets were set this week.")
         assertEquals(listOf(bulkTargets, Targets(today, nutrientsFor(2_900_000, 160, 80), null, null)), targets())
     }
+
+    @Test
+    fun separateTrainingAndRestDaysShowAndCanBeUndone() {
+        fillWeeks()
+        val different = bulkTargets.copy(effectiveFrom = today, trainingDay = nutrientsFor(2_950_000, 165, 80), restDay = nutrientsFor(2_500_000, 160, 80))
+        runBlocking { store.edit { addVersion(TARGETS, different) } }
+        show()
+        waitFor("Rest day targets, until you log a set")
+        compose.onNodeWithText("2,500 kcal").assertExists()
+        compose.onNodeWithText("Training days: 2,950 kcal", substring = true).assertExists()
+        compose.onNode(isRoot()).saveScreenshot("targets-training-and-rest")
+        compose.onNodeWithText("Use 2,750 kcal every day").performScrollTo().performClick()
+        waitFor("2,750 kcal")
+        compose.waitUntil(10_000) { targets().last() == bulkTargets.copy(effectiveFrom = today) }
+        compose.onNodeWithText("Rest day targets", substring = true).assertDoesNotExist()
+    }
 }

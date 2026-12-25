@@ -23,6 +23,7 @@ store.watch { inForce(TARGETS, today)?.data }                     // a Flow that
 - Never save `WEIGHT_TREND_DAY` yourself. Every `edit` that touches a weigh-in, a restore included, brings the trend up to date in the same save (`Editor.finish`).
 - The same goes for `EXPENDITURE_DAY`, the calories burned: every `edit` that touches food, day marks, weigh-ins or goals brings it up to date.
 - Start a phase with `startPhase`, which saves the goal and its targets together. `checkTargets` gives the weekly update and saves nothing: the owner accepts it first.
+- For what to eat on a day, ask `dayTargets` (`DayTargets.kt`), never the saved targets themselves. It picks the training or rest day targets when there are any.
 - `preferences()` gives the saved units, or the usual ones for the phone's region until the owner has chosen.
 
 ## The five types of kind

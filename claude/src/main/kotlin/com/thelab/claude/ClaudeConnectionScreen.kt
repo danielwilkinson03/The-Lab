@@ -130,8 +130,8 @@ private fun SectionsCard(sections: Sections, confirmed: Sections?, onChange: (Se
 private fun SetupCard(model: ClaudeConnectionModel, knownAddress: String?) {
     LabCard(title = if (knownAddress == null) "Connect" else "Connect again") {
         LabHint(
-            if (knownAddress == null) "You need the address and the setup code from your Cloudflare account."
-            else "The setup code comes from your Cloudflare account.",
+            if (knownAddress == null) "You need the address of your private copy, from your Cloudflare account, and the setup code you made up for it."
+            else "Make up a new setup code, save it on GitHub as RELAY_SETUP_CODE, and run the Relay workflow there. Then type it here.",
         )
         val ready = !model.busy && model.setupCode.isNotBlank() && (knownAddress != null || model.address.isNotBlank())
         val focus = LocalFocusManager.current
@@ -342,7 +342,7 @@ internal class ClaudeConnectionModel(private val sync: ClaudeSync) : ViewModel()
     } catch (e: RelayRefused) {
         when {
             e.code == "wrong_setup_code" -> "That setup code isn't right. Check it and try again."
-            e.code == "setup_code_used" -> "That setup code was already used. Make a new one in your Cloudflare account."
+            e.code == "setup_code_used" -> "That setup code was already used. Save a new one on GitHub as RELAY_SETUP_CODE, and run the Relay workflow there."
             e.status >= 500 -> explain(Problem.RELAY_FAILED)
             else -> explain(Problem.REFUSED)
         }

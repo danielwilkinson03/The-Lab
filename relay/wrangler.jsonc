@@ -5,8 +5,10 @@
   "compatibility_date": "2026-12-01",
   // Needed so that looking up Claude's sign-in details can only reach public addresses.
   "compatibility_flags": ["global_fetch_strictly_public"],
-  // No IDs here: this repo is public. Deploying creates the storage and writes its IDs into the config file it was
-  // given, so deploy from a copy that git ignores: wrangler deploy -c wrangler.local.jsonc
+  // Only the one address, without an extra public one for every version.
+  "workers_dev": true,
+  "preview_urls": false,
+  // No IDs here: this repo is public. scripts/deploy_relay.py finds them and uses a copy that git ignores.
   "d1_databases": [{ "binding": "DB", "database_name": "the-lab-relay", "migrations_dir": "migrations" }],
   "kv_namespaces": [{ "binding": "OAUTH_KV" }],
   // Keep only the relay's own log lines (time, tool, success or failure), never request details.

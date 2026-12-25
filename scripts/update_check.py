@@ -66,8 +66,8 @@ def compare(old, new):
     return problems
 
 
-def saved_on_phone():
-    """Closes the app, then reads its records and its hidden tabs."""
+def saved_on_phone(with_settings=True):
+    """Closes the app, then reads its records and its hidden tabs. Those are only on the phone once one was hidden."""
     adb("shell", "am", "force-stop", PACKAGE)
     with tempfile.TemporaryDirectory() as folder:
         # The journal comes too: if a save was cut short, SQLite needs it to undo the half-finished part.
@@ -75,6 +75,8 @@ def saved_on_phone():
         for name in (name for name in names if name.startswith("the-lab.db")):
             adb("pull", f"{DATA}/databases/{name}", f"{folder}/{name}")
         records = read_records(f"{folder}/the-lab.db")
+    if not with_settings:
+        return records, set()
     settings = ET.fromstring(adb("exec-out", "cat", f"{DATA}/shared_prefs/display_settings.xml"))
     return records, {item.text for item in settings.iterfind("set[@name='hidden']/string")}
 

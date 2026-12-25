@@ -70,6 +70,22 @@ fun Targets.movedTo(energyCal: Long, day: LocalDate): Targets {
     return Targets(day, everyDay.copy(energyCal = energyCal).takingUp(change), trainingDay?.movedBy(change), restDay?.movedBy(change))
 }
 
+/** These targets with [everyDay] typed by hand. Training and rest days change by as many calories, protein and fat. */
+fun Targets.changedTo(everyDay: Nutrients, day: LocalDate): Targets {
+    val old = this.everyDay
+    fun change(of: (Nutrients) -> Long?) = (of(everyDay) ?: 0) - (of(old) ?: of(everyDay) ?: 0)
+    val moved = movedTo(everyDay.energyCal ?: old.energyCal ?: 0, day)
+    val protein = change { it.proteinMg }
+    val fat = change { it.fatMg }
+    fun Nutrients.alongside(): Nutrients {
+        if (protein == 0L && fat == 0L || energyCal == null || proteinMg == null || fatMg == null) return this
+        val proteinG = maxOf(0, proteinMg + protein) / 1000
+        val roomForFat = maxOf(0, energyCal - proteinG * PROTEIN_CAL_PER_G) / FAT_CAL_PER_G
+        return nutrientsFor(energyCal, proteinG, minOf(maxOf(0, fatMg + fat) / 1000, roomForFat), fiberMg)
+    }
+    return moved.copy(everyDay = everyDay, trainingDay = moved.trainingDay?.alongside(), restDay = moved.restDay?.alongside())
+}
+
 private fun Nutrients.movedBy(change: Long): Nutrients {
     val energy = energyCal ?: return this
     return copy(energyCal = maxOf(LEAST_CAL, energy + change)).takingUp(maxOf(LEAST_CAL, energy + change) - energy)

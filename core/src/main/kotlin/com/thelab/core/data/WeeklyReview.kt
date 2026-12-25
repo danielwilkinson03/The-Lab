@@ -25,7 +25,10 @@ data class WeekReview(
 /** @property average leaves out today, like every average in the app. */
 data class WeekFood(
     val average: FoodAverage,
+    /** What to compare [average] with. With separate targets for training and rest days, the average of the same days. */
     val targets: Nutrients?,
+    /** True when [targets] is an average like that. */
+    val targetsDiffer: Boolean,
     /** True when the week had more than one target. There is no single one to compare the average with then. */
     val targetsChanged: Boolean,
     /** What some of the averaged food has no value for, so that the real average may be higher. */
@@ -66,17 +69,25 @@ fun Reader.weekReview(today: LocalDate, weeksAgo: Long): WeekReview {
 
 private fun Reader.weekFood(from: LocalDate, through: LocalDate, today: LocalDate): WeekFood {
     val days = foodDays(from, through)
-    val targets = from.daysThrough(through).map { inForce(TARGETS, it)?.data?.everyDay }.distinct()
+    val lookup = dayTargets(from, through)
+    val versions = days.map { day -> lookup.versionOn(day.day)?.let { listOf(it.everyDay, it.trainingDay, it.restDay) } }.distinct()
+    val counted = days.filter { it.day < today && (it.status == DayStatus.LOGGED || it.status == DayStatus.FASTED) }.ifEmpty { days }
+    val targets = counted.map { lookup.on(it.day) }
     return WeekFood(
         average = days.average(today),
-        targets = targets.singleOrNull(),
-        targetsChanged = targets.size > 1,
+        targets = if (versions.size > 1 || null in targets) null else targets.map { it!!.nutrients }.averaged(),
+        targetsDiffer = versions.size == 1 && targets.distinctBy { it?.nutrients }.size > 1,
+        targetsChanged = versions.size > 1,
         unknown = days.filter { it.day < today && it.status == DayStatus.LOGGED }.flatMap { it.unknown.keys }.toSet(),
         // From the morning after, which is the first estimate that has seen the whole week.
         burned = burned(minOf(through.plusDays(1), today)).estimate,
         isEmpty = days.all { it.status == DayStatus.MISSING },
     )
 }
+
+/** A nutrient without a target on one of the days has no average. */
+private fun List<Nutrients>.averaged(): Nutrients =
+    nutrients { n -> map(n.of).let { all -> if (null in all) null else Math.round(all.sumOf { it!! } / size.toDouble()) } }
 
 private fun Reader.weekLifting(from: LocalDate, through: LocalDate): WeekLifting {
     val workouts = between(WORKOUT, from, through).filter { it.data.endedAt != null }

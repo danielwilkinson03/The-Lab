@@ -1,6 +1,7 @@
 package com.thelab.food.targets
 
 import com.thelab.core.data.Burned
+import com.thelab.core.data.DayType
 import com.thelab.core.data.Goal
 import com.thelab.core.data.LoggedWeek
 import com.thelab.core.data.Nutrient
@@ -70,6 +71,12 @@ internal fun Targets.extras(): List<String> = listOfNotNull(
     trainingDay?.let { "Training days: ${it.text()}" },
     restDay?.let { "Rest days: ${it.text()}" },
 )
+
+internal val DayType.label get() = if (this == DayType.TRAINING) "training day" else "rest day"
+
+/** Which targets a day has. A rest day can still become a training day, so today's says how. */
+internal fun DayType.explained(isToday: Boolean): String =
+    if (this == DayType.REST && isToday) "Rest day targets, until you log a set in a workout" else "${label.replaceFirstChar(Char::uppercase)} targets"
 
 /** Why the weekly update suggests these targets. */
 internal fun TargetCheck.Update.reason(): String {

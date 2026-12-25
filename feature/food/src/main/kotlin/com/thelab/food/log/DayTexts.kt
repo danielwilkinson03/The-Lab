@@ -9,6 +9,7 @@ import com.thelab.core.ui.asName
 import com.thelab.core.ui.askClaudeText
 import com.thelab.core.ui.inFull
 import com.thelab.core.ui.progressText
+import com.thelab.food.targets.label
 import java.math.BigDecimal
 import java.time.LocalDate
 
@@ -49,15 +50,16 @@ internal val FoodDay.warnings: List<String>
 /** The day's page for Claude. An empty day says that nothing was logged, and never shows as zero. */
 internal fun askAbout(log: DayLog, today: LocalDate, targetsShown: Boolean): String {
     val day = log.food.day
-    val targets = log.targets.takeIf { targetsShown }
+    val targets = log.targets?.nutrients.takeIf { targetsShown }
+    val dayType = log.targets?.type?.takeIf { targetsShown }?.let { " (${it.label})" }.orEmpty()
     val isEmpty = log.food.status == DayStatus.MISSING
     val entries = log.entries.map { it.data }.sortedBy { it.at }
     return askClaudeText(
         "Food on ${day.inFull()}${if (day == today) " (today, so far)" else ""}",
         log.food.statusText,
         *when {
-            !isEmpty -> listOf(if (targets == null) "Eaten:" else "Eaten / daily target:") + log.food.totalLines(targets).map { it.text }
-            targets != null -> listOf("Daily target:") + log.food.totalLines(targets).mapNotNull { it.target?.let { target -> TotalLine(it.label, target, null, it.unit, it.decimals).text } }
+            !isEmpty -> listOf(if (targets == null) "Eaten:" else "Eaten / daily target$dayType:") + log.food.totalLines(targets).map { it.text }
+            targets != null -> listOf("Daily target$dayType:") + log.food.totalLines(targets).mapNotNull { it.target?.let { target -> TotalLine(it.label, target, null, it.unit, it.decimals).text } }
             else -> emptyList()
         }.toTypedArray(),
         *log.food.warnings.toTypedArray(),

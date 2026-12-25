@@ -29,13 +29,22 @@ import androidx.navigation3.runtime.NavKey
 import com.thelab.core.FeatureVisibility
 import com.thelab.core.LocalFeatureVisibility
 import com.thelab.core.Navigator
+import com.thelab.core.data.Equipment
+import com.thelab.core.data.Exercise
 import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.FoodEntry
 import com.thelab.core.data.LabStore
+import com.thelab.core.data.Muscle
 import com.thelab.core.data.Nutrient
 import com.thelab.core.data.Nutrients
+import com.thelab.core.data.SetType
 import com.thelab.core.data.TARGETS
 import com.thelab.core.data.Targets
+import com.thelab.core.data.Tracking
+import com.thelab.core.data.WORKOUT
+import com.thelab.core.data.Workout
+import com.thelab.core.data.WorkoutExercise
+import com.thelab.core.data.WorkoutSet
 import com.thelab.core.data.foodDays
 import com.thelab.core.ui.LabTheme
 import com.thelab.food.AddFood
@@ -43,6 +52,7 @@ import com.thelab.food.FoodFeature
 import com.thelab.food.FoodHome
 import com.thelab.food.R
 import com.thelab.food.log.LocalNow
+import com.thelab.food.log.dayLog
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
 import kotlinx.coroutines.runBlocking
@@ -238,5 +248,28 @@ class TodayAndWidgetTest {
         val TARGET = Nutrients(2_500_000, 160_000, 300_000, 80_000, null)
         val LUNCH = Nutrients(950_000, 60_200, 123_900, 29_000, 8_000)
         val DINNER = Nutrients(700_000, 57_500, 80_000, 20_000, 6_000)
+    }
+
+    /** Separate targets were once saved but never shown. The card, the widget and the food log have to agree on them. */
+    @Test
+    fun aRestDayBecomesATrainingDayWithTheFirstSet() {
+        val rest = TARGET.copy(energyCal = 2_200_000, carbsMg = 200_000)
+        val training = TARGET.copy(energyCal = 2_900_000, carbsMg = 380_000)
+        runBlocking { store.edit { addVersion(TARGETS, Targets(today.minusDays(9), TARGET, trainingDay = training, restDay = rest)) } }
+        show { TodayCard() }
+        waitFor("2,200 kcal left")
+        compose.onNodeWithText("Rest day targets", substring = true).assertExists()
+        assertTrue("2,200" in widget(400, 200).words())
+        assertEquals(rest, runBlocking { store.read { dayLog(today) } }.targets?.nutrients)
+
+        val at = now.minusHours(1).toOffsetDateTime()
+        val press = Exercise("Example press", Muscle.CHEST, emptyList(), Equipment.BARBELL, Tracking.WEIGHT_REPS)
+        val sets = listOf(WorkoutSet("set-0001", SetType.WORKING, null, at, 80_000, 8, null, null, null))
+        runBlocking { store.edit { add(WORKOUT, Workout(today, at, null, "Example", null, null, null, null, listOf(WorkoutExercise("exercise-1", null, "example-press", press, null, null, null, sets)))) } }
+        waitFor("2,900 kcal left")
+        compose.onNodeWithText("Training day targets").assertExists()
+        assertTrue("2,900" in widget(400, 200).words())
+        assertEquals(training, runBlocking { store.read { dayLog(today) } }.targets?.nutrients)
+        compose.onNode(isRoot()).saveScreenshot("left-today-training-day")
     }
 }
