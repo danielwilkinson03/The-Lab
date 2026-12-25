@@ -1,4 +1,4 @@
-"""Writes made-up app data (records.json, habits.json) and the answers it must give (expected.json).
+"""Writes made-up app data (records.json, workouts.json, habits.json) and the answers it must give (expected.json).
 
 The sums here are done a second time, in another language with exact fractions, so that a mistake in the
 relay can't hide in its own test. The Android app should be tested against the same two files.
@@ -308,6 +308,282 @@ expected = {
 }
 
 
+# ---- Lifting. docs/WORKOUTS.md has the rules in words. workouts.json holds what the app has saved, and what it must send:
+# the same without the owner's notes.
+lifter = random.Random(20310408)  # its own, so that the data above stays the same
+saved_lifting, sent_lifting = [], []
+
+
+def without_notes(value):
+    if isinstance(value, dict):
+        return {k: without_notes(v) for k, v in value.items() if k != "note"}
+    return [without_notes(v) for v in value] if isinstance(value, list) else value
+
+
+def save_lifting(kind, record_id, data):
+    global rev
+    rev += 1
+    saved_lifting.append({"kind": kind, "id": record_id, "rev": rev, "data": data})
+    sent_lifting.append({"kind": kind, "id": record_id, "rev": rev, "deleted": False, "data": without_notes(data)})
+    return rev
+
+
+def exercise(name, main, others, equipment, tracking="weight_reps"):
+    return {"name": name, "main_muscle": main, "other_muscles": others, "equipment": equipment, "tracking": tracking}
+
+
+EXERCISES = {
+    "std-barbell-bench-press": exercise("Barbell bench press", "chest", ["front_delts", "triceps"], "barbell"),
+    "std-barbell-squat": exercise("Barbell squat", "quads", ["glutes", "adductors", "lower_back"], "barbell"),
+    "std-pull-up": exercise("Pull-up", "lats", ["upper_back", "biceps", "forearms"], "bodyweight", "bodyweight_reps"),
+    "std-plank": exercise("Plank", "abs", ["obliques", "glutes"], "bodyweight", "time"),
+    "std-farmers-carry": exercise("Farmer's carry", "forearms", ["traps", "abs", "glutes"], "dumbbell", "distance_time"),
+    "made-up-ring-fly": exercise("Made-up ring fly", "chest", [], "other"),
+}
+BENCH, SQUAT, PULL_UP, PLANK, CARRY, FLY = EXERCISES  # as in the app's own list, except for the last one
+LB45, LB5 = 20412, 2268
+
+
+def aim(least=None, most=None, kind="working", weight=None, percent=None, rir=None, secs=None, cm=None):
+    return {"type": kind, "reps_min": least, "reps_max": most, "weight_g": weight, "percent_tenths": percent, "rir_tenths": rir, "seconds": secs, "distance_cm": cm}
+
+
+def planned(plan_id, exercise_id, sets, superset=None, rest=None, note=None, rule=None):
+    return {"id": plan_id, "exercise_id": exercise_id, "exercise": EXERCISES[exercise_id], "sets": sets, "superset": superset, "rest_s": rest,
+            "note": note, "progression": rule}
+
+
+def routine(routine_id, name, exercises, weekdays=(), week=None, note=None):
+    return {"id": routine_id, "name": name, "exercises": exercises, "weekdays": list(weekdays), "week": week, "note": note}
+
+
+def program(start, program_id, name, order, routines, cycle=1, cycle_start=None, archived=False):
+    data = {"effective_from": start, "program_id": program_id, "name": name, "order": order, "routines": routines,
+            "cycle_weeks": cycle, "cycle_start": cycle_start, "archived": archived}
+    return save_lifting("program", f"made-up-program-version-{len(saved_lifting):03d}", data), data
+
+
+save_lifting("exercise", FLY, EXERCISES[FLY])
+EXERCISES[PLANK] = exercise("Long plank", "abs", ["obliques", "glutes"], "bodyweight", "time")  # renamed by the owner
+save_lifting("exercise", PLANK, EXERCISES[PLANK])
+save_lifting("exercise_settings", SQUAT, {"note": "Made-up note: belt on the heavy ones", "rest_s": 180, "max_g": 142882, "suggest": True, "progression": None})
+save_lifting("exercise_settings", PLANK, {"note": None, "rest_s": None, "max_g": None, "suggest": False, "progression": None})
+save_lifting("gym", "made-up-gym", {
+    "name": "Made-up gym", "weight_unit": "lb", "bars": [{"name": "Bar", "equipment": "barbell", "weight_g": LB45}],
+    "plates": [{"weight_g": LB45, "pairs": None}, {"weight_g": 11340, "pairs": 2}, {"weight_g": LB5, "pairs": 1}],
+    "dumbbells_g": [22680, 11340], "machines": [{"exercise_id": FLY, "weights_g": None, "empty_g": 0, "one_end": True}]})
+RULE = {"method": "weight", "step_g": LB5, "good_workouts": 2, "bad_workouts": None, "back_off_tenths": 100}
+squat_sets = [aim(5, 5, percent=750), aim(3, 3, percent=850), aim(1, None, percent=950)]
+fixed_version, FIXED = program("2031-02-20", "made-up-program-fixed", "Two-week block", "weekdays", [
+    routine("made-up-fixed-heavy", "Heavy", [planned("made-up-fixed-squat", SQUAT, squat_sets)], ["monday", "thursday"], 1),
+    routine("made-up-fixed-light", "Light", [planned("made-up-fixed-light-squat", SQUAT, [aim(8, 8, percent=600)] * 3)], ["sunday"], 2),
+], cycle=2, cycle_start="2031-02-24")
+away_version, AWAY = program("2031-02-20", "made-up-program-away", "Old plan", "next_in_line", [], archived=True)
+
+
+def upper(sets):
+    return routine("made-up-upper", "Upper", [
+        planned("made-up-plan-bench", BENCH, [aim(10, 10, "warm_up")] + [aim(8, 12, rir=20)] * sets, rest=150, note="Made-up note: pause", rule=RULE),
+        planned("made-up-plan-pull-up", PULL_UP, [aim(5, None)] * 3, superset=1),
+        planned("made-up-plan-fly", FLY, [aim(12, 15), aim(kind="drop")] * 2, superset=1),
+    ], note="Made-up note: slow")
+
+
+LOWER = routine("made-up-lower", "Lower", [
+    planned("made-up-plan-squat", SQUAT, squat_sets), planned("made-up-plan-plank", PLANK, [aim(secs=60, weight=None)] * 2),
+    planned("made-up-plan-carry", CARRY, [aim(cm=4000)])])
+program("2031-03-10", "made-up-program", "Upper lower", "next_in_line", [upper(3), LOWER])
+line_version, LINE = program("2031-03-24", "made-up-program", "Upper lower", "next_in_line", [upper(4), LOWER])
+save_lifting("active_program", "made-up-follow-1", {"effective_from": "2031-02-20", "program_id": "made-up-program-fixed"})
+save_lifting("active_program", "made-up-follow-2", {"effective_from": "2031-03-10", "program_id": "made-up-program"})
+
+workouts = []
+
+
+def did(plan, exercise_id, number, day, minute, done):
+    """One set as it was done, or as it was left open."""
+    drop = plan["type"] == "drop"
+    result = {"weight_g": None, "reps": None, "rir_tenths": None, "seconds": None, "distance_cm": None}
+    if exercise_id in (BENCH, SQUAT, FLY):
+        start = {BENCH: 61235, SQUAT: 102058, FLY: 9072}[exercise_id]
+        result["weight_g"] = LB45 if plan["type"] == "warm_up" else start + 1134 * lifter.randint(0, 8) - (4536 if drop else 0)
+        result["reps"] = lifter.randint(1, 14)
+        result["rir_tenths"] = lifter.choice([None, 0, 10, 25]) if plan["rir_tenths"] is not None else None
+    elif exercise_id == PULL_UP:
+        result["weight_g"] = lifter.choice([None, None, 4536, -9072])
+        result["reps"] = lifter.randint(0, 11)  # 0 is a failed one
+    elif exercise_id == PLANK:
+        result["seconds"] = lifter.randint(30, 95)
+    else:
+        result.update(weight_g=22680, distance_cm=lifter.choice([2000, 4050]), seconds=lifter.choice([None, 41]))
+    return {"id": f"made-up-set-{number:05d}", "type": plan["type"], "plan": plan, "done_at": at(day, 17, minute) if done else None, **result}
+
+
+def workout(day, plan, program_id, finished=True, skip=0.08, name=None):
+    exercises, minute = [], 1
+    for place, wanted in enumerate(plan["exercises"]):
+        sets = []
+        for aimed in wanted["sets"]:
+            done = lifter.random() >= skip
+            sets.append(did(aimed, wanted["exercise_id"], len(workouts) * 100 + minute, day, minute, done))
+            minute += 1
+        exercises.append({"id": f"made-up-done-{len(workouts):03d}-{place}", "plan_id": wanted["id"], "exercise_id": wanted["exercise_id"],
+                          "exercise": wanted["exercise"], "superset": wanted["superset"], "rest_s": wanted["rest_s"], "note": wanted["note"], "sets": sets})
+    data = {"day": str(day), "at": at(day, 17, 0), "ended_at": at(day, 17, 59) if finished else None, "name": name or plan["name"],
+            "program_id": program_id, "routine_id": plan["id"], "gym_id": "made-up-gym" if len(workouts) % 2 else None, "note": "Made-up note: tired", "exercises": exercises}
+    workout_id = f"made-up-workout-{len(workouts):03d}"
+    save_lifting("workout", workout_id, data)
+    workouts.append((workout_id, data))
+
+
+for days_ago in (41, 38, 34, 31, 28):
+    workout(TODAY - timedelta(days=days_ago), FIXED["routines"][0], "made-up-program-fixed")
+for turn, days_ago in enumerate((26, 23, 20, 18, 16, 6, 4, 2)):  # with more than a week off
+    workout(TODAY - timedelta(days=days_ago), [upper(3 if days_ago > 13 else 4), LOWER][turn % 2], "made-up-program")
+workout(TODAY - timedelta(days=1), upper(4), "made-up-program", skip=1, name="Opened by mistake")  # finished with nothing done
+workout(TODAY, upper(4), "made-up-program", finished=False, skip=0.5)
+workouts.sort(key=lambda w: (w[1]["day"], instant(w[1])), reverse=True)
+finished_workouts = [w for w in workouts if w[1]["ended_at"]]
+
+
+def load_lb(g):
+    return None if g is None else rounded(Fraction(g) * 100000 / 45359237, 2)
+
+
+def told(**values):
+    return {k: v for k, v in values.items() if v is not None}
+
+
+def shown_target(p):
+    return {**({} if p["type"] == "working" else {"type": p["type"]}), **told(
+        reps_min=p["reps_min"], reps_max=p["reps_max"], weight=load_lb(p["weight_g"]), percent_of_max=p["percent_tenths"] and p["percent_tenths"] / 10,
+        reps_in_reserve=p["rir_tenths"] if p["rir_tenths"] is None else p["rir_tenths"] / 10, seconds=p["seconds"],
+        distance_m=p["distance_cm"] and p["distance_cm"] / 100)}
+
+
+def shown_plan(sets):
+    result = []
+    for target in map(shown_target, sets):
+        if result and {k: v for k, v in result[-1].items() if k != "count"} == target:
+            result[-1]["count"] += 1
+        else:
+            result.append({"count": 1, **target})
+    return result
+
+
+def shown_set(s):
+    return {**({} if s["type"] == "working" else {"type": s["type"]}), **told(
+        weight=load_lb(s["weight_g"]), reps=s["reps"], reps_in_reserve=s["rir_tenths"] if s["rir_tenths"] is None else s["rir_tenths"] / 10,
+        seconds=s["seconds"], distance_m=s["distance_cm"] and s["distance_cm"] / 100)}
+
+
+def shown_workout(workout_id, w):
+    result = {"id": workout_id, "date": w["day"], "name": w["name"], "started_at": w["at"], "program_id": w["program_id"], "routine_id": w["routine_id"], "exercises": []}
+    result.update({"ended_at": w["ended_at"]} if w["ended_at"] else {"still_going_on": True})
+    for e in w["exercises"]:
+        left = sum(s["done_at"] is None for s in e["sets"])
+        result["exercises"].append({"exercise_id": e["exercise_id"], "name": e["exercise"]["name"], **told(superset=e["superset"]),
+                                    "planned": shown_plan([s["plan"] for s in e["sets"]]), "done": [shown_set(s) for s in e["sets"] if s["done_at"]],
+                                    **({"sets_not_done": left} if left else {})})
+    return result
+
+
+def estimate(s):
+    """The estimated max in exact grams, before rounding to whole ones."""
+    effort = Fraction((s["reps"] or 0) * 10 + (s["rir_tenths"] or 0), 10)
+    if s["type"] != "working" or not s["reps"] or (s["weight_g"] or 0) <= 0 or effort > 12:
+        return None
+    return rounded(Fraction(s["weight_g"] * 36) / (37 - effort), 0)
+
+
+def history(exercise_id):
+    sessions = []  # newest first
+    for workout_id, w in finished_workouts:
+        done = [s for e in w["exercises"] if e["exercise_id"] == exercise_id for s in e["sets"] if s["done_at"]]
+        if done:
+            sessions.append((workout_id, w["day"], done))
+    tracking = EXERCISES[exercise_id]["tracking"]
+    working = [(s, workout_id, day) for workout_id, day, done in reversed(sessions) for s in done if s["type"] == "working"]
+    carried = ("weight", lambda s: s["weight_g"], lambda v: (load_lb(v), "lb"))
+    kinds = {
+        "weight_reps": [("estimated_max", estimate, lambda v: (lb(v), "lb")), ("weight", lambda s: s["weight_g"] if s["reps"] else None, lambda v: (load_lb(v), "lb"))],
+        "bodyweight_reps": [("weight", lambda s: (s["weight_g"] or 0) if s["reps"] else None, lambda v: (load_lb(v), "lb")),
+                            ("reps", lambda s: s["reps"] if s["reps"] and (s["weight_g"] or 0) >= 0 else None, lambda v: (v, "reps"))],
+        "time": [carried, ("time", lambda s: s["seconds"], lambda v: (v, "seconds"))],
+        "distance_time": [carried, ("distance", lambda s: s["distance_cm"], lambda v: (v / 100, "m"))],
+    }[tracking]
+    bests = []
+    for record, value, shown in kinds:
+        counted = [x for x in working if value(x[0]) is not None]
+        most = max((value(s) for s, _, _ in counted), default=0)
+        if most:
+            s, workout_id, day = next(x for x in counted if value(x[0]) == most)
+            bests.append({"record": record, "value": shown(most)[0], "unit": shown(most)[1], "date": day, "workout_id": workout_id, "set": shown_set(s)})
+    result = []
+    for workout_id, day, done in sessions:
+        guesses = [estimate(s) for s in done if tracking == "weight_reps" and estimate(s)]
+        result.append({"workout_id": workout_id, "date": day, **({"estimated_max": lb(max(guesses))} if guesses else {}), "sets": [shown_set(s) for s in done]})
+    return {"unit": "lb", "exercise": {"id": exercise_id, **EXERCISES[exercise_id]}, "records": bests, "times_done": len(sessions), "sessions": result}
+
+
+def muscle_sets(keys):
+    muscles = {}
+    for _, w in finished_workouts:
+        for e in w["exercises"] if w["day"] in keys else []:
+            n = sum(s["done_at"] is not None and s["type"] == "working" for s in e["sets"])
+            if n and e["exercise"]["tracking"] != "distance_time":
+                muscles.setdefault(e["exercise"]["main_muscle"], [0, 0])[0] += n
+                for other in e["exercise"]["other_muscles"]:
+                    muscles.setdefault(other, [0, 0])[1] += n
+    return {"workouts": sum(w["day"] in keys for _, w in finished_workouts), "sets": sum(m[0] for m in muscles.values())}, muscles
+
+
+def lifting_week(start, keys):
+    counts, muscles = muscle_sets(keys)
+    return {"week_of": start, "from": keys[0], "to": keys[-1], **counts, "by_muscle": {m: {"sets": a, "more_as_a_helper": b} for m, (a, b) in muscles.items()}}
+
+
+def lifting_weeks(first, last):
+    groups = {}
+    for key in days_in(first, last):
+        d = date.fromisoformat(key)
+        groups.setdefault(str(d - timedelta(days=(d.weekday() + 1) % 7)), []).append(key)
+    return [lifting_week(start, keys) for start, keys in groups.items()]
+
+
+def shown_program(version, p, **cycle):
+    return {"program_id": p["program_id"], "version": version, "name": p["name"], "changed_on": p["effective_from"], "order": p["order"], **cycle, "routines": [
+        {"id": r["id"], "name": r["name"], **({"weekdays": r["weekdays"], "week": r["week"]} if p["order"] == "weekdays" else {}), "exercises": [
+            {"id": e["id"], "exercise_id": e["exercise_id"], "name": e["exercise"]["name"], **told(superset=e["superset"], rest_seconds=e["rest_s"]), "sets": shown_plan(e["sets"]),
+             **({"next_weight_rule": {"method": "weight", "add": 5, "good_workouts": 2, "bad_workouts": None, "back_off_percent": 10}} if e["progression"] else {})}
+            for e in r["exercises"]]} for r in p["routines"]]}
+
+
+last_done = next(w for _, w in finished_workouts if w["program_id"] == "made-up-program" and any(s["done_at"] for e in w["exercises"] for s in e["sets"]))
+next_up = {"made-up-upper": LOWER, "made-up-lower": LINE["routines"][0]}[last_done["routine_id"]]
+expected["last_rev"] = rev
+expected["answers"]["get_overview"]["lifting"] = {
+    "program": "Upper lower", "next_up": [next_up["name"]], "last_workout": {"date": finished_workouts[0][1]["day"], "name": finished_workouts[0][1]["name"]},
+    "last_7_days": {"from": ago(6), "to": ago(0), **muscle_sets(days_in(ago(6), ago(0)))[0]},
+    "last_28_days": {"from": ago(27), "to": ago(0), **muscle_sets(days_in(ago(27), ago(0)))[0]}}
+expected["answers"]["get_workouts"] = {"found": len(workouts), "unit": "lb", "workouts": [shown_workout(*w) for w in workouts]}
+expected["answers"]["get_exercise_history"] = {e: history(e) for e in EXERCISES}
+expected["answers"]["get_weekly_sets"] = {"weeks": lifting_weeks("2031-02-20", str(TODAY))}
+expected["answers"]["get_programs"] = {
+    "unit": "lb", "following": {"program_id": "made-up-program", "name": "Upper lower"}, "next_up": [{"id": next_up["id"], "name": next_up["name"]}],
+    "program": shown_program(line_version, LINE),
+    "other_programs": [{"program_id": "made-up-program-fixed", "version": fixed_version, "name": "Two-week block"},
+                       {"program_id": "made-up-program-away", "version": away_version, "name": "Old plan", "put_away": True}],
+    "exercise_settings": [{"exercise_id": SQUAT, "name": "Barbell squat", "max": 315, "rest_seconds": 180},
+                          {"exercise_id": PLANK, "name": "Long plank", "suggests_weights": False}],
+    "gyms": [{"id": "made-up-gym", "name": "Made-up gym", "unit": "lb", "bars": [{"name": "Bar", "equipment": "barbell", "weight": 45}],
+              "plates": [{"weight": 45}, {"weight": 25, "pairs": 2}, {"weight": 5, "pairs": 1}], "dumbbells": [25, 50],
+              "machines": [{"exercise_id": FLY, "name": "Made-up ring fly", "empty_weight": 0, "plates_on": "one end"}]}]}
+# The Monday that starts the cycle is in the week of Sunday 23 February, six weeks before today's.
+expected["answers"]["get_programs_fixed"] = {"program": shown_program(fixed_version, FIXED, cycle_weeks=2, week_now=1)}
+
+
+
 # ---- Habits. docs/HABITS.md has the rules in words. The app works them out and sends the result, so habits.json holds
 # both: what the app has saved, and what it must send.
 EVERY_DAY = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
@@ -450,6 +726,7 @@ expected["answers"]["get_overview"]["habits"] = {"as_of": str(TODAY), "active": 
     {"name": h["name"], "schedule": {"weekdays": h["weekdays"], "times_a_week": h["times_a_week"]}, "strength": h["weeks"][-1]["strength"],
      "done_that_day": h["weeks"][-1]["days"][-1] in "de", "done_that_week": h["weeks"][-1]["done"]} for h in sent_habits if not h["paused"]]}
 (HERE / "habits.json").write_text(json.dumps({"saved": saved_habits, "sent": {"day": str(TODAY), "habits": sent_habits}}, indent=1) + "\n")
+(HERE / "workouts.json").write_text(json.dumps({"saved": saved_lifting, "sent": sent_lifting}, indent=1) + "\n")
 (HERE / "records.json").write_text(json.dumps(records, indent=1, ensure_ascii=False) + "\n")
 (HERE / "expected.json").write_text(json.dumps(expected, indent=1, ensure_ascii=False) + "\n")
 print(len(records), "records")

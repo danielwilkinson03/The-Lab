@@ -18,6 +18,8 @@ data class Sections(
     val goals: Boolean,
     /** Off for a connection from before habits could be sent: the owner never agreed to them. */
     val habits: Boolean = false,
+    /** Off for a connection from before workouts could be sent, for the same reason. */
+    val workouts: Boolean = false,
 )
 
 /** What the phone remembers about its relay. The relay itself keeps track of how far the copy has got. */

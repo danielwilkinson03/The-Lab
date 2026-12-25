@@ -14,7 +14,10 @@ import com.thelab.core.data.SetType
 import com.thelab.core.data.Tracking
 import com.thelab.core.data.WeekStart
 import com.thelab.core.data.WeightUnit
+import com.thelab.core.data.follow
 import com.thelab.core.data.programs
+import com.thelab.core.data.saveProgram
+import com.thelab.core.data.tidy
 import com.thelab.core.data.toGrams
 import com.thelab.core.data.weekOn
 import com.thelab.workouts.library.LibraryExercise

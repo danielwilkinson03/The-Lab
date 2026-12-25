@@ -19,6 +19,14 @@ const twoWeeks = { from: '2031-03-24', to: '2031-04-06' };
 test('every tool gives the numbers worked out separately', async () => {
   expect(await call('get_overview')).toMatchObject(answers.get_overview);
   expect(await call('get_habits')).toMatchObject(answers.get_habits);
+  expect(await call('get_workouts', { from: '2031-02-20', to: '2031-04-06', limit: 50 })).toMatchObject(answers.get_workouts);
+  for (const [exercise_id, history] of Object.entries(answers.get_exercise_history)) {
+    const answer = await call('get_exercise_history', { exercise_id, limit: 100 });
+    expect(answer, exercise_id).toMatchObject(history);
+  }
+  expect(await call('get_weekly_sets', { from: '2031-02-20', to: '2031-04-06' })).toMatchObject(answers.get_weekly_sets);
+  expect(await call('get_programs')).toMatchObject(answers.get_programs);
+  expect(await call('get_programs', { program_id: 'made-up-program-fixed' })).toMatchObject(answers.get_programs_fixed);
   expect(await call('get_nutrition', twoWeeks)).toMatchObject(answers.get_nutrition_by_day);
   expect(await call('get_nutrition', { from: '2031-03-05', to: '2031-04-06', by: 'week' })).toMatchObject(
     answers.get_nutrition_by_week,
@@ -42,10 +50,15 @@ test('missing days stay missing, and a fast is a real zero', async () => {
 test('the reading tools can only read', async () => {
   const { tools } = await client.listTools();
   expect(tools.map((t) => t.name).sort()).toEqual([
+    'find_exercises',
+    'get_exercise_history',
     'get_habits',
     'get_nutrition',
     'get_overview',
+    'get_programs',
+    'get_weekly_sets',
     'get_weight_trend',
+    'get_workouts',
     'list_proposals',
     'propose_change',
     'search_food_log',
@@ -78,7 +91,9 @@ test('answers say when the copy is from, and when it is incomplete', async () =>
 test('switching a kind off blocks it and deletes its rows', async () => {
   await phone('PUT', 'sections', { ...ALL_ON, nutrition: false });
   const kinds = (await env.DB.prepare('SELECT DISTINCT kind FROM records ORDER BY kind').all()).results.map((r) => r.kind);
-  expect(kinds).toEqual(['goal', 'habit', 'preferences', 'targets', 'weigh_in', 'weight_trend_day']);
+  expect(kinds).toEqual([
+    'active_program', 'exercise', 'exercise_settings', 'goal', 'gym', 'habit', 'preferences', 'program', 'targets', 'weigh_in', 'weight_trend_day', 'workout',
+  ]);
   expect((await call('get_nutrition', twoWeeks)).error).toContain('switched off');
   expect((await call('search_food_log')).error).toContain('switched off');
   const overview = await call('get_overview');
@@ -89,7 +104,7 @@ test('switching a kind off blocks it and deletes its rows', async () => {
 
   await phone('PUT', 'sections', { nutrition: false, weight: false, goals: false });
   expect((await call('get_weight_trend', twoWeeks)).error).toContain('switched off');
-  expect(Object.keys(await call('get_overview')).sort()).toEqual(['copy', 'not_available_yet', 'preferences', 'switched_off', 'today']);
+  expect(Object.keys(await call('get_overview')).sort()).toEqual(['copy', 'preferences', 'switched_off', 'today']);
 });
 
 test('habits can be switched off by themselves', async () => {
@@ -98,6 +113,66 @@ test('habits can be switched off by themselves', async () => {
   expect((await call('get_habits')).error).toContain('switched off');
   expect(await call('get_overview')).toMatchObject({ switched_off: ['Habits'], food: answers.get_overview.food });
   expect(await call('get_overview')).not.toHaveProperty('habits');
+});
+
+test('workouts can be switched off by themselves', async () => {
+  await phone('PUT', 'sections', { ...ALL_ON, workouts: false });
+  const left = (await env.DB.prepare('SELECT DISTINCT kind FROM records').all()).results.map((r) => r.kind);
+  for (const kind of ['workout', 'program', 'active_program', 'exercise', 'exercise_settings', 'gym']) expect(left).not.toContain(kind);
+  const range = { from: '2031-03-01', to: '2031-04-06' };
+  for (const [tool, input] of [['get_workouts', range], ['get_weekly_sets', range], ['get_programs', {}], ['find_exercises', {}], ['get_exercise_history', { exercise_id: 'std-pull-up' }]] as const) {
+    expect((await call(tool, input)).error, tool).toContain('switched off');
+  }
+  expect(await call('get_overview')).toMatchObject({ switched_off: ['Workouts and programs'] });
+  expect(await call('get_overview')).not.toHaveProperty('lifting');
+});
+
+test('exercises are found by any of their names, with those the owner does first', async () => {
+  const find = async (input: Record<string, unknown>) => (await call('find_exercises', input)).exercises as any[];
+  const done = await find({ limit: 6 });
+  expect(done.map((e) => e.times_done)).toEqual(done.map((e) => e.times_done).sort((a, b) => b - a));
+  const history = answers.get_exercise_history;
+  for (const { id, times_done } of done) expect(times_done).toBe(history[id as keyof typeof history].times_done);
+  expect((await find({ query: 'BB bench' }))[0]).toMatchObject({ id: 'std-barbell-bench-press', main_muscle: 'chest' });
+  expect((await find({ query: 'plank' }))[0]).toMatchObject({ id: 'std-plank', name: 'Long plank' });
+  expect((await find({ query: 'ring fly' }))[0]).toMatchObject({ id: 'made-up-ring-fly', made_by_the_owner: true });
+  const chest = await find({ muscle: 'chest', equipment: 'dumbbell', limit: 5 });
+  expect(chest.every((e) => e.main_muscle === 'chest' && e.equipment === 'dumbbell')).toBe(true);
+  const all = await call('find_exercises', { limit: 100, skip: 500 });
+  expect(all.found).toBeGreaterThan(500);
+  expect((await call('find_exercises', { query: '?!' })).error).toContain('word');
+});
+
+test('workouts can be asked for by exercise and page by page', async () => {
+  const range = { from: '2031-02-20', to: '2031-04-06' };
+  const squats = await call('get_workouts', { ...range, exercise_id: 'std-barbell-squat', limit: 50 });
+  const expectedIds = answers.get_workouts.workouts.filter((w) => w.exercises.some((e) => e.exercise_id === 'std-barbell-squat')).map((w) => w.id);
+  expect(squats.workouts.map((w: any) => w.id)).toEqual(expectedIds);
+  expect((await call('get_workouts', { ...range, exercise_id: 'std-barbell' })).found).toBe(0); // only whole ids
+  const second = await call('get_workouts', { ...range, limit: 3, skip: 3 });
+  expect(second.workouts.map((w: any) => w.id)).toEqual(answers.get_workouts.workouts.slice(3, 6).map((w) => w.id));
+  expect(second.more).toContain('6');
+  const history = await call('get_exercise_history', { exercise_id: 'std-pull-up', limit: 2, skip: 1 });
+  expect(history.sessions).toEqual(answers.get_exercise_history['std-pull-up'].sessions.slice(1, 3));
+  expect(history.records).toEqual(answers.get_exercise_history['std-pull-up'].records);
+  expect((await call('get_exercise_history', { exercise_id: 'never-existed' })).error).toContain('find_exercises');
+  expect((await call('get_programs', { program_id: 'never-existed' })).error).toContain('no program');
+});
+
+test('a program with fixed days says what is planned today, and one that was put away is not followed', async () => {
+  const add = (kind: string, rev: number, data: object) => ({ kind, id: `made-up-later-${rev}`, rev, deleted: false, data });
+  const last = records.length;
+  const programs = records.filter((r) => r.kind === 'program').map((r) => r.data);
+  const fixed = programs.find((p) => p.program_id === 'made-up-program-fixed');
+  await sync([add('active_program', last + 1, { effective_from: '2031-04-06', program_id: fixed.program_id })], { mode: 'changes', from: last, to: last + 1 });
+  // Sunday starts the week here: 6 April is in the first week of the cycle, and the light day only comes in the second.
+  expect(await call('get_programs')).toMatchObject({ following: { name: 'Two-week block' }, next_up: [], program: { week_now: 1 } });
+  vi.setSystemTime(new Date('2031-04-13T10:00:00Z'));
+  ({ call } = await claude((await signIn()).access_token));
+  expect(await call('get_programs')).toMatchObject({ next_up: [{ name: 'Light' }], program: { week_now: 2 } });
+  await sync([add('program', last + 2, { ...fixed, archived: true })], { mode: 'changes', from: last + 1, to: last + 2, time: '2031-04-13T12:00:00+02:00' });
+  expect(await call('get_programs')).toMatchObject({ following: null, next_up: [], program: null });
+  expect((await call('get_overview')).lifting).toMatchObject({ program: null, next_up: [] });
 });
 
 test('habits go back as many weeks as asked for', async () => {

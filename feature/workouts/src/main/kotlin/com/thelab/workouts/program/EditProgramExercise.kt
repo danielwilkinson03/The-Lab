@@ -15,6 +15,7 @@ import com.thelab.core.data.SetType
 import com.thelab.core.data.Tracking
 import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.shownLoad
+import com.thelab.core.data.tidy
 import com.thelab.core.data.toGrams
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard

@@ -13,9 +13,9 @@ import com.thelab.core.data.Routine
 import com.thelab.core.data.WORKOUT
 import com.thelab.core.data.Workout
 import com.thelab.core.data.programs
+import com.thelab.core.data.saveProgram
 import com.thelab.core.data.workoutInProgress
 import com.thelab.workouts.library.ExerciseLibrary
-import com.thelab.workouts.program.saveProgram
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job

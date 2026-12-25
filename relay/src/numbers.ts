@@ -18,3 +18,13 @@ export type WeightUnit = 'kg' | 'lb';
 /** 1 lb is exactly 453.59237 g. */
 export const weight = (g: number, unit: WeightUnit) =>
   unit === 'kg' ? tenths(g, 1000) : tenths(g * 100_000, 45_359_237);
+
+/** A weight to lift, with up to two decimals: 61.25 kg, 135 lb. The app's `shownLoad`. */
+export const load = (g: number, unit: WeightUnit) =>
+  (unit === 'kg' ? divideRounded(g * 100, 1000) : divideRounded(g * 10_000_000, 45_359_237)) / 100;
+/** The app's `toGrams`: showing it again gives the same number. */
+export const gramsOf = (value: number, unit: WeightUnit) => {
+  const hundredths = Math.round(Math.abs(value) * 100);
+  const g = unit === 'kg' ? hundredths * 10 : divideRounded(hundredths * 45_359_237, 10_000_000);
+  return value < 0 && g !== 0 ? -g : g;
+};

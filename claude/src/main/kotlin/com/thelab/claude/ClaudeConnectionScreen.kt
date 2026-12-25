@@ -82,7 +82,7 @@ internal fun ClaudeConnectionScreen(model: ClaudeConnectionModel, onOpenSuggesti
                 StatusCard(model, now)
                 SectionsCard(now.sections, now.confirmed, model::setSections)
                 LabCard(title = "Claude's suggestions", onClick = onOpenSuggestions) {
-                    LabHint("Claude can suggest a food entry, new targets or a habit. Nothing changes until you approve it.")
+                    LabHint("Claude can suggest a food entry, new targets, a habit or a change to your program. Nothing changes until you approve it.")
                 }
                 SignInCard(model, now)
                 DisconnectCard(model)
@@ -112,9 +112,13 @@ private fun SectionsCard(sections: Sections, confirmed: Sections?, onChange: (Se
             "Habits", sections.habits, { onChange(sections.copy(habits = it)) },
             description = "Check-offs, schedules and strength, also of habits that tick themselves",
         )
+        LabSwitchRow(
+            "Workouts", sections.workouts, { onChange(sections.copy(workouts = it)) },
+            description = "Workouts, programs, your exercises and gyms",
+        )
         val leaving = confirmed != null &&
             (confirmed.nutrition && !sections.nutrition || confirmed.weight && !sections.weight || confirmed.goals && !sections.goals ||
-                confirmed.habits && !sections.habits)
+                confirmed.habits && !sections.habits || confirmed.workouts && !sections.workouts)
         LabHint(
             if (leaving) "What you switched off is still in the copy. It's deleted as soon as your private copy can be reached."
             else "Switching one off deletes it from the copy, never from this phone. Names and times of meals are included, notes and photos never are.",
@@ -292,7 +296,7 @@ internal class ClaudeConnectionModel(private val sync: ClaudeSync) : ViewModel()
     /** `null` until it is known, or when the saved data can't be read, which the backup card explains. */
     val latestRev = sync.latestRev().catch { }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-    var newSections by mutableStateOf(Sections(nutrition = true, weight = true, goals = true, habits = true))
+    var newSections by mutableStateOf(Sections(nutrition = true, weight = true, goals = true, habits = true, workouts = true))
     var address by mutableStateOf("")
     var setupCode by mutableStateOf("")
     var busy by mutableStateOf(false)

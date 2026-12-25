@@ -1,5 +1,6 @@
 // Changes Claude suggests. They wait here until the phone picks them up; only the app can apply one.
 import { type Habit, type RecordData, type Section, answersBody, check } from './format';
+import type { PlannedExercise, Routine } from './lifting';
 import type { Env, State } from './state';
 
 /** The app uses the same number, in Proposals.kt. */
@@ -11,9 +12,28 @@ const MAX_SENT = 100;
 export type Targets = Omit<RecordData['targets'], 'effective_from'>;
 /** `habit_id` is null for a new habit. */
 export type ProposedHabit = { habit_id: string | null } & Pick<Habit, 'name' | 'weekdays' | 'times_a_week' | 'auto' | 'paused'>;
+/** The whole program as it should be. An id is null for a routine or planned exercise that is new. */
+export type ProposedProgram = Pick<RecordData['program'], 'name' | 'order' | 'cycle_weeks'> & {
+  /** null for a new program. */
+  program_id: string | null;
+  /** Which week of the cycle the day of approval is in. null keeps the count it has. */
+  week_now: number | null;
+  /** Also makes it the program the owner follows. */
+  follow: boolean;
+  routines: (Omit<Routine, 'id' | 'exercises'> & { id: string | null; exercises: (Omit<PlannedExercise, 'id'> & { id: string | null })[] })[];
+};
 /** What each type of proposal changes. The types are named after the kind of record they add. */
-export type Change = { type: 'food_entry'; data: RecordData['food_entry'] } | { type: 'targets'; data: Targets } | { type: 'habit'; data: ProposedHabit };
-export const SECTION_OF_CHANGE: Record<Change['type'], Section> = { food_entry: 'nutrition', targets: 'goals', habit: 'habits' };
+export type Change =
+  | { type: 'food_entry'; data: RecordData['food_entry'] }
+  | { type: 'targets'; data: Targets }
+  | { type: 'habit'; data: ProposedHabit }
+  | { type: 'program'; data: ProposedProgram };
+export const SECTION_OF_CHANGE: Record<Change['type'], Section> = {
+  food_entry: 'nutrition',
+  targets: 'goals',
+  habit: 'habits',
+  program: 'workouts',
+};
 
 export type ProposalRow = {
   id: string;

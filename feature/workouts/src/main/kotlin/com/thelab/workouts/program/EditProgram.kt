@@ -28,8 +28,10 @@ import com.thelab.core.data.Program
 import com.thelab.core.data.Routine
 import com.thelab.core.data.WeekStart
 import com.thelab.core.data.WeightUnit
+import com.thelab.core.data.follow
 import com.thelab.core.data.preferences
 import com.thelab.core.data.programs
+import com.thelab.core.data.saveProgram
 import com.thelab.core.data.weekOn
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard

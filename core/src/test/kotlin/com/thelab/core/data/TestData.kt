@@ -27,9 +27,9 @@ fun fixture(name: String): JsonElement =
     Json.parseToJsonElement(object {}.javaClass.getResource("/$name")!!.readText())
 
 /** The made-up data the relay is tested on, as a backup. */
-fun madeUpData(withHabits: Boolean = false): Backup {
-    val habits = if (withHabits) fixture("habits.json").jsonObject.getValue("saved").jsonArray else emptyList()
-    val records = (fixture("records.json").jsonArray + habits).map { it.jsonObject }.map {
+fun madeUpData(withHabits: Boolean = false, withWorkouts: Boolean = false): Backup {
+    fun saved(file: String, isOn: Boolean) = if (isOn) fixture(file).jsonObject.getValue("saved").jsonArray else emptyList()
+    val records = (fixture("records.json").jsonArray + saved("workouts.json", withWorkouts) + saved("habits.json", withHabits)).map { it.jsonObject }.map {
         RawRecord(it.text("kind"), it.text("id"), it.getValue("rev").jsonPrimitive.long, 0, it.getValue("data").toString())
     }
     return Backup(AT, records.last().rev, records)

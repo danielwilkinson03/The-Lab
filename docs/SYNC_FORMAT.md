@@ -2,7 +2,7 @@
 
 What the phone sends to the relay (`relay/`). Read this before building saved data (F2) or the sync (C1c). The exact rules are in `relay/src/format.ts`; if the two differ, the code wins and this file needs fixing.
 
-Covers food, weight, goals and habits. Workouts come with C2, as new kinds in the same envelope. Habits travel in a way of their own, described under Habits.
+Covers food, weight, goals, workouts and habits. Habits travel in a way of their own, described under Habits.
 
 ## What F2 must store so this works
 - **One change counter for the whole app, called `rev`.** Every save raises it by one and stamps the new value on each record it touched. Deleting counts as a change. It never goes down or repeats.
@@ -32,6 +32,12 @@ Covers food, weight, goals and habits. Workouts come with C2, as new kinds in th
 | weight | `weight_trend_day` | `day`, `weight_g`: the app's trend for that day |
 | goals | `goal` | `effective_from`, `phase`: `bulk`, `cut` or `maintain`, `weekly_change_g`?, `goal_weight_g`? |
 | goals | `targets` | `effective_from`, `every_day`, `training_day`?, `rest_day`?: each holds the nutrients |
+| workouts | `workout` | `day`, `at`, `ended_at`?, `name`, `program_id`?, `routine_id`?, `gym_id`?, `exercises`. See Lifting |
+| workouts | `program` | `effective_from`, `program_id`, `name`, `order`: `next_in_line` or `weekdays`, `routines`, `cycle_weeks`, `cycle_start`?, `archived` |
+| workouts | `active_program` | `effective_from`, `program_id`? |
+| workouts | `exercise` | `name`, `main_muscle`, `other_muscles`, `equipment`, `tracking` |
+| workouts | `exercise_settings` | `rest_s`?, `max_g`?, `suggest`, `progression`? |
+| workouts | `gym` | `name`, `weight_unit`, `bars`, `plates`, `dumbbells_g`, `machines` |
 | always sent | `preferences` | `weight_unit`: `kg` or `lb`, `week_starts_on`: `monday`, `sunday` or `saturday`. Only one of these records |
 
 `?` means it can be `null`. The nutrients are `energy_cal`, `protein_mg`, `carbs_mg`, `fat_mg` and `fiber_mg`, and each can be `null`.
@@ -79,6 +85,15 @@ The app works it out (`Burned.kt`) and the relay passes it on. `make_fixture.py`
 
 A weekly pace shows with two decimals on the app's own screens. The relay's answers give it with one.
 
+## Lifting
+These are the app's own records from `WorkoutKinds.kt`, **without the owner's notes**. The app has a `note` on exercise settings, routines, planned exercises and workouts; `Outgoing.kt` leaves out all of them, at every level. `workouts.json` in the fixtures has each record as saved and as sent.
+
+- The fields inside are in `format.ts`, and the limits are those of `WorkoutKinds.kt`. A field with its usual value must still be sent.
+- A workout and a program carry a copy of each exercise. The relay prefers the newest name: the owner's `exercise`, then the app's list, then the copy.
+- The relay reads the app's exercise list from `feature/workouts/src/main/assets/exercises.txt`, so the list isn't sent.
+- A program changes by adding a version. The newest one per `program_id` counts, and the newest `active_program` says which is followed.
+- Records, estimated maxes and weekly sets are worked out on both sides (`LiftRecords.kt` and `records.ts`) by the rules in `docs/WORKOUTS.md`. `make_fixture.py` does the same sums separately, and tests compare all three.
+
 ## Habits
 A missed day or a lower strength score comes from the calendar, not from a save, and a workout that ticks a habit isn't in the copy. So the phone works out every habit and sends the result whole, instead of its records. `docs/HABITS.md` has the rules, `outgoingHabits` in `Outgoing.kt` builds it, and `habits.json` has an example.
 
@@ -99,7 +114,7 @@ All requests and answers are JSON. All but the first need `Authorization: Bearer
 | Request | Body | What it does |
 |---|---|---|
 | `POST /sync/v1/pair` | `setup_code`, `phone_key` | Connects the phone. The phone makes the key: 32 random bytes in base64url without padding, 43 characters. Starts empty, with every switch off |
-| `PUT /sync/v1/sections` | `nutrition`, `weight`, `goals`, `habits`: true or false. `habits` may be left out, which means false | Sets the switches. Off deletes those rows at once. On needs a full sync next |
+| `PUT /sync/v1/sections` | `nutrition`, `weight`, `goals`, `habits`, `workouts`: true or false. The last two may be left out, which means false | Sets the switches. Off deletes those rows at once. On needs a full sync next |
 | `POST /sync/v1/start` | `format`: 1, `sync_id`, `mode`, `from_rev`, `to_rev`, `phone_time` | Starts a sync, or resumes it if `sync_id` is the one running. Answers with `parts_received` and `received_through` |
 | `POST /sync/v1/records` | `sync_id`, `part`, `records` | Sends part 1, 2, 3 and so on, up to 200 records and 512 KB each. Records go in order of `rev`, then `kind`, then `id`, across the whole sync |
 | `PUT /sync/v1/habits` | `sync_id`, `day`, `habits` | Replaces everything known about habits. Only while that sync runs and `habits` is on. Safe to repeat. Every sync sends it, after the records |
@@ -127,13 +142,15 @@ Changes Claude suggested travel the other way, outside the sync. The code is `re
 2. `LabStore.receiveProposals` saves new ones as waiting and returns the answers to `POST`. It skips any it can't read.
 3. An answer is `{"id", "status", "decided_at"}`, with status `approved`, `rejected` or `expired`. The first answer stands. Up to 200 at a time.
 
-- `propose_change` waits until the first sync has finished, and for targets and habits until the copy is complete.
+- `propose_change` waits until the first sync has finished, and for targets, habits and programs until the copy is complete.
 - Do this at the start of every sync, and before switching a kind off or disconnecting, because both delete proposals. So does setting the phone up again. A full sync leaves them alone.
 - `type` is the kind of record it would add, and its switch must be on.
 - For `food_entry`, `change` is the whole record, with source `claude`. It is saved under the id `proposal-` plus the proposal's id.
 - For `targets`, `change` has `every_day`, `training_day` and `rest_day`. The app adds `effective_from`, the day of approval. `base_rev` is the `rev` of the targets it was based on, and the app refuses it if others are in force by then.
 
 - For `habit`, `change` has `habit_id` (null for a new one), `name`, `weekdays`, `times_a_week`, `auto` and `paused`. It starts on the day of approval. `base_rev` is the habit's `version`, or null for a new one. The app refuses it if the habit changed since, or if another habit has the name by then.
+
+- For `program`, `change` is the whole program as it should be: `program_id` (null for a new one), `name`, `order`, `cycle_weeks`, `week_now`, `follow` and `routines`. A routine or planned exercise with an `id` is one that was there, and keeps the owner's note. One without is new. `week_now` is the week of the cycle on the day of approval, or null to go on counting. `follow` also makes it the program the owner follows. `base_rev` is the program's `version`, or null for a new one, and the app refuses it if the program changed since. Approving adds a version from that day on, and never touches a workout.
 
 ## Changing the format
 Adding a kind or a field needs both sides updated, relay first. Anything that changes the meaning of what is already there needs a new `format` number, and the relay must keep accepting the old one until the phone has updated.

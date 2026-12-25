@@ -6,6 +6,7 @@ import com.thelab.core.data.Routine
 import com.thelab.core.data.SetType
 import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.shownLoad
+import com.thelab.core.data.tidy
 import java.math.BigDecimal
 import java.time.DayOfWeek
 import java.time.format.TextStyle

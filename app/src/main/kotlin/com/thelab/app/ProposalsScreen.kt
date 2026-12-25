@@ -37,6 +37,7 @@ import com.thelab.core.data.Nutrients
 import com.thelab.core.data.Proposal
 import com.thelab.core.data.ProposalSubject
 import com.thelab.core.data.ProposedChange
+import com.thelab.core.data.Reader
 import com.thelab.core.data.WaitingProposal
 import com.thelab.core.data.approve
 import com.thelab.core.data.earlierProposals
@@ -48,6 +49,10 @@ import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.habits.label
 import com.thelab.habits.scheduleText
+import com.thelab.workouts.library.ExerciseLibrary
+import com.thelab.workouts.program.ProgramPreview
+import com.thelab.workouts.program.ProgramPreviewText
+import com.thelab.workouts.program.programPreview
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
@@ -94,7 +99,7 @@ fun ProposalsScreen(onBack: () -> Unit, now: () -> OffsetDateTime = OffsetDateTi
                     LabHint("When you agree on a change in a chat with Claude, it shows up here.")
                 }
                 inbox.waiting.forEach {
-                    key(it.id) { WaitingCard(it, enabled = !model.busy, onApprove = { model.approve(it) }, onReject = { model.reject(it) }) }
+                    key(it.id) { WaitingCard(it, inbox.programs[it.id], enabled = !model.busy, onApprove = { model.approve(it) }, onReject = { model.reject(it) }) }
                 }
                 if (inbox.earlier.isNotEmpty()) EarlierCard(inbox.earlier)
             }
@@ -103,17 +108,19 @@ fun ProposalsScreen(onBack: () -> Unit, now: () -> OffsetDateTime = OffsetDateTi
 }
 
 @Composable
-private fun WaitingCard(proposal: WaitingProposal, enabled: Boolean, onApprove: () -> Unit, onReject: () -> Unit) {
+private fun WaitingCard(proposal: WaitingProposal, program: ProgramPreview?, enabled: Boolean, onApprove: () -> Unit, onReject: () -> Unit) {
     val change = proposal.change
     LabCard(title = title(change)) {
         when (change) {
             is ProposedChange.AddFood -> Food(change.entry, change.dayNow)
             is ProposedChange.SetTargets -> NewTargets(change)
             is ProposedChange.SetHabit -> ChangedHabit(change.habit, change.now)
+            is ProposedChange.SetProgram -> program?.let { ProgramPreviewText(it) }
             is ProposedChange.OutOfDate -> LabHint(
                 when (change.what) {
                     ProposalSubject.HABIT -> "This no longer fits, because your habits changed after Claude suggested it."
                     ProposalSubject.TARGETS -> "This no longer fits, because your targets changed after Claude suggested it."
+                    ProposalSubject.PROGRAM -> "This no longer fits, because the program changed after Claude suggested it."
                     ProposalSubject.FOOD -> "This version of the app can't use it."
                 } + " Ask Claude again if you still want it.",
             )
@@ -134,6 +141,7 @@ private fun title(change: ProposedChange) = when (change) {
     is ProposedChange.AddFood -> "Add to your food log"
     is ProposedChange.SetTargets -> "New daily targets"
     is ProposedChange.SetHabit -> if (change.now == null) "New habit" else "Change a habit"
+    is ProposedChange.SetProgram -> if (change.now == null) "New program" else "Change a program"
     is ProposedChange.OutOfDate -> "Out of date"
 }
 
@@ -257,17 +265,19 @@ private const val DOUBLE_TAP_MS = 700L
 private sealed interface Inbox {
     data object Loading : Inbox
     data object Unreadable : Inbox
-    data class Ready(val waiting: List<WaitingProposal>, val earlier: List<EarlierProposal>) : Inbox
+
+    /** @property programs what a suggested program would change, by the id of its suggestion. */
+    data class Ready(val waiting: List<WaitingProposal>, val earlier: List<EarlierProposal>, val programs: Map<String, ProgramPreview>) : Inbox
 }
 
 @Composable
 private fun proposalsModel(now: () -> OffsetDateTime): ProposalsModel {
     val app = LocalContext.current.applicationContext
-    return viewModel { ProposalsModel(LabStore.of(app), now) }
+    return viewModel { ProposalsModel(LabStore.of(app), { ExerciseLibrary.of(app) }, now) }
 }
 
-private class ProposalsModel(private val store: LabStore, private val now: () -> OffsetDateTime) : ViewModel() {
-    val state = store.watch<Inbox> { now().let { Inbox.Ready(waitingProposals(it), earlierProposals(it, limit = 20)) } }
+private class ProposalsModel(private val store: LabStore, private val library: () -> ExerciseLibrary, private val now: () -> OffsetDateTime) : ViewModel() {
+    val state = store.watch<Inbox> { inbox(now()) }
         // Without this, damaged data would close the app on Today, before the owner can reach Restore in Settings.
         .retryWhen { _, _ ->
             emit(Inbox.Unreadable)
@@ -280,12 +290,21 @@ private class ProposalsModel(private val store: LabStore, private val now: () ->
     var message by mutableStateOf<String?>(null)
         private set
 
+    private fun Reader.inbox(at: OffsetDateTime): Inbox {
+        val waiting = waitingProposals(at)
+        val programs = waiting.mapNotNull { (id, _, _, change) ->
+            (change as? ProposedChange.SetProgram)?.let { id to programPreview(library(), it, at.toLocalDate()) }
+        }
+        return Inbox.Ready(waiting, earlierProposals(at, limit = 20), programs.toMap())
+    }
+
     fun approve(proposal: WaitingProposal) = run {
+        val change = proposal.change
         when {
             !store.approve(proposal.id, now()) -> "That suggestion can't be used any more. Nothing was changed."
-            proposal.change is ProposedChange.AddFood -> "Added to your food log."
-            proposal.change is ProposedChange.SetHabit ->
-                if ((proposal.change as ProposedChange.SetHabit).now == null) "Added to your habits." else "Your habit was changed."
+            change is ProposedChange.AddFood -> "Added to your food log."
+            change is ProposedChange.SetHabit -> if (change.now == null) "Added to your habits." else "Your habit was changed."
+            change is ProposedChange.SetProgram -> if (change.now == null) "Added to your programs." else "Your program was changed."
             else -> "Your new targets start today."
         }
     }

@@ -3,7 +3,7 @@ name: Relay
 on:
   push:
     branches-ignore: [ci-screenshots]
-    paths: ['relay/**', '.github/workflows/relay.yml']
+    paths: ['relay/**', 'feature/workouts/src/main/assets/exercises.txt', '.github/workflows/relay.yml']
   workflow_dispatch:
 
 permissions:
