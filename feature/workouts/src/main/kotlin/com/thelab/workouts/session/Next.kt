@@ -24,7 +24,7 @@ private val FIRST_GUESS: LocalTime = LocalTime.of(17, 0)
 /** A workout that is late can still be done. */
 private const val STILL_TO_DO = 0.25
 
-/** The workout that is going on, or else today's. */
+/** The workout that is going on, or else today's. The program isn't brought up while everything is on hold. */
 @Composable
 internal fun workoutNextSteps(navigator: Navigator, now: ZonedDateTime): NextSteps {
     val log = rememberWorkoutLog()
@@ -61,6 +61,7 @@ internal fun workoutNextSteps(navigator: Navigator, now: ZonedDateTime): NextSte
         ) { log.startPlanned(id, open) }
         return NextSteps(listOf(step), justDone)
     }
+    if (day.pause != null) return NextSteps(emptyList(), justDone)
     val next = day.toDo.firstOrNull() ?: return NextSteps(emptyList(), justDone)
     val onFixedDays = day.program?.order == Program.Order.WEEKDAYS
     // A program that goes in order always has a next workout, but one a day is enough.

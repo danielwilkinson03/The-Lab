@@ -1,16 +1,25 @@
 package com.thelab.workouts
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.thelab.core.AppShortcut
 import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
+import com.thelab.core.data.EASE_BACK_IN
 import com.thelab.core.data.LIGHTER_WEEKS
 import com.thelab.core.ui.LabScreen
+import com.thelab.core.ui.rememberToday
+import com.thelab.workouts.adjust.ADJUST_SETS
+import com.thelab.workouts.adjust.AdjustSetsCard
 import com.thelab.workouts.adjust.SETS_LEFT
+import com.thelab.workouts.adjust.adjustScreens
+import com.thelab.workouts.adjust.rememberSetNews
 import com.thelab.workouts.advice.ADVICE_PART
 import com.thelab.workouts.advice.adviceScreens
+import com.thelab.workouts.easeback.EaseBackCard
+import com.thelab.workouts.easeback.rememberEaseBackNews
 import com.thelab.workouts.easier.NOT_FEELING_IT_PART
 import com.thelab.workouts.goals.GOALS_PART
 import com.thelab.workouts.goals.goalScreens
@@ -24,6 +33,8 @@ import com.thelab.workouts.history.historyScreens
 import com.thelab.workouts.library.LibraryCard
 import com.thelab.workouts.library.libraryScreens
 import com.thelab.workouts.lighter.LighterWeekCard
+import com.thelab.workouts.lighter.NotNow
+import com.thelab.workouts.lighter.isBroughtUp
 import com.thelab.workouts.lighter.lighterScreens
 import com.thelab.workouts.lighter.rememberLighterNews
 import com.thelab.workouts.missed.MISSED_WORKOUTS
@@ -42,6 +53,10 @@ import com.thelab.workouts.session.sessionScreens
 import com.thelab.workouts.session.workoutNextSteps
 import com.thelab.workouts.setgoals.SET_GOALS_PART
 import com.thelab.workouts.setgoals.setGoalScreens
+import com.thelab.workouts.stuck.STUCK_LIFTS
+import com.thelab.workouts.stuck.StuckCard
+import com.thelab.workouts.stuck.rememberStuck
+import com.thelab.workouts.stuck.stuckScreens
 import com.thelab.workouts.timebox.SHORT_ON_TIME_PART
 import com.thelab.workouts.timebox.timeboxScreens
 import com.thelab.workouts.timer.REST_TIMER_PART
@@ -57,7 +72,7 @@ object WorkoutsFeature : LabFeature {
     override val parts = listOf(REST_TIMER_PART, REPS_IN_RESERVE, PLATES_PART, TAKEN_PART, ESTIMATED_MAX_PART, GOALS_PART, WEEKLY_SETS_PART, SET_GOALS_PART, ADVICE_PART, SHORT_ON_TIME_PART, NOT_FEELING_IT_PART)
     override val shortcuts = listOf(AppShortcut("workouts.start", "Start workout", R.drawable.ic_workouts, START_LINK))
 
-    override val automations = listOf(MISSED_WORKOUTS, SETS_LEFT, LIGHTER_WEEKS, GYM_SWAPS, REST_TIMES)
+    override val automations = listOf(MISSED_WORKOUTS, SETS_LEFT, LIGHTER_WEEKS, STUCK_LIFTS, EASE_BACK_IN, ADJUST_SETS, GYM_SWAPS, REST_TIMES)
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
         entry<WorkoutsHome> { WorkoutsHomeScreen(navigator) }
@@ -67,9 +82,11 @@ object WorkoutsFeature : LabFeature {
         historyScreens(navigator)
         goalScreens(navigator)
         setGoalScreens(navigator)
+        adjustScreens(navigator)
         gymScreens(navigator)
         adviceScreens(navigator)
         lighterScreens(navigator)
+        stuckScreens(navigator)
         libraryScreens(navigator)
     }
 
@@ -92,14 +109,22 @@ object WorkoutsFeature : LabFeature {
 internal fun WorkoutsHomeScreen(navigator: Navigator) {
     val missed = rememberMissedNews()
     val lighter = rememberLighterNews()
+    val easeBack = rememberEaseBackNews()
+    val sets = rememberSetNews()
+    val stuck = rememberStuck()
+    val today = rememberToday()
+    val notNow = NotNow(LocalContext.current)
     LabScreen(title = WorkoutsFeature.label) {
         // The cards below wait for this one, so that it can't push them away from under a tap.
         if (missed.value == null && !missed.unreadable) return@LabScreen
         missed.value?.let { MissedCard(it) }
         SessionCard(navigator)
-        // The cards below wait for this one, so that it can't push them away from under a tap.
-        if (lighter.value == null && !lighter.unreadable) return@LabScreen
+        // The cards below wait for these, so that they can't push them away from under a tap.
+        if (lighter.value == null && !lighter.unreadable || sets.value == null && !sets.unreadable || easeBack.value == null && !easeBack.unreadable || stuck.value == null && !stuck.unreadable) return@LabScreen
+        easeBack.value?.let { EaseBackCard(it) }
         lighter.value?.let { LighterWeekCard(it, navigator) }
+        if (lighter.value?.isBroughtUp(notNow, today) != true) stuck.value?.let { StuckCard(it, navigator) }
+        sets.value?.let { AdjustSetsCard(it, navigator) }
         ProgramCard(navigator)
         HistoryCard(navigator)
         GymCard(navigator)

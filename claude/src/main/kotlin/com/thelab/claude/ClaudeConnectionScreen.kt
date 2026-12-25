@@ -115,7 +115,7 @@ private fun SectionsCard(sections: Sections, confirmed: Sections?, onChange: (Se
         )
         LabSwitchRow(
             "Workouts", sections.workouts, { onChange(sections.copy(workouts = it)) },
-            description = "Workouts, programs, lighter weeks, your exercises and gyms",
+            description = "Workouts, programs, lighter weeks, when things are on hold, your exercises and gyms",
         )
         val leaving = confirmed != null &&
             (confirmed.nutrition && !sections.nutrition || confirmed.weight && !sections.weight || confirmed.goals && !sections.goals ||

@@ -36,6 +36,9 @@ val PROPOSAL = EntryKind("proposal", Proposal.serializer(), Proposal::check)
 val CUSTOM_FOOD = EntryKind("custom_food", CustomFood.serializer(), CustomFood::check)
 val RECIPE = EntryKind("recipe", Recipe.serializer(), Recipe::check)
 
+/** Saved under "menu-" and the restaurant's own short name, so that a newer menu takes the place of the old one. */
+val RESTAURANT_MENU = KeyedKind("restaurant_menu", RestaurantMenu.serializer(), RestaurantMenu::check)
+
 /** Written by the app itself. They are backed up, but not counted when telling the owner how much was logged. */
 internal val ESTIMATES = setOf(WEIGHT_TREND_DAY.name, EXPENDITURE_DAY.name, AUTOMATIC_CHANGE.name)
 
@@ -335,6 +338,49 @@ data class Ingredient(
     }
 }
 
+/** What a restaurant publishes about its food. Replacing or removing a menu never changes what was already eaten. */
+@Serializable
+data class RestaurantMenu(
+    val name: String,
+    /** The page or document the numbers were copied from. */
+    val source: String,
+    /** When the numbers were last compared with [source]. Not the day of the record, so it isn't called `day`. */
+    @SerialName("checked_on") val checkedOn: Day,
+    /** In the order they are shown. */
+    val items: List<MenuItem>,
+) {
+    internal fun check() {
+        require(name.isNotBlank()) { "a restaurant needs a name" }
+        checkDay(checkedOn)
+        require(items.isNotEmpty()) { "a menu needs an item" }
+        require(items.distinctBy { it.id }.size == items.size) { "two items have the same id" }
+        items.forEach(MenuItem::check)
+    }
+}
+
+@Serializable
+data class MenuItem(
+    /** Stays the same in a newer menu, so that a logged item is found again. */
+    val id: String,
+    /** The heading it is listed under, such as "Sides". */
+    val section: String,
+    val name: String,
+    /** What the numbers are for, such as "1 bowl" or "4 oz". */
+    @SerialName("serving_name") val servingName: String,
+    /** `null` when the restaurant doesn't publish it. */
+    @SerialName("serving_weight_mg") val servingWeightMg: Long?,
+    /** For exactly one serving. */
+    val nutrients: Nutrients,
+) {
+    internal fun check() {
+        require(MENU_ITEM_ID.matches(id)) { "an item's id needs 1 to 60 lower case letters, digits or -" }
+        require(section.isNotBlank() && name.isNotBlank() && servingName.isNotBlank()) { "an item needs a section, a name and a serving" }
+        checkAboveZero(servingWeightMg, "serving weight")
+        nutrients.check()
+    }
+}
+
+private val MENU_ITEM_ID = Regex("[a-z0-9-]{1,60}")
 private val BARCODE = Regex("[1-9][0-9]{0,13}")
 private val SOURCE = Regex("[a-z0-9_]{1,30}")
 

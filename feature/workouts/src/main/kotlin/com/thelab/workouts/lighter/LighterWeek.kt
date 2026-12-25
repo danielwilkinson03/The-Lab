@@ -84,25 +84,23 @@ internal fun Editor.takeLighterWeek(from: LocalDate, today: LocalDate, now: Offs
 }
 
 /** How long to not bring it up again. */
-private const val QUIET_DAYS = 14L
+internal const val QUIET_DAYS = 14L
 
 /** Remembers a "Not now". It is only about what is on screen, so it isn't part of the saved data. */
-internal class NotNow(context: Context) {
-    private val saved = context.applicationContext.getSharedPreferences("lighter_week", Context.MODE_PRIVATE)
+internal class NotNow(context: Context, file: String = "lighter_week", private val key: String = "quiet_until") {
+    private val saved = context.applicationContext.getSharedPreferences(file, Context.MODE_PRIVATE)
 
-    fun say(today: LocalDate) = saved.edit().putLong(QUIET_UNTIL, today.plusDays(QUIET_DAYS).toEpochDay()).apply()
+    fun say(today: LocalDate) = saved.edit().putLong(key, today.plusDays(QUIET_DAYS).toEpochDay()).apply()
 
     /** A date far ahead can only come from a clock that was wrong. */
-    fun isQuiet(today: LocalDate) = saved.getLong(QUIET_UNTIL, 0) - today.toEpochDay() in 1..QUIET_DAYS
-
-    private companion object {
-        const val QUIET_UNTIL = "quiet_until"
-    }
+    fun isQuiet(today: LocalDate) = saved.getLong(key, 0) - today.toEpochDay() in 1..QUIET_DAYS
 }
 
 /** Such as "Bench press, Squat and Cable row", or with "2 more" at the end of a long list. */
-internal fun List<StuckLift>.names(): String {
-    val names = map { it.name }.let { if (it.size > 4) it.take(3) + "${it.size - 3} more" else it }
+internal fun List<StuckLift>.names(): String = map { it.name }.inWords()
+
+internal fun List<String>.inWords(): String {
+    val names = if (size > 4) take(3) + "${size - 3} more" else this
     return if (names.size < 2) names.joinToString() else names.dropLast(1).joinToString() + " and " + names.last()
 }
 

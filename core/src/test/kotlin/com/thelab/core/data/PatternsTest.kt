@@ -105,14 +105,17 @@ class PatternsTest {
             add(WORKOUT, workout(today.minusDays(21), 92.0, 3).copy(easier = true))
             add(WORKOUT, workout(today.minusDays(41), 92.0, 3))
             add(LIGHTER_WEEK, LighterWeek(today.minusDays(41), today.minusDays(41)))
+            // And one on the way back after time off.
+            add(WORKOUT, workout(today.minusDays(31), 92.0, 3))
+            add(EASE_BACK, EaseBack(today.minusDays(31), today.minusDays(31), today.minusDays(60), 2))
         }
-        assertEquals("neither gets a score", 38, lifting().compared)
+        assertEquals("none gets a score", 38, lifting().compared)
         val tests = store.read {
             val all = finishedWorkouts(100).map { it.data }
-            liftingTests(all, all(LIGHTER_WEEK).map { it.data }, emptyList(), emptyList())
+            liftingTests(all, all(LIGHTER_WEEK).map { it.data }, easeBacks(), emptyList(), emptyList())
         }
         val rest = tests.single { it.factor == Factor.AfterRest }
-        assertEquals("the days after them weren't after a rest day", 2, rest.sides.count { it == false })
+        assertEquals("the days after them weren't after a rest day", 3, rest.sides.count { it == false })
     }
 
     @Check

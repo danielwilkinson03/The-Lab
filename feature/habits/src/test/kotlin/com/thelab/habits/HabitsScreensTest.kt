@@ -527,6 +527,64 @@ class HabitsScreensTest {
         assertEquals("hiding never deletes", 1, runBlocking { store.read { habitReminders() } }.size)
     }
 
+    private fun withABetterTime() {
+        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+        fill()
+        runBlocking { RuntimeEnvironment.getApplication().usedAt("habit-stretch", "21:00", listOf("07:12", "07:05", "07:20", "11:30", "07:08", "07:10", "07:15"), today) }
+    }
+
+    private fun reminder() = runBlocking { store.read { habitReminders() } }["habit-stretch"]
+
+    @Test
+    fun offersABetterTimeAndCanPutItBack() {
+        withABetterTime()
+        show()
+        waitFor("Stretch: 7:10 AM instead of 9:00 PM")
+        waitFor("You usually do it around 7:10 AM: 6 of the last 7 times.")
+        compose.onNodeWithText("Keep 9:00 PM").performScrollTo()
+        picture("reminder-time-offer")
+        compose.onNodeWithText("Change to 7:10 AM").performClick()
+        compose.waitUntil(10_000) { reminder() == LocalTime.of(7, 10) }
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText("A better time to remind you")).fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithText("Stretch").performScrollTo().performClick()
+        waitFor("Stretch reminder from 9:00 PM to 7:10 AM")
+        picture("reminder-time-moved")
+        compose.onNodeWithText("Put it back").performScrollTo().performClick()
+        compose.waitUntil(10_000) { reminder() == LocalTime.of(21, 0) }
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText("Your reminder moved")).fetchSemanticsNodes().isEmpty() }
+    }
+
+    @Test
+    fun aNoIsRemembered() {
+        withABetterTime()
+        show()
+        tap("Stretch")
+        waitFor("Stretch: 7:10 AM instead of 9:00 PM")
+        compose.onNodeWithText("Keep 9:00 PM").performScrollTo().performClick()
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText("A better time to remind you")).fetchSemanticsNodes().isEmpty() }
+        assertEquals(LocalTime.of(21, 0), reminder())
+        screens = listOf(HabitsHome)
+        waitFor("Read 10 pages")
+        compose.onNodeWithText("A better time to remind you").assertDoesNotExist()
+    }
+
+    @Test
+    fun hiddenRemindersOfferNothing() {
+        withABetterTime()
+        show(FeatureVisibility(setOf("habits.reminders")))
+        waitFor("Read 10 pages")
+        compose.onNodeWithText("A better time to remind you").assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun offerInTheDark() {
+        withABetterTime()
+        compose.setContent { LabTheme { Surface(color = MaterialTheme.colorScheme.background) { Column { HabitsTodayCard(navigator); HabitsScreen(navigator) } } } }
+        waitFor("A reminder could come at a better time.")
+        picture("reminder-time-today-dark")
+    }
+
     @Test
     fun damagedDataDoesNotCloseTheApp() {
         RuntimeEnvironment.getApplication().getDatabasePath("the-lab.db").apply { parentFile!!.mkdirs() }.writeBytes(ByteArray(8192) { 7 })

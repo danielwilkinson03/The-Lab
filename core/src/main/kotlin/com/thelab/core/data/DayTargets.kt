@@ -6,7 +6,12 @@ import kotlin.math.roundToInt
 
 /* What to eat on one day. Every screen, the widget, habits and the weekly review ask here, so they always agree. */
 
-enum class DayType { TRAINING, REST }
+enum class DayType {
+    TRAINING,
+    REST,
+    /** In a [LifePause]: maintenance, whatever the phase and whether or not there was training. */
+    ON_HOLD,
+}
 
 /**
  * The targets that apply on one day.
@@ -19,6 +24,7 @@ data class DayTargets(val nutrients: Nutrients, val type: DayType?, val shiftCal
 /** Looks up the targets of any day it was made for. See [Reader.dayTargets]. */
 class DayTargetsLookup internal constructor(
     private val versions: List<Targets>, private val trainingDays: Set<LocalDate>, private val shifts: Map<LocalDate, Long>,
+    private val pauses: List<LifePause>,
 ) {
     /** `null` before the first targets. */
     fun on(day: LocalDate): DayTargets? {
@@ -31,9 +37,16 @@ class DayTargetsLookup internal constructor(
     /** The same without what is saved for a big day. */
     internal fun usualOn(day: LocalDate): DayTargets? {
         val targets = versionOn(day) ?: return null
+        maintenanceOn(day)?.let { return DayTargets(it, DayType.ON_HOLD) }
         if (!targets.differByDay) return DayTargets(targets.everyDay, null)
         return if (day in trainingDays) DayTargets(targets.trainingDay ?: targets.everyDay, DayType.TRAINING)
         else DayTargets(targets.restDay ?: targets.everyDay, DayType.REST)
+    }
+
+    /** What a pause makes of the average day, or `null` when nothing is on hold on [day]. */
+    internal fun maintenanceOn(day: LocalDate): Nutrients? {
+        val energy = pauses.lastOrNull { day in it }?.energyCal ?: return null
+        return versionOn(day)?.takeIf { it.everyDay.energyCal != null }?.movedTo(energy, day)?.everyDay
     }
 
     internal fun shiftOn(day: LocalDate): Long = shifts[day] ?: 0
@@ -52,6 +65,7 @@ fun Reader.dayTargets(from: LocalDate, to: LocalDate): DayTargetsLookup {
         versions,
         if (versions.any { it.differByDay }) trainingDays(from, to) else emptySet(),
         between(TARGET_SHIFT, from, to).associate { it.data.day to it.data.energyCal },
+        lifePauses(),
     )
 }
 

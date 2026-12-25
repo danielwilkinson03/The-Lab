@@ -1,18 +1,15 @@
 package com.thelab.claude
 
 import com.thelab.claude.Connection.Phase
-import com.thelab.core.data.Equipment
-import com.thelab.core.data.Exercise
 import com.thelab.core.data.EXERCISE
 import com.thelab.core.data.EXERCISE_SETTINGS
+import com.thelab.core.data.Equipment
+import com.thelab.core.data.Exercise
+import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.GOAL
 import com.thelab.core.data.Goal
-import com.thelab.core.data.WORKOUT
-import com.thelab.core.data.Workout
-import com.thelab.core.data.WorkoutExercise
-import com.thelab.core.data.oneTimeWorkouts
-import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.LabStore
+import com.thelab.core.data.LifePause
 import com.thelab.core.data.Muscle
 import com.thelab.core.data.PlannedExercise
 import com.thelab.core.data.PlannedSet
@@ -22,15 +19,20 @@ import com.thelab.core.data.Routine
 import com.thelab.core.data.SetType
 import com.thelab.core.data.Tracking
 import com.thelab.core.data.WEIGH_IN
+import com.thelab.core.data.WORKOUT
+import com.thelab.core.data.Workout
+import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.activeProgram
 import com.thelab.core.data.approve
 import com.thelab.core.data.follow
 import com.thelab.core.data.habit
+import com.thelab.core.data.oneTimeWorkouts
 import com.thelab.core.data.openBackup
 import com.thelab.core.data.replaceUnreadable
 import com.thelab.core.data.saveBackup
 import com.thelab.core.data.saveProgram
 import com.thelab.core.data.setHabitDone
+import com.thelab.core.data.startLifePause
 import com.thelab.core.data.total
 import com.thelab.core.data.waitingProposals
 import kotlinx.coroutines.runBlocking
@@ -64,7 +66,7 @@ import java.time.temporal.ChronoUnit
 import java.util.UUID
 import kotlinx.serialization.json.Json
 
-private val LIFTING = setOf("exercise", "exercise_settings", "gym", "program", "active_program", "planned_workout", "workout", "lighter_week")
+private val LIFTING = setOf("exercise", "exercise_settings", "gym", "program", "active_program", "planned_workout", "workout", "lighter_week", "life_pause")
 
 /** The app's sync against the real relay code. Run it with scripts/test_sync.sh; otherwise it is skipped. */
 @RunWith(RobolectricTestRunner::class)
@@ -246,6 +248,7 @@ class RealRelayTest {
     @Test
     fun workoutsArriveWithTheirOwnSwitch() = runBlocking {
         store.fillWithMadeUpData(withWorkouts = true)
+        store.edit { startLifePause(LifePause.Reason.SICK, clock.toLocalDate()) }
         val noWorkouts = ALL_ON.copy(workouts = false)
         connect(noWorkouts)
         assertTrue(sync.run())
@@ -257,6 +260,7 @@ class RealRelayTest {
         assertSameAsPhone()
         assertEquals(LIFTING, onTheRelay().map { it.text("kind") }.toSet() intersect LIFTING)
         assertFalse("the owner's notes stay on the phone", "\"note\"" in onTheRelay().toString())
+        assertFalse("only the days of a pause are sent, never the reason", "sick" in onTheRelay().toString())
 
         sync.setSections(noWorkouts)
         assertTrue(sync.run())

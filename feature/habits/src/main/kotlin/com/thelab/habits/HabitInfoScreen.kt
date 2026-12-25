@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -36,12 +37,15 @@ import com.thelab.core.Navigator
 import com.thelab.core.data.AutoTick
 import com.thelab.core.data.HabitGoal
 import com.thelab.core.data.HabitNow
+import com.thelab.core.data.PastChange
+import com.thelab.core.data.ReminderMove
 import com.thelab.core.data.WeekStart
 import com.thelab.core.data.daysThrough
 import com.thelab.core.data.habit
 import com.thelab.core.data.habitReminders
 import com.thelab.core.data.preferences
 import com.thelab.core.data.saveHabit
+import com.thelab.core.data.undoAutomatic
 import com.thelab.core.data.weekStart
 import com.thelab.core.isShown
 import com.thelab.core.ui.LabBar
@@ -57,15 +61,23 @@ import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.OffsetDateTime
 import java.time.format.TextStyle
 import java.util.Locale
 
-private class Loaded(val now: HabitNow?, val weekStartsOn: WeekStart, val remindAt: LocalTime?)
+private class Loaded(val now: HabitNow?, val weekStartsOn: WeekStart, val remindAt: LocalTime?, val moves: List<ReminderMove>, val moved: PastChange?)
 
 @Composable
 internal fun HabitInfoScreen(key: HabitInfo, navigator: Navigator) {
     val today = rememberToday()
-    val saved = rememberSaved(key, today) { Loaded(habit(key.habitId, today), preferences().weekStartsOn, habitReminders()[key.habitId]) }
+    val times = ReminderTimes.of(LocalContext.current)
+    var refused by remember { mutableIntStateOf(0) }
+    val saved = rememberSaved(key, today, refused) {
+        Loaded(
+            habit(key.habitId, today), preferences().weekStartsOn, habitReminders()[key.habitId],
+            with(times) { suggestedMoves(today) }.filter { it.habitId == key.habitId }, movedReminder(key.habitId, today),
+        )
+    }
     val saver = rememberSaver()
     val now = saved.value?.now
     // The day whose amount is being typed.
@@ -82,12 +94,17 @@ internal fun HabitInfoScreen(key: HabitInfo, navigator: Navigator) {
         SaveFailed(saver)
         LabCard(title = if (habit.paused) "Paused" else habit.scheduleText) {
             if (habit.timesAWeek != null && !habit.paused) LabHint("${now.doneThisWeek} of ${habit.timesAWeek} done this week")
+            if (now.isOnHold && !habit.paused) LabHint("On hold until you're back. Nothing is missed until then.")
             habit.auto?.let { LabHint(it.explanation) }
             habit.goal?.let { LabHint("A day is done at ${it.withUnit(it.amount)}.") }
             saved.value!!.remindAt?.let {
-                if (isShown(HabitsFeature.REMINDERS) && !habit.paused) LabHint("Reminds you at ${it.text(LocalContext.current)} if it isn't done yet.")
+                if (isShown(HabitsFeature.REMINDERS) && !habit.paused && !now.isOnHold) LabHint("Reminds you at ${it.text(LocalContext.current)} if it isn't done yet.")
             }
             if (now.needsTarget) Text("You have no ${if (habit.auto == AutoTick.PROTEIN) "protein" else "calorie"} target yet. Set one in the Food tab.")
+        }
+        if (isShown(HabitsFeature.REMINDERS) && !habit.paused) {
+            ReminderMovesCard(saved.value!!.moves, saver, onRefused = { refused++ })
+            saved.value!!.moved?.let { MovedReminderCard(it, saver) }
         }
         now.goalOn(today)?.let { if (!habit.paused) AmountCard(now, it, saver, onType = { typingFor = today }) }
         if (isShown(HabitsFeature.STRENGTH)) {
@@ -103,6 +120,16 @@ internal fun HabitInfoScreen(key: HabitInfo, navigator: Navigator) {
             onClick = { saver.save { saveHabit(habit.copy(effectiveFrom = LocalDate.now(), paused = !habit.paused)) } },
         )
         if (!habit.paused) LabHint("A paused habit leaves your daily list and keeps its history and strength.")
+    }
+}
+
+/** Says that the reminder was moved and why, for as long as it can be put back. */
+@Composable
+private fun MovedReminderCard(change: PastChange, saver: Saver) {
+    LabCard(title = "Your reminder moved") {
+        Text(change.data.title)
+        LabHint(change.data.why)
+        LabSecondaryButton("Put it back", onClick = { saver.save { undoAutomatic(change.id, OffsetDateTime.now()) } }, Modifier.padding(top = 8.dp))
     }
 }
 

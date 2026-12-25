@@ -4,6 +4,7 @@
 Usage: phone_check.py <app.apk> <folder for pictures>
 Needs `adb` and one running simulated phone. This erases The Lab from that phone first, so it refuses real ones.
 """
+import json
 import os
 import pathlib
 import re
@@ -845,7 +846,7 @@ def main(apk, folder):
 
     def habit_outside_steps():
         """Ticks a habit on the Home Screen and another from its reminder, each time with the app closed.
-        Keep this last: it changes the phone's clock."""
+        Keep this near the end: it changes the phone's clock."""
         def on_home_screen(words):
             """The launcher puts a new widget on the next page when the first is full."""
             def look(_):
@@ -930,6 +931,20 @@ def main(apk, folder):
         wait_for("the widget shows the tick from the reminder", on_home_screen("Read, done"))
         print("OK: a habit can be ticked from its reminder without opening the app")
 
+    def life_pause_steps():
+        """Puts everything on hold, from Today."""
+        adb("shell", "am", "force-stop", PACKAGE)
+        adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
+        wait_for("Today opens", highest_is("Today"))
+        tap(scroll_down_to("everything can be put on hold", lowest("Sick, traveling or swamped?")))
+        wait_for("its page opens", highest_is("On hold"))
+        tap(wait_for("a reason can be chosen", lowest("I'm traveling")))
+        wait_for("everything is on hold", has("Since today"))
+        save_picture(pictures / "phone-on-hold.png")
+        tap(wait_for("the Habits tab is visible", lowest("Habits")))
+        wait_for("the habits are on hold too", has("on hold until you're back"))
+        print("OK: everything can be put on hold")
+
     def described(label):
         return lambda _: lowest(label)(screen("content-desc"))
 
@@ -995,8 +1010,38 @@ def main(apk, folder):
         wait_for("tapping the tab again goes back to Food", highest_is("Food"))
         print("OK: the page for logging from a photo opens")
 
+    def restaurant_steps():
+        """Adds a made-up menu through Android's own file screen and logs something from it."""
+        numbers = {"energy_cal": 650000, "protein_mg": 45000, "carbs_mg": 62000, "fat_mg": 24000, "fiber_mg": None}
+        item = {"id": "test-bowl", "section": "Bowls", "name": "Test bowl", "serving_name": "1 bowl", "serving_weight_mg": None, "nutrients": numbers}
+        menu = {"name": "Testgrill", "source": "example.com", "checked_on": "2031-04-01", "items": [item]}
+        name = "menus-made-up.json"
+        with tempfile.TemporaryDirectory() as made:
+            path = pathlib.Path(made) / name
+            path.write_text(json.dumps({"format": "the-lab-menus-1", "menus": [{"id": "testgrill", "menu": menu}]}))
+            adb("push", str(path), f"/sdcard/Download/{name}")
+        adb("shell", "content", "call", "--uri", "content://media/", "--method", "scan_file", "--arg", f"/sdcard/Download/{name}")
+        tap(wait_for("food can be added", lowest("Add food")))
+        tap(wait_for("restaurants are offered", lowest("Restaurants")))
+        tap(wait_for("a menu can be added", lowest("Add menus from a file")))
+        wait_for("Android's file screen opens", lowest("Recent files"))
+        if not has(name)(screen()):
+            tap(wait_for("its list of places can be opened", described("Show roots")))
+            tap(wait_for("the downloads folder is listed", lowest("Downloads")))
+        tap(wait_for("the menu file is listed", has(name)))
+        wait_for("the menu is added", has("Added Testgrill."))
+        tap(wait_for("the restaurant is listed", lowest("Testgrill")))
+        tap(wait_for("the bowl can be logged with one tap", described("Add Test bowl")))
+        wait_for("the bowl is logged", described("Take back Test bowl"))
+        save_picture(pictures / "phone-restaurant.png")
+        tap(lowest("Food")(screen()))
+        wait_for("tapping the tab again goes back to Food", highest_is("Food"))
+        wait_for("the log shows the bowl", has("Test bowl"))
+        print("OK: a restaurant's menu can be added from a file and logged from")
+
     own_food_steps()
     scan_steps()
+    restaurant_steps()
     photo_steps()
 
     def habits_count():
@@ -1058,6 +1103,8 @@ def main(apk, folder):
     shortcut_steps()
     big_day_steps()
     habit_outside_steps()
+    # Last, because it changes every tab. It stays on: ending it on its first day leaves nothing to compare.
+    life_pause_steps()
     if adb("logcat", "-d", "-b", "crash").strip():
         raise SystemExit("FAILED: the app crashed.\n" + adb("logcat", "-d", "-b", "crash"))
 

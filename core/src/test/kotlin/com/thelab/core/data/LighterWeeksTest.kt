@@ -136,6 +136,44 @@ class LighterWeeksTest {
         assertEquals(0, read { checkLifts(monday.minusDays(8)) }.compared)
     }
 
+    private fun stalled(vararg weeks: WorkoutExercise): List<StuckLift> {
+        oneLift(*weeks)
+        return read { stalledLifts(monday) }
+    }
+
+    @Test
+    fun aLiftIsStalledWhenItHasNotBeatenItsBestForWeeks() {
+        fun at(kg: Double, vararg reps: Long) = lift("A", kg, *reps)
+        val upAndDown = stalled(at(80.0, 9, 9), at(80.0, 10, 9), at(80.0, 9, 8), at(80.0, 9, 9), at(80.0, 10, 9)).single()
+        assertEquals("as good as the best, but no better", listOf(10L, 9L) to false, upAndDown.before.map { it.reps } to upAndDown.dropped)
+        assertEquals(monday.minusDays(22) to 4, upAndDown.beforeOn to upAndDown.workouts)
+        assertEquals("planned-A", upAndDown.planId)
+        assertTrue("worse than the best", stalled(at(80.0, 10, 9), at(80.0, 9, 9), at(80.0, 9, 8), at(80.0, 9, 9)).single().dropped)
+        assertEquals("back at the weight it failed at", 1, stalled(at(80.0, 9, 8), at(80.0, 8, 8), at(75.0, 9, 9), at(77.5, 9, 9), at(80.0, 8, 8)).size)
+
+        assertEquals("too soon to tell", 0, stalled(at(80.0, 10, 9), at(80.0, 9, 9), at(80.0, 9, 8)).size)
+        assertEquals("better last time", 0, stalled(at(80.0, 9, 9), at(80.0, 9, 9), at(80.0, 9, 8), at(80.0, 9, 9), at(80.0, 10, 9)).size)
+        assertEquals("just backed off", 0, stalled(at(80.0, 9, 8), at(80.0, 9, 8), at(80.0, 8, 8), at(75.0, 9, 9)).size)
+        assertEquals("building up again", 0, stalled(at(80.0, 9, 8), at(80.0, 8, 8), at(75.0, 8, 8), at(75.0, 9, 9)).size)
+        assertEquals(1, stalled(*Array(5) { at(80.0, 9, 9) }).size)
+        edit { all(WORKOUT).forEach { change(WORKOUT, it.id, it.data.copy(easier = it.data.day < monday.minusDays(8))) } }
+        assertEquals("easier days say nothing", 0, read { stalledLifts(monday) }.size)
+        assertEquals("holding on to all the reps", 0, stalled(*Array(5) { at(80.0, 12, 12) }).size)
+    }
+
+    @Test
+    fun aLiftThatMovesInOnePlaceIsNotStalled() {
+        val same = lift("Bench", 90.0, 9, 9, place = "plan-heavy")
+        val light = { reps: Long -> lift("Bench", 60.0, reps, reps, place = "plan-light") }
+        weekly(listOf(same, light(8)), listOf(same, light(9)), listOf(same, light(10)), listOf(same, light(11)))
+        assertEquals(0, read { stalledLifts(monday) }.size)
+        edit { all(WORKOUT).forEach { delete(WORKOUT, it.id) } }
+        weekly(*Array(4) { listOf(same, light(9)) })
+        assertEquals(setOf("plan-heavy", "plan-light"), read { stalledLifts(monday) }.map { it.planId }.toSet())
+        edit { add(LIGHTER_WEEK, LighterWeek(monday.minusDays(12), monday.minusDays(6))) }
+        assertEquals("a lighter week starts it over", 0, read { stalledLifts(monday) }.size)
+    }
+
     @Test
     fun onlyOneIsPlannedAtATimeAndUsedDaysAreKept() {
         edit { planLighterWeek(monday.minusDays(1), monday) }
@@ -196,10 +234,10 @@ class LighterWeeksTest {
         val lighter = read { lighterWeeks() }
         for (week in 1..3) for (later in 0L..5L) {
             val on = monday.plusWeeks(later).plusDays(2)
-            assertEquals(week, program.withWeekNow(week, on, WeekStart.MONDAY, lighter).weekOn(on, WeekStart.MONDAY, lighter))
+            assertEquals(week, program.withWeekNow(week, on, WeekStart.MONDAY, Standstill(lighter, emptyList())).weekOn(on, WeekStart.MONDAY, Standstill(lighter, emptyList())))
         }
         val early = lighter.map { it.copy(lastDay = it.day.plusDays(3)) }
-        assertEquals("one that was ended early moves nothing", 3, program.weekOn(monday.plusWeeks(2), WeekStart.MONDAY, early))
-        assertEquals("one from before the cycle doesn't count", 2, program.copy(cycleStart = monday.plusWeeks(2)).weekOn(monday.plusWeeks(3), WeekStart.MONDAY, lighter))
+        assertEquals("one that was ended early moves nothing", 3, program.weekOn(monday.plusWeeks(2), WeekStart.MONDAY, Standstill(early, emptyList())))
+        assertEquals("one from before the cycle doesn't count", 2, program.copy(cycleStart = monday.plusWeeks(2)).weekOn(monday.plusWeeks(3), WeekStart.MONDAY, Standstill(lighter, emptyList())))
     }
 }

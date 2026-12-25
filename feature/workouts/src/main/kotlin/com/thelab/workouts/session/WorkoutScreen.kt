@@ -54,6 +54,9 @@ import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
 import com.thelab.workouts.DoWorkout
 import com.thelab.workouts.adjust.AdjustLine
+import com.thelab.workouts.easeback.EaseBackLine
+import com.thelab.workouts.easeback.EaseBackNews
+import com.thelab.workouts.easeback.easeBackNews
 import com.thelab.workouts.easier.EasierLine
 import com.thelab.workouts.gym.GymLine
 import com.thelab.workouts.gym.PlatesLine
@@ -69,6 +72,8 @@ private data class Shown(
     /** The owner's own note for each exercise, such as the seat height. */
     val notes: Map<String, String>,
     val otherGoingOn: Boolean,
+    /** Only until the first set is done. */
+    val easeBack: EaseBackNews?,
 )
 
 /** Every set of a workout. The next one takes a single tap on the button at the bottom. See [DoWorkout]. */
@@ -76,13 +81,15 @@ private data class Shown(
 internal fun WorkoutScreen(key: DoWorkout, navigator: Navigator) {
     val log = rememberWorkoutLog()
     val id = key.workoutId
-    val saved = rememberSaved(id) {
+    val today = rememberToday()
+    val saved = rememberSaved(id, today) {
         val workout = get(WORKOUT, id)
         val ids = workout?.data?.exercises.orEmpty().map { it.exerciseId }.distinct()
         Shown(
             workout, preferences().weightUnit,
             ids.mapNotNull { exercise -> get(EXERCISE_SETTINGS, exercise)?.data?.note?.let { exercise to it } }.toMap(),
             workoutInProgress() != null,
+            workout?.data?.takeIf { it.endedAt == null && it.doneSets.isEmpty() }?.let { easeBackNews(today) },
         )
     }
     val shown = saved.value
@@ -186,6 +193,7 @@ internal fun WorkoutScreen(key: DoWorkout, navigator: Navigator) {
         GymLine(record, navigator, onMenu = { closeEditor() })
         GymSwapLine(record)
         TimeLine(record, navigator, onOpen = { closeEditor() })
+        shown.easeBack?.let { EaseBackLine(it) }
         EasierLine(record, onTap = { closeEditor() })
         val next = if (goingOn) workout.nextSet?.second?.id else null
         for (exercise in workout.exercises) {

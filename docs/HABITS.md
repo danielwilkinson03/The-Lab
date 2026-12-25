@@ -26,6 +26,9 @@ A habit the owner ticks can have a `goal`: an amount a day, a unit such as "glas
 - **Times a week**, on any days. No single day is ever missed. Only a full week can fall short, and only once it is over. A week with a pause or a new kind of schedule in it is let go.
 - Weeks start on the day the owner chose in Settings.
 
+## On hold
+While the owner is sick, traveling or swamped (`LIFE_PAUSE`), every habit rests as if it were paused: nothing is planned or missed, the strength score stands still, reminders stay quiet, and a tick is extra. A week with such a day in it is let go for a habit with a number of times a week. No habit is changed for this. No reminder moves to another time then, and ticks on those days say nothing about the usual time. `HabitNow.isOnHold` says so for today, and `HabitWeek.daysOnHold` counts the days in a week.
+
 ## Ticking itself
 | `auto` | A day is done when |
 |---|---|
@@ -65,6 +68,17 @@ One page from the Today screen: `WeeklyReview.kt` in `core/data` collects a week
 - For a habit with an amount, the reminder's button and the widget add one step, and each tap counts. The reminder stays, silently updated, until the amount is reached. A button from before the habit began or stopped counting does nothing.
 - Habits that tick themselves have no "Done" button and can't be ticked on the widget.
 - On a locked screen that hides private notifications, a reminder doesn't say which habit it is for.
+
+## Reminders that find the right time
+`HabitTimes.kt` in `core/data` compares each reminder with the times the habit was really done, and `ReminderTimes.kt` in `feature/habits` offers a better time or, with Do it, moves the reminder. It starts on Ask me first. See `docs/AUTOMATIONS.md`.
+
+- **When it was done** is when the tick was saved, on the same day. Days filled in later don't count. A habit with an amount goes by the last thing counted, and a workout by its start. Weigh-ins and food go by the day's first one. Protein and calorie habits keep the time the owner set, because reaching a target is no moment of its own.
+- **The usual time** is the middle one of the last 10 times in 60 days, to 5 minutes. It takes at least 5 times, with 70% of them within 45 minutes of it. Without a clear pattern nothing happens.
+- **Close enough:** a reminder up to 14 minutes after the usual time, or up to 30 minutes before it, stays.
+- **What the owner set stays** until there is a new pattern: only days after the reminder got its time count. An undone time isn't offered again, nor one within 30 minutes of it, and "Keep" is remembered for 4 weeks on this phone.
+- **It never runs away.** After a move to a later time the next can only be to an earlier one, until the owner sets the time. Otherwise someone who acts an hour after each reminder would push it on and on.
+- **Today's reminder is safe.** With Do it, a move that would skip today's reminder or bring it twice waits until it can't.
+- After the phone changes time zone, earlier days don't count, because the time of a tick is saved without its zone.
 
 ## The strength score
 From 0 to 100%, and never reset by a miss.

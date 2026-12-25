@@ -34,6 +34,7 @@ import com.thelab.workouts.history.Line
 import com.thelab.workouts.session.now
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
+import java.time.LocalDate
 
 /** Why a lighter week could help now, what it changes, and starting or ending one. */
 @Serializable
@@ -50,10 +51,10 @@ internal fun rememberLighterNews(): Saved<LighterNews> {
 }
 
 /** Saves right away, and has a sentence to show when that didn't work. */
-private class Saver(val problem: String?, val save: (Editor.() -> Unit) -> Unit)
+internal class Saver(val problem: String?, val save: (Editor.() -> Unit) -> Unit)
 
 @Composable
-private fun rememberSaver(): Saver {
+internal fun rememberSaver(): Saver {
     val store = LabStore.of(LocalContext.current)
     val scope = rememberCoroutineScope()
     var problem by remember { mutableStateOf<String?>(null) }
@@ -63,9 +64,12 @@ private fun rememberSaver(): Saver {
 }
 
 @Composable
-private fun Problem(text: String?) {
+internal fun Problem(text: String?) {
     if (text != null) Text(text, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
 }
+
+/** Several stuck lifts point to being tired. Then a lighter week comes before changing any of them. */
+internal fun LighterNews.isBroughtUp(notNow: NotNow, today: LocalDate) = suggest && !notNow.isQuiet(today)
 
 /**
  * Only there when there is something to say. One that is going on always shows, also when the owner turned
@@ -81,7 +85,7 @@ internal fun LighterWeekCard(news: LighterNews, navigator: Navigator) {
     if (news.week != null) {
         return LabCard(title = "Lighter week", onClick = open) { LabHint("${news.week.text(today)} Half the sets.") }
     }
-    if (!news.suggest || notNow.isQuiet(today)) return
+    if (!news.isBroughtUp(notNow, today)) return
     LabCard(title = "Consider a lighter week", onClick = open) {
         LabHint("${news.check.stuck.reason()} A week with half the sets can help you recover.")
         Problem(saver.problem)
@@ -141,7 +145,7 @@ private fun LighterWeekScreen(navigator: Navigator) {
         LabCard(title = "What stays") { LabHint(WHAT_STAYS) }
         if (week == null) {
             LabHint("Next week is ${news.nextWeek.text(today)} through ${news.nextWeek.plusDays(6).text(today)}.")
-            if (news.suggest && !notNow.isQuiet(today)) {
+            if (news.isBroughtUp(notNow, today)) {
                 LabSecondaryButton("Not now", onClick = {
                     notNow.say(today)
                     navigator.back()

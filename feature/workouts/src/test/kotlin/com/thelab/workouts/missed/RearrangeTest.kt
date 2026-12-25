@@ -6,8 +6,10 @@ import com.thelab.core.data.AutoMode
 import com.thelab.core.data.Editor
 import com.thelab.core.data.Equipment
 import com.thelab.core.data.Exercise
-import com.thelab.core.data.LabStore
+import com.thelab.core.data.ExtraSets
 import com.thelab.core.data.LIGHTER_WEEK
+import com.thelab.core.data.LabStore
+import com.thelab.core.data.LifePause
 import com.thelab.core.data.LighterWeek
 import com.thelab.core.data.Muscle
 import com.thelab.core.data.PLANNED_WORKOUT
@@ -25,11 +27,14 @@ import com.thelab.core.data.WeekStart
 import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.automaticChanges
 import com.thelab.core.data.doWhenAsked
+import com.thelab.core.data.endLifePause
 import com.thelab.core.data.oneTimeWorkouts
 import com.thelab.core.data.plannedDays
 import com.thelab.core.data.programs
 import com.thelab.core.data.routinesFor
+import com.thelab.core.data.saveSetGoals
 import com.thelab.core.data.setMode
+import com.thelab.core.data.startLifePause
 import com.thelab.core.data.undoAutomatic
 import com.thelab.workouts.library.ExerciseLibrary
 import com.thelab.workouts.session.BENCH
@@ -122,6 +127,17 @@ class RearrangeTest {
             }
         }
         assertEquals("Monday was answered", listOf(on(TUESDAY)), week(WEDNESDAY)!!.missed.map { it.day })
+    }
+
+    @Test
+    fun daysOnHoldAreNotMissed() {
+        follow(*upperLower)
+        edit { startLifePause(LifePause.Reason.SICK, on(TUESDAY)) }
+        assertNull("nothing is asked while on hold", week(WEDNESDAY))
+        edit { endLifePause(on(WEDNESDAY)) }
+        assertEquals("Tuesday was on hold, Monday was not", listOf(on(MONDAY)), week(WEDNESDAY)!!.missed.map { it.day })
+        did(upperLower[0], on(MONDAY))
+        assertNull(week(WEDNESDAY))
     }
 
     @Test
@@ -273,6 +289,21 @@ class RearrangeTest {
         val done = runBlocking { store.read { all(WORKOUT) } }.single().data
         val fewer = done.copy(exercises = done.exercises.dropLast(1))
         assertEquals("changes can still be kept", listOf("Leave out Pulldown"), runBlocking { store.read { programChanges(fewer, on(SATURDAY), emptyMap()) } }.map { it.text })
+    }
+
+    @Test
+    fun setsThatTheAppAddedMoveAlongOnce() {
+        follow(*upperLower)
+        val bench = upperLower[0].exercises.first()
+        edit { saveSetGoals(emptyList(), null, monday, listOf(ExtraSets(bench.id, bench.exerciseId, 1, 3))) }
+        assertEquals("the chest gets all of its week, with the extra set", listOf(7 to 7), week(TUESDAY)!!.muscles.filter { it.muscle == Muscle.CHEST }.map { it.got to it.planned })
+        accept(TUESDAY)
+        val planned = runBlocking { store.read { all(PLANNED_WORKOUT) } }.single()
+        assertEquals("the copy is like the program", listOf(3, 3), planned.data.exercises.map { it.sets.size })
+        val at = on(SATURDAY).atTime(18, 0).atOffset(ZoneOffset.UTC)
+        val workout = runBlocking { store.read { newWorkout(planned.id, planned.data, at, ExerciseLibrary.of(RuntimeEnvironment.getApplication())) } }
+        assertEquals(listOf(4, 3), workout.exercises.map { it.sets.size })
+        assertEquals("not a change to keep", emptyList<Any>(), runBlocking { store.read { programChanges(workout, on(SATURDAY), emptyMap()) } })
     }
 
     @Test
