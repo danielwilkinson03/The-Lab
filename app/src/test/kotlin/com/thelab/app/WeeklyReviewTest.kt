@@ -166,7 +166,7 @@ class WeeklyReviewTest {
         app.onNodeWithText("Lifting").assertDoesNotExist()
         app.onNodeWithContentDescription("Back").performClick()
 
-        app.onNodeWithContentDescription("Settings").performClick()
+        app.onNodeWithContentDescription("Settings").performScrollTo().performClick()
         flip("Weekly review")
         app.onNodeWithContentDescription("Back").performScrollTo().performClick()
         app.onNodeWithText("Weekly review").assertDoesNotExist()

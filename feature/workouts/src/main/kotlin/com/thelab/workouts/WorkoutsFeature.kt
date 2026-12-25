@@ -24,10 +24,12 @@ import com.thelab.workouts.session.SessionCard
 import com.thelab.workouts.session.TAKEN_PART
 import com.thelab.workouts.session.WorkoutTodayCard
 import com.thelab.workouts.session.sessionScreens
+import com.thelab.workouts.session.workoutNextSteps
 import com.thelab.workouts.timebox.SHORT_ON_TIME_PART
 import com.thelab.workouts.timebox.timeboxScreens
 import com.thelab.workouts.timer.REST_TIMER_PART
 import com.thelab.workouts.timer.WORKOUT_LINK
+import java.time.ZonedDateTime
 
 object WorkoutsFeature : LabFeature {
     override val id = "workouts"
@@ -52,6 +54,9 @@ object WorkoutsFeature : LabFeature {
 
     @Composable
     override fun TodayCard(navigator: Navigator) = WorkoutTodayCard(navigator)
+
+    @Composable
+    override fun nextSteps(navigator: Navigator, now: ZonedDateTime) = workoutNextSteps(navigator, now)
 }
 
 /** One card for each piece, most needed first. A piece fills in its own card, so this rarely changes. */

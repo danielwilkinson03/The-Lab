@@ -16,6 +16,7 @@ import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
 import kotlinx.serialization.Serializable
+import java.time.ZonedDateTime
 
 @Serializable
 data object WeightHome : NavKey
@@ -51,4 +52,7 @@ object WeightFeature : LabFeature {
             LabHint(if (weighIn == null) "No weigh-in yet today. Tap to log it." else "Weighed in at ${unit.text(weighIn.weightG)} today")
         }
     }
+
+    @Composable
+    override fun nextSteps(navigator: Navigator, now: ZonedDateTime) = weightNextSteps(navigator, now)
 }

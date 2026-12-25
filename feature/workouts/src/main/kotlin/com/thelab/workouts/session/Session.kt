@@ -94,9 +94,9 @@ private fun Reader.insteadOf(key: PickExercise, all: List<LibraryExercise>, toda
 }
 
 /** What there is to do on a day, and what was done already. */
-private data class Day(val goingOn: Record<Workout>?, val program: Program?, val toDo: List<Routine>, val done: List<Workout>)
+internal data class Day(val goingOn: Record<Workout>?, val program: Program?, val toDo: List<Routine>, val done: List<Workout>)
 
-private fun Reader.dayOf(today: LocalDate): Day {
+internal fun Reader.dayOf(today: LocalDate): Day {
     val program = activeProgram(today)?.data
     val done = between(WORKOUT, today, today).map { it.data }.filter { it.endedAt != null && it.doneSets.isNotEmpty() }
     val planned = routinesFor(today)
@@ -165,7 +165,7 @@ private fun StartScreen(navigator: Navigator) {
     }
 }
 
-private fun Routine.contents() = exercises.joinToString { it.exercise.name }.ifEmpty { "No exercises yet" }
+internal fun Routine.contents() = exercises.joinToString { it.exercise.name }.ifEmpty { "No exercises yet" }
 
 /** The workout of the day, on the Today screen. */
 @Composable

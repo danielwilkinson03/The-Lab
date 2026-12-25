@@ -18,6 +18,8 @@ import com.thelab.food.today.ADD_FOOD_LINK
 import com.thelab.food.today.FILL_PART
 import com.thelab.food.today.FOOD_LINK
 import com.thelab.food.today.FoodTodayCards
+import com.thelab.food.today.foodNextSteps
+import java.time.ZonedDateTime
 
 object FoodFeature : LabFeature {
     override val id = "food"
@@ -47,4 +49,7 @@ object FoodFeature : LabFeature {
 
     @Composable
     override fun TodayCard(navigator: Navigator) = FoodTodayCards(navigator)
+
+    @Composable
+    override fun nextSteps(navigator: Navigator, now: ZonedDateTime) = foodNextSteps(now)
 }
