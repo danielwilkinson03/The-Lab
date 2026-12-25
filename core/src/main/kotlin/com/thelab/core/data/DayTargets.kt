@@ -1,6 +1,8 @@
 package com.thelab.core.data
 
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+import kotlin.math.roundToInt
 
 /* What to eat on one day. Every screen, the widget, habits and the weekly review ask here, so they always agree. */
 
@@ -33,6 +35,19 @@ fun Reader.dayTargets(from: LocalDate, to: LocalDate): DayTargetsLookup {
 }
 
 fun Reader.dayTargets(day: LocalDate): DayTargets? = dayTargets(day, day).on(day)
+
+/** Training days a week in a program with fixed days, averaged over the next four weeks. `null` without such a program. */
+fun Reader.plannedTrainingDaysAWeek(today: LocalDate): Int? =
+    plannedDays(today, today.plusDays(27)).size.takeIf { it > 0 }?.let { aWeek(it, 28) }
+
+/** Training days a week over the last four weeks, or `null` with less than two weeks to go by. */
+fun Reader.recentTrainingDaysAWeek(today: LocalDate): Int? {
+    val lifted = between(WORKOUT, today.minusDays(28), today.minusDays(1)).filter { it.data.doneSets.isNotEmpty() }.map { it.data.day }.toSet()
+    val days = ChronoUnit.DAYS.between(lifted.minOrNull() ?: return null, today)
+    return if (days < 14) null else aWeek(lifted.size, days)
+}
+
+private fun aWeek(count: Int, days: Long) = (count * 7.0 / days).roundToInt().coerceIn(1, 7)
 
 /**
  * A training day is one with a workout that has a set done, or one that the program planned for that weekday, so that

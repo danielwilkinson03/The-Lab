@@ -25,6 +25,12 @@ val GYM = EntryKind("gym", Gym.serializer(), Gym::check)
 val PROGRAM = VersionedKind("program", Program.serializer(), Program::check)
 val ACTIVE_PROGRAM = VersionedKind("active_program", ActiveProgram.serializer(), ActiveProgram::check)
 
+/** How many sets a week the owner wants for each muscle. Save with [saveSetGoals]. */
+val SET_GOALS = VersionedKind("set_goals", SetGoals.serializer(), SetGoals::check)
+
+/** Workouts for one day, beside the program. [Reader.oneTimeWorkouts] gives those still to do. */
+val PLANNED_WORKOUT = EntryKind("planned_workout", PlannedWorkout.serializer(), PlannedWorkout::check)
+
 /** Holds its sets, so that a workout is always saved, changed and undone as a whole. */
 val WORKOUT = EntryKind("workout", Workout.serializer(), Workout::check)
 
@@ -304,6 +310,31 @@ data class PlannedExercise(
     }
 }
 
+/**
+ * One workout for one day, such as at a hotel. Doing it makes a normal [Workout], whose exercises remember where they
+ * came from as `plan_id`. That is how the app knows that this one was started, so nothing has to change here.
+ */
+@Serializable
+data class PlannedWorkout(
+    val day: Day,
+    val name: String,
+    /** The routine it takes the place of, so that the program goes on after it. Both are `null` for an extra workout. */
+    @SerialName("program_id") val programId: String?,
+    @SerialName("routine_id") val routineId: String?,
+    val exercises: List<PlannedExercise>,
+) {
+    internal fun check() {
+        checkDay(day)
+        checkName(name)
+        require((programId == null) == (routineId == null)) { "a routine belongs to a program" }
+        programId?.let(::checkId)
+        routineId?.let(::checkId)
+        require(exercises.isNotEmpty()) { "a workout needs an exercise" }
+        exercises.forEach(PlannedExercise::check)
+        checkDifferent(exercises.map { it.id })
+    }
+}
+
 /** What to aim for. Everything is optional, so that any way of writing a set fits. */
 @Serializable
 data class PlannedSet(
@@ -351,6 +382,31 @@ data class ActiveProgram(
     internal fun check() {
         checkDay(effectiveFrom)
         programId?.let(::checkId)
+    }
+}
+
+/** Everything the owner wants from [effectiveFrom] on. A muscle that isn't in [goals] has no goal. */
+@Serializable
+data class SetGoals(
+    @SerialName("effective_from") val effectiveFrom: Day,
+    val goals: List<SetGoal>,
+    /** For a program without fixed days, which doesn't say itself. `null` counts each of its workouts once a week. */
+    @SerialName("workouts_a_week") val workoutsAWeek: Int? = null,
+) {
+    internal fun check() {
+        checkDay(effectiveFrom)
+        goals.forEach(SetGoal::check)
+        require(goals.distinctBy { it.muscles.toSet() }.size == goals.size) { "a muscle has two goals" }
+        require(workoutsAWeek == null || workoutsAWeek in 1..14) { "number of workouts is out of range" }
+    }
+}
+
+/** Working [sets] a week for these [muscles] together: one, or all of a larger area such as the back. */
+@Serializable
+data class SetGoal(val muscles: List<Muscle>, val sets: Int) {
+    internal fun check() {
+        require(muscles.isNotEmpty() && muscles.distinct() == muscles) { "a goal needs a muscle, and each only once" }
+        require(sets in 1..100) { "number of sets is out of range" }
     }
 }
 

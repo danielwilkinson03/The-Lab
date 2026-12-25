@@ -77,9 +77,12 @@ private val WEEK_IN_NAME = Regex("(.*) · week (\\d+)")
 
 private fun Routine.weekInName() = WEEK_IN_NAME.matchEntire(name)?.groupValues?.get(2)?.toIntOrNull()
 
+/** Which week of a block it belongs to, for a program that is next in line. */
+internal fun Routine.weekOfBlock(): Int = weekInName() ?: 1
+
 /** How many weeks the program is written out for. One in line has no weeks of its own, so there they are in the names. */
 internal val Program.weeks: Int
-    get() = if (order == Program.Order.WEEKDAYS) cycleWeeks else routines.maxOfOrNull { it.weekInName() ?: 1 } ?: 1
+    get() = if (order == Program.Order.WEEKDAYS) cycleWeeks else routines.maxOfOrNull { it.weekOfBlock() } ?: 1
 
 /** Adds a week that starts out like the last one, for a block or a deload. [weekNow] keeps its number. */
 internal fun Program.withWeekAdded(today: LocalDate, weekNow: Int): Program {

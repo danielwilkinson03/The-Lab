@@ -33,6 +33,8 @@ import com.thelab.core.data.preferences
 import com.thelab.core.data.programs
 import com.thelab.core.data.saveProgram
 import com.thelab.core.data.weekOn
+import com.thelab.core.isShown
+import com.thelab.core.ui.BuildWithClaudeButton
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabChips
@@ -45,6 +47,8 @@ import com.thelab.core.ui.confirmLeaving
 import com.thelab.core.ui.rememberToday
 import com.thelab.workouts.library.ExerciseLibrary
 import com.thelab.workouts.library.ExercisePicker
+import com.thelab.workouts.setgoals.ProgramGoalsCard
+import com.thelab.workouts.setgoals.SET_GOALS_PART
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -92,7 +96,8 @@ internal sealed interface Page {
 }
 
 /** What the editor starts from. [baseId] is the saved version it changes, or `null` for a new program. */
-internal class Opened(val program: Program, val baseId: String?, val unit: WeightUnit, val weekStart: WeekStart)
+/** @property isFirst true while the owner has no program at all. */
+internal class Opened(val program: Program, val baseId: String?, val unit: WeightUnit, val weekStart: WeekStart, val isFirst: Boolean = false)
 
 /** A program while it is being written. Nothing is saved until the owner is done. */
 @Stable
@@ -173,7 +178,7 @@ internal fun EditProgramScreen(key: EditProgram, navigator: Navigator) {
                     else -> withLibrary(library, if (key.asCopy) saved.data.copied() else saved.data)
                 }
                 if (start == null && !key.asCopy) baseId = saved?.id
-                program?.let { Opened(it, baseId, preferences.weightUnit, preferences.weekStartsOn) }
+                program?.let { Opened(it, baseId, preferences.weightUnit, preferences.weekStartsOn, isFirst = all.none { program -> !program.data.archived }) }
             }
         }.onSuccess { opened -> start = opened?.program }
     }
@@ -297,12 +302,18 @@ private fun WholePage(key: EditProgram, draft: Draft, onLeave: () -> Unit, navig
             ReorderButton(program.routines.size, reordered) { reordered = it }
         }
         UndoButton(draft)
+        // The page with every program has this button too, but the first program starts here.
+        if (draft.opened.isFirst && program.routines.isEmpty()) BuildWithClaudeButton("Build it with Claude", askForProgram(null, draft.opened.unit))
         LabSecondaryButton("Add a workout", onClick = {
             val new = program.withNewRoutine()
             draft.change(new)
             draft.page = Page.OneRoutine(new.routines.last().id)
         })
         if (program.routines.isNotEmpty()) WeeksCard(draft)
+        // Last, because it changes height when its goals arrive.
+        if (program.routines.isNotEmpty() && isShown(SET_GOALS_PART)) {
+            ProgramGoalsCard(program, if (program.order == Program.Order.WEEKDAYS) draft.weekNow else 1, navigator)
+        }
     }
 }
 

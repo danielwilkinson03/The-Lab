@@ -57,6 +57,8 @@ import com.thelab.workouts.WorkoutsHome
 import com.thelab.workouts.library.LibraryExercise
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -462,5 +464,26 @@ class ProgramScreensTest {
         tap("3 × 8–12 · 2 in reserve")
         waitFor("Each set")
         picture("program-sets-large-text")
+    }
+
+    @Test
+    fun claudeCanBeAskedToBuildOne() {
+        val request = askForProgram(example(), WeightUnit.LB)
+        assertTrue(request, "suggest it with the connector of The Lab" in request)
+        assertFalse("notes stay on the phone", "note" in request.lowercase())
+        assertTrue("I don't follow a program now." in askForProgram(null, WeightUnit.LB))
+        log(example())
+        show(Programs)
+        tap("Build one with Claude")
+        waitFor("nothing changes until you approve it")
+        waitFor("Build a training program with me.")
+        picture("programs-build-with-claude")
+    }
+
+    @Test
+    fun theFirstProgramCanBeBuiltWithClaude() {
+        show(EditProgram())
+        waitFor("Build it with Claude")
+        picture("program-first")
     }
 }

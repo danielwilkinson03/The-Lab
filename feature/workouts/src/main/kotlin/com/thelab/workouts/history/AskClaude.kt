@@ -4,7 +4,6 @@ import com.thelab.core.data.WeightUnit
 import com.thelab.core.ui.asName
 import com.thelab.core.ui.askClaudeText
 import com.thelab.core.ui.inFull
-import com.thelab.workouts.library.label
 import java.time.LocalDate
 
 /** The Records page for Claude, or `null` when there are none. */
@@ -20,12 +19,13 @@ internal fun askAbout(lifts: List<ExerciseRecords>, unit: WeightUnit, today: Loc
 
 /** One week of the Weekly sets page for Claude, or `null` when there is nothing in it. */
 internal fun askAbout(week: Week, today: LocalDate): String? {
-    if (week.muscles.isEmpty()) return null
-    val going = if (today <= week.start.plusDays(6)) ", which isn't over yet" else ""
+    val rows = week.goalRows(today) + week.otherRows()
+    if (rows.isEmpty()) return null
+    val going = if (week.isGoing(today)) ", which isn't over yet" else ""
     return askClaudeText(
         "My sets per muscle in the week of ${week.start.inFull()}$going: ${setsText(week.total)}",
-        WHAT_COUNTS,
+        listOfNotNull(WHAT_COUNTS, "\"14 of 16\" is what I did and my own goal.".takeIf { week.goals.isNotEmpty() }).joinToString(" "),
         "",
-        *week.muscles.map { "- ${it.label}: ${setsText(week.main(it))}, ${week.hint(it)}" }.toTypedArray(),
+        *rows.map { "- ${it.label}: ${it.value}, ${it.hint.replaceFirstChar(Char::lowercase)}" }.toTypedArray(),
     )
 }
