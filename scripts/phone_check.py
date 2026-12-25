@@ -90,7 +90,8 @@ def wait_for(description, condition, seconds=60):
         if result:
             return result
         time.sleep(0.2)
-    raise SystemExit(f"FAILED: {description}. On screen: {[text for text, _, _ in found]}")
+    now = adb("shell", "date", "+%F %T", check=False).strip()
+    raise SystemExit(f"FAILED: {description}. The phone's time: {now}. On screen: {[text for text, _, _ in found]}")
 
 
 def lowest(label):

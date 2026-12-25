@@ -129,6 +129,17 @@ def set_clock(day, clock):
     adb("shell", "am", "broadcast", "-a", "android.intent.action.TIME_SET")
 
 
+def keep_day(day, clock):
+    """
+    A phone that has just started can still put its clock back to the real time after it was set. All of the made-up
+    history would then lie in the future, so look before relying on it, and set it once more.
+    """
+    shown = adb("shell", "date", "+%F").strip()
+    if shown != str(day):
+        print(f"The simulated phone's date went to {shown}. Setting it to {day} again")
+        set_clock(day, clock)
+
+
 def open_app():
     took = re.search(r"TotalTime: (\d+)", adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity"))
     print(f"The app opened in {took.group(1)} ms" if took else "The app opened")
@@ -227,6 +238,7 @@ def main(apk, folder):
     past = history()
     restore("the-lab-backup-made-up.gz", past, datetime.datetime(2031, 4, 3, 6, tzinfo=datetime.timezone.utc))
     adb("shell", "am", "force-stop", PACKAGE)
+    keep_day(THURSDAY, "07:35")
     open_app()
     wait_for("Today shows the workout that is next", has("Full body"))
     picture("today-after-restore")
