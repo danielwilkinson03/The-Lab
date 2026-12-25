@@ -1,7 +1,7 @@
 {
  "now": "2031-04-05T22:30:00Z",
  "phone_time": "2031-04-06T00:30:00+02:00",
- "last_rev": 320,
+ "last_rev": 322,
  "answers": {
   "get_overview": {
    "today": "2031-04-06",
@@ -4050,6 +4050,40 @@
      "name": "Upper"
     }
    ],
+   "one_time_workouts": [
+    {
+     "id": "made-up-once-trip",
+     "day": "2031-04-07",
+     "name": "Hotel gym",
+     "instead_of_routine": "made-up-lower",
+     "exercises": [
+      {
+       "exercise_id": "std-pull-up",
+       "name": "Pull-up",
+       "superset": 1,
+       "rest_seconds": 60,
+       "sets": [
+        {
+         "count": 3,
+         "reps_min": 5,
+         "reps_max": 8
+        }
+       ]
+      },
+      {
+       "exercise_id": "std-plank",
+       "name": "Long plank",
+       "superset": 1,
+       "sets": [
+        {
+         "count": 3,
+         "seconds": 45
+        }
+       ]
+      }
+     ]
+    }
+   ],
    "program": {
     "program_id": "made-up-program",
     "version": 303,
@@ -4324,7 +4358,7 @@
    "habits": [
     {
      "id": "made-up-weigh-in",
-     "version": 321,
+     "version": 323,
      "name": "Weigh in",
      "schedule": {
       "weekdays": [
@@ -4399,7 +4433,7 @@
     },
     {
      "id": "made-up-stretch",
-     "version": 322,
+     "version": 324,
      "name": "Stretch",
      "schedule": {
       "weekdays": [
@@ -4487,7 +4521,7 @@
     },
     {
      "id": "made-up-read",
-     "version": 328,
+     "version": 330,
      "name": "Read 10 pages",
      "schedule": {
       "weekdays": null,
@@ -4556,7 +4590,7 @@
     },
     {
      "id": "made-up-shower",
-     "version": 327,
+     "version": 329,
      "name": "Cold shower",
      "schedule": {
       "weekdays": [
@@ -4624,7 +4658,7 @@
     },
     {
      "id": "made-up-protein",
-     "version": 325,
+     "version": 327,
      "name": "Hit protein",
      "schedule": {
       "weekdays": [
@@ -4711,7 +4745,7 @@
     },
     {
      "id": "made-up-log",
-     "version": 326,
+     "version": 328,
      "name": "Log food",
      "schedule": {
       "weekdays": null,
@@ -4786,7 +4820,7 @@
     },
     {
      "id": "made-up-prep",
-     "version": 329,
+     "version": 331,
      "name": "Meal prep",
      "schedule": {
       "weekdays": [
@@ -4825,5 +4859,5 @@
    ]
   }
  },
- "last_habit_rev": 400
+ "last_habit_rev": 402
 }

@@ -5,6 +5,7 @@ import { ALL_ON, FIRST_CODE, PHONE_KEY, claude, env, pair, phone, records, reset
 
 let call: Awaited<ReturnType<typeof claude>>['call'];
 let version: number;
+let phase: number;
 let line: any;
 let stretch: { id: string; version: number };
 beforeEach(async () => {
@@ -13,7 +14,8 @@ beforeEach(async () => {
   await pair();
   await syncAll();
   ({ call } = await claude((await signIn()).access_token));
-  version = (await call('get_overview')).targets.version;
+  const overview = await call('get_overview');
+  [version, phase] = [overview.targets.version, overview.goal.version];
   line = (await call('get_programs')).program;
   stretch = (await call('get_habits')).habits.find((h: any) => h.name === 'Stretch');
 });
@@ -53,6 +55,20 @@ const chili = {
   ],
 };
 const recipe = (changes: object = {}) => ({ reason: 'You sent a photo of the page.', change: { ...chili, ...changes } });
+const oneTime = {
+  type: 'planned_workout', day: '2031-04-08', name: 'Hotel gym', instead_of_routine: 'made-up-lower', weight_unit: 'lb',
+  exercises: [
+    { exercise_id: 'std-pull-up', superset: 1, rest_seconds: 60, sets: [{ count: 2, reps_min: 5, reps_max: 8 }] },
+    { new_exercise: { name: 'Suitcase squat', main_muscle: 'quads', other_muscles: ['glutes'], equipment: 'other', tracking: 'weight_reps' }, superset: 1, sets: [{ count: 2, reps_min: 12, reps_max: 15, reps_in_reserve: 2 }] },
+  ],
+};
+const once = (changes: object = {}) => ({ reason: 'The hotel has no barbell.', change: { ...oneTime, ...changes } });
+const settings = (exercises: object[]) => ({ reason: 'Your bench has gone up.', change: { type: 'exercise_settings', weight_unit: 'lb', exercises } });
+const goal = (changes: object = {}) => ({
+  reason: 'You want to be leaner by summer.',
+  change: { type: 'goal', based_on_version: phase, phase: 'cut', weight_unit: 'lb', weekly_change: -1, goal_weight: 170, every_day: target, training_day: null, rest_day: null, ...changes },
+});
+const follow = (program_id: string | null) => ({ reason: 'You are away for a while.', change: { type: 'active_program', program_id } });
 const waiting = async () => (await phone('GET', 'proposals')).body.proposals as any[];
 const answer = (id: string, status: string) =>
   phone('POST', 'proposals', { answers: [{ id, status, decided_at: '2031-04-06T08:00:00+02:00' }] });
@@ -71,6 +87,10 @@ test('proposals reach the phone as the app expects them, and the copy is untouch
   await call('propose_change', program());
   vi.advanceTimersByTime(1000);
   await call('propose_change', recipe());
+  for (const change of [follow('made-up-program-fixed'), once(), settings([{ exercise_id: 'std-barbell-squat', max: 325 }, { exercise_id: 'std-pull-up', rest_seconds: 90, next_weight_rule: { method: 'weight' } }]), goal()]) {
+    vi.advanceTimersByTime(1000);
+    expect((await call('propose_change', change)).proposal.status).toBe('waiting');
+  }
   // The app's own tests read the same file.
   const anyIdAndTime = { id: expect.stringMatching(/^[a-f0-9-]{36}$/), at: expect.stringMatching(/^2031-04-06T00:3\d:\d\d\+02:00$/) };
   expect(await waiting()).toEqual(onThePhone.proposals.map((proposal) => ({ ...proposal, ...anyIdAndTime })));
@@ -342,4 +362,107 @@ test('the same recipe can be proposed again only once a sync has followed its ap
   ({ call } = await claude((await signIn()).access_token));
   await sync([], { mode: 'changes', from: records.length, to: records.length, time: '2031-04-06T09:00:00+02:00' });
   expect((await call('propose_change', recipe())).proposal).toMatchObject({ status: 'waiting', id: expect.not.stringMatching(id) });
+});
+
+test('a kept routine can move to other days, and only in a program with fixed days', async () => {
+  const [fixed] = (await call('get_programs')).other_programs;
+  const [heavy, light] = (await call('get_programs', { program_id: fixed.program_id })).program.routines;
+  const base = { type: 'program', program_id: fixed.program_id, based_on_version: fixed.version, name: fixed.name, order: 'weekdays', cycle_weeks: 2, follow: false, weight_unit: 'lb' };
+  const move = (routines: object[], changes: object = {}) => call('propose_change', { change: { ...base, ...changes, routines }, reason: 'Fridays suit you better.' });
+  const { proposal } = await move([{ keep: heavy.id, weekdays: ['friday', 'tuesday'], week: null }, { keep: light.id }]);
+  expect(proposal.change.routines).toMatchObject([{ weekdays: ['tuesday', 'friday'] }, { weekdays: ['sunday'], week: 2 }]);
+  const [first, second] = (await waiting())[0].change.routines;
+  const saved = records.find((r) => r.data?.program_id === fixed.program_id)!.data.routines;
+  expect(first).toEqual({ ...saved[0], weekdays: ['tuesday', 'friday'], week: null });
+  expect(second).toEqual(saved[1]);
+  expect((await move([{ keep: heavy.id, weekdays: ['monday'] }], { order: 'next_in_line', cycle_weeks: 1 })).error).toContain('only for order weekdays');
+  expect((await move([{ keep: heavy.id, weekdays: [] }])).error).toContain('no weekdays yet');
+  expect((await move([{ keep: heavy.id, week: 3 }])).error).toContain('above cycle_weeks');
+});
+
+test('an exercise that is missing from the list can come with a program, but never twice', async () => {
+  const made = { name: 'Wall ball\u200b  throw', main_muscle: 'quads', equipment: 'other', tracking: 'weight_reps' };
+  const day = (...exercises: object[]) => program({ routines: [{ name: 'Day', weekdays: ['monday'], exercises: exercises.map((e) => ({ sets: [{ reps_min: 5 }], ...e })) }] });
+  const { proposal } = await call('propose_change', day({ new_exercise: made }, { new_exercise: made }));
+  expect(proposal.change.routines[0].exercises).toEqual(['Wall ball throw (new), 1 set', 'Wall ball throw (new), 1 set']);
+  expect((await waiting())[0].change.routines[0].exercises[0]).toMatchObject({ exercise_id: null, exercise: { name: 'Wall ball throw', other_muscles: [] } });
+  const refused = async (...exercises: object[]) => (await call('propose_change', day(...exercises))).error as string;
+  expect(await refused({ new_exercise: { ...made, name: 'barbell SQUAT' } })).toContain('std-barbell-squat');
+  expect(await refused({ new_exercise: { ...made, name: 'Made-up ring fly' } })).toContain('made-up-ring-fly');
+  expect(await refused({ new_exercise: made }, { new_exercise: { ...made, main_muscle: 'glutes' } })).toContain('two different ways');
+  expect(await refused({ new_exercise: { ...made, other_muscles: ['quads'] } })).toContain('twice');
+  expect(await refused({ new_exercise: { ...made, name: '\u200b' } })).toContain('name');
+  expect(await refused({ new_exercise: made, exercise_id: 'std-pull-up' })).toContain('either');
+  expect(await refused({})).toContain('either');
+});
+
+test('a single workout is for a coming day, and one that waits can be replaced', async () => {
+  const refused = async (changes: object) => (await call('propose_change', once(changes))).error as string;
+  expect(await refused({ day: '2031-04-05' })).toContain('from today, 2031-04-06');
+  expect(await refused({ day: '2031-05-05' })).toContain('28 days');
+  expect(await refused({ instead_of_routine: 'made-up-fixed-heavy' })).toContain('not a routine'); // of another program
+  expect(await refused({ planned_workout_id: 'made-up-once-old' })).toContain('no such workout'); // more than a week ago
+  await call('propose_change', once({ planned_workout_id: 'made-up-once-trip', instead_of_routine: null }));
+  const trip = records.find((r) => r.id === 'made-up-once-trip')!;
+  expect((await waiting())[0]).toMatchObject({ base_rev: trip.rev, change: { planned_workout_id: trip.id, program_id: null, routine_id: null } });
+
+  // Once it was started, it is no longer waiting to be done.
+  const last = records.length;
+  const done = structuredClone(records.findLast((r) => r.kind === 'workout')!);
+  done.data.exercises[0].plan_id = 'made-up-once-trip-2';
+  await sync([{ ...done, id: 'made-up-trip-done', rev: last + 1 }], { mode: 'changes', from: last, to: last + 1 });
+  expect((await call('get_programs')).one_time_workouts).toEqual([]);
+  expect(await refused({ planned_workout_id: 'made-up-once-trip' })).toContain('no such workout');
+});
+
+test('switching programs is one small change', async () => {
+  const [fixed, away] = (await call('get_programs')).other_programs;
+  const refused = async (id: string | null) => (await call('propose_change', follow(id))).error as string;
+  expect(await refused(line.program_id)).toContain('already');
+  expect(await refused(away.program_id)).toContain('put that program away');
+  expect(await refused('never-existed')).toContain('no program');
+  await call('propose_change', follow(fixed.program_id));
+  await call('propose_change', follow(null));
+  const inForce = records.find((r) => r.id === 'made-up-follow-2')!.rev;
+  expect((await waiting()).map((p) => [p.base_rev, p.change.program_id]).sort()).toEqual([[inForce, null], [inForce, fixed.program_id]].sort());
+});
+
+test('settings of exercises keep what is not mentioned, and can be suggested again after they were set back', async () => {
+  const { proposal } = await call('propose_change', settings([{ exercise_id: 'std-barbell-squat', max: 325.5 }]));
+  expect(proposal.change).toEqual({ unit: 'lb', exercises: [{ name: 'Barbell squat', max: 325.5, rest_seconds: 180, suggests_weights: true, next_weight_rule: null }] });
+  const refused = async (...exercises: object[]) => (await call('propose_change', settings(exercises))).error as string;
+  expect(await refused({ exercise_id: 'std-barbell-squat', max: 315 })).toContain('already like that');
+  expect(await refused({ exercise_id: 'std-plank' })).toContain('already like that');
+  expect(await refused({ exercise_id: 'never-existed', max: 1 })).toContain('find_exercises');
+  expect(await refused({ exercise_id: 'std-pull-up', max: 1 }, { exercise_id: 'std-pull-up', max: 2 })).toContain('twice');
+  await answer(proposal.id, 'approved');
+  const again = settings([{ exercise_id: 'std-barbell-squat', max: 325.5 }]);
+  expect((await call('propose_change', again)).proposal.id).toBe(proposal.id); // the phone may not have sent it yet
+  vi.setSystemTime(new Date('2031-04-06T07:00:00Z'));
+  ({ call } = await claude((await signIn()).access_token));
+  await sync(records, { to: records.length, time: '2031-04-06T09:00:00+02:00' });
+  expect((await call('propose_change', again)).proposal.id).not.toBe(proposal.id);
+});
+
+test('a phase goes the way its name says, and needs the current goal', async () => {
+  const refused = async (changes: object) => (await call('propose_change', goal(changes))).error as string;
+  expect(await refused({ based_on_version: phase + 1 })).toContain('Read the goal again');
+  expect(await refused({ weekly_change: 1 })).toContain('below zero');
+  expect(await refused({ phase: 'bulk' })).toContain('above zero');
+  expect(await refused({ phase: 'maintain' })).toContain('0 to maintain');
+  expect(await refused({ phase: 'maintain', weekly_change: 0 })).toContain('no goal_weight');
+  expect(await refused({ every_day: { ...target, energy_kcal: 900 } })).toContain('1200');
+  const { proposal } = await call('propose_change', goal({ phase: 'maintain', weekly_change: 0, goal_weight: null }));
+  expect(proposal.change).toMatchObject({ phase: 'maintain', weekly_change: 0, goal_weight: null, every_day: { energy_kcal: 2600 } });
+  await phone('PUT', 'sections', { ...ALL_ON, goals: false });
+  expect(await waiting()).toEqual([]);
+});
+
+test('a long block fits in one suggestion', async () => {
+  const sets = [1, 2, 3, 4].map((n) => ({ count: n, reps_min: 5 + n, reps_max: 8 + n, reps_in_reserve: 2 }));
+  const exercises = ['std-barbell-squat', 'std-pull-up', 'std-barbell-bench-press', 'std-plank', 'std-farmers-carry', 'made-up-ring-fly'].map((exercise_id) => ({ exercise_id, rest_seconds: 120, sets }));
+  const routines = Array.from({ length: 48 }, (_, n) => ({ name: `Week ${1 + Math.floor(n / 4)}, day ${1 + (n % 4)}`, exercises }));
+  const change = { ...twoDays, name: 'Twelve weeks', order: 'next_in_line', routines };
+  expect(JSON.stringify(change).length).toBeGreaterThan(64 * 1024);
+  expect((await call('propose_change', { change, reason: 'A whole block.' })).proposal.status).toBe('waiting');
 });
