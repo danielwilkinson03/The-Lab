@@ -23,6 +23,14 @@ import com.thelab.core.data.programs
 import com.thelab.core.data.saveProgram
 import com.thelab.core.data.undoAutomatic
 import com.thelab.core.data.workoutInProgress
+import com.thelab.workouts.adjust.Adjusted
+import com.thelab.workouts.adjust.Adjustment
+import com.thelab.workouts.adjust.Adjustments
+import com.thelab.workouts.adjust.SETS_LEFT
+import com.thelab.workouts.adjust.adjustment
+import com.thelab.workouts.adjust.isRefused
+import com.thelab.workouts.adjust.lastDone
+import com.thelab.workouts.adjust.load
 import com.thelab.workouts.gym.movedTo
 import com.thelab.workouts.gym.withAgain
 import com.thelab.workouts.gym.without
@@ -51,7 +59,10 @@ class WorkoutChange(val workoutId: String, val text: String, val deleted: Boolea
  * the order of the taps, and can be undone. It belongs to the app instead of a screen, because a save must not stop
  * when its screen closes.
  */
-class WorkoutLog internal constructor(private val store: LabStore, private val library: ExerciseLibrary, private val takenToday: TakenToday, private val gymSwaps: GymSwapMemory) {
+class WorkoutLog internal constructor(
+    private val store: LabStore, private val library: ExerciseLibrary, private val takenToday: TakenToday, private val adjustments: Adjustments,
+    private val gymSwaps: GymSwapMemory,
+) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val oneAtATime = Mutex()
 
@@ -192,10 +203,98 @@ class WorkoutLog internal constructor(private val store: LabStore, private val l
 
     private fun Editor.saveChange(workoutId: String, before: Workout, after: Workout, text: String, undo: Undo) {
         if (after == before) return
-        change(WORKOUT, workoutId, after)
+        val known = adjustments.of(workoutId)
+        val fit = setsLeft(after, before, known)
+        // While the workout is still as those changes left it, the page that lists them can say that they were undone.
+        val undone = fit.outdated.mapNotNull { it.changeId }.filter { undoAutomatic(it, now()) }
+        change(WORKOUT, workoutId, fit.workout)
+        adjustments.set(known.copy(made = known.made - fit.outdated.toSet()))
+        val made = fit.new.mapNotNull { new -> make(workoutId, new) { doItself(SETS_LEFT, new.title, new.why, now(), it) } }
         val saved = get(WORKOUT, workoutId)?.data
         // Every later change replaces this one, so there is nothing newer that going back could lose.
-        undo.set(WorkoutChange(workoutId, text) { if (get(WORKOUT, workoutId)?.data == saved) change(WORKOUT, workoutId, before) })
+        undo.set(WorkoutChange(workoutId, text) {
+            if (get(WORKOUT, workoutId)?.data != saved) return@WorkoutChange
+            made.asReversed().forEach { undoAutomatic(it, now()) }
+            change(WORKOUT, workoutId, before)
+            adjustments.set(known.copy(made = known.made.map { if (it.changeId in undone) it.copy(changeId = null) else it }))
+        })
+    }
+
+    /** [workout] without what is [outdated], and what is [new] to change by itself. */
+    private class SetsLeft(val workout: Workout, val outdated: List<Adjustment>, val new: List<Adjustment>)
+
+    /**
+     * What to do about the sets left of each exercise whose last set is another one than [before], or was corrected.
+     * What that set, or one that was taken back, had changed is outdated.
+     */
+    private fun Reader.setsLeft(after: Workout, before: Workout, known: Adjusted): SetsLeft {
+        val mode = modeOf(SETS_LEFT)
+        var workout = after
+        val allOutdated = mutableListOf<Adjustment>()
+        val allNew = mutableListOf<Adjustment>()
+        if (mode != AutoMode.OFF && after.endedAt == null) for (exercise in after.exercises) {
+            val last = exercise.lastDone
+            val lastBefore = before.exercises.firstOrNull { it.id == exercise.id }?.lastDone
+            if (last?.id == lastBefore?.id && last?.load == lastBefore?.load && last?.rirTenths == lastBefore?.rirTenths) continue
+            val done = exercise.sets.filter { it.doneAt != null }.map { it.id }
+            val changes = known.made.filter { it.exerciseId == exercise.id }.asReversed()
+            val (gone, still) = changes.partition { it.because !in done }
+            workout = gone.fold(workout) { now, change -> change.takenBackFrom(now) }
+            allOutdated += gone
+            val corrected = still.filter { it.because == last?.id }
+            // It is the last one again because a later one was taken back, so what it changed still holds.
+            val was = before.exercises.firstOrNull { it.id == exercise.id }?.sets?.firstOrNull { it.id == last?.id }
+            if (corrected.isNotEmpty() && was?.load == last?.load && was?.rirTenths == last?.rirTenths) continue
+            val plain = corrected.fold(workout) { now, change -> change.takenBackFrom(now) }
+            val new = if (isRefused(known, exercise.id)) null else adjustment(plain, exercise.id)
+            // The same answer again, such as when the reps in reserve turn out to be as planned.
+            if (new != null && corrected.isNotEmpty() && new.applyTo(plain) == workout) continue
+            workout = plain
+            allOutdated += corrected
+            if (new != null && mode == AutoMode.DO_IT) allNew += new
+        }
+        return SetsLeft(workout, allOutdated, allNew)
+    }
+
+    /** Makes a change to the sets left through [save], which also puts it on the page that lists what the app changed. Gives its id there. */
+    private fun Editor.make(workoutId: String, new: Adjustment, save: Editor.(Editor.() -> Unit) -> Boolean): String? {
+        val isMade = save { get(WORKOUT, workoutId)?.data?.let { change(WORKOUT, workoutId, new.applyTo(it)) } }
+        if (!isMade) return null
+        val known = adjustments.of(workoutId)
+        val changeId = automaticChanges(now().toLocalDate(), 1, SETS_LEFT).firstOrNull()?.id
+        adjustments.set(known.copy(made = known.made + new.copy(changeId = changeId), refused = known.refused - new.exerciseId))
+        return changeId
+    }
+
+    /** Changes the sets left of an exercise, after the owner said yes. */
+    internal fun adjust(workoutId: String, exerciseId: String) = save<Unit>({}) { undo ->
+        val before = get(WORKOUT, workoutId)?.data ?: return@save
+        val new = adjustment(before, exerciseId) ?: return@save
+        val known = adjustments.of(workoutId)
+        val changeId = make(workoutId, new) { doWhenAsked(SETS_LEFT, new.title, new.why, now(), it) }
+        val saved = get(WORKOUT, workoutId)?.data
+        undo.set(WorkoutChange(workoutId, "Now ${new.to} instead of ${new.from}") {
+            if (get(WORKOUT, workoutId)?.data != saved) return@WorkoutChange
+            changeId?.let { undoAutomatic(it, now()) }
+            change(WORKOUT, workoutId, before)
+            adjustments.set(known)
+        })
+    }
+
+    /** Leaves an exercise at the weight it had, also after its next sets. Takes back what was changed after the last one. */
+    internal fun keepWeight(workoutId: String, exerciseId: String) = save<Unit>({}) { undo ->
+        val before = get(WORKOUT, workoutId)?.data ?: return@save
+        val known = adjustments.of(workoutId)
+        val made = before.exercises.firstOrNull { it.id == exerciseId }?.let(known::of)
+        made?.changeId?.let { undoAutomatic(it, now()) }
+        if (made != null) change(WORKOUT, workoutId, made.takenBackFrom(before))
+        adjustments.set(Adjusted(workoutId, known.made - setOfNotNull(made), known.refused + exerciseId))
+        val saved = get(WORKOUT, workoutId)?.data
+        undo.set(WorkoutChange(workoutId, "Kept ${(made ?: adjustment(before, exerciseId))?.from ?: "the weight"}") {
+            if (get(WORKOUT, workoutId)?.data != saved) return@WorkoutChange
+            adjustments.set(known.copy(made = known.made - setOfNotNull(made)))
+            if (made != null) make(workoutId, made) { doWhenAsked(SETS_LEFT, made.title, made.why, now(), it) }
+        })
     }
 
     /** Like the Undo of [saveChange], right after swaps for a gym. It also marks those as undone on the page that lists what the app changed. */
@@ -287,7 +386,7 @@ class WorkoutLog internal constructor(private val store: LabStore, private val l
     }
 
     companion object {
-        private val one = OnePerApp { app -> WorkoutLog(LabStore.of(app), ExerciseLibrary.of(app), TakenToday(app), GymSwapMemory.of(app)) }
+        private val one = OnePerApp { app -> WorkoutLog(LabStore.of(app), ExerciseLibrary.of(app), TakenToday(app), Adjustments.of(app), GymSwapMemory.of(app)) }
 
         /** The app's one workout log. */
         fun of(context: Context): WorkoutLog = one.of(context)

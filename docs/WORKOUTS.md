@@ -17,6 +17,7 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 | L5 Next-weight advice (built) | `advice` | Suggested weight and reps, with the reason |
 | L6 Plates and warm-ups (built) | `gym` | Every change to a `GYM`, plates per side, warm-up sets |
 | Short on time (built) | `timebox` | How long a workout takes, and making it fit in less |
+| Weight for the sets left (built) | `adjust` | Changing the sets still to do when one was well off the plan |
 | Not feeling it (built) | `easier` | Making a workout easier for one day, and going back |
 | Missed workouts (built) | `missed` | Finding a new place in the week for a workout that was missed |
 | L7 History and records (built) | `history` | Past workouts, records, weekly sets, and `ExerciseHistory` on an exercise's page |
@@ -93,6 +94,7 @@ The editor (`program/EditProgram.kt`) is one screen with pages inside, so that n
 - **Up:** when every set reached the reps, in as many workouts in a row as the rule says. Reps in reserve count: 10 reps with 5 left is as good as 13 with 2 left.
 - **Down:** after so many workouts in a row with a set below the least reps.
 - **Not up or down:** after more than 4 weeks without the exercise. One workout that was more than 10% lighter is looked past.
+- **After a weight was changed halfway** to fit the day, all sets go on from one weight (`goOnFrom`): the one that was too heavy that day, or the heaviest that went well. One bad day is no reason to go down.
 - **What the gym has** decides the last step, through `loadsIn`. Moving to another gym during a workout works out again what the owner didn't change.
 
 ## Lighter weeks
@@ -126,6 +128,18 @@ The app only suggests one. The owner starts it, from the suggestion or from the 
 - **The finish page** looks at the workout through `withoutGymSwaps`, so it never asks to keep a swap that was only for the gym. Pass `GymSwapMemory` to `programChanges` for that.
 - What was swapped is remembered for the latest workout in the app's settings, not in the history.
 - `lacks` and `missing_exercises` stay on the phone for now: the relay doesn't know them yet.
+
+## When a set is well off the plan
+`adjustment` in `adjust/Adjust.kt` gives the sets still to do of that exercise a weight that fits today. `WorkoutLog` calls it in the same save as the set, also one logged from the lock screen. It is the automation `SETS_LEFT`: it happens by itself, unless the owner picks "Ask me first" or "Off" (`docs/AUTOMATIONS.md`). It never touches a set that was done, nor the program.
+
+- **Well off** is 2 reps or more below the least or above the most, or a fifth of the reps for long sets. Reps in reserve count: 8 with none left is like 6 with 2 left. Only a set with a plan can be off.
+- **The new weight** comes from the formula for the estimated max, for reps inside the plan, at what the gym has. At most 10% up or 20% down at once, because the next set can change it again. Added weight or help on a bodyweight exercise moves one usual step.
+- **Which sets:** those with the same plan. Drop sets and rest-pauses follow their set. A weight or percentage named by the program only goes down, and "5 or more" is never too many.
+- **"Keep 80 kg"** puts the weight back, and leaves that exercise alone for the rest of the workout. Undoing it on the page in Settings does the same.
+- **Correcting or taking back a set**, or typing its reps in reserve afterwards, takes back what it had changed and looks again.
+- **On an easier day or in a lighter week** the weight only goes down, and stopping 2 reps early is as planned.
+- Exercises for which the owner turned suggestions off are left alone.
+- What was changed is remembered for this workout in the app's settings (`Adjustments.kt`), not in the history.
 
 ## After a missed workout
 `rearranged` in `missed/Rearrange.kt` finds a new place in what is left of the week. Only for programs with fixed days, because one in line waits by itself. It is the automation `missed-workouts`, and starts on Ask me first. The program never changes, and nothing that was done does either.

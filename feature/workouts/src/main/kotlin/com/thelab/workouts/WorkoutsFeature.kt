@@ -8,6 +8,7 @@ import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
 import com.thelab.core.data.LIGHTER_WEEKS
 import com.thelab.core.ui.LabScreen
+import com.thelab.workouts.adjust.SETS_LEFT
 import com.thelab.workouts.advice.ADVICE_PART
 import com.thelab.workouts.advice.adviceScreens
 import com.thelab.workouts.easier.NOT_FEELING_IT_PART
@@ -56,7 +57,7 @@ object WorkoutsFeature : LabFeature {
     override val parts = listOf(REST_TIMER_PART, REPS_IN_RESERVE, PLATES_PART, TAKEN_PART, ESTIMATED_MAX_PART, GOALS_PART, WEEKLY_SETS_PART, SET_GOALS_PART, ADVICE_PART, SHORT_ON_TIME_PART, NOT_FEELING_IT_PART)
     override val shortcuts = listOf(AppShortcut("workouts.start", "Start workout", R.drawable.ic_workouts, START_LINK))
 
-    override val automations = listOf(MISSED_WORKOUTS, LIGHTER_WEEKS, GYM_SWAPS, REST_TIMES)
+    override val automations = listOf(MISSED_WORKOUTS, SETS_LEFT, LIGHTER_WEEKS, GYM_SWAPS, REST_TIMES)
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
         entry<WorkoutsHome> { WorkoutsHomeScreen(navigator) }
