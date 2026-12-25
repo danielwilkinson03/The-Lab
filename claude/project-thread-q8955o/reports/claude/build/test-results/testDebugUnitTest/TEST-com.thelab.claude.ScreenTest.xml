@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.claude.ScreenTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-25T01:15:56.474Z" hostname="runnervmdxvd2" time="46.957">
+  <properties/>
+  <testcase name="setupProblemsAreExplained" classname="com.thelab.claude.ScreenTest" time="20.72"/>
+  <testcase name="disconnectingAsksFirstAndSaysWhenItIsNotDone" classname="com.thelab.claude.ScreenTest" time="8.028"/>
+  <testcase name="aLostKeyNeverLooksLikeADeletedCopy" classname="com.thelab.claude.ScreenTest" time="3.077"/>
+  <testcase name="connectsWithAnAddressAndACode" classname="com.thelab.claude.ScreenTest" time="2.997"/>
+  <testcase name="aDisconnectKeepsItsRetriesWhenAnOlderRequestIsRefused" classname="com.thelab.claude.ScreenTest" time="0.425"/>
+  <testcase name="aWrongSetupCodeIsExplained" classname="com.thelab.claude.ScreenTest" time="3.147"/>
+  <testcase name="aDeletedRelayCanBeForgotten" classname="com.thelab.claude.ScreenTest" time="1.6"/>
+  <testcase name="givesACodeToSignClaudeIn" classname="com.thelab.claude.ScreenTest" time="3.435"/>
+  <testcase name="beingOfflineIsExplained" classname="com.thelab.claude.ScreenTest" time="2.408"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>
