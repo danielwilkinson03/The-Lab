@@ -273,10 +273,10 @@ def main(apk, folder):
         wait_for("the tick raises the strength", has("strength 5%"))
         save_picture(pictures / "phone-habit-ticked.png")
         tap(lowest("Today")(screen()))
-        adb("shell", "input", "swipe", "500", "1900", "500", "700", "300")
+        scroll_to("bottom")
         wait_for("Today shows the tick", has("1 of 1 done"))
         save_picture(pictures / "phone-today-habits.png")
-        adb("shell", "input", "swipe", "500", "700", "500", "1900", "300")
+        scroll_to("top")
         print("OK: a habit can be made and ticked")
 
     def program_steps():

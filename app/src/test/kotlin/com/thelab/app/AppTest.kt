@@ -195,10 +195,12 @@ class AppTest {
     @Test
     fun claudeConnectionOpensFromSettings() {
         openSettings()
-        app.onNode(hasText("Claude connection") and hasClickAction()).performScrollTo().performClick()
+        val row = app.onNode(hasText("Claude connection") and hasClickAction())
+        row.performScrollTo().performClick()
         assertOnScreen("Claude connection")
         app.onNodeWithContentDescription("Back").performClick()
-        assertOnScreen("Settings")
+        // Settings is still scrolled to where it was, which can be too far down to see its title.
+        row.assertIsDisplayed()
     }
 
     @Test
