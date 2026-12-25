@@ -26,8 +26,9 @@ object HabitsFeature : LabFeature {
     override val icon = R.drawable.ic_habits
 
     val STRENGTH = FeaturePart("habits.strength", "Strength score", "How steady each habit is, from 0 to 100%.")
+    internal val AMOUNTS = FeaturePart("habits.amounts", "Amounts", "Lets a new habit count toward an amount, such as 8 glasses. Habits that already do keep counting.")
     internal val REMINDERS = FeaturePart("habits.reminders", "Reminders", "A notification at a time you set, if a habit isn't done by then.")
-    override val parts = listOf(STRENGTH, REMINDERS)
+    override val parts = listOf(STRENGTH, AMOUNTS, REMINDERS)
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
         entry<HabitsHome> { HabitsScreen(navigator) }
