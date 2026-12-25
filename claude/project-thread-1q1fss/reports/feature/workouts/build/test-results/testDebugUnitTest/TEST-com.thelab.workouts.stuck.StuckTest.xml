@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.workouts.stuck.StuckTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-25T22:56:27.708Z" hostname="runnervmdxvd2" time="7.576">
+  <properties/>
+  <testcase name="afterOtherRepsTheVariationComesFirstUnlessTheLiftHasAGoal" classname="com.thelab.workouts.stuck.StuckTest" time="0.061"/>
+  <testcase name="aStuckLiftGetsOtherRepsOrACloseVariation" classname="com.thelab.workouts.stuck.StuckTest" time="0.037"/>
+  <testcase name="oneTapOnTheCardChangesIt" classname="com.thelab.workouts.stuck.StuckTest" time="0.426"/>
+  <testcase name="newRepsAreClearlyDifferent" classname="com.thelab.workouts.stuck.StuckTest" time="0.029"/>
+  <testcase name="dark" classname="com.thelab.workouts.stuck.StuckTest" time="2.464"/>
+  <testcase name="light" classname="com.thelab.workouts.stuck.StuckTest" time="2.396"/>
+  <testcase name="aVariationTakesThePlaceInTheProgram" classname="com.thelab.workouts.stuck.StuckTest" time="0.054"/>
+  <testcase name="aLighterWeekIsSuggestedFirstWhenEverythingIsStuck" classname="com.thelab.workouts.stuck.StuckTest" time="0.231"/>
+  <testcase name="nothingHappensWhenTheProgramWasChangedInTheMeantime" classname="com.thelab.workouts.stuck.StuckTest" time="0.057"/>
+  <testcase name="aSchemeOfItsOwnIsLeftAlone" classname="com.thelab.workouts.stuck.StuckTest" time="0.039"/>
+  <testcase name="theSameGoalInTwoWorkoutsChangesTogether" classname="com.thelab.workouts.stuck.StuckTest" time="0.046"/>
+  <testcase name="itKeepsQuietWhenAnotherReasonIsMoreLikely" classname="com.thelab.workouts.stuck.StuckTest" time="0.052"/>
+  <testcase name="otherRepsKeepTheRestOfTheProgramAndCanBeUndone" classname="com.thelab.workouts.stuck.StuckTest" time="0.05"/>
+  <testcase name="notNowKeepsThatLiftQuiet" classname="com.thelab.workouts.stuck.StuckTest" time="1.628"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

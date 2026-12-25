@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.workouts.session.GymSwapsTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-25T22:54:15.854Z" hostname="runnervmdxvd2" time="1.442">
+  <properties/>
+  <testcase name="workoutsWithoutAGymWereAtTheUsualOne" classname="com.thelab.workouts.session.GymSwapsTest" time="0.116"/>
+  <testcase name="offOnlyMoves" classname="com.thelab.workouts.session.GymSwapsTest" time="0.117"/>
+  <testcase name="theOnesThatNeedAStandAreInTheList" classname="com.thelab.workouts.session.GymSwapsTest" time="0.028"/>
+  <testcase name="oneMachineThatIsNotThereIsRememberedForNextTime" classname="com.thelab.workouts.session.GymSwapsTest" time="0.153"/>
+  <testcase name="aWorkoutPlannedForOneDayFitsTheGymTooWhenItStarts" classname="com.thelab.workouts.session.GymSwapsTest" time="0.069"/>
+  <testcase name="aFinishedWorkoutNeverChanges" classname="com.thelab.workouts.session.GymSwapsTest" time="0.032"/>
+  <testcase name="withoutAnyEquipmentItSaysWhatItHasNothingFor" classname="com.thelab.workouts.session.GymSwapsTest" time="0.032"/>
+  <testcase name="askingFirstChangesNothingUntilTheYes" classname="com.thelab.workouts.session.GymSwapsTest" time="0.115"/>
+  <testcase name="aSupersetStaysTogetherAndNothingIsUsedTwice" classname="com.thelab.workouts.session.GymSwapsTest" time="0.027"/>
+  <testcase name="everythingAHotelLacksIsSwappedAtOnce" classname="com.thelab.workouts.session.GymSwapsTest" time="0.041"/>
+  <testcase name="aThirdGymStartsFromTheOriginal" classname="com.thelab.workouts.session.GymSwapsTest" time="0.034"/>
+  <testcase name="aWorkoutThatStartsAtTheHotelFitsRightAwayAndTheUsualGymBringsAllBack" classname="com.thelab.workouts.session.GymSwapsTest" time="0.155"/>
+  <testcase name="theSameExerciseComesBackWithItsOwnPlan" classname="com.thelab.workouts.session.GymSwapsTest" time="0.084"/>
+  <testcase name="theOwnersWordGoesFirstThenWhatWasDoneThere" classname="com.thelab.workouts.session.GymSwapsTest" time="0.096"/>
+  <testcase name="pickingAGymSwapsAndUndoGoesBackToTheOldOne" classname="com.thelab.workouts.session.GymSwapsTest" time="0.163"/>
+  <testcase name="whatTheGymDoesNotSayStays" classname="com.thelab.workouts.session.GymSwapsTest" time="0.051"/>
+  <testcase name="setsThatWereDoneStayWithTheirExercise" classname="com.thelab.workouts.session.GymSwapsTest" time="0.04"/>
+  <testcase name="whatTheOwnerKeepsStays" classname="com.thelab.workouts.session.GymSwapsTest" time="0.067"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
