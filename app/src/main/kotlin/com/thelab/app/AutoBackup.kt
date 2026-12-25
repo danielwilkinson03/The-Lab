@@ -11,6 +11,8 @@ import android.app.job.JobService
 import android.content.ComponentName
 import android.content.Context
 import android.util.Log
+import com.thelab.core.Background
+import com.thelab.core.OnePerApp
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.PhoneCopies
 import com.thelab.core.data.isReadable
@@ -126,7 +128,7 @@ class AutoBackup(private val app: Context, val store: LabStore, val copies: Phon
     /** Call once when the app starts. */
     fun keepUpToDate() {
         BackupJob.schedule(app)
-        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
+        Background.of(app).launch {
             // After the first screen is up. This catches up when Android didn't run the job, such as after "Force stop".
             delay(5_000)
             val newest = copies.all().firstOrNull()
@@ -135,16 +137,10 @@ class AutoBackup(private val app: Context, val store: LabStore, val copies: Phon
     }
 
     companion object {
-        @SuppressLint("StaticFieldLeak") // Only ever holds the app itself.
-        private var current: Pair<Context, AutoBackup>? = null
+        private val one = OnePerApp { app -> AutoBackup(app, LabStore.of(app), PhoneCopies(File(app.filesDir, "backups"))) }
 
         /** The app's one automatic backup. */
-        @Synchronized
-        fun of(context: Context): AutoBackup {
-            val app = context.applicationContext
-            current?.let { (owner, backup) -> if (owner === app) return backup }
-            return AutoBackup(app, LabStore.of(app), PhoneCopies(File(app.filesDir, "backups"))).also { current = app to it }
-        }
+        fun of(context: Context): AutoBackup = one.of(context)
     }
 }
 

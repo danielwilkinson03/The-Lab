@@ -1,10 +1,10 @@
 package com.thelab.core.data
 
-import android.annotation.SuppressLint
 import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
+import com.thelab.core.OnePerApp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
@@ -59,16 +59,10 @@ class LabStore internal constructor(context: Context, private val clock: () -> L
     val everySave: Flow<Unit> get() = saves.map {}
 
     companion object {
-        @SuppressLint("StaticFieldLeak") // Only ever holds the app itself.
-        private var current: Pair<Context, LabStore>? = null
+        private val one = OnePerApp { LabStore(it) }
 
         /** The app's one store. */
-        @Synchronized
-        fun of(context: Context): LabStore {
-            val app = context.applicationContext
-            current?.let { (owner, store) -> if (owner === app) return store }
-            return LabStore(app).also { current = app to it }
-        }
+        fun of(context: Context): LabStore = one.of(context)
     }
 }
 
