@@ -17,6 +17,7 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 | L6 Plates and warm-ups (built) | `gym` | Every change to a `GYM`, plates per side, warm-up sets |
 | Short on time (built) | `timebox` | How long a workout takes, and making it fit in less |
 | L7 History and records (built) | `history` | Past workouts, records, weekly sets, and `ExerciseHistory` on an exercise's page |
+| Weekly set goals (built) | `setgoals` | Every change to `SET_GOALS`, and the program editor's card that compares with them |
 
 Where pieces meet:
 - **Pick an exercise** with `ExercisePicker`, and read one with `ExerciseLibrary.find`. Open an exercise's page with the `ExerciseInfo` key.
@@ -39,7 +40,7 @@ Where pieces meet:
 
 Version 4 of the saved data already has nearly every kind and field these pieces should need. Version 6 added `one_end` (L6), and version 7 the owner's rule for the next weight, `progression` (L5). Whoever needs another follows the steps in `docs/SAVED_DATA.md`.
 
-**Before merging a piece that saves something**, log a made-up one in `exercise_steps` of `scripts/phone_check.py`, or in new steps beside it. Every build updates the last release on a simulated phone and compares every saved record, but only of the kinds that script logged. So far those are a note and a rule for the next weight (`EXERCISE_SETTINGS`), a changed exercise (`EXERCISE`), a gym with a machine (`GYM`), a program that is followed (`PROGRAM`, `ACTIVE_PROGRAM`) and a workout (`WORKOUT`).
+**Before merging a piece that saves something**, log a made-up one in `exercise_steps` of `scripts/phone_check.py`, or in new steps beside it. Every build updates the last release on a simulated phone and compares every saved record, but only of the kinds that script logged. So far those are a note and a rule for the next weight (`EXERCISE_SETTINGS`), a changed exercise (`EXERCISE`), a gym with a machine (`GYM`), a program that is followed (`PROGRAM`, `ACTIVE_PROGRAM`), a goal for weekly sets (`SET_GOALS`) and a workout (`WORKOUT`).
 
 ## What is saved
 The classes and their comments are in `WorkoutKinds.kt`.
@@ -53,6 +54,7 @@ The classes and their comments are in `WorkoutKinds.kt`.
 - **`EXERCISE`** has the owner's own exercises, and changed ones of the app under their usual id. Clearing one of those brings the original back.
 - **`EXERCISE_SETTINGS`** is what holds for an exercise everywhere: note, rest, the max that percentages are taken of, whether to suggest weights, and the rule for them. Read it again and use `copy` when changing one of them.
 - **`GYM`** lists bars, plates, dumbbells and what each machine can be set to. A machine goes before the gym's bars, so it is also how one exercise gets a bar of its own. Until the owner gives a plate-loaded machine a weight, only its plates count. A workout remembers its gym.
+- **`SET_GOALS`** has all goals for weekly sets at once, from a day on. Save with `saveSetGoals`, and read with `setGoals(day)`, where the day is the last one of the week, so that past weeks keep the goals they had.
 
 A program fits in like this:
 
@@ -104,6 +106,13 @@ All in `LiftRecords.kt`. Nothing is saved: records are worked out from finished 
 - **Heaviest weight** is what was added on a bodyweight exercise. **Most reps** is for sets without weight and without help. Timed exercises have the longest, and distances the farthest.
 - The first time an exercise is done sets no new record, and neither does doing the same again.
 - **Weekly sets**: each working set counts once, for the main muscle, so the muscles add up to the sets that were logged. Sets that also work a muscle are shown apart as "more as a helper". Failed sets count. Exercises tracked by distance don't.
+
+## Weekly set goals
+- A goal is one number of sets for one muscle, or for the whole back, shoulders or core. Both can be set: a set for the lats then counts for the lats and for the back.
+- They compare with the main muscle's sets only, like "Weekly sets" above. Sets as a helper stay a note beside it.
+- `plannedWeek` counts a program's sets in a week. Fixed days count by their days, and a block by its written weeks. Any other program that is next in line has no week, so each workout counts once, or at the "Workouts a week" the owner set with the goals.
+- Going over a goal is only said, never warned about. A week that isn't over yet says "to go", not "short".
+- Goals stay on the phone. Claude sees them only in what the owner shares with Ask Claude.
 
 ## Short on time
 `shortened` in `timebox/Shorten.kt` makes a workout fit in a number of seconds. It works before the start and on what is left of one that is going on. It saves nothing itself, never touches a set that was done, and never changes a program.

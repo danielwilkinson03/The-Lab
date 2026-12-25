@@ -103,7 +103,7 @@ internal fun WeeklyReviewScreen(navigator: Navigator) {
         Text(review.title(loaded.weeksAgo, today), style = MaterialTheme.typography.titleLarge)
         if (shown.food) FoodCard(review.food, shown, onClick = { navigator.open(FoodFeature.home) })
         if (shown.weight) WeightCard(review.weight, review.unit, today, shown, onClick = { navigator.open(WeightFeature.home) })
-        if (shown.workouts) LiftingCard(review.lifting, shown, onClick = { navigator.open(WorkoutsFeature.home) })
+        if (shown.workouts) LiftingCard(review.lifting, review.setGoals(shown), shown, onClick = { navigator.open(WorkoutsFeature.home) })
         if (shown.habits) HabitsCard(review.habits, shown, onClick = { navigator.open(HabitsFeature.home) })
     }
 }
@@ -132,9 +132,10 @@ private fun WeightCard(weight: WeekWeight, unit: WeightUnit, today: LocalDate, s
 }
 
 @Composable
-private fun LiftingCard(lifting: WeekLifting, shown: Shown, onClick: () -> Unit) = LabCard(title = "Lifting", onClick = onClick) {
+private fun LiftingCard(lifting: WeekLifting, setGoals: String?, shown: Shown, onClick: () -> Unit) = LabCard(title = "Lifting", onClick = onClick) {
     lifting.facts(shown.estimatedMax).forEach { Line(it.label, it.value) }
     if (shown.weeklySets) lifting.perMuscle()?.let { LabHint(it) }
+    if (setGoals != null) LabHint(setGoals)
 }
 
 @Composable
