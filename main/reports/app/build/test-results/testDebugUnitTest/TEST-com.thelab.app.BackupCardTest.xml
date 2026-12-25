@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.BackupCardTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-25T00:18:15.202Z" hostname="runnervmdxvd2" time="29.246">
+<testsuite name="com.thelab.app.BackupCardTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-25T00:29:02.888Z" hostname="runnervmdxvd2" time="27.956">
   <properties/>
-  <testcase name="deletedEntriesComeBackOnlyWhenAsked" classname="com.thelab.app.BackupCardTest" time="17.891"/>
-  <testcase name="problemsAreExplained" classname="com.thelab.app.BackupCardTest" time="2.234"/>
-  <testcase name="cancellingARestoreChangesNothing" classname="com.thelab.app.BackupCardTest" time="3.067"/>
-  <testcase name="savesABackupAndBringsBackADeletedApp" classname="com.thelab.app.BackupCardTest" time="3.674"/>
-  <testcase name="damagedDataIsExplainedInsteadOfClosingTheApp" classname="com.thelab.app.BackupCardTest" time="1.204"/>
+  <testcase name="deletedEntriesComeBackOnlyWhenAsked" classname="com.thelab.app.BackupCardTest" time="16.909"/>
+  <testcase name="problemsAreExplained" classname="com.thelab.app.BackupCardTest" time="2.64"/>
+  <testcase name="cancellingARestoreChangesNothing" classname="com.thelab.app.BackupCardTest" time="3.374"/>
+  <testcase name="savesABackupAndBringsBackADeletedApp" classname="com.thelab.app.BackupCardTest" time="3.183"/>
+  <testcase name="damagedDataIsExplainedInsteadOfClosingTheApp" classname="com.thelab.app.BackupCardTest" time="1.168"/>
   <system-out><![CDATA[Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
 Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
 ]]></system-out>
