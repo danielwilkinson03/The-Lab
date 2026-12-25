@@ -1,31 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.adjust.AdjustScreensTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-25T22:00:16.430Z" hostname="runnervmdxvd2" time="107.448">
+<testsuite name="com.thelab.workouts.adjust.AdjustScreensTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-25T22:19:45.905Z" hostname="ip-10-0-135-19" time="86.36">
   <properties/>
-  <testcase name="repsInReserveAsPlannedChangeNothing" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="20.502"/>
-  <testcase name="takingBackTheSetTakesBackTheChange" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="9.912"/>
-  <testcase name="whatWasUndoneOnTheListIsNotDoneAgain" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="8.409"/>
-  <testcase name="asksFirstWhenTheOwnerWantsThat" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="11.735"/>
-  <testcase name="keepingTheWeightLastsForTheWholeExercise" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="9.242"/>
-  <testcase name="dark" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="5.637"/>
-  <testcase name="light" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="5.774"/>
-  <testcase name="largeText" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="6.634"/>
-  <testcase name="repsInReserveTypedAfterwardsCount" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="6.084"/>
-  <testcase name="theSetsLeftChangeByThemselvesAndTheProgramStays" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="7.343"/>
-  <testcase name="undoTakesBackTheSetAndWhatItChanged" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="8.881"/>
-  <testcase name="offLeavesEverythingAlone" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="6.246"/>
+  <testcase name="repsInReserveAsPlannedChangeNothing" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="23.277"/>
+  <testcase name="takingBackTheSetTakesBackTheChange" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="8.026"/>
+  <testcase name="whatWasUndoneOnTheListIsNotDoneAgain" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="6.608"/>
+  <testcase name="asksFirstWhenTheOwnerWantsThat" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="7.276"/>
+  <testcase name="keepingTheWeightLastsForTheWholeExercise" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="7.433"/>
+  <testcase name="dark" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="5.024"/>
+  <testcase name="light" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="3.89"/>
+  <testcase name="largeText" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="4.945"/>
+  <testcase name="repsInReserveTypedAfterwardsCount" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="3.823"/>
+  <testcase name="theSetsLeftChangeByThemselvesAndTheProgramStays" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="5.249"/>
+  <testcase name="undoTakesBackTheSetAndWhatItChanged" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="6.128"/>
+  <testcase name="offLeavesEverythingAlone" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="3.663"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 ]]></system-err>
 </testsuite>
