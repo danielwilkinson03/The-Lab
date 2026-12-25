@@ -107,7 +107,8 @@ private fun Reader.timesDone(now: HabitNow, from: LocalDate, to: LocalDate, zone
         // Its start: a reminder that comes when it is usually over is no help.
         AutoTick.WORKOUT -> return between(WORKOUT, from, to).map { it.data }
             .filter { it.day in now.done && !now.pauses.cover(it.day) && it.at.toLocalDate() == it.day }
-            .groupBy({ it.day }, { it.at.toLocalTime() }).mapValues { (_, times) -> times.min() }
+            .mapNotNull { workout -> workout.startTime?.let { workout.day to it } }
+            .groupBy({ it.first }, { it.second }).mapValues { (_, times) -> times.min() }
         AutoTick.PROTEIN, AutoTick.CALORIES -> return emptyMap()
     }
     // Days on hold are no usual days.

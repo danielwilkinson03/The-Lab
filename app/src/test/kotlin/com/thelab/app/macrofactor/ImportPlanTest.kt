@@ -237,6 +237,6 @@ class ImportPlanTest {
         val start = System.nanoTime()
         assertEquals(900 * 13, import(past))
         println("Imported 11,700 records in ${(System.nanoTime() - start) / 1_000_000} ms")
-        assertEquals(LocalTime.of(7, 0), weighIns().first().data.at.toLocalTime())
+        assertEquals("noon means that the time is unknown", LocalTime.NOON, weighIns().first().data.at.toLocalTime())
     }
 }

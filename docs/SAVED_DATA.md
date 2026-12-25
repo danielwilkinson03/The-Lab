@@ -88,7 +88,7 @@ Settings > MacroFactor history reads MacroFactor's export files (`app/.../macrof
 - A day with only a daily total gets one entry for it, which goes away once that day's separate foods are imported.
 - Days marked as partly logged in MacroFactor get that mark here too, on days whose food all came from there.
 - Something the owner deleted after importing comes back only when asked. "Remove what was imported" deletes every `mf-` record and nothing else.
-- An export has no start time for a workout, so it starts at noon. Its sets are spread over its length. Without a length it ends when it starts, and screens then leave the length out (`Workout.lengthText`).
+- An export has no start time for a workout, so it starts at noon. A weigh-in gets noon too. Everywhere in the app, exactly noon means that the time is unknown (`Workout.startTime`), so nothing learns a usual time from it. Its sets are spread over its length. Without a length it ends when it starts, and screens then leave the length out (`Workout.lengthText`).
 - A guessed exercise name is shown to check, and MacroFactor's own name stays in the note.
 - An exercise the owner made in MacroFactor is added to the exercise list when a workout needs it (`mf-custom-`). It stays there when the import is removed.
 - MacroFactor adds up both hands (two 50 lb dumbbells are 100), and the app saves one. `isForBothHands` says which exercises are cut in half, and the owner can change that before importing.

@@ -19,6 +19,7 @@ import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.WorkoutSet
 import com.thelab.core.data.accepts
 import com.thelab.core.data.usedIds
+import com.thelab.food.log.WHOLE_DAY_NAME
 import com.thelab.workouts.library.LibraryExercise
 import java.security.MessageDigest
 import java.time.LocalDate
@@ -75,7 +76,7 @@ fun Reader.planImport(
             // The total of a day that has its separate foods already would count them twice.
             id.startsWith(WHOLE_DAY) && day in used
         },
-        weights = part(WEIGH_IN, past.weights.map { "${IMPORTED}weight-${it.day}" to WeighIn(it.day, it.day.at(it.time ?: MORNING, zone), it.weightG) }, { it.day }),
+        weights = part(WEIGH_IN, past.weights.map { "${IMPORTED}weight-${it.day}" to WeighIn(it.day, it.day.at(it.time ?: LocalTime.NOON, zone), it.weightG) }, { it.day }),
         workouts = part(WORKOUT, workouts.withIds("workout", { listOf(it.day, it.name) }) { it.toWorkout(exercises, halved, zone) }, { it.day }),
         partialDays = past.partialDays,
     )
@@ -161,8 +162,6 @@ private fun <P, T> List<P>.withIds(name: String, identity: (P) -> List<Any?>, co
 
 private fun LocalDate.at(time: LocalTime, zone: ZoneId): OffsetDateTime = atTime(time).atZone(zone).toOffsetDateTime()
 
-private val MORNING = LocalTime.of(7, 0)
-
 private fun PastFood.toEntry(zone: ZoneId) = FoodEntry(
     day, day.at(time ?: LocalTime.NOON, zone), name, null, MACROFACTOR,
     // Without a serving, the amount says nothing. The export's weight isn't used: for many foods it is made up, such as 100 g for a pill.
@@ -170,7 +169,7 @@ private fun PastFood.toEntry(zone: ZoneId) = FoodEntry(
 )
 
 private fun PastDay.toEntry(zone: ZoneId) = FoodEntry(
-    day, day.at(LocalTime.NOON, zone), "Whole day in MacroFactor", null, MACROFACTOR, null, null, null, nutrients,
+    day, day.at(LocalTime.NOON, zone), WHOLE_DAY_NAME, null, MACROFACTOR, null, null, null, nutrients,
 )
 
 /**

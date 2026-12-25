@@ -112,8 +112,8 @@ internal fun liftingTests(workouts: List<Workout>, lighter: List<LighterWeek>, e
     val eaten = days.associateBy { it.day }
     val tests = mutableListOf(scores.test(Outcome.LIFTING, Factor.AfterRest) { it.day.minusDays(1) !in trained })
 
-    val from = scores.map { it.item.at.toLocalTime().toSecondOfDay() / 60L }.middle(30)?.let { LocalTime.MIN.plusMinutes(it) }
-    tests += scores.test(Outcome.LIFTING, Factor.StartedFrom(from)) { workout -> from?.let { workout.at.toLocalTime() >= it } }
+    val from = scores.mapNotNull { it.item.startTime }.map { it.toSecondOfDay() / 60L }.middle(30)?.let { LocalTime.MIN.plusMinutes(it) }
+    tests += scores.test(Outcome.LIFTING, Factor.StartedFrom(from)) { workout -> from?.let { workout.startTime?.let { start -> start >= it } } }
 
     if (days.isNotEmpty()) for ((nutrient, step) in listOf(Nutrient.CARBS to 10_000L, Nutrient.PROTEIN to 5_000L, Nutrient.ENERGY to 50_000L)) {
         fun before(workout: Workout) = eaten[workout.day.minusDays(1)]?.takeIf { it.isWhole(nutrient) }?.let { nutrient.of(it.totals) }
