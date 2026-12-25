@@ -105,6 +105,17 @@ fun Reader.routinesFor(day: LocalDate): List<Routine> {
     }
 }
 
+/** One that wasn't done stays in sight this long. The relay uses the same number, in lifting.ts. */
+private const val DAYS_KEPT = 7L
+
+/** Workouts planned for one day that nobody started yet, first the ones whose day comes first. The last week's are still in it. */
+fun Reader.oneTimeWorkouts(today: LocalDate): List<Record<PlannedWorkout>> =
+    all(PLANNED_WORKOUT).filter { it.data.day >= today.minusDays(DAYS_KEPT) && !wasStarted(it.data) }
+
+/** Whether a workout has any of its exercises, also when they were swapped or skipped. */
+internal fun Reader.wasStarted(planned: PlannedWorkout): Boolean =
+    planned.exercises.any { newestWith(WORKOUT, "\"plan_id\":\"${it.id}\"", 1).isNotEmpty() }
+
 /** On a rest day of a program with fixed days: the next day after [day] that has something planned, and what. */
 fun Reader.nextPlannedDay(day: LocalDate): Pair<LocalDate, List<Routine>>? {
     val program = activeProgram(day)?.data?.takeIf { it.order == Program.Order.WEEKDAYS } ?: return null

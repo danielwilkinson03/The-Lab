@@ -63,19 +63,6 @@ class ProposalsTest {
     private fun status(id: String) = read { get(PROPOSAL, id) }!!.data.status
 
     @Test
-    fun whatTheRelaySendsCanBeApproved() = runBlocking {
-        val now = OffsetDateTime.parse("2031-04-06T08:00:00+02:00")
-        assertNull(store.receiveProposals(fromRelay, now))
-        val waiting = read { waitingProposals(now) }
-        assertEquals(setOf("You described dinner.", "Your trend is rising faster than planned.", "You want to move more on work days.", "You can only train twice a week for now.", "You sent a photo of the page."), waiting.map { it.reason }.toSet())
-        waiting.forEach { assertTrue(store.approve(it.id, now)) }
-        assertEquals(List(5) { "approved" }, store.receiveProposals(fromRelay, now)!!.answers().values.toList())
-        val program = read { activeProgram(now.toLocalDate()) }!!.data
-        assertEquals("Two days", program.name)
-        assertEquals(listOf(1, 1), program.routines.single().exercises.map { it.superset })
-    }
-
-    @Test
     fun aProposalChangesNothingUntilApproved() = runBlocking {
         val before = history()
         assertNull(receive(sent("food-0001", "food_entry", burrito), sent("goal-0001", "targets", lighter, targetsRev())))

@@ -10,6 +10,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.thelab.core.data.Exercise
 import com.thelab.core.data.PlannedExercise
 import com.thelab.core.data.Program
 import com.thelab.core.data.ProposedChange
@@ -22,6 +23,8 @@ import com.thelab.core.data.weekOn
 import com.thelab.core.ui.LabHint
 import com.thelab.workouts.advice.text
 import com.thelab.workouts.library.ExerciseLibrary
+import com.thelab.workouts.library.label
+import com.thelab.workouts.library.muscleText
 import java.time.LocalDate
 
 /*
@@ -48,6 +51,7 @@ class ProgramPreview internal constructor(
     internal val program: List<Difference>,
     internal val routines: List<RoutineDifference>,
     internal val follow: String?,
+    internal val newExercises: List<Exercise>,
 )
 
 /** What [change] would do on [today]. Names come from the library, so that a renamed exercise has its new name. */
@@ -74,6 +78,7 @@ fun Reader.programPreview(library: ExerciseLibrary, change: ProposedChange.SetPr
         ).filter { if (old == null) it.label == "Order" || it.label == "Cycle" && new.cycleWeeks > 1 else it.isChange },
         routines = differences(new, old, unit),
         follow = follow,
+        newExercises = change.newExercises.values.toList(),
     )
 }
 
@@ -138,10 +143,24 @@ fun ProgramPreviewText(preview: ProgramPreview) {
     preview.program.forEach { Line(it) }
     if (preview.routines.isEmpty()) LabHint("Nothing in it yet")
     preview.routines.forEach { RoutineText(it, isNewProgram = preview.isNew) }
+    NewExercisesText(preview.newExercises)
+}
+
+/** Exercises that a suggestion adds to the owner's list, with everything that is saved about them. */
+@Composable
+internal fun NewExercisesText(exercises: List<Exercise>) {
+    if (exercises.isEmpty()) return
+    Text("New in your list of exercises", Modifier.padding(top = 12.dp).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+    exercises.forEach {
+        Column(Modifier.padding(top = 4.dp).semantics(mergeDescendants = true) {}) {
+            Text(it.name, style = MaterialTheme.typography.bodyLarge)
+            LabHint(listOf(it.muscleText(), it.equipment.label.lowercase(), it.tracking.label.lowercase()).joinToString(" · "))
+        }
+    }
 }
 
 @Composable
-private fun RoutineText(routine: RoutineDifference, isNewProgram: Boolean) {
+internal fun RoutineText(routine: RoutineDifference, isNewProgram: Boolean) {
     val status = when {
         routine.new == null -> "Removed: "
         routine.old == null && !isNewProgram -> "New: "
@@ -186,7 +205,7 @@ private fun ExerciseText(exercise: ExerciseDifference, isNewRoutine: Boolean) {
 }
 
 @Composable
-private fun Line(line: Difference) {
+internal fun Line(line: Difference) {
     val changes = line.before != null && line.isChange
     LabHint(
         "${line.label}: ${if (changes) "${line.before} → " else ""}${line.after}",

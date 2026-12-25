@@ -4070,6 +4070,163 @@
     "day": "2031-03-31",
     "last_day": "2031-04-05"
    }
+  },
+  {
+   "kind": "planned_workout",
+   "id": "made-up-once-old",
+   "rev": 323,
+   "data": {
+    "day": "2031-03-29",
+    "name": "Never done",
+    "program_id": null,
+    "routine_id": null,
+    "exercises": [
+     {
+      "id": "made-up-once-old-1",
+      "exercise_id": "std-plank",
+      "exercise": {
+       "name": "Long plank",
+       "main_muscle": "abs",
+       "other_muscles": [
+        "obliques",
+        "glutes"
+       ],
+       "equipment": "bodyweight",
+       "tracking": "time"
+      },
+      "sets": [
+       {
+        "type": "working",
+        "reps_min": null,
+        "reps_max": null,
+        "weight_g": null,
+        "percent_tenths": null,
+        "rir_tenths": null,
+        "seconds": 60,
+        "distance_cm": null
+       }
+      ],
+      "superset": null,
+      "rest_s": null,
+      "note": null,
+      "progression": null
+     }
+    ]
+   }
+  },
+  {
+   "kind": "planned_workout",
+   "id": "made-up-once-trip",
+   "rev": 324,
+   "data": {
+    "day": "2031-04-07",
+    "name": "Hotel gym",
+    "program_id": "made-up-program",
+    "routine_id": "made-up-lower",
+    "exercises": [
+     {
+      "id": "made-up-once-trip-1",
+      "exercise_id": "std-pull-up",
+      "exercise": {
+       "name": "Pull-up",
+       "main_muscle": "lats",
+       "other_muscles": [
+        "upper_back",
+        "biceps",
+        "forearms"
+       ],
+       "equipment": "bodyweight",
+       "tracking": "bodyweight_reps"
+      },
+      "sets": [
+       {
+        "type": "working",
+        "reps_min": 5,
+        "reps_max": 8,
+        "weight_g": null,
+        "percent_tenths": null,
+        "rir_tenths": null,
+        "seconds": null,
+        "distance_cm": null
+       },
+       {
+        "type": "working",
+        "reps_min": 5,
+        "reps_max": 8,
+        "weight_g": null,
+        "percent_tenths": null,
+        "rir_tenths": null,
+        "seconds": null,
+        "distance_cm": null
+       },
+       {
+        "type": "working",
+        "reps_min": 5,
+        "reps_max": 8,
+        "weight_g": null,
+        "percent_tenths": null,
+        "rir_tenths": null,
+        "seconds": null,
+        "distance_cm": null
+       }
+      ],
+      "superset": 1,
+      "rest_s": 60,
+      "note": null,
+      "progression": null
+     },
+     {
+      "id": "made-up-once-trip-2",
+      "exercise_id": "std-plank",
+      "exercise": {
+       "name": "Long plank",
+       "main_muscle": "abs",
+       "other_muscles": [
+        "obliques",
+        "glutes"
+       ],
+       "equipment": "bodyweight",
+       "tracking": "time"
+      },
+      "sets": [
+       {
+        "type": "working",
+        "reps_min": null,
+        "reps_max": null,
+        "weight_g": null,
+        "percent_tenths": null,
+        "rir_tenths": null,
+        "seconds": 45,
+        "distance_cm": null
+       },
+       {
+        "type": "working",
+        "reps_min": null,
+        "reps_max": null,
+        "weight_g": null,
+        "percent_tenths": null,
+        "rir_tenths": null,
+        "seconds": 45,
+        "distance_cm": null
+       },
+       {
+        "type": "working",
+        "reps_min": null,
+        "reps_max": null,
+        "weight_g": null,
+        "percent_tenths": null,
+        "rir_tenths": null,
+        "seconds": 45,
+        "distance_cm": null
+       }
+      ],
+      "superset": 1,
+      "rest_s": null,
+      "note": null,
+      "progression": null
+     }
+    ]
+   }
   }
  ],
  "sent": [
@@ -8098,6 +8255,162 @@
    "data": {
     "day": "2031-03-31",
     "last_day": "2031-04-05"
+   }
+  },
+  {
+   "kind": "planned_workout",
+   "id": "made-up-once-old",
+   "rev": 323,
+   "deleted": false,
+   "data": {
+    "day": "2031-03-29",
+    "name": "Never done",
+    "program_id": null,
+    "routine_id": null,
+    "exercises": [
+     {
+      "id": "made-up-once-old-1",
+      "exercise_id": "std-plank",
+      "exercise": {
+       "name": "Long plank",
+       "main_muscle": "abs",
+       "other_muscles": [
+        "obliques",
+        "glutes"
+       ],
+       "equipment": "bodyweight",
+       "tracking": "time"
+      },
+      "sets": [
+       {
+        "type": "working",
+        "reps_min": null,
+        "reps_max": null,
+        "weight_g": null,
+        "percent_tenths": null,
+        "rir_tenths": null,
+        "seconds": 60,
+        "distance_cm": null
+       }
+      ],
+      "superset": null,
+      "rest_s": null,
+      "progression": null
+     }
+    ]
+   }
+  },
+  {
+   "kind": "planned_workout",
+   "id": "made-up-once-trip",
+   "rev": 324,
+   "deleted": false,
+   "data": {
+    "day": "2031-04-07",
+    "name": "Hotel gym",
+    "program_id": "made-up-program",
+    "routine_id": "made-up-lower",
+    "exercises": [
+     {
+      "id": "made-up-once-trip-1",
+      "exercise_id": "std-pull-up",
+      "exercise": {
+       "name": "Pull-up",
+       "main_muscle": "lats",
+       "other_muscles": [
+        "upper_back",
+        "biceps",
+        "forearms"
+       ],
+       "equipment": "bodyweight",
+       "tracking": "bodyweight_reps"
+      },
+      "sets": [
+       {
+        "type": "working",
+        "reps_min": 5,
+        "reps_max": 8,
+        "weight_g": null,
+        "percent_tenths": null,
+        "rir_tenths": null,
+        "seconds": null,
+        "distance_cm": null
+       },
+       {
+        "type": "working",
+        "reps_min": 5,
+        "reps_max": 8,
+        "weight_g": null,
+        "percent_tenths": null,
+        "rir_tenths": null,
+        "seconds": null,
+        "distance_cm": null
+       },
+       {
+        "type": "working",
+        "reps_min": 5,
+        "reps_max": 8,
+        "weight_g": null,
+        "percent_tenths": null,
+        "rir_tenths": null,
+        "seconds": null,
+        "distance_cm": null
+       }
+      ],
+      "superset": 1,
+      "rest_s": 60,
+      "progression": null
+     },
+     {
+      "id": "made-up-once-trip-2",
+      "exercise_id": "std-plank",
+      "exercise": {
+       "name": "Long plank",
+       "main_muscle": "abs",
+       "other_muscles": [
+        "obliques",
+        "glutes"
+       ],
+       "equipment": "bodyweight",
+       "tracking": "time"
+      },
+      "sets": [
+       {
+        "type": "working",
+        "reps_min": null,
+        "reps_max": null,
+        "weight_g": null,
+        "percent_tenths": null,
+        "rir_tenths": null,
+        "seconds": 45,
+        "distance_cm": null
+       },
+       {
+        "type": "working",
+        "reps_min": null,
+        "reps_max": null,
+        "weight_g": null,
+        "percent_tenths": null,
+        "rir_tenths": null,
+        "seconds": 45,
+        "distance_cm": null
+       },
+       {
+        "type": "working",
+        "reps_min": null,
+        "reps_max": null,
+        "weight_g": null,
+        "percent_tenths": null,
+        "rir_tenths": null,
+        "seconds": 45,
+        "distance_cm": null
+       }
+      ],
+      "superset": 1,
+      "rest_s": null,
+      "progression": null
+     }
+    ]
    }
   }
  ]

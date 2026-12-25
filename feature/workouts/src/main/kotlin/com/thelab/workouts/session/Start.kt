@@ -1,6 +1,8 @@
 package com.thelab.workouts.session
 
 import com.thelab.core.data.Exercise
+import com.thelab.core.data.PlannedExercise
+import com.thelab.core.data.PlannedWorkout
 import com.thelab.core.data.Reader
 import com.thelab.core.data.Routine
 import com.thelab.core.data.Workout
@@ -29,18 +31,26 @@ internal fun endOf(workout: Workout, now: OffsetDateTime): OffsetDateTime {
 }
 
 /** A workout with its own copy of everything in [routine], and the numbers filled in. In a lighter week it has half the sets. */
-internal fun Reader.newWorkout(programId: String?, routine: Routine?, now: OffsetDateTime, library: ExerciseLibrary): Workout {
-    val lighter = isLighter(now.toLocalDate())
+internal fun Reader.newWorkout(programId: String?, routine: Routine?, now: OffsetDateTime, library: ExerciseLibrary): Workout =
+    newWorkout(routine?.name ?: UNPLANNED_NAME, programId.takeIf { routine != null }, routine?.id, routine?.note, routine?.exercises.orEmpty().let { if (isLighter(now.toLocalDate())) it.map { planned -> planned.copy(sets = planned.sets.half { it.type }) } else it }, now, library)
+
+/** The same for a workout that was planned for one day, with all of its sets, because it was made for that day. The program goes on after the routine it takes the place of. */
+internal fun Reader.newWorkout(planned: PlannedWorkout, now: OffsetDateTime, library: ExerciseLibrary): Workout =
+    newWorkout(planned.name, planned.programId, planned.routineId, null, planned.exercises, now, library)
+
+private fun Reader.newWorkout(
+    name: String, programId: String?, routineId: String?, note: String?, plan: List<PlannedExercise>, now: OffsetDateTime, library: ExerciseLibrary,
+): Workout {
     val workout = Workout(
         day = now.toLocalDate(),
         at = now,
         endedAt = null,
-        name = routine?.name ?: UNPLANNED_NAME,
-        programId = programId.takeIf { routine != null },
-        routineId = routine?.id,
+        name = name,
+        programId = programId,
+        routineId = routineId,
         gymId = usualGym()?.id,
-        note = routine?.note,
-        exercises = routine?.exercises.orEmpty().map { planned ->
+        note = note,
+        exercises = plan.map { planned ->
             WorkoutExercise(
                 id = newId(),
                 planId = planned.id,
@@ -49,7 +59,7 @@ internal fun Reader.newWorkout(programId: String?, routine: Routine?, now: Offse
                 superset = planned.superset,
                 restS = planned.restS,
                 note = planned.note,
-                sets = (if (lighter) planned.sets.half { it.type } else planned.sets).map { WorkoutSet(newId(), it.type, it, null, null, null, null, null, null) },
+                sets = planned.sets.map { WorkoutSet(newId(), it.type, it, null, null, null, null, null, null) },
             )
         },
     )

@@ -446,6 +446,17 @@ workout(TODAY, upper(4), "made-up-program", finished=False, skip=0.5)
 LIGHTER = [("2031-03-10", "2031-03-16"), ("2031-03-31", "2031-04-05")]
 for first_day, last_day in LIGHTER:
     save_lifting("lighter_week", f"made-up-lighter-{first_day}", {"day": first_day, "last_day": last_day})
+
+
+def plan_once(record_id, day, name, exercises, program_id=None, routine_id=None):
+    data = {"day": str(day), "name": name, "program_id": program_id, "routine_id": routine_id, "exercises": exercises}
+    return save_lifting("planned_workout", record_id, data)
+
+
+plan_once("made-up-once-old", TODAY - timedelta(days=8), "Never done", [planned("made-up-once-old-1", PLANK, [aim(secs=60)])])
+plan_once("made-up-once-trip", TODAY + timedelta(days=1), "Hotel gym", [
+    planned("made-up-once-trip-1", PULL_UP, [aim(5, 8)] * 3, superset=1, rest=60), planned("made-up-once-trip-2", PLANK, [aim(secs=45)] * 3, superset=1),
+], "made-up-program", "made-up-lower")
 workouts.sort(key=lambda w: (w[1]["day"], instant(w[1])), reverse=True)
 finished_workouts = [w for w in workouts if w[1]["ended_at"]]
 
@@ -582,6 +593,9 @@ expected["answers"]["get_exercise_history"] = {e: history(e) for e in EXERCISES}
 expected["answers"]["get_weekly_sets"] = {"weeks": lifting_weeks("2031-02-20", str(TODAY))}
 expected["answers"]["get_programs"] = {
     "unit": "lb", "following": {"program_id": "made-up-program", "name": "Upper lower"}, "next_up": [{"id": next_up["id"], "name": next_up["name"]}],
+    "one_time_workouts": [{"id": "made-up-once-trip", "day": str(TODAY + timedelta(days=1)), "name": "Hotel gym", "instead_of_routine": "made-up-lower", "exercises": [
+        {"exercise_id": PULL_UP, "name": "Pull-up", "superset": 1, "rest_seconds": 60, "sets": [{"count": 3, "reps_min": 5, "reps_max": 8}]},
+        {"exercise_id": PLANK, "name": "Long plank", "superset": 1, "sets": [{"count": 3, "seconds": 45}]}]}],
     "program": shown_program(line_version, LINE),
     "other_programs": [{"program_id": "made-up-program-fixed", "version": fixed_version, "name": "Two-week block"},
                        {"program_id": "made-up-program-away", "version": away_version, "name": "Old plan", "put_away": True}],

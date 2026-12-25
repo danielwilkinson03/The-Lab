@@ -35,6 +35,7 @@ import com.thelab.core.data.saveProgram
 import com.thelab.core.data.weekOn
 import com.thelab.core.data.workoutInProgress
 import com.thelab.core.isShown
+import com.thelab.core.ui.BuildWithClaudeButton
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
@@ -131,20 +132,22 @@ internal fun Problem(text: String?) {
     if (text != null) Text(text, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error)
 }
 
-private data class AllPrograms(val activeId: String?, val kept: List<Program>, val putAway: List<Program>)
+private data class AllPrograms(val active: Program?, val kept: List<Program>, val putAway: List<Program>, val unit: WeightUnit)
 
 @Composable
 private fun ProgramsScreen(navigator: Navigator) {
+    val library = ExerciseLibrary.of(LocalContext.current)
     val today = rememberToday()
     val saved = rememberSaved(today) {
         val (putAway, kept) = programs(today).map { it.data }.sortedBy { it.name.lowercase() }.partition { it.archived }
-        AllPrograms(activeProgram(today)?.data?.programId, kept, putAway)
+        AllPrograms(activeProgram(today)?.data?.let { withLibrary(library, it) }, kept, putAway, preferences().weightUnit)
     }
     LabScreen(title = "Programs", onBack = navigator::back, bottom = { LabButton("New program", onClick = { navigator.open(EditProgram()) }) }) {
         if (saved.unreadable) LabUnreadable()
         val all = saved.value ?: return@LabScreen
         if (all.kept.isEmpty()) LabHint("Keep as many as you like, such as one for a bulk and one for a cut, and switch when you want.")
-        for (program in all.kept.sortedBy { it.programId != all.activeId }) ProgramLink(program, program.programId == all.activeId, navigator)
+        for (program in all.kept.sortedBy { it.programId != all.active?.programId }) ProgramLink(program, program.programId == all.active?.programId, navigator)
+        BuildWithClaudeButton("Build one with Claude", askForProgram(all.active, all.unit))
         if (all.putAway.isNotEmpty()) {
             Text("Put away", style = MaterialTheme.typography.titleMedium)
             for (program in all.putAway) ProgramLink(program, false, navigator)

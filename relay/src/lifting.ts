@@ -21,7 +21,7 @@ const known = <T extends object>(fields: T) => Object.fromEntries(Object.entries
 
 export type ProgramVersion = { rev: number; program: Program };
 export const programsQuery = (db: D1Database) => db.prepare(`SELECT rev, data FROM records WHERE kind = 'program' ORDER BY day, rev`);
-export const followedQuery = (db: D1Database) => db.prepare(`SELECT day, data FROM records WHERE kind = 'active_program' ORDER BY day, rev`);
+export const followedQuery = (db: D1Database) => db.prepare(`SELECT day, rev, data FROM records WHERE kind = 'active_program' ORDER BY day, rev`);
 export const exercisesQuery = (db: D1Database) => db.prepare(`SELECT id, data FROM records WHERE kind = 'exercise' ORDER BY rev, id`);
 
 /** The newest version of every program, in the order they were first written. */
@@ -29,8 +29,9 @@ export function newestPrograms(rows: { rev: number; data: string }[]): Map<strin
   const versions = rows.map(({ rev, data }) => ({ rev, program: JSON.parse(data) as Program }));
   return new Map(versions.map((version) => [version.program.program_id, version]));
 }
+export type FollowedRow = { day: string; rev: number; data: string };
 /** The program that is followed on a day, unless it was put away. */
-export function followedOn(day: string, rows: { day: string; data: string }[], programs: Map<string, ProgramVersion>): ProgramVersion | null {
+export function followedOn(day: string, rows: FollowedRow[], programs: Map<string, ProgramVersion>): ProgramVersion | null {
   const row = rows.findLast((version) => version.day <= day);
   const id = row && (JSON.parse(row.data) as RecordData['active_program']).program_id;
   const found = id ? programs.get(id) : undefined;
@@ -106,7 +107,7 @@ export function showPlan(sets: PlannedSet[], unit: WeightUnit) {
   return shown;
 }
 
-const showRule = (rule: Rule, unit: WeightUnit) => ({
+export const showRule = (rule: Rule, unit: WeightUnit) => ({
   method: rule.method,
   add: rule.step_g === null ? null : load(rule.step_g, unit),
   good_workouts: rule.good_workouts,
@@ -160,6 +161,37 @@ function showGym({ id, data }: Row, exercises: Library) {
   };
 }
 
+export const settingsQuery = (db: D1Database) => db.prepare(`SELECT id, data FROM records WHERE kind = 'exercise_settings' ORDER BY id`);
+
+// ---- Workouts planned for one day ----
+
+export type OneTimeWorkout = { id: string; rev: number; workout: RecordData['planned_workout'] };
+/** The app keeps offering one for a week after its day. */
+const DAYS_KEPT = 7;
+/** Those that weren't started yet. A workout remembers the ids of the exercises it was planned with. */
+export const oneTimeQuery = (db: D1Database) =>
+  db.prepare(
+    `SELECT id, rev, day, data FROM records AS planned WHERE kind = 'planned_workout' AND NOT EXISTS (
+       SELECT 1 FROM records AS done, json_each(done.data, '$.exercises') AS e WHERE done.kind = 'workout'
+         AND e.value ->> 'plan_id' IN (SELECT p.value ->> 'id' FROM json_each(planned.data, '$.exercises') AS p))
+     ORDER BY day, rev`,
+  );
+export const oneTimeWorkouts = (rows: { id: string; rev: number; day: string; data: string }[], today: string): OneTimeWorkout[] =>
+  rows.filter((row) => row.day >= addDays(today, -DAYS_KEPT)).map(({ id, rev, data }) => ({ id, rev, workout: JSON.parse(data) }));
+
+const showOneTime = ({ id, workout }: OneTimeWorkout, unit: WeightUnit, exercises: Library) => ({
+  id,
+  day: workout.day,
+  name: workout.name,
+  ...known({ instead_of_routine: workout.routine_id }),
+  exercises: workout.exercises.map((planned) => ({
+    exercise_id: planned.exercise_id,
+    name: (exercises.get(planned.exercise_id)?.exercise ?? planned.exercise).name,
+    ...known({ superset: planned.superset, rest_seconds: planned.rest_s }),
+    sets: showPlan(planned.sets, unit),
+  })),
+});
+
 export async function getPrograms(env: Env, { program_id }: { program_id?: string }) {
   const { state, rows } = await readTogether(env.DB, [
     preferencesQuery(env.DB),
@@ -167,13 +199,15 @@ export async function getPrograms(env: Env, { program_id }: { program_id?: strin
     followedQuery(env.DB),
     doneRoutinesQuery(env.DB),
     exercisesQuery(env.DB),
-    env.DB.prepare(`SELECT id, data FROM records WHERE kind = 'exercise_settings' ORDER BY id`),
+    settingsQuery(env.DB),
     env.DB.prepare(`SELECT id, data FROM records WHERE kind = 'gym' ORDER BY id`),
+    oneTimeQuery(env.DB),
     lighterQuery(env.DB),
   ]);
   requireOn(state, 'workouts');
-  const [preferenceRows, programRows, followedRows, done, exerciseRows, settings, gyms, lighterRows] = rows as [
-    { data: string }[], { rev: number; data: string }[], { day: string; data: string }[], DoneRoutine[], Row[], Row[], Row[], { data: string }[],
+  const [preferenceRows, programRows, followedRows, done, exerciseRows, settings, gyms, oneTime, lighterRows] = rows as [
+    { data: string }[], { rev: number; data: string }[], FollowedRow[], DoneRoutine[], Row[], Row[], Row[], (Row & { rev: number; day: string })[],
+    { data: string }[],
   ];
   const { weight_unit: unit, week_starts_on: startsOn } = preferencesFrom(preferenceRows);
   const today = todayFor(state);
@@ -192,6 +226,7 @@ export async function getPrograms(env: Env, { program_id }: { program_id?: strin
     following: followed ? { program_id: followed.program.program_id, name: followed.program.name } : null,
     next_up: followed ? nextUp(followed.program, today, startsOn, done, lighter).map(({ id, name }) => ({ id, name })) : [],
     ...(lighterNow ? { lighter_week: { from: lighterNow.day, to: lighterNow.last_day } } : {}),
+    one_time_workouts: oneTimeWorkouts(oneTime, today).map((planned) => showOneTime(planned, unit, exercises)),
     program: shown && showProgram(shown, today, startsOn, unit, exercises, lighter),
     other_programs: [...programs.values()].filter((other) => other !== shown).map(({ rev, program }) => ({
       program_id: program.program_id,
@@ -439,7 +474,7 @@ export const overviewQueries = (db: D1Database, lastDay: string) => [
 
 export function liftingOverview(state: State, rows: any[][], startsOn: WeekStart) {
   const [programRows, followedRows, done, lastWorkout, muscles, finished, lighterRows] = rows as [
-    { rev: number; data: string }[], { day: string; data: string }[], DoneRoutine[], { day: string; name: string }[], MuscleRow[],
+    { rev: number; data: string }[], FollowedRow[], DoneRoutine[], { day: string; name: string }[], MuscleRow[],
     { day: string; n: number }[], { data: string }[],
   ];
   const today = todayFor(state);

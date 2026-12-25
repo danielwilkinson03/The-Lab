@@ -38,7 +38,7 @@ Where pieces meet:
 - **Show a finished workout** with the `PastWorkout` key. `newRecords` says which of its sets are records, for a workout that is still going on too.
 - Screens that more than one piece opens have their key in `WorkoutScreens.kt`.
 
-Version 4 of the saved data already has nearly every kind and field these pieces should need. Version 6 added `one_end` (L6), version 7 the owner's rule for the next weight, `progression` (L5), and version 11 `LIGHTER_WEEK`. Whoever needs another follows the steps in `docs/SAVED_DATA.md`.
+Version 4 of the saved data already has nearly every kind and field these pieces should need. Version 6 added `one_end` (L6), version 7 the owner's rule for the next weight, `progression` (L5), and version 13 `LIGHTER_WEEK`. Whoever needs another follows the steps in `docs/SAVED_DATA.md`.
 
 **Before merging a piece that saves something**, log a made-up one in `exercise_steps` of `scripts/phone_check.py`, or in new steps beside it. Every build updates the last release on a simulated phone and compares every saved record, but only of the kinds that script logged. So far those are a note and a rule for the next weight (`EXERCISE_SETTINGS`), a changed exercise (`EXERCISE`), a gym with a machine (`GYM`), a program that is followed (`PROGRAM`, `ACTIVE_PROGRAM`), a workout (`WORKOUT`) and a planned lighter week (`LIGHTER_WEEK`).
 
@@ -50,6 +50,7 @@ The classes and their comments are in `WorkoutKinds.kt`.
 - **A workout never looks anything up to show what happened.** It has its own copy of each exercise (name and muscles) and of each set's plan. Changing a program or an exercise, or deleting one, can't change history.
 - **`PROGRAM`** is one version of one program. A change adds a version with the same `program_id`, so save once when the owner is done, not on every tap. `programs(day)` gives the current ones. Ids of routines and planned exercises stay the same between versions, because workouts point to them. To delete a program, set `archived`.
 - **`ACTIVE_PROGRAM`** says which program is followed from a day on, so switching for a bulk or a cut is one tap and leaves the programs alone.
+- **`PLANNED_WORKOUT`** is one workout for one day, beside the program. So far only an approved suggestion from Claude makes one. `oneTimeWorkouts(day)` gives those still to do, up to a week late. `WorkoutLog.startPlanned` makes a normal workout of it. If it takes the place of a routine, the workout has that routine's id, so the program goes on after it, and the finish page offers no changes to keep.
 - **`EXERCISE`** has the owner's own exercises, and changed ones of the app under their usual id. Clearing one of those brings the original back.
 - **`EXERCISE_SETTINGS`** is what holds for an exercise everywhere: note, rest, the max that percentages are taken of, whether to suggest weights, and the rule for them. Read it again and use `copy` when changing one of them.
 - **`GYM`** lists bars, plates, dumbbells and what each machine can be set to. A machine goes before the gym's bars, so it is also how one exercise gets a bar of its own. Until the owner gives a plate-loaded machine a weight, only its plates count. A workout remembers its gym.
@@ -142,7 +143,7 @@ While the owner has Workouts switched on under Claude connection, everything her
 
 - A new field in `WorkoutKinds.kt` stays on the phone until it is added to `Outgoing.kt`, `relay/src/format.ts` and the made-up data, relay first.
 - Changing a rule for records, estimated maxes, weekly sets or what is next means changing `relay/src/records.ts` or `lifting.ts` and `make_fixture.py` too. `SameAnswersAsClaudeTest` fails until they agree.
-- Claude can suggest a new or changed program. `ProgramPreview.kt` shows what would change, and must show every field of a program, because it is all the owner sees before approving. Approving goes through `saveProgram`, like the editor.
+- Claude can suggest a new or changed program, one workout for one day, which program to follow, and settings of exercises. `ProgramPreview.kt` and `SuggestionPreviews.kt` show what would change, and must show every field, because it is all the owner sees before approving. Approving goes through `saveProgram`, like the editor.
 
 ## The exercise list
 `feature/workouts/src/main/assets/exercises.txt` has one exercise per line; its first lines name the columns. It was written for this app. The free public set in the build plan (free-exercise-db) was used to look for gaps, but not copied: it has one "shoulders" for all three parts, many near-duplicates, and lacks common machines.
