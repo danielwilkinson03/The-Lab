@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.BarcodeTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-25T02:34:01.250Z" hostname="ip-10-0-128-199" time="0.126">
+<testsuite name="com.thelab.food.BarcodeTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-25T02:55:03.937Z" hostname="ip-10-0-133-47" time="0.102">
   <properties/>
-  <testcase name="theLastOneWaitsUntilItHasBeenOutOfSight" classname="com.thelab.food.BarcodeTest" time="0.003"/>
-  <testcase name="typosAndMissingDigitsAreCaught" classname="com.thelab.food.BarcodeTest" time="0.033"/>
-  <testcase name="aBarcodeCountsWhenReadTwice" classname="com.thelab.food.BarcodeTest" time="0.002"/>
-  <testcase name="anAmbiguousShortNumberKeepsBothMeanings" classname="com.thelab.food.BarcodeTest" time="0.058"/>
+  <testcase name="theLastOneWaitsUntilItHasBeenOutOfSight" classname="com.thelab.food.BarcodeTest" time="0.002"/>
+  <testcase name="typosAndMissingDigitsAreCaught" classname="com.thelab.food.BarcodeTest" time="0.029"/>
+  <testcase name="aBarcodeCountsWhenReadTwice" classname="com.thelab.food.BarcodeTest" time="0.0"/>
+  <testcase name="anAmbiguousShortNumberKeepsBothMeanings" classname="com.thelab.food.BarcodeTest" time="0.035"/>
   <testcase name="aDifferentPackageScansRightAway" classname="com.thelab.food.BarcodeTest" time="0.0"/>
   <testcase name="storeLabelsAreRecognized" classname="com.thelab.food.BarcodeTest" time="0.0"/>
   <testcase name="aSecondScanOfTheSameOneAlsoCountsOnce" classname="com.thelab.food.BarcodeTest" time="0.0"/>
-  <testcase name="everyFormBecomes13Digits" classname="com.thelab.food.BarcodeTest" time="0.005"/>
-  <testcase name="shortUpcIsWrittenOutInFull" classname="com.thelab.food.BarcodeTest" time="0.014"/>
+  <testcase name="everyFormBecomes13Digits" classname="com.thelab.food.BarcodeTest" time="0.001"/>
+  <testcase name="shortUpcIsWrittenOutInFull" classname="com.thelab.food.BarcodeTest" time="0.022"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

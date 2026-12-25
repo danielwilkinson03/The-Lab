@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.log.EntriesTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-25T02:35:57.130Z" hostname="ip-10-0-128-199" time="0.083">
+<testsuite name="com.thelab.food.log.EntriesTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-25T02:57:08.770Z" hostname="ip-10-0-133-47" time="0.035">
   <properties/>
-  <testcase name="movingAnEntryKeepsItsMinutes" classname="com.thelab.food.log.EntriesTest" time="0.058"/>
-  <testcase name="aPortionBecomesAnEntry" classname="com.thelab.food.log.EntriesTest" time="0.012"/>
-  <testcase name="caloriesFromMacros" classname="com.thelab.food.log.EntriesTest" time="0.001"/>
+  <testcase name="movingAnEntryKeepsItsMinutes" classname="com.thelab.food.log.EntriesTest" time="0.025"/>
+  <testcase name="aPortionBecomesAnEntry" classname="com.thelab.food.log.EntriesTest" time="0.002"/>
+  <testcase name="caloriesFromMacros" classname="com.thelab.food.log.EntriesTest" time="0.0"/>
   <testcase name="aSnackAfterMidnightCanCountTowardYesterday" classname="com.thelab.food.log.EntriesTest" time="0.0"/>
-  <testcase name="changingTheAmountUsesTheNumbersThatWereLogged" classname="com.thelab.food.log.EntriesTest" time="0.007"/>
-  <testcase name="slotsLandOnTheRightDayAndTime" classname="com.thelab.food.log.EntriesTest" time="0.001"/>
+  <testcase name="changingTheAmountUsesTheNumbersThatWereLogged" classname="com.thelab.food.log.EntriesTest" time="0.001"/>
+  <testcase name="slotsLandOnTheRightDayAndTime" classname="com.thelab.food.log.EntriesTest" time="0.0"/>
   <testcase name="aPageOpenAtMidnightDoesNotMoveItsEntry" classname="com.thelab.food.log.EntriesTest" time="0.0"/>
   <testcase name="aLateSnackStaysLateUntilItMovesToTheDateItWasEaten" classname="com.thelab.food.log.EntriesTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
