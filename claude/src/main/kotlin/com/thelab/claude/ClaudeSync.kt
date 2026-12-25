@@ -14,6 +14,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -89,6 +90,20 @@ class ClaudeSync(
                     val now = connection.value
                     if (now != null && (rev != now.syncedRev || now.sections != now.confirmed)) schedule.soon()
                 }
+        }
+    }
+
+    /**
+     * Fetches what Claude suggested, without waiting for the next sync. Call when the app comes to the front. While
+     * something else is going on with the relay it does nothing, because every sync begins with this too.
+     */
+    fun checkSuggestions(): Job = scope.launch {
+        val now = connection.value?.takeIf { it.phase == Phase.CONNECTED } ?: return@launch
+        if (!oneAtATime.tryLock()) return@launch
+        try {
+            fetchProposals(now)
+        } finally {
+            oneAtATime.unlock()
         }
     }
 
