@@ -25,10 +25,12 @@ import com.thelab.core.data.CUSTOM_FOOD
 import com.thelab.core.data.CustomFood
 import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.FoodEntry
+import com.thelab.core.data.Habit
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.Nutrients
 import com.thelab.core.data.PROPOSAL
 import com.thelab.core.data.Proposal
+import com.thelab.core.data.saveHabit
 import com.thelab.core.link
 import com.thelab.core.openAppAt
 import com.thelab.testing.PIXEL_9_PRO
@@ -46,6 +48,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.time.DayOfWeek
+import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZonedDateTime
 
@@ -191,10 +195,12 @@ class AppTest {
     @Test
     fun claudeConnectionOpensFromSettings() {
         openSettings()
-        app.onNode(hasText("Claude connection") and hasClickAction()).performScrollTo().performClick()
+        val row = app.onNode(hasText("Claude connection") and hasClickAction())
+        row.performScrollTo().performClick()
         assertOnScreen("Claude connection")
         app.onNodeWithContentDescription("Back").performClick()
-        assertOnScreen("Settings")
+        // Settings is still scrolled to where it was, which can be too far down to see its title.
+        row.assertIsDisplayed()
     }
 
     @Test
@@ -215,6 +221,26 @@ class AppTest {
         app.onNode(hasText("Habits") and isToggleable()).performClick()
         tapTab("Habits")
         assertOnScreen("Habits")
+    }
+
+    /** One habit can be open in the Today tab and the Habits tab at once. */
+    @Test
+    fun savingAHabitClosesTheFormOnScreen() {
+        val habit = Habit(LocalDate.now(), "habit-0001", "Stretch", DayOfWeek.entries.toList(), null)
+        runBlocking { LabStore.of(app.activity).edit { saveHabit(habit) } }
+        for (tab in listOf("Today", "Habits")) {
+            tapTab(tab)
+            waitFor("Stretch")
+            app.onNodeWithText("Stretch").performScrollTo().performClick()
+            waitFor("Change habit")
+            app.onNodeWithText("Change habit").performScrollTo().performClick()
+            waitFor("Who ticks it")
+        }
+        app.onNodeWithText("Weigh-in").performScrollTo().performClick()
+        app.onNodeWithText("Save").performClick()
+        waitFor("Pause habit")
+        tapTab("Today")
+        app.onNodeWithText("Who ticks it").assertExists()
     }
 
     @Test

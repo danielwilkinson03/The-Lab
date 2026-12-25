@@ -259,6 +259,26 @@ def main(apk, folder):
         save_picture(pictures / "phone-exercise-changed.png")
         print("OK: an exercise can have a note and be changed")
 
+    def habit_steps():
+        """Makes a habit, ticks it off, and looks for the tick on the Today screen. The update check relies on both being saved."""
+        tap(wait_for("the Habits tab is visible", lowest("Habits")))
+        tap(wait_for("a habit can be added", lowest("Add a habit")))
+        tap_box(wait_for("the habit's name can be typed", lowest("Name")))
+        adb("shell", "input", "text", "Stretch")
+        wait_for("the habit's name is typed", lowest("Stretch"))
+        hide_keyboard()
+        tap(wait_for("the habit can be saved", lowest("Save")))
+        wait_for("the habit is in the list", has("strength 0%"))
+        tap(wait_for("the habit's tick is visible", described("Stretch")))
+        wait_for("the tick raises the strength", has("strength 5%"))
+        save_picture(pictures / "phone-habit-ticked.png")
+        tap(lowest("Today")(screen()))
+        scroll_to("bottom")
+        wait_for("Today shows the tick", has("1 of 1 done"))
+        save_picture(pictures / "phone-today-habits.png")
+        scroll_to("top")
+        print("OK: a habit can be made and ticked")
+
     def program_steps():
         """Writes a small program and follows it."""
         tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
@@ -389,6 +409,7 @@ def main(apk, folder):
 
     food_steps()
     exercise_steps()
+    habit_steps()
     program_steps()
     workout_steps()
     tap(wait_for("the Today tab is visible", lowest("Today")))
