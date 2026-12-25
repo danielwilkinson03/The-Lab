@@ -1,5 +1,7 @@
 package com.thelab.app
 
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
@@ -11,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import com.thelab.core.data.Equipment
 import com.thelab.core.data.Exercise
 import com.thelab.core.data.GOAL
@@ -93,11 +96,14 @@ class LifePauseScreenTest {
 
     private fun openTab(name: String) = app.onNode(hasText(name) and isSelectable()).performClick()
 
+    /** Straight on the card. Cards above it may still be loading and push it down, and then a tap on its place lands beside it. */
+    private fun SemanticsNodeInteraction.tap() = performSemanticsAction(SemanticsActions.OnClick)
+
     private fun openPage() {
         waitFor("Sick, traveling or swamped?")
         app.onNodeWithText("Sick, traveling or swamped?").performScrollTo()
         picture("today-before")
-        app.onNodeWithText("Sick, traveling or swamped?").performClick()
+        app.onNodeWithText("Sick, traveling or swamped?").tap()
         waitFor("What goes on hold")
         waitFor("Calories:")
     }
@@ -144,7 +150,7 @@ class LifePauseScreenTest {
         openTab("Food")
         waitFor("On hold, so these calories hold your weight")
         picture("food")
-        app.onNode(hasText("Cut") and hasClickAction()).performScrollTo().performClick()
+        app.onNode(hasText("Cut") and hasClickAction()).performScrollTo().tap()
         waitFor("Once you're back")
         picture("targets")
     }
