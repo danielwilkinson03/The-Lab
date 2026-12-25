@@ -42,6 +42,7 @@ import com.thelab.core.data.nextSet
 import com.thelab.core.data.preferences
 import com.thelab.core.data.workoutInProgress
 import com.thelab.core.isShown
+import com.thelab.core.ui.AskClaudeButton
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabScreen
@@ -155,6 +156,7 @@ internal fun WorkoutScreen(key: DoWorkout, navigator: Navigator) {
             keepTyped()
             navigator.back()
         },
+        actions = { AskClaudeButton(askAbout(workout, lastTimes, shown.unit, rememberToday())) },
         bottom = {
             if (typing != null) {
                 SetEditor(
