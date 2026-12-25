@@ -18,6 +18,7 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 | Short on time (built) | `timebox` | How long a workout takes, and making it fit in less |
 | L7 History and records (built) | `history` | Past workouts, records, weekly sets, and `ExerciseHistory` on an exercise's page |
 | Strength goals (built) | `goals` | The goal of an exercise, its card and the Strength goals page |
+| Lighter weeks (built) | `lighter` | Every change to `LIGHTER_WEEK`, and the suggestion to take one |
 | Weekly set goals (built) | `setgoals` | Every change to `SET_GOALS`, and the program editor's card that compares with them |
 
 Where pieces meet:
@@ -39,9 +40,9 @@ Where pieces meet:
 - **Show a finished workout** with the `PastWorkout` key. `newRecords` says which of its sets are records, for a workout that is still going on too.
 - Screens that more than one piece opens have their key in `WorkoutScreens.kt`.
 
-Version 4 of the saved data already has nearly every kind and field these pieces should need. Version 6 added `one_end` (L6), and version 7 the owner's rule for the next weight, `progression` (L5), and version 14 the strength `goal`. Whoever needs another follows the steps in `docs/SAVED_DATA.md`.
+Version 4 of the saved data already has nearly every kind and field these pieces should need. Version 6 added `one_end` (L6), and version 7 the owner's rule for the next weight, `progression` (L5), version 14 the strength `goal`, and version 15 `LIGHTER_WEEK`. Whoever needs another follows the steps in `docs/SAVED_DATA.md`.
 
-**Before merging a piece that saves something**, log a made-up one in `exercise_steps` of `scripts/phone_check.py`, or in new steps beside it. Every build updates the last release on a simulated phone and compares every saved record, but only of the kinds that script logged. So far those are a note, a rule for the next weight and a strength goal (`EXERCISE_SETTINGS`), a changed exercise (`EXERCISE`), a gym with a machine (`GYM`), a program that is followed (`PROGRAM`, `ACTIVE_PROGRAM`), a goal for weekly sets (`SET_GOALS`) and a workout (`WORKOUT`).
+**Before merging a piece that saves something**, log a made-up one in `exercise_steps` of `scripts/phone_check.py`, or in new steps beside it. Every build updates the last release on a simulated phone and compares every saved record, but only of the kinds that script logged. So far those are a note, a rule for the next weight and a strength goal (`EXERCISE_SETTINGS`), a changed exercise (`EXERCISE`), a gym with a machine (`GYM`), a program that is followed (`PROGRAM`, `ACTIVE_PROGRAM`), a goal for weekly sets (`SET_GOALS`), a workout (`WORKOUT`) and a planned lighter week (`LIGHTER_WEEK`).
 
 ## What is saved
 The classes and their comments are in `WorkoutKinds.kt`.
@@ -55,6 +56,7 @@ The classes and their comments are in `WorkoutKinds.kt`.
 - **`EXERCISE`** has the owner's own exercises, and changed ones of the app under their usual id. Clearing one of those brings the original back.
 - **`EXERCISE_SETTINGS`** is what holds for an exercise everywhere: note, rest, the max that percentages are taken of, whether to suggest weights, the rule for them, and the goal. Read it again and use `copy` when changing one of them.
 - **`GYM`** lists bars, plates, dumbbells and what each machine can be set to. A machine goes before the gym's bars, so it is also how one exercise gets a bar of its own. Until the owner gives a plate-loaded machine a weight, only its plates count. A workout remembers its gym.
+- **`LIGHTER_WEEK`** has the first and last day of a lighter week. Every workout on those days counts as a lighter one, so nothing is marked on the workout itself.
 - **`SET_GOALS`** has all goals for weekly sets at once, from a day on. Save with `saveSetGoals`, and read with `setGoals(day)`, where the day is the last one of the week, so that past weeks keep the goals they had.
 
 A program fits in like this:
@@ -90,6 +92,18 @@ The editor (`program/EditProgram.kt`) is one screen with pages inside, so that n
 - **Not up or down:** after more than 4 weeks without the exercise. One workout that was more than 10% lighter is looked past.
 - **What the gym has** decides the last step, through `loadsIn`. Moving to another gym during a workout works out again what the owner didn't change.
 
+## Lighter weeks
+The app only suggests one. The owner starts it, from the suggestion or from the program's page, and can end it any day. The code is in `core/data/LighterWeeks.kt` and `feature/workouts/lighter`.
+
+- **When it is suggested:** at least 3 lifts are stuck, and at least half of those that can be compared. `checkLifts` says which. "Not now" keeps it quiet for two weeks, and so does undoing one. It is on the page for automatic changes as `LIGHTER_WEEKS`, with Ask me first and Off. A yes to the suggestion is listed there. Undo works until the first workout in it.
+- **A stuck lift** went down over 3 workouts in a row, or got no better over 4. More weight counts as better, then more reps. Holding on to all the reps the program asks for is not being stuck.
+- **What is compared:** the same place in the program, the same reps to aim for and the same gym, without a pause of more than 2 weeks, in the last 8 weeks and since the last lighter week. Timed exercises and distances are left out.
+- **What a lighter week does:** `newWorkout` gives each exercise the first half of its working sets, rounded up, and no drop sets or rest-pauses. A workout planned for one day keeps all its sets. Suggested weights stay the same, with at least 2 reps fewer than last time. A weight or percentage in the program is used as it is.
+- **The program never changes.** The finish page doesn't offer to keep the lower number of sets.
+- **Afterwards** everything goes on from before it: `lastTime` and `suggestions` look past its workouts, the next in line follows the last workout before it, and a cycle of weeks stands still for each whole one (`weekOn`). Use `withoutLighter` in anything new that looks at how a lift is going.
+- Records and weekly sets still count its sets, because they were really done.
+- `relay/src/lifting.ts` has the same rules for what is next.
+
 ## When a machine is taken
 `session/Taken.kt`. "Taken?" next to the next set goes around that exercise in one tap, with Undo. It saves nothing new: only the order or the exercises of this workout change. The program and the sets that were done stay as they are.
 
@@ -113,7 +127,7 @@ In `LiftGoals.kt`. Only the goal and the day it was set are saved. `progress` wo
 
 - Only for exercises with an estimated max, so not for bodyweight ones.
 - **Reached** means the weight itself was lifted, on or after the day the goal was set. An estimated max that high is only "within reach".
-- **Pace** is a straight line through the best estimate of each of the last 12 weeks. It takes 4 weeks with an estimate, and starts over after more than 4 weeks off.
+- **Pace** is a straight line through the best estimate of each of the last 12 weeks. It takes 4 weeks with an estimate, leaves out lighter weeks, and starts over after more than 4 weeks off.
 - **No date** when it isn't rising, when chance could explain the rise (less than twice its standard error), or when it is more than a year away. Say why instead of guessing.
 - Show weeks or months, never a day: it isn't that exact.
 - The goal isn't in the copy for Claude's relay. "Ask Claude" on the Strength goals page shares it.

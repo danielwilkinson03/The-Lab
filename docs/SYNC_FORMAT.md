@@ -35,6 +35,7 @@ Covers food, weight, goals, workouts and habits. Habits travel in a way of their
 | workouts | `workout` | `day`, `at`, `ended_at`?, `name`, `program_id`?, `routine_id`?, `gym_id`?, `exercises`. See Lifting |
 | workouts | `program` | `effective_from`, `program_id`, `name`, `order`: `next_in_line` or `weekdays`, `routines`, `cycle_weeks`, `cycle_start`?, `archived` |
 | workouts | `active_program` | `effective_from`, `program_id`? |
+| workouts | `lighter_week` | `day`, `last_day`: the first and last day with half the sets |
 | workouts | `planned_workout` | `day`, `name`, `program_id`?, `routine_id`?, `exercises` (planned exercises, like in a program) |
 | workouts | `exercise` | `name`, `main_muscle`, `other_muscles`, `equipment`, `tracking` |
 | workouts | `exercise_settings` | `rest_s`?, `max_g`?, `suggest`, `progression`? |
@@ -95,6 +96,7 @@ These are the app's own records from `WorkoutKinds.kt`, **without the owner's no
 - A workout and a program carry a copy of each exercise. The relay prefers the newest name: the owner's `exercise`, then the app's list, then the copy.
 - The relay reads the app's exercise list from `feature/workouts/src/main/assets/exercises.txt`, so the list isn't sent.
 - A program changes by adding a version. The newest one per `program_id` counts, and the newest `active_program` says which is followed.
+- What is next goes on from before a `lighter_week` once it is over, and a cycle of weeks stands still for each whole one. See Lighter weeks in `docs/WORKOUTS.md`.
 - A `planned_workout` is a workout for one day, beside the program. It counts as started once a workout has an exercise whose `plan_id` is one of its exercises' `id`s, and nothing about it changes then. One that wasn't started is offered until 7 days after its day.
 - Records, estimated maxes and weekly sets are worked out on both sides (`LiftRecords.kt` and `records.ts`) by the rules in `docs/WORKOUTS.md`. `make_fixture.py` does the same sums separately, and tests compare all three.
 

@@ -642,6 +642,20 @@ def main(apk, folder):
         tap(wait_for("the Today tab is visible", lowest("Today")))
         wait_for("Today opens again", highest_is("Today"))
 
+    def lighter_week_steps():
+        """Plans a lighter week from the program's page. It starts next week, so the workouts above keep all their sets."""
+        tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
+        wait_for("the Workouts tab opens", highest_is("Workouts"))
+        tap(scroll_down_to("the program is visible", has("Next: Workout A")))
+        tap(scroll_down_to("a lighter week can be taken", lowest("Take a lighter week")))
+        wait_for("its page opens", highest_is("Lighter week"))
+        save_picture(pictures / "phone-lighter-week.png")
+        tap(wait_for("it can start next week", lowest("Use it next week")))
+        wait_for("it is planned", lowest("Call it off"))
+        tap(wait_for("the Today tab is visible", lowest("Today")))
+        wait_for("Today opens again", highest_is("Today"))
+        print("OK: a lighter week can be planned")
+
     def backup_steps():
         """Lets Android run the automatic backup, then saves one to a file and brings it back, through Android's own file screens."""
         def button(label):
@@ -668,7 +682,7 @@ def main(apk, folder):
         scroll_to("top")
         tap(scroll_down_to("the page for automatic changes can be opened", lowest("Automatic changes")))
         wait_for("the page opens", has("Weekly calorie update"))
-        tap(wait_for("the weekly update can be turned off", lowest("Off")))
+        tap(wait_for("the weekly update, the first on the page, can be turned off", highest("Off")))
         save_picture(pictures / "phone-automatic.png")
         tap(wait_for("the back button is visible", described("Back")))
         wait_for("Settings is underneath", lowest("Weight unit"))  # still scrolled down, so its title is out of sight
@@ -869,6 +883,7 @@ def main(apk, folder):
     print("OK: Habits stays hidden after a restart")
     workout_after_restart_steps()
     rest_steps()
+    lighter_week_steps()
 
     tap(wait_for("the settings button is visible", described("Settings")))
     wait_for("Settings opens", highest_is("Settings"))

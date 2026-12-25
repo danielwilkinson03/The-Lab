@@ -2,6 +2,7 @@ package com.thelab.workouts.program
 
 import com.thelab.core.data.Editor
 import com.thelab.core.data.Exercise
+import com.thelab.core.data.LighterWeek
 import com.thelab.core.data.PlannedExercise
 import com.thelab.core.data.PlannedSet
 import com.thelab.core.data.Program
@@ -9,11 +10,13 @@ import com.thelab.core.data.Reader
 import com.thelab.core.data.Routine
 import com.thelab.core.data.SetType
 import com.thelab.core.data.Tracking
+import com.thelab.core.data.WeekStart
 import com.thelab.core.data.goesOn
 import com.thelab.core.data.newId
 import com.thelab.core.data.programs
 import com.thelab.core.data.saveProgram
 import com.thelab.core.data.withTidySupersets
+import com.thelab.core.data.withWeekNow
 import com.thelab.workouts.library.ExerciseLibrary
 import com.thelab.workouts.library.LibraryExercise
 import java.time.LocalDate
@@ -85,33 +88,30 @@ internal val Program.weeks: Int
     get() = if (order == Program.Order.WEEKDAYS) cycleWeeks else routines.maxOfOrNull { it.weekOfBlock() } ?: 1
 
 /** Adds a week that starts out like the last one, for a block or a deload. [weekNow] keeps its number. */
-internal fun Program.withWeekAdded(today: LocalDate, weekNow: Int): Program {
+internal fun Program.withWeekAdded(weekNow: Int, today: LocalDate, weekStart: WeekStart, lighter: List<LighterWeek>): Program {
     val last = weeks
     if (order == Program.Order.WEEKDAYS) {
         val old = if (last == 1) routines.map { it.copy(week = 1) } else routines
         val new = old.filter { it.week == last }.map { it.copied(it.name).copy(week = last + 1) }
-        return copy(routines = old + new, cycleWeeks = last + 1).withWeekNow(weekNow, today)
+        return copy(routines = old + new, cycleWeeks = last + 1).withWeekNow(weekNow, today, weekStart, lighter)
     }
     val old = if (last == 1) routines.map { it.copy(name = it.name.removeWeek() + " · week 1") } else routines
     return copy(routines = old + old.filter { it.weekInName() == last }.map { it.copied("${it.name.removeWeek()} · week ${last + 1}") })
 }
 
-internal fun Program.withLastWeekRemoved(today: LocalDate, weekNow: Int): Program {
+internal fun Program.withLastWeekRemoved(weekNow: Int, today: LocalDate, weekStart: WeekStart, lighter: List<LighterWeek>): Program {
     val last = weeks
     if (last == 1) return this
     if (order == Program.Order.WEEKDAYS) {
         val left = routines.filter { it.week != last }
         if (last == 2) return copy(routines = left.map { it.copy(week = null) }, cycleWeeks = 1, cycleStart = null)
-        return copy(routines = left, cycleWeeks = last - 1).withWeekNow(minOf(weekNow, last - 1), today)
+        return copy(routines = left, cycleWeeks = last - 1).withWeekNow(minOf(weekNow, last - 1), today, weekStart, lighter)
     }
     val left = routines.filter { it.weekInName() != last }
     return copy(routines = if (last == 2) left.map { it.copy(name = it.name.removeWeek()) } else left)
 }
 
 private fun String.removeWeek() = WEEK_IN_NAME.matchEntire(this)?.groupValues?.get(1) ?: this
-
-/** Shifts the cycle so that [today] is in week [week]. */
-internal fun Program.withWeekNow(week: Int, today: LocalDate) = copy(cycleStart = today.minusWeeks(week - 1L))
 
 /** Moves one place up or down. */
 internal fun <T> List<T>.moved(place: Int, down: Boolean): List<T> {

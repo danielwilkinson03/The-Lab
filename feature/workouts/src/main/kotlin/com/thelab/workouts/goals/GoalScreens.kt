@@ -29,6 +29,7 @@ import com.thelab.core.data.Tracking
 import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.liftGoals
 import com.thelab.core.data.liftSessions
+import com.thelab.core.data.lighterWeeks
 import com.thelab.core.data.preferences
 import com.thelab.core.data.progress
 import com.thelab.core.data.shownLoad
@@ -102,7 +103,7 @@ private fun StrengthGoalsScreen(navigator: Navigator) {
         // The goal of a deleted exercise stays saved, and is back when the exercise is.
         val goals = liftGoals().mapNotNull { (id, goal) ->
             val exercise = library.find(this, id)?.exercise?.takeIf { it.tracking == Tracking.WEIGHT_REPS }
-            exercise?.let { ExerciseGoal(id, it.name, liftSessions(id).progress(goal, today)) }
+            exercise?.let { ExerciseGoal(id, it.name, liftSessions(id).progress(goal, today, lighterWeeks())) }
         }
         preferences().weightUnit to goals.sortedBy { it.name }
     }

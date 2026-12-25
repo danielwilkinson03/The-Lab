@@ -50,8 +50,8 @@ sealed interface Outlook {
     data class Away(val lastDone: LocalDate) : Outlook
 }
 
-/** How this exercise is doing against [goal]. The sessions are those of [liftSessions]. */
-fun List<LiftSession>.progress(goal: LiftGoal, today: LocalDate): GoalProgress {
+/** How this exercise is doing against [goal]. The sessions are those of [liftSessions]. The [lighter] weeks say nothing about the pace. */
+fun List<LiftSession>.progress(goal: LiftGoal, today: LocalDate, lighter: List<LighterWeek> = emptyList()): GoalProgress {
     // A workout can be dated ahead of a phone that changed time zone.
     val sessions = filter { it.workout.day <= today }
     val tops = sessions.mapNotNull { it.top(Best.ESTIMATED_MAX) }
@@ -63,7 +63,7 @@ fun List<LiftSession>.progress(goal: LiftGoal, today: LocalDate): GoalProgress {
         tops.isEmpty() -> Outlook.TooEarly(0)
         recent == null -> Outlook.Away(tops.first().day)
         recent.value >= goal.weightG -> Outlook.WithinReach
-        else -> tops.pace(goal.weightG, today)
+        else -> tops.filterNot { top -> lighter.any { top.day in it } }.ifEmpty { tops }.pace(goal.weightG, today)
     }
     return GoalProgress(goal, recent, outlook)
 }

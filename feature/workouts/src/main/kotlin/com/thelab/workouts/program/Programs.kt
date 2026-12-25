@@ -27,6 +27,7 @@ import com.thelab.core.data.Routine
 import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.activeProgram
 import com.thelab.core.data.follow
+import com.thelab.core.data.lighterWeeks
 import com.thelab.core.data.nextPlannedDay
 import com.thelab.core.data.plannedSwitches
 import com.thelab.core.data.preferences
@@ -50,6 +51,7 @@ import com.thelab.workouts.ExerciseInfo
 import com.thelab.workouts.ProgramInfo
 import com.thelab.workouts.Programs
 import com.thelab.workouts.library.ExerciseLibrary
+import com.thelab.workouts.lighter.LighterWeekInfo
 import com.thelab.workouts.session.ProblemLine
 import com.thelab.workouts.session.rememberWorkoutLog
 import kotlinx.coroutines.launch
@@ -186,7 +188,7 @@ private fun Reader.info(library: ExerciseLibrary, programId: String, today: Loca
         program = program,
         active = active,
         nextIds = if (active) routinesFor(today).map { it.id }.toSet() else emptySet(),
-        week = program?.weekOn(today, preferences().weekStartsOn) ?: 1,
+        week = program?.weekOn(today, preferences().weekStartsOn, lighterWeeks()) ?: 1,
         noMax = byPercent.map { it.exerciseId to it.exercise }.distinctBy { it.first }.filter { (id, _) -> get(EXERCISE_SETTINGS, id)?.data?.maxG == null },
         unit = preferences().weightUnit,
         canStart = active && workoutInProgress() == null,
@@ -243,6 +245,7 @@ private fun ProgramInfoScreen(key: ProgramInfo, navigator: Navigator) {
         if (!info.active && !program.archived) LabSecondaryButton("Change it", onClick = { navigator.open(EditProgram(program.programId)) })
         LabSecondaryButton("Make a copy", onClick = { navigator.open(EditProgram(program.programId, asCopy = true)) })
         LabSecondaryButton("All programs", onClick = { navigator.openFresh(Programs) })
+        if (info.active) LabSecondaryButton("Take a lighter week", onClick = { navigator.open(LighterWeekInfo) })
         if (info.active) LabSecondaryButton("Stop following", onClick = { saver.save { follow(null, today) } })
         if (!program.archived) LabSecondaryButton("Put it away", onClick = { saver.save { saveProgram(program.copy(archived = true), today) } })
     }

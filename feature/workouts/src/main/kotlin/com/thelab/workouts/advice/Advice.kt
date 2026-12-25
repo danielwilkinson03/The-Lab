@@ -12,10 +12,13 @@ import com.thelab.core.data.Workout
 import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.WorkoutSet
 import com.thelab.core.data.estimatedMaxG
+import com.thelab.core.data.isLighter
+import com.thelab.core.data.lighterWeeks
 import com.thelab.core.data.preferences
 import com.thelab.core.data.programs
 import com.thelab.core.data.shownLoad
 import com.thelab.core.data.toGrams
+import com.thelab.core.data.withoutLighter
 import com.thelab.core.data.workoutsWith
 import com.thelab.workouts.gym.Loads
 import com.thelab.workouts.gym.loadsIn
@@ -39,6 +42,9 @@ data class Suggestion(val weightG: Long?, val reps: Long?, val reason: String)
 /** After this many days without an exercise, start again where it stopped instead of going up. */
 private const val LONG_BREAK_DAYS = 28L
 
+/** In a lighter week, stop at least this many reps before the last time. */
+private const val REPS_TO_SPARE = 2L
+
 /** How many past workouts to look through for one that had the same goal. */
 private const val LOOK_BACK = 30
 
@@ -55,7 +61,9 @@ fun Reader.suggestions(exercise: WorkoutExercise, workout: Workout): List<Sugges
     val planned = exercise.planId?.let { id ->
         programs(workout.day).firstNotNullOfOrNull { program -> program.data.routines.firstNotNullOfOrNull { it.exercises.firstOrNull { planned -> planned.id == id } } }
     }
-    val history = workoutsWith(exercise.exerciseId, LOOK_BACK).map { it.data }.filter { it.at < workout.at }
+    val everyTime = workoutsWith(exercise.exerciseId, LOOK_BACK).map { it.data }.filter { it.at < workout.at }
+    // The time before a lighter week is where the program goes on.
+    val history = everyTime.withoutLighter(lighterWeeks())
     val advisor = Advisor(
         // An exercise swapped in for today keeps the plan's id, but not a rule that was made for the other one.
         rule = planned?.takeIf { it.exerciseId == exercise.exerciseId }?.progression ?: settings.progression ?: Progression(),
@@ -65,8 +73,9 @@ fun Reader.suggestions(exercise: WorkoutExercise, workout: Workout): List<Sugges
         unit = unit,
         planId = exercise.planId,
         history = history.flatMap { past -> past.exercises.filter { it.exerciseId == exercise.exerciseId }.asReversed().map { past to it } },
-        longBreak = history.firstOrNull { past -> past.exercises.any { it.exerciseId == exercise.exerciseId && it.sets.any(WorkoutSet::counts) } }
+        longBreak = everyTime.firstOrNull { past -> past.exercises.any { it.exerciseId == exercise.exerciseId && it.sets.any(WorkoutSet::counts) } }
             ?.let { ChronoUnit.DAYS.between(it.day, workout.day) > LONG_BREAK_DAYS } == true,
+        lighter = isLighter(workout.day),
     )
     // Sets with the same goal belong together, such as three back-off sets after one top set.
     val places = mutableMapOf<Goal, Int>()
@@ -143,6 +152,8 @@ private class Advisor(
     /** Each past time, newest first. */
     private val history: List<Pair<Workout, WorkoutExercise>>,
     private val longBreak: Boolean,
+    /** True in a lighter week. */
+    private val lighter: Boolean,
 ) {
     private val stepG = rule.stepG ?: unit.usualStepG
 
@@ -182,7 +193,7 @@ private class Advisor(
         val wasLight = attempts.size > 1 && attempts[0].muchLighterThan(attempts[1]) && !attempts[1].missed(goal) && !attempts[0].longAfter(attempts[1])
         val recent = if (wasLight) attempts.drop(1) else attempts
         val suggestion = goOn(goal, place, rirToday, recent)
-        return if (wasLight) suggestion.copy(reason = "Last time was lighter than usual, so this looks at the time before. ${suggestion.reason}") else suggestion
+        return if (wasLight && !lighter) suggestion.copy(reason = "Last time was lighter than usual, so this looks at the time before. ${suggestion.reason}") else suggestion
     }
 
     private fun goOn(goal: Goal, place: Int, rirToday: List<Long?>, attempts: List<Attempt>): Suggestion {
@@ -201,6 +212,7 @@ private class Advisor(
         val counted = if (last.done.all { it.reps!! >= target }) "You did $target reps on every set" else "You had $target reps in you on every set"
 
         return when {
+            lighter -> stay(set, minOf(goal.enough, set.reps!! - REPS_TO_SPARE).coerceAtLeast(1), "Lighter week: your usual weight with reps to spare.")
             longBreak -> stay(set, goal.within(set.reps!!), "It's been more than ${LONG_BREAK_DAYS / 7} weeks, so this starts where you stopped.")
             good >= rule.goodWorkouts -> up(goal, set, rirToday[place], oneMore, counted)
             good > 0 -> stay(set, target, "$counted. Do that ${times(rule.goodWorkouts - good)} more before adding weight.")

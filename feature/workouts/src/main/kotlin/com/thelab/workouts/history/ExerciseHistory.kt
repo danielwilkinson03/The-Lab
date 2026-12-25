@@ -20,12 +20,14 @@ import com.thelab.core.data.EXERCISE_SETTINGS
 import com.thelab.core.data.GoalProgress
 import com.thelab.core.data.LiftGoal
 import com.thelab.core.data.LiftSession
+import com.thelab.core.data.LighterWeek
 import com.thelab.core.data.Outlook
 import com.thelab.core.data.SetType
 import com.thelab.core.data.Tracking
 import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.bestAtEachWeight
 import com.thelab.core.data.liftSessions
+import com.thelab.core.data.lighterWeeks
 import com.thelab.core.data.preferences
 import com.thelab.core.data.progress
 import com.thelab.core.data.records
@@ -51,7 +53,7 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import kotlin.math.abs
 
-private data class Lift(val unit: WeightUnit, val sessions: List<LiftSession>, val goal: LiftGoal?)
+private data class Lift(val unit: WeightUnit, val sessions: List<LiftSession>, val goal: LiftGoal?, val lighter: List<LighterWeek>)
 
 private const val FEW = 5
 
@@ -59,12 +61,12 @@ private const val FEW = 5
 @Composable
 internal fun ExerciseHistory(exerciseId: String, tracking: Tracking, navigator: Navigator) {
     val today = rememberToday()
-    val saved = rememberSaved(exerciseId) { Lift(preferences().weightUnit, liftSessions(exerciseId), get(EXERCISE_SETTINGS, exerciseId)?.data?.goal) }
+    val saved = rememberSaved(exerciseId) { Lift(preferences().weightUnit, liftSessions(exerciseId), get(EXERCISE_SETTINGS, exerciseId)?.data?.goal, lighterWeeks()) }
     if (saved.unreadable) LabUnreadable()
     val (unit, sessions, savedGoal) = saved.value ?: return
     // Without weight there is no estimated max to compare a goal with.
     val goalsShown = goalsShown() && tracking == Tracking.WEIGHT_REPS
-    val progress = remember(sessions, savedGoal, today, goalsShown) { savedGoal?.takeIf { goalsShown }?.let { sessions.progress(it, today) } }
+    val progress = remember(sessions, savedGoal, today, goalsShown) { savedGoal?.takeIf { goalsShown }?.let { sessions.progress(it, today, saved.value?.lighter.orEmpty()) } }
     if (goalsShown) GoalCard(exerciseId, progress, unit, today, navigator)
     if (sessions.isEmpty()) {
         LabCard(title = "History") { LabHint("Your sets and records show up here after a finished workout.") }
