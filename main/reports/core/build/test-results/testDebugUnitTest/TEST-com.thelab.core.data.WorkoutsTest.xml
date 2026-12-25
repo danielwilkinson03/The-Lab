@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.core.data.WorkoutsTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-25T00:50:23.690Z" hostname="runnervmdxvd2" time="1.085">
+<testsuite name="com.thelab.core.data.WorkoutsTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-25T01:02:29.033Z" hostname="runnervmdxvd2" time="1.086">
   <properties/>
-  <testcase name="aLoadShowsAsManyDecimalsAsItNeeds" classname="com.thelab.core.data.WorkoutsTest" time="0.064"/>
-  <testcase name="workoutsAreFoundByExerciseNewestFirst" classname="com.thelab.core.data.WorkoutsTest" time="0.169"/>
-  <testcase name="settingsAreOneRecordPerExerciseAndCanComeBack" classname="com.thelab.core.data.WorkoutsTest" time="0.166"/>
-  <testcase name="aRestDayKnowsWhatComesNext" classname="com.thelab.core.data.WorkoutsTest" time="0.1"/>
-  <testcase name="changingAProgramKeepsWhatItWas" classname="com.thelab.core.data.WorkoutsTest" time="0.079"/>
-  <testcase name="theNextRoutineFollowsTheLastOneReallyDone" classname="com.thelab.core.data.WorkoutsTest" time="0.154"/>
-  <testcase name="weekdaysCanTakeTurnsOverSeveralWeeks" classname="com.thelab.core.data.WorkoutsTest" time="0.108"/>
-  <testcase name="impossibleRecordsAreNeverSaved" classname="com.thelab.core.data.WorkoutsTest" time="0.193"/>
-  <testcase name="onlyDoneSetsCount" classname="com.thelab.core.data.WorkoutsTest" time="0.027"/>
+  <testcase name="aLoadShowsAsManyDecimalsAsItNeeds" classname="com.thelab.core.data.WorkoutsTest" time="0.08"/>
+  <testcase name="theUsualGymIsTheOneOfTheLastWorkout" classname="com.thelab.core.data.WorkoutsTest" time="0.183"/>
+  <testcase name="workoutsAreFoundByExerciseNewestFirst" classname="com.thelab.core.data.WorkoutsTest" time="0.15"/>
+  <testcase name="settingsAreOneRecordPerExerciseAndCanComeBack" classname="com.thelab.core.data.WorkoutsTest" time="0.078"/>
+  <testcase name="aRestDayKnowsWhatComesNext" classname="com.thelab.core.data.WorkoutsTest" time="0.107"/>
+  <testcase name="changingAProgramKeepsWhatItWas" classname="com.thelab.core.data.WorkoutsTest" time="0.05"/>
+  <testcase name="theNextRoutineFollowsTheLastOneReallyDone" classname="com.thelab.core.data.WorkoutsTest" time="0.132"/>
+  <testcase name="weekdaysCanTakeTurnsOverSeveralWeeks" classname="com.thelab.core.data.WorkoutsTest" time="0.105"/>
+  <testcase name="impossibleRecordsAreNeverSaved" classname="com.thelab.core.data.WorkoutsTest" time="0.146"/>
+  <testcase name="onlyDoneSetsCount" classname="com.thelab.core.data.WorkoutsTest" time="0.033"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
