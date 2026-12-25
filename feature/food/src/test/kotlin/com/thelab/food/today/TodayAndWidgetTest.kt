@@ -27,6 +27,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.navigation3.runtime.NavKey
+import com.thelab.core.Background
 import com.thelab.core.FeatureVisibility
 import com.thelab.core.LocalFeatureVisibility
 import com.thelab.core.Navigator
@@ -57,6 +58,7 @@ import com.thelab.food.log.dayLog
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -148,6 +150,10 @@ class TodayAndWidgetTest {
         compose.onNode(isRoot()).saveScreenshot("left-today-$suffix")
         assertTrue(smallest.words().contains("850"))
     }
+
+    /** Drawing that goes on after its test would fail the next one, because its app is gone by then. */
+    @After
+    fun stopDrawing() = Background.stop(app)
 
     @Test
     fun light() = pictures("light")
