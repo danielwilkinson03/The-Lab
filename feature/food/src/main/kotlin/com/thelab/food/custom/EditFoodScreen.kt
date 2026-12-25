@@ -6,6 +6,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -58,6 +59,7 @@ private fun FoodForm(saved: CustomFood?, start: CustomFood?, scanned: String?, e
 
     // What the form's numbers start from after the camera read a label, and which of them it couldn't read.
     var filled by rememberSaveable { mutableStateOf<HashMap<String, String>?>(null) }
+    var readings by rememberSaveable { mutableIntStateOf(0) }
     var unread by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
     var isReading by rememberSaveable { mutableStateOf(false) }
 
@@ -65,7 +67,7 @@ private fun FoodForm(saved: CustomFood?, start: CustomFood?, scanned: String?, e
     fun number(label: String, unit: String, first: Long?) = FormNumber(
         label,
         unit,
-        rememberNumberEntry(filled.let { if (it == null) first?.let { n -> BigDecimal.valueOf(n, 3) } else it[label]?.toBigDecimalOrNull() }, maxDecimals = 2, key = filled),
+        rememberNumberEntry(filled.let { if (it == null) first?.let { n -> BigDecimal.valueOf(n, 3) } else it[label]?.toBigDecimalOrNull() }, maxDecimals = 2, key = readings),
     )
     val size = number("One serving is", if (inMilliliters) "ml" else "g", before?.servingWeightMg ?: before?.servingVolumeUl)
     val calories = number("Calories", "kcal", before?.nutrients?.energyCal)
@@ -91,6 +93,7 @@ private fun FoodForm(saved: CustomFood?, start: CustomFood?, scanned: String?, e
                 val read = listOf(size to label.serving?.size, calories to label.calories, fat to label.fat, carbs to label.carbs, fiber to label.fiber, protein to label.protein)
                 // A number that couldn't be read keeps what was typed.
                 filled = HashMap(read.mapNotNull { (number, value) -> (value?.toPlainString() ?: number.entry.text).ifEmpty { null }?.let { number.label to it } }.toMap())
+                readings++
                 unread = ArrayList(read.filter { it.second == null }.map { (number, _) -> if (number === size) "the serving size" else number.label.lowercase() })
                 label.serving?.let {
                     inMilliliters = it.inMilliliters

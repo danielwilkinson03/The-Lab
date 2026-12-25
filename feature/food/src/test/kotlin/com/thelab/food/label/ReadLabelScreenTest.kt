@@ -114,6 +114,21 @@ class ReadLabelScreenTest {
     }
 
     @Test
+    fun readingTheSameLabelAgainUndoesATypo() {
+        show()
+        compose.onNodeWithText("Name").performTextInput("Peanut bar")
+        repeat(2) {
+            openCamera()
+            compose.runOnIdle { repeat(2) { see(whole) } }
+            if (it == 0) {
+                compose.onNodeWithText("Calories").performScrollTo().performClick()
+                compose.onNodeWithContentDescription("7").performClick()
+            }
+        }
+        assertEquals(250_000L, save().nutrients.energyCal)
+    }
+
+    @Test
     fun goingBackChangesNothing() {
         show()
         compose.onNodeWithText("Name").performTextInput("Peanut bar")
