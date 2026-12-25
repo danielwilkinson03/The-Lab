@@ -166,7 +166,7 @@ class FoodScreensTest {
         waitFor("Nothing logged yet.")
         compose.onNodeWithContentDescription("Ask Claude").performClick()
         waitFor("Daily target:\nCalories: 2,800 kcal\nProtein: 175.0 g")
-        val log = runBlocking { store.read { dayLog(TODAY, TODAY) } }
+        val log = runBlocking { store.read { dayLog(TODAY) } }
         assertEquals(false, "2,800" in askAbout(log, TODAY, targetsShown = false))
         assertEquals(true, askAbout(log, TODAY.plusDays(1), targetsShown = false).endsWith("Food on Sat, Apr 5, 2031\nNothing logged yet."))
     }

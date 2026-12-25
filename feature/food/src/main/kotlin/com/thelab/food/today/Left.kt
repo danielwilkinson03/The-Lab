@@ -17,7 +17,7 @@ import java.util.Locale
 /** A day's food and the targets that applied on it. */
 internal data class DayFood(val food: FoodDay, val targets: Nutrients?, val type: DayType? = null)
 
-internal fun Reader.dayFood(today: LocalDate) = dayTargets(today, today).let { DayFood(foodDays(today, today).single(), it?.nutrients, it?.type) }
+internal fun Reader.dayFood(today: LocalDate) = dayTargets(today).let { DayFood(foodDays(today, today).single(), it?.nutrients, it?.type) }
 
 /**
  * One nutrient of a day. [eaten] and [target] are rounded as in the food log, so that [left] is always exactly the

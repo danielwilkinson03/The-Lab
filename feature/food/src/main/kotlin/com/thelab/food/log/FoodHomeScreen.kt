@@ -50,11 +50,11 @@ import java.time.ZonedDateTime
 /** What a day's page shows, all read at the same moment. */
 data class DayLog(val food: FoodDay, val entries: List<Record<FoodEntry>>, val before: List<FoodEntry>, val targets: DayTargets?)
 
-fun Reader.dayLog(day: LocalDate, today: LocalDate) = DayLog(
+fun Reader.dayLog(day: LocalDate) = DayLog(
     food = foodDays(day, day).single(),
     entries = between(FOOD_ENTRY, day, day),
     before = day.minusDays(1).let { between(FOOD_ENTRY, it, it) }.map { it.data },
-    targets = dayTargets(day, today),
+    targets = dayTargets(day),
 )
 
 /** The day's log, hour by hour. */
@@ -67,7 +67,7 @@ fun FoodHomeScreen(navigator: Navigator) {
     fun show(other: LocalDate) {
         chosen = other.takeIf { it != today }?.toString()
     }
-    val (shown, failed) = watch("day-$day-$today", { dayLog(day, today) })
+    val (shown, failed) = watch("day-$day", { dayLog(day) })
 
     val targetsShown = isShown(TARGETS_PART)
     LabScreen(

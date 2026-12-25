@@ -69,7 +69,7 @@ fun Reader.weekReview(today: LocalDate, weeksAgo: Long): WeekReview {
 
 private fun Reader.weekFood(from: LocalDate, through: LocalDate, today: LocalDate): WeekFood {
     val days = foodDays(from, through)
-    val lookup = dayTargets(from, through, today)
+    val lookup = dayTargets(from, through)
     val versions = days.map { day -> lookup.versionOn(day.day)?.let { listOf(it.everyDay, it.trainingDay, it.restDay) } }.distinct()
     val counted = days.filter { it.day < today && (it.status == DayStatus.LOGGED || it.status == DayStatus.FASTED) }.ifEmpty { days }
     val targets = counted.map { lookup.on(it.day) }

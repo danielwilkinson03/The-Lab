@@ -100,7 +100,7 @@ fun Reader.habitWeeks(last: LocalDate, weeks: Int, today: LocalDate): List<Habit
     val revs = all(HABIT).associate { it.data.habitId to it.rev }
     val all = habitVersions(today).groupBy { it.habitId }.values
     val from = all.minOfOrNull { minOf(starts.first(), Timeline(it).strengthFrom(minOf(starts.first().plusDays(6), today))) } ?: return emptyList()
-    val targets = dayTargets(from, today, today)
+    val targets = dayTargets(from, today)
     return habitsNow(all, from, today).map { now ->
         val timeline = Timeline(now.versions) { rule, day -> targets.canTick(rule, day) }
         val began = minOf(timeline.since, now.done.minOrNull() ?: timeline.since)
@@ -172,7 +172,7 @@ private fun Reader.habitsNow(all: Collection<List<Habit>>, from: LocalDate, toda
     val weekStartsOn = preferences().weekStartsOn
     val week = today.weekStart(weekStartsOn)
     val checks = between(HABIT_CHECK, from, today).groupBy({ it.data.habitId }, { it.data.day })
-    val targets = dayTargets(from, today, today)
+    val targets = dayTargets(from, today)
     val automatic = automaticDays(all.flatten(), from, today, targets)
     return all.map { versions ->
         val timeline = Timeline(versions) { rule, day -> targets.canTick(rule, day) }

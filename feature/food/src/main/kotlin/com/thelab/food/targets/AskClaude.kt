@@ -1,6 +1,7 @@
 package com.thelab.food.targets
 
 import com.thelab.core.data.TargetCheck
+import com.thelab.core.data.differByDay
 import com.thelab.core.ui.askClaudeText
 import com.thelab.core.ui.inFull
 import java.time.LocalDate
@@ -17,7 +18,7 @@ internal fun askAbout(page: TargetsPage, today: LocalDate): String? {
     }
     if (page.weightG != null && page.weightDay != null) lines += "Weight trend: ${unit.text(page.weightG)}, from weigh-ins up to ${page.weightDay.inFull()}"
     if (targets != null) {
-        lines += "Daily targets since ${targets.effectiveFrom.text(today)}: ${targets.everyDay.text()}"
+        lines += "${if (targets.differByDay) "Targets for an average day" else "Daily targets"} since ${targets.effectiveFrom.text(today)}: ${targets.everyDay.text()}"
         lines += targets.extras()
     }
     when (val check = page.check) {

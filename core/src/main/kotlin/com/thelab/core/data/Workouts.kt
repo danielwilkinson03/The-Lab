@@ -113,6 +113,19 @@ fun Reader.nextPlannedDay(day: LocalDate): Pair<LocalDate, List<Routine>>? {
     return (1L..7L * program.cycleWeeks).asSequence().map { day.plusDays(it) }.map { it to program.plannedOn(it, weekStart) }.firstOrNull { it.second.isNotEmpty() }
 }
 
+/** The days in the range that a program with fixed days had something for, going by the program followed at the time. */
+fun Reader.plannedDays(from: LocalDate, to: LocalDate): Set<LocalDate> {
+    val followed = all(ACTIVE_PROGRAM).map { it.data }
+    val versions = all(PROGRAM).map { it.data }
+    if (versions.none { it.order == Program.Order.WEEKDAYS }) return emptySet()
+    val weekStart = preferences().weekStartsOn
+    return from.daysThrough(to).filter { day ->
+        val id = followed.lastOrNull { it.effectiveFrom <= day }?.programId ?: return@filter false
+        val program = versions.lastOrNull { it.programId == id && it.effectiveFrom <= day }
+        program != null && !program.archived && program.order == Program.Order.WEEKDAYS && program.plannedOn(day, weekStart).isNotEmpty()
+    }.toSet()
+}
+
 private fun Program.plannedOn(day: LocalDate, weekStart: WeekStart): List<Routine> {
     val week = weekOn(day, weekStart)
     return routines.filter { day.dayOfWeek in it.weekdays && (it.week == null || it.week == week) }

@@ -38,6 +38,8 @@ def wrangler(step, *args):
     env |= {"WRANGLER_SEND_METRICS": "false", "WRANGLER_HIDE_BANNER": "true", "CI": "1", "NO_COLOR": "1"}
     done = subprocess.run([RELAY / "node_modules/.bin/wrangler", *args], cwd=RELAY, env=env, capture_output=True, text=True, timeout=300)
     if done.returncode != 0:
+        if "workers.dev subdomain" in done.stdout + done.stderr:
+            stop("This Cloudflare account has no address for its Workers yet. Open Workers & Pages in the Cloudflare dashboard once, then run this again.")
         numbers = error_numbers(done.stdout + done.stderr)
         stop(f"Failed to {step}. Cloudflare's error number: {', '.join(numbers) or 'none given'}")
     print(f"OK: {step}", flush=True)
@@ -108,7 +110,7 @@ def main():
 
     address = re.search(r"https://[\w.-]+\.workers\.dev", output)
     if not address:
-        stop("The relay has no address. Open Workers & Pages in the Cloudflare dashboard once, then run this again.")
+        stop("The relay was put online, but Cloudflare didn't say at which address.")
     if not answers(address.group()):
         stop("The relay was put online but doesn't answer yet. Run this again in a few minutes.")
     print("OK: the relay is online, and refuses anyone who isn't connected. Its address is in the Cloudflare dashboard.")

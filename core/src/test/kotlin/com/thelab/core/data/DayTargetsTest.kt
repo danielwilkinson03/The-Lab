@@ -28,7 +28,7 @@ class DayTargetsTest {
 
     private fun <T> read(block: Reader.() -> T) = runBlocking { store.read(block) }
 
-    private fun on(day: LocalDate) = read { dayTargets(day, today) }
+    private fun on(day: LocalDate) = read { dayTargets(day) }
 
     private fun setTargets(from: LocalDate = today.minusDays(30), trainingDay: Nutrients? = training, restDay: Nutrients? = rest) =
         edit { addVersion(TARGETS, Targets(from, every, trainingDay, restDay)) }
@@ -42,8 +42,8 @@ class DayTargetsTest {
     private fun program(order: Program.Order, vararg weekdays: DayOfWeek) = edit {
         val set = PlannedSet(repsMin = 8, repsMax = 12)
         val planned = PlannedExercise("planned-0001", "example-press", press, listOf(set))
-        saveProgram(Program(today.minusDays(30), "program-0001", "Example", order, listOf(Routine("routine-0001", "Example day", listOf(planned), weekdays.toList()))), today)
-        follow("program-0001", today)
+        saveProgram(Program(today.minusDays(30), "program-0001", "Example", order, listOf(Routine("routine-0001", "Example day", listOf(planned), weekdays.toList()))), today.minusDays(30))
+        follow("program-0001", today.minusDays(30))
     }
 
     private fun eat(on: LocalDate, energyCal: Long, proteinMg: Long) = edit {
@@ -77,9 +77,26 @@ class DayTargetsTest {
         setTargets()
         program(Program.Order.WEEKDAYS, DayOfWeek.FRIDAY, DayOfWeek.SATURDAY)
         assertEquals("planned for today", DayType.TRAINING, on(today)!!.type)
-        assertEquals("Friday was planned, but nothing was done", DayType.REST, on(today.minusDays(1))!!.type)
+        assertEquals("planned, skipped, and eaten for all the same", DayType.TRAINING, on(today.minusDays(1))!!.type)
         assertEquals(DayType.REST, on(today.plusDays(1))!!.type)
         assertEquals(DayType.TRAINING, on(today.plusDays(6))!!.type)
+    }
+
+    @Test
+    fun aDayGoesByTheProgramOfThatDay() {
+        setTargets()
+        program(Program.Order.WEEKDAYS, DayOfWeek.FRIDAY)
+        edit { follow(null, today) }
+        assertEquals(DayType.TRAINING, on(today.minusDays(1))!!.type)
+        assertEquals(DayType.REST, on(today.plusDays(6))!!.type)
+    }
+
+    @Test
+    fun changingTheAverageDayByHandMovesBothKindsOfDay() {
+        val targets = Targets(today.minusDays(9), every, training, rest)
+        assertEquals(Targets(today, nutrientsFor(2_900_000, 185, 75), nutrientsFor(3_100_000, 190, 75), nutrientsFor(2_600_000, 180, 75)), targets.changedTo(nutrientsFor(2_900_000, 185, 75), today))
+        assertEquals("only calories", targets.movedTo(2_900_000, today).trainingDay, targets.changedTo(nutrientsFor(2_900_000, 175, 80), today).trainingDay)
+        assertNull(targets.copy(restDay = null).changedTo(nutrientsFor(2_900_000, 185, 75), today).restDay)
     }
 
     @Test

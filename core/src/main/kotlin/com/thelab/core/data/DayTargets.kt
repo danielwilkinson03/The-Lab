@@ -26,21 +26,18 @@ class DayTargetsLookup internal constructor(private val versions: List<Targets>,
 val Targets.differByDay: Boolean get() = trainingDay != null || restDay != null
 
 /** The targets for each day in the range. */
-fun Reader.dayTargets(from: LocalDate, to: LocalDate, today: LocalDate): DayTargetsLookup {
+fun Reader.dayTargets(from: LocalDate, to: LocalDate): DayTargetsLookup {
     val versions = all(TARGETS).map { it.data }
     // Most people eat the same every day, and then nobody needs to know when they trained.
-    return DayTargetsLookup(versions, if (versions.any { it.differByDay }) trainingDays(from, to, today) else emptySet())
+    return DayTargetsLookup(versions, if (versions.any { it.differByDay }) trainingDays(from, to) else emptySet())
 }
 
-fun Reader.dayTargets(day: LocalDate, today: LocalDate): DayTargets? = dayTargets(day, day, today).on(day)
+fun Reader.dayTargets(day: LocalDate): DayTargets? = dayTargets(day, day).on(day)
 
 /**
- * A training day is one with a workout that has a set done. From [today] on, it is also one for which the program has
- * something planned, so that breakfast can already count on it. A program without fixed days can't say so in advance.
+ * A training day is one with a workout that has a set done, or one that the program planned for that weekday, so that
+ * breakfast can already count on it. A planned day stays one when the workout is skipped: the owner ate by the target
+ * that was shown. A program without fixed days can't say so in advance.
  */
-private fun Reader.trainingDays(from: LocalDate, to: LocalDate, today: LocalDate): Set<LocalDate> {
-    val trained = between(WORKOUT, from, to).filter { it.data.doneSets.isNotEmpty() }.map { it.data.day }
-    val hasFixedDays = activeProgram(today)?.data?.order == Program.Order.WEEKDAYS
-    val ahead = if (hasFixedDays && to >= today) maxOf(from, today).daysThrough(to).filter { routinesFor(it).isNotEmpty() } else emptyList()
-    return (trained + ahead).toSet()
-}
+private fun Reader.trainingDays(from: LocalDate, to: LocalDate): Set<LocalDate> =
+    plannedDays(from, to) + between(WORKOUT, from, to).filter { it.data.doneSets.isNotEmpty() }.map { it.data.day }

@@ -71,7 +71,7 @@ internal fun Reader.targetsPage(today: LocalDate): TargetsPage {
         preferences = preferences,
         goal = inForce(GOAL, today)?.data,
         targets = inForce(TARGETS, today)?.data,
-        now = dayTargets(today, today),
+        now = dayTargets(today),
         planned = all(GOAL).map { it.data }.filter { it.effectiveFrom > today }
             .map { goal -> goal to inForce(TARGETS, goal.effectiveFrom)?.data?.takeIf { it.effectiveFrom == goal.effectiveFrom } },
         weightG = trendWeight(today),
@@ -130,7 +130,10 @@ internal fun TargetsScreen(navigator: Navigator) {
         for ((goal, targets) in page.planned) {
             LabCard(title = "${goal.phase.label} from ${goal.effectiveFrom.text(today)}") {
                 LabHint("Planned: ${goal.paceText(page.preferences.weightUnit)}")
-                if (targets != null) TargetNumbers(targets.everyDay)
+                if (targets != null) {
+                    TargetNumbers(targets.everyDay)
+                    if (targets.differByDay) targets.extras().forEach { LabHint(it) }
+                }
                 LabSecondaryButton("Drop this plan", onClick = { save { cancelPhase(goal.effectiveFrom, LocalDate.now()) } }, enabled = !save.busy, modifier = Modifier.padding(top = 8.dp))
             }
         }
@@ -155,9 +158,10 @@ private fun CheckCard(page: TargetsPage, today: LocalDate, save: Save) {
         is TargetCheck.Update -> LabCard(title = "This week's update") {
             val old = check.old.everyDay
             val new = check.new.everyDay
-            Text("${kcal(new.energyCal!!)} a day", style = MaterialTheme.typography.headlineMedium)
+            Text("${kcal(new.energyCal!!)} ${if (check.new.differByDay) "on average" else "a day"}", style = MaterialTheme.typography.headlineMedium)
             LabHint("Now ${kcal(old.energyCal!!)}")
             if (new.macros().isNotEmpty()) Text(new.macros(), style = MaterialTheme.typography.bodyLarge)
+            if (check.new.differByDay) check.new.extras().forEach { LabHint(it) }
             LabHint(check.reason())
             LabSecondaryButton(
                 "Use from today",

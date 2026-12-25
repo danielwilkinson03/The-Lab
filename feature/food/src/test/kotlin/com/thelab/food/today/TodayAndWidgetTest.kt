@@ -260,7 +260,7 @@ class TodayAndWidgetTest {
         waitFor("2,200 kcal left")
         compose.onNodeWithText("Rest day targets", substring = true).assertExists()
         assertTrue("2,200" in widget(400, 200).words())
-        assertEquals(rest, runBlocking { store.read { dayLog(today, today) } }.targets?.nutrients)
+        assertEquals(rest, runBlocking { store.read { dayLog(today) } }.targets?.nutrients)
 
         val at = now.minusHours(1).toOffsetDateTime()
         val press = Exercise("Example press", Muscle.CHEST, emptyList(), Equipment.BARBELL, Tracking.WEIGHT_REPS)
@@ -269,7 +269,7 @@ class TodayAndWidgetTest {
         waitFor("2,900 kcal left")
         compose.onNodeWithText("Training day targets").assertExists()
         assertTrue("2,900" in widget(400, 200).words())
-        assertEquals(training, runBlocking { store.read { dayLog(today, today) } }.targets?.nutrients)
+        assertEquals(training, runBlocking { store.read { dayLog(today) } }.targets?.nutrients)
         compose.onNode(isRoot()).saveScreenshot("left-today-training-day")
     }
 }
