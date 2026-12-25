@@ -318,11 +318,14 @@ def main(apk, folder):
     restore("the-lab-backup-made-up.gz", past, datetime.datetime(2031, 4, 3, 6, tzinfo=datetime.timezone.utc))
     adb("shell", "am", "force-stop", PACKAGE)
     open_app()
-    # It is 7:30. The made-up history has a weigh-in at 7:10 and breakfast after 8 on every day.
+    # It is 7:30. The made-up history has a weigh-in and a stretch at 7:10, and breakfast after 8.
     wait_for("Today suggests to weigh in", has("Usually around 7:15 AM"))
     picture("today-after-restore")
     time.sleep(1)  # A suggestion that just appeared ignores taps for a moment.
     tap(wait_for("a suggestion can be put off", lowest("Not now")))
+    wait_for("the habit that is usually done now is next", has("Check off"))
+    time.sleep(1)
+    tap(wait_for("it can be put off too", lowest("Not now")))
     wait_for("the usual breakfast is next", has("Your usual breakfast"))
     picture("today-next-breakfast")
     print("OK: Today suggests what is usually done at this time")
