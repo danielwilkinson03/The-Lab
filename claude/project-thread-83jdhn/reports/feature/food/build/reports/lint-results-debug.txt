@@ -1,0 +1,52 @@
+/home/runner/work/The-Lab/The-Lab/feature/food/src/main/kotlin/com/thelab/food/log/AddFoodScreen.kt:64: Warning: Creating a MutableState object with a mutable collection type [MutableCollectionMutableState from androidx.compose.runtime]
+    var added by rememberSaveable { mutableStateOf(hashMapOf<String, ArrayList<String>>()) }
+                                    ~~~~~~~~~~~~~~
+/home/runner/work/The-Lab/The-Lab/feature/food/src/main/kotlin/com/thelab/food/plan/PlanCards.kt:110: Warning: Creating a MutableState object with a mutable collection type [MutableCollectionMutableState from androidx.compose.runtime]
+    var chosen by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
+                                     ~~~~~~~~~~~~~~
+
+   Explanation for issues of type "MutableCollectionMutableState":
+   Writes to mutable collections inside a MutableState will not cause a
+   recomposition - only writes to the MutableState itself will. In most cases
+   you should either use a read-only collection (such as List or Map) and
+   assign a new instance to the MutableState when your data changes, or you
+   can use an snapshot-backed collection such as SnapshotStateList or
+   SnapshotStateMap which will correctly cause a recomposition when their
+   contents are modified.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.runtime
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+/home/runner/work/The-Lab/The-Lab/feature/food/src/main/res/layout/food_widget_message.xml:5: Warning: Possible overdraw: Root element paints background @drawable/widget_background with a theme that also paints a background (inferred theme is @android:style/Theme.Holo) [Overdraw]
+    android:background="@drawable/widget_background"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/The-Lab/The-Lab/feature/food/src/main/res/layout/food_widget_small.xml:5: Warning: Possible overdraw: Root element paints background @drawable/widget_background with a theme that also paints a background (inferred theme is @android:style/Theme.Holo) [Overdraw]
+    android:background="@drawable/widget_background"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/The-Lab/The-Lab/feature/food/src/main/res/layout/food_widget_wide.xml:5: Warning: Possible overdraw: Root element paints background @drawable/widget_background with a theme that also paints a background (inferred theme is @android:style/Theme.Holo) [Overdraw]
+    android:background="@drawable/widget_background"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "Overdraw":
+   If you set a background drawable on a root view, then you should use a
+   custom theme where the theme background is null. Otherwise, the theme
+   background will be painted first, only to have your custom background
+   completely cover it; this is called "overdraw".
+
+   NOTE: This detector relies on figuring out which layouts are associated
+   with which activities based on scanning the Java code, and it's currently
+   doing that using an inexact pattern matching algorithm. Therefore, it can
+   incorrectly conclude which activity the layout is associated with and then
+   wrongly complain that a background-theme is hidden.
+
+   If you want your custom background on multiple pages, then you should
+   consider making a custom theme with your custom background and just using
+   that theme instead of a root element background.
+
+   Of course it's possible that your custom drawable is translucent and you
+   want it to be mixed with the background. However, you will get better
+   performance if you pre-mix the background with your drawable and use that
+   resulting image or color as a custom theme background instead.
+
+0 errors, 5 warnings
