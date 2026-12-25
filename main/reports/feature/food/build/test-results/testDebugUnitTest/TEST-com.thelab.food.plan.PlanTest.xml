@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.plan.PlanTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-25T22:00:11.766Z" hostname="runnervmdxvd2" time="0.16">
+<testsuite name="com.thelab.food.plan.PlanTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-25T22:37:00.215Z" hostname="runnervmdxvd2" time="0.26">
   <properties/>
-  <testcase name="aMealIsLoggedNowUntilItsTimeIsLongPast" classname="com.thelab.food.plan.PlanTest" time="0.025"/>
-  <testcase name="theSuggestedHourIsTheNextOpenOne" classname="com.thelab.food.plan.PlanTest" time="0.01"/>
-  <testcase name="plannedFoodNeverCountsAsEaten" classname="com.thelab.food.plan.PlanTest" time="0.033"/>
+  <testcase name="aMealIsLoggedNowUntilItsTimeIsLongPast" classname="com.thelab.food.plan.PlanTest" time="0.044"/>
+  <testcase name="theSuggestedHourIsTheNextOpenOne" classname="com.thelab.food.plan.PlanTest" time="0.048"/>
+  <testcase name="plannedFoodNeverCountsAsEaten" classname="com.thelab.food.plan.PlanTest" time="0.07"/>
   <testcase name="mealsComeInTheOrderTheyAreEaten" classname="com.thelab.food.plan.PlanTest" time="0.039"/>
-  <testcase name="anOrdinaryDayHasEachUsualMealOnce" classname="com.thelab.food.plan.PlanTest" time="0.027"/>
+  <testcase name="anOrdinaryDayHasEachUsualMealOnce" classname="com.thelab.food.plan.PlanTest" time="0.033"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
