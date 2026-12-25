@@ -59,6 +59,7 @@ enum class FoodOrigin(
     LABEL("usda_label", "From the label", "What the maker told the USDA. The label in your hand wins if they differ."),
     CUSTOM("custom", "Your food", "You typed these numbers in, or checked them against the label."),
     RECIPE("recipe", "Your recipe", "Added up from the ingredients you chose."),
+    MENU("restaurant_menu", "Restaurant menu", "From the restaurant's own published numbers, for one standard serving. What you were served may be a little more or less."),
     CLAUDE("claude", "From Claude", "Claude's numbers, which you approved. They can be estimates."),
     CLAUDE_ESTIMATE("claude_estimate", "Estimate by Claude", "Claude estimated this, such as from a photo. The real numbers can be well off."),
     /** Only for showing. A food rebuilt from an old entry keeps that entry's own `source` when it is logged again. */

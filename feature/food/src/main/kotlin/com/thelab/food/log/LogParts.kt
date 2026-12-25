@@ -23,6 +23,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,7 +35,9 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.FoodEntry
+import com.thelab.core.data.PLANNED_FOOD
 import com.thelab.core.ui.LabHint
 import com.thelab.core.isShown
 import com.thelab.food.R
@@ -79,6 +82,28 @@ fun AddButton(name: String, done: Boolean, onClick: () -> Unit) {
 @Composable
 fun IconAction(@DrawableRes icon: Int, description: String, onClick: () -> Unit) {
     FilledTonalIconButton(onClick = onClick, shape = MaterialTheme.shapes.small) { Icon(painterResource(icon), contentDescription = description) }
+}
+
+/** What was logged with one tap on a page, to show a tick and allow taking it back. */
+class OneTapLog internal constructor(private val added: Map<String, List<String>>, private val saved: Set<String>, val toggle: (key: String, entries: List<FoodEntry>) -> Unit) {
+    /** Still logged. [key] is whatever the page passed to [toggle]. */
+    fun isAdded(key: String) = added[key].orEmpty().any { it in saved }
+}
+
+/** For a page with [AddButton]s. Starts again without ticks when another [slot] is chosen. */
+@Composable
+fun rememberOneTapLog(slot: Slot): OneTapLog {
+    val now = LocalNow.current
+    val log = rememberFoodLog()
+    var added by rememberSaveable(slot) { mutableStateOf(hashMapOf<String, ArrayList<String>>()) }
+    val day = slot.at(rememberNow()).day
+    val plan = slot.isPlan()
+    val saved = watch("ids-$day-$plan", { between(if (plan) PLANNED_FOOD else FOOD_ENTRY, day, day).map { it.id }.toSet() }).value.orEmpty()
+    return OneTapLog(added, saved) { key, entries ->
+        val ids = added[key].orEmpty()
+        if (ids.any { it in saved }) log.takeBack(ids, entries, plan)
+        else log.addNow(entries, slot.at(now()), plan) { added = HashMap(added).apply { put(key, ArrayList(it)) } }
+    }
 }
 
 /** What was just saved, with Undo. Goes in the `bottom` of every screen that can follow a save. */

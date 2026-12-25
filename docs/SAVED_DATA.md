@@ -35,7 +35,7 @@ store.watch { inForce(TARGETS, today)?.data }                     // a Flow that
 |---|---|---|
 | `EntryKind` | Food entries, planned food, weigh-ins, custom foods, recipes, workouts, gyms, lighter weeks, coming back after time off, pauses | Add, change, delete, undo |
 | `DayKind` | One per day: trend, calories burned, a shift for a big day, a day marked partial or fasted | Set, clear |
-| `KeyedKind` | One per thing with an id of its own: exercises, settings per exercise, and habit check-offs and amounts (habit id plus day) | Set, clear |
+| `KeyedKind` | One per thing with an id of its own: exercises, settings per exercise, restaurant menus, and habit check-offs and amounts (habit id plus day) | Set, clear |
 | `VersionedKind` | Goals, targets, programs, habits | Add a version from a date, or cancel one that hasn't started. Never change one |
 | `SingleKind` | Preferences | Set |
 
@@ -78,3 +78,20 @@ The app saves a backup by itself, and Settings has Save one now, Restore and Sav
 - Copies on the phone don't count as saved elsewhere: `backupStatus(automatic = true)` and `backupStatus()` are separate.
 - There is no switch to turn it off, on purpose.
 - To add another place, such as the owner's cloud storage, give it what `PhoneCopies` has: list, open, add and remove old ones. Sending backups anywhere needs the owner's OK first (`docs/SECURITY.md`).
+
+## Bringing over MacroFactor history
+Settings > MacroFactor history reads MacroFactor's export files (`app/.../macrofactor/`), shows what it found, and saves only after a yes. `ImportPlan.kt` has the rules:
+
+- **MacroFactor doesn't publish its columns.** `Column` in `Values.kt` lists the names that are recognized. A row that can't be read is shown to the owner, never guessed. Sheets with plans, targets or estimates are left out.
+- **Ids start with `mf-`** and come from the row itself: day, time and name for a food, the day for a weigh-in, day and name for a workout. Never change how they are made, or importing again would add everything twice.
+- **The owner's own log goes first.** A day with food logged in The Lab gets no food from MacroFactor. Weigh-ins and workouts work the same way, each on their own.
+- A day with only a daily total gets one entry for it, which goes away once that day's separate foods are imported.
+- Days marked as partly logged in MacroFactor get that mark here too, on days whose food all came from there.
+- Something the owner deleted after importing comes back only when asked. "Remove what was imported" deletes every `mf-` record and nothing else.
+- An export has no start time for a workout, so it starts at noon. A weigh-in gets noon too. Everywhere in the app, exactly noon means that the time is unknown (`Workout.startTime`), so nothing learns a usual time from it. Its sets are spread over its length. Without a length it ends when it starts, and screens then leave the length out (`Workout.lengthText`).
+- A guessed exercise name is shown to check, and MacroFactor's own name stays in the note.
+- An exercise the owner made in MacroFactor is added to the exercise list when a workout needs it (`mf-custom-`). It stays there when the import is removed.
+- MacroFactor adds up both hands (two 50 lb dumbbells are 100), and the app saves one. `isForBothHands` says which exercises are cut in half, and the owner can change that before importing.
+- A machine's own weight (`Exercise Base Weight`) is left out, as everywhere in the app until the owner gives the machine one. So is a food's serving weight, which is often made up.
+- A left and a right set that are the same become one set, as MacroFactor counts them. If they differ, both stay.
+- Real exports are personal. Tests use `MadeUpExport.kt`.

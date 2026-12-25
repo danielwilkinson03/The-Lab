@@ -1,6 +1,7 @@
 package com.thelab.core.data
 
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.temporal.ChronoUnit
 
 /*
@@ -11,6 +12,9 @@ import java.time.temporal.ChronoUnit
 /** The sets that were really done, each with its exercise, in the order of the workout. */
 val Workout.doneSets: List<Pair<WorkoutExercise, WorkoutSet>>
     get() = exercises.flatMap { exercise -> exercise.sets.filter { it.doneAt != null }.map { exercise to it } }
+
+/** When it started. `null` for exactly noon, which a workout brought over without a time gets, as a weigh-in filled in later does. */
+val Workout.startTime: LocalTime? get() = at.toLocalTime().takeIf { it != LocalTime.NOON }
 
 /** True for a set that belongs to the one before it, so that it is never a set of its own. */
 val SetType.goesOn: Boolean get() = this == SetType.DROP || this == SetType.REST_PAUSE

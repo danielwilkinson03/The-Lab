@@ -9,6 +9,7 @@ import com.thelab.core.data.USUAL_DAYS
 import com.thelab.core.data.WORKOUT
 import com.thelab.core.data.daysThrough
 import com.thelab.core.data.doneSets
+import com.thelab.core.data.startTime
 import com.thelab.core.data.usualTime
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.usuallyAround
@@ -31,16 +32,17 @@ internal fun workoutNextSteps(navigator: Navigator, now: ZonedDateTime): NextSte
     val today = now.toLocalDate()
     val saved = rememberSaved(today) {
         val past = between(WORKOUT, today.minusDays(USUAL_DAYS), today.minusDays(1)).map { it.data }.filter { it.endedAt != null && it.doneSets.isNotEmpty() }
-        dayOf(today) to past.associate { it.day to it.at.toLocalTime() }
+        dayOf(today) to past.associate { it.day to it.startTime }
     }
     val justDone: (@Composable () -> Unit)? = if (log.failure == null) null else ({ ProblemLine() })
-    val (day, times) = saved.value ?: return NextSteps(if (saved.unreadable) emptyList() else null, justDone)
+    val (day, trained) = saved.value ?: return NextSteps(if (saved.unreadable) emptyList() else null, justDone)
     val open = { id: String ->
         // The tab goes underneath, because that is where the owner looks for the workout later.
         navigator.open(WorkoutsHome)
         navigator.openFresh(DoWorkout(id))
     }
 
+    val times = trained.mapNotNull { (day, time) -> time?.let { day to it } }.toMap()
     day.goingOn?.let { (id, _, workout) ->
         val started = if (workout.day == today) null else "Started ${workout.day.shortText(today)} and never finished."
         return NextSteps(
@@ -67,7 +69,7 @@ internal fun workoutNextSteps(navigator: Navigator, now: ZonedDateTime): NextSte
     // A program that goes in order always has a next workout, but one a day is enough.
     if (!onFixedDays && day.done.isNotEmpty()) return NextSteps(emptyList(), justDone)
     // On fixed days it is known that today is one. Otherwise, days without a workout make one less likely.
-    val days: List<LocalDate> = if (onFixedDays) emptyList() else times.keys.minOrNull()?.daysThrough(today.minusDays(1)).orEmpty()
+    val days: List<LocalDate> = if (onFixedDays) emptyList() else times.keys.minOrNull()?.daysThrough(today.minusDays(1)).orEmpty() - (trained.keys - times.keys)
     val time = usualTime(times, days, now, FIRST_GUESS, STILL_TO_DO)!!
     val step = NextStep(
         id = "workout-${next.id}",

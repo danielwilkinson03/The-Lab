@@ -3,7 +3,7 @@
 Where the app's calories and macros come from. Read this before changing food search, barcode lookup or the food database.
 
 ## What is in it
-All of it is the USDA's FoodData Central, which is public domain. It ships inside the app, so search works with no signal and nothing typed or scanned leaves the phone.
+Everything that ships is the USDA's FoodData Central, which is public domain. It is inside the app, so search works with no signal and nothing typed or scanned leaves the phone.
 
 | Shown as | USDA name | What it is |
 |---|---|---|
@@ -33,3 +33,15 @@ The USDA publishes new files each April and October. The app file grows by nothi
 2. Run `python3 food-data/build_food_database.py <a folder outside the repo>`. It downloads about 450 MB, takes a few minutes and needs only Python. It stops if a food in `everyday.json` is gone.
 3. Run `./gradlew :feature:food:testDebugUnitTest`. It searches the real database for everyday foods.
 4. Commit both files in `feature/food/src/main/assets/`.
+
+## Restaurant menus
+The owner's restaurants come from a file that the owner opens in the app (Food, Add food, Restaurants). They never go in this repo: it is public, where someone eats is private, and a chain's terms may not allow republishing its menu. The app sends nothing and looks nothing up.
+
+- Each menu is one `restaurant_menu` record, so backups include it. It stays on the phone. What is logged from it is an ordinary food entry with the restaurant as its brand.
+- Use only numbers the restaurant itself publishes. Leave out what it doesn't give: a missing number shows as unknown, never 0.
+- Search shows a restaurant's food first when the restaurant is named, and otherwise after the common foods.
+
+To add or refresh menus:
+1. In a folder outside this repo, write `restaurants.csv` and one table per restaurant. `feature/food/src/test/resources/menus/` has made-up examples. Keep each restaurant's `id` and the items' names the same as last time, so that the new menu replaces the old one and usual foods get the new numbers.
+2. Run `python3 food-data/make_menu_file.py <that folder> <file to write>`. It lists items whose calories don't match their macros. Compare those with the source.
+3. Give the owner the file. After six months the app says that a menu is old.

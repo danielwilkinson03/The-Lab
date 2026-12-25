@@ -5,6 +5,7 @@ import com.thelab.core.OnePerApp
 import com.thelab.core.data.CUSTOM_FOOD
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.RECIPE
+import com.thelab.core.data.RESTAURANT_MENU
 import com.thelab.core.data.Reader
 import com.thelab.core.data.customFoodByBarcode
 import com.thelab.core.data.withoutLeadingZeros
@@ -14,6 +15,8 @@ import com.thelab.food.custom.asFood
 import com.thelab.food.custom.ownFoods
 import com.thelab.food.library.UsdaFoods.Prefixes
 import com.thelab.food.library.UsdaFoods.Shelf
+import com.thelab.food.restaurants.MENU_PREFIX
+import com.thelab.food.restaurants.foods
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -22,6 +25,9 @@ import kotlinx.coroutines.withContext
 class FoodLibrary internal constructor(context: Context) {
     private val usda = UsdaFoods(context)
     private val store = LabStore.of(context)
+
+    /** The menus as they were at one change number. They can be long, and reading them again for every letter typed is slow. */
+    @Volatile private var menus: Pair<Long, List<Food>>? = null
 
     /** Best match first. A query that is still being typed works too. */
     suspend fun search(query: String, limit: Int = 50): List<Food> = lookUp(query, limit).foods
@@ -41,6 +47,7 @@ class FoodLibrary internal constructor(context: Context) {
         when {
             id.startsWith(CUSTOM_PREFIX) -> store.read { get(CUSTOM_FOOD, id.removePrefix(CUSTOM_PREFIX)) }?.asFood()
             id.startsWith(RECIPE_PREFIX) -> store.read { get(RECIPE, id.removePrefix(RECIPE_PREFIX)) }?.asFood()
+            id.startsWith(MENU_PREFIX) -> store.read { menuFoods() }.find { it.id == id }
             else -> number(UsdaFoods.FDC_PREFIX)?.let(usda::findFdcId) ?: number(UsdaFoods.BARCODE_PREFIX)?.let { code -> own { customFoodByBarcode("$code") }?.asFood() ?: usda.findBarcode(code) }
         }
     }
@@ -52,10 +59,20 @@ class FoodLibrary internal constructor(context: Context) {
         val words = searchWords(query)
         if (!isLongEnough(query)) return@withContext Matches(emptyList())
         val all = own { ownFoods() }.orEmpty()
+        val onMenus = own { menuFoods() }.orEmpty()
         val replaced = all.mapNotNull { it.barcode }.toSet()
         // The owner's foods come first, and stand in for the packaged food they were typed in to correct.
-        fun ownAnd(words: List<String>, usda: List<Food>) =
-            (all.matching(words.joinToString(" ")) + usda.filter { it.barcode == null || it.barcode !in replaced }).take(limit)
+        fun ownAnd(words: List<String>, usda: List<Food>): List<Food> {
+            val typed = words.joinToString(" ")
+            // A restaurant's food leads only when the restaurant was named. A search for "chicken" is mostly about chicken.
+            val (named, other) = onMenus.matching(typed).partition { food -> food.brand.orEmpty().hasWordFrom(words) }
+            // It still comes before packaged foods, because these are the places the owner goes to.
+            val (common, packaged) = usda.filter { it.barcode == null || it.barcode !in replaced }.partition { it.barcode == null }
+            val asksForBrand = usda.firstOrNull()?.barcode != null && common.isNotEmpty()
+            val rest = other.take(limit / 5)
+            val middle = if (asksForBrand) packaged + rest + common else common + rest + packaged
+            return (all.matching(typed) + named + middle).take(limit)
+        }
         val found = ownAnd(words, withAll(words, Prefixes.LAST, limit).ifEmpty { withAll(words, Prefixes.ALL, limit) })
         if (found.isNotEmpty() || words.size == 1) return@withContext Matches(found)
         // One word too many or misspelled: the longest set of results without any one of them.
@@ -70,6 +87,11 @@ class FoodLibrary internal constructor(context: Context) {
         throw e
     } catch (_: Exception) {
         null
+    }
+
+    private fun Reader.menuFoods(): List<Food> {
+        menus?.let { (at, foods) -> if (at == rev) return foods }
+        return all(RESTAURANT_MENU).flatMap { it.foods() }.also { menus = rev to it }
     }
 
     private fun withAll(words: List<String>, prefixes: Prefixes, limit: Int): List<Food> {

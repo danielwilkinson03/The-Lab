@@ -62,7 +62,7 @@ internal fun HistoryCard(saved: Saved<List<Workout>>, today: LocalDate, onClick:
 
 /** Such as "Yesterday · 52 min · 18 sets". */
 internal fun Workout.summary(today: LocalDate): String =
-    listOfNotNull(day.text(today), endedAt?.let { lengthText(at, it) }, doneText()).joinToString(" · ")
+    listOfNotNull(day.text(today), lengthText(), doneText()).joinToString(" · ")
 
 internal fun setsText(sets: Int) = if (sets == 1) "1 set" else "$sets sets"
 
