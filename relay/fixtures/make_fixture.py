@@ -442,6 +442,21 @@ for turn, days_ago in enumerate((26, 23, 20, 18, 16, 6, 4, 2)):  # with more tha
     workout(TODAY - timedelta(days=days_ago), [upper(3 if days_ago > 13 else 4), LOWER][turn % 2], "made-up-program")
 workout(TODAY - timedelta(days=1), upper(4), "made-up-program", skip=1, name="Opened by mistake")  # finished with nothing done
 workout(TODAY, upper(4), "made-up-program", finished=False, skip=0.5)
+# A whole lighter week, which the cycle of a program stands still for, and one that was ended a day early.
+LIGHTER = [("2031-03-10", "2031-03-16"), ("2031-03-31", "2031-04-05")]
+for first_day, last_day in LIGHTER:
+    save_lifting("lighter_week", f"made-up-lighter-{first_day}", {"day": first_day, "last_day": last_day})
+
+
+def plan_once(record_id, day, name, exercises, program_id=None, routine_id=None):
+    data = {"day": str(day), "name": name, "program_id": program_id, "routine_id": routine_id, "exercises": exercises}
+    return save_lifting("planned_workout", record_id, data)
+
+
+plan_once("made-up-once-old", TODAY - timedelta(days=8), "Never done", [planned("made-up-once-old-1", PLANK, [aim(secs=60)])])
+plan_once("made-up-once-trip", TODAY + timedelta(days=1), "Hotel gym", [
+    planned("made-up-once-trip-1", PULL_UP, [aim(5, 8)] * 3, superset=1, rest=60), planned("made-up-once-trip-2", PLANK, [aim(secs=45)] * 3, superset=1),
+], "made-up-program", "made-up-lower")
 workouts.sort(key=lambda w: (w[1]["day"], instant(w[1])), reverse=True)
 finished_workouts = [w for w in workouts if w[1]["ended_at"]]
 
@@ -477,8 +492,14 @@ def shown_set(s):
         seconds=s["seconds"], distance_m=s["distance_cm"] and s["distance_cm"] / 100)}
 
 
+def in_lighter_week(key):
+    return any(first_day <= key <= last_day for first_day, last_day in LIGHTER)
+
+
 def shown_workout(workout_id, w):
     result = {"id": workout_id, "date": w["day"], "name": w["name"], "started_at": w["at"], "program_id": w["program_id"], "routine_id": w["routine_id"], "exercises": []}
+    if in_lighter_week(w["day"]):
+        result["in_lighter_week"] = True
     result.update({"ended_at": w["ended_at"]} if w["ended_at"] else {"still_going_on": True})
     for e in w["exercises"]:
         left = sum(s["done_at"] is None for s in e["sets"])
@@ -559,7 +580,8 @@ def shown_program(version, p, **cycle):
             for e in r["exercises"]]} for r in p["routines"]]}
 
 
-last_done = next(w for _, w in finished_workouts if w["program_id"] == "made-up-program" and any(s["done_at"] for e in w["exercises"] for s in e["sets"]))
+# Both lighter weeks are over, so the program goes on after the last workout outside of them.
+last_done = next(w for _, w in finished_workouts if not in_lighter_week(w["day"]) and w["program_id"] == "made-up-program" and any(s["done_at"] for e in w["exercises"] for s in e["sets"]))
 next_up = {"made-up-upper": LOWER, "made-up-lower": LINE["routines"][0]}[last_done["routine_id"]]
 expected["last_rev"] = rev
 expected["answers"]["get_overview"]["lifting"] = {
@@ -571,6 +593,9 @@ expected["answers"]["get_exercise_history"] = {e: history(e) for e in EXERCISES}
 expected["answers"]["get_weekly_sets"] = {"weeks": lifting_weeks("2031-02-20", str(TODAY))}
 expected["answers"]["get_programs"] = {
     "unit": "lb", "following": {"program_id": "made-up-program", "name": "Upper lower"}, "next_up": [{"id": next_up["id"], "name": next_up["name"]}],
+    "one_time_workouts": [{"id": "made-up-once-trip", "day": str(TODAY + timedelta(days=1)), "name": "Hotel gym", "instead_of_routine": "made-up-lower", "exercises": [
+        {"exercise_id": PULL_UP, "name": "Pull-up", "superset": 1, "rest_seconds": 60, "sets": [{"count": 3, "reps_min": 5, "reps_max": 8}]},
+        {"exercise_id": PLANK, "name": "Long plank", "superset": 1, "sets": [{"count": 3, "seconds": 45}]}]}],
     "program": shown_program(line_version, LINE),
     "other_programs": [{"program_id": "made-up-program-fixed", "version": fixed_version, "name": "Two-week block"},
                        {"program_id": "made-up-program-away", "version": away_version, "name": "Old plan", "put_away": True}],
@@ -579,8 +604,9 @@ expected["answers"]["get_programs"] = {
     "gyms": [{"id": "made-up-gym", "name": "Made-up gym", "unit": "lb", "bars": [{"name": "Bar", "equipment": "barbell", "weight": 45}],
               "plates": [{"weight": 45}, {"weight": 25, "pairs": 2}, {"weight": 5, "pairs": 1}], "dumbbells": [25, 50],
               "machines": [{"exercise_id": FLY, "name": "Made-up ring fly", "empty_weight": 0, "plates_on": "one end"}]}]}
-# The Monday that starts the cycle is in the week of Sunday 23 February, six weeks before today's.
-expected["answers"]["get_programs_fixed"] = {"program": shown_program(fixed_version, FIXED, cycle_weeks=2, week_now=1)}
+# The Monday that starts the cycle is in the week of Sunday 23 February, six weeks before today's. It stood still for
+# the whole lighter week, so five weeks count.
+expected["answers"]["get_programs_fixed"] = {"program": shown_program(fixed_version, FIXED, cycle_weeks=2, week_now=2)}
 
 
 

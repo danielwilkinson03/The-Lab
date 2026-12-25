@@ -29,6 +29,8 @@ import com.thelab.workouts.WorkoutsFeature
 import com.thelab.workouts.history.ESTIMATED_MAX_PART
 import com.thelab.workouts.history.WEEKLY_SETS_PART
 import com.thelab.workouts.library.label
+import com.thelab.workouts.setgoals.SET_GOALS_PART
+import com.thelab.workouts.setgoals.summary
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -43,6 +45,7 @@ internal class Shown(visibility: FeatureVisibility) {
     val weight = visibility.isShown(WeightFeature.id)
     val workouts = visibility.isShown(WorkoutsFeature.id)
     val weeklySets = visibility.isShown(WEEKLY_SETS_PART.id)
+    val setGoals = visibility.isShown(SET_GOALS_PART.id)
     val estimatedMax = visibility.isShown(ESTIMATED_MAX_PART.id)
     val habits = visibility.isShown(HabitsFeature.id)
     val strength = visibility.isShown(HabitsFeature.STRENGTH.id)
@@ -102,6 +105,10 @@ internal fun WeekLifting.facts(estimatedMaxShown: Boolean): List<Fact> = listOfN
 /** Such as "Chest 12, Lats 10", most first. */
 internal fun WeekLifting.perMuscle(): String? = muscles.filterValues { it.main > 0 }.entries.sortedByDescending { it.value.main }
     .joinToString(", ") { (muscle, sets) -> "${muscle.label} ${sets.main}" }.ifEmpty { null }
+
+/** What was short of the owner's goals for weekly sets, or over them. A week without workouts gets no list of everything it missed. */
+internal fun WeekReview.setGoals(shown: Shown): String? =
+    if (shown.setGoals && lifting.workouts > 0) lifting.goals.summary(going = through < from.plusDays(6)) else null
 
 internal fun HabitWeek.fact(): Fact = Fact(
     habit.name,
@@ -183,7 +190,7 @@ private fun numbers(review: WeekReview, today: LocalDate, shown: Shown): List<St
         section("Weight", *weight.facts(review.unit, today).map { it.text }.toTypedArray(), weight.plan(review.unit)?.takeIf { shown.targets })
     }
     if (shown.workouts) review.lifting.let { lifting ->
-        section("Lifting", *lifting.facts(shown.estimatedMax).map { it.text }.toTypedArray(), lifting.perMuscle()?.takeIf { shown.weeklySets }?.let { "Sets for each main muscle: $it" })
+        section("Lifting", *lifting.facts(shown.estimatedMax).map { it.text }.toTypedArray(), lifting.perMuscle()?.takeIf { shown.weeklySets }?.let { "Sets for each main muscle: $it" }, *review.setGoals(shown)?.lines().orEmpty().toTypedArray())
     }
     if (shown.habits && review.habits.isNotEmpty()) {
         section("Habits", *review.habits.map { week -> listOfNotNull(week.fact().run { "${label.asName(100)}: $value" }, week.note(shown.strength)).joinToString(" · ") }.toTypedArray())

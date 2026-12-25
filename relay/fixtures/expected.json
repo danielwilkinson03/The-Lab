@@ -1,7 +1,7 @@
 {
  "now": "2031-04-05T22:30:00Z",
  "phone_time": "2031-04-06T00:30:00+02:00",
- "last_rev": 320,
+ "last_rev": 324,
  "answers": {
   "get_overview": {
    "today": "2031-04-06",
@@ -103,7 +103,7 @@
    "lifting": {
     "program": "Upper lower",
     "next_up": [
-     "Upper"
+     "Lower"
     ],
     "last_workout": {
      "date": "2031-04-05",
@@ -2048,6 +2048,7 @@
        "sets_not_done": 4
       }
      ],
+     "in_lighter_week": true,
      "ended_at": "2031-04-05T17:59:00+02:00"
     },
     {
@@ -2131,6 +2132,7 @@
        ]
       }
      ],
+     "in_lighter_week": true,
      "ended_at": "2031-04-04T17:59:00+02:00"
     },
     {
@@ -2250,6 +2252,7 @@
        ]
       }
      ],
+     "in_lighter_week": true,
      "ended_at": "2031-04-02T17:59:00+02:00"
     },
     {
@@ -2328,6 +2331,7 @@
        "sets_not_done": 1
       }
      ],
+     "in_lighter_week": true,
      "ended_at": "2031-03-31T17:59:00+02:00"
     },
     {
@@ -2718,6 +2722,7 @@
        "sets_not_done": 1
       }
      ],
+     "in_lighter_week": true,
      "ended_at": "2031-03-14T17:59:00+01:00"
     },
     {
@@ -2833,6 +2838,7 @@
        ]
       }
      ],
+     "in_lighter_week": true,
      "ended_at": "2031-03-11T17:59:00+01:00"
     },
     {
@@ -4070,8 +4076,42 @@
    },
    "next_up": [
     {
-     "id": "made-up-upper",
-     "name": "Upper"
+     "id": "made-up-lower",
+     "name": "Lower"
+    }
+   ],
+   "one_time_workouts": [
+    {
+     "id": "made-up-once-trip",
+     "day": "2031-04-07",
+     "name": "Hotel gym",
+     "instead_of_routine": "made-up-lower",
+     "exercises": [
+      {
+       "exercise_id": "std-pull-up",
+       "name": "Pull-up",
+       "superset": 1,
+       "rest_seconds": 60,
+       "sets": [
+        {
+         "count": 3,
+         "reps_min": 5,
+         "reps_max": 8
+        }
+       ]
+      },
+      {
+       "exercise_id": "std-plank",
+       "name": "Long plank",
+       "superset": 1,
+       "sets": [
+        {
+         "count": 3,
+         "seconds": 45
+        }
+       ]
+      }
+     ]
     }
    ],
    "program": {
@@ -4280,7 +4320,7 @@
     "changed_on": "2031-02-20",
     "order": "weekdays",
     "cycle_weeks": 2,
-    "week_now": 1,
+    "week_now": 2,
     "routines": [
      {
       "id": "made-up-fixed-heavy",
@@ -4348,7 +4388,7 @@
    "habits": [
     {
      "id": "made-up-weigh-in",
-     "version": 321,
+     "version": 325,
      "name": "Weigh in",
      "schedule": {
       "weekdays": [
@@ -4423,7 +4463,7 @@
     },
     {
      "id": "made-up-stretch",
-     "version": 322,
+     "version": 326,
      "name": "Stretch",
      "schedule": {
       "weekdays": [
@@ -4511,7 +4551,7 @@
     },
     {
      "id": "made-up-read",
-     "version": 330,
+     "version": 334,
      "name": "Read 10 pages",
      "schedule": {
       "weekdays": null,
@@ -4580,7 +4620,7 @@
     },
     {
      "id": "made-up-shower",
-     "version": 328,
+     "version": 332,
      "name": "Cold shower",
      "schedule": {
       "weekdays": [
@@ -4648,7 +4688,7 @@
     },
     {
      "id": "made-up-protein",
-     "version": 325,
+     "version": 329,
      "name": "Hit protein",
      "schedule": {
       "weekdays": [
@@ -4735,7 +4775,7 @@
     },
     {
      "id": "made-up-log",
-     "version": 326,
+     "version": 330,
      "name": "Log food",
      "schedule": {
       "weekdays": null,
@@ -4810,7 +4850,7 @@
     },
     {
      "id": "made-up-water",
-     "version": 331,
+     "version": 335,
      "name": "Drink water",
      "schedule": {
       "weekdays": [
@@ -4931,7 +4971,7 @@
     },
     {
      "id": "made-up-prep",
-     "version": 332,
+     "version": 336,
      "name": "Meal prep",
      "schedule": {
       "weekdays": [
@@ -4970,5 +5010,5 @@
    ]
   }
  },
- "last_habit_rev": 419
+ "last_habit_rev": 423
 }

@@ -14,7 +14,9 @@ import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSwitchRow
 import com.thelab.core.ui.rememberNotificationPermission
+import com.thelab.food.BarcodeScan
 import com.thelab.food.FoodFeature
+import com.thelab.food.ScanTileCard
 import com.thelab.food.today.FoodWidgetCard
 import com.thelab.habits.HabitWidgetCard
 import com.thelab.habits.HabitsFeature
@@ -49,7 +51,7 @@ fun SettingsScreen(features: List<LabFeature>, navigator: Navigator) {
                 }
             }
             val notifications = rememberNotificationPermission()
-            for (part in listOf(WEEKLY_REVIEW_PART, WEEK_READY_PART, ASK_CLAUDE_PART)) {
+            for (part in listOf(WEEKLY_REVIEW_PART, WEEK_READY_PART, ASK_CLAUDE_PART, SHORTCUTS_PART)) {
                 val inside = part == WEEK_READY_PART
                 if (inside && !visibility.isShown(WEEKLY_REVIEW_PART.id)) continue
                 LabSwitchRow(
@@ -64,6 +66,9 @@ fun SettingsScreen(features: List<LabFeature>, navigator: Navigator) {
                 )
             }
         }
+        LabCard(title = "Automatic changes", onClick = { navigator.open(Automatic) }) {
+            LabHint("Choose what the app may change by itself, and undo what it changed.")
+        }
         UnitsCard()
         LabCard(title = "Claude connection", onClick = { navigator.open(ClaudeConnection) }) {
             LabHint("Let Claude read your numbers, and choose which ones.")
@@ -71,6 +76,7 @@ fun SettingsScreen(features: List<LabFeature>, navigator: Navigator) {
         BackupCard()
         if (LocalFeatureVisibility.current.isShown(FoodFeature.id)) FoodWidgetCard()
         if (LocalFeatureVisibility.current.isShown(HabitsFeature.id)) HabitWidgetCard()
+        if (LocalFeatureVisibility.current.isShown(FoodFeature.id) && LocalFeatureVisibility.current.isShown(BarcodeScan.id)) ScanTileCard()
         LabHint("Version ${BuildConfig.VERSION_NAME}")
     }
 }

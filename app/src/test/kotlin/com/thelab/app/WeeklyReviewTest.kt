@@ -30,6 +30,7 @@ import com.thelab.core.data.Muscle
 import com.thelab.core.data.Nutrients
 import com.thelab.core.data.PREFERENCES
 import com.thelab.core.data.Preferences
+import com.thelab.core.data.SetGoal
 import com.thelab.core.data.SetType
 import com.thelab.core.data.TARGETS
 import com.thelab.core.data.Targets
@@ -43,6 +44,7 @@ import com.thelab.core.data.Workout
 import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.WorkoutSet
 import com.thelab.core.data.saveHabit
+import com.thelab.core.data.saveSetGoals
 import com.thelab.core.data.setHabitAmount
 import com.thelab.core.data.setHabitDone
 import com.thelab.core.data.weekStart
@@ -84,6 +86,7 @@ class WeeklyReviewTest {
             for (n in 0L..34L) if (n % 7 != 5L) add(WEIGH_IN, WeighIn(start.minusDays(28).plusDays(n), start.minusDays(28).plusDays(n).at(7), 81_000 + 30 * n))
             for (n in 0L..4L) add(FOOD_ENTRY, FoodEntry(start.plusDays(n), start.plusDays(n).at(12), "Made-up day", null, "made_up", 1.0, "day", null, Nutrients(2_600_000 + 50_000 * n, 168_000 + 4_000 * n, 300_000, 78_000, null)))
             for ((n, kg) in listOf(1L to 80_000L, 3L to 82_500L)) add(WORKOUT, pressing(start.plusDays(n), kg))
+            saveSetGoals(listOf(SetGoal(listOf(Muscle.CHEST), 8), SetGoal(listOf(Muscle.SIDE_DELTS), 4)), null, start.minusDays(28))
             saveHabit(Habit(start.minusDays(14), "made-up-stretch", "Stretch", DayOfWeek.entries.toList(), null))
             saveHabit(Habit(start.minusDays(14), "made-up-read", "Read 10 pages before going to bed", null, 3))
             saveHabit(Habit(start.minusDays(14), "made-up-water", "Water", DayOfWeek.entries.toList(), null, goal = HabitGoal(8, "glasses")))
@@ -126,6 +129,7 @@ class WeeklyReviewTest {
         app.onNodeWithText("6 of 7 days").assertExists()
         app.onNodeWithText("5 of 7 days").assertExists()
         app.onNodeWithText("3 of 3 times").assertExists()
+        app.onNodeWithText("Short of your goal: Chest 6 of 8, Side delts 0 of 4").assertExists()
         app.onNodeWithText("2 of 7 days").assertExists()
         app.onNode(hasText("22 glasses in all", substring = true)).assertExists()
         app.onNodeWithText("Week after").assertIsEnabled().performClick()
@@ -134,6 +138,7 @@ class WeeklyReviewTest {
         app.onNode(isRoot()).saveScreenshot("weekly-review-this-week")
         repeat(2) { app.onNodeWithText("Week before").performClick(); app.waitForIdle() }
         waitFor("Nothing logged.")
+        app.onNodeWithText("Short of your goal", substring = true).assertDoesNotExist()
     }
 
     @Test
@@ -153,7 +158,7 @@ class WeeklyReviewTest {
         app.onNodeWithContentDescription("Ask Claude").performClick()
         waitFor("This is everything that gets shared")
         app.onNode(isRoot()).saveScreenshot("weekly-review-ask-claude")
-        for (part in listOf("Daily average of the 5 days", "Workouts: 2", "Weigh-ins: 6 of 7 days", "Stretch", "5 of 7 days")) {
+        for (part in listOf("Daily average of the 5 days", "Workouts: 2", "Short of your goal: Chest 6 of 8", "Weigh-ins: 6 of 7 days", "Stretch", "5 of 7 days")) {
             app.onNode(hasText(part, substring = true) and hasText("My week from", substring = true)).assertExists()
         }
     }
@@ -202,9 +207,11 @@ class WeeklyReviewTest {
     fun hiddenTabsAreLeftOutAndSoIsTheReviewItself() {
         fill()
         fun flip(switch: String) = app.onNode(hasText(switch) and isToggleable()).performScrollTo().performClick()
+        // The switches are longer than the screen, so the arrow has scrolled away.
+        fun leaveSettings() = app.onNodeWithContentDescription("Back").performScrollTo().performClick()
         app.onNodeWithContentDescription("Settings").performClick()
         flip("Workouts")
-        app.onNodeWithContentDescription("Back").performClick()
+        leaveSettings()
         waitFor("Food on 5 days")
         app.onNode(hasText("workouts", substring = true)).assertDoesNotExist()
         app.onNode(hasText("Weekly review") and hasClickAction()).performScrollTo().performClick()
@@ -220,7 +227,7 @@ class WeeklyReviewTest {
         app.onNode(isRoot()).saveScreenshot("settings-week-ready")
         flip("Weekly review")
         app.onNodeWithText("Tell me when my week is ready").assertDoesNotExist()
-        app.onNodeWithContentDescription("Back").performScrollTo().performClick()
+        leaveSettings()
         app.onNodeWithText("Weekly review").assertDoesNotExist()
     }
 

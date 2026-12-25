@@ -29,6 +29,7 @@ import com.thelab.core.data.Reader
 import com.thelab.core.data.TARGETS
 import com.thelab.core.data.TargetCheck
 import com.thelab.core.data.Targets
+import com.thelab.core.data.WEEKLY_TARGETS
 import com.thelab.core.data.WEIGHT_TREND_DAY
 import com.thelab.core.data.WEIGH_IN
 import com.thelab.core.data.burned
@@ -36,8 +37,10 @@ import com.thelab.core.data.cancelPhase
 import com.thelab.core.data.checkTargets
 import com.thelab.core.data.dayTargets
 import com.thelab.core.data.differByDay
+import com.thelab.core.data.doWhenAsked
 import com.thelab.core.data.preferences
 import com.thelab.core.data.trendWeight
+import com.thelab.core.isShown
 import com.thelab.core.ui.AskClaudeButton
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
@@ -49,6 +52,7 @@ import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.OffsetDateTime
 
 internal data class TargetsPage(
     val preferences: Preferences,
@@ -123,11 +127,13 @@ internal fun TargetsScreen(navigator: Navigator) {
             }
         } else {
             PhaseCard(page.goal, page.weightG, page.preferences, today)
+            if (isShown(SEASON_PART)) SeasonCard(navigator)
         }
         CheckCard(page, today, save)
-        if (page.targets != null) TodaysTargetsCard(page.targets, page.now, today, save, onEdit = { navigator.open(EditTargets()) })
+        if (page.targets != null) TodaysTargetsCard(page.targets, page.now, today, save, navigator)
         BurnedCard(page.burned, page.preferences, today)
-        for ((goal, targets) in page.planned) {
+        // The planner shows these too, with more about each.
+        if (page.goal == null || !isShown(SEASON_PART)) for ((goal, targets) in page.planned) {
             LabCard(title = "${goal.phase.label} from ${goal.effectiveFrom.text(today)}") {
                 LabHint("Planned: ${goal.paceText(page.preferences.weightUnit)}")
                 if (targets != null) {
@@ -154,7 +160,7 @@ private fun PhaseCard(goal: Goal, weightG: Long?, preferences: Preferences, toda
 @Composable
 private fun CheckCard(page: TargetsPage, today: LocalDate, save: Save) {
     when (val check = page.check) {
-        TargetCheck.NotSetUp -> Unit
+        TargetCheck.NotSetUp, TargetCheck.Off -> Unit
         is TargetCheck.Update -> LabCard(title = "This week's update") {
             val old = check.old.everyDay
             val new = check.new.everyDay
@@ -169,8 +175,11 @@ private fun CheckCard(page: TargetsPage, today: LocalDate, save: Save) {
                     save {
                         // A second tap, or a change made elsewhere since, must not save it again.
                         // And the day is asked again, in case midnight has passed since the screen opened.
-                        val now = LocalDate.now()
-                        if (inForce(TARGETS, now)?.data == check.old) addVersion(TARGETS, check.new.copy(effectiveFrom = now))
+                        val now = OffsetDateTime.now()
+                        doWhenAsked(WEEKLY_TARGETS, check.title(), check.reason(), now) {
+                            val day = now.toLocalDate()
+                            if (inForce(TARGETS, day)?.data == check.old) addVersion(TARGETS, check.new.copy(effectiveFrom = day))
+                        }
                     }
                 },
                 enabled = !save.busy,
@@ -186,13 +195,19 @@ private fun CheckCard(page: TargetsPage, today: LocalDate, save: Save) {
 }
 
 @Composable
-private fun TodaysTargetsCard(targets: Targets, now: DayTargets?, today: LocalDate, save: Save, onEdit: () -> Unit) {
+private fun TodaysTargetsCard(targets: Targets, now: DayTargets?, today: LocalDate, save: Save, navigator: Navigator) {
     LabCard(title = "Daily targets") {
         now?.type?.let { LabHint(it.explained(isToday = true)) }
         TargetNumbers(now?.nutrients ?: targets.everyDay)
         targets.extras().forEach { LabHint(it) }
         LabHint("Since ${targets.effectiveFrom.text(today)}")
-        LabSecondaryButton("Change by hand", onClick = onEdit, modifier = Modifier.padding(top = 8.dp))
+        val daysShown = isShown(DAY_TARGETS_PART)
+        LabSecondaryButton(
+            "Change by hand",
+            onClick = { navigator.open(if (targets.differByDay && daysShown) EditDayTargets else EditTargets()) },
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        if (!targets.differByDay && daysShown) LabSecondaryButton("Set training and rest days", onClick = { navigator.open(EditDayTargets) })
         if (targets.differByDay) {
             LabSecondaryButton(
                 "Use ${targets.everyDay.energyCal?.let(::kcal) ?: "the same"} every day",

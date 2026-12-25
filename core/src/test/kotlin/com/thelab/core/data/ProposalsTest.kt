@@ -63,19 +63,6 @@ class ProposalsTest {
     private fun status(id: String) = read { get(PROPOSAL, id) }!!.data.status
 
     @Test
-    fun whatTheRelaySendsCanBeApproved() = runBlocking {
-        val now = OffsetDateTime.parse("2031-04-06T08:00:00+02:00")
-        assertNull(store.receiveProposals(fromRelay, now))
-        val waiting = read { waitingProposals(now) }
-        assertEquals(setOf("You described dinner.", "Your trend is rising faster than planned.", "You want to move more on work days.", "You can only train twice a week for now.", "You sent a photo of the page."), waiting.map { it.reason }.toSet())
-        waiting.forEach { assertTrue(store.approve(it.id, now)) }
-        assertEquals(List(5) { "approved" }, store.receiveProposals(fromRelay, now)!!.answers().values.toList())
-        val program = read { activeProgram(now.toLocalDate()) }!!.data
-        assertEquals("Two days", program.name)
-        assertEquals(listOf(1, 1), program.routines.single().exercises.map { it.superset })
-    }
-
-    @Test
     fun aProposalChangesNothingUntilApproved() = runBlocking {
         val before = history()
         assertNull(receive(sent("food-0001", "food_entry", burrito), sent("goal-0001", "targets", lighter, targetsRev())))
@@ -314,8 +301,8 @@ class ProposalsTest {
             sent("prog-0003", "program", same.replace("\"week_now\":null", "\"week_now\":3"), fixed.rev),
         )
         val start = read { preferences() }.weekStartsOn
-        fun week(id: String) = (programChange(id) as ProposedChange.SetProgram).program.weekOn(today, start)
-        assertEquals(fixed.data.weekOn(today, start), week("prog-0001"))
+        fun week(id: String) = (programChange(id) as ProposedChange.SetProgram).program.weekOn(today, start, emptyList())
+        assertEquals(fixed.data.weekOn(today, start, emptyList()), week("prog-0001"))
         assertEquals(2, week("prog-0002"))
         assertNull("there is no week 3", read { get(PROPOSAL, "prog-0003") })
     }

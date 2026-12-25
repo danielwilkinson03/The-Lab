@@ -1,5 +1,6 @@
 package com.thelab.core.data
 
+import android.content.ContextWrapper
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -14,6 +15,7 @@ import kotlinx.serialization.json.buildJsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -54,6 +56,16 @@ class LabStoreTest {
         }
         screen.join()
         assertEquals(1, store.watch { all(FOOD_ENTRY).size }.first())
+    }
+
+    @Test
+    fun anAppKeepsItsStoreWhenAnotherAppAsksForOne() {
+        val other = object : ContextWrapper(app) {
+            override fun getApplicationContext() = this
+        }
+        val first = LabStore.of(app)
+        LabStore.of(other)
+        assertSame(first, LabStore.of(app))
     }
 
     @Test
