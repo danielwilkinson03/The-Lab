@@ -1,6 +1,9 @@
-/home/runner/work/The-Lab/The-Lab/feature/food/src/main/kotlin/com/thelab/food/log/AddFoodScreen.kt:62: Warning: Creating a MutableState object with a mutable collection type [MutableCollectionMutableState from androidx.compose.runtime]
+/home/runner/work/The-Lab/The-Lab/feature/food/src/main/kotlin/com/thelab/food/log/AddFoodScreen.kt:64: Warning: Creating a MutableState object with a mutable collection type [MutableCollectionMutableState from androidx.compose.runtime]
     var added by rememberSaveable { mutableStateOf(hashMapOf<String, ArrayList<String>>()) }
                                     ~~~~~~~~~~~~~~
+/home/runner/work/The-Lab/The-Lab/feature/food/src/main/kotlin/com/thelab/food/plan/PlanCards.kt:110: Warning: Creating a MutableState object with a mutable collection type [MutableCollectionMutableState from androidx.compose.runtime]
+    var chosen by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
+                                     ~~~~~~~~~~~~~~
 
    Explanation for issues of type "MutableCollectionMutableState":
    Writes to mutable collections inside a MutableState will not cause a
@@ -10,6 +13,25 @@
    can use an snapshot-backed collection such as SnapshotStateList or
    SnapshotStateMap which will correctly cause a recomposition when their
    contents are modified.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.runtime
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+/home/runner/work/The-Lab/The-Lab/feature/food/src/main/kotlin/com/thelab/food/targets/EditDayTargetsScreen.kt:125: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var picked by rememberSaveable { mutableStateOf(0) }
+                                     ~~~~~~~~~~~~~~
+
+   Explanation for issues of type "AutoboxingStateCreation":
+   Calling mutableStateOf<T>() when T is either backed by a primitive type on
+   the JVM or is a value class results in a state implementation that requires
+   all state values to be boxed. This usually causes an additional allocation
+   for each state write, and adds some additional work to auto-unbox values
+   when reading the value of the state. Instead, prefer to use a specialized
+   primitive state implementation for Int, Long, Float, and Double when the
+   state does not need to track null values and does not override the default
+   SnapshotMutationPolicy. See mutableIntStateOf(), mutableLongStateOf(),
+   mutableFloatStateOf(), and mutableDoubleStateOf() for more information.
 
    Vendor: Jetpack Compose
    Identifier: androidx.compose.runtime
@@ -46,4 +68,4 @@
    performance if you pre-mix the background with your drawable and use that
    resulting image or color as a custom theme background instead.
 
-0 errors, 4 warnings
+0 errors, 5 warnings, 1 hint

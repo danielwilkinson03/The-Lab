@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.custom.AsFoodTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-25T07:55:53.269Z" hostname="runnervmdxvd2" time="0.064">
+<testsuite name="com.thelab.food.custom.AsFoodTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-25T11:19:10.758Z" hostname="runnervmdxvd2" time="0.05">
   <properties/>
-  <testcase name="anIngredientsAmountCanChangeWithoutItsFoodOrRoundingTwice" classname="com.thelab.food.custom.AsFoodTest" time="0.034"/>
-  <testcase name="aRecipeIsLoggedByItsCookedWeight" classname="com.thelab.food.custom.AsFoodTest" time="0.001"/>
-  <testcase name="aFoodWithoutAWeightIsOnlyMeasuredInServings" classname="com.thelab.food.custom.AsFoodTest" time="0.006"/>
+  <testcase name="anIngredientsAmountCanChangeWithoutItsFoodOrRoundingTwice" classname="com.thelab.food.custom.AsFoodTest" time="0.033"/>
+  <testcase name="aRecipeIsLoggedByItsCookedWeight" classname="com.thelab.food.custom.AsFoodTest" time="0.006"/>
+  <testcase name="aFoodWithoutAWeightIsOnlyMeasuredInServings" classname="com.thelab.food.custom.AsFoodTest" time="0.001"/>
+  <testcase name="anIngredientFromClaudeStaysMarkedAsClaudes" classname="com.thelab.food.custom.AsFoodTest" time="0.001"/>
   <testcase name="aCorrectedLabelStartsFromOneServingInLabelNumbers" classname="com.thelab.food.custom.AsFoodTest" time="0.001"/>
   <testcase name="aDrinkIsMeasuredInMilliliters" classname="com.thelab.food.custom.AsFoodTest" time="0.0"/>
-  <testcase name="aServingIsTheSameWithAndWithoutACookedWeight" classname="com.thelab.food.custom.AsFoodTest" time="0.017"/>
+  <testcase name="aServingIsTheSameWithAndWithoutACookedWeight" classname="com.thelab.food.custom.AsFoodTest" time="0.003"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
