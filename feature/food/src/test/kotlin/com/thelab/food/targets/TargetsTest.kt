@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -26,6 +27,7 @@ import com.thelab.core.data.Nutrients
 import com.thelab.core.data.PREFERENCES
 import com.thelab.core.data.Preferences
 import com.thelab.core.data.TARGETS
+import com.thelab.core.data.TargetCheck
 import com.thelab.core.data.Targets
 import com.thelab.core.data.WEIGH_IN
 import com.thelab.core.data.WeekStart
@@ -33,6 +35,7 @@ import com.thelab.core.data.WeighIn
 import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.nutrientsFor
 import com.thelab.core.ui.LabTheme
+import com.thelab.core.ui.inFull
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
 import kotlinx.coroutines.runBlocking
@@ -256,6 +259,41 @@ class TargetsTest {
         compose.onNodeWithText("Weeks with too little data").performScrollTo()
         picture("targets-too-little-data")
         compose.onNodeWithText("Use from today").assertDoesNotExist()
+    }
+
+    @Test
+    fun askClaudeSharesTheNumbersOnThePage() {
+        fillWeeks()
+        show()
+        waitFor("You burn about")
+        compose.onNodeWithContentDescription("Ask Claude").performClick()
+        waitFor("This is everything that gets shared.")
+        compose.onNode(isDialog()).saveScreenshot("targets-ask-claude")
+        val page = runBlocking { store.read { targetsPage(today) } }
+        val text = askAbout(page, today)!!
+        compose.onNodeWithText(text).assertExists()
+        compose.onNodeWithText("Cancel").performClick()
+        val update = (page.check as TargetCheck.Update).new.everyDay
+        for (shown in listOf("2,750 kcal", bulkTargets.everyDay.macros(), update.macros(), kcal(update.energyCal!!), "Goal weight 185.2 lb, in about", "You burn about", "Over the last 28 days")) {
+            assertTrue(shown, compose.onAllNodes(hasText(shown, substring = true)).fetchSemanticsNodes().isNotEmpty())
+            assertTrue("$shown in: $text", shown in text)
+        }
+        assertTrue("haven't accepted" in text)
+        assertEquals("asking changes nothing", listOf(bulkTargets), targets())
+    }
+
+    @Test
+    fun askClaudeSaysHowOldTheWeightIs() {
+        val day = today.minusDays(60)
+        runBlocking {
+            store.edit {
+                addVersion(GOAL, bulk)
+                addVersion(TARGETS, bulkTargets)
+                add(WEIGH_IN, WeighIn(day, day.atTime(7, 0).atZone(ZoneId.systemDefault()).toOffsetDateTime(), 80_000))
+            }
+        }
+        val text = askAbout(runBlocking { store.read { targetsPage(today) } }, today)!!
+        assertTrue(text, "from weigh-ins up to ${day.inFull()}" in text)
     }
 
     @Test

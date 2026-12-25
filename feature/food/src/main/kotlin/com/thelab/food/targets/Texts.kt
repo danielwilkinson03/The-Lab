@@ -5,9 +5,13 @@ import com.thelab.core.data.Goal
 import com.thelab.core.data.LoggedWeek
 import com.thelab.core.data.Nutrient
 import com.thelab.core.data.Nutrients
+import com.thelab.core.data.TargetCheck
+import com.thelab.core.data.Targets
 import com.thelab.core.data.WeightUnit
+import com.thelab.core.data.isReached
 import com.thelab.core.data.shown
 import com.thelab.core.data.shownPace
+import com.thelab.core.data.weeksLeft
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
@@ -46,6 +50,41 @@ internal fun Goal.paceText(unit: WeightUnit): String {
     return if (pace.signum() == 0) "hold your weight" else if (pace.signum() > 0) "gain $size" else "lose $size"
 }
 
+/** The goal weight, and how far off it is. `null` when there is none. */
+internal fun Goal.goalWeightText(weightG: Long?, unit: WeightUnit): String? {
+    val goalWeight = unit.text(goalWeightG ?: return null)
+    val weeks = weightG?.let(::weeksLeft)
+    return when {
+        weightG != null && isReached(weightG) -> "You've reached your goal weight of $goalWeight. Change phase whenever you like."
+        weeks != null -> "Goal weight $goalWeight, in about ${if (weeks == 1L) "1 week" else "$weeks weeks"} at this pace"
+        else -> "Goal weight $goalWeight"
+    }
+}
+
+/** Such as "2,750 kcal, 160 g protein, 330 g carbs, 80 g fat". */
+internal fun Nutrients.text() = listOfNotNull(energyCal?.let(::kcal), macros().ifEmpty { null }).joinToString(", ")
+
+/** Fiber, and separate targets for training and rest days, for those who have them. */
+internal fun Targets.extras(): List<String> = listOfNotNull(
+    everyDay.fiberMg?.let { "${Nutrient.FIBER.grams(it)} fiber" },
+    trainingDay?.let { "Training days: ${it.text()}" },
+    restDay?.let { "Rest days: ${it.text()}" },
+)
+
+/** Why the weekly update suggests these targets. */
+internal fun TargetCheck.Update.reason(): String {
+    val difference = weeklyChangeG * CAL_PER_WEEKLY_GRAM
+    return "You burn about ${kcal(burned.perDayCal)} a day. " + when {
+        atLeast -> "Your pace would need less than ${kcal(new.everyDay.energyCal!!)}, which is as low as the app goes. Consider a slower cut."
+        difference == 0L -> "Eating the same holds your weight."
+        difference > 0 -> "Your pace needs about ${kcal(difference)} a day more than that."
+        else -> "Your pace needs about ${kcal(-difference)} a day less than that."
+    }
+}
+
+internal const val ON_TRACK = "Your targets still fit. Nothing to change."
+internal const val TOO_LITTLE_DATA = "There's too little logged to judge your targets, so they stay as they are."
+
 /** Such as "Apr 4", or "Apr 4, 2030" in another year. */
 internal fun LocalDate.text(today: LocalDate): String = when {
     this == today -> "today"
@@ -65,6 +104,19 @@ internal fun Burned.reason(unit: WeightUnit): String {
     val worth = if (unit == WeightUnit.LB) "A pound is worth about 3,500 kcal." else "A kilogram is worth about 7,700 kcal."
     return "Over the last $days days you ate about ${kcal(eatenPerDayCal)} a day and $moved. $worth"
 }
+
+/** Such as "About 2,600 kcal a day". */
+internal fun Burned.text() = "About ${kcal(perDayCal)} a day"
+
+/** What the estimate rests on, and how sure it is. */
+internal fun Burned.explained(unit: WeightUnit): List<String> = listOfNotNull(
+    "${reason(unit)} This is an estimate, and can be off by 100 kcal or more.",
+    when (daysLeftOut) {
+        0 -> null
+        1 -> "1 day without a full food log was taken as average."
+        else -> "$daysLeftOut days without a full food log were taken as average."
+    },
+)
 
 /** Such as "Mar 2 to Mar 8: food on 4 of 7 days, 2 weigh-ins". */
 internal fun LoggedWeek.text(today: LocalDate): String {
