@@ -74,5 +74,6 @@ internal fun askAbout(log: DayLog, today: LocalDate, targetsShown: Boolean): Str
 internal fun FoodEntry.lineIn(day: LocalDate): String {
     val nextDay = if (at.toLocalDate() > day) ", after midnight" else ""
     val what = listOfNotNull(name.asName(100), brand?.asName(60), amountText?.asName(60)).filter { it.isNotEmpty() }.joinToString(", ")
-    return "- ${hourName(at.hour)}$nextDay: $what: ${nutrients.kcalText()}, ${nutrients.macroText()}"
+    val estimate = if (isClaudesEstimate) " (your estimate)" else ""
+    return "- ${hourName(at.hour)}$nextDay: $what$estimate: ${nutrients.kcalText()}, ${nutrients.macroText()}"
 }

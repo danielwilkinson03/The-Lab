@@ -2,6 +2,7 @@ package com.thelab.app
 
 import android.app.Application
 import com.thelab.claude.ClaudeSync
+import com.thelab.food.photo.MealPhotos
 import com.thelab.food.today.FoodWidgets
 import com.thelab.habits.HabitsOutside
 import com.thelab.workouts.timer.RestTimer
@@ -12,6 +13,7 @@ class LabApp : Application() {
         super.onCreate()
         ClaudeSync.of(this).keepUpToDate()
         FoodWidgets.keepUpToDate(this)
+        MealPhotos.deleteOld(this)
         HabitsOutside.keepUpToDate(this)
         RestTimer.of(this).keepUpToDate()
     }

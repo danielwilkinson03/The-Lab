@@ -386,7 +386,7 @@ private fun rememberCameraPermission(): CameraPermission {
     }
 }
 
-private fun Context.hasCamera() = checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+internal fun Context.hasCamera() = checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
 private fun Activity.canAskAgain() = shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)
 

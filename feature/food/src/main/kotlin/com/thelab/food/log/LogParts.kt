@@ -63,7 +63,7 @@ fun EntryRow(entry: FoodEntry, onClick: () -> Unit, modifier: Modifier = Modifie
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(entry.name, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            listOfNotNull(entry.brand, entry.amountText).joinToString(" · ").ifEmpty { null }?.let { LabHint(it) }
+            listOfNotNull(entry.brand, entry.amountText, "Estimate".takeIf { entry.isClaudesEstimate }).joinToString(" · ").ifEmpty { null }?.let { LabHint(it) }
             LabHint("${entry.nutrients.kcalText()}  ·  ${entry.nutrients.macroText()}")
         }
         end()

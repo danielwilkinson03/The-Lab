@@ -136,7 +136,7 @@ class ProposalsScreenTest {
         assertEquals(old, targetsToday())
 
         tapFirst("Approve")
-        waitFor("Added to your food log.")
+        waitFor("Added Made-up burrito")
         assertEquals(listOf("Rolled oats", "Made-up burrito"), foods())
         assertEquals(old, targetsToday())
 
@@ -326,9 +326,23 @@ class ProposalsScreenTest {
         tapFirst("Approve")
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Approve").fetchSemanticsNodes().size == 1 }
         compose.onNodeWithText("Approve").performClick()
-        waitFor("Added to your food log.")
+        waitFor("Added Made-up burrito")
         compose.waitUntil(10_000) { compose.onAllNodes(hasText("Approve") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
         assertEquals(listOf("Rolled oats", "Made-up burrito"), foods())
+    }
+
+    @Test
+    fun anEstimateSaysSoAndCanBeTakenBack() {
+        receive(burrito.replace(""""source":"claude"""", """"source":"claude_estimate""""))
+        show()
+        waitFor("An estimate. The real numbers can be well off.")
+        compose.onNode(isRoot()).saveScreenshot("suggestions-estimate")
+        tapFirst("Approve")
+        waitFor("Added Made-up burrito")
+        assertEquals("claude_estimate", runBlocking { store.read { all(FOOD_ENTRY) } }.last().data.source)
+        compose.onNode(isRoot()).saveScreenshot("suggestions-estimate-approved")
+        compose.onNodeWithText("Undo").performClick()
+        compose.waitUntil(10_000) { foods() == listOf("Rolled oats") }
     }
 
     @Test

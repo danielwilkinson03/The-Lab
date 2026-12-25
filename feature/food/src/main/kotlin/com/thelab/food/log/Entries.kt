@@ -64,6 +64,9 @@ fun FoodEntry.with(portion: Portion): FoodEntry {
     )
 }
 
+/** Claude guessed the numbers, such as from a photo. Every list of food says so. */
+val FoodEntry.isClaudesEstimate get() = source == FoodOrigin.CLAUDE_ESTIMATE.code
+
 /** How much, such as "60 g", "1 cup, chopped" or "1.5 × 1 cup, chopped". `null` when only numbers were logged. */
 val FoodEntry.amountText: String?
     get() {

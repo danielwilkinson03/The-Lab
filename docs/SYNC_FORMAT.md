@@ -149,7 +149,7 @@ Changes Claude suggested travel the other way, outside the sync. The code is `re
 - `propose_change` waits until the first sync has finished, and for targets, habits and programs until the copy is complete.
 - Do this at the start of every sync, and before switching a kind off or disconnecting, because both delete proposals. So does setting the phone up again. A full sync leaves them alone.
 - `type` is the kind of record it would add, and the switch in `SECTION_OF_CHANGE` must be on.
-- For `food_entry`, `change` is the whole record, with source `claude`. It is saved under the id `proposal-` plus the proposal's id.
+- For `food_entry`, `change` is the whole record, with source `claude`, or `claude_estimate` when Claude guessed the portion or the numbers. The app shows that one as an estimate everywhere. It is saved under the id `proposal-` plus the proposal's id.
 - For `recipe`, `change` is the app's whole `Recipe` record from `Kinds.kt`, with source `claude` on every ingredient, and it needs the `nutrition` switch. `amount` times `unit_size` is the `per` that the nutrients are for, except for rounding. It is saved under the id `proposal-` plus the proposal's id, logs nothing as eaten, and never travels back to the relay. If the shape of a saved recipe changes, waiting proposals and `relay/src/recipes.ts` must change with it.
 - For `targets`, `change` has `every_day`, `training_day` and `rest_day`. The app adds `effective_from`, the day of approval. `base_rev` is the `rev` of the targets it was based on, and the app refuses it if others are in force by then.
 

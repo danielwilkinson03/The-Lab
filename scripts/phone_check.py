@@ -738,8 +738,20 @@ def main(apk, folder):
         wait_for("tapping the tab again goes back to Food", highest_is("Food"))
         print("OK: a barcode can be scanned, and an unknown one leads to adding the food")
 
+    def photo_steps():
+        """Only opens the page. What the camera and Claude do is checked on the real phone."""
+        tap(wait_for("food can be added", lowest("Add food")))
+        tap(wait_for("the photo button is visible", lowest("Photo")))
+        wait_for("the photo page opens", highest_is("Log from a photo"))
+        wait_for("a photo can be taken", lowest("Take a photo"))
+        save_picture(pictures / "phone-photo.png")
+        tap(lowest("Food")(screen()))
+        wait_for("tapping the tab again goes back to Food", highest_is("Food"))
+        print("OK: the page for logging from a photo opens")
+
     own_food_steps()
     scan_steps()
+    photo_steps()
 
     def habits_count():
         return sum(text == "Habits" for text, _, _ in screen())

@@ -162,7 +162,8 @@ class WeeklyReviewTest {
 
         app.onNodeWithContentDescription("Settings").performClick()
         flip("Weekly review")
-        app.onNodeWithContentDescription("Back").performClick()
+        // The switch is far enough down the page that the arrow at the top has scrolled away.
+        app.onNodeWithContentDescription("Back").performScrollTo().performClick()
         app.onNodeWithText("Weekly review").assertDoesNotExist()
     }
 
