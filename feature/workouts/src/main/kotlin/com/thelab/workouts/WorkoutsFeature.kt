@@ -8,6 +8,8 @@ import com.thelab.core.Navigator
 import com.thelab.core.ui.LabScreen
 import com.thelab.workouts.advice.ADVICE_PART
 import com.thelab.workouts.advice.adviceScreens
+import com.thelab.workouts.goals.GOALS_PART
+import com.thelab.workouts.goals.goalScreens
 import com.thelab.workouts.gym.GymCard
 import com.thelab.workouts.gym.PLATES_PART
 import com.thelab.workouts.gym.gymScreens
@@ -40,7 +42,7 @@ object WorkoutsFeature : LabFeature {
     override val home = WorkoutsHome
     override val label = "Workouts"
     override val icon = R.drawable.ic_workouts
-    override val parts = listOf(REST_TIMER_PART, REPS_IN_RESERVE, PLATES_PART, TAKEN_PART, ESTIMATED_MAX_PART, WEEKLY_SETS_PART, SET_GOALS_PART, ADVICE_PART, SHORT_ON_TIME_PART, LIGHTER_WEEK_PART)
+    override val parts = listOf(REST_TIMER_PART, REPS_IN_RESERVE, PLATES_PART, TAKEN_PART, ESTIMATED_MAX_PART, GOALS_PART, WEEKLY_SETS_PART, SET_GOALS_PART, ADVICE_PART, SHORT_ON_TIME_PART)
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
         entry<WorkoutsHome> { WorkoutsHomeScreen(navigator) }
@@ -48,6 +50,7 @@ object WorkoutsFeature : LabFeature {
         timeboxScreens(navigator)
         programScreens(navigator)
         historyScreens(navigator)
+        goalScreens(navigator)
         setGoalScreens(navigator)
         gymScreens(navigator)
         adviceScreens(navigator)

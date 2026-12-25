@@ -13,7 +13,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -25,10 +27,15 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
+import java.util.Locale
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToInt
+
+/** For the end of a chart that looks ahead, which is never exact to the day. */
+private val MONTH = DateTimeFormatter.ofPattern("MMM yyyy", Locale.US)
 
 data class ChartPoint(val day: LocalDate, val value: Double)
 
@@ -36,10 +43,12 @@ data class ChartPoint(val day: LocalDate, val value: Double)
  * Something over time: [dots] for what was measured and [lines] for how it goes. Leave a day out when it has nothing,
  * and start a new line where one shouldn't cross a gap. The end of the last line is marked as where things are now.
  *
- * @param from must be before [today], which is where the chart ends.
+ * @param from must be before [today], which is where the chart ends unless [ahead] goes on.
  * @param description what a screen reader says.
  * @param picked the day to mark. Say its numbers in words above the chart.
  * @param onPick called with the day that was touched, which may have nothing on it.
+ * @param goal draws a dashed line at this height.
+ * @param ahead where things are expected to go, as a dashed line. The chart then ends on its last day.
  */
 @Composable
 fun LabChart(
@@ -50,15 +59,18 @@ fun LabChart(
     description: String,
     picked: LocalDate?,
     onPick: (LocalDate) -> Unit,
+    goal: Double? = null,
+    ahead: List<ChartPoint> = emptyList(),
 ) {
+    val end = maxOf(today, ahead.lastOrNull()?.day ?: today)
     val line = MaterialTheme.colorScheme.primary
     val dot = MaterialTheme.colorScheme.outline
     val grid = MaterialTheme.colorScheme.outlineVariant
     val surface = MaterialTheme.colorScheme.surfaceContainerLow
     val labels = MaterialTheme.typography.labelMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
     val measurer = rememberTextMeasurer()
-    val scale = remember(dots, lines) { ChartScale.around((dots + lines.flatten()).map { it.value }) }
-    val lastIndex = ChronoUnit.DAYS.between(from, today).toInt()
+    val scale = remember(dots, lines, goal, ahead) { ChartScale.around((dots + lines.flatten() + ahead).map { it.value } + listOfNotNull(goal)) }
+    val lastIndex = ChronoUnit.DAYS.between(from, end).toInt()
     val pickNow by rememberUpdatedState(onPick)
 
     // Room for the numbers on the left. Both the drawing and the finger use it, so it is set once here.
@@ -79,8 +91,8 @@ fun LabChart(
             .height(220.dp)
             .padding(top = 8.dp)
             .semantics { contentDescription = description }
-            .pointerInput(from, today, axis) { detectTapGestures { pick(it.x, size.width) } }
-            .pointerInput(from, today, axis) {
+            .pointerInput(from, end, axis) { detectTapGestures { pick(it.x, size.width) } }
+            .pointerInput(from, end, axis) {
                 detectHorizontalDragGestures { change, _ ->
                     pick(change.position.x, size.width)
                     change.consume()
@@ -101,9 +113,32 @@ fun LabChart(
             val text = measurer.measure("${value.roundToInt()}", labels)
             drawText(text, topLeft = Offset(axis - 8.dp.toPx() - text.size.width, y(value) - textHeight / 2f))
         }
-        drawText(measurer.measure(from.text(today), labels), topLeft = Offset(axis, size.height - textHeight))
-        val end = measurer.measure("Today", labels)
-        drawText(end, topLeft = Offset(size.width - end.size.width, size.height - textHeight))
+        val first = measurer.measure(from.text(today), labels)
+        drawText(first, topLeft = Offset(axis, size.height - textHeight))
+        val last = measurer.measure(if (end > today) end.format(MONTH) else end.text(today), labels)
+        drawText(last, topLeft = Offset(size.width - last.size.width, size.height - textHeight))
+        if (end > today) {
+            drawLine(grid, Offset(x(today), top), Offset(x(today), bottom), 1.dp.toPx())
+            val now = measurer.measure("Today", labels)
+            val start = x(today) - now.size.width / 2f
+            val gap = 8.dp.toPx()
+            // Left out when there is no room between the two dates.
+            if (start > axis + first.size.width + gap && start + now.size.width + gap < size.width - last.size.width) {
+                drawText(now, topLeft = Offset(start, size.height - textHeight))
+            }
+        }
+
+        val dashes = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 6.dp.toPx()))
+        goal?.let {
+            drawLine(labels.color, Offset(axis, y(it)), Offset(size.width, y(it)), 1.5.dp.toPx(), pathEffect = dashes)
+            // Above the line, or below it at the very top of the chart.
+            val above = y(it) - textHeight - 2.dp.toPx()
+            val text = measurer.measure("Goal", labels)
+            val place = Offset(left, if (above >= 0) above else y(it) + 2.dp.toPx())
+            // Hides the line of the scale that can run behind it.
+            drawRect(surface, place, Size(text.size.width.toFloat(), textHeight.toFloat()))
+            drawText(text, topLeft = place)
+        }
 
         picked?.let { drawLine(dot, Offset(x(it), top), Offset(x(it), bottom), 1.dp.toPx()) }
 
@@ -114,9 +149,11 @@ fun LabChart(
         }.toPx()
         for (point in dots) drawCircle(dot, radius, place(point))
 
-        val path = Path()
-        for (points in lines) points.map(::place).forEachIndexed { i, (x, y) -> if (i == 0) path.moveTo(x, y) else path.lineTo(x, y) }
-        drawPath(path, line, style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        fun path(lines: List<List<ChartPoint>>) = Path().apply {
+            for (points in lines) points.map(::place).forEachIndexed { i, (x, y) -> if (i == 0) moveTo(x, y) else lineTo(x, y) }
+        }
+        drawPath(path(lines), line, style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(path(listOf(ahead)), line, style = Stroke(2.dp.toPx(), pathEffect = dashes))
         // Also the only sign of the line on its first day, when there is nothing to draw it to.
         lines.lastOrNull()?.lastOrNull()?.let {
             drawCircle(surface, 6.dp.toPx(), place(it))

@@ -44,6 +44,8 @@ import com.thelab.core.ui.rememberToday
 import com.thelab.workouts.DoWorkout
 import com.thelab.workouts.ExerciseInfo
 import com.thelab.workouts.PastWorkout
+import com.thelab.workouts.goals.StrengthGoals
+import com.thelab.workouts.goals.goalsShown
 import com.thelab.workouts.session.REPS_IN_RESERVE
 import com.thelab.workouts.session.askAbout
 import com.thelab.workouts.session.rirText
@@ -63,6 +65,7 @@ internal fun WorkoutHistoryScreen(navigator: Navigator) {
             LabSecondaryButton("Records", { navigator.open(Records) }, Modifier.weight(1f))
             if (isShown(WEEKLY_SETS_PART)) LabSecondaryButton("Weekly sets", { navigator.open(WeeklySets) }, Modifier.weight(1f))
         }
+        if (goalsShown()) LabSecondaryButton("Strength goals", onClick = { navigator.open(StrengthGoals) })
         val workouts = saved.value ?: return@LabScreen
         if (workouts.isEmpty()) LabHint("No finished workouts yet. Each one shows up here with everything you did.")
         for ((id, _, workout) in workouts.take(shown)) {
