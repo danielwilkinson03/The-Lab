@@ -42,10 +42,12 @@ import com.thelab.core.data.SetType
 import com.thelab.core.data.TARGETS
 import com.thelab.core.data.Targets
 import com.thelab.core.data.Tracking
+import com.thelab.core.data.WEEKLY_TARGETS
 import com.thelab.core.data.WORKOUT
 import com.thelab.core.data.Workout
 import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.WorkoutSet
+import com.thelab.core.data.doItself
 import com.thelab.core.data.foodDays
 import com.thelab.core.ui.LabTheme
 import com.thelab.food.AddFood
@@ -54,6 +56,7 @@ import com.thelab.food.FoodHome
 import com.thelab.food.R
 import com.thelab.food.log.LocalNow
 import com.thelab.food.log.dayLog
+import com.thelab.food.targets.TargetsHome
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
 import kotlinx.coroutines.runBlocking
@@ -190,6 +193,37 @@ class TodayAndWidgetTest {
             widget(380, 200).words(),
         )
         assertEquals(listOf(left[0], "kcal left", "Ate 1,650 of 2,500", "Protein", "${left[1]} g left"), widget(180, 200).words())
+    }
+
+    private fun updateTargets(on: LocalDate) {
+        save(food(LUNCH), food(DINNER), targets = TARGET)
+        runBlocking {
+            store.edit {
+                val higher = TARGET.copy(energyCal = 2_600_000, carbsMg = TARGET.carbsMg!! + 25_000)
+                doItself(WEEKLY_TARGETS, "Daily calories from 2,500 kcal to 2,600 kcal", "You burn about 2,400 kcal a day. Your pace needs about 200 kcal a day more than that.", on.atTime(0, 5).atZone(now.zone).toOffsetDateTime()) {
+                    addVersion(TARGETS, Targets(on, higher, null, null))
+                }
+            }
+        }
+    }
+
+    @Test
+    fun saysWhatTheWeeklyUpdateDidAndOpensThePageWithUndo() {
+        updateTargets(today.minusDays(1))
+        show { Column(Modifier.padding(16.dp), Arrangement.spacedBy(12.dp)) { TodayCard() } }
+        waitFor("950 kcal left")
+        waitFor("You burn about 2,400 kcal a day.")
+        compose.onNode(isRoot()).saveScreenshot("left-today-targets-updated")
+        compose.onNodeWithText("Your targets were updated").performClick()
+        assertEquals(listOf<NavKey>(TargetsHome), opened)
+    }
+
+    @Test
+    fun theNewsOfAnUpdateIsGoneAfterTwoDays() {
+        updateTargets(today.minusDays(2))
+        show { TodayCard() }
+        waitFor("950 kcal left")
+        compose.onNodeWithText("Your targets were updated").assertDoesNotExist()
     }
 
     @Test

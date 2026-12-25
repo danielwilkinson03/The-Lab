@@ -73,6 +73,7 @@ internal class LabDatabase(private val context: Context) : SQLiteOpenHelper(cont
         // 15 added lighter weeks. New kinds need no steps.
         // 16 added what a gym doesn't have. An older one reads as not saying.
         // 17 added easier to workouts. An older one reads as a normal workout.
+        // 18 added what a day has more or less than its targets, for a big day.
         // 19 added moved_from and note to workouts for one day, plan_id to planned exercises, and planned_id to workouts. Older ones have none.
         check(oldVersion in 1..<newVersion) { "No steps to bring saved data from version $oldVersion to $newVersion" }
     }

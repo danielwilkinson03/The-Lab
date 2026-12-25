@@ -73,6 +73,7 @@ private val KINDS = mapOf(
         GOALS,
         Fields("effective_from", "every_day", "training_day", "rest_day", inside = listOf("every_day", "training_day", "rest_day").associateWith { AMOUNTS }),
     ),
+    "target_shift" to Outgoing(GOALS, "day", "energy_cal"),
     "preferences" to Outgoing({ true }, "weight_unit", "week_starts_on"),
     "workout" to Outgoing(
         WORKOUTS,

@@ -189,6 +189,8 @@ foods[key].append(add("food_entry", {"day": key, "at": at(date(2031, 4, 4), 5, 3
                                      "amount": 0.5, "unit": "cup", "weight_mg": 40500, **nutrients((153495, 5333, 27405, 2633, 4118))}))
 for key, record in burned.items():
     record["energy_cal"] = burned[key] = burned_on(date.fromisoformat(key))
+# A dinner out later this week, which four days before it save for.
+shifts = [add("target_shift", {"day": f"2031-04-{n:02d}", "energy_cal": 600000 if n == 12 else -150000}) for n in (7, 8, 9, 10, 12)]
 
 
 def days_in(first, last):
@@ -282,6 +284,7 @@ expected = {
             "today": str(TODAY),
             "goal": {"phase": "bulk", "since": "2031-03-10", "weekly_change": {"value": lb(225), "unit": "lb"}, "goal_weight": None},
             "targets": shown_targets(targets[2]),
+            "big_day_shifts": [{"date": s["day"], "energy_kcal_added": show("energy_cal", s["energy_cal"])} for s in shifts],
             "preferences": {"weight_unit": "lb", "week_starts_on": "sunday"},
             "food": {"latest_day": shown_day(str(TODAY)),
                      "last_7_days": {"from": ago(7), "to": latest, **average(days_in(ago(7), latest))},
