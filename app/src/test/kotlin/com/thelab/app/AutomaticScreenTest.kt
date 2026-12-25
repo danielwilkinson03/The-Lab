@@ -1,5 +1,6 @@
 package com.thelab.app
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
@@ -13,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onSiblings
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.thelab.core.data.AutoMode
@@ -79,9 +81,8 @@ class AutomaticScreenTest {
     fun choosesWhatMayHappen() {
         open()
         waitFor("Nothing yet.")
-        // The weekly update is the first one on the page.
-        app.onAllNodesWithText("Ask me first").onFirst().assertIsSelected()
-        app.onNodeWithText("Do it").assertDoesNotExist()
+        // The weekly update comes first on the page. It has no "Do it", only "Ask me first" and "Off".
+        app.onAllNodesWithText("Ask me first").onFirst().assertIsSelected().onSiblings().assertCountEquals(1)
         picture("automatic-empty")
         app.onAllNodesWithText("Off").onFirst().performClick()
         app.waitUntil(10_000) { runBlocking { store.read { modeOf(WEEKLY_TARGETS) } } == AutoMode.OFF }

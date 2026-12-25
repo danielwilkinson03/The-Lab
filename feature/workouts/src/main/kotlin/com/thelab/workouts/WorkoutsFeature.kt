@@ -5,10 +5,13 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
+import com.thelab.core.data.EASE_BACK_IN
 import com.thelab.core.data.LIGHTER_WEEKS
 import com.thelab.core.ui.LabScreen
 import com.thelab.workouts.advice.ADVICE_PART
 import com.thelab.workouts.advice.adviceScreens
+import com.thelab.workouts.easeback.EaseBackCard
+import com.thelab.workouts.easeback.rememberEaseBackNews
 import com.thelab.workouts.goals.GOALS_PART
 import com.thelab.workouts.goals.goalScreens
 import com.thelab.workouts.gym.GymCard
@@ -43,7 +46,7 @@ object WorkoutsFeature : LabFeature {
     override val label = "Workouts"
     override val icon = R.drawable.ic_workouts
     override val parts = listOf(REST_TIMER_PART, REPS_IN_RESERVE, PLATES_PART, TAKEN_PART, ESTIMATED_MAX_PART, GOALS_PART, WEEKLY_SETS_PART, SET_GOALS_PART, ADVICE_PART, SHORT_ON_TIME_PART)
-    override val automations = listOf(LIGHTER_WEEKS)
+    override val automations = listOf(LIGHTER_WEEKS, EASE_BACK_IN)
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
         entry<WorkoutsHome> { WorkoutsHomeScreen(navigator) }
@@ -70,10 +73,12 @@ object WorkoutsFeature : LabFeature {
 @Composable
 internal fun WorkoutsHomeScreen(navigator: Navigator) {
     val lighter = rememberLighterNews()
+    val easeBack = rememberEaseBackNews()
     LabScreen(title = WorkoutsFeature.label) {
         SessionCard(navigator)
-        // The cards below wait for this one, so that it can't push them away from under a tap.
-        if (lighter.value == null && !lighter.unreadable) return@LabScreen
+        // The cards below wait for these two, so that they can't push them away from under a tap.
+        if (lighter.value == null && !lighter.unreadable || easeBack.value == null && !easeBack.unreadable) return@LabScreen
+        easeBack.value?.let { EaseBackCard(it) }
         lighter.value?.let { LighterWeekCard(it, navigator) }
         ProgramCard(navigator)
         HistoryCard(navigator)

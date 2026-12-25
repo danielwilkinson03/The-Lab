@@ -7,10 +7,13 @@ import com.thelab.core.data.Workout
 import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.WorkoutSet
 import com.thelab.core.data.isLighter
-import com.thelab.core.data.lighterWeeks
-import com.thelab.core.data.withoutLighter
-import com.thelab.core.data.workoutsWith
+import com.thelab.workouts.advice.inProgram
 import com.thelab.workouts.advice.suggestions
+import com.thelab.workouts.easeback.Easing
+import com.thelab.workouts.easeback.lighter
+import com.thelab.workouts.easeback.numbers
+import com.thelab.workouts.easeback.wayBack
+import com.thelab.workouts.gym.Loads
 import com.thelab.workouts.gym.loadsIn
 import com.thelab.workouts.gym.percentOf
 import com.thelab.workouts.lighter.half
@@ -24,10 +27,10 @@ internal data class LastTime(val day: LocalDate, val sets: List<WorkoutSet>) {
 
 /**
  * The last time before [workout] that [exercise] was done. The same place in the program counts first, because a
- * heavy and a light day of one exercise have different numbers. Lighter weeks are looked past.
+ * heavy and a light day of one exercise have different numbers. Lighter weeks and the way back after time off are looked past.
  */
 internal fun Reader.lastTime(exercise: WorkoutExercise, workout: Workout): LastTime? {
-    val times = workoutsWith(exercise.exerciseId, limit = 20).map { it.data }.filter { it.at.toInstant() < workout.at.toInstant() }.withoutLighter(lighterWeeks())
+    val times = wayBack(exercise, workout).usual
     fun newest(counts: (WorkoutExercise) -> Boolean) = times.firstNotNullOfOrNull { time ->
         val sets = time.exercises.filter { it.exerciseId == exercise.exerciseId && counts(it) }.flatMap { it.sets }.filter { it.doneAt != null }
         LastTime(time.day, sets).takeIf { sets.isNotEmpty() }
@@ -37,15 +40,32 @@ internal fun Reader.lastTime(exercise: WorkoutExercise, workout: Workout): LastT
 
 /**
  * Fills in the numbers of every set still to do, so that one tap logs it: what [suggestions] says, and last time's
- * numbers for the rest. An exercise without sets gets as many as last time, or half in a lighter week.
+ * numbers for the rest. An exercise without sets gets as many as last time, or half in a lighter week. On the way back
+ * after time off, everything is lighter.
  */
 internal fun Reader.filled(exercise: WorkoutExercise, workout: Workout): WorkoutExercise {
     val filled = likeLastTime(exercise, workout)
     val suggested = suggestions(filled, workout)
+    val easing = wayBack(exercise, workout).easing
+    val loads = loadsIn(exercise, workout.gymId)
+    // A weight that was chosen for this one day stays.
+    val mayChangeNamed = easing != null && inProgram(exercise, workout.day) != null
     val sets = filled.sets.zip(suggested) { set, suggestion ->
-        if (set.doneAt != null || suggestion == null) set else set.copy(weightG = suggestion.weightG ?: set.weightG, reps = suggestion.reps ?: set.reps)
+        when {
+            set.doneAt != null -> set
+            suggestion != null -> set.copy(weightG = suggestion.weightG ?: set.weightG, reps = suggestion.reps ?: set.reps)
+            easing == null || !mayChangeNamed && (set.plan?.weightG != null || set.plan?.percentTenths != null) -> set
+            else -> set.eased(easing, filled, loads)
+        }
     }
     return filled.copy(sets = sets.withRestPausesLikeTheirSet { main, _ -> suggested[main]?.weightG != null })
+}
+
+/** For sets that get no suggestion: those without a plan, warm-ups and drop sets. */
+private fun WorkoutSet.eased(easing: Easing, exercise: WorkoutExercise, loads: Loads): WorkoutSet {
+    if (type != SetType.WORKING) return copy(weightG = weightG?.let { easing.lighter(it, loads) } ?: weightG)
+    val (weight, fewer) = easing.numbers(weightG, reps, loads, exercise.exercise.tracking)
+    return copy(weightG = weight, reps = fewer)
 }
 
 /** A rest-pause set goes on with the same weight as the set before it, where [follows] says so for the places of both. */
