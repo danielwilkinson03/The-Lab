@@ -662,6 +662,18 @@ def main(apk, folder):
         tap(scroll_down_to("the workout can be finished", lowest("Finish workout")))
         tap(wait_for("the finish page opens", lowest("Finish")))
         wait_for("the workout is finished", has("done today"))
+        # One more, made easier for the day. The next version must still know that it was.
+        tap(wait_for("a workout can be made easier", lowest("Not feeling it")))
+        ScreenReader.never_still = True
+        wait_for("the workout is an easier one", has("Easier today"))
+        save_picture(pictures / "phone-easier-workout.png")
+        tap(wait_for("a set can be logged", starts("Log ")))
+        wait_for("the set is logged", has("1 of 2 sets done"))
+        tap(scroll_down_to("the easier workout can be finished", lowest("Finish workout")))
+        ScreenReader.never_still = False
+        tap(wait_for("the finish page opens", lowest("Finish")))
+        wait_for("the easier workout is finished", has("done today: 1 set"))
+        print("OK: a workout can be made easier for a day")
         tap(wait_for("the Today tab is visible", lowest("Today")))
         wait_for("Today opens again", highest_is("Today"))
 
