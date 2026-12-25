@@ -21,3 +21,5 @@ printf '%s\n' '' 'poster barcode' 'size 1.2 1.2' 'position 0 0 -1.8' 'rotation 0
   >>"$ANDROID_HOME/emulator/resources/Toren1BD.posters"
 nohup emulator -avd pixel -camera-back virtualscene -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >emulator.log 2>&1 &
 timeout 300 adb wait-for-device shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done'
+# Right after starting, the connection can drop once more, and then the next command fails. Go on once it has held for 10 seconds.
+timeout 120 bash -c 'held=0; while [ $held -lt 10 ]; do if adb shell true 2>/dev/null; then held=$((held + 1)); else held=0; fi; sleep 1; done'
