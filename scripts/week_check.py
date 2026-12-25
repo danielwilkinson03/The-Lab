@@ -312,7 +312,8 @@ def main(apk, folder):
     picture("workouts")
     open_tab("Habits", has("strength"))
     picture("habits")
-    open_tab("Food", lowest("About this day"))
+    # The usual breakfast is offered above it, so the rest of the day's options are further down.
+    open_tab("Food", lowest("Copy everything from yesterday"))
 
     # The history is enough to know the calories burned, so choosing a phase takes no typing.
     tap(scroll_down_to("the targets card is visible", lowest("Targets")))
