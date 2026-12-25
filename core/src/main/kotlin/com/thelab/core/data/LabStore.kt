@@ -37,6 +37,17 @@ class LabStore internal constructor(context: Context, private val clock: () -> L
         database.writableDatabase.inTransaction { Editor(it, clock()).run { block().also { finish() } } }.also { saves.update { it + 1 } }
     }
 
+    /** Fills a new file with [block] in place of the damaged one. See [replaceUnreadable]. */
+    internal suspend fun replaceFile(block: Editor.() -> Unit) {
+        val putBack = database.setAside(clock())
+        try {
+            edit(block)
+        } catch (e: Exception) {
+            putBack()
+            throw e
+        }
+    }
+
     /** Everything read in one [block] is from the same moment, so numbers and dates belong together. */
     suspend fun <T> read(block: Reader.() -> T): T =
         withContext(Dispatchers.IO) { database.writableDatabase.inTransaction { Reader(it).block() } }
@@ -108,12 +119,16 @@ open class Reader internal constructor(protected val db: SQLiteDatabase) {
     fun changes(afterRev: Long, throughRev: Long): List<RawRecord> =
         raw("rev > ? AND rev <= ?", arrayOf(afterRev.toString(), throughRev.toString()), "rev, kind, id")
 
-    /** When the last backup was saved, and how many records changed since. */
-    fun backupStatus(): BackupStatus {
-        val backedUpRev = getState("backup_rev")?.toLong() ?: 0
+    /**
+     * When the last backup was saved, and how many records changed since. The [automatic] ones on the phone are counted
+     * apart from those the owner saved to a file, because only a file elsewhere survives losing the phone.
+     */
+    fun backupStatus(automatic: Boolean = false): BackupStatus {
+        val name = backupName(automatic)
+        val backedUpRev = getState("${name}_rev")?.toLong() ?: 0
         val changed = db.rawQuery("SELECT COUNT(*) FROM records WHERE rev > ? AND kind NOT IN (${ESTIMATES.joinToString { "'$it'" }})", arrayOf(backedUpRev.toString()))
             .use { it.moveToFirst(); it.getInt(0) }
-        return BackupStatus(getState("backup_at")?.let(OffsetDateTime::parse), changed)
+        return BackupStatus(getState("${name}_at")?.let(OffsetDateTime::parse), changed)
     }
 
     /** What restoring [backup] would do. Where both have a record, the one saved last wins. */
@@ -137,6 +152,8 @@ open class Reader internal constructor(protected val db: SQLiteDatabase) {
                 }
             }
         }
+
+    protected fun backupName(automatic: Boolean) = if (automatic) "auto_backup" else "backup"
 
     protected fun getState(name: String): String? =
         db.rawQuery("SELECT value FROM state WHERE name = ?", arrayOf(name)).use { if (it.moveToFirst()) it.getString(0) else null }
@@ -336,9 +353,10 @@ class Editor internal constructor(db: SQLiteDatabase, private val now: Long) : R
         }
     }
 
-    internal fun backedUp(at: OffsetDateTime, rev: Long) {
-        setState("backup_at", at.toString())
-        setState("backup_rev", rev.toString())
+    internal fun backedUp(at: OffsetDateTime, rev: Long, automatic: Boolean = false) {
+        val name = backupName(automatic)
+        setState("${name}_at", at.toString())
+        setState("${name}_rev", rev.toString())
     }
 
     private fun setState(name: String, value: String) = db.setState(name, value)

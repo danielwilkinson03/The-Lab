@@ -9,7 +9,34 @@ import android.database.sqlite.SQLiteOpenHelper
 internal const val DATA_VERSION = 10
 
 /** The file on the phone. Its name must never change. */
-internal class LabDatabase(context: Context) : SQLiteOpenHelper(context, "the-lab.db", DATA_VERSION, SETTINGS) {
+private const val FILE = "the-lab.db"
+
+internal class LabDatabase(private val context: Context) : SQLiteOpenHelper(context, FILE, DATA_VERSION, SETTINGS) {
+    /** Moves a damaged file out of the way, so that the next use starts a new one. Returns the way to undo that. */
+    @Synchronized
+    fun setAside(now: Long): () -> Unit {
+        // The journal belongs to its own file, and would damage a new one. So it goes first and comes back last.
+        fun move(from: String, to: String) = listOf("-journal", "").let { if (from == FILE) it else it.reversed() }.forEach { end ->
+            val file = context.getDatabasePath(from + end)
+            if (file.exists()) check(file.renameTo(context.getDatabasePath(to + end))) { "The damaged file could not be moved" }
+        }
+        val aside = "the-lab-damaged-$now.db"
+        close()
+        try {
+            move(FILE, aside)
+        } catch (e: IllegalStateException) {
+            move(aside, FILE)
+            throw e
+        }
+        return {
+            synchronized(this) {
+                close()
+                SQLiteDatabase.deleteDatabase(context.getDatabasePath(FILE))
+                move(aside, FILE)
+            }
+        }
+    }
+
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
             """CREATE TABLE records (
