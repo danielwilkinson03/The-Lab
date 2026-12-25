@@ -317,7 +317,7 @@ def main(apk, folder):
         print("OK: an exercise can have a note and be changed")
 
     def gym_steps():
-        """Adds a gym with the usual equipment, gives a machine a weight, and works out plates."""
+        """Adds a gym with the usual equipment but no bands, gives a machine a weight, and works out plates."""
         tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
         # The first tap goes to the tab, which may still show another of its pages. The second goes to its first page.
         if not highest_is("Workouts")(screen()):
@@ -335,6 +335,8 @@ def main(apk, folder):
         save_picture(pictures / "phone-gym.png")
 
         scroll_to("bottom")
+        # Nothing in these steps needs a band, so no workout changes. The update check relies on it being saved.
+        tap(wait_for("what the gym doesn't have can be taken off", lowest("Bands")))
         tap(wait_for("a machine can be added", lowest("Add a machine")))
         tap_box(wait_for("the exercise search box is visible", has("Exercise, muscle or equipment")))
         adb("shell", "input", "text", "leg%spress")
@@ -714,6 +716,37 @@ def main(apk, folder):
         tap(lowest("Today")(screen()))
         wait_for("Today opens again", lowest("Today"))
 
+    def shortcut_steps():
+        """Holds the app's icon like a person, uses what it offers, and taps the Scan button in Quick Settings."""
+        def hold_icon():
+            adb("shell", "input", "keyevent", "KEYCODE_HOME")
+            time.sleep(1)
+            adb("shell", "input", "swipe", "640", "2300", "640", "600", "250")
+            time.sleep(1)
+            icon = wait_for("the app's icon is in the list of apps", highest("The Lab"))
+            adb("shell", "input", "swipe", *[str(icon[1]), str(icon[2] - 60)] * 2, "1200")
+            wait_for("holding the icon offers all three", lambda found: all(lowest(label)(found) for label in ("Scan food", "Weigh in", "Start workout")))
+
+        hold_icon()
+        save_picture(pictures / "phone-shortcuts.png")
+        # Today already has a weight and a finished workout, so these pages correct the one and offer a choice for the other.
+        for label, title in [("Weigh in", "Change weight"), ("Scan food", "Scan barcode"), ("Start workout", "Start a workout")]:
+            hold_icon()
+            tap(wait_for(f"{label} is offered", lowest(label)))
+            wait_for(f"{label} opens the right page", highest_is(title))
+            print(f"OK: holding the icon and tapping {label} works")
+
+        tile = f"{PACKAGE}/com.thelab.food.ScanTile"
+        adb("shell", "input", "keyevent", "KEYCODE_HOME")
+        adb("shell", "cmd", "statusbar", "add-tile", tile)
+        adb("shell", "cmd", "statusbar", "expand-settings")
+        time.sleep(2)
+        save_picture(pictures / "phone-scan-button.png")
+        tap(wait_for("the Scan button is in Quick Settings", lambda found: lowest("Scan food")(found) or described("Scan food")(found)))
+        wait_for("the Scan button opens the scanner", highest_is("Scan barcode"))
+        adb("shell", "cmd", "statusbar", "remove-tile", tile)
+        print("OK: the Scan button in Quick Settings opens the scanner")
+
     def close_in_background():
         """Ends the app the way Android does when it needs room. Its alarms, widgets and notifications stay."""
         adb("shell", "input", "keyevent", "KEYCODE_HOME")
@@ -839,7 +872,17 @@ def main(apk, folder):
         """Points the simulated camera at a made-up barcode that no food has, and expects the page for adding it."""
         tap(wait_for("food can be added", lowest("Add food")))
         tap(wait_for("the scan button is visible", lowest("Scan")))
-        tap(wait_for("Android asks to use the camera", has("While using the app")))
+        wait_for("Android asks to use the camera", has("While using the app"))
+
+        def is_allowed(found):
+            """A tap while the question is still sliding in does nothing, so this taps until it is gone."""
+            button = has("While using the app")(found)
+            if button:
+                tap(button)
+                time.sleep(1)
+            return bool(found) and not button
+
+        wait_for("the camera is allowed", is_allowed)
         # Without an answer from Open Food Facts, the app says so and offers the same page.
         wait_for("the barcode is read", has("9521234543213"))
         save_picture(pictures / "phone-scan.png")
@@ -909,6 +952,7 @@ def main(apk, folder):
     adb("shell", "am", "start", "-W", "-f", "0x10200000", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-n", f"{PACKAGE}/.MainActivity")
     wait_for("the app's icon goes back to the same page", lowest("Quick add"))
     print("OK: the widget and the icon open the same copy of the app")
+    shortcut_steps()
     habit_outside_steps()
     if adb("logcat", "-d", "-b", "crash").strip():
         raise SystemExit("FAILED: the app crashed.\n" + adb("logcat", "-d", "-b", "crash"))

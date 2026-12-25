@@ -75,9 +75,20 @@ import java.io.IOException
 /** Hides every way into [ScanBarcodeScreen]. */
 val BarcodeScan = FeaturePart("food.barcode", "Barcode scanner")
 
-/** Scans a package, for logging into [slot]. */
+internal const val SCAN_LINK = "the-lab:food/scan"
+
+/**
+ * Scans a package, for logging into [slot].
+ *
+ * @property opened tells one visit from another, as in [AddFood].
+ */
 @Serializable
-data class ScanBarcode(val slot: Slot = Slot()) : NavKey
+data class ScanBarcode(val slot: Slot = Slot(), val opened: Long = 0) : NavKey {
+    companion object {
+        /** For logging now, from outside the app. */
+        fun now() = ScanBarcode(opened = System.currentTimeMillis())
+    }
+}
 
 internal fun EntryProviderScope<NavKey>.scanScreens(navigator: Navigator) {
     entry<ScanBarcode> { key ->
