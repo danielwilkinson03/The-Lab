@@ -53,6 +53,8 @@ import com.thelab.core.ui.rememberToday
 import com.thelab.workouts.DoWorkout
 import com.thelab.workouts.gym.GymLine
 import com.thelab.workouts.gym.PlatesLine
+import com.thelab.workouts.timebox.CatchUpLine
+import com.thelab.workouts.timebox.TimeLine
 import com.thelab.workouts.timer.RestLine
 import kotlinx.coroutines.delay
 
@@ -178,6 +180,7 @@ internal fun WorkoutScreen(key: DoWorkout, navigator: Navigator) {
         LabHint(if (workout.endedAt == null) workout.progressText() else "${workout.day.shortText(rememberToday()).replaceFirstChar(Char::uppercase)} · ${lengthText(workout.at, workout.endedAt!!)} · ${workout.doneText()}")
         workout.note?.let { Text(it) }
         GymLine(record, navigator, onMenu = { closeEditor() })
+        TimeLine(record, navigator, onOpen = { closeEditor() })
         val next = if (goingOn) workout.nextSet?.second?.id else null
         for (exercise in workout.exercises) {
             ExerciseCard(
@@ -221,6 +224,7 @@ private fun NextUp(record: Record<Workout>, unit: WeightUnit, onEdit: (WorkoutSe
     val log = rememberWorkoutLog()
     val workout = record.data
     LastSetRir(record)
+    CatchUpLine(record)
     RestLine(record)
     val next = workout.nextSet
     if (next == null) {
