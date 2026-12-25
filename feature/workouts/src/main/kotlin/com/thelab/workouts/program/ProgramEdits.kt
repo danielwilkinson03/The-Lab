@@ -178,7 +178,7 @@ private fun List<PlannedExercise>.withTidySupersets(): List<PlannedExercise> {
 /** Starts with the sets this exercise already has elsewhere in the program, or else with common ones. */
 internal fun Program.withExerciseAdded(routineId: String, picked: LibraryExercise): Program {
     val same = routines.flatMap { it.exercises }.lastOrNull { it.exerciseId == picked.id }
-    val new = PlannedExercise(newId(), picked.id, picked.exercise, same?.sets ?: usualSets(picked.exercise), restS = same?.restS)
+    val new = PlannedExercise(newId(), picked.id, picked.exercise, same?.sets ?: usualSets(picked.exercise), restS = same?.restS, progression = same?.progression)
     return with(routines.first { it.id == routineId }.let { it.copy(exercises = it.exercises + new) })
 }
 
@@ -186,6 +186,8 @@ internal fun Program.withExerciseAdded(routineId: String, picked: LibraryExercis
 internal fun PlannedExercise.swapped(picked: LibraryExercise) = copy(
     exerciseId = picked.id,
     exercise = picked.exercise,
+    // A step that suits a squat is far too much for a curl.
+    progression = null,
     sets = if (picked.exercise.countsReps == exercise.countsReps && (exercise.countsReps || picked.exercise.tracking == exercise.tracking)) sets else usualSets(picked.exercise),
 )
 

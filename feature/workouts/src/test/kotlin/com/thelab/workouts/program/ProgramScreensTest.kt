@@ -34,6 +34,7 @@ import com.thelab.core.data.PlannedExercise
 import com.thelab.core.data.PlannedSet
 import com.thelab.core.data.Preferences
 import com.thelab.core.data.Program
+import com.thelab.core.data.Progression
 import com.thelab.core.data.Routine
 import com.thelab.core.data.SetType
 import com.thelab.core.data.Tracking
@@ -51,6 +52,7 @@ import com.thelab.workouts.ProgramInfo
 import com.thelab.workouts.Programs
 import com.thelab.workouts.WorkoutsFeature
 import com.thelab.workouts.WorkoutsHome
+import com.thelab.workouts.library.LibraryExercise
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -131,7 +133,7 @@ class ProgramScreensTest {
     private fun picture(name: String) = compose.onNode(isRoot()).saveScreenshot(name)
 
     private fun back() {
-        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithContentDescription("Back").performScrollTo().performClick()
         compose.waitForIdle()
     }
 
@@ -255,6 +257,27 @@ class ProgramScreensTest {
         val sets = saved().single().routines.first().exercises.first().sets
         assertEquals(PlannedSet(repsMin = 5, percentTenths = 850, rirTenths = 10), sets.first())
         assertEquals(5, sets.size)
+    }
+
+    @Test
+    fun anExerciseCanHaveItsOwnRuleInAProgram() {
+        log(example())
+        show(EditProgram("example-program"))
+        tap("Upper")
+        tap("Barbell bench press")
+        tap("Use a different rule here")
+        // Quick taps: each one goes on from the one before.
+        tap("Weight each time")
+        tap("1.25 kg")
+        waitFor("add weight as soon as")
+        picture("program-rule")
+        back()
+        back()
+        tapBottom("Save")
+        compose.waitUntil(10_000) { screens.size == 1 }
+        val exercise = saved().single().routines.first().exercises.first()
+        assertEquals(Progression(Progression.Method.WEIGHT, stepG = 1_250), exercise.progression)
+        assertEquals(null, exercise.swapped(LibraryExercise("example-row", squat, LibraryExercise.Origin.APP)).progression)
     }
 
     @Test

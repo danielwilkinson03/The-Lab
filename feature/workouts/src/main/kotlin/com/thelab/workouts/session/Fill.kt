@@ -7,6 +7,7 @@ import com.thelab.core.data.Workout
 import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.WorkoutSet
 import com.thelab.core.data.workoutsWith
+import com.thelab.workouts.advice.suggestions
 import com.thelab.workouts.gym.loadsIn
 import com.thelab.workouts.gym.percentOf
 import java.time.LocalDate
@@ -31,10 +32,30 @@ internal fun Reader.lastTime(exercise: WorkoutExercise, workout: Workout): LastT
 }
 
 /**
- * Fills in the numbers of every set still to do, so that one tap logs it: what the program says, and last time's
+ * Fills in the numbers of every set still to do, so that one tap logs it: what [suggestions] says, and last time's
  * numbers for the rest. An exercise without sets gets as many as last time.
  */
 internal fun Reader.filled(exercise: WorkoutExercise, workout: Workout): WorkoutExercise {
+    val filled = likeLastTime(exercise, workout)
+    val suggested = suggestions(filled, workout)
+    val sets = filled.sets.zip(suggested) { set, suggestion ->
+        if (set.doneAt != null || suggestion == null) set else set.copy(weightG = suggestion.weightG ?: set.weightG, reps = suggestion.reps ?: set.reps)
+    }
+    return filled.copy(sets = sets.withRestPausesLikeTheirSet { main, _ -> suggested[main]?.weightG != null })
+}
+
+/** A rest-pause set goes on with the same weight as the set before it, where [follows] says so for the places of both. */
+internal fun List<WorkoutSet>.withRestPausesLikeTheirSet(follows: (main: Int, restPause: Int) -> Boolean): List<WorkoutSet> {
+    var main = -1
+    return mapIndexed { i, set ->
+        if (set.type != SetType.REST_PAUSE) main = i
+        val isFixed = set.plan?.weightG != null || set.plan?.percentTenths != null
+        if (set.type != SetType.REST_PAUSE || set.doneAt != null || isFixed || main < 0 || !follows(main, i)) set else set.copy(weightG = this[main].weightG)
+    }
+}
+
+/** What the program says, and last time's numbers for the rest. */
+private fun Reader.likeLastTime(exercise: WorkoutExercise, workout: Workout): WorkoutExercise {
     val last = lastTime(exercise, workout)
     val max = get(EXERCISE_SETTINGS, exercise.exerciseId)?.data?.maxG
     val loads = loadsIn(exercise, workout.gymId)

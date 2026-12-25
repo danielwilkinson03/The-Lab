@@ -24,6 +24,8 @@ import com.thelab.core.data.Editor
 import com.thelab.core.data.Exercise
 import com.thelab.core.data.ExerciseSettings
 import com.thelab.core.data.LabStore
+import com.thelab.core.data.preferences
+import com.thelab.core.data.WeightUnit
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
@@ -34,6 +36,7 @@ import com.thelab.core.ui.rememberSaved
 import com.thelab.workouts.EditExercise
 import com.thelab.workouts.ExerciseInfo
 import com.thelab.workouts.Exercises
+import com.thelab.workouts.advice.AdviceCard
 import com.thelab.workouts.history.ExerciseHistory
 import com.thelab.workouts.timer.RestCard
 import kotlinx.coroutines.launch
@@ -63,7 +66,7 @@ internal fun Editor.changeSettings(exerciseId: String, change: ExerciseSettings.
 private class NameTaken(name: String) : Exception("Another exercise is called “$name” now. Give that one a different name first.")
 
 /** What the page shows. [exercise] is `null` once it was deleted. */
-private data class Info(val exercise: LibraryExercise?, val settings: ExerciseSettings)
+private data class Info(val exercise: LibraryExercise?, val settings: ExerciseSettings, val unit: WeightUnit)
 
 @Composable
 internal fun ExerciseInfoScreen(key: ExerciseInfo, navigator: Navigator) {
@@ -72,7 +75,7 @@ internal fun ExerciseInfoScreen(key: ExerciseInfo, navigator: Navigator) {
     val store = LabStore.of(context)
     val scope = rememberCoroutineScope()
     val id = key.exerciseId
-    val saved = rememberSaved(id) { Info(library.find(this, id), get(EXERCISE_SETTINGS, id)?.data ?: ExerciseSettings()) }
+    val saved = rememberSaved(id) { Info(library.find(this, id), get(EXERCISE_SETTINGS, id)?.data ?: ExerciseSettings(), preferences().weightUnit) }
     // The owner's version that was just removed, to offer Undo even after Android closed the app.
     var removed by rememberSaveable { mutableStateOf<String?>(null) }
     var problem by remember { mutableStateOf<String?>(null) }
@@ -120,6 +123,7 @@ internal fun ExerciseInfoScreen(key: ExerciseInfo, navigator: Navigator) {
         RestCard(info.settings.restS) { seconds ->
             save({}) { changeSettings(id) { copy(restS = seconds) } }
         }
+        AdviceCard(id, exercise.exercise.tracking, info.settings, info.unit, navigator) { save({}, it) }
         ExerciseHistory(id, navigator)
         LabSecondaryButton("Change this exercise", onClick = { navigator.open(EditExercise(id)) })
         if (exercise.origin != LibraryExercise.Origin.APP) {
