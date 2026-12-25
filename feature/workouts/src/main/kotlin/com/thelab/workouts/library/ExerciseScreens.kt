@@ -35,8 +35,8 @@ import com.thelab.workouts.EditExercise
 import com.thelab.workouts.ExerciseInfo
 import com.thelab.workouts.Exercises
 import com.thelab.workouts.advice.AdviceCard
-import com.thelab.workouts.advice.changeSettings
 import com.thelab.workouts.history.ExerciseHistory
+import com.thelab.workouts.timer.RestCard
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 
@@ -53,6 +53,12 @@ internal fun LibraryCard(navigator: Navigator) {
     LabCard(title = "Exercises", onClick = { navigator.open(Exercises) }) {
         LabHint("Look one up, add a note such as your seat height, or make your own.")
     }
+}
+
+/** Changes one of an exercise's settings and keeps the others. */
+internal fun Editor.changeSettings(exerciseId: String, change: ExerciseSettings.() -> ExerciseSettings) {
+    val settings = (get(EXERCISE_SETTINGS, exerciseId)?.data ?: ExerciseSettings()).change()
+    if (settings == ExerciseSettings()) clear(EXERCISE_SETTINGS, exerciseId) else set(EXERCISE_SETTINGS, exerciseId, settings)
 }
 
 private class NameTaken(name: String) : Exception("Another exercise is called “$name” now. Give that one a different name first.")
@@ -110,7 +116,10 @@ internal fun ExerciseInfoScreen(key: ExerciseInfo, navigator: Navigator) {
             LabHint("${exercise.exercise.equipment.label} · ${exercise.exercise.tracking.label.lowercase()}")
         }
         NoteCard(info.settings.note) { note ->
-            save({}) { changeSettings(id) { it.copy(note = note) } }
+            save({}) { changeSettings(id) { copy(note = note) } }
+        }
+        RestCard(info.settings.restS) { seconds ->
+            save({}) { changeSettings(id) { copy(restS = seconds) } }
         }
         AdviceCard(id, exercise.exercise.tracking, info.settings, navigator) { save({}, it) }
         ExerciseHistory(id, navigator)

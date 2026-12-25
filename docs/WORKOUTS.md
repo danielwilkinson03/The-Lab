@@ -11,7 +11,7 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 |---|---|---|
 | L1 Exercise library (built) | `library` | Finding, making and changing exercises, and their notes |
 | L2 Workout screen (built) | `session` | Every change to a `WORKOUT`, and the Workouts card on Today |
-| L3 Lock screen timer | `timer` (new) | The notification and the countdown |
+| L3 Lock screen timer (built) | `timer` | The notification, the countdown in the workout screen, and how long to rest |
 | L4 Programs (built) | `program` | Every change to `PROGRAM` and `ACTIVE_PROGRAM` |
 | L5 Next-weight advice (built) | `advice` | Suggested weight and reps, with the reason |
 | L6 Plates and warm-ups (built) | `gym` | Every change to a `GYM`, plates per side, warm-up sets |
@@ -23,12 +23,12 @@ Where pieces meet:
 - **Change the program from a workout** ("from now on") with `changePlanned`, or with `saveProgram` for a bigger change. Both add a version from today. Never add one yourself: they keep supersets, weeks and dates right.
 - **Show a planned set** with `targetText`, so that it reads the same everywhere.
 - **The max that percentages are taken of** is set on the exercise's own page (L5). A program's page points there when one is missing.
-- **The timer** needs no saved field of its own: rest starts at the `done_at` of the last done set. Its length is `rest_s` of the workout's exercise, then of `EXERCISE_SETTINGS`, then the app's own.
+- **The timer** needs no saved field of its own: rest starts at the `done_at` of the last done set. Its length is `rest_s` of the workout's exercise, then of `EXERCISE_SETTINGS`, then the app's own. See "Rest timer" below.
 - **Advice and plates** are plain functions of saved data, without a screen in them, so that the workout screen, the timer and Claude can all call them. `filled` in `session/Fill.kt` puts numbers in the sets still to do: the program's own, then last time's. Then `suggestions` (L5) replaces what it has a better number for.
 - **Change a workout** only through `WorkoutLog`: `start`, `tick` or `change`. It saves the taps in order and gives each an Undo. What can be changed is in `session/Changes.kt`.
 - **Which set is next** comes from `nextSet`, which knows supersets and skipped sets. `isReady` says whether one tap can log it.
 - **Open a workout** with the `DoWorkout` key, also a finished one to correct it.
-- The workout screen calls `RestLine` (L3), `AdviceLine` (L5), `PlatesLine` and `GymLine` (L6). Fill those in instead of changing the screen.
+- The workout screen calls `RestLine` (built), `AdviceLine` (L5), `PlatesLine` and `GymLine` (L6). Fill those in instead of changing the screen.
 - **What a gym can load** comes from `loadsFor(gym, exerciseId, exercise, unit)`: the nearest, next heavier and next lighter weight, and the plates for one. It always answers. When `known` is false, the gym doesn't say and it goes by steps of 5 lb or 2.5 kg. `usualGym()` is the gym to start with, and `gyms()` lists them all.
 - **Warm-up sets** come from `warmUps(workingG, loads)`. They are only for exercises whose program has none of its own.
 - **Changes made during a workout are for that day.** The finish page compares the workout with the program (`session/KeepChanges.kt`) and offers to keep each difference from now on.
@@ -83,6 +83,14 @@ The editor (`program/EditProgram.kt`) is one screen with pages inside, so that n
 - **Down:** after so many workouts in a row with a set below the least reps.
 - **Not up or down:** after more than 4 weeks without the exercise. One workout that was more than 10% lighter is looked past.
 - **What the gym has** decides the last step, through `loadsIn`. Moving to another gym during a workout works out again what the owner didn't change.
+
+## Rest timer
+- It follows every save, so nothing has to start or stop it. `Rest.kt` works out the rest, and `RestTimer` makes the notification and the alarm fit it.
+- Android draws the countdown and an exact alarm ends it, so no part of the app runs in between. Never replace that with a timer in code: it stops when the screen goes off.
+- Only the alarm makes a sound. Everything else posts quietly, so that a save can't cause a second one.
+- No rest before a drop set or between the exercises of a superset round, 15 seconds before a rest-pause set, and at most a minute after a warm-up.
+- "+30 s" and "Skip" count for one rest, so they are kept in the app's settings and not in the history.
+- Never rename the two notification channels: that would undo the sound the owner chose.
 
 ## Claude
 Nothing about lifting leaves the phone yet. That comes with C2, relay first.

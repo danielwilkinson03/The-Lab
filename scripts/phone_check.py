@@ -28,6 +28,8 @@ class ScreenReader:
     """Keeps phone/ScreenReader.java running on the phone. Starting Android's own reader for every look takes seconds."""
     running = None
     may_have_changed = True
+    # Set while a countdown is on screen, which would otherwise never look finished.
+    never_still = False
 
     @classmethod
     def start(cls):
@@ -46,7 +48,7 @@ class ScreenReader:
     def read(cls):
         if not cls.running:
             cls.start()
-        cls.running.stdin.write(b"T" if cls.may_have_changed else b"R")
+        cls.running.stdin.write(b"M" if cls.never_still else b"T" if cls.may_have_changed else b"R")
         cls.may_have_changed = False
         if not select.select([cls.running.stdout], [], [], 60)[0]:
             raise SystemExit("FAILED: the phone's screen can't be read")
@@ -370,8 +372,10 @@ def main(apk, folder):
         tap(wait_for("the set asks for its weight", lowest("Type the numbers")))
         for key in ["5", "0", "Log"]:
             tap(wait_for(f"the {key} key is visible", described(key)))
+        ScreenReader.never_still = True
         wait_for("the set is logged", lowest("1 of 3 sets done"))
         save_picture(pictures / "phone-workout.png")
+        ScreenReader.never_still = False
         print("OK: a set can be logged in a workout")
 
     def workout_after_restart_steps():
@@ -379,13 +383,126 @@ def main(apk, folder):
         tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
         wait_for("the logged set is still there", lowest("1 of 3 sets done"))
         tap(wait_for("the workout can go on", lowest("Continue workout")))
-        tap(wait_for("the workout can be finished", lowest("Finish workout")))
+        ScreenReader.never_still = True  # It shows how long ago the last set was.
+        tap(scroll_down_to("the workout can be finished", lowest("Finish workout")))
+        ScreenReader.never_still = False
         tap(wait_for("the finish page opens", lowest("Finish")))
         wait_for("the workout is finished", has("done today: 1 set"))
         save_picture(pictures / "phone-workout-finished.png")
         tap(wait_for("the Today tab is visible", lowest("Today")))
         wait_for("Today opens again", highest_is("Today"))
         print("OK: a workout goes on after the app was closed, and can be finished")
+
+    def rest_steps():
+        """Rests between sets with the app closed and the phone in its deepest sleep, then logs a set on the lock screen."""
+        def notifications():
+            """The app's own part of Android's list of notifications."""
+            records = re.split(r"(?=NotificationRecord\()", adb("shell", "dumpsys", "notification", "--noredact"))
+            return [record for record in records if record.startswith("NotificationRecord(") and f"pkg={PACKAGE}" in record[:200]]
+
+        def starts(words):
+            return lambda found: next((item for item in found if item[0].startswith(words)), None)
+
+        def phone_time():
+            return float(adb("shell", "date", "+%s.%N"))
+
+        # A simulated phone has no lock screen until it gets a PIN. It should lock at once, and show what the timer says.
+        pin = "1234"
+        print(adb("shell", "locksettings", "set-pin", pin).strip())
+        for setting, value in (("lock_screen_lock_after_timeout", "0"), ("lock_screen_show_notifications", "1"),
+                               ("lock_screen_allow_private_notifications", "1")):
+            adb("shell", "settings", "put", "secure", setting, value)
+        tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
+        tap(wait_for("the program's workout can be started", lowest("Start Workout A")))
+        ScreenReader.never_still = True
+        tap(wait_for("last time's numbers are filled in", starts("Log 50 ")))
+        wait_for("the rest counts down", starts("Rest 1:"))
+        tap(wait_for("the lock screen is offered", lowest("Show the timer on the lock screen")))
+        wait_for("Android asks about notifications", lowest("Allow"))
+
+        def allow(found):
+            """A tap while the question is still sliding in does nothing, so this taps until it is gone."""
+            button = lowest("Allow")(found)
+            if button:
+                tap(button)
+            return not button and lowest("Tap to change")(found)
+
+        tap(wait_for("the length can be changed", allow))
+        tap(wait_for("half a minute can be picked", lowest("0:30")))
+        tap(wait_for("the next set can be logged", starts("Log 50 ")))
+        wait_for("the shorter rest counts down", starts("Rest 0:"))
+        save_picture(pictures / "phone-rest.png")
+
+        countdown, = notifications()
+        ends = int(re.search(r"\bwhen=(\d{12,})", countdown).group(1)) / 1000
+        # Android shows Live Updates from version 36.1 on. RestTimerTest checks that this one meets all its rules.
+        version = adb("shell", "getprop", "ro.build.version.sdk_full").strip() or "36.0"
+        if tuple(map(int, version.split("."))) >= (36, 1) and "PROMOTED_ONGOING" not in countdown:
+            raise SystemExit("FAILED: the countdown isn't a Live Update.\n" + countdown)
+        # From here on nothing of the app runs: only Android's own countdown and alarm are left.
+        adb("shell", "input", "keyevent", "KEYCODE_HOME")
+        adb("shell", "input", "keyevent", "KEYCODE_SLEEP")
+        while adb("shell", "pidof", PACKAGE, check=False).strip():
+            if phone_time() > ends - 10:
+                raise SystemExit("FAILED: Android didn't close the app in the background")
+            adb("shell", "am", "kill", PACKAGE)  # Does nothing while Android still counts the app as in use.
+            time.sleep(0.5)
+        adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
+        wait_for("the countdown is on the lock screen", starts("Next: "), seconds=15)
+        policy = adb("shell", "dumpsys", "window", "policy")
+        if "showing=true" not in policy:
+            raise SystemExit("FAILED: the phone isn't locked.\n" + policy)
+        save_picture(pictures / "phone-rest-lock-screen.png")
+        adb("shell", "input", "keyevent", "KEYCODE_SLEEP")
+        adb("shell", "dumpsys", "battery", "unplug")
+        print(adb("shell", "dumpsys", "deviceidle", "force-idle").strip())
+        if phone_time() > ends - 2:
+            raise SystemExit("FAILED: this check took too long to see the rest end with the screen off")
+        time.sleep(max(0, ends + 5 - phone_time()))
+        alerts = [line for line in adb("logcat", "-d", "-b", "events", "-v", "epoch", "-s", "notification_alert").splitlines()
+                  if PACKAGE in line and re.search(r",(1,\d|\d,1),\d", line)]  # Buzzed or beeped. Quiet ones are listed too.
+        adb("shell", "dumpsys", "deviceidle", "unforce")
+        adb("shell", "dumpsys", "battery", "reset")
+        print("\n".join(alerts))
+        if len(alerts) != 1:
+            raise SystemExit(f"FAILED: the end of the rest must sound or buzz exactly once. Notifications: {notifications()}")
+        late = float(alerts[0].split()[0]) - ends
+        if not -0.1 <= late <= 2:
+            raise SystemExit(f"FAILED: the rest ended {late:.1f} seconds late")
+        print(f"OK: with the phone asleep and the app closed, the rest ended {late:.1f} seconds late")
+
+        adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
+        wait_for("the lock screen says the rest is over", starts("Rest over"))
+        save_picture(pictures / "phone-rest-over-lock-screen.png")
+
+        def unfolded(found):
+            """Android before 36.1 folds notifications on the lock screen, which hides their buttons."""
+            button = lowest("Log set")(found)
+            arrow = None if button else lowest("Expand")(screen("content-desc"))
+            if arrow:
+                tap(arrow)
+                time.sleep(2)
+            return button
+
+        tap(wait_for("the set can be logged on the lock screen", unfolded))
+        deadline = time.time() + 20
+        while notifications():
+            if time.time() > deadline:
+                raise SystemExit(f"FAILED: the timer stays after the last set. Notifications: {notifications()}")
+            time.sleep(1)
+        print(adb("shell", "locksettings", "clear", "--old", pin).strip())
+        adb("shell", "wm", "dismiss-keyguard")
+        ScreenReader.never_still = False
+        adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
+        tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
+        wait_for("the set from the lock screen is logged", lowest("3 of 3 sets done"))
+        print("OK: a set can be logged on the lock screen")
+        tap(wait_for("the workout can go on", lowest("Continue workout")))
+        tap(scroll_down_to("the workout can be finished", lowest("Finish workout")))
+        tap(wait_for("the finish page opens", lowest("Finish")))
+        wait_for("the workout is finished", has("done today"))
+        tap(wait_for("the Today tab is visible", lowest("Today")))
+        wait_for("Today opens again", highest_is("Today"))
 
     def backup_steps():
         """Saves a backup and brings it back, through Android's own file screens."""
@@ -498,6 +615,7 @@ def main(apk, folder):
         raise SystemExit("FAILED: Habits came back after restarting the app")
     print("OK: Habits stays hidden after a restart")
     workout_after_restart_steps()
+    rest_steps()
 
     tap(wait_for("the settings button is visible", described("Settings")))
     wait_for("Settings opens", highest_is("Settings"))
