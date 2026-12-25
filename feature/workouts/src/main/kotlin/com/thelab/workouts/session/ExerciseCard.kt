@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -38,6 +39,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.thelab.core.Navigator
 import com.thelab.core.data.Record
 import com.thelab.core.data.SetType
@@ -164,9 +166,13 @@ private fun NumberBox(text: String, description: String, isEditing: Boolean, mod
         },
         shape = MaterialTheme.shapes.small,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = if (isEditing) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
+        border = if (isEditing) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
     ) {
-        Box(Modifier.heightIn(min = 52.dp).padding(horizontal = 8.dp), Alignment.Center) { Text(text, style = MaterialTheme.typography.titleMedium) }
+        Box(Modifier.heightIn(min = 52.dp).padding(horizontal = 8.dp), Alignment.Center) {
+            // As large as fits, to be read from a bench.
+            val style = MaterialTheme.typography.titleLarge
+            Text(text, style = style, autoSize = TextAutoSize.StepBased(12.sp, style.fontSize), maxLines = 1)
+        }
     }
 }
 

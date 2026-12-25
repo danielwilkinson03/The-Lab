@@ -1,20 +1,22 @@
 package com.thelab.core.ui
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -25,6 +27,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -45,7 +50,8 @@ fun LabScreen(
     actions: @Composable RowScope.() -> Unit = {},
     bottom: (@Composable ColumnScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
-) {
+) = LabPaper {
+    val line = LabTheme.paper.line
     Column(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
@@ -55,7 +61,7 @@ fun LabScreen(
                 .padding(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(modifier = Modifier.heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(modifier = Modifier.heightIn(min = 56.dp).underlined(line), verticalAlignment = Alignment.CenterVertically) {
                 if (onBack != null) LabIconButton(R.drawable.ic_back, "Back", onBack)
                 Text(
                     text = title,
@@ -76,10 +82,19 @@ fun LabScreen(
     }
 }
 
+/** The double line under a page's title. */
+private fun Modifier.underlined(color: Color) = drawBehind {
+    for (up in listOf(0.dp, 3.dp)) {
+        val y = size.height - up.toPx()
+        drawLine(color, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
+    }
+}.padding(bottom = 6.dp)
+
 /**
  * The standard card: a title with content below it. With [onClick], the whole card opens something when tapped.
  *
  * @param actions small buttons at the end of the title, best made with [LabIconButton].
+ * @param wide puts the content below the icon instead of beside it, for a card that needs the room.
  */
 @Composable
 fun LabCard(
@@ -87,19 +102,25 @@ fun LabCard(
     @DrawableRes icon: Int? = null,
     onClick: (() -> Unit)? = null,
     actions: (@Composable RowScope.() -> Unit)? = null,
+    wide: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val border = BorderStroke(1.dp, LabTheme.paper.line)
     val colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
     val body: @Composable ColumnScope.() -> Unit = {
         Row(modifier = Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            if (icon != null) CardIcon(icon)
+            if (icon != null && !wide) CardIcon(icon)
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (actions == null) {
+                if (actions == null && !(wide && icon != null)) {
                     Text(text = title, style = MaterialTheme.typography.titleMedium)
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (icon != null && wide) {
+                            CardIcon(icon)
+                            Spacer(Modifier.width(16.dp))
+                        }
                         Text(text = title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                        actions()
+                        actions?.invoke(this)
                     }
                 }
                 content()
@@ -107,19 +128,19 @@ fun LabCard(
         }
     }
     if (onClick == null) {
-        Card(modifier = Modifier.fillMaxWidth(), colors = colors, content = body)
+        Card(modifier = Modifier.fillMaxWidth(), colors = colors, border = border, content = body)
     } else {
-        Card(onClick = onClick, modifier = Modifier.fillMaxWidth(), colors = colors, content = body)
+        Card(onClick = onClick, modifier = Modifier.fillMaxWidth(), colors = colors, border = border, content = body)
     }
 }
 
 @Composable
 private fun CardIcon(@DrawableRes icon: Int) {
     Box(
-        modifier = Modifier.size(44.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+        modifier = Modifier.size(44.dp).border(1.dp, LabTheme.paper.line, MaterialTheme.shapes.small),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+        Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
     }
 }
 
