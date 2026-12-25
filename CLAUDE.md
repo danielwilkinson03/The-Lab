@@ -17,7 +17,7 @@ Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 - Relay (needs Node 22 or newer), from `relay/`: `npm ci`, then `npm run check` and `npm test`. Run both before committing a change there.
 
 ## Layout
-- `app/`: the frame around everything: the tab bar, the Today and Settings screens, the weekly review of all tabs, the inbox for Claude's suggestions, and the list of features in `MainActivity.kt`.
+- `app/`: the frame around everything: the tab bar, the Today and Settings screens, the weekly review of all tabs, the inbox for Claude's suggestions, the backups, and the list of features in `MainActivity.kt`.
 - `core/`: what features share. `LabFeature` is the contract for a tab; `data/` holds everything the owner logs, and the sums shared by screens and Claude; `ui/` has the theme and the shared page, card, buttons, switch row, choice row, chips, progress bar, chart and number pad, plus `rememberSaved` for reading saved data in a screen, `rememberNotificationPermission` for asking to show notifications, and `confirmLeaving` for forms. Build screens from these; `SampleScreensTest` shows them in use. Macro colors come from `LabTheme.macros`.
 - `AskClaudeButton` (in `core/`) shares a page's numbers with Claude. Give every new main screen one, and build its text from the same functions as the page. `BuildWithClaudeButton` asks Claude to make something, such as a program.
 - `claude/`: the sync to the owner's relay and the Claude connection screen. `ClaudeSync` does the work, `Outgoing.kt` lists every field that may leave the phone, and `SyncJob` runs it in the background.
@@ -58,7 +58,7 @@ Finished pull requests line up and are checked at the same time, instead of each
 - Every merge to `main` that passes is signed and published as a GitHub release. The phone installs it over the old version and keeps its data.
 - Before publishing, GitHub installs the new version over the last published one on a simulated phone and compares every saved record (`scripts/update_check.py`). It fails if anything logged is lost or changed; new fields and kinds are fine. Fix the app when it fails, not the check.
 - `scripts/phone_check.py` taps through the app and logs the data that the next version is tested with. When a feature saves something new, log one there.
-- `scripts/week_check.py` restores over a year of made-up history and uses the app for several days: midnight, a whole workout, targets by day, the weekly review and being stopped mid-use. When something depends on time or a long history, check it there.
+- `scripts/week_check.py` restores over a year of made-up history and uses the app for several days: midnight, automatic backups, a whole workout, targets by day, the weekly review and being stopped mid-use. When something depends on time or a long history, check it there.
 - Never change the `applicationId` or the signing key. Either one would force an uninstall, which erases everything logged.
 - The key is the `SIGNING_KEY` GitHub Actions secret. `scripts/sign_release.sh` checks it before anything is published.
 
