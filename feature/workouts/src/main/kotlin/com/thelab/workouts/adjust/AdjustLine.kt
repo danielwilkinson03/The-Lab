@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -56,7 +57,7 @@ internal fun AdjustLine(record: Record<Workout>, exercise: WorkoutExercise) {
         Column(Modifier.fillMaxWidth()) {
             LabHint(shown.why)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledTonalButton({ log.adjust(record.id, exercise.id) }, Modifier.weight(1f).heightIn(min = 52.dp)) { Text("Go on with ${shown.to}") }
+                FilledTonalButton({ log.adjust(record.id, exercise.id) }, Modifier.weight(1f).heightIn(min = 52.dp), shape = MaterialTheme.shapes.small) { Text("Go on with ${shown.to}") }
                 keep()
             }
         }
