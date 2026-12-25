@@ -300,7 +300,7 @@ class LighterWeekTest {
     fun aWorkoutPlannedForOneDayKeepsItsSets() {
         plan(today)
         val once = PlannedWorkout(today, "Hotel gym", null, null, fullBody.exercises)
-        val workout = runBlocking { store.read { newWorkout(once, now(), ExerciseLibrary.of(app)) } }
+        val workout = runBlocking { store.read { newWorkout("made-up-once", once, now(), ExerciseLibrary.of(app)) } }
         assertEquals(listOf(5, 3, 4, 1), workout.exercises.map { it.sets.size })
     }
 

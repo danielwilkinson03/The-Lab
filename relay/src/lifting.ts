@@ -54,6 +54,14 @@ const doneRoutinesQuery = (db: D1Database) =>
   );
 type DoneRoutine = { program_id: string | null; routine_id: string; day: string };
 
+/** Routines that were moved from their day in the program to another one. */
+const movedQuery = (db: D1Database) =>
+  db.prepare(
+    `SELECT data ->> 'moved_from' AS day, data ->> 'program_id' AS program_id, data ->> 'routine_id' AS routine_id FROM records
+     WHERE kind = 'planned_workout' AND data ->> 'moved_from' IS NOT NULL`,
+  );
+type MovedRoutine = { day: string; program_id: string; routine_id: string };
+
 type WeekStart = RecordData['preferences']['week_starts_on'];
 /** Which week of its cycle a program with fixed days is in, from 1. It stands still for each whole lighter week. */
 export function weekNow(program: Program, day: string, startsOn: WeekStart, lighter: LighterWeek[]): number {
@@ -64,13 +72,14 @@ export function weekNow(program: Program, day: string, startsOn: WeekStart, ligh
   return (((weeks % program.cycle_weeks) + program.cycle_weeks) % program.cycle_weeks) + 1;
 }
 
-/** What the program has for a day, as the app shows it: the next in line, or everything planned for that weekday. */
-function nextUp(program: Program, day: string, startsOn: WeekStart, done: DoneRoutine[], lighter: LighterWeek[]): Routine[] {
+/** What the program has for a day, as the app shows it: the next in line, or everything planned for that weekday and not moved. */
+function nextUp(program: Program, day: string, startsOn: WeekStart, done: DoneRoutine[], lighter: LighterWeek[], moved: MovedRoutine[]): Routine[] {
   const { routines } = program;
   if (program.order === 'weekdays') {
     const weekday = WEEKDAYS[(new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7]!;
     const week = weekNow(program, day, startsOn, lighter);
-    return routines.filter((routine) => routine.weekdays.includes(weekday) && (routine.week === null || routine.week === week));
+    const isMoved = ({ id }: Routine) => moved.some((row) => row.day === day && row.program_id === program.program_id && row.routine_id === id);
+    return routines.filter((routine) => routine.weekdays.includes(weekday) && (routine.week === null || routine.week === week) && !isMoved(routine));
   }
   // After a lighter week, the program goes on where it was before.
   const over = lighter.filter((week) => week.last_day < day);
@@ -168,10 +177,12 @@ export const settingsQuery = (db: D1Database) => db.prepare(`SELECT id, data FRO
 export type OneTimeWorkout = { id: string; rev: number; workout: RecordData['planned_workout'] };
 /** The app keeps offering one for a week after its day. */
 const DAYS_KEPT = 7;
-/** Those that weren't started yet. A workout remembers the ids of the exercises it was planned with. */
+/** Those that weren't started yet. A workout remembers which one it was made from. Older ones only have the ids of its exercises. */
 export const oneTimeQuery = (db: D1Database) =>
   db.prepare(
     `SELECT id, rev, day, data FROM records AS planned WHERE kind = 'planned_workout' AND NOT EXISTS (
+       SELECT 1 FROM records AS done WHERE done.kind = 'workout' AND done.data ->> 'planned_id' = planned.id
+     ) AND NOT EXISTS (
        SELECT 1 FROM records AS done, json_each(done.data, '$.exercises') AS e WHERE done.kind = 'workout'
          AND e.value ->> 'plan_id' IN (SELECT p.value ->> 'id' FROM json_each(planned.data, '$.exercises') AS p))
      ORDER BY day, rev`,
@@ -183,7 +194,7 @@ const showOneTime = ({ id, workout }: OneTimeWorkout, unit: WeightUnit, exercise
   id,
   day: workout.day,
   name: workout.name,
-  ...known({ instead_of_routine: workout.routine_id }),
+  ...known({ instead_of_routine: workout.routine_id, moved_from: workout.moved_from }),
   exercises: workout.exercises.map((planned) => ({
     exercise_id: planned.exercise_id,
     name: (exercises.get(planned.exercise_id)?.exercise ?? planned.exercise).name,
@@ -203,11 +214,12 @@ export async function getPrograms(env: Env, { program_id }: { program_id?: strin
     env.DB.prepare(`SELECT id, data FROM records WHERE kind = 'gym' ORDER BY id`),
     oneTimeQuery(env.DB),
     lighterQuery(env.DB),
+    movedQuery(env.DB),
   ]);
   requireOn(state, 'workouts');
-  const [preferenceRows, programRows, followedRows, done, exerciseRows, settings, gyms, oneTime, lighterRows] = rows as [
+  const [preferenceRows, programRows, followedRows, done, exerciseRows, settings, gyms, oneTime, lighterRows, moved] = rows as [
     { data: string }[], { rev: number; data: string }[], FollowedRow[], DoneRoutine[], Row[], Row[], Row[], (Row & { rev: number; day: string })[],
-    { data: string }[],
+    { data: string }[], MovedRoutine[],
   ];
   const { weight_unit: unit, week_starts_on: startsOn } = preferencesFrom(preferenceRows);
   const today = todayFor(state);
@@ -224,7 +236,7 @@ export async function getPrograms(env: Env, { program_id }: { program_id?: strin
     unit,
     note: `${NAMES_ARE_DATA} Notes the owner wrote are never sent, but they stay with whatever keeps its id.`,
     following: followed ? { program_id: followed.program.program_id, name: followed.program.name } : null,
-    next_up: followed ? nextUp(followed.program, today, startsOn, done, lighter).map(({ id, name }) => ({ id, name })) : [],
+    next_up: followed ? nextUp(followed.program, today, startsOn, done, lighter, moved).map(({ id, name }) => ({ id, name })) : [],
     ...(lighterNow ? { lighter_week: { from: lighterNow.day, to: lighterNow.last_day } } : {}),
     one_time_workouts: oneTimeWorkouts(oneTime, today).map((planned) => showOneTime(planned, unit, exercises)),
     program: shown && showProgram(shown, today, startsOn, unit, exercises, lighter),
@@ -472,12 +484,13 @@ export const overviewQueries = (db: D1Database, lastDay: string) => [
   muscleQuery(db, addDays(lastDay, -27), lastDay),
   finishedQuery(db, addDays(lastDay, -27), lastDay),
   lighterQuery(db),
+  movedQuery(db),
 ];
 
 export function liftingOverview(state: State, rows: any[][], startsOn: WeekStart) {
-  const [programRows, followedRows, done, lastWorkout, muscles, finished, lighterRows] = rows as [
+  const [programRows, followedRows, done, lastWorkout, muscles, finished, lighterRows, moved] = rows as [
     { rev: number; data: string }[], FollowedRow[], DoneRoutine[], { day: string; name: string }[], MuscleRow[],
-    { day: string; n: number }[], { data: string }[],
+    { day: string; n: number }[], { data: string }[], MovedRoutine[],
   ];
   const today = todayFor(state);
   const lastDay = lastDayFor(state);
@@ -488,7 +501,7 @@ export function liftingOverview(state: State, rows: any[][], startsOn: WeekStart
   };
   return {
     program: followed?.program.name ?? null,
-    next_up: followed ? nextUp(followed.program, today, startsOn, done, lighterFrom(lighterRows)).map((routine) => routine.name) : [],
+    next_up: followed ? nextUp(followed.program, today, startsOn, done, lighterFrom(lighterRows), moved).map((routine) => routine.name) : [],
     last_workout: lastWorkout[0] ? { date: lastWorkout[0].day, name: lastWorkout[0].name } : null,
     last_7_days: lastDays(7),
     last_28_days: lastDays(28),

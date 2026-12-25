@@ -99,7 +99,7 @@ test('switching a kind off blocks it and deletes its rows', async () => {
   await phone('PUT', 'sections', { ...ALL_ON, nutrition: false });
   const kinds = (await env.DB.prepare('SELECT DISTINCT kind FROM records ORDER BY kind').all()).results.map((r) => r.kind);
   expect(kinds).toEqual([
-    'active_program', 'exercise', 'exercise_settings', 'goal', 'gym', 'habit', 'lighter_week', 'planned_workout', 'preferences', 'program', 'targets', 'weigh_in', 'weight_trend_day', 'workout',
+    'active_program', 'exercise', 'exercise_settings', 'goal', 'gym', 'habit', 'lighter_week', 'planned_workout', 'preferences', 'program', 'target_shift', 'targets', 'weigh_in', 'weight_trend_day', 'workout',
   ]);
   expect((await call('get_nutrition', twoWeeks)).error).toContain('switched off');
   expect((await call('search_food_log')).error).toContain('switched off');
@@ -180,7 +180,18 @@ test('a program with fixed days says what is planned today, and one that was put
   vi.setSystemTime(new Date('2031-04-13T10:00:00Z'));
   ({ call } = await claude((await signIn()).access_token));
   expect(await call('get_programs')).toMatchObject({ next_up: [{ name: 'Light' }], program: { week_now: 2 } });
-  await sync([add('program', last + 3, { ...fixed, archived: true })], { mode: 'changes', from: last + 2, to: last + 3, time: '2031-04-13T12:00:00+02:00' });
+  // Moved to the day after: it isn't next today, and it is among the workouts for one day until it was started.
+  const light = fixed.routines.find((r: any) => r.name === 'Light');
+  const moved = { day: '2031-04-14', name: 'Light', program_id: fixed.program_id, routine_id: light.id, exercises: light.exercises.map((e: any) => ({ ...e, id: `moved-${e.id}` })), moved_from: '2031-04-13' };
+  await sync([add('planned_workout', last + 3, moved)], { mode: 'changes', from: last + 2, to: last + 3, time: '2031-04-13T11:00:00+02:00' });
+  expect(await call('get_programs')).toMatchObject({ next_up: [], program: { week_now: 2 } });
+  const movedOnes = async () => (await call('get_programs')).one_time_workouts.filter((w: any) => w.moved_from);
+  expect(await movedOnes()).toMatchObject([{ day: '2031-04-14', instead_of_routine: light.id, moved_from: '2031-04-13' }]);
+  expect((await call('get_overview')).lifting).toMatchObject({ next_up: [] });
+  const started = { ...records.find((r) => r.kind === 'workout')!.data, planned_id: `made-up-later-${last + 3}` };
+  await sync([add('workout', last + 4, started)], { mode: 'changes', from: last + 3, to: last + 4, time: '2031-04-13T11:30:00+02:00' });
+  expect(await movedOnes()).toEqual([]);
+  await sync([add('program', last + 5, { ...fixed, archived: true })], { mode: 'changes', from: last + 4, to: last + 5, time: '2031-04-13T12:00:00+02:00' });
   expect(await call('get_programs')).toMatchObject({ following: null, next_up: [], program: null });
   expect((await call('get_overview')).lifting).toMatchObject({ program: null, next_up: [] });
 });
@@ -255,6 +266,17 @@ test('targets corrected the same day count once', async () => {
   await sync(versions, { mode: 'changes', from: rev, to: rev + 2 });
   const { targets_in_force } = await call('get_nutrition', twoWeeks);
   expect(targets_in_force.map((t: any) => t.every_day.energy_kcal)).toEqual([2800, 2000]);
+});
+
+test('days that save for a big day are listed beside the targets', async () => {
+  const week = { from: '2031-04-08', to: '2031-04-12' };
+  const shifts = [['08', -150], ['09', -150], ['10', -150], ['12', 600]].map(([n, energy]) => ({ date: `2031-04-${n}`, energy_kcal_added: energy }));
+  expect((await call('get_nutrition', week)).big_day_shifts).toEqual(shifts);
+  expect(await call('get_nutrition', { from: '2031-03-24', to: '2031-04-06' })).not.toHaveProperty('big_day_shifts');
+  await phone('PUT', 'sections', { ...ALL_ON, goals: false });
+  expect(await call('get_nutrition', week)).not.toHaveProperty('big_day_shifts');
+  expect(await call('get_overview')).not.toHaveProperty('big_day_shifts');
+  expect((await env.DB.prepare(`SELECT COUNT(*) AS n FROM records WHERE kind = 'target_shift'`).first<{ n: number }>())!.n).toBe(0);
 });
 
 test('bad questions get a useful answer', async () => {

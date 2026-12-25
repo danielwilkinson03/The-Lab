@@ -15,6 +15,7 @@ import com.thelab.core.LocalFeatureVisibility
 import com.thelab.core.link
 import com.thelab.core.ui.LabTheme
 import com.thelab.food.FoodFeature
+import com.thelab.food.targets.WeeklyTargets
 import com.thelab.habits.HabitsFeature
 import com.thelab.weight.WeightFeature
 import com.thelab.workouts.WorkoutsFeature
@@ -40,10 +41,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Also when coming back from a chat with Claude, where something may just have been suggested. */
+    /** Also when coming back: a new week may have begun, or a chat with Claude may just have suggested something. */
     override fun onStart() {
         super.onStart()
         ClaudeSync.of(this).checkSuggestions()
+        WeeklyTargets.look(this)
     }
 
     override fun onNewIntent(intent: Intent) {

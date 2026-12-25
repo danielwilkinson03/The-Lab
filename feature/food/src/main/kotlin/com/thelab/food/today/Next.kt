@@ -106,13 +106,16 @@ private fun PlannedMeal.step(now: ZonedDateTime, log: FoodLog, clock: () -> Zone
 
 private fun Meal.step(time: UsualTime, isFirst: Boolean, log: FoodLog, clock: () -> ZonedDateTime) = NextStep(
     id = "usual-${foods.sorted()}",
-    title = "Your usual ${if (isFirst && time.at.hour in BREAKFAST) "breakfast" else "${hourName(time.at.hour)} meal"}",
+    title = "Your usual ${usualName(time.at, isFirst)}",
     details = entries.inWords(),
     action = "Log it",
     fit = time.fit,
     at = time.at,
     act = { log.addNow(entries, Slot().at(clock())) },
 )
+
+/** What to call a usual meal, such as "breakfast" or "4 PM meal". [isFirst] when nothing was eaten before it. */
+internal fun usualName(at: LocalTime, isFirst: Boolean) = if (isFirst && at.hour in BREAKFAST) "breakfast" else "${hourName(at.hour)} meal"
 
 /** The day's first food counts as breakfast in these hours. The log has no other names for meals. */
 private val BREAKFAST = 4..10

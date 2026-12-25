@@ -19,6 +19,7 @@ import com.thelab.food.photo.PhotoMeal
 import com.thelab.food.photo.PhotoMealScreen
 import com.thelab.food.plan.PLAN_PART
 import com.thelab.food.plan.WeekPlanScreen
+import com.thelab.food.targets.BIG_DAY_PART
 import com.thelab.food.targets.DAY_TARGETS_PART
 import com.thelab.food.targets.SEASON_PART
 import com.thelab.food.targets.TARGETS_PART
@@ -30,6 +31,7 @@ import com.thelab.food.today.FOOD_LINK
 import com.thelab.food.today.FinishDayScreen
 import com.thelab.food.today.FoodTodayCards
 import com.thelab.food.today.foodNextSteps
+import com.thelab.food.usual.USUAL_MEALS
 import java.time.ZonedDateTime
 
 object FoodFeature : LabFeature {
@@ -37,8 +39,8 @@ object FoodFeature : LabFeature {
     override val home = FoodHome
     override val label = "Food"
     override val icon = R.drawable.ic_food
-    override val parts = listOf(BarcodeScan, PHOTO_PART, LabelReading, RECIPE_ONCE_PART, TARGETS_PART, DAY_TARGETS_PART, SEASON_PART, FILL_PART, FINISH_PART, PLAN_PART)
-    override val automations = listOf(WEEKLY_TARGETS)
+    override val parts = listOf(BarcodeScan, PHOTO_PART, LabelReading, RECIPE_ONCE_PART, TARGETS_PART, DAY_TARGETS_PART, BIG_DAY_PART, SEASON_PART, FILL_PART, FINISH_PART, PLAN_PART)
+    override val automations = listOf(WEEKLY_TARGETS, USUAL_MEALS)
     override val shortcuts = listOf(AppShortcut("food.scan", "Scan food", R.drawable.ic_scan, SCAN_LINK, BarcodeScan))
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
