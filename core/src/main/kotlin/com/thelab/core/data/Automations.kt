@@ -143,6 +143,8 @@ private fun Reader.undoOf(change: AutomaticChange, today: LocalDate): List<PutBa
 
 private fun Reader.undoOf(touched: AutomaticChange.Touched, today: LocalDate): PutBack? {
     val (kind, id, before, after) = touched
+    // Workouts were done in it, so it is history now.
+    if (kind == LIGHTER_WEEK.name && wasUsed(id, today)) return null
     val start = (after ?: before)?.startsOn()
     val asItWas = PutBack(kind, id, before)
     val isUntouched = jsonOf(kind, id) == after

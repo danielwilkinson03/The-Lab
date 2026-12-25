@@ -10,9 +10,11 @@ import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.WorkoutSet
 import com.thelab.core.data.blocks
 import com.thelab.core.data.doneSets
+import com.thelab.core.data.isLighter
 import com.thelab.core.data.newId
 import com.thelab.core.data.usualGym
 import com.thelab.workouts.library.ExerciseLibrary
+import com.thelab.workouts.lighter.half
 import java.time.Duration
 import java.time.OffsetDateTime
 import java.time.temporal.ChronoUnit
@@ -28,11 +30,17 @@ internal fun endOf(workout: Workout, now: OffsetDateTime): OffsetDateTime {
     return if (last != null && Duration.between(last, now) >= Duration.ofHours(1)) last else now
 }
 
-/** A workout with its own copy of everything in [routine], and the numbers filled in. */
-internal fun Reader.newWorkout(programId: String?, routine: Routine?, now: OffsetDateTime, library: ExerciseLibrary): Workout =
-    newWorkout(routine?.name ?: UNPLANNED_NAME, programId.takeIf { routine != null }, routine?.id, routine?.note, routine?.exercises.orEmpty(), now, library)
+/** A workout with its own copy of everything in [routine], and the numbers filled in. In a lighter week it has half the sets. */
+internal fun Reader.newWorkout(programId: String?, routine: Routine?, now: OffsetDateTime, library: ExerciseLibrary): Workout {
+    val plan = routine?.exercises.orEmpty()
+    val today = if (isLighter(now.toLocalDate())) plan.map { planned -> planned.copy(sets = planned.sets.half { it.type }) } else plan
+    return newWorkout(routine?.name ?: UNPLANNED_NAME, programId.takeIf { routine != null }, routine?.id, routine?.note, today, now, library)
+}
 
-/** The same for a workout that was planned for one day. The program goes on after the routine it takes the place of. */
+/**
+ * The same for a workout that was planned for one day. The program goes on after the routine it takes the place of. It
+ * keeps all its sets in a lighter week, because it was made for that day.
+ */
 internal fun Reader.newWorkout(planned: PlannedWorkout, now: OffsetDateTime, library: ExerciseLibrary): Workout =
     newWorkout(planned.name, planned.programId, planned.routineId, null, planned.exercises, now, library)
 

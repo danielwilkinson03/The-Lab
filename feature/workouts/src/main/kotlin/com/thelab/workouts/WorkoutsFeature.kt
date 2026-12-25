@@ -5,9 +5,12 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
+import com.thelab.core.data.LIGHTER_WEEKS
 import com.thelab.core.ui.LabScreen
 import com.thelab.workouts.advice.ADVICE_PART
 import com.thelab.workouts.advice.adviceScreens
+import com.thelab.workouts.goals.GOALS_PART
+import com.thelab.workouts.goals.goalScreens
 import com.thelab.workouts.gym.GymCard
 import com.thelab.workouts.gym.PLATES_PART
 import com.thelab.workouts.gym.gymScreens
@@ -17,6 +20,9 @@ import com.thelab.workouts.history.WEEKLY_SETS_PART
 import com.thelab.workouts.history.historyScreens
 import com.thelab.workouts.library.LibraryCard
 import com.thelab.workouts.library.libraryScreens
+import com.thelab.workouts.lighter.LighterWeekCard
+import com.thelab.workouts.lighter.lighterScreens
+import com.thelab.workouts.lighter.rememberLighterNews
 import com.thelab.workouts.program.ProgramCard
 import com.thelab.workouts.program.programScreens
 import com.thelab.workouts.session.REPS_IN_RESERVE
@@ -24,6 +30,8 @@ import com.thelab.workouts.session.SessionCard
 import com.thelab.workouts.session.TAKEN_PART
 import com.thelab.workouts.session.WorkoutTodayCard
 import com.thelab.workouts.session.sessionScreens
+import com.thelab.workouts.setgoals.SET_GOALS_PART
+import com.thelab.workouts.setgoals.setGoalScreens
 import com.thelab.workouts.timebox.SHORT_ON_TIME_PART
 import com.thelab.workouts.timebox.timeboxScreens
 import com.thelab.workouts.timer.REST_TIMER_PART
@@ -34,7 +42,8 @@ object WorkoutsFeature : LabFeature {
     override val home = WorkoutsHome
     override val label = "Workouts"
     override val icon = R.drawable.ic_workouts
-    override val parts = listOf(REST_TIMER_PART, REPS_IN_RESERVE, PLATES_PART, TAKEN_PART, ESTIMATED_MAX_PART, WEEKLY_SETS_PART, ADVICE_PART, SHORT_ON_TIME_PART)
+    override val parts = listOf(REST_TIMER_PART, REPS_IN_RESERVE, PLATES_PART, TAKEN_PART, ESTIMATED_MAX_PART, GOALS_PART, WEEKLY_SETS_PART, SET_GOALS_PART, ADVICE_PART, SHORT_ON_TIME_PART)
+    override val automations = listOf(LIGHTER_WEEKS)
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
         entry<WorkoutsHome> { WorkoutsHomeScreen(navigator) }
@@ -42,8 +51,11 @@ object WorkoutsFeature : LabFeature {
         timeboxScreens(navigator)
         programScreens(navigator)
         historyScreens(navigator)
+        goalScreens(navigator)
+        setGoalScreens(navigator)
         gymScreens(navigator)
         adviceScreens(navigator)
+        lighterScreens(navigator)
         libraryScreens(navigator)
     }
 
@@ -57,8 +69,12 @@ object WorkoutsFeature : LabFeature {
 /** One card for each piece, most needed first. A piece fills in its own card, so this rarely changes. */
 @Composable
 internal fun WorkoutsHomeScreen(navigator: Navigator) {
+    val lighter = rememberLighterNews()
     LabScreen(title = WorkoutsFeature.label) {
         SessionCard(navigator)
+        // The cards below wait for this one, so that it can't push them away from under a tap.
+        if (lighter.value == null && !lighter.unreadable) return@LabScreen
+        lighter.value?.let { LighterWeekCard(it, navigator) }
         ProgramCard(navigator)
         HistoryCard(navigator)
         GymCard(navigator)

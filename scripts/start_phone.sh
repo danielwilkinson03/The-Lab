@@ -21,3 +21,5 @@ printf '%s\n' '' 'poster package' 'size 1.2 1.2' 'position 0 0 -1.8' 'rotation 0
   >>"$ANDROID_HOME/emulator/resources/Toren1BD.posters"
 nohup emulator -avd pixel -camera-back virtualscene -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >emulator.log 2>&1 &
 timeout 300 adb wait-for-device shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done'
+# Its connection can drop once more in the first seconds after that. Go on when it has answered for 10 seconds in a row.
+timeout 120 bash -c 'steady=0; until [ "$steady" = 10 ]; do if adb shell true; then steady=$((steady + 1)); else steady=0; fi; sleep 1; done'
