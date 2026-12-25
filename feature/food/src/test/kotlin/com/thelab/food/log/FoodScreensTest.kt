@@ -346,7 +346,8 @@ class FoodScreensTest {
         waitFor("Office lunch")
         waitFor("Some food has no value for: fat.")
         compose.onNodeWithText("Office lunch").performScrollTo().performClick()
-        waitFor("Change entry")
+        // The title shows before the entry has been read.
+        waitFor("Calories")
         compose.onNodeWithText("Calories").performClick()
         type("400")
         compose.onNodeWithContentDescription("Save").performClick()
