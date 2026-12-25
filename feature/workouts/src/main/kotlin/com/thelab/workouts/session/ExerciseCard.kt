@@ -212,6 +212,9 @@ private fun ExerciseMenu(exercise: WorkoutExercise, record: Record<Workout>, uni
                 onClick()
             })
             item("Swap for another exercise") { navigator.open(PickExercise(record.id, exercise.id)) }
+            if (isShown(PLATES_PART) && workout.gymId != null && workout.endedAt == null && exercise.sets.any { it.doneAt == null }) {
+                item("Not at this gym") { log.notAtThisGym(record.id, exercise.id, orElse = { navigator.open(PickExercise(record.id, exercise.id)) }) }
+            }
             val warmUps = rememberWarmUps(exercise, record)
             if (warmUps != null) {
                 item("Add warm-ups: $warmUps") { log.change(record.id, "Added warm-ups to $name") { withWarmUps(it, exercise.id) } }

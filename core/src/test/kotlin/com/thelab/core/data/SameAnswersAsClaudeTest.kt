@@ -243,7 +243,7 @@ class SameAnswersAsClaudeTest {
         val sent = fixture("workouts.json").jsonObject.getValue("sent").objects().associateBy { it.text("kind") to it.text("id") }
         val saved = madeUpData(withWorkouts = true).records.filter { it.kind to it.id in sent }
         assertEquals(sent.size, saved.size)
-        for (record in saved) assertEquals(record.id, sent.getValue(record.kind to record.id).at("data").fields(), kindOf(record).savedAgain(record.json!!).withoutNotes().fields())
+        for (record in saved) assertEquals(record.id, sent.getValue(record.kind to record.id).at("data").fields(), JsonObject(kindOf(record).savedAgain(record.json!!).jsonObject - phoneOnly[record.kind].orEmpty()).withoutNotes().fields())
     }
 
     private fun JsonElement.withoutNotes(): JsonElement = when (this) {
@@ -253,7 +253,7 @@ class SameAnswersAsClaudeTest {
     }
 
     /** Saved for the app itself. A sync must leave these out. */
-    private val phoneOnly = mapOf("food_entry" to setOf("food_id"))
+    private val phoneOnly = mapOf("food_entry" to setOf("food_id"), "gym" to setOf("lacks", "missing_exercises"))
 
     /** The relay refuses a record with a missing or extra field, so what is saved must have the fields it knows. */
     @Test

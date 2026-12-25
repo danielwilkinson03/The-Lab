@@ -19,6 +19,7 @@ import com.thelab.workouts.library.LibraryCard
 import com.thelab.workouts.library.libraryScreens
 import com.thelab.workouts.program.ProgramCard
 import com.thelab.workouts.program.programScreens
+import com.thelab.workouts.session.GYM_SWAPS
 import com.thelab.workouts.session.REPS_IN_RESERVE
 import com.thelab.workouts.session.SessionCard
 import com.thelab.workouts.session.TAKEN_PART
@@ -35,6 +36,8 @@ object WorkoutsFeature : LabFeature {
     override val label = "Workouts"
     override val icon = R.drawable.ic_workouts
     override val parts = listOf(REST_TIMER_PART, REPS_IN_RESERVE, PLATES_PART, TAKEN_PART, ESTIMATED_MAX_PART, WEEKLY_SETS_PART, ADVICE_PART, SHORT_ON_TIME_PART)
+
+    override val automations = listOf(GYM_SWAPS)
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
         entry<WorkoutsHome> { WorkoutsHomeScreen(navigator) }
