@@ -14,6 +14,9 @@ import com.thelab.food.log.ChangeEntryScreen
 import com.thelab.food.log.FoodHomeScreen
 import com.thelab.food.log.LogFoodScreen
 import com.thelab.food.log.NumbersScreen
+import com.thelab.food.photo.PHOTO_PART
+import com.thelab.food.photo.PhotoMeal
+import com.thelab.food.photo.PhotoMealScreen
 import com.thelab.food.plan.PLAN_PART
 import com.thelab.food.plan.WeekPlanScreen
 import com.thelab.food.targets.DAY_TARGETS_PART
@@ -30,7 +33,7 @@ object FoodFeature : LabFeature {
     override val home = FoodHome
     override val label = "Food"
     override val icon = R.drawable.ic_food
-    override val parts = listOf(BarcodeScan, LabelReading, RECIPE_ONCE_PART, TARGETS_PART, DAY_TARGETS_PART, SEASON_PART, FILL_PART, PLAN_PART)
+    override val parts = listOf(BarcodeScan, PHOTO_PART, LabelReading, RECIPE_ONCE_PART, TARGETS_PART, DAY_TARGETS_PART, SEASON_PART, FILL_PART, PLAN_PART)
     override val automations = listOf(WEEKLY_TARGETS)
     override val shortcuts = listOf(AppShortcut("food.scan", "Scan food", R.drawable.ic_scan, SCAN_LINK, BarcodeScan))
 
@@ -42,6 +45,7 @@ object FoodFeature : LabFeature {
         entry<LogFood> { LogFoodScreen(it, navigator) }
         entry<ChangeEntry> { ChangeEntryScreen(it, navigator) }
         entry<QuickAdd> { NumbersScreen(record = null, it.slot, navigator, it) }
+        entry<PhotoMeal> { PhotoMealScreen(it, navigator) }
         myFoodsScreens(navigator)
         scanScreens(navigator)
         targetScreens(navigator)
