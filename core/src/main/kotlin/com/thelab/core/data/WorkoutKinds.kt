@@ -8,6 +8,7 @@ import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import java.time.DayOfWeek
+import java.time.LocalDate
 
 /*
  * What the app saves for lifting. docs/WORKOUTS.md explains how the pieces fit together, and docs/SAVED_DATA.md
@@ -27,6 +28,9 @@ val ACTIVE_PROGRAM = VersionedKind("active_program", ActiveProgram.serializer(),
 
 /** Holds its sets, so that a workout is always saved, changed and undone as a whole. */
 val WORKOUT = EntryKind("workout", Workout.serializer(), Workout::check)
+
+/** The lighter weeks the owner took or planned. Never two at the same time: see [planLighterWeek]. */
+val LIGHTER_WEEK = EntryKind("lighter_week", LighterWeek.serializer(), LighterWeek::check)
 
 @Serializable
 enum class Muscle {
@@ -339,6 +343,26 @@ data class ActiveProgram(
     internal fun check() {
         checkDay(effectiveFrom)
         programId?.let(::checkId)
+    }
+}
+
+/**
+ * Days on which workouts have half their sets, while the program stays as it is. Every workout on these days counts as
+ * a lighter one, so the next weights and the place in the program go on from the workout before.
+ */
+@Serializable
+data class LighterWeek(
+    /** The first day. */
+    val day: Day,
+    /** Seven days in all, or fewer when the owner ended it early. */
+    @SerialName("last_day") val lastDay: Day,
+) {
+    operator fun contains(other: LocalDate) = other in day..lastDay
+
+    internal fun check() {
+        checkDay(day)
+        checkDay(lastDay)
+        require(lastDay in day..day.plusDays(6)) { "a lighter week has one to seven days" }
     }
 }
 

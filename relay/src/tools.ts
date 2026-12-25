@@ -716,7 +716,7 @@ function buildServer(env: Env) {
     'get_workouts',
     'Workouts',
     'Workouts of a date range (up to 371 days), newest first: what was planned, and every set that was done. ' +
-      'A set without a "type" is a working set. "sets_not_done" were planned or added, but never ticked off.',
+      'A set without a "type" is a working set. "sets_not_done" were planned or added, but never ticked off. "in_lighter_week" means half the sets on purpose, to recover: not a decline.',
     { ...range, exercise_id: exercise_id.optional(), ...page(50, 10) },
     getWorkouts,
   );
@@ -738,7 +738,7 @@ function buildServer(env: Env) {
   add(
     'get_programs',
     'Programs, gyms and rules',
-    'The program the owner follows, set by set, with what comes next, and the names of the others. ' +
+    'The program the owner follows, set by set, with what comes next, and the names of the others. "lighter_week" is one going on or planned: half the sets, with the program unchanged. ' +
       'Also what each gym can load, and what is set for single exercises: the max that percentages are taken of, rest, and the rule for the next weight.',
     { program_id: z.string().max(200).optional().describe('Shows this program instead of the one that is followed') },
     getPrograms,

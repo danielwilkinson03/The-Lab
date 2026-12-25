@@ -1,0 +1,155 @@
+package com.thelab.core.data
+
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+
+/*
+ * Lighter weeks: which days are in one, and whether enough lifts are stuck to suggest one. docs/WORKOUTS.md has the
+ * rules in words.
+ */
+
+/** Every lighter week, planned ones included, oldest first. */
+fun Reader.lighterWeeks(): List<LighterWeek> = all(LIGHTER_WEEK).map { it.data }
+
+/** The lighter week that [day] is in, or else the next one planned. */
+fun Reader.lighterWeek(day: LocalDate): Record<LighterWeek>? = all(LIGHTER_WEEK).firstOrNull { it.data.lastDay >= day }
+
+/** Whether workouts on [day] are lighter ones. */
+fun Reader.isLighter(day: LocalDate): Boolean = lighterWeeks().any { day in it }
+
+/** True once something was logged on [day], or a workout is open: too late to call the whole day lighter, or not. */
+fun Reader.trainedOn(day: LocalDate): Boolean =
+    between(WORKOUT, day, day).any { it.data.endedAt == null || it.data.doneSets.isNotEmpty() }
+
+/** Plans one from [from] on. Does nothing while another one is going on or planned. */
+fun Editor.planLighterWeek(from: LocalDate, today: LocalDate) {
+    if (from >= today && lighterWeek(today) == null) add(LIGHTER_WEEK, LighterWeek(from, from.plusDays(6)))
+}
+
+/** Calls off a planned one, or ends the one going on. Days on which it was used stay in it, because they are history. */
+fun Editor.endLighterWeek(today: LocalDate) {
+    val (id, _, week) = lighterWeek(today) ?: return
+    val used = between(WORKOUT, week.day, minOf(week.lastDay, today)).map { it.data }.filter { it.endedAt == null || it.doneSets.isNotEmpty() }
+    val last = used.maxOfOrNull { it.day }
+    if (last == null) delete(LIGHTER_WEEK, id) else change(LIGHTER_WEEK, id, week.copy(lastDay = last))
+}
+
+/**
+ * How many whole weeks a program with a cycle stood still before [day], because the owner took a lighter week. One that
+ * was ended early doesn't move the cycle. [since] is the first day of the cycle.
+ */
+internal fun List<LighterWeek>.weeksBefore(day: LocalDate, since: LocalDate): Int =
+    count { it.day >= since && it.lastDay < day && it.lastDay == it.day.plusDays(6) }
+
+/** Without the workouts of lighter weeks, which say nothing about how strong the owner is. All of them if there are no others. */
+fun List<Workout>.withoutLighter(weeks: List<LighterWeek>): List<Workout> =
+    filterNot { workout -> weeks.any { workout.day in it } }.ifEmpty { this }
+
+/** How far back to look for a lift that is stuck. */
+private const val LOOK_BACK_DAYS = 56L
+
+/** A lift that wasn't done for this long isn't part of what the owner does now, and a pause this long explains a drop by itself. */
+private const val PAUSE_DAYS = 14L
+
+private const val LEAST_STUCK = 3
+
+/**
+ * A lift that didn't get better for some workouts in a row.
+ *
+ * @property dropped true when it went down, false when it only stood still.
+ * @property workouts how many workouts in a row, the one with [before] included.
+ * @property before the sets of the last time it was better or as good.
+ */
+data class StuckLift(
+    val exerciseId: String, val name: String, val tracking: Tracking, val dropped: Boolean, val workouts: Int,
+    val now: List<WorkoutSet>, val nowOn: LocalDate, val before: List<WorkoutSet>, val beforeOn: LocalDate,
+)
+
+/** @property compared how many lifts were done often enough lately to tell. */
+data class LiftCheck(val stuck: List<StuckLift>, val compared: Int) {
+    /** One bad lift is a bad lift. Several at once, and at least half of them, point to being tired. */
+    val suggestsLighterWeek get() = stuck.size >= LEAST_STUCK && stuck.size * 2 >= compared
+}
+
+/**
+ * Looks at every lift of the last weeks for ones that are stuck: down over 3 workouts in a row, or no better over 4.
+ * It starts again after each lighter week.
+ */
+fun Reader.checkLifts(today: LocalDate): LiftCheck {
+    val lighter = lighterWeeks()
+    val from = (lighter.filter { it.day <= today }.maxOfOrNull { it.lastDay.plusDays(1) } ?: LocalDate.MIN).coerceAtLeast(today.minusDays(LOOK_BACK_DAYS))
+    if (from > today) return LiftCheck(emptyList(), 0)
+    val workouts = between(WORKOUT, from, today).map { it.data }.filter { it.endedAt != null }.asReversed()
+    val times = workouts.flatMap { workout -> workout.exercises.mapNotNull { timeOf(it, workout) } }
+    // A heavy and a light day of one exercise are different places in the program, and never compared with each other.
+    val lifts = times.groupBy { it.exercise.exerciseId }.values.map { all -> all.groupBy { it.exercise.planId }.values.mapNotNull { trend(it, today) } }.filter { it.isNotEmpty() }
+    // Going up in one place is enough to not be stuck.
+    val stuck = lifts.mapNotNull { places -> places.firstNotNullOfOrNull { it.stuck }.takeIf { places.none(Trend::goesUp) } }
+    return LiftCheck(stuck.sortedBy { !it.dropped }, lifts.size)
+}
+
+/** One exercise in one workout, with the working sets that were done. */
+private class LiftTime(val exercise: WorkoutExercise, val workout: Workout, val sets: List<WorkoutSet>) {
+    private val goals = exercise.sets.filter { it.type == SetType.WORKING }.map { it.plan?.repsMin to it.plan?.repsMax }.distinct()
+
+    /** Every set got all the reps the program asks for. Staying there is a choice, not being stuck. */
+    val reachedAll = sets.all { set -> (set.plan?.repsMax ?: set.plan?.repsMin)?.let { set.reps!! >= it } == true }
+
+    fun top(count: Int = sets.size) = sets.take(count).maxOf { it.weightG ?: 0 }
+
+    /** The same weight can be harder on another gym's machine. */
+    fun sameGymAs(other: LiftTime) = setOfNotNull(workout.gymId, other.workout.gymId).size < 2
+
+    fun sameGoalsAs(other: LiftTime) = goals == other.goals
+
+    /**
+     * More weight is better, and then more reps, as in the usual way to progress: right after going up in weight, the
+     * reps are always lower. Only sets that both have count, so that skipping the last one isn't a drop.
+     */
+    fun compareTo(other: LiftTime): Int {
+        val both = minOf(sets.size, other.sets.size)
+        val (mine, theirs) = sets.take(both) to other.sets.take(both)
+        val inReserve = (mine + theirs).all { it.rirTenths != null }
+        return compareValuesBy(this to mine, other to theirs, { it.first.top(both) }, { (_, sets) -> sets.sumOf { it.reps!! } }, { (_, sets) -> sets.sumOf { it.weightG ?: 0 } }, { (_, sets) ->
+            if (inReserve) sets.sumOf { it.rirTenths!! } else 0L
+        })
+    }
+}
+
+/** `null` for what has no reps to compare, such as a plank or a run. */
+private fun timeOf(exercise: WorkoutExercise, workout: Workout): LiftTime? {
+    if (exercise.exercise.tracking != Tracking.WEIGHT_REPS && exercise.exercise.tracking != Tracking.BODYWEIGHT_REPS) return null
+    val sets = exercise.sets.filter { it.type == SetType.WORKING && it.doneAt != null && it.reps != null }
+    return if (sets.isEmpty()) null else LiftTime(exercise, workout, sets)
+}
+
+/** [goesUp] is also true where the owner holds on to the most reps. */
+private class Trend(val goesUp: Boolean, val stuck: StuckLift?)
+
+/** How a lift went in one place of the program, from its [times], newest first. `null` when there are too few to tell. */
+private fun trend(times: List<LiftTime>, today: LocalDate): Trend? {
+    val now = times.first()
+    if (ChronoUnit.DAYS.between(now.workout.day, today) > PAUSE_DAYS) return null
+    val here = times.filter { it.sameGymAs(now) }
+    val inARow = here.filterIndexed { i, time ->
+        // Everything before the first change of goal or the first pause is another story.
+        here.take(i + 1).zipWithNext().all { (newer, older) -> ChronoUnit.DAYS.between(older.workout.day, newer.workout.day) <= PAUSE_DAYS } &&
+            here.take(i + 1).all { it.sameGoalsAs(now) }
+    }
+    if (inARow.size < 3) return null
+    // Much lighter all of a sudden is done on purpose.
+    if (now.top() > 0 && now.top() * 10 < inARow[1].top() * 9) return null
+    val steps = inARow.zipWithNext { newer, older -> newer.compareTo(older) }
+    val flat = steps.takeWhile { it <= 0 }
+    if (now.reachedAll || flat.isEmpty()) return Trend(goesUp = true, stuck = null)
+    val dropped = flat.any { it < 0 }
+    if (flat.size < 2 || flat.size == 2 && !dropped) return Trend(goesUp = false, stuck = null)
+    val before = inARow[flat.size]
+    return Trend(
+        goesUp = false,
+        stuck = StuckLift(
+            now.exercise.exerciseId, now.exercise.exercise.name, now.exercise.exercise.tracking, dropped, flat.size + 1,
+            now.sets, now.workout.day, before.sets, before.workout.day,
+        ),
+    )
+}

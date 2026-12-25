@@ -160,6 +160,7 @@ const data = {
     archived: z.boolean(),
   }),
   active_program: z.strictObject({ effective_from: day, program_id: id.nullable() }),
+  lighter_week: z.strictObject({ day, last_day: day }),
   workout: z.strictObject({
     day,
     at: time,
@@ -205,7 +206,7 @@ export const KINDS: Record<Section, StoredKind[]> = {
   weight: ['weigh_in', 'weight_trend_day'],
   goals: ['goal', 'targets'],
   habits: ['habit'],
-  workouts: ['workout', 'program', 'active_program', 'exercise', 'exercise_settings', 'gym'],
+  workouts: ['workout', 'program', 'active_program', 'exercise', 'exercise_settings', 'gym', 'lighter_week'],
 };
 const SECTION_OF = Object.fromEntries(SECTIONS.flatMap((s) => KINDS[s].map((k) => [k, s]))) as Partial<
   Record<StoredKind, Section>

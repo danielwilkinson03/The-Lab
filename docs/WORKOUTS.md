@@ -16,6 +16,7 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 | L5 Next-weight advice (built) | `advice` | Suggested weight and reps, with the reason |
 | L6 Plates and warm-ups (built) | `gym` | Every change to a `GYM`, plates per side, warm-up sets |
 | L7 History and records (built) | `history` | Past workouts, records, weekly sets, and `ExerciseHistory` on an exercise's page |
+| Lighter weeks (built) | `lighter` | Every change to `LIGHTER_WEEK`, and the suggestion to take one |
 
 Where pieces meet:
 - **Pick an exercise** with `ExercisePicker`, and read one with `ExerciseLibrary.find`. Open an exercise's page with the `ExerciseInfo` key.
@@ -36,9 +37,9 @@ Where pieces meet:
 - **Show a finished workout** with the `PastWorkout` key. `newRecords` says which of its sets are records, for a workout that is still going on too.
 - Screens that more than one piece opens have their key in `WorkoutScreens.kt`.
 
-Version 4 of the saved data already has nearly every kind and field these pieces should need. Version 6 added `one_end` (L6), and version 7 the owner's rule for the next weight, `progression` (L5). Whoever needs another follows the steps in `docs/SAVED_DATA.md`.
+Version 4 of the saved data already has nearly every kind and field these pieces should need. Version 6 added `one_end` (L6), version 7 the owner's rule for the next weight, `progression` (L5), and version 9 `LIGHTER_WEEK`. Whoever needs another follows the steps in `docs/SAVED_DATA.md`.
 
-**Before merging a piece that saves something**, log a made-up one in `exercise_steps` of `scripts/phone_check.py`, or in new steps beside it. Every build updates the last release on a simulated phone and compares every saved record, but only of the kinds that script logged. So far those are a note and a rule for the next weight (`EXERCISE_SETTINGS`), a changed exercise (`EXERCISE`), a gym with a machine (`GYM`), a program that is followed (`PROGRAM`, `ACTIVE_PROGRAM`) and a workout (`WORKOUT`).
+**Before merging a piece that saves something**, log a made-up one in `exercise_steps` of `scripts/phone_check.py`, or in new steps beside it. Every build updates the last release on a simulated phone and compares every saved record, but only of the kinds that script logged. So far those are a note and a rule for the next weight (`EXERCISE_SETTINGS`), a changed exercise (`EXERCISE`), a gym with a machine (`GYM`), a program that is followed (`PROGRAM`, `ACTIVE_PROGRAM`), a workout (`WORKOUT`) and a planned lighter week (`LIGHTER_WEEK`).
 
 ## What is saved
 The classes and their comments are in `WorkoutKinds.kt`.
@@ -51,6 +52,7 @@ The classes and their comments are in `WorkoutKinds.kt`.
 - **`EXERCISE`** has the owner's own exercises, and changed ones of the app under their usual id. Clearing one of those brings the original back.
 - **`EXERCISE_SETTINGS`** is what holds for an exercise everywhere: note, rest, the max that percentages are taken of, whether to suggest weights, and the rule for them. Read it again and use `copy` when changing one of them.
 - **`GYM`** lists bars, plates, dumbbells and what each machine can be set to. A machine goes before the gym's bars, so it is also how one exercise gets a bar of its own. Until the owner gives a plate-loaded machine a weight, only its plates count. A workout remembers its gym.
+- **`LIGHTER_WEEK`** has the first and last day of a lighter week. Every workout on those days counts as a lighter one, so nothing is marked on the workout itself.
 
 A program fits in like this:
 
@@ -84,6 +86,18 @@ The editor (`program/EditProgram.kt`) is one screen with pages inside, so that n
 - **Down:** after so many workouts in a row with a set below the least reps.
 - **Not up or down:** after more than 4 weeks without the exercise. One workout that was more than 10% lighter is looked past.
 - **What the gym has** decides the last step, through `loadsIn`. Moving to another gym during a workout works out again what the owner didn't change.
+
+## Lighter weeks
+The app only suggests one. The owner starts it, from the suggestion or from the program's page, and can end it any day. The code is in `core/data/LighterWeeks.kt` and `feature/workouts/lighter`.
+
+- **When it is suggested:** at least 3 lifts are stuck, and at least half of those that can be compared. `checkLifts` says which. "Not now" keeps it quiet for two weeks.
+- **A stuck lift** went down over 3 workouts in a row, or got no better over 4. More weight counts as better, then more reps. Holding on to all the reps the program asks for is not being stuck.
+- **What is compared:** the same place in the program, the same reps to aim for and the same gym, without a pause of more than 2 weeks, in the last 8 weeks and since the last lighter week. Timed exercises and distances are left out.
+- **What a lighter week does:** `newWorkout` gives each exercise the first half of its working sets, rounded up, and no drop sets or rest-pauses. Suggested weights stay the same, with at least 2 reps fewer than last time. A weight or percentage in the program is used as it is.
+- **The program never changes.** The finish page doesn't offer to keep the lower number of sets.
+- **Afterwards** everything goes on from before it: `lastTime` and `suggestions` look past its workouts, the next in line follows the last workout before it, and a cycle of weeks stands still for each whole one (`weekOn`). Use `withoutLighter` in anything new that looks at how a lift is going.
+- Records and weekly sets still count its sets, because they were really done.
+- `relay/src/lifting.ts` has the same rules for what is next.
 
 ## Records
 All in `LiftRecords.kt`. Nothing is saved: records are worked out from finished workouts each time, so correcting an old set corrects them too.

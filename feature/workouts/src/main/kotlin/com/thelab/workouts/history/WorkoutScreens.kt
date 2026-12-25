@@ -29,6 +29,7 @@ import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.WorkoutSet
 import com.thelab.core.data.doneSets
 import com.thelab.core.data.finishedWorkouts
+import com.thelab.core.data.isLighter
 import com.thelab.core.data.newRecords
 import com.thelab.core.data.preferences
 import com.thelab.core.isShown
@@ -76,14 +77,14 @@ internal fun WorkoutHistoryScreen(navigator: Navigator) {
 }
 
 /** [workout] is `null` once it was deleted. */
-private data class Past(val workout: Workout?, val records: Map<String, List<Best>>, val unit: WeightUnit)
+private data class Past(val workout: Workout?, val records: Map<String, List<Best>>, val unit: WeightUnit, val lighter: Boolean)
 
 @Composable
 internal fun PastWorkoutScreen(key: PastWorkout, navigator: Navigator) {
     val today = rememberToday()
     val saved = rememberSaved(key) {
         val workout = get(WORKOUT, key.workoutId)?.data
-        Past(workout, workout?.let { newRecords(key.workoutId, it) }.orEmpty(), preferences().weightUnit)
+        Past(workout, workout?.let { newRecords(key.workoutId, it) }.orEmpty(), preferences().weightUnit, workout != null && isLighter(workout.day))
     }
     val past = saved.value
     LabScreen(
@@ -98,6 +99,7 @@ internal fun PastWorkoutScreen(key: PastWorkout, navigator: Navigator) {
         if (saved.unreadable) LabUnreadable()
         val workout = past?.workout ?: return@LabScreen
         LabHint(workout.summary(today))
+        if (past.lighter) LabHint("Part of a lighter week, with half the sets.")
         workout.note?.let { Text(it) }
         val done = workout.exercises.map { it to it.sets.filter { set -> set.doneAt != null } }.filter { (_, sets) -> sets.isNotEmpty() }
         if (done.isEmpty()) LabHint("No sets were done in this workout.")

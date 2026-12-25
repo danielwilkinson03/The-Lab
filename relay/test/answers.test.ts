@@ -92,7 +92,7 @@ test('switching a kind off blocks it and deletes its rows', async () => {
   await phone('PUT', 'sections', { ...ALL_ON, nutrition: false });
   const kinds = (await env.DB.prepare('SELECT DISTINCT kind FROM records ORDER BY kind').all()).results.map((r) => r.kind);
   expect(kinds).toEqual([
-    'active_program', 'exercise', 'exercise_settings', 'goal', 'gym', 'habit', 'preferences', 'program', 'targets', 'weigh_in', 'weight_trend_day', 'workout',
+    'active_program', 'exercise', 'exercise_settings', 'goal', 'gym', 'habit', 'lighter_week', 'preferences', 'program', 'targets', 'weigh_in', 'weight_trend_day', 'workout',
   ]);
   expect((await call('get_nutrition', twoWeeks)).error).toContain('switched off');
   expect((await call('search_food_log')).error).toContain('switched off');
@@ -118,7 +118,7 @@ test('habits can be switched off by themselves', async () => {
 test('workouts can be switched off by themselves', async () => {
   await phone('PUT', 'sections', { ...ALL_ON, workouts: false });
   const left = (await env.DB.prepare('SELECT DISTINCT kind FROM records').all()).results.map((r) => r.kind);
-  for (const kind of ['workout', 'program', 'active_program', 'exercise', 'exercise_settings', 'gym']) expect(left).not.toContain(kind);
+  for (const kind of ['workout', 'program', 'active_program', 'exercise', 'exercise_settings', 'gym', 'lighter_week']) expect(left).not.toContain(kind);
   const range = { from: '2031-03-01', to: '2031-04-06' };
   for (const [tool, input] of [['get_workouts', range], ['get_weekly_sets', range], ['get_programs', {}], ['find_exercises', {}], ['get_exercise_history', { exercise_id: 'std-pull-up' }]] as const) {
     expect((await call(tool, input)).error, tool).toContain('switched off');
@@ -165,12 +165,15 @@ test('a program with fixed days says what is planned today, and one that was put
   const programs = records.filter((r) => r.kind === 'program').map((r) => r.data);
   const fixed = programs.find((p) => p.program_id === 'made-up-program-fixed');
   await sync([add('active_program', last + 1, { effective_from: '2031-04-06', program_id: fixed.program_id })], { mode: 'changes', from: last, to: last + 1 });
-  // Sunday starts the week here: 6 April is in the first week of the cycle, and the light day only comes in the second.
-  expect(await call('get_programs')).toMatchObject({ following: { name: 'Two-week block' }, next_up: [], program: { week_now: 1 } });
+  // Sunday starts the week here: 6 April is in the second week of the cycle, because it stood still for a lighter week.
+  expect(await call('get_programs')).toMatchObject({ following: { name: 'Two-week block' }, next_up: [{ name: 'Light' }], program: { week_now: 2 } });
+  const planned = [add('lighter_week', last + 2, { day: '2031-04-06', last_day: '2031-04-12' })];
+  await sync(planned, { mode: 'changes', from: last + 1, to: last + 2 });
+  expect(await call('get_programs')).toMatchObject({ lighter_week: { from: '2031-04-06', to: '2031-04-12' }, program: { week_now: 2 } });
   vi.setSystemTime(new Date('2031-04-13T10:00:00Z'));
   ({ call } = await claude((await signIn()).access_token));
   expect(await call('get_programs')).toMatchObject({ next_up: [{ name: 'Light' }], program: { week_now: 2 } });
-  await sync([add('program', last + 2, { ...fixed, archived: true })], { mode: 'changes', from: last + 1, to: last + 2, time: '2031-04-13T12:00:00+02:00' });
+  await sync([add('program', last + 3, { ...fixed, archived: true })], { mode: 'changes', from: last + 2, to: last + 3, time: '2031-04-13T12:00:00+02:00' });
   expect(await call('get_programs')).toMatchObject({ following: null, next_up: [], program: null });
   expect((await call('get_overview')).lifting).toMatchObject({ program: null, next_up: [] });
 });

@@ -16,6 +16,7 @@ import com.thelab.core.data.ProposedChange
 import com.thelab.core.data.Reader
 import com.thelab.core.data.Routine
 import com.thelab.core.data.WeightUnit
+import com.thelab.core.data.lighterWeeks
 import com.thelab.core.data.preferences
 import com.thelab.core.data.weekOn
 import com.thelab.core.ui.LabHint
@@ -54,7 +55,8 @@ fun Reader.programPreview(library: ExerciseLibrary, change: ProposedChange.SetPr
     val new = withLibrary(library, change.program)
     val old = change.now?.let { withLibrary(library, it) }
     val (unit, weekStart) = preferences().let { it.weightUnit to it.weekStartsOn }
-    fun Program.week() = if (cycleWeeks > 1) "week ${weekOn(today, weekStart)} of $cycleWeeks" else "no cycle"
+    val lighter = lighterWeeks()
+    fun Program.week() = if (cycleWeeks > 1) "week ${weekOn(today, weekStart, lighter)} of $cycleWeeks" else "no cycle"
     val follow = when {
         !change.follow -> null
         change.following == null || change.following?.programId == new.programId -> "You start following it."

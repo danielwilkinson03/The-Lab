@@ -556,6 +556,20 @@ def main(apk, folder):
         tap(wait_for("the Today tab is visible", lowest("Today")))
         wait_for("Today opens again", highest_is("Today"))
 
+    def lighter_week_steps():
+        """Plans a lighter week from the program's page. It starts next week, so the workouts above keep all their sets."""
+        tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
+        wait_for("the Workouts tab opens", highest_is("Workouts"))
+        tap(scroll_down_to("the program is visible", has("Next: Workout A")))
+        tap(scroll_down_to("a lighter week can be taken", lowest("Take a lighter week")))
+        wait_for("its page opens", highest_is("Lighter week"))
+        save_picture(pictures / "phone-lighter-week.png")
+        tap(wait_for("it can start next week", lowest("Use it next week")))
+        wait_for("it is planned", lowest("Call it off"))
+        tap(wait_for("the Today tab is visible", lowest("Today")))
+        wait_for("Today opens again", highest_is("Today"))
+        print("OK: a lighter week can be planned")
+
     def backup_steps():
         """Saves a backup and brings it back, through Android's own file screens."""
         def button(label):
@@ -764,6 +778,7 @@ def main(apk, folder):
     print("OK: Habits stays hidden after a restart")
     workout_after_restart_steps()
     rest_steps()
+    lighter_week_steps()
 
     tap(wait_for("the settings button is visible", described("Settings")))
     wait_for("Settings opens", highest_is("Settings"))

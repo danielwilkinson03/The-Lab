@@ -8,9 +8,11 @@ import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.WorkoutSet
 import com.thelab.core.data.blocks
 import com.thelab.core.data.doneSets
+import com.thelab.core.data.isLighter
 import com.thelab.core.data.newId
 import com.thelab.core.data.usualGym
 import com.thelab.workouts.library.ExerciseLibrary
+import com.thelab.workouts.lighter.half
 import java.time.Duration
 import java.time.OffsetDateTime
 import java.time.temporal.ChronoUnit
@@ -26,8 +28,9 @@ internal fun endOf(workout: Workout, now: OffsetDateTime): OffsetDateTime {
     return if (last != null && Duration.between(last, now) >= Duration.ofHours(1)) last else now
 }
 
-/** A workout with its own copy of everything in [routine], and the numbers filled in. */
+/** A workout with its own copy of everything in [routine], and the numbers filled in. In a lighter week it has half the sets. */
 internal fun Reader.newWorkout(programId: String?, routine: Routine?, now: OffsetDateTime, library: ExerciseLibrary): Workout {
+    val lighter = isLighter(now.toLocalDate())
     val workout = Workout(
         day = now.toLocalDate(),
         at = now,
@@ -46,7 +49,7 @@ internal fun Reader.newWorkout(programId: String?, routine: Routine?, now: Offse
                 superset = planned.superset,
                 restS = planned.restS,
                 note = planned.note,
-                sets = planned.sets.map { WorkoutSet(newId(), it.type, it, null, null, null, null, null, null) },
+                sets = (if (lighter) planned.sets.half { it.type } else planned.sets).map { WorkoutSet(newId(), it.type, it, null, null, null, null, null, null) },
             )
         },
     )

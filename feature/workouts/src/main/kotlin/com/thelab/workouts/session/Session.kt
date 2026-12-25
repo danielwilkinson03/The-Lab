@@ -23,6 +23,7 @@ import com.thelab.core.data.WORKOUT
 import com.thelab.core.data.Workout
 import com.thelab.core.data.activeProgram
 import com.thelab.core.data.doneSets
+import com.thelab.core.data.isLighter
 import com.thelab.core.data.routinesFor
 import com.thelab.core.data.workoutInProgress
 import com.thelab.core.ui.LabButton
@@ -82,7 +83,7 @@ private fun PickExerciseScreen(key: PickExercise, navigator: Navigator) {
 }
 
 /** What there is to do on a day, and what was done already. */
-private data class Day(val goingOn: Record<Workout>?, val program: Program?, val toDo: List<Routine>, val done: List<Workout>)
+private data class Day(val goingOn: Record<Workout>?, val program: Program?, val toDo: List<Routine>, val done: List<Workout>, val lighter: Boolean)
 
 private fun Reader.dayOf(today: LocalDate): Day {
     val program = activeProgram(today)?.data
@@ -90,7 +91,7 @@ private fun Reader.dayOf(today: LocalDate): Day {
     val planned = routinesFor(today)
     // On fixed weekdays a routine stays planned all day, so it is taken off once it was done.
     val toDo = if (program?.order == Program.Order.WEEKDAYS) planned.filter { routine -> done.none { it.routineId == routine.id } } else planned
-    return Day(workoutInProgress(), program, toDo, done)
+    return Day(workoutInProgress(), program, toDo, done, isLighter(today))
 }
 
 private fun Workout.summary() = "$name done today: ${doneText()} in ${lengthText(at, endedAt!!)}"
@@ -171,7 +172,7 @@ internal fun WorkoutTodayCard(navigator: Navigator) {
             day == null -> Text("")
             goingOn != null -> Text("${goingOn.data.name} is going on: ${goingOn.data.progressText().replaceFirstChar(Char::lowercase)}")
             day.done.isNotEmpty() -> day.done.forEach { Text(it.summary()) }
-            day.toDo.isNotEmpty() -> Text("Next: ${day.toDo.joinToString { it.name }}")
+            day.toDo.isNotEmpty() -> Text("Next: ${day.toDo.joinToString { it.name }}" + if (day.lighter) ", with half the sets" else "")
             day.program != null -> Text("Nothing is planned for today.")
             else -> Text("No workout yet today.")
         }
