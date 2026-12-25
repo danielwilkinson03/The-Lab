@@ -1,27 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.gym.GymScreensTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-25T08:18:00.842Z" hostname="runnervmdxvd2" time="98.896">
+<testsuite name="com.thelab.workouts.gym.GymScreensTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-25T08:51:51.960Z" hostname="runnervmdxvd2" time="99.026">
   <properties/>
-  <testcase name="withoutAGymItOffersToAddOne" classname="com.thelab.workouts.gym.GymScreensTest" time="2.62"/>
-  <testcase name="aGymIsAddedWithTheUsualEquipmentAndCanComeBackAfterDeleting" classname="com.thelab.workouts.gym.GymScreensTest" time="12.242"/>
-  <testcase name="aStackReplacedByMistakeComesBack" classname="com.thelab.workouts.gym.GymScreensTest" time="7.321"/>
-  <testcase name="dark" classname="com.thelab.workouts.gym.GymScreensTest" time="10.949"/>
-  <testcase name="light" classname="com.thelab.workouts.gym.GymScreensTest" time="11.142"/>
-  <testcase name="barsCanBeAddedChangedAndRemoved" classname="com.thelab.workouts.gym.GymScreensTest" time="14.511"/>
-  <testcase name="platesCanBeTakenOffPutBackAndLimited" classname="com.thelab.workouts.gym.GymScreensTest" time="6.099"/>
-  <testcase name="largeText" classname="com.thelab.workouts.gym.GymScreensTest" time="11.797"/>
-  <testcase name="aPlateMachineRemembersItsWeightAndSide" classname="com.thelab.workouts.gym.GymScreensTest" time="4.407"/>
-  <testcase name="aWeightTheGymCannotLoadSaysWhatIsClosest" classname="com.thelab.workouts.gym.GymScreensTest" time="1.38"/>
-  <testcase name="aStackIsTypedOnceAndCopiedToAnotherMachine" classname="com.thelab.workouts.gym.GymScreensTest" time="16.393"/>
+  <testcase name="withoutAGymItOffersToAddOne" classname="com.thelab.workouts.gym.GymScreensTest" time="2.394"/>
+  <testcase name="aGymIsAddedWithTheUsualEquipmentAndCanComeBackAfterDeleting" classname="com.thelab.workouts.gym.GymScreensTest" time="13.159"/>
+  <testcase name="aStackReplacedByMistakeComesBack" classname="com.thelab.workouts.gym.GymScreensTest" time="6.912"/>
+  <testcase name="dark" classname="com.thelab.workouts.gym.GymScreensTest" time="10.526"/>
+  <testcase name="light" classname="com.thelab.workouts.gym.GymScreensTest" time="10.769"/>
+  <testcase name="barsCanBeAddedChangedAndRemoved" classname="com.thelab.workouts.gym.GymScreensTest" time="13.946"/>
+  <testcase name="platesCanBeTakenOffPutBackAndLimited" classname="com.thelab.workouts.gym.GymScreensTest" time="6.358"/>
+  <testcase name="largeText" classname="com.thelab.workouts.gym.GymScreensTest" time="11.92"/>
+  <testcase name="aPlateMachineRemembersItsWeightAndSide" classname="com.thelab.workouts.gym.GymScreensTest" time="4.736"/>
+  <testcase name="aWeightTheGymCannotLoadSaysWhatIsClosest" classname="com.thelab.workouts.gym.GymScreensTest" time="1.42"/>
+  <testcase name="aStackIsTypedOnceAndCopiedToAnotherMachine" classname="com.thelab.workouts.gym.GymScreensTest" time="16.853"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
@@ -32,8 +28,8 @@ System.logW: A resource failed to call SQLiteConnectionPool.close.
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
