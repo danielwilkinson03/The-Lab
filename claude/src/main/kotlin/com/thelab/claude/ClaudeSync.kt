@@ -1,9 +1,10 @@
 package com.thelab.claude
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
 import com.thelab.claude.Connection.Phase
+import com.thelab.core.Background
+import com.thelab.core.OnePerApp
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.PREFERENCES
 import com.thelab.core.data.RawRecord
@@ -64,9 +65,9 @@ class ClaudeSync(
     private val schedule: SyncSchedule,
     private val now: () -> OffsetDateTime = OffsetDateTime::now,
     private val relayAt: (String) -> Relay = ::HttpRelay,
-) {
     /** Outlives any screen, so that leaving one can't stop a sync or a disconnect halfway. */
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+) {
     private val oneAtATime = Mutex()
 
     val connection: StateFlow<Connection?> get() = saved.connection
@@ -149,6 +150,12 @@ class ClaudeSync(
     fun forget() {
         saved.update { null }
         schedule.stop()
+    }
+
+    /** Call after damaged data was replaced from a backup. Its change numbers start over, so the copy can't be carried on with. */
+    fun startOver() {
+        val now = saved.update { it?.copy(startOver = true, running = null, syncedRev = null) }
+        if (now?.phase == Phase.CONNECTED) schedule.soon()
     }
 
     suspend fun newSignInCode(): SignInCode = oneAtATime.withLock {
@@ -239,7 +246,7 @@ class ClaudeSync(
         fetchProposals(connection)
         // This also deletes whatever was switched off, before anything else is sent.
         val status = connection.call("PUT", "sections", connection.sections.toJson(), RelayStatus.serializer())
-        val sync = connection.running?.takeIf { it.id == status.runningSync?.syncId } ?: newSync(status.syncedRev)
+        val sync = connection.running?.takeIf { it.id == status.runningSync?.syncId && (it.full || !connection.startOver) } ?: newSync(status.syncedRev.takeIf { !connection.startOver })
         // Saved first, so that a sync that is cut off can be carried on with.
         // A full sync empties the copy first, so from here on it holds nothing until this one has finished.
         updateSame(connection) {
@@ -274,7 +281,11 @@ class ClaudeSync(
         checkUnchanged(connection)
         val finish = buildJsonObject { put("sync_id", sync.id); put("parts", parts); put("current_rev", store.read { rev }) }
         val done = connection.call("POST", "finish", finish, Finished.serializer())
-        updateSame(connection) { it.copy(running = null, syncedRev = done.syncedRev, copiedAt = done.dataAsOf, problem = null) }
+        updateSame(connection) {
+            // Not if the data was replaced during this sync: what it sent is no longer what the phone has.
+            if (it.running?.id != sync.id) it
+            else it.copy(running = null, syncedRev = done.syncedRev, copiedAt = done.dataAsOf, problem = null, startOver = it.startOver && !sync.full)
+        }
         return done.complete
     }
 
@@ -338,16 +349,10 @@ class ClaudeSync(
         // Lower case xxx writes +00:00 where the usual format writes Z, which the relay refuses.
         private val PHONE_TIME = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ssxxx")
 
-        @SuppressLint("StaticFieldLeak") // Only ever holds the app itself.
-        private var current: Pair<Context, ClaudeSync>? = null
+        private val one = OnePerApp { app -> ClaudeSync(LabStore.of(app), ConnectionStore(app), PhoneKeyLock, SyncJobs(app), scope = Background.of(app)) }
 
         /** The app's one sync. */
-        @Synchronized
-        fun of(context: Context): ClaudeSync {
-            val app = context.applicationContext
-            current?.let { (owner, sync) -> if (owner === app) return sync }
-            return ClaudeSync(LabStore.of(app), ConnectionStore(app), PhoneKeyLock, SyncJobs(app)).also { current = app to it }
-        }
+        fun of(context: Context): ClaudeSync = one.of(context)
     }
 }
 

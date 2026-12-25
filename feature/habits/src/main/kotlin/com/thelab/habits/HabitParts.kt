@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -30,16 +31,21 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.thelab.core.data.Editor
+import com.thelab.core.data.HabitGoal
 import com.thelab.core.data.HabitNow
 import com.thelab.core.data.LabStore
+import com.thelab.core.data.addToHabit
+import com.thelab.core.data.setHabitAmount
 import com.thelab.core.data.setHabitDone
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIconButton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -67,6 +73,10 @@ internal class Saver(private val store: LabStore, private val scope: CoroutineSc
     }
 
     fun setDone(habit: HabitNow, day: LocalDate, done: Boolean) = save { setHabitDone(habit.habit.habitId, day, done) }
+
+    fun add(habit: HabitNow, by: Int) = save { addToHabit(habit.habit.habitId, habit.today, by) }
+
+    fun setAmount(habit: HabitNow, day: LocalDate, amount: Int) = save { setHabitAmount(habit.habit.habitId, day, amount) }
 }
 
 @Composable
@@ -87,14 +97,63 @@ internal fun SaveFailed(saver: Saver) {
     }
 }
 
-/** A habit with today's tick in front. Tapping the tick checks it off, and tapping the name opens it. */
+/**
+ * A habit with today's tick in front. Tapping the tick checks it off, or adds to a habit with a goal. Tapping the name
+ * opens it.
+ */
 @Composable
 internal fun HabitRow(now: HabitNow, summary: String, saver: Saver, onOpen: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        TickButton(now, onChange = { saver.setDone(now, now.today, it) })
+        val goal = now.goalOn(now.today)
+        if (goal == null) TickButton(now, onChange = { saver.setDone(now, now.today, it) })
+        else CountButton(now, goal, onAdd = { saver.add(now, goal.step) })
         Column(Modifier.weight(1f).heightIn(min = 56.dp).clickable(onClick = onOpen).padding(start = 8.dp, top = 6.dp, bottom = 6.dp), verticalArrangement = Arrangement.Center) {
             Text(now.habit.name, style = MaterialTheme.typography.bodyLarge)
             LabHint(summary)
+        }
+        if (goal != null && now.hasSomethingToday) TakeOffButton(now, goal, saver)
+    }
+}
+
+/** Also after a tick from before the habit had a goal, so that it can be taken away. */
+internal val HabitNow.hasSomethingToday: Boolean get() = isDoneToday || amountOn(today) > 0
+
+@Composable
+internal fun TakeOffButton(now: HabitNow, goal: HabitGoal, saver: Saver) =
+    LabIconButton(R.drawable.ic_minus, "Take ${goal.step} off ${now.habit.name}") { saver.add(now, -goal.step) }
+
+/** Each tap adds one step, also past the goal. The ring fills up on the way there. */
+@Composable
+private fun CountButton(now: HabitNow, goal: HabitGoal, onAdd: () -> Unit) {
+    val done = now.isDoneToday
+    Box(
+        modifier = Modifier
+            .size(56.dp)
+            .clip(CircleShape)
+            .clickable(role = Role.Button, onClick = onAdd)
+            .semantics {
+                contentDescription = "Add ${goal.step} to ${now.habit.name}"
+                stateDescription = listOfNotNull(now.progressToday, if (done) "done" else null).joinToString()
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        val colors = MaterialTheme.colorScheme
+        Surface(
+            modifier = Modifier.size(40.dp),
+            shape = CircleShape,
+            color = if (done) colors.primary else colors.surfaceContainerLow,
+            contentColor = if (done) colors.onPrimary else colors.primary,
+        ) {
+            Icon(painterResource(if (done) R.drawable.ic_check else R.drawable.ic_add), contentDescription = null, modifier = Modifier.padding(8.dp))
+        }
+        if (!done) {
+            CircularProgressIndicator(
+                progress = { now.amountOn(now.today).toFloat() / goal.amount },
+                modifier = Modifier.size(40.dp).clearAndSetSemantics {},
+                strokeWidth = 3.dp,
+                trackColor = colors.outlineVariant,
+                gapSize = 0.dp,
+            )
         }
     }
 }
@@ -106,7 +165,7 @@ private fun TickButton(now: HabitNow, onChange: (Boolean) -> Unit) {
     Box(
         modifier = Modifier
             .size(56.dp)
-            .clip(CircleShape)
+            .clip(MaterialTheme.shapes.small)
             .then(if (byItself) Modifier else Modifier.toggleable(value = done, role = Role.Checkbox, onValueChange = onChange))
             .semantics {
                 contentDescription = now.habit.name
@@ -117,7 +176,7 @@ private fun TickButton(now: HabitNow, onChange: (Boolean) -> Unit) {
         val colors = MaterialTheme.colorScheme
         Surface(
             modifier = Modifier.size(if (byItself) 28.dp else 40.dp),
-            shape = CircleShape,
+            shape = MaterialTheme.shapes.small,
             color = if (done) colors.primary else colors.surfaceContainerLow,
             contentColor = colors.onPrimary,
             border = if (done) null else BorderStroke(2.dp, if (byItself) colors.outlineVariant else colors.outline),

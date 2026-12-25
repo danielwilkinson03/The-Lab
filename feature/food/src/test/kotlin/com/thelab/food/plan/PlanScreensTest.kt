@@ -136,6 +136,23 @@ class PlanScreensTest {
     }
 
     @Test
+    fun aRecipeChangedJustOnceCanBePlannedWithoutCountingAsEaten() {
+        fun part(name: String, calories: Long) = Ingredient(name, null, "custom", 1.0, "1 pack", Ingredient.Measure.SERVINGS, 1.0, 1.0, Nutrients(calories, 0, 0, 0, 0))
+        val id = runBlocking { store.edit { add(RECIPE, Recipe("Noodle soup", listOf(part("Stock", 100_000), part("Cheese", 300_000)), null, 1.0)) } }
+        show(start = LogFood("recipe-$id", Slot(tomorrow, 12)))
+        waitFor("Change it just this once")
+        tap("Change it just this once")
+        waitFor("Your saved recipe stays the same.")
+        tapIcon("Leave out Cheese")
+        compose.onNodeWithText("Use this time").performClick()
+        waitFor("Noodle soup (no Cheese)")
+        compose.onNodeWithContentDescription("Plan").performClick()
+        waitUntil { planned(tomorrow).size == 1 }
+        assertEquals(listOf<Any?>("Noodle soup (no Cheese)", 100_000L, null), planned(tomorrow).single().let { listOf(it.name, it.energyCal, it.foodId) })
+        assertEquals(0, eaten(tomorrow).size + eaten().size)
+    }
+
+    @Test
     fun oneFoodOfAMealCanBeLoggedAndAForgottenMealKeepsItsTime() {
         now = time("15:00")
         show(planned = lunch)

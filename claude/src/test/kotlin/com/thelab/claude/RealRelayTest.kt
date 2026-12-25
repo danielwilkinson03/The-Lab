@@ -26,6 +26,9 @@ import com.thelab.core.data.activeProgram
 import com.thelab.core.data.approve
 import com.thelab.core.data.follow
 import com.thelab.core.data.habit
+import com.thelab.core.data.openBackup
+import com.thelab.core.data.replaceUnreadable
+import com.thelab.core.data.saveBackup
 import com.thelab.core.data.saveProgram
 import com.thelab.core.data.setHabitDone
 import com.thelab.core.data.total
@@ -52,6 +55,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.net.URI
 import java.net.HttpURLConnection
@@ -170,6 +174,26 @@ class RealRelayTest {
         sent.clear()
         assertTrue(sync.run())
         assertFalse("nothing changed, so no records are sent", "POST records" in sent)
+        assertSameAsPhone()
+    }
+
+    /** The relay's copy then has records that the phone doesn't, under change numbers that the phone uses again. */
+    @Test
+    fun afterDamagedDataWasReplacedTheCopyIsMadeAgain() = runBlocking {
+        val file = ByteArrayOutputStream()
+        store.saveBackup(clock, { file }, { file.toByteArray().inputStream() })
+        repeat(3) { store.logWeight(80_000L + it) }
+        connect()
+        assertTrue(sync.run())
+        RuntimeEnvironment.getApplication().getDatabasePath("the-lab.db").writeBytes(ByteArray(8192) { 7 })
+        store.replaceUnreadable(openBackup { file.toByteArray().inputStream() })
+        repeat(5) { store.logWeight(70_000L + it) }
+        sync.startOver()
+        assertTrue(sync.run())
+        assertSameAsPhone()
+        assertFalse(now().startOver)
+        store.logWeight(75_000)
+        assertTrue(sync.run())
         assertSameAsPhone()
     }
 

@@ -78,7 +78,7 @@ fun AddButton(name: String, done: Boolean, onClick: () -> Unit) {
 
 @Composable
 fun IconAction(@DrawableRes icon: Int, description: String, onClick: () -> Unit) {
-    FilledTonalIconButton(onClick = onClick) { Icon(painterResource(icon), contentDescription = description) }
+    FilledTonalIconButton(onClick = onClick, shape = MaterialTheme.shapes.small) { Icon(painterResource(icon), contentDescription = description) }
 }
 
 /** What was just saved, with Undo. Goes in the `bottom` of every screen that can follow a save. */
@@ -149,7 +149,7 @@ fun SlotPicker(slot: Slot, plans: Boolean = slot.isPlan(), isSaved: Boolean = fa
 private fun Choice(label: String, chosen: String, options: List<Pair<String, () -> Unit>>) {
     var open by remember { mutableStateOf(false) }
     Box {
-        FilledTonalButton(onClick = { open = true }, modifier = Modifier.semantics { contentDescription = "$label: $chosen" }) { Text(chosen) }
+        FilledTonalButton(onClick = { open = true }, modifier = Modifier.semantics { contentDescription = "$label: $chosen" }, shape = MaterialTheme.shapes.small) { Text(chosen) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             options.forEach { (name, choose) ->
                 DropdownMenuItem(

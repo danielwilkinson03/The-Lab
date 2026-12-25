@@ -2,6 +2,7 @@ package com.thelab.workouts.session
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -54,6 +55,8 @@ import com.thelab.core.ui.rememberToday
 import com.thelab.workouts.DoWorkout
 import com.thelab.workouts.gym.GymLine
 import com.thelab.workouts.gym.PlatesLine
+import com.thelab.workouts.timebox.CatchUpLine
+import com.thelab.workouts.timebox.TimeLine
 import com.thelab.workouts.timer.RestLine
 import kotlinx.coroutines.delay
 
@@ -179,6 +182,7 @@ internal fun WorkoutScreen(key: DoWorkout, navigator: Navigator) {
         LabHint(if (workout.endedAt == null) workout.progressText() else "${workout.day.shortText(rememberToday()).replaceFirstChar(Char::uppercase)} · ${lengthText(workout.at, workout.endedAt!!)} · ${workout.doneText()}")
         workout.note?.let { Text(it) }
         GymLine(record, navigator, onMenu = { closeEditor() })
+        TimeLine(record, navigator, onOpen = { closeEditor() })
         val next = if (goingOn) workout.nextSet?.second?.id else null
         for (exercise in workout.exercises) {
             ExerciseCard(
@@ -222,6 +226,7 @@ private fun NextUp(record: Record<Workout>, unit: WeightUnit, onEdit: (WorkoutSe
     val log = rememberWorkoutLog()
     val workout = record.data
     LastSetRir(record)
+    CatchUpLine(record)
     RestLine(record)
     val next = workout.nextSet
     if (next == null) {
@@ -229,7 +234,6 @@ private fun NextUp(record: Record<Workout>, unit: WeightUnit, onEdit: (WorkoutSe
         return
     }
     val (exercise, set) = next
-    PlatesLine(exercise, set.weightG, workout.gymId)
     // A double tap must not log the set after this one too, or go around two exercises.
     var justLogged by remember { mutableStateOf(false) }
     var goingAround by remember { mutableStateOf(false) }
@@ -240,7 +244,11 @@ private fun NextUp(record: Record<Workout>, unit: WeightUnit, onEdit: (WorkoutSe
         }
     }
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-        LabHint("${exercise.exercise.name}, ${exercise.nameOf(set)}", Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite })
+        // Both lines share the button's height, because during a rest there is little room left to scroll in.
+        Column(Modifier.weight(1f), Arrangement.spacedBy(8.dp)) {
+            PlatesLine(exercise, set.weightG, workout.gymId)
+            LabHint("${exercise.exercise.name}, ${exercise.nameOf(set)}", Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        }
         if (isShown(TAKEN_PART)) {
             TextButton(
                 onClick = {

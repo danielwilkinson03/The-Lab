@@ -18,6 +18,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -123,6 +124,12 @@ class TodayAndWidgetTest {
     private fun waitFor(text: String) =
         compose.waitUntil(10_000) { compose.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty() }
 
+    private fun top(text: String) = bounds(text).top
+
+    private fun bottom(text: String) = bounds(text).bottom
+
+    private fun bounds(text: String) = compose.onNode(hasText(text), useUnmergedTree = true).getUnclippedBoundsInRoot()
+
     private fun pictures(suffix: String) {
         save(food(LUNCH), food(DINNER))
         val wide = widget(380, 200)
@@ -153,6 +160,17 @@ class TodayAndWidgetTest {
     fun largeText() {
         RuntimeEnvironment.setFontScale(1.5f)
         pictures("large-text")
+    }
+
+    /** As with a bigger display size, or half of a split screen. */
+    @Test
+    @Config(qualifiers = "w320dp-h952dp-port-xxhdpi")
+    fun aNarrowScreenPutsTheMacrosBelowTheRing() {
+        save(food(LUNCH), food(DINNER))
+        show { TodayCard() }
+        waitFor("850 kcal left")
+        compose.onNode(isRoot()).saveScreenshot("left-today-narrow")
+        assertTrue("below the ring", top("Protein") >= bottom("850 kcal left"))
     }
 
     /** The check from the build plan: today's numbers match the food log. */
@@ -195,6 +213,9 @@ class TodayAndWidgetTest {
         show { TodayCard() }
         waitFor("Up to 1,550 kcal left")
         waitFor("numbers missing")
+        compose.onNode(isRoot()).saveScreenshot("left-today-missing-numbers")
+        // Laid out as while loading, so the cards below stay where they are.
+        assertTrue("beside the ring", top("Protein") < bottom("Up to 1,550 kcal left"))
         assertEquals(listOf("≤ 1,550", "kcal left"), widget(180, 200).words().take(2))
         assertTrue("≤ 176.1 g left" in widget(380, 200).words())
     }

@@ -28,7 +28,7 @@ class OlderVersionsTest {
 
     @Test
     fun everythingEverSavedCanStillBeRead() = runBlocking {
-        val saved = mapOf(1 to 11, 2 to 11, 3 to 14, 4 to 20, 5 to 23, 6 to 23, 7 to 23, 8 to 24, 9 to 25, 10 to 26)
+        val saved = mapOf(1 to 11, 2 to 11, 3 to 14, 4 to 20, 5 to 23, 6 to 23, 7 to 23, 8 to 24, 9 to 25, 10 to 27, 11 to 29, 12 to 30)
         for (version in 1..DATA_VERSION) {
             val records = dataFrom(version).read { everything() }
             assertEquals("version $version", saved[version], records.size)
@@ -46,6 +46,18 @@ class OlderVersionsTest {
     fun versionTwoRemembersWhichFoodItWas() = runBlocking {
         val food = dataFrom(2).read { all(FOOD_ENTRY) }.map { it.data }
         assertEquals(listOf(oats().copy(foodId = "made-up-oats"), QUICK_ADD), food)
+    }
+
+    /** The version before habits could count. */
+    @Test
+    fun versionEightKeepsItsHabitsAndTicks() = runBlocking {
+        val store = dataFrom(8)
+        val today = day("2031-04-05")
+        val (stretch, protein) = store.read { habits(today) }
+        assertEquals(listOf(null, null), listOf(stretch, protein).map { it.habit.goal })
+        assertEquals(setOf(day("2031-04-03")), stretch.done)
+        store.edit { saveHabit(stretch.habit.copy(effectiveFrom = today, goal = HabitGoal(3, null))) }
+        assertEquals("counting from today on leaves the old tick", setOf(day("2031-04-03")), store.read { habit("made-up-habit-1", today) }!!.done)
     }
 
     /** Fails when saved data changed shape without a new [DATA_VERSION], which could make real data unreadable. */

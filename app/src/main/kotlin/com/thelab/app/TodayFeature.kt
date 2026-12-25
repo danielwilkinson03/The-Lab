@@ -15,7 +15,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object TodayHome : NavKey
 
-/** The first tab: one card from each feature that isn't hidden, what Claude suggested, the weekly review, and the way into Settings. */
+/** The first tab: a failed backup, one card from each feature that isn't hidden, what Claude suggested, the weekly review, and the way into Settings. */
 class TodayFeature(private val features: List<LabFeature>) : LabFeature {
     override val id = "today"
     override val home = TodayHome
@@ -28,6 +28,7 @@ class TodayFeature(private val features: List<LabFeature>) : LabFeature {
                 title = label,
                 actions = { LabIconButton(R.drawable.ic_settings, "Settings") { navigator.open(Settings) } },
             ) {
+                BackupProblemCard(onOpen = { navigator.open(Settings) })
                 ProposalsCard(onOpen = { navigator.open(Proposals) })
                 val visibility = LocalFeatureVisibility.current
                 val shown = features.filter { visibility.isShown(it.id) }
@@ -39,8 +40,12 @@ class TodayFeature(private val features: List<LabFeature>) : LabFeature {
         entry<Proposals> { ProposalsScreen(onBack = navigator::back) }
         entry<WeeklyReview> { WeeklyReviewScreen(navigator) }
         entry<Settings> { SettingsScreen(features, navigator) }
+        entry<Automatic> { AutomaticScreen(features, onBack = navigator::back) }
         entry<ClaudeConnection> { ClaudeConnectionScreen(onOpenSuggestions = { navigator.open(Proposals) }, onBack = navigator::back) }
     }
+
+    /** From the warning that a backup failed. */
+    override fun screenAt(link: String): NavKey? = if (link == BACKUP_LINK) Settings else null
 
     @Composable
     override fun TodayCard(navigator: Navigator) = Unit

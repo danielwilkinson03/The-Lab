@@ -1,10 +1,10 @@
 package com.thelab.workouts.session
 
-import android.annotation.SuppressLint
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.thelab.core.OnePerApp
 import com.thelab.core.data.Editor
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.PLANNED_WORKOUT
@@ -44,9 +44,13 @@ class WorkoutLog internal constructor(private val store: LabStore, private val l
     var failure by mutableStateOf<String?>(null)
         private set
 
-    /** Starts [routine], or a workout without a plan. If one is still going on, [then] gets that one instead. */
-    fun start(programId: String?, routine: Routine?, then: (String) -> Unit) {
-        save(then) { workoutInProgress()?.id ?: add(WORKOUT, newWorkout(programId, routine, now(), library)) }
+    /**
+     * Starts [routine], or a workout without a plan. If one is still going on, [then] gets that one instead.
+     *
+     * @param shape changes the workout before it is saved, such as to make it shorter.
+     */
+    fun start(programId: String?, routine: Routine?, shape: Reader.(Workout) -> Workout = { it }, then: (String) -> Unit) {
+        save(then) { workoutInProgress()?.id ?: add(WORKOUT, shape(newWorkout(programId, routine, now(), library))) }
     }
 
     /** Starts the workout that was planned for one day under [plannedId]. */
@@ -165,15 +169,9 @@ class WorkoutLog internal constructor(private val store: LabStore, private val l
     }
 
     companion object {
-        @SuppressLint("StaticFieldLeak") // Only ever holds the app itself.
-        private var current: Pair<Context, WorkoutLog>? = null
+        private val one = OnePerApp { app -> WorkoutLog(LabStore.of(app), ExerciseLibrary.of(app), TakenToday(app)) }
 
         /** The app's one workout log. */
-        @Synchronized
-        fun of(context: Context): WorkoutLog {
-            val app = context.applicationContext
-            current?.let { (owner, log) -> if (owner === app) return log }
-            return WorkoutLog(LabStore.of(app), ExerciseLibrary.of(app), TakenToday(app)).also { current = app to it }
-        }
+        fun of(context: Context): WorkoutLog = one.of(context)
     }
 }

@@ -58,6 +58,7 @@ import com.thelab.food.log.isClaudesEstimate
 import com.thelab.food.log.rememberFoodLog
 import com.thelab.food.targets.label
 import com.thelab.food.targets.paceText
+import com.thelab.habits.dailyText
 import com.thelab.habits.label
 import com.thelab.habits.scheduleText
 import com.thelab.workouts.library.ExerciseLibrary
@@ -248,8 +249,11 @@ private fun ChangedHabit(new: Habit, now: Habit?) {
     if (now != null && now.name != new.name) Line("Name", new.name, now.name)
     Line("When", new.scheduleText, now?.scheduleText)
     Line("Ticks itself by", new.tickText, now?.tickText)
+    if (new.goal != null || now?.goal != null) Line("Done at", new.goalText, now?.goalText)
     if (now != null && now.paused != new.paused) Line("Paused", if (new.paused) "yes" else "no", if (now.paused) "yes" else "no")
 }
+
+private val Habit.goalText get() = goal?.let { "${it.dailyText}, ${it.step} for each tap" } ?: "one tick"
 
 private val Habit.tickText get() = auto?.label ?: "nothing, you tick it"
 

@@ -4,7 +4,7 @@
 Usage: week_check.py <app.apk> <folder for pictures>
 phone_check.py looks at each feature on an empty phone. This looks at what only shows with time and a full history:
 restoring a big backup, how fast screens open, midnight, targets that differ by day, a whole workout, the weekly
-review, and the app being closed right after a tap. At the end it compares every restored record with the phone's.
+review, automatic backups, and the app being closed right after a tap. At the end it compares every restored record with the phone's.
 This erases The Lab from that phone first, so it refuses real ones.
 """
 import datetime
@@ -19,8 +19,9 @@ import time
 
 from phone_check import (PACKAGE, ScreenReader, adb, highest, highest_is, lowest, save_picture, screen, scroll_down_to, scroll_to,
                          tap, wait_for)
-from update_check import compare, saved_on_phone
+from update_check import DATA, ESTIMATES, compare, saved_on_phone
 
+COPIES = f"{DATA}/files/backups"
 THURSDAY = datetime.date(2031, 4, 3)
 HISTORY_DAYS = 420
 # On GitHub's machines, which are much slower than a Pixel. This only catches pages that get stuck on a long history.
@@ -108,7 +109,7 @@ def write_backup(path, records, saved_at):
         return json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n"
 
     saved_ms = int(saved_at.timestamp() * 1000)
-    text = line({"format": "the-lab-backup", "data_version": 10, "saved_at": saved_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    text = line({"format": "the-lab-backup", "data_version": 12, "saved_at": saved_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
                  "rev": len(records), "records": len(records)})
     for rev, (kind, record_id, data) in enumerate(records, 1):
         text += line({"kind": kind, "id": record_id, "rev": rev, "saved_at": saved_ms, "data": data})
@@ -187,6 +188,7 @@ def restore(name, records, saved_at):
     tap(wait_for("the settings button is visible", described("Settings")))
     wait_for("Settings opens", highest_is("Settings"))
     tap(scroll_down_to("the restore button is visible", lowest("Restore a backup")))
+    tap(wait_for("the app asks which backup", lowest("Choose a file")))
     wait_for("Android's file screen opens", lowest("Recent files"))
     if not has(name)(screen()):
         tap(wait_for("its list of places can be opened", described("Show roots")))
@@ -200,6 +202,38 @@ def restore(name, records, saved_at):
     scroll_to("top")
     tap(wait_for("the back button is visible", described("Back")))
     wait_for("Today opens again", highest_is("Today"))
+
+
+def copies():
+    """The automatic backups on the phone, oldest first."""
+    names = adb("shell", f"ls {COPIES} 2>/dev/null || true").split()
+    return sorted((name for name in names if name.startswith("copy-")), key=lambda name: int(name.split("-")[1]))
+
+
+def back_up():
+    """Has Android run the automatic backup now, and waits until everything logged so far is in it."""
+    before = copies()
+    adb("shell", "cmd", "jobscheduler", "run", "-f", PACKAGE, "4201")
+    deadline = time.time() + 60
+    while copies() == before:
+        if time.time() > deadline:
+            raise SystemExit(f"FAILED: the automatic backup didn't run. On the phone: {before}")
+        time.sleep(0.5)
+
+
+def check_copies(saved):
+    """One copy is kept for each day, and the newest must hold exactly what is on the phone."""
+    names = copies()
+    if len(names) != 3:
+        raise SystemExit(f"FAILED: there should be a backup from each of three days, not {names}")
+    with tempfile.TemporaryDirectory() as folder:
+        adb("pull", f"{COPIES}/{names[-1]}", f"{folder}/copy.gz")
+        lines = gzip.decompress(pathlib.Path(folder, "copy.gz").read_bytes()).decode().split("\n")
+    in_copy = {(line["kind"], line["id"]): line["data"] for line in map(json.loads, lines[1:-2]) if line["data"] and line["kind"] not in ESTIMATES}
+    on_phone = {key: fields["json"] for key, fields in saved.items() if fields["json"]}
+    if in_copy != on_phone:
+        raise SystemExit("FAILED: the newest automatic backup differs from what is on the phone")
+    print(f"OK: automatic backups from {len(names)} days are kept, and the newest has all {len(in_copy):,} records")
 
 
 def quick_add(kcal):
@@ -269,6 +303,11 @@ def main(apk, folder):
     # A whole workout: three exercises with three sets each.
     set_clock(THURSDAY, "17:00")
     open_tab("Workouts", has("Next: Full body"))
+    # Only a look at the shorter one, which knows the pace from the made-up history.
+    tap(wait_for("the workout can be made shorter", lowest("Short on time")))
+    wait_for("the length comes from past workouts", has("going by your last 5 workouts"))
+    picture("short-on-time")
+    tap(wait_for("the back button is visible", described("Back")))
     tap(wait_for("the workout can be started", lowest("Start Full body")))
     ScreenReader.never_still = True
     names = [name for name, *_ in EXERCISES.values()]
@@ -287,6 +326,8 @@ def main(apk, folder):
     picture("workout-finish")
     wait_for("the workout is finished", has("done today: 9 sets"))
 
+    back_up()
+
     # Midnight passes with the app open on the food log. Friday must start empty.
     open_tab("Food", has("520"))
     set_clock(THURSDAY, "23:59:40")
@@ -296,12 +337,23 @@ def main(apk, folder):
     picture("after-midnight")
     print("OK: a page left open overnight moves on to the new day")
 
-    # Friday: training and rest days get their own targets, the way an approved suggestion from Claude saves them.
+    # Friday: training and rest days get their own targets, typed by hand.
     set_clock(friday, "09:00")
-    by_day = [("targets", "made-up-targets", {
-        "effective_from": str(friday), "every_day": nutrients(2800, 170, 340, 84), "training_day": nutrients(3000, 170, 390, 84),
-        "rest_day": nutrients(2600, 170, 290, 84)})]
-    restore("training-days-made-up.gz", by_day, datetime.datetime(2031, 4, 4, 9, tzinfo=datetime.timezone.utc))
+    tap(scroll_down_to("the targets card is visible", has("Bulk")))
+    wait_for("the targets open", highest_is("Targets"))
+    tap(scroll_down_to("separate days are offered", lowest("Set training and rest days")))
+    wait_for("the page for both kinds of day opens", highest_is("Training and rest days"))
+    type_keys("3000")
+    tap(scroll_down_to("the rest day's calories are visible", lambda found: lowest("Rest day")(found) and lowest("Calories")(found)))
+    type_keys("2600")
+    picture("training-and-rest-days")
+    # Four training days and three rest days: the history has a workout every other day.
+    scroll_down_to("the average day is worked out", has("2,829 kcal"))
+    picture("training-and-rest-days-average")
+    type_keys(["Save"])
+    wait_for("the targets are saved", highest_is("Targets"))
+    open_tab("Food", has("2,600"))
+    tap(lowest("Today")(screen()))
     wait_for("Friday starts as a rest day", has("2,600 kcal left"))
     picture("rest-day")
     set_clock(friday, "17:00")
@@ -334,6 +386,7 @@ def main(apk, folder):
         raise SystemExit("FAILED: a number that was never logged was saved")
     open_tab("Workouts", lowest("1 of 9 sets done"))
     print("OK: a workout stays open when the app is stopped")
+    back_up()
 
     # The Monday after: the open workout is from another day, a new week starts, and last week can be looked back on.
     monday = THURSDAY + datetime.timedelta(days=4)
@@ -359,18 +412,26 @@ def main(apk, folder):
     wait_for("the targets open", highest_is("Targets"))
     picture("monday-targets")
 
+    tap(wait_for("the back button is visible", described("Back")))
+    wait_for("the Food tab is back", lowest("Add food"))
+    quick_add("310")
+    type_keys(["Log"])
+    wait_for("the food is logged", lowest("Done"))
+    back_up()
+
     if adb("logcat", "-d", "-b", "crash").replace("--------- beginning of crash", "").strip():
         raise SystemExit("FAILED: the app crashed.\n" + adb("logcat", "-d", "-b", "crash"))
 
     # Everything that was restored must still be there, exactly as it was.
     saved, _ = saved_on_phone(with_settings=False)
     problems = []
-    for kind, record_id, data in past + by_day:
+    for kind, record_id, data in past:
         now = saved.get((kind, record_id))
         problems += compare({(kind, record_id): {"json": data}}, {(kind, record_id): now} if now else {})
     if problems:
         raise SystemExit(f"FAILED: {len(problems)} records were lost or changed:\n" + "\n".join(problems[:20]))
-    print(f"OK: all {len(past) + len(by_day):,} restored records are unchanged")
+    print(f"OK: all {len(past):,} restored records are unchanged")
+    check_copies(saved)
 
 
 if __name__ == "__main__":

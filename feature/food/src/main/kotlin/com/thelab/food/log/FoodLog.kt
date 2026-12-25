@@ -1,10 +1,10 @@
 package com.thelab.food.log
 
-import android.annotation.SuppressLint
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.thelab.core.OnePerApp
 import com.thelab.core.data.Editor
 import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.FoodEntry
@@ -162,16 +162,10 @@ class FoodLog(private val store: LabStore, private val lookUp: suspend (String) 
     }
 
     companion object {
-        @SuppressLint("StaticFieldLeak") // Only ever holds the app itself.
-        private var current: Pair<Context, FoodLog>? = null
+        private val one = OnePerApp { app -> FoodLog(LabStore.of(app)) { FoodLibrary.of(app).find(it) } }
 
         /** The app's one food log. */
-        @Synchronized
-        fun of(context: Context): FoodLog {
-            val app = context.applicationContext
-            current?.let { (owner, log) -> if (owner === app) return log }
-            return FoodLog(LabStore.of(app)) { FoodLibrary.of(app).find(it) }.also { current = app to it }
-        }
+        fun of(context: Context): FoodLog = one.of(context)
     }
 }
 
