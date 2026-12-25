@@ -1,9 +1,9 @@
 package com.thelab.claude
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
 import com.thelab.claude.Connection.Phase
+import com.thelab.core.OnePerApp
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.PREFERENCES
 import com.thelab.core.data.RawRecord
@@ -333,16 +333,10 @@ class ClaudeSync(
         // Lower case xxx writes +00:00 where the usual format writes Z, which the relay refuses.
         private val PHONE_TIME = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ssxxx")
 
-        @SuppressLint("StaticFieldLeak") // Only ever holds the app itself.
-        private var current: Pair<Context, ClaudeSync>? = null
+        private val one = OnePerApp { app -> ClaudeSync(LabStore.of(app), ConnectionStore(app), PhoneKeyLock, SyncJobs(app)) }
 
         /** The app's one sync. */
-        @Synchronized
-        fun of(context: Context): ClaudeSync {
-            val app = context.applicationContext
-            current?.let { (owner, sync) -> if (owner === app) return sync }
-            return ClaudeSync(LabStore.of(app), ConnectionStore(app), PhoneKeyLock, SyncJobs(app)).also { current = app to it }
-        }
+        fun of(context: Context): ClaudeSync = one.of(context)
     }
 }
 
