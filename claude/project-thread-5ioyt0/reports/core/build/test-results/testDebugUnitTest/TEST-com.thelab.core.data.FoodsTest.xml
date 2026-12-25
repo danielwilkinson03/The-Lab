@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.core.data.FoodsTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-24T23:21:08.372Z" hostname="ip-10-0-132-212" time="0.265">
+<testsuite name="com.thelab.core.data.FoodsTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-24T23:43:57.222Z" hostname="ip-10-0-138-173" time="0.235">
   <properties/>
-  <testcase name="aBarcodeIsFoundWithOrWithoutItsLeadingZeros" classname="com.thelab.core.data.FoodsTest" time="0.102"/>
-  <testcase name="aRecipeAddsUpItsIngredientsButNeverGuessesAMissingValue" classname="com.thelab.core.data.FoodsTest" time="0.031"/>
-  <testcase name="anIngredientIsScaledFromTheFoodsOwnNumbers" classname="com.thelab.core.data.FoodsTest" time="0.031"/>
-  <testcase name="impossibleFoodsAndRecipesAreNeverSaved" classname="com.thelab.core.data.FoodsTest" time="0.091"/>
+  <testcase name="aBarcodeIsFoundWithOrWithoutItsLeadingZeros" classname="com.thelab.core.data.FoodsTest" time="0.068"/>
+  <testcase name="aRecipeAddsUpItsIngredientsButNeverGuessesAMissingValue" classname="com.thelab.core.data.FoodsTest" time="0.042"/>
+  <testcase name="anIngredientIsScaledFromTheFoodsOwnNumbers" classname="com.thelab.core.data.FoodsTest" time="0.048"/>
+  <testcase name="impossibleFoodsAndRecipesAreNeverSaved" classname="com.thelab.core.data.FoodsTest" time="0.07"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

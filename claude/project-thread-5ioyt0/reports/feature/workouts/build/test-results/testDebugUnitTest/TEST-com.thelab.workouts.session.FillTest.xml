@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.session.FillTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-24T23:22:40.423Z" hostname="ip-10-0-132-212" time="0.43">
+<testsuite name="com.thelab.workouts.session.FillTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-24T23:46:17.637Z" hostname="ip-10-0-138-173" time="0.168">
   <properties/>
-  <testcase name="heavyAndLightDaysOfOneExerciseStayApart" classname="com.thelab.workouts.session.FillTest" time="0.101"/>
-  <testcase name="lastTimesNumbersAreFilledInSetBySet" classname="com.thelab.workouts.session.FillTest" time="0.073"/>
-  <testcase name="theProgramsOwnWeightWins" classname="com.thelab.workouts.session.FillTest" time="0.101"/>
-  <testcase name="anOldWorkoutIsOnlyComparedWithOlderOnes" classname="com.thelab.workouts.session.FillTest" time="0.078"/>
-  <testcase name="aFirstTimeOnlyKnowsThePlan" classname="com.thelab.workouts.session.FillTest" time="0.068"/>
+  <testcase name="heavyAndLightDaysOfOneExerciseStayApart" classname="com.thelab.workouts.session.FillTest" time="0.03"/>
+  <testcase name="lastTimesNumbersAreFilledInSetBySet" classname="com.thelab.workouts.session.FillTest" time="0.046"/>
+  <testcase name="theProgramsOwnWeightWins" classname="com.thelab.workouts.session.FillTest" time="0.034"/>
+  <testcase name="anOldWorkoutIsOnlyComparedWithOlderOnes" classname="com.thelab.workouts.session.FillTest" time="0.028"/>
+  <testcase name="aFirstTimeOnlyKnowsThePlan" classname="com.thelab.workouts.session.FillTest" time="0.027"/>
   <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
 </testsuite>

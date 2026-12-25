@@ -1,12 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.today.LeftTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-24T23:24:23.685Z" hostname="ip-10-0-132-212" time="0.039">
+<testsuite name="com.thelab.food.today.LeftTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-24T23:46:57.317Z" hostname="ip-10-0-138-173" time="0.068">
   <properties/>
-  <testcase name="leftIsAlwaysTheDifferenceOfTheNumbersInTheFoodLog" classname="com.thelab.food.today.LeftTest" time="0.038"/>
+  <testcase name="leftIsAlwaysTheDifferenceOfTheNumbersInTheFoodLog" classname="com.thelab.food.today.LeftTest" time="0.067"/>
   <testcase name="beforeAnythingIsLoggedTheWholeTargetIsLeft" classname="com.thelab.food.today.LeftTest" time="0.0"/>
   <testcase name="showsWhatIsLeftAndWhatIsOver" classname="com.thelab.food.today.LeftTest" time="0.0"/>
   <testcase name="withoutATargetAnEmptyDayIsNeverZero" classname="com.thelab.food.today.LeftTest" time="0.0"/>
   <testcase name="aMacroWithoutItsOwnTargetShowsWhatWasEaten" classname="com.thelab.food.today.LeftTest" time="0.0"/>
-  <testcase name="saysSoWhenMoreMayHaveBeenEaten" classname="com.thelab.food.today.LeftTest" time="0.001"/>
+  <testcase name="saysSoWhenMoreMayHaveBeenEaten" classname="com.thelab.food.today.LeftTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
 </testsuite>
