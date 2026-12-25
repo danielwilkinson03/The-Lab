@@ -143,6 +143,7 @@ internal fun Reader.outgoingHabits(syncId: String, today: LocalDate): JsonObject
             put("name", now.habit.name.take(MAX_TEXT))
             put("since", now.versions.first().effectiveFrom.toString())
             for (field in listOf("effective_from", "weekdays", "times_a_week", "auto", "paused")) put(field, saved.getValue(field))
+            put("goal", now.habit.goal?.let { WholeJson.encodeToJsonElement(it.copy(unit = it.unit?.take(MAX_TEXT))) } ?: JsonNull)
             put("needs_target", now.needsTarget)
             putJsonArray("weeks") {
                 for (week in weeks) addJsonObject {
@@ -152,6 +153,7 @@ internal fun Reader.outgoingHabits(syncId: String, today: LocalDate): JsonObject
                     put("planned", week.planned)
                     put("extra", week.extra)
                     put("strength", week.strength)
+                    put("amounts", WholeJson.encodeToJsonElement(week.amounts))
                 }
             }
         }

@@ -19,7 +19,7 @@ data class WeekReview(
     /** Only habits that had something planned or done. */
     val habits: List<HabitWeek>,
 ) {
-    val isEmpty: Boolean get() = food.isEmpty && weight.weighInDays == 0 && lifting.workouts == 0 && habits.none { it.done + it.extra > 0 }
+    val isEmpty: Boolean get() = food.isEmpty && weight.weighInDays == 0 && lifting.workouts == 0 && habits.none { it.done + it.extra > 0 || (it.counted ?: 0) > 0 }
 }
 
 /** @property average leaves out today, like every average in the app. */
@@ -63,7 +63,7 @@ fun Reader.weekReview(today: LocalDate, weeksAgo: Long): WeekReview {
             goal = inForce(GOAL, through)?.data,
         ),
         lifting = weekLifting(from, through),
-        habits = habitWeeks(from, 1, today).flatMap { it.weeks }.filter { week -> !week.habit.paused || week.days.any { it != HabitDay.NONE } },
+        habits = habitWeeks(from, 1, today).flatMap { it.weeks }.filter { week -> !week.habit.paused || week.days.any { it != HabitDay.NONE } || (week.counted ?: 0) > 0 },
     )
 }
 

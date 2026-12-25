@@ -38,7 +38,7 @@ Where pieces meet:
 - **Show a finished workout** with the `PastWorkout` key. `newRecords` says which of its sets are records, for a workout that is still going on too.
 - Screens that more than one piece opens have their key in `WorkoutScreens.kt`.
 
-Version 4 of the saved data already has nearly every kind and field these pieces should need. Version 6 added `one_end` (L6), version 7 the owner's rule for the next weight, `progression` (L5), and version 10 `LIGHTER_WEEK`. Whoever needs another follows the steps in `docs/SAVED_DATA.md`.
+Version 4 of the saved data already has nearly every kind and field these pieces should need. Version 6 added `one_end` (L6), version 7 the owner's rule for the next weight, `progression` (L5), and version 11 `LIGHTER_WEEK`. Whoever needs another follows the steps in `docs/SAVED_DATA.md`.
 
 **Before merging a piece that saves something**, log a made-up one in `exercise_steps` of `scripts/phone_check.py`, or in new steps beside it. Every build updates the last release on a simulated phone and compares every saved record, but only of the kinds that script logged. So far those are a note and a rule for the next weight (`EXERCISE_SETTINGS`), a changed exercise (`EXERCISE`), a gym with a machine (`GYM`), a program that is followed (`PROGRAM`, `ACTIVE_PROGRAM`), a workout (`WORKOUT`) and a planned lighter week (`LIGHTER_WEEK`).
 

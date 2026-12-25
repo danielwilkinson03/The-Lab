@@ -3,7 +3,7 @@ import { McpServer, createMcpHandler } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { Explain, OFF_NAMES, addDays, checkRange, copyStatus, eachDay, lastDayFor, preferencesFrom, preferencesQuery, readTogether, requireOn, todayFor, weekStart } from './common';
 import { library } from './exercises';
-import { AUTO_TICKS, EQUIPMENT, type Habit, MAX_HABIT_WEEKS, MUSCLES, NUTRIENTS, type Nutrients, type RecordData, SECTIONS, WEEKDAYS, cleanText, day, schedule, searchable, time } from './format';
+import { AUTO_TICKS, EQUIPMENT, type Habit, MAX_HABIT_WEEKS, habitGoal, MUSCLES, NUTRIENTS, type Nutrients, type RecordData, SECTIONS, WEEKDAYS, cleanText, day, schedule, searchable, time } from './format';
 import { exercisesQuery, findExercises, followedOn, followedQuery, getExerciseHistory, getPrograms, getWeeklySets, getWorkouts, liftingOverview, newestPrograms, overviewQueries, programsQuery } from './lifting';
 import { type WeightUnit, gramsFromMg, kcal, weight } from './numbers';
 import { programChange, proposedProgram, showProposedProgram } from './programs';
@@ -181,9 +181,12 @@ function habitsFrom(rows: { day: string; data: string }[]) {
 }
 const showSchedule = ({ weekdays, times_a_week }: Pick<Habit, 'weekdays' | 'times_a_week'>) => ({ weekdays, times_a_week });
 
-function showWeek({ from, days, ...numbers }: Habit['weeks'][number]) {
+/** Rows from before habits could count have no goal and no amounts. */
+const showGoal = ({ goal }: Habit) => (goal ? { daily_goal: { amount: goal.amount, unit: goal.unit, each_tap_adds: goal.step } } : {});
+
+function showWeek({ from, days, amounts, ...numbers }: Habit['weeks'][number]) {
   const dates = (letters: string) => [...days].flatMap((letter, n) => (letters.includes(letter) ? [addDays(from, n)] : []));
-  return { week_of: from, ...numbers, done_on: dates('de'), missed_on: dates('m') };
+  return { week_of: from, ...numbers, done_on: dates('de'), missed_on: dates('m'), ...(amounts ? { amounts_by_day: amounts } : {}) };
 }
 
 // ---- The tools ----
@@ -270,9 +273,11 @@ async function getOverview(env: Env, _input: object, retries = 2): Promise<objec
         return {
           name: habit.name,
           schedule: showSchedule(habit),
+          ...showGoal(habit),
           strength: week?.strength ?? 0,
           done_that_day: /[de]$/.test(week?.days ?? ''),
           done_that_week: week?.done ?? 0,
+          ...(habit.goal ? { amount_that_day: week?.amounts?.at(-1) ?? 0 } : {}),
         };
       }),
     };
@@ -413,6 +418,7 @@ async function getHabits(env: Env, { weeks }: { weeks: number }) {
       name: habit.name,
       schedule: showSchedule(habit),
       ticks_itself_by: habit.auto,
+      ...showGoal(habit),
       ...(habit.needs_target ? { waits_for_a_target: true } : {}),
       paused: habit.paused,
       since: habit.since,
@@ -483,6 +489,15 @@ const proposedHabit = z.strictObject({
     .describe(
       'What ticks it: protein (target reached), calories (within 10% of the target), food_logged, weigh_in or workout. null when the owner ticks it',
     ),
+  daily_goal: z
+    .strictObject({
+      amount: habitGoal.shape.amount.describe('What makes a day done, such as 8'),
+      unit: z.string().max(20).nullable().describe('Such as "glasses" or "minutes". null for a bare number'),
+      each_tap_adds: habitGoal.shape.step.default(1),
+    })
+    .nullable()
+    .optional()
+    .describe('For a habit with an amount the owner counts up to, which can not tick itself. null when one tick makes a day done. Leave it out to keep what the habit has'),
   paused: z.boolean().default(false).describe('true plans nothing until it is switched on again. Its history stays'),
 });
 type Proposed = z.infer<typeof proposedFood> | z.infer<typeof proposedRecipe> | z.infer<typeof proposedTargets> | z.infer<typeof proposedHabit> | z.infer<typeof proposedProgram>;
@@ -520,6 +535,12 @@ function foodChange(food: z.infer<typeof proposedFood>, state: State): Change {
   };
 }
 
+/** Without a word about it, a goal stays as it is: Claude must never drop one by accident. */
+function goalFrom({ daily_goal, ticks_itself_by }: z.infer<typeof proposedHabit>, old: Habit | undefined): Habit['goal'] {
+  if (daily_goal === undefined) return ticks_itself_by ? null : (old?.goal ?? null);
+  return daily_goal && { amount: daily_goal.amount, unit: cleanText(daily_goal.unit ?? '', 20) || null, step: daily_goal.each_tap_adds };
+}
+
 /** The change, and the version of the habit it is based on. */
 function habitChange(proposed: z.infer<typeof proposedHabit>, habits: Habit[]): [Change, number | null] {
   const { habit_id, weekdays, times_a_week, ticks_itself_by, paused } = proposed;
@@ -536,10 +557,13 @@ function habitChange(proposed: z.infer<typeof proposedHabit>, habits: Habit[]): 
   if (habits.some((habit) => habit !== old && habit.name.toLowerCase() === name.toLowerCase())) {
     throw new Explain('Another habit already has that name. To change that one, give its habit_id.');
   }
+  if (proposed.daily_goal && ticks_itself_by) throw new Explain('A habit that ticks itself can\'t have a daily_goal.');
+  const goal = goalFrom(proposed, old);
   const inOrder = weekdays && WEEKDAYS.filter((weekday) => weekdays.includes(weekday));
-  const data: ProposedHabit = { habit_id, name, weekdays: inOrder, times_a_week, auto: ticks_itself_by, paused };
+  const data: ProposedHabit = { habit_id, name, weekdays: inOrder, times_a_week, auto: ticks_itself_by, paused, goal };
   const same = (habit: Habit) =>
     habit.name === name && habit.times_a_week === times_a_week && habit.auto === ticks_itself_by && habit.paused === paused &&
+    habit.goal?.amount === goal?.amount && habit.goal?.unit === goal?.unit && habit.goal?.step === goal?.step &&
     WEEKDAYS.every((weekday) => habit.weekdays?.includes(weekday) === inOrder?.includes(weekday));
   if (old && same(old)) throw new Explain('The habit is already like that, so there is nothing to change.');
   return [{ type: 'habit', data }, old?.version ?? null];
@@ -608,8 +632,8 @@ function showChange(row: ProposalRow) {
   if (row.type === 'food_entry') return showEntry(change);
   if (row.type === 'recipe') return showProposedRecipe(change);
   if (row.type === 'program') return showProposedProgram(change);
-  const { auto, ...habit } = change as ProposedHabit;
-  return { ...habit, ticks_itself_by: auto };
+  const { auto, goal, ...habit } = change as ProposedHabit;
+  return { ...habit, ticks_itself_by: auto, daily_goal: goal ? { amount: goal.amount, unit: goal.unit, each_tap_adds: goal.step } : null };
 }
 
 const showProposal = (row: ProposalRow) => ({
@@ -709,7 +733,7 @@ function buildServer(env: Env) {
     'Habits',
     `Every habit with its schedule, strength score and the last weeks, up to ${MAX_HABIT_WEEKS}. ` +
       'In a week, "done" counts toward "planned": the planned days so far, or the times a week it should be done on any days. "extra" was done without a plan. ' +
-      'Strength goes from 0 to 100. It rises each time a habit is done and falls a little for each planned time missed. The last week can still be going on.',
+      'Strength goes from 0 to 100. It rises each time a habit is done and falls a little for each planned time missed. A habit with a "daily_goal" is done on days that reach it; "amounts_by_day" starts on "week_of", with null for a day that was not counted. The last week can still be going on.',
     { weeks: z.int().min(1).max(MAX_HABIT_WEEKS).default(4).describe('How many weeks back, this one included') },
     getHabits,
   );
