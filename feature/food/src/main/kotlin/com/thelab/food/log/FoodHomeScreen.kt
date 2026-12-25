@@ -42,6 +42,7 @@ import com.thelab.core.ui.LabTheme
 import com.thelab.core.ui.LabUnreadable
 import com.thelab.food.AddFood
 import com.thelab.food.ChangeEntry
+import com.thelab.food.FinishDay
 import com.thelab.food.R
 import com.thelab.food.plan.CopyPlanDialog
 import com.thelab.food.plan.OpenText
@@ -59,6 +60,7 @@ import com.thelab.food.targets.TARGETS_PART
 import com.thelab.food.targets.TargetsCard
 import com.thelab.food.targets.explained
 import com.thelab.food.today.DayFood
+import com.thelab.food.today.canFinish
 import java.time.LocalDate
 import java.time.ZonedDateTime
 
@@ -133,6 +135,7 @@ fun FoodHomeScreen(navigator: Navigator, start: LocalDate? = null, onBack: (() -
             DayTotals(if (isAhead) withPlan.food else shown.food, targets?.nutrients, sayWhyEmpty = !isAhead)
             if (isAhead && withPlan.food.entries > 0 && targets != null) OpenText(withPlan)
         }
+        if (day == today && canFinish(withPlan)) LabSecondaryButton("Finish my day", { navigator.openFresh(FinishDay.now()) })
         if (day == today && shown.planned.isNotEmpty()) LabCard(title = "After the rest of your plan") { OpenText(withPlan) }
         shown.planned.forEach { meal -> key("${meal.day} ${meal.afterMidnight} ${meal.hour}") { PlannedMealCard(meal, navigator) } }
         if (day == today) UsualMealCard(shown.entries.map { it.data }, shown.planned, today)
