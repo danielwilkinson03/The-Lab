@@ -343,7 +343,7 @@ def main(apk, folder):
         print("OK: a gym can be added, and plates are worked out for it")
 
     def habit_steps():
-        """Makes a habit, ticks it off, and looks for the tick on the Today screen. Makes another with a reminder.
+        """Makes a habit, ticks it off, and looks for the tick on the Today screen. Makes another with a reminder, and one with an amount.
         The update check relies on all of it being saved."""
         tap(wait_for("the Habits tab is visible", lowest("Habits")))
         tap(wait_for("a habit can be added", lowest("Add a habit")))
@@ -369,9 +369,26 @@ def main(apk, folder):
         save_picture(pictures / "phone-habit-reminder.png")
         tap(wait_for("the second habit can be saved", lowest("Save")))
         wait_for("the Habits page says that reminders can't show", has("Your reminders can't show"))
+        tap(wait_for("a third habit can be added", described("New habit")))
+        tap_box(wait_for("the third habit's name can be typed", lowest("Name")))
+        adb("shell", "input", "text", "Water")
+        wait_for("the third habit's name is typed", lowest("Water"))
+        hide_keyboard()
+        tap(scroll_down_to("it can have an amount", lowest("An amount")))
+        tap_box(scroll_down_to("the amount can be typed", lowest("Amount a day")))
+        adb("shell", "input", "text", "8")
+        hide_keyboard()
+        save_picture(pictures / "phone-habit-amount.png")
+        tap(wait_for("the third habit can be saved", lowest("Save")))
+        wait_for("nothing is counted yet", has("0 of 8"))
+        for amount in (1, 2):
+            tap(wait_for("the habit can be added to", described("Add 1 to Water")))
+            wait_for(f"a tap makes it {amount}", has(f"{amount} of 8"))
+        save_picture(pictures / "phone-habit-counted.png")
+        print("OK: a habit can count toward an amount")
         tap(lowest("Today")(screen()))
         scroll_to("bottom")
-        wait_for("Today shows the tick", has("1 of 2 done"))
+        wait_for("Today shows the tick", has("1 of 3 done"))
         save_picture(pictures / "phone-today-habits.png")
         print("OK: a habit can be made, ticked and given a reminder")
 
@@ -381,7 +398,7 @@ def main(apk, folder):
         scroll_down_to("the review has the habit", has("1 of 1 day"))
         save_picture(pictures / "phone-weekly-review-habits.png")
         adb("shell", "input", "keyevent", "KEYCODE_BACK")
-        wait_for("Today shows the tick again", has("1 of 2 done"))
+        wait_for("Today shows the tick again", has("1 of 3 done"))
         scroll_to("top")
         print("OK: the weekly review shows what was logged")
 
