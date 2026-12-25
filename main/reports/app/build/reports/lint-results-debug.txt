@@ -31,6 +31,12 @@ kotlinx-serialization = "1.11.0"
 /home/runner/work/The-Lab/The-Lab/gradle/libs.versions.toml:9: Warning: A newer version of org.jetbrains.kotlinx:kotlinx-serialization-json than 1.11.0 is available: 1.13.0 [NewerVersionAvailable]
 kotlinx-serialization = "1.11.0"
                         ~~~~~~~~
+/home/runner/work/The-Lab/The-Lab/gradle/libs.versions.toml:13: Warning: A newer version of io.github.takahirom.roborazzi:roborazzi than 1.83.0 is available: 1.84.0 [NewerVersionAvailable]
+roborazzi = "1.83.0"
+            ~~~~~~~~
+/home/runner/work/The-Lab/The-Lab/gradle/libs.versions.toml:13: Warning: A newer version of io.github.takahirom.roborazzi:roborazzi-compose than 1.83.0 is available: 1.84.0 [NewerVersionAvailable]
+roborazzi = "1.83.0"
+            ~~~~~~~~
 
    Explanation for issues of type "NewerVersionAvailable":
    This detector checks with a central repository to see if there are newer
@@ -48,4 +54,4 @@ kotlinx-serialization = "1.11.0"
    Discouraged APIs are allowed and are not deprecated, but they may be unfit
    for common use (e.g. due to slow performance or subtle behavior).
 
-0 errors, 6 warnings
+0 errors, 8 warnings
