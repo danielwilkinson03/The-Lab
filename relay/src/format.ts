@@ -125,6 +125,8 @@ const data = {
     training_day: z.strictObject(nutrients).nullable(),
     rest_day: z.strictObject(nutrients).nullable(),
   }),
+  /** What a day has more or less than its targets, to save for a big day. */
+  target_shift: z.strictObject({ day, energy_cal: z.int().min(-10_000_000).max(10_000_000) }),
   preferences: z.strictObject({
     weight_unit: z.enum(['kg', 'lb']),
     week_starts_on: z.enum(['monday', 'sunday', 'saturday']),
@@ -207,7 +209,7 @@ export type StoredKind = Kind | 'habit';
 export const KINDS: Record<Section, StoredKind[]> = {
   nutrition: ['food_entry', 'nutrition_day', 'expenditure_day'],
   weight: ['weigh_in', 'weight_trend_day'],
-  goals: ['goal', 'targets'],
+  goals: ['goal', 'targets', 'target_shift'],
   habits: ['habit'],
   workouts: ['workout', 'program', 'active_program', 'planned_workout', 'exercise', 'exercise_settings', 'gym', 'lighter_week'],
 };

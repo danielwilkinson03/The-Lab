@@ -3,7 +3,7 @@
 
 Usage: week_check.py <app.apk> <folder for pictures>
 phone_check.py looks at each feature on an empty phone. This looks at what only shows with time and a full history:
-restoring a big backup, how fast screens open, midnight, targets that differ by day, a whole workout, the weekly
+restoring a big backup, how fast screens open, midnight, targets that differ by day and update themselves, a whole workout, the weekly
 review, automatic backups, and the app being closed right after a tap. At the end it compares every restored record with the phone's.
 This erases The Lab from that phone first, so it refuses real ones.
 """
@@ -367,7 +367,27 @@ def main(apk, folder):
     picture("after-midnight")
     print("OK: a page left open overnight moves on to the new day")
 
-    # Friday: training and rest days get their own targets, typed by hand.
+    # Friday: breakfast comes up in a notification, and one tap logs it. The rest of the day needs an empty log, so it's undone.
+    adb("shell", "pm", "grant", PACKAGE, "android.permission.POST_NOTIFICATIONS")
+    set_clock(friday, "08:45")
+    adb("shell", "cmd", "statusbar", "expand-notifications")
+    wait_for("the usual breakfast comes up", lowest("Your usual breakfast"))
+    picture("usual-meal-notification")
+    if not lowest("Log it")(screen()):  # Folded.
+        tap(wait_for("the notification can be unfolded", described("Expand")))
+    tap(wait_for("it can be logged", lowest("Log it")))
+    wait_for("breakfast is logged from the notification", has("Logged Overnight oats"))
+    picture("usual-meal-logged")
+    adb("shell", "cmd", "statusbar", "collapse")
+    wait_for("the food log has it", has("Overnight oats"))
+    adb("shell", "cmd", "statusbar", "expand-notifications")
+    tap(wait_for("it can be undone", lowest("Undo")))
+    wait_for("the notification leaves", lambda found: not has("Logged Overnight oats")(found))
+    adb("shell", "cmd", "statusbar", "collapse")
+    wait_for("Friday is empty again", has("Copy everything from yesterday"))
+    print("OK: a usual meal can be logged and undone from its notification")
+
+    # Training and rest days get their own targets, typed by hand.
     set_clock(friday, "09:00")
     tap(scroll_down_to("the targets card is visible", has("Bulk")))
     wait_for("the targets open", highest_is("Targets"))
@@ -436,7 +456,10 @@ def main(apk, folder):
     adb("shell", "am", "force-stop", PACKAGE)
     open_app()
     wait_for("Today opens", highest_is("Today"))
+    # The first update after the phase started. Nobody taps anything for it.
+    scroll_down_to("the weekly update was applied by itself", has("Daily calories from 2,829 kcal to"))
     picture("monday-today")
+    scroll_to("top")
     open_tab("Workouts", has("Full body"))
     picture("monday-workouts")
 
@@ -445,7 +468,8 @@ def main(apk, folder):
     adb("shell", "input", "keyevent", "KEYCODE_HOME")
     time.sleep(2)
     adb("shell", "am", "kill", PACKAGE)
-    set_clock(monday, "09:00")
+    # Half an hour later than that, it's too late to bring up the usual breakfast, so the news is alone in the list.
+    set_clock(monday, "09:30")
     adb("shell", "cmd", "statusbar", "expand-notifications")
     wait_for("the week is ready", lowest("Your week is ready"))
     picture("week-ready")
@@ -474,10 +498,32 @@ def main(apk, folder):
     open_tab("Food", described("Day before"))
     tap(scroll_down_to("the targets card is visible", has("Bulk")))
     wait_for("the targets open", highest_is("Targets"))
+    scroll_down_to("the update can be undone", lowest("Undo"))
     picture("monday-targets")
-
+    tap(lowest("Undo")(screen()))
+    wait_for("the targets are back", has("Your targets were set this week."))
+    scroll_to("top")
+    print("OK: the targets update themselves once a week, and that can be undone")
+    # A dinner out on Saturday, which the five days before it save for.
+    tap(scroll_down_to("a big day can be planned", lowest("Plan a big day")))
+    wait_for("the page for a big day opens", highest_is("Save for a big day"))
+    picture("big-day")
+    scroll_down_to("the week keeps its total", has("No change"))
+    picture("big-day-week")
+    type_keys(["Save"])
+    scroll_down_to("the big day is planned", lowest("Change it"))
+    picture("big-day-planned")
+    scroll_to("top")
     tap(wait_for("the back button is visible", described("Back")))
     wait_for("the Food tab is back", lowest("Add food"))
+    tap(lowest("Today")(screen()))
+    wait_for("Today opens", has("kcal left"))
+    scroll_to("top")
+    scroll_down_to("Today saves for the big day", has("150 kcal less than usual"))
+    scroll_down_to("Today has less to eat", has("2,450 kcal left"))
+    picture("big-day-today")
+    print("OK: a big day takes a little from the days before it")
+    open_tab("Food", lowest("Add food"))
     quick_add("310")
     type_keys(["Log"])
     wait_for("the food is logged", lowest("Done"))
