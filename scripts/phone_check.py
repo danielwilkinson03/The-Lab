@@ -129,6 +129,17 @@ def scroll_to(end):
     time.sleep(1)
 
 
+def scroll_down_to(description, condition):
+    """Scrolls down in small steps until [condition] finds something, and returns it."""
+    for _ in range(10):
+        found = condition(screen())
+        if found:
+            return found
+        adb("shell", "input", "swipe", "500", "1700", "500", "1000", "300")
+        time.sleep(1)
+    return wait_for(description, condition, seconds=5)
+
+
 def hide_keyboard():
     if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
         adb("shell", "input", "keyevent", "KEYCODE_BACK")
@@ -160,15 +171,7 @@ def main(apk, folder):
 
     def claude_steps():
         """Tries to connect to an address that can't exist, which uses the phone's real key storage and network code."""
-        def card(found):
-            """Scrolls a little further each time, until the card has come up from below the tab bar."""
-            card = highest("Claude connection")(found)
-            if not card or card[2] > 2200:
-                adb("shell", "input", "swipe", "500", "1500", "500", "1000", "300")
-                return None
-            return card
-
-        tap(wait_for("the Claude connection card is visible", card))
+        tap(scroll_down_to("the Claude connection card is visible", has("Let Claude read your numbers")))
         wait_for("the Claude connection opens", highest("What Claude can read"))
         save_picture(pictures / "phone-claude-connection.png")
         tap_box(wait_for("the Address box is visible", highest("Address")))
@@ -269,9 +272,30 @@ def main(apk, folder):
         save_picture(pictures / "phone-exercise-changed.png")
         print("OK: an exercise can have a note and be changed")
 
+    def habit_steps():
+        """Makes a habit, ticks it off, and looks for the tick on the Today screen. The update check relies on both being saved."""
+        tap(wait_for("the Habits tab is visible", lowest("Habits")))
+        tap(wait_for("a habit can be added", lowest("Add a habit")))
+        tap_box(wait_for("the habit's name can be typed", lowest("Name")))
+        adb("shell", "input", "text", "Stretch")
+        wait_for("the habit's name is typed", lowest("Stretch"))
+        hide_keyboard()
+        tap(wait_for("the habit can be saved", lowest("Save")))
+        wait_for("the habit is in the list", has("strength 0%"))
+        tap(wait_for("the habit's tick is visible", described("Stretch")))
+        wait_for("the tick raises the strength", has("strength 5%"))
+        save_picture(pictures / "phone-habit-ticked.png")
+        tap(lowest("Today")(screen()))
+        scroll_to("bottom")
+        wait_for("Today shows the tick", has("1 of 1 done"))
+        save_picture(pictures / "phone-today-habits.png")
+        scroll_to("top")
+        print("OK: a habit can be made and ticked")
+
     def program_steps():
         """Writes a small program and follows it."""
         tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
+        wait_for("the program card has loaded", has("Write it the way you train"))
         tap(wait_for("a program can be written", highest("Your program")))
         wait_for("the program form opens", highest_is("New program"))
         tap(wait_for("a workout can be added", lowest("Add a workout")))
@@ -506,6 +530,7 @@ def main(apk, folder):
     exercise_steps()
     program_steps()
     workout_steps()
+    habit_steps()
     tap(wait_for("the Today tab is visible", lowest("Today")))
     tap(wait_for("the settings button is visible", lambda _: lowest("Settings")(screen("content-desc"))))
     wait_for("Settings opens", highest_is("Settings"))
