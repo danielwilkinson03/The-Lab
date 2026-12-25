@@ -95,10 +95,10 @@ The editor (`program/EditProgram.kt`) is one screen with pages inside, so that n
 ## Lighter weeks
 The app only suggests one. The owner starts it, from the suggestion or from the program's page, and can end it any day. The code is in `core/data/LighterWeeks.kt` and `feature/workouts/lighter`.
 
-- **When it is suggested:** at least 3 lifts are stuck, and at least half of those that can be compared. `checkLifts` says which. "Not now" keeps it quiet for two weeks.
+- **When it is suggested:** at least 3 lifts are stuck, and at least half of those that can be compared. `checkLifts` says which. "Not now" keeps it quiet for two weeks, and so does undoing one. It is on the page for automatic changes as `LIGHTER_WEEKS`, with Ask me first and Off. A yes to the suggestion is listed there. Undo works until the first workout in it.
 - **A stuck lift** went down over 3 workouts in a row, or got no better over 4. More weight counts as better, then more reps. Holding on to all the reps the program asks for is not being stuck.
 - **What is compared:** the same place in the program, the same reps to aim for and the same gym, without a pause of more than 2 weeks, in the last 8 weeks and since the last lighter week. Timed exercises and distances are left out.
-- **What a lighter week does:** `newWorkout` gives each exercise the first half of its working sets, rounded up, and no drop sets or rest-pauses. Suggested weights stay the same, with at least 2 reps fewer than last time. A weight or percentage in the program is used as it is.
+- **What a lighter week does:** `newWorkout` gives each exercise the first half of its working sets, rounded up, and no drop sets or rest-pauses. A workout planned for one day keeps all its sets. Suggested weights stay the same, with at least 2 reps fewer than last time. A weight or percentage in the program is used as it is.
 - **The program never changes.** The finish page doesn't offer to keep the lower number of sets.
 - **Afterwards** everything goes on from before it: `lastTime` and `suggestions` look past its workouts, the next in line follows the last workout before it, and a cycle of weeks stands still for each whole one (`weekOn`). Use `withoutLighter` in anything new that looks at how a lift is going.
 - Records and weekly sets still count its sets, because they were really done.
@@ -127,7 +127,7 @@ In `LiftGoals.kt`. Only the goal and the day it was set are saved. `progress` wo
 
 - Only for exercises with an estimated max, so not for bodyweight ones.
 - **Reached** means the weight itself was lifted, on or after the day the goal was set. An estimated max that high is only "within reach".
-- **Pace** is a straight line through the best estimate of each of the last 12 weeks. It takes 4 weeks with an estimate, and starts over after more than 4 weeks off.
+- **Pace** is a straight line through the best estimate of each of the last 12 weeks. It takes 4 weeks with an estimate, leaves out lighter weeks, and starts over after more than 4 weeks off.
 - **No date** when it isn't rising, when chance could explain the rise (less than twice its standard error), or when it is more than a year away. Say why instead of guessing.
 - Show weeks or months, never a day: it isn't that exact.
 - The goal isn't in the copy for Claude's relay. "Ask Claude" on the Strength goals page shares it.

@@ -1,6 +1,9 @@
 package com.thelab.workouts.lighter
 
 import android.content.Context
+import com.thelab.core.data.AutoMode
+import com.thelab.core.data.Editor
+import com.thelab.core.data.LIGHTER_WEEKS
 import com.thelab.core.data.LiftCheck
 import com.thelab.core.data.LighterWeek
 import com.thelab.core.data.Reader
@@ -9,8 +12,12 @@ import com.thelab.core.data.StuckLift
 import com.thelab.core.data.Tracking
 import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.WorkoutSet
+import com.thelab.core.data.automaticChanges
 import com.thelab.core.data.checkLifts
+import com.thelab.core.data.doWhenAsked
 import com.thelab.core.data.lighterWeek
+import com.thelab.core.data.modeOf
+import com.thelab.core.data.planLighterWeek
 import com.thelab.core.data.preferences
 import com.thelab.core.data.trainedOn
 import com.thelab.core.data.weekStart
@@ -20,6 +27,7 @@ import com.thelab.core.ui.inFull
 import com.thelab.core.ui.text
 import com.thelab.workouts.session.text
 import java.time.LocalDate
+import java.time.OffsetDateTime
 
 /**
  * Half of the working sets, rounded up: the first ones, with all warm-ups. Drop sets and rest-pauses are left out,
@@ -40,23 +48,43 @@ internal fun <T> List<T>.half(type: (T) -> SetType): List<T> {
 /**
  * What the card and the page show.
  *
+ * @property suggest whether the app should bring it up: enough lifts are stuck, and the owner didn't turn this off or undo it just now.
  * @property week the one going on or planned.
  * @property nextWeek the first day of the next calendar week.
  * @property soonest today, or tomorrow once something was logged today.
  */
-internal data class LighterNews(val week: LighterWeek?, val check: LiftCheck, val nextWeek: LocalDate, val soonest: LocalDate, val unit: WeightUnit)
+internal data class LighterNews(
+    val week: LighterWeek?, val check: LiftCheck, val suggest: Boolean, val nextWeek: LocalDate, val soonest: LocalDate, val unit: WeightUnit,
+)
 
 internal fun Reader.lighterNews(today: LocalDate): LighterNews {
     val week = lighterWeek(today)?.data
     val (unit, startsOn) = preferences()
+    val check = if (week == null) checkLifts(today) else LiftCheck(emptyList(), 0)
+    val undone = automaticChanges(today, 1, LIGHTER_WEEKS).any { change -> change.data.undoneAt?.let { it.toLocalDate() > today.minusDays(QUIET_DAYS) } == true }
     return LighterNews(
         week = week,
-        check = if (week == null) checkLifts(today) else LiftCheck(emptyList(), 0),
+        check = check,
+        suggest = check.suggestsLighterWeek && !undone && modeOf(LIGHTER_WEEKS) != AutoMode.OFF,
         nextWeek = today.weekStart(startsOn).plusWeeks(1),
         soonest = if (trainedOn(today)) today.plusDays(1) else today,
         unit = unit,
     )
 }
+
+/**
+ * Plans one from [from] on. A yes to the suggestion is listed with the automatic changes. One the owner came up with isn't,
+ * because the app had no part in it.
+ */
+internal fun Editor.takeLighterWeek(from: LocalDate, today: LocalDate, now: OffsetDateTime) {
+    val check = checkLifts(today)
+    if (!check.suggestsLighterWeek || modeOf(LIGHTER_WEEKS) == AutoMode.OFF) return planLighterWeek(from, today)
+    val title = "Lighter week from ${from.inFull()} through ${from.plusDays(6).inFull()}"
+    doWhenAsked(LIGHTER_WEEKS, title, check.stuck.reason(), now) { planLighterWeek(from, today) }
+}
+
+/** How long to not bring it up again. */
+private const val QUIET_DAYS = 14L
 
 /** Remembers a "Not now". It is only about what is on screen, so it isn't part of the saved data. */
 internal class NotNow(context: Context) {
@@ -69,7 +97,6 @@ internal class NotNow(context: Context) {
 
     private companion object {
         const val QUIET_UNTIL = "quiet_until"
-        const val QUIET_DAYS = 14L
     }
 }
 
@@ -78,6 +105,8 @@ internal fun List<StuckLift>.names(): String {
     val names = map { it.name }.let { if (it.size > 4) it.take(3) + "${it.size - 3} more" else it }
     return if (names.size < 2) names.joinToString() else names.dropLast(1).joinToString() + " and " + names.last()
 }
+
+internal fun List<StuckLift>.reason() = "${names()} ${if (all { it.dropped }) "went down" else "stalled or went down"} at the same time."
 
 internal fun StuckLift.trendText() = if (dropped) "Down over $workouts workouts" else "No better in $workouts workouts"
 

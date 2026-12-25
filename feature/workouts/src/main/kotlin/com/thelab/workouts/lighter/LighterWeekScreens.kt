@@ -14,13 +14,10 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import com.thelab.core.FeaturePart
 import com.thelab.core.Navigator
 import com.thelab.core.data.Editor
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.endLighterWeek
-import com.thelab.core.data.planLighterWeek
-import com.thelab.core.isShown
 import com.thelab.core.ui.AskClaudeButton
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
@@ -34,10 +31,9 @@ import com.thelab.core.ui.rememberToday
 import com.thelab.core.ui.text
 import com.thelab.core.ui.textWithin
 import com.thelab.workouts.history.Line
+import com.thelab.workouts.session.now
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
-
-val LIGHTER_WEEK_PART = FeaturePart("workouts.lighter_week", "Lighter weeks", "Suggests one when several lifts stall or drop at the same time")
 
 /** Why a lighter week could help now, what it changes, and starting or ending one. */
 @Serializable
@@ -72,8 +68,8 @@ private fun Problem(text: String?) {
 }
 
 /**
- * Only there when there is something to say. One that is going on always shows, also when the owner hid the
- * suggestions, because it explains why there are fewer sets.
+ * Only there when there is something to say. One that is going on always shows, also when the owner turned
+ * suggestions off, because it explains why there are fewer sets.
  */
 @Composable
 internal fun LighterWeekCard(news: LighterNews, navigator: Navigator) {
@@ -85,12 +81,11 @@ internal fun LighterWeekCard(news: LighterNews, navigator: Navigator) {
     if (news.week != null) {
         return LabCard(title = "Lighter week", onClick = open) { LabHint("${news.week.text(today)} Half the sets.") }
     }
-    if (!isShown(LIGHTER_WEEK_PART) || !news.check.suggestsLighterWeek || notNow.isQuiet(today)) return
+    if (!news.suggest || notNow.isQuiet(today)) return
     LabCard(title = "Consider a lighter week", onClick = open) {
-        val stuck = news.check.stuck
-        LabHint("${stuck.names()} ${if (stuck.all { it.dropped }) "went down" else "stalled or went down"} at the same time. A week with half the sets can help you recover.")
+        LabHint("${news.check.stuck.reason()} A week with half the sets can help you recover.")
         Problem(saver.problem)
-        LabSecondaryButton("Use it next week", onClick = { saver.save { planLighterWeek(news.nextWeek, today) } })
+        LabSecondaryButton("Use it next week", onClick = { saver.save { takeLighterWeek(news.nextWeek, today, now()) } })
     }
 }
 
@@ -114,10 +109,10 @@ private fun LighterWeekScreen(navigator: Navigator) {
                 // On its last day there is nothing left to end.
                 week != null -> if (today < week.lastDay) LabSecondaryButton(if (today < week.day) "Call it off" else "End it now", onClick = { saver.save { endLighterWeek(today) } })
                 else -> {
-                    LabButton("Use it next week", onClick = { saver.save { planLighterWeek(news.nextWeek, today) } })
+                    LabButton("Use it next week", onClick = { saver.save { takeLighterWeek(news.nextWeek, today, now()) } })
                     // Tomorrow can already be next week.
                     if (news.soonest != news.nextWeek) {
-                        LabSecondaryButton("Start ${if (news.soonest == today) "today" else "tomorrow"}", onClick = { saver.save { planLighterWeek(news.soonest, today) } })
+                        LabSecondaryButton("Start ${if (news.soonest == today) "today" else "tomorrow"}", onClick = { saver.save { takeLighterWeek(news.soonest, today, now()) } })
                     }
                 }
             }
@@ -146,7 +141,7 @@ private fun LighterWeekScreen(navigator: Navigator) {
         LabCard(title = "What stays") { LabHint(WHAT_STAYS) }
         if (week == null) {
             LabHint("Next week is ${news.nextWeek.text(today)} through ${news.nextWeek.plusDays(6).text(today)}.")
-            if (news.check.suggestsLighterWeek && isShown(LIGHTER_WEEK_PART) && !notNow.isQuiet(today)) {
+            if (news.suggest && !notNow.isQuiet(today)) {
                 LabSecondaryButton("Not now", onClick = {
                     notNow.say(today)
                     navigator.back()

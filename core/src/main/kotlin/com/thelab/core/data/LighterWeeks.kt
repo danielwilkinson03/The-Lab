@@ -8,6 +8,14 @@ import java.time.temporal.ChronoUnit
  * rules in words.
  */
 
+/** Only ever a suggestion, so there is no "Do it". */
+val LIGHTER_WEEKS = Automation(
+    id = "lighter-weeks",
+    label = "Lighter weeks",
+    description = "Suggests one when several lifts stall or drop at the same time.",
+    modes = listOf(AutoMode.ASK, AutoMode.OFF),
+)
+
 /** Every lighter week, planned ones included, oldest first. */
 fun Reader.lighterWeeks(): List<LighterWeek> = all(LIGHTER_WEEK).map { it.data }
 
@@ -21,6 +29,13 @@ fun Reader.isLighter(day: LocalDate): Boolean = lighterWeeks().any { day in it }
 fun Reader.trainedOn(day: LocalDate): Boolean =
     between(WORKOUT, day, day).any { it.data.endedAt == null || it.data.doneSets.isNotEmpty() }
 
+/** True once the lighter week with this id had a workout in it. */
+internal fun Reader.wasUsed(lighterWeekId: String, today: LocalDate): Boolean =
+    get(LIGHTER_WEEK, lighterWeekId)?.data?.let { week -> usedDays(week, today).isNotEmpty() } == true
+
+private fun Reader.usedDays(week: LighterWeek, today: LocalDate): List<LocalDate> =
+    between(WORKOUT, week.day, minOf(week.lastDay, today)).map { it.data }.filter { it.endedAt == null || it.doneSets.isNotEmpty() }.map { it.day }
+
 /** Plans one from [from] on. Does nothing while another one is going on or planned. */
 fun Editor.planLighterWeek(from: LocalDate, today: LocalDate) {
     if (from >= today && lighterWeek(today) == null) add(LIGHTER_WEEK, LighterWeek(from, from.plusDays(6)))
@@ -29,8 +44,7 @@ fun Editor.planLighterWeek(from: LocalDate, today: LocalDate) {
 /** Calls off a planned one, or ends the one going on. Days on which it was used stay in it, because they are history. */
 fun Editor.endLighterWeek(today: LocalDate) {
     val (id, _, week) = lighterWeek(today) ?: return
-    val used = between(WORKOUT, week.day, minOf(week.lastDay, today)).map { it.data }.filter { it.endedAt == null || it.doneSets.isNotEmpty() }
-    val last = used.maxOfOrNull { it.day }
+    val last = usedDays(week, today).maxOrNull()
     if (last == null) delete(LIGHTER_WEEK, id) else change(LIGHTER_WEEK, id, week.copy(lastDay = last))
 }
 

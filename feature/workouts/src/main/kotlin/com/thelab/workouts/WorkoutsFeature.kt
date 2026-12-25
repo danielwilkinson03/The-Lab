@@ -5,6 +5,7 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
+import com.thelab.core.data.LIGHTER_WEEKS
 import com.thelab.core.ui.LabScreen
 import com.thelab.workouts.advice.ADVICE_PART
 import com.thelab.workouts.advice.adviceScreens
@@ -19,7 +20,6 @@ import com.thelab.workouts.history.WEEKLY_SETS_PART
 import com.thelab.workouts.history.historyScreens
 import com.thelab.workouts.library.LibraryCard
 import com.thelab.workouts.library.libraryScreens
-import com.thelab.workouts.lighter.LIGHTER_WEEK_PART
 import com.thelab.workouts.lighter.LighterWeekCard
 import com.thelab.workouts.lighter.lighterScreens
 import com.thelab.workouts.lighter.rememberLighterNews
@@ -43,6 +43,7 @@ object WorkoutsFeature : LabFeature {
     override val label = "Workouts"
     override val icon = R.drawable.ic_workouts
     override val parts = listOf(REST_TIMER_PART, REPS_IN_RESERVE, PLATES_PART, TAKEN_PART, ESTIMATED_MAX_PART, GOALS_PART, WEEKLY_SETS_PART, SET_GOALS_PART, ADVICE_PART, SHORT_ON_TIME_PART)
+    override val automations = listOf(LIGHTER_WEEKS)
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
         entry<WorkoutsHome> { WorkoutsHomeScreen(navigator) }

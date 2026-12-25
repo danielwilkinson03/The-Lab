@@ -14,21 +14,27 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import com.thelab.core.Navigator
+import com.thelab.core.data.AutoMode
 import com.thelab.core.data.Equipment
 import com.thelab.core.data.Exercise
 import com.thelab.core.data.LIGHTER_WEEK
+import com.thelab.core.data.LIGHTER_WEEKS
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.LighterWeek
 import com.thelab.core.data.Muscle
 import com.thelab.core.data.PlannedSet
+import com.thelab.core.data.PlannedWorkout
 import com.thelab.core.data.Routine
 import com.thelab.core.data.SetType
 import com.thelab.core.data.Tracking
 import com.thelab.core.data.WORKOUT
 import com.thelab.core.data.WeekStart
 import com.thelab.core.data.Workout
+import com.thelab.core.data.automaticChanges
 import com.thelab.core.data.lighterWeeks
 import com.thelab.core.data.planLighterWeek
+import com.thelab.core.data.setMode
+import com.thelab.core.data.undoAutomatic
 import com.thelab.core.data.weekStart
 import com.thelab.core.ui.LabTheme
 import com.thelab.testing.PIXEL_9_PRO
@@ -249,6 +255,53 @@ class LighterWeekTest {
         assertFalse(NotNow(app).isQuiet(today.plusDays(14)))
         assertFalse("a clock that was wrong", NotNow(app).isQuiet(today.minusDays(30)))
         assertEquals(0, planned().size)
+    }
+
+    @Test
+    fun aYesIsListedAndCanBeUndoneUntilItIsUsed() {
+        tiredWeeks()
+        show()
+        tap("Use it next week")
+        waitFor("Starts ")
+        fun change() = runBlocking { store.read { automaticChanges(today, 5, LIGHTER_WEEKS) } }.single()
+        assertTrue(change().data.title.startsWith("Lighter week from "))
+        assertEquals("Bench press, Squat and Cable row went down at the same time.", change().data.why)
+        assertTrue(change().canUndo)
+        val id = change().id
+        runBlocking { store.edit { undoAutomatic(id, now()) } }
+        waitForGone("Starts ")
+        assertEquals(0, planned().size)
+        assertFalse("what was undone isn't suggested again right away", shows("Consider a lighter week"))
+        assertFalse(runBlocking { store.read { lighterNews(today) } }.suggest)
+
+        runBlocking { store.edit { takeLighterWeek(today, today, now()) } }
+        fun newest() = runBlocking { store.read { automaticChanges(today, 1, LIGHTER_WEEKS) } }.single()
+        assertTrue(newest().canUndo)
+        runBlocking { store.edit { add(WORKOUT, newWorkout("program-1", fullBody, now(), ExerciseLibrary.of(app))) } }
+        assertFalse("a workout was started in it", newest().canUndo)
+    }
+
+    private fun waitForGone(text: String) = compose.waitUntil(10_000) { !shows(text) }
+
+    @Test
+    fun turnedOffItSuggestsNothing() {
+        tiredWeeks()
+        assertTrue(runBlocking { store.read { lighterNews(today) } }.suggest)
+        runBlocking { store.edit { setMode(LIGHTER_WEEKS, AutoMode.OFF) } }
+        show()
+        waitFor("Example program")
+        assertFalse(shows("Consider a lighter week"))
+        runBlocking { store.edit { takeLighterWeek(today, today, now()) } }
+        assertEquals("it can still be taken by hand", 1, planned().size)
+        assertEquals(0, runBlocking { store.read { automaticChanges(today, 5) } }.size)
+    }
+
+    @Test
+    fun aWorkoutPlannedForOneDayKeepsItsSets() {
+        plan(today)
+        val once = PlannedWorkout(today, "Hotel gym", null, null, fullBody.exercises)
+        val workout = runBlocking { store.read { newWorkout(once, now(), ExerciseLibrary.of(app)) } }
+        assertEquals(listOf(5, 3, 4, 1), workout.exercises.map { it.sets.size })
     }
 
     @Test

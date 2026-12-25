@@ -48,6 +48,15 @@ class LiftGoalsTest {
     }
 
     @Test
+    fun aLighterWeekDoesntSlowThePace() {
+        fun ahead(kgLastWeek: Double, lighter: List<LighterWeek>) =
+            daysUntil(weekly(102.0, 104.0, 106.0, kgLastWeek, 110.0).map { (daysAgo, kg) -> session(daysAgo.toLong(), kg) }.progress(goal, today, lighter).outlook)
+        val lighter = LighterWeek(today.minusDays(10), today.minusDays(4))
+        assertEquals("as if it was a week like the others", ahead(108.0, emptyList()), ahead(90.0, listOf(lighter)))
+        assertEquals("nothing but a lighter week", Outlook.TooEarly(1), listOf(session(7, 90.0)).progress(goal, today, listOf(lighter)).outlook)
+    }
+
+    @Test
     fun itSaysSoWhenThereIsNoForecast() {
         assertEquals(Outlook.TooEarly(0), outlook())
         assertEquals(Outlook.TooEarly(3), outlook(*weekly(106.0, 108.0, 110.0)))

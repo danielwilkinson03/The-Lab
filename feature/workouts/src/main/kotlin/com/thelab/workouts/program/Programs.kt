@@ -34,7 +34,6 @@ import com.thelab.core.data.routinesFor
 import com.thelab.core.data.saveProgram
 import com.thelab.core.data.weekOn
 import com.thelab.core.data.workoutInProgress
-import com.thelab.core.isShown
 import com.thelab.core.ui.BuildWithClaudeButton
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
@@ -49,7 +48,6 @@ import com.thelab.workouts.ExerciseInfo
 import com.thelab.workouts.ProgramInfo
 import com.thelab.workouts.Programs
 import com.thelab.workouts.library.ExerciseLibrary
-import com.thelab.workouts.lighter.LIGHTER_WEEK_PART
 import com.thelab.workouts.lighter.LighterWeekInfo
 import com.thelab.workouts.session.ProblemLine
 import com.thelab.workouts.session.rememberWorkoutLog
@@ -231,7 +229,7 @@ private fun ProgramInfoScreen(key: ProgramInfo, navigator: Navigator) {
         if (!info.active && !program.archived) LabSecondaryButton("Change it", onClick = { navigator.open(EditProgram(program.programId)) })
         LabSecondaryButton("Make a copy", onClick = { navigator.open(EditProgram(program.programId, asCopy = true)) })
         LabSecondaryButton("All programs", onClick = { navigator.openFresh(Programs) })
-        if (info.active && isShown(LIGHTER_WEEK_PART)) LabSecondaryButton("Take a lighter week", onClick = { navigator.open(LighterWeekInfo) })
+        if (info.active) LabSecondaryButton("Take a lighter week", onClick = { navigator.open(LighterWeekInfo) })
         if (info.active) LabSecondaryButton("Stop following", onClick = { saver.save { follow(null, today) } })
         if (!program.archived) LabSecondaryButton("Put it away", onClick = { saver.save { saveProgram(program.copy(archived = true), today) } })
     }

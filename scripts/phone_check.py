@@ -652,7 +652,7 @@ def main(apk, folder):
         scroll_to("top")
         tap(scroll_down_to("the page for automatic changes can be opened", lowest("Automatic changes")))
         wait_for("the page opens", has("Weekly calorie update"))
-        tap(wait_for("the weekly update can be turned off", lowest("Off")))
+        tap(wait_for("the weekly update, the first on the page, can be turned off", highest("Off")))
         save_picture(pictures / "phone-automatic.png")
         tap(wait_for("the back button is visible", described("Back")))
         wait_for("Settings is underneath", lowest("Weight unit"))  # still scrolled down, so its title is out of sight
