@@ -557,15 +557,21 @@ def main(apk, folder):
         wait_for("Today opens again", highest_is("Today"))
 
     def backup_steps():
-        """Saves a backup and brings it back, through Android's own file screens."""
+        """Lets Android run the automatic backup, then saves one to a file and brings it back, through Android's own file screens."""
         def button(label):
             return lambda found: next((item for item in found if item[0].lower() == label.lower()), None)
 
-        tap(scroll_down_to("the backup button is visible", button("Save a backup")))
+        adb("shell", "cmd", "jobscheduler", "run", "-f", PACKAGE, "4201")
+        scroll_down_to("the automatic backup was saved", has("Last backup: Today"))
+        scroll_down_to("it is one copy", has("Copies kept: 1"))
+        save_picture(pictures / "phone-backup-automatic.png")
+        print("OK: the app saves a backup by itself")
+        tap(scroll_down_to("the backup button is visible", button("Save to a file")))
         tap(wait_for("Android asks where to save", button("Save")))
         scroll_down_to("the backup is saved", button("Backup saved and checked."))
         save_picture(pictures / "phone-backup.png")
         tap(scroll_down_to("the restore button is visible", button("Restore a backup")))
+        tap(wait_for("the app asks which backup", button("Choose a file")))
         tap(wait_for("the backup file is listed", has("the-lab-backup-")))
         tap(wait_for("the app asks before restoring", button("Restore")))
         scroll_down_to("the restore finishes", has("nothing to restore"))

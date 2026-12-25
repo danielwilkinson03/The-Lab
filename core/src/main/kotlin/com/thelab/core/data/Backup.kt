@@ -1,5 +1,6 @@
 package com.thelab.core.data
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
@@ -81,11 +82,19 @@ suspend fun LabStore.saveBackup(
     write: () -> OutputStream,
     read: () -> InputStream,
 ) = withContext(Dispatchers.IO + NonCancellable) {
+    val written = writeChecked(at, write, read)
+    edit { backedUp(at, written.rev) }
+}
+
+internal class Written(val rev: Long, val records: Int)
+
+/** Must run on a thread that may wait for files. */
+internal suspend fun LabStore.writeChecked(at: OffsetDateTime, write: () -> OutputStream, read: () -> InputStream): Written {
     val (rev, records) = read { rev to raw("1", emptyArray(), "rev, kind, id") }
     write().use { writeBackup(it, at, rev, records) }
     // A cut-off file throws BadBackup here, which to the caller is just another save that failed.
     if (read().use(::readBackup).records != records) throw IOException("The file doesn't hold what was written")
-    edit { backedUp(at, rev) }
+    return Written(rev, records.size)
 }
 
 /** Reads and checks a whole backup without changing anything. Throws [BadBackup] if it can't be used. */
@@ -99,6 +108,25 @@ suspend fun LabStore.planRestore(backup: Backup): RestorePlan = read { compare(b
  * Records deleted on the phone since the backup stay deleted unless [bringBackDeleted].
  */
 suspend fun LabStore.restoreBackup(backup: Backup, bringBackDeleted: Boolean = false) = edit { merge(backup, bringBackDeleted) }
+
+/** Whether every record can be read. If not, no backup can be saved, and nothing can be restored the usual way. */
+suspend fun LabStore.isReadable(): Boolean = try {
+    read { raw("1", emptyArray(), "rev") }
+    true
+} catch (e: CancellationException) {
+    throw e
+} catch (_: Exception) {
+    false
+}
+
+/**
+ * For saved data that can't be read any more: moves the damaged file aside and starts again from [backup]. The damaged
+ * file stays on the phone, because some of it might still be rescued. If anything fails, it is put back.
+ */
+suspend fun LabStore.replaceUnreadable(backup: Backup) = withContext(Dispatchers.IO + NonCancellable) {
+    check(!isReadable()) { "The saved data can be read, so a restore must add to it instead" }
+    replaceFile { merge(backup, bringBackDeleted = false) }
+}
 
 private fun writeBackup(output: OutputStream, at: OffsetDateTime, rev: Long, records: List<RawRecord>) {
     val digest = MessageDigest.getInstance("SHA-256")

@@ -53,7 +53,7 @@ fun LabShell(features: List<LabFeature>, link: String? = null, onLinkOpened: () 
 
     LaunchedEffect(link) {
         if (link == null) return@LaunchedEffect
-        features.filter { visibility.isShown(it.id) }.forEach { feature ->
+        tabs.filter { visibility.isShown(it.id) }.forEach { feature ->
             feature.screenAt(link)?.let { screen ->
                 navigator.open(feature.home)
                 navigator.openFresh(screen)
