@@ -1,0 +1,346 @@
+#!/usr/bin/env python3
+"""Lives through several made-up days on a running simulated phone, starting from over a year of made-up history.
+
+Usage: week_check.py <app.apk> <folder for pictures>
+phone_check.py looks at each feature on an empty phone. This looks at what only shows with time and a full history:
+restoring a big backup, how fast screens open, midnight, targets that differ by day, a whole workout, the weekly
+review, and the app being closed right after a tap. At the end it compares every restored record with the phone's.
+This erases The Lab from that phone first, so it refuses real ones.
+"""
+import datetime
+import gzip
+import hashlib
+import json
+import pathlib
+import re
+import sys
+import tempfile
+import time
+
+from phone_check import (PACKAGE, ScreenReader, adb, highest, highest_is, lowest, save_picture, screen, scroll_down_to, scroll_to,
+                         tap, wait_for)
+from update_check import compare, saved_on_phone
+
+THURSDAY = datetime.date(2031, 4, 3)
+HISTORY_DAYS = 420
+# On GitHub's machines, which are much slower than a Pixel. This only catches pages that get stuck on a long history.
+SLOWEST_PAGE = 8
+
+EXERCISES = {
+    "std-barbell-squat": ("Barbell squat", "quads", ["glutes"], "barbell", 100_000),
+    "std-barbell-bench-press": ("Barbell bench press", "chest", ["front_delts", "triceps"], "barbell", 80_000),
+    "std-lat-pulldown": ("Lat pulldown", "lats", ["biceps"], "cable", 60_000),
+}
+FOODS = [(8, "Overnight oats with berries", 520, 32, 74, 11), (12, "Chicken, rice and vegetables", 760, 58, 88, 17),
+         (16, "Greek yogurt and a banana", 310, 24, 46, 4), (19, "Salmon, potatoes and a very long made-up side dish name", 820, 49, 81, 32)]
+
+
+def moment(day, hour, minute=0):
+    return f"{day}T{hour:02}:{minute:02}:00Z"
+
+
+def nutrients(kcal, protein, carbs, fat):
+    return {"energy_cal": kcal * 1000, "protein_mg": protein * 1000, "carbs_mg": carbs * 1000, "fat_mg": fat * 1000, "fiber_mg": None}
+
+
+def exercise(exercise_id):
+    name, muscle, others, equipment, _ = EXERCISES[exercise_id]
+    return {"name": name, "main_muscle": muscle, "other_muscles": others, "equipment": equipment, "tracking": "weight_reps"}
+
+
+def planned_set():
+    return {"type": "working", "reps_min": 8, "reps_max": 12, "weight_g": None, "percent_tenths": None, "rir_tenths": None,
+            "seconds": None, "distance_cm": None}
+
+
+def history():
+    """Over a year of eating, weighing, training and habits, up to the day before THURSDAY."""
+    first = THURSDAY - datetime.timedelta(days=HISTORY_DAYS)
+    records = [
+        ("preferences", "the-only-preferences", {"weight_unit": "lb", "week_starts_on": "monday"}),
+        ("program", "made-up-program-v1", {
+            "effective_from": str(first), "program_id": "made-up-program", "name": "Made-up full body", "order": "next_in_line",
+            "routines": [{"id": "made-up-routine", "name": "Full body", "exercises": [
+                {"id": f"plan-{key}", "exercise_id": key, "exercise": exercise(key), "sets": [planned_set()] * 3, "superset": None,
+                 "rest_s": 60, "note": None, "progression": None} for key in EXERCISES], "weekdays": [], "week": None, "note": None}],
+            "cycle_weeks": 1, "cycle_start": None, "archived": False}),
+        ("active_program", "made-up-active", {"effective_from": str(first), "program_id": "made-up-program"}),
+    ]
+    for habit_id, name, auto in [("made-up-stretch", "Stretch", None), ("made-up-calories", "Hit my calories", "calories"),
+                                 ("made-up-weighing", "Weigh in", "weigh_in")]:
+        records.append(("habit", f"{habit_id}-v1", {
+            "effective_from": str(first), "habit_id": habit_id, "name": name,
+            "weekdays": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"], "times_a_week": None,
+            "auto": auto, "paused": False}))
+    for n in range(HISTORY_DAYS):
+        day = first + datetime.timedelta(days=n)
+        # Slowly up, with the usual jumps from day to day.
+        grams = 76_000 + n * 12 + (n * 37 % 11 - 5) * 90
+        records.append(("weigh_in", f"weigh-{n}", {"day": str(day), "at": moment(day, 7, 10), "weight_g": grams}))
+        for hour, name, *numbers in FOODS:
+            records.append(("food_entry", f"food-{n}-{hour}", {
+                "day": str(day), "at": moment(day, hour, n % 40), "name": name, "brand": None, "source": "custom", "amount": 1.0,
+                "unit": "1 serving", "weight_mg": None, **nutrients(*numbers), "food_id": None}))
+        if n % 7 != 6:
+            records.append(("habit_check", f"made-up-stretch-{day}", {"day": str(day), "habit_id": "made-up-stretch"}))
+        if n % 2 == 0:
+            done = []
+            for key, (*_, start) in EXERCISES.items():
+                sets = [{"id": f"set-{n}-{key}-{i}", "type": "working", "plan": planned_set(), "done_at": moment(day, 17, 5 * i),
+                         "weight_g": start + n // 28 * 1250, "reps": 8 + n // 7 % 4, "rir_tenths": None, "seconds": None,
+                         "distance_cm": None} for i in range(3)]
+                done.append({"id": f"done-{n}-{key}", "plan_id": f"plan-{key}", "exercise_id": key, "exercise": exercise(key),
+                             "superset": None, "rest_s": 60, "note": None, "sets": sets})
+            records.append(("workout", f"workout-{n}", {
+                "day": str(day), "at": moment(day, 17), "ended_at": moment(day, 18), "name": "Full body",
+                "program_id": "made-up-program", "routine_id": "made-up-routine", "gym_id": None, "note": None, "exercises": done}))
+    return records
+
+
+def write_backup(path, records, saved_at):
+    """The format is described in Backup.kt."""
+    def line(value):
+        return json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n"
+
+    saved_ms = int(saved_at.timestamp() * 1000)
+    text = line({"format": "the-lab-backup", "data_version": 8, "saved_at": saved_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                 "rev": len(records), "records": len(records)})
+    for rev, (kind, record_id, data) in enumerate(records, 1):
+        text += line({"kind": kind, "id": record_id, "rev": rev, "saved_at": saved_ms, "data": data})
+    text += line({"sha256": hashlib.sha256(text.encode()).hexdigest()})
+    path.write_bytes(gzip.compress(text.encode()))
+
+
+def has(words):
+    return lambda found: next((item for item in found if words in item[0]), None)
+
+
+def starts(words):
+    return lambda found: next((item for item in found if item[0].startswith(words)), None)
+
+
+def described(label):
+    return lambda _: lowest(label)(screen("content-desc"))
+
+
+def set_clock(day, clock):
+    """[clock] is hours, minutes and seconds."""
+    adb("shell", "date", f"{day:%m%d}{clock[:2]}{clock[3:5]}{day:%Y}.{clock[6:] or '00'}")
+    adb("shell", "am", "broadcast", "-a", "android.intent.action.TIME_SET")
+
+
+def open_app():
+    print(re.search(r"TotalTime: \d+", adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")).group())
+
+
+def open_tab(name, ready):
+    """Goes to a tab's first page and says how long it took until [ready] was on it."""
+    started = time.time()
+    tap(wait_for(f"the {name} tab is visible", lowest(name)))
+    wait_for(f"the {name} tab opens", highest_is(name))
+    wait_for(f"{name} shows its numbers", ready)
+    took = time.time() - started
+    print(f"OK: {name} was ready within {took:.1f} seconds")
+    if took > SLOWEST_PAGE:
+        raise SystemExit(f"FAILED: {name} took {took:.1f} seconds with a long history")
+
+
+def type_keys(keys):
+    for key in keys:
+        tap(wait_for(f"the {key} key is visible", described(key)))
+
+
+def restore(name, records, saved_at):
+    """Brings back a made-up backup file through Android's own file screen."""
+    with tempfile.TemporaryDirectory() as folder:
+        path = pathlib.Path(folder) / name
+        write_backup(path, records, saved_at)
+        adb("push", str(path), f"/sdcard/Download/{name}")
+    adb("shell", "content", "call", "--uri", "content://media/", "--method", "scan_file", "--arg", f"/sdcard/Download/{name}")
+    tap(wait_for("the Today tab is visible", lowest("Today")))
+    wait_for("Today opens", highest_is("Today"))
+    scroll_to("top")
+    tap(wait_for("the settings button is visible", described("Settings")))
+    wait_for("Settings opens", highest_is("Settings"))
+    tap(scroll_down_to("the restore button is visible", lowest("Restore a backup")))
+    tap(wait_for("the backup file is listed", has(name)))
+    wait_for("the app says what is in it", has(f"{len(records):,} record"))
+    started = time.time()
+    tap(wait_for("the app asks before restoring", lowest("Restore")))
+    scroll_down_to("the restore finishes", has("Restored. "))
+    print(f"OK: {len(records):,} records were restored within {time.time() - started:.0f} seconds")
+    scroll_to("top")
+    tap(wait_for("the back button is visible", described("Back")))
+    wait_for("Today opens again", highest_is("Today"))
+
+
+def quick_add(kcal):
+    tap(wait_for("food can be added", lowest("Add food")))
+    tap(wait_for("quick add is offered", lowest("Quick add")))
+    type_keys(kcal)
+
+
+def main(apk, folder):
+    if adb("shell", "getprop", "ro.kernel.qemu").strip() != "1":
+        raise SystemExit("This is not a simulated phone. Stopping before anything is erased.")
+    pictures = pathlib.Path(folder)
+    pictures.mkdir(parents=True, exist_ok=True)
+
+    def picture(name):
+        save_picture(pictures / f"days-{name}.png")
+
+    adb("root")
+    adb("wait-for-device")
+    adb("shell", "settings", "put", "global", "auto_time", "0")
+    adb("shell", "settings", "put", "global", "auto_time_zone", "0")
+    adb("shell", "cmd", "alarm", "set-timezone", "UTC")
+    set_clock(THURSDAY, "07:30")
+    adb("uninstall", PACKAGE, check=False)
+    adb("install", apk)
+    adb("logcat", "-c")
+    open_app()
+
+    # Day 1: a new phone gets a long history back.
+    past = history()
+    restore("the-lab-backup-made-up.gz", past, datetime.datetime(2031, 4, 3, 6, tzinfo=datetime.timezone.utc))
+    adb("shell", "am", "force-stop", PACKAGE)
+    open_app()
+    wait_for("Today shows the workout that is next", has("Full body"))
+    picture("today-after-restore")
+    open_tab("Weight", has("Estimated from your weigh-ins"))
+    picture("weight")
+    open_tab("Workouts", has("Next: Full body"))
+    picture("workouts")
+    open_tab("Habits", has("strength"))
+    picture("habits")
+    open_tab("Food", lowest("Targets"))
+
+    # The history is enough to know the calories burned, so choosing a phase takes no typing.
+    tap(scroll_down_to("the targets card is visible", lowest("Targets")))
+    wait_for("the calories burned are known", starts("About "))
+    picture("targets-before")
+    tap(wait_for("a phase can be chosen", lowest("Choose a phase")))
+    wait_for("the estimate is used", has("You burn about"))
+    picture("phase")
+    type_keys(["Next", "Next"])
+    wait_for("the targets are worked out", highest_is("Daily targets"))
+    picture("phase-targets")
+    type_keys(["Start"])
+    wait_for("the bulk has started", lowest("Bulk"))
+    picture("targets")
+    tap(wait_for("the back button is visible", described("Back")))
+    wait_for("the Food tab is back", highest_is("Food"))
+    scroll_to("top")
+
+    # The usual breakfast, with one tap.
+    set_clock(THURSDAY, "08:10")
+    tap(wait_for("the usual breakfast is offered", lowest("Log this meal")))
+    wait_for("breakfast is logged", has("520"))
+    picture("usual-breakfast")
+
+    # A whole workout: three exercises with three sets each.
+    set_clock(THURSDAY, "17:00")
+    open_tab("Workouts", has("Next: Full body"))
+    tap(wait_for("the workout can be started", lowest("Start Full body")))
+    ScreenReader.never_still = True
+    started = time.time()
+    for done in range(1, 10):
+        tap(scroll_down_to(f"set {done} can be logged with one tap", starts("Log ")))
+        wait_for(f"set {done} is logged", lowest(f"{done} of 9 sets done"))
+        if done == 4:
+            picture("workout")
+    print(f"OK: nine sets took {time.time() - started:.0f} seconds to log")
+    tap(scroll_down_to("the workout can be finished", lowest("Finish workout")))
+    ScreenReader.never_still = False
+    tap(wait_for("the finish page opens", lowest("Finish")))
+    picture("workout-finish")
+    wait_for("the workout is finished", has("done today: 9 sets"))
+
+    # Midnight passes with the app open on the food log. Friday must start empty.
+    open_tab("Food", has("520"))
+    set_clock(THURSDAY, "23:59:40")
+    friday = THURSDAY + datetime.timedelta(days=1)
+    wait_for("Thursday is still shown", has("520"))
+    wait_for("Friday starts with nothing eaten", has("Copy everything from yesterday"), seconds=90)
+    picture("after-midnight")
+    print("OK: a page left open overnight moves on to the new day")
+
+    # Friday: training and rest days get their own targets, the way an approved suggestion from Claude saves them.
+    set_clock(friday, "09:00")
+    by_day = [("targets", "made-up-targets", {
+        "effective_from": str(friday), "every_day": nutrients(2800, 170, 340, 84), "training_day": nutrients(3000, 170, 390, 84),
+        "rest_day": nutrients(2600, 170, 290, 84)})]
+    restore("training-days-made-up.gz", by_day, datetime.datetime(2031, 4, 4, 9, tzinfo=datetime.timezone.utc))
+    wait_for("Friday starts as a rest day", has("2,600 kcal left"))
+    picture("rest-day")
+    set_clock(friday, "17:00")
+    open_tab("Workouts", has("Next: Full body"))
+    tap(wait_for("the workout can be started", lowest("Start Full body")))
+    ScreenReader.never_still = True
+    tap(wait_for("the first set can be logged", starts("Log ")))
+    wait_for("the first set is logged", lowest("1 of 9 sets done"))
+    ScreenReader.never_still = False
+    tap(lowest("Today")(screen()))
+    wait_for("the first set makes it a training day", has("3,000 kcal left"))
+    picture("training-day")
+    print("OK: rest and training days show their own targets")
+
+    # Closed the hardest way, right after the number shows up in the log.
+    open_tab("Food", has("Training day targets"))
+    quick_add("640")
+    type_keys(["Log"])
+    wait_for("the food is logged", lowest("Done"))
+    adb("shell", "pkill", "-9", "-f", PACKAGE, check=False)
+    open_app()
+    open_tab("Food", has("640"))
+    print("OK: food stays logged when the app is stopped right after")
+    # And closed with a number half typed. Nothing may be logged.
+    quick_add("99")
+    adb("shell", "pkill", "-9", "-f", PACKAGE, check=False)
+    open_app()
+    open_tab("Food", has("640"))
+    if has("739")(screen()) or has("99 kcal")(screen()):
+        raise SystemExit("FAILED: a number that was never logged was saved")
+    open_tab("Workouts", lowest("1 of 9 sets done"))
+    print("OK: a workout stays open when the app is stopped")
+
+    # The Monday after: the open workout is from another day, a new week starts, and last week can be looked back on.
+    monday = THURSDAY + datetime.timedelta(days=4)
+    set_clock(monday, "07:30")
+    adb("shell", "am", "force-stop", PACKAGE)
+    open_app()
+    wait_for("Today opens", highest_is("Today"))
+    picture("monday-today")
+    open_tab("Workouts", has("Full body"))
+    picture("monday-workouts")
+    tap(lowest("Today")(screen()))
+    tap(scroll_down_to("the weekly review is visible", lowest("Weekly review")))
+    wait_for("it shows last week", has("Last week"))
+    wait_for("it has last week's numbers", has("Calories"))
+    picture("review")
+    scroll_to("bottom")
+    picture("review-bottom")
+    tap(wait_for("the Today tab is visible", lowest("Today")))
+    open_tab("Weight", has("Estimated from your weigh-ins"))
+    picture("monday-weight")
+    open_tab("Food", described("Day before"))
+    tap(scroll_down_to("the targets card is visible", has("Bulk")))
+    wait_for("the targets open", highest_is("Targets"))
+    picture("monday-targets")
+
+    if adb("logcat", "-d", "-b", "crash").replace("--------- beginning of crash", "").strip():
+        raise SystemExit("FAILED: the app crashed.\n" + adb("logcat", "-d", "-b", "crash"))
+
+    # Everything that was restored must still be there, exactly as it was.
+    saved, _ = saved_on_phone(with_settings=False)
+    problems = []
+    for kind, record_id, data in past + by_day:
+        now = saved.get((kind, record_id))
+        problems += compare({(kind, record_id): {"json": data}}, {(kind, record_id): now} if now else {})
+    if problems:
+        raise SystemExit(f"FAILED: {len(problems)} records were lost or changed:\n" + "\n".join(problems[:20]))
+    print(f"OK: all {len(past) + len(by_day):,} restored records are unchanged")
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

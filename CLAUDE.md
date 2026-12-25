@@ -1,7 +1,7 @@
 # The Lab
 Wellness and self-improvement app for diet and macro tracking, weightlifting, and habit-building. Native Android app; the test device is a Pixel 9 Pro. No other platform for now.
 
-Five tabs so far. Food can be logged: search (USDA foods, kept on the phone), barcode scanning, usual foods and meals, custom foods, recipes, quick add, copying and undo. Today shows what's left to eat, and so does a Home Screen widget. Bulk, cut and maintain phases set weekly targets. Weight works: weigh-ins, trend and chart. The Workouts tab has the exercise library, programs (any split, order and set scheme), the workout screen, where one tap logs a set and the rest timer runs on the lock screen, next weights suggested by the owner's own rule, plates and warm-ups for the owner's gyms, and the history, records and weekly sets of finished workouts. Habits work: check-off, schedules, a strength score, and habits that tick themselves. They can remind you, and be ticked from the reminder or a Home Screen widget. Storage, backup, restore and the sync to Claude's relay are built, but the relay is not online.
+Five tabs so far. Food can be logged: search (USDA foods, kept on the phone), barcode scanning, usual foods and meals, custom foods, recipes, quick add, copying and undo. Today shows what's left to eat, and so does a Home Screen widget. Bulk, cut and maintain phases set weekly targets, which can differ on training and rest days. Weight works: weigh-ins, trend and chart. The Workouts tab has the exercise library, programs (any split, order and set scheme), the workout screen, where one tap logs a set and the rest timer runs on the lock screen, next weights suggested by the owner's own rule, plates and warm-ups for the owner's gyms, and the history, records and weekly sets of finished workouts. Habits work: check-off, schedules, a strength score, and habits that tick themselves. They can remind you, and be ticked from the reminder or a Home Screen widget. Storage, backup, restore and the sync to Claude's relay are built, but the relay is not online.
 
 Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 
@@ -11,7 +11,7 @@ Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 - Build: `./gradlew :app:assembleDebug`. The debug app installs beside the real one as "The Lab (test)", so it can't touch real data.
 - See it working: the tests save pictures of the screens at Pixel 9 Pro size in each module's `build/screenshots/`. Open them after any visual change.
 - After adding or updating a package: `./gradlew lockDependencies --write-locks`, and commit the changed `gradle.lockfile`s.
-- No Android SDK, or Google's downloads are blocked? Push the branch. GitHub runs all of the above, then taps through the release app on a simulated Pixel 9 Pro. Results land in the `ci-screenshots` branch in a folder named after yours: `pictures/`, and `reports/` with test results, lint and any lock files that need committing.
+- No Android SDK, or Google's downloads are blocked? Push the branch. GitHub runs all of the above, then taps through the release app and uses it for several made-up days on a simulated Pixel 9 Pro. Results land in the `ci-screenshots` branch in a folder named after yours: `pictures/`, and `reports/` with test results, lint and any lock files that need committing.
 - Sync between the app and the real relay code (needs Node 22 or newer): `scripts/test_sync.sh`. Run it after changing `claude/`, `relay/` or `core/data/`. Without it, `RealRelayTest` is skipped.
 - Relay (needs Node 22 or newer), from `relay/`: `npm ci`, then `npm run check` and `npm test`. Run both before committing a change there.
 
@@ -51,12 +51,13 @@ Finished pull requests line up and are checked at the same time, instead of each
 - Never merge another way, and never squash: that hides which changes your branch already includes, and everyone behind has to start over.
 - Yours may pass before the ones ahead of it. Merge it anyway: they land with it.
 - If a pull request in the line needs a fix, push the fix, and tell the threads behind it to run `join` again. If it can't be fixed quickly, make it a draft again; those behind it must then rebuild their branch without it. The script refuses a branch that includes an outdated or withdrawn one.
-- Push to a branch only when there is something to check. GitHub runs a limited number of jobs at once, and every push takes four.
+- Push to a branch only when there is something to check. GitHub runs a limited number of jobs at once, and every push takes five.
 
 ## Releases
 - Every merge to `main` that passes is signed and published as a GitHub release. The phone installs it over the old version and keeps its data.
 - Before publishing, GitHub installs the new version over the last published one on a simulated phone and compares every saved record (`scripts/update_check.py`). It fails if anything logged is lost or changed; new fields and kinds are fine. Fix the app when it fails, not the check.
 - `scripts/phone_check.py` taps through the app and logs the data that the next version is tested with. When a feature saves something new, log one there.
+- `scripts/week_check.py` restores over a year of made-up history and uses the app for several days: midnight, a whole workout, targets by day, the weekly review and being stopped mid-use. When something depends on time or a long history, check it there.
 - Never change the `applicationId` or the signing key. Either one would force an uninstall, which erases everything logged.
 - The key is the `SIGNING_KEY` GitHub Actions secret. `scripts/sign_release.sh` checks it before anything is published.
 
