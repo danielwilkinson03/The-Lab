@@ -282,6 +282,7 @@ def main(apk, folder):
     def program_steps():
         """Writes a small program and follows it."""
         tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
+        wait_for("the program card has loaded", has("Write it the way you train"))
         tap(wait_for("a program can be written", highest("Your program")))
         wait_for("the program form opens", highest_is("New program"))
         tap(wait_for("a workout can be added", lowest("Add a workout")))
