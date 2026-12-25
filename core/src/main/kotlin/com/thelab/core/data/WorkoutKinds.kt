@@ -8,6 +8,7 @@ import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import java.time.DayOfWeek
+import java.time.LocalDate
 
 /*
  * What the app saves for lifting. docs/WORKOUTS.md explains how the pieces fit together, and docs/SAVED_DATA.md
@@ -25,11 +26,17 @@ val GYM = EntryKind("gym", Gym.serializer(), Gym::check)
 val PROGRAM = VersionedKind("program", Program.serializer(), Program::check)
 val ACTIVE_PROGRAM = VersionedKind("active_program", ActiveProgram.serializer(), ActiveProgram::check)
 
+/** How many sets a week the owner wants for each muscle. Save with [saveSetGoals]. */
+val SET_GOALS = VersionedKind("set_goals", SetGoals.serializer(), SetGoals::check)
+
 /** Workouts for one day, beside the program. [Reader.oneTimeWorkouts] gives those still to do. */
 val PLANNED_WORKOUT = EntryKind("planned_workout", PlannedWorkout.serializer(), PlannedWorkout::check)
 
 /** Holds its sets, so that a workout is always saved, changed and undone as a whole. */
 val WORKOUT = EntryKind("workout", Workout.serializer(), Workout::check)
+
+/** The lighter weeks the owner took or planned. Never two at the same time: see [planLighterWeek]. */
+val LIGHTER_WEEK = EntryKind("lighter_week", LighterWeek.serializer(), LighterWeek::check)
 
 @Serializable
 enum class Muscle {
@@ -115,12 +122,24 @@ data class ExerciseSettings(
     val suggest: Boolean = true,
     /** When to add weight, where the program doesn't have a rule of its own. */
     val progression: Progression? = null,
+    /** What the owner wants to lift once. */
+    val goal: LiftGoal? = null,
 ) {
     internal fun check() {
         require(note == null || note.isNotBlank()) { "an empty note is no note" }
         checkSeconds(restS)
         maxG?.let(::checkWeight)
         progression?.check()
+        goal?.check()
+    }
+}
+
+/** @property since the day it was set. Lifting the weight counts from then on, so that a goal can also be to get back to it. */
+@Serializable
+data class LiftGoal(@SerialName("weight_g") val weightG: Long, val since: Day) {
+    internal fun check() {
+        checkWeight(weightG)
+        checkDay(since)
     }
 }
 
@@ -372,6 +391,51 @@ data class ActiveProgram(
     internal fun check() {
         checkDay(effectiveFrom)
         programId?.let(::checkId)
+    }
+}
+
+/**
+ * Days on which workouts have half their sets, while the program stays as it is. Every workout on these days counts as
+ * a lighter one, so the next weights and the place in the program go on from the workout before.
+ */
+@Serializable
+data class LighterWeek(
+    /** The first day. */
+    val day: Day,
+    /** Seven days in all, or fewer when the owner ended it early. */
+    @SerialName("last_day") val lastDay: Day,
+) {
+    operator fun contains(other: LocalDate) = other in day..lastDay
+
+    internal fun check() {
+        checkDay(day)
+        checkDay(lastDay)
+        require(lastDay in day..day.plusDays(6)) { "a lighter week has one to seven days" }
+    }
+}
+
+/** Everything the owner wants from [effectiveFrom] on. A muscle that isn't in [goals] has no goal. */
+@Serializable
+data class SetGoals(
+    @SerialName("effective_from") val effectiveFrom: Day,
+    val goals: List<SetGoal>,
+    /** For a program without fixed days, which doesn't say itself. `null` counts each of its workouts once a week. */
+    @SerialName("workouts_a_week") val workoutsAWeek: Int? = null,
+) {
+    internal fun check() {
+        checkDay(effectiveFrom)
+        goals.forEach(SetGoal::check)
+        require(goals.distinctBy { it.muscles.toSet() }.size == goals.size) { "a muscle has two goals" }
+        require(workoutsAWeek == null || workoutsAWeek in 1..14) { "number of workouts is out of range" }
+    }
+}
+
+/** Working [sets] a week for these [muscles] together: one, or all of a larger area such as the back. */
+@Serializable
+data class SetGoal(val muscles: List<Muscle>, val sets: Int) {
+    internal fun check() {
+        require(muscles.isNotEmpty() && muscles.distinct() == muscles) { "a goal needs a muscle, and each only once" }
+        require(sets in 1..100) { "number of sets is out of range" }
     }
 }
 
