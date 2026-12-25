@@ -165,7 +165,8 @@ private val HabitDay.letter
         HabitDay.NONE -> "-"
     }
 
-private const val MAX_RECORDS = 200
+// The relay takes 200, but Cloudflare's free plan gives each request 10 ms of work, and 200 workouts come close.
+private const val MAX_RECORDS = 100
 private const val MAX_BYTES = 400 * 1024 // The relay takes 512 KB, which includes a few words around the records.
 
 /** Splits the records into parts the relay accepts, in the same order. */

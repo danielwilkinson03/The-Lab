@@ -69,10 +69,10 @@ All of these are built. A tool answers only while its kind of data is switched o
 - **Claude to relay.** OAuth with PKCE, using Cloudflare's [workers-oauth-provider](https://github.com/cloudflare/workers-oauth-provider). The sign-in page asks for a code shown in The Lab that works once, lasts 10 minutes, and dies after 5 wrong tries. Only Claude's [documented callback address](https://claude.com/docs/connectors/building/authentication.md) is accepted, and only an app that identifies itself from claude.ai. No other app can register. This leaves out Claude Code, which signs in through a different address.
 - **Never use "No sign-in".** With it, anyone who has the address could read everything.
 - **Only listed fields are copied.** No email, location or photos, and free-text notes stay on the phone. Names the owner types (foods, recipes, programs, routines, exercises, gyms, habits) and time zone offsets are copied, so those can hint at people or places.
-- **Lost phone or reinstall.** The phone's key can't be moved. A new setup code, made from the Cloudflare account, cancels the old key and Claude's access at once, and starts a full resync. If the phone is gone, deleting the Worker and its database in the Cloudflare dashboard cuts off all access. The setup guide covers both.
+- **Lost phone or reinstall.** The phone's key can't be moved. A new setup code, saved as the `RELAY_SETUP_CODE` secret on GitHub and sent on by running the Relay workflow, cancels the old key and Claude's access at once, and starts a full resync. If the phone is gone, deleting the Worker and its database in the Cloudflare dashboard cuts off all access. The setup guide covers both.
 - **No data in logs.** The relay logs only the time, tool name and success or failure.
 - **Text in the data is not trusted.** Food names from public databases could contain instructions aimed at Claude. Public food names are cleaned, shortened and marked as data. In The Lab the worst case is a bad proposal to reject. But other tools switched on in the same chat, such as web search or email, could be tricked into sending data out, so the setup guide advises keeping other connectors off in these chats.
-- **This repo is public.** The relay's address, account IDs and keys stay out of it. Tests use made-up data.
+- **This repo is public.** The relay's address, account IDs and keys stay out of it, and out of GitHub's build logs, which are public too. Tests use made-up data.
 - **Leaving.** Disconnect deletes the copy and cancels Claude's access. If the relay can't be reached, the app says it isn't done and keeps retrying. Cloudflare keeps [restorable history for 7 days](https://developers.cloudflare.com/d1/platform/limits) on the free plan, reachable only from the owner's Cloudflare account, and the disconnect screen says so. Anything already in a Claude chat stays there until that chat is deleted.
 
 ## What saved data must support (piece F2)
@@ -97,6 +97,11 @@ The exact fields, units and rounding are in `docs/SYNC_FORMAT.md`.
 
 C1a needs only F2 and the screen it sits on. C1b can be built and tested on made-up data with no Cloudflare account.
 
+## Putting it online
+The Relay workflow (`relay.yml`) runs `scripts/deploy_relay.py` after its tests pass on `main`. It creates the storage in the owner's Cloudflare account, updates its tables, publishes the relay and checks that it refuses strangers. Until the owner adds three GitHub Actions secrets it does nothing: `CLOUDFLARE_API_TOKEN` (the "Edit Cloudflare Workers" template plus D1: Edit), `CLOUDFLARE_ACCOUNT_ID` and `RELAY_SETUP_CODE` (at least 26 characters, used once). From then on, every change to the relay on `main` goes online by itself.
+
+The free plan gives each request 10 ms of computing. On this project's cloud computer, a sync part of 100 records took about 2.5 ms and Claude's questions 1 to 4 ms, with up to 17 ms for the first request after a start. Cloudflare [tolerates](https://developers.cloudflare.com/workers/platform/limits/) going over now and then.
+
 ## Owner's OK
 Approved on 2026-12-24:
 1. A copy of the data is stored in the owner's own free Cloudflare account.
@@ -106,4 +111,4 @@ This covers only the relay described here. Any other service, or any cost, needs
 
 Real data goes in only after the checks for C1b and C1c pass. Proposals (C1d) and workout data (C2) are switched on only after their own checks pass. Before the Ask Claude button or the relay is first used, the Claude setting [Help improve our AI models](https://privacy.claude.com/en/articles/12109829-what-are-the-model-improvement-privacy-settings) should be off, so new chats aren't used for training.
 
-Cloudflare says its free plan needs [no credit card](https://www.cloudflare.com/products/workers/) (read on 2026-12-24, not tried). If sign-up asks for one anyway, stop and ask.
+Cloudflare says its free plan needs [no credit card](https://www.cloudflare.com/products/workers/) (read on 2026-12-25, not tried). If sign-up asks for one anyway, stop and ask.

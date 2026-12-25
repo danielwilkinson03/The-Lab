@@ -13,6 +13,7 @@ Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 - After adding or updating a package: `./gradlew lockDependencies --write-locks`, and commit the changed `gradle.lockfile`s.
 - No Android SDK, or Google's downloads are blocked? Push the branch. GitHub runs all of the above, then taps through the release app and uses it for several made-up days on a simulated Pixel 9 Pro. Results land in the `ci-screenshots` branch in a folder named after yours: `pictures/`, and `reports/` with test results, lint and any lock files that need committing.
 - Sync between the app and the real relay code (needs Node 22 or newer): `scripts/test_sync.sh`. Run it after changing `claude/`, `relay/` or `core/data/`. Without it, `RealRelayTest` is skipped.
+- Putting the relay online: the Relay workflow does it on `main` with `scripts/deploy_relay.py`, once the owner has added its secrets. `docs/CLAUDE_CONNECTOR.md` has the details.
 - Relay (needs Node 22 or newer), from `relay/`: `npm ci`, then `npm run check` and `npm test`. Run both before committing a change there.
 
 ## Layout

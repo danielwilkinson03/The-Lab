@@ -83,7 +83,7 @@ class SyncPiecesTest {
         val records = List(450) { RawRecord("food_entry", "made-up-$it", 1, 0, long).outgoing(ALL_ON)!! }
         val parts = records.inParts()
         assertEquals(records, parts.flatten())
-        assertTrue(parts.all { it.size <= 200 && it.toString().toByteArray().size < 500 * 1024 })
+        assertTrue(parts.all { it.size <= 100 && it.toString().toByteArray().size < 500 * 1024 })
         assertTrue(emptyList<JsonObject>().inParts().isEmpty())
     }
 
