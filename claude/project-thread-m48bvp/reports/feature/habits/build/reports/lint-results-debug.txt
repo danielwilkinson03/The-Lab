@@ -58,7 +58,7 @@
    performance if you pre-mix the background with your drawable and use that
    resulting image or color as a custom theme background instead.
 
-/home/runner/work/The-Lab/The-Lab/feature/habits/src/main/kotlin/com/thelab/habits/HabitReminders.kt:66: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/home/runner/work/The-Lab/The-Lab/feature/habits/src/main/kotlin/com/thelab/habits/HabitReminders.kt:71: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
         saved.edit().putString("next", plan.next?.toString()).apply()
         ~~~~~~~~~~~~
 /home/runner/work/The-Lab/The-Lab/feature/habits/src/main/kotlin/com/thelab/habits/HabitsOutside.kt:94: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
