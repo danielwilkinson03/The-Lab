@@ -1,28 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.today.LeftTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-25T02:57:08.836Z" hostname="ip-10-0-133-47" time="0.157">
+<testsuite name="com.thelab.food.today.LeftTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-25T03:19:37.745Z" hostname="runnervmdxvd2" time="0.234">
   <properties/>
-  <testcase name="leftIsAlwaysTheDifferenceOfTheNumbersInTheFoodLog" classname="com.thelab.food.today.LeftTest" time="0.156"/>
+  <testcase name="leftIsAlwaysTheDifferenceOfTheNumbersInTheFoodLog" classname="com.thelab.food.today.LeftTest" time="0.227"/>
   <testcase name="beforeAnythingIsLoggedTheWholeTargetIsLeft" classname="com.thelab.food.today.LeftTest" time="0.0"/>
   <testcase name="showsWhatIsLeftAndWhatIsOver" classname="com.thelab.food.today.LeftTest" time="0.0"/>
-  <testcase name="withoutATargetAnEmptyDayIsNeverZero" classname="com.thelab.food.today.LeftTest" time="0.0"/>
-  <testcase name="aMacroWithoutItsOwnTargetShowsWhatWasEaten" classname="com.thelab.food.today.LeftTest" time="0.0"/>
-  <testcase name="saysSoWhenMoreMayHaveBeenEaten" classname="com.thelab.food.today.LeftTest" time="0.0"/>
+  <testcase name="withoutATargetAnEmptyDayIsNeverZero" classname="com.thelab.food.today.LeftTest" time="0.001"/>
+  <testcase name="aMacroWithoutItsOwnTargetShowsWhatWasEaten" classname="com.thelab.food.today.LeftTest" time="0.005"/>
+  <testcase name="saysSoWhenMoreMayHaveBeenEaten" classname="com.thelab.food.today.LeftTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-]]></system-err>
+  <system-err><![CDATA[]]></system-err>
 </testsuite>
