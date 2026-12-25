@@ -60,6 +60,18 @@ roborazzi = "1.83.0"
    Discouraged APIs are allowed and are not deprecated, but they may be unfit
    for common use (e.g. due to slow performance or subtle behavior).
 
+/home/runner/work/The-Lab/The-Lab/app/src/main/kotlin/com/thelab/app/WeekReady.kt:154: Warning: This broadcast receiver declares an intent-filter for a protected broadcast action string, which can only be sent by the system, not third-party applications. However, the receiver's onReceive method does not appear to call getAction to ensure that the received Intent's action string matches the expected value, potentially making it possible for another actor to send a spoofed intent with no action string or a different action string and cause undesired behavior. [UnsafeProtectedBroadcastReceiver]
+    override fun onReceive(context: Context, intent: Intent) {
+                 ~~~~~~~~~
+
+   Explanation for issues of type "UnsafeProtectedBroadcastReceiver":
+   `BroadcastReceiver`s that declare an intent-filter for a
+   protected-broadcast action string must check that the received intent's
+   action string matches the expected value, otherwise it is possible for
+   malicious actors to spoof intents.
+
+   https://goo.gle/UnsafeProtectedBroadcastReceiver
+
 /home/runner/work/The-Lab/The-Lab/app/src/main/kotlin/com/thelab/app/BackupCard.kt:196: Warning: This field leaks a context object [StaticFieldLeak]
 private class BackupModel(private val app: Context) : ViewModel() {
                           ~~~~~~~~~~~~~~~~~~~~~~~~
@@ -105,6 +117,18 @@ private class BackupModel(private val app: Context) : ViewModel() {
 /home/runner/work/The-Lab/The-Lab/app/src/main/kotlin/com/thelab/app/AutoBackup.kt:103: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
         saved.edit().putString("problem", problem.name).putInt("failures", failures).apply { if (warn) putString("warned", today) }.apply()
         ~~~~~~~~~~~~
+/home/runner/work/The-Lab/The-Lab/app/src/main/kotlin/com/thelab/app/NextCard.kt:100: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        saved.edit().putString("day", all.first).putStringSet("steps", all.second).apply()
+        ~~~~~~~~~~~~
+/home/runner/work/The-Lab/The-Lab/app/src/main/kotlin/com/thelab/app/WeekReady.kt:78: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            saved.edit().clear().apply()
+            ~~~~~~~~~~~~
+/home/runner/work/The-Lab/The-Lab/app/src/main/kotlin/com/thelab/app/WeekReady.kt:94: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            saved.edit().putString(TOLD, (if (now >= ready && isNew) week else told).toString()).apply()
+            ~~~~~~~~~~~~
+/home/runner/work/The-Lab/The-Lab/app/src/main/kotlin/com/thelab/app/WeekReady.kt:105: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        settings(app).edit().putString(TOLD, lastWeek.from.plusWeeks(1).toString()).apply()
+        ~~~~~~~~~~~~~~~~~~~~
 
    Explanation for issues of type "UseKtx":
    The Android KTX libraries decorates the Android platform SDK as well as
@@ -162,4 +186,4 @@ private class BackupModel(private val app: Context) : ViewModel() {
    </lint>
    ```
 
-0 errors, 14 warnings
+0 errors, 19 warnings

@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.label.LabelVotesTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-25T15:26:05.604Z" hostname="runnervmdxvd2" time="0.094">
+<testsuite name="com.thelab.food.label.LabelVotesTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-25T17:11:43.174Z" hostname="runnervmdxvd2" time="0.018">
   <properties/>
-  <testcase name="oneReadingIsNotEnough" classname="com.thelab.food.label.LabelVotesTest" time="0.084"/>
+  <testcase name="oneReadingIsNotEnough" classname="com.thelab.food.label.LabelVotesTest" time="0.008"/>
   <testcase name="picturesCanEachGiveAPart" classname="com.thelab.food.label.LabelVotesTest" time="0.001"/>
-  <testcase name="numbersThatKeepChangingStayOpen" classname="com.thelab.food.label.LabelVotesTest" time="0.005"/>
+  <testcase name="numbersThatKeepChangingStayOpen" classname="com.thelab.food.label.LabelVotesTest" time="0.006"/>
   <testcase name="aLabelWithoutFiberStillFinishes" classname="com.thelab.food.label.LabelVotesTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-]]></system-err>
+  <system-err><![CDATA[]]></system-err>
 </testsuite>
