@@ -1,5 +1,7 @@
 package com.thelab.core.data
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -49,6 +51,74 @@ class HabitsTest {
         val press = Exercise("Example press", Muscle.CHEST, emptyList(), Equipment.BARBELL, Tracking.WEIGHT_REPS)
         val set = WorkoutSet("set-0001", SetType.WORKING, null, at.takeIf { done }, 80_000, 8, null, null, null)
         add(WORKOUT, Workout(on, at, at.plusHours(1).takeIf { ended }, "Example", null, null, null, null, listOf(WorkoutExercise("exercise-1", null, "example-press", press, null, null, null, listOf(set)))))
+    }
+
+    private val water = habit(today.minusDays(10)).copy(goal = HabitGoal(8, "glasses"))
+
+    @Test
+    fun aDayWithAGoalIsDoneOnceEnoughIsCounted() {
+        edit { saveHabit(water) }
+        repeat(7) { edit { addToHabit(id, today, 1) } }
+        assertEquals(7, now().amountOn(today))
+        assertFalse(now().isDoneToday)
+        assertEquals("a part of it doesn't count as done", 0, now().strength)
+        edit { addToHabit(id, today, 1) }
+        assertTrue(now().isDoneToday)
+        assertTrue(now().strength > 0)
+        edit { addToHabit(id, today, 1) }
+        assertEquals("more is fine", 9, now().amountOn(today))
+        edit { addToHabit(id, today, -2) }
+        assertFalse(now().isDoneToday)
+        edit { addToHabit(id, today, -20) }
+        assertEquals("never below nothing", 0, now().amountOn(today))
+        assertTrue("and nothing leaves no record", runBlocking { store.read { all(HABIT_COUNT) } }.isEmpty())
+        edit { setHabitAmount(id, today.minusDays(3), 8); setHabitAmount(id, today.minusDays(2), 3) }
+        assertEquals(setOf(today.minusDays(3)), now().done)
+        assertTrue("a part is still a miss", today.minusDays(2) in now().missed)
+    }
+
+    @Test
+    fun tapsThatComeAtTheSameTimeAllCount() {
+        edit { saveHabit(water) }
+        runBlocking { List(20) { async { store.edit { addToHabit(id, today, 1) } } }.awaitAll() }
+        assertEquals(20, now().amountOn(today))
+    }
+
+    /** Old ticks keep their meaning, whichever way a habit is changed. */
+    @Test
+    fun changingWhatMakesADayDoneLeavesPastDaysAlone() {
+        edit { saveHabit(habit(today.minusDays(10))) }
+        check(today.minusDays(9), today.minusDays(8))
+        edit { saveHabit(water.copy(effectiveFrom = today.minusDays(6))) }
+        assertEquals(setOf(today.minusDays(9), today.minusDays(8)), now().done)
+        assertNull(now().goalOn(today.minusDays(8)))
+        edit { setHabitAmount(id, today.minusDays(5), 8) }
+        edit { saveHabit(water.copy(effectiveFrom = today.minusDays(3), goal = HabitGoal(12, "glasses"))) }
+        assertTrue("8 was enough that day", today.minusDays(5) in now().done)
+        edit { setHabitAmount(id, today, 12) }
+        edit { saveHabit(habit(today)) }
+        assertTrue("dropping the goal doesn't undo today", now().isDoneToday)
+        edit { setHabitDone(id, today, false) }
+        assertFalse("but the owner can", now().isDoneToday)
+        assertEquals(setOf(today.minusDays(9), today.minusDays(8), today.minusDays(5)), now().done)
+    }
+
+    @Test
+    fun aTickFromBeforeTheGoalCanStillBeTakenAwayToday() {
+        edit { saveHabit(habit(today)); setHabitDone(id, today, true); saveHabit(water.copy(effectiveFrom = today)) }
+        assertTrue(now().isDoneToday)
+        edit { addToHabit(id, today, -1) }
+        assertFalse(now().isDoneToday)
+    }
+
+    @Test
+    fun aWeekKnowsWhatWasCounted() {
+        edit { saveHabit(water.copy(effectiveFrom = day("2031-04-01"))) }
+        edit { setHabitAmount(id, day("2031-04-02"), 8); setHabitAmount(id, today, 5) }
+        val week = runBlocking { store.read { habitWeeks(today, 1, today) } }.single().weeks.single()
+        assertEquals("Monday was before it was made", listOf(null, 0, 8, 0, 0, 5), week.amounts)
+        assertEquals(13, week.counted)
+        assertEquals(1, week.done)
     }
 
     @Test

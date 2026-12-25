@@ -251,6 +251,9 @@ export const schedule = {
   weekdays: z.array(z.enum(WEEKDAYS)).min(1).max(7).nullable(),
   times_a_week: timesAWeek.nullable(),
 };
+/** What makes a day done for a habit the owner counts. `step` is what one tap adds. */
+const countable = z.int().min(1).max(99_999);
+export const habitGoal = z.strictObject({ amount: countable, unit: z.string().nullable(), step: countable });
 const habit = z.strictObject({
   id,
   version: rev,
@@ -260,6 +263,8 @@ const habit = z.strictObject({
   ...schedule,
   auto: z.enum(AUTO_TICKS).nullable(),
   paused: z.boolean(),
+  /** Left out by an app from before habits could count. */
+  goal: habitGoal.nullable().default(null),
   needs_target: z.boolean(),
   weeks: z
     .array(
@@ -270,6 +275,8 @@ const habit = z.strictObject({
         planned: z.int().min(0).max(7),
         extra: z.int().min(0).max(7),
         strength: percent,
+        /** One for each of the days, or null for a day that wasn't counted in this unit. */
+        amounts: z.array(z.int().min(0).nullable()).max(7).nullable().default(null),
       }),
     )
     .max(MAX_HABIT_WEEKS),

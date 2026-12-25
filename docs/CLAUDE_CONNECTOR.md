@@ -44,7 +44,7 @@ Read tools, all marked read-only. Each result says when the phone last synced, a
 | `get_weekly_sets` | Working sets per muscle, by week |
 | `get_programs` | Programs with their routines, sets and next-weight rules, maxes, gym equipment |
 | `find_exercises` | The app's exercise list and the owner's own, by name, muscle or equipment |
-| `get_habits` | Schedules, check-offs, strength scores |
+| `get_habits` | Schedules, check-offs, daily amounts, strength scores |
 | `list_proposals` | Earlier proposals and whether they were approved, so Claude learns what gets turned down |
 
 One write tool, `propose_change`:
