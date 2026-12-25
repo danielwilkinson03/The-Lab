@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.session.ChangesTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-25T02:21:07.402Z" hostname="runnervmdxvd2" time="0.012">
+<testsuite name="com.thelab.workouts.session.ChangesTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-25T02:38:26.993Z" hostname="ip-10-0-128-199" time="0.017">
   <properties/>
-  <testcase name="supersetsAreDoneInTurns" classname="com.thelab.workouts.session.ChangesTest" time="0.004"/>
+  <testcase name="supersetsAreDoneInTurns" classname="com.thelab.workouts.session.ChangesTest" time="0.005"/>
   <testcase name="warmUpsAddedDuringASupersetComeFirst" classname="com.thelab.workouts.session.ChangesTest" time="0.002"/>
   <testcase name="swappingKeepsTheSetsThatWereDone" classname="com.thelab.workouts.session.ChangesTest" time="0.001"/>
   <testcase name="theNextSetGoesOnFromTheLastOneDone" classname="com.thelab.workouts.session.ChangesTest" time="0.001"/>
   <testcase name="aCorrectionLaterIsDatedWithTheWorkout" classname="com.thelab.workouts.session.ChangesTest" time="0.0"/>
   <testcase name="aNewWeightCarriesOverToTheSetsThatHadTheSame" classname="com.thelab.workouts.session.ChangesTest" time="0.0"/>
-  <testcase name="supersetsStayTogetherWhenMoved" classname="com.thelab.workouts.session.ChangesTest" time="0.001"/>
+  <testcase name="supersetsStayTogetherWhenMoved" classname="com.thelab.workouts.session.ChangesTest" time="0.0"/>
   <testcase name="aSetWithoutNumbersIsNotTicked" classname="com.thelab.workouts.session.ChangesTest" time="0.0"/>
-  <testcase name="setsCanBeAddedAndRemoved" classname="com.thelab.workouts.session.ChangesTest" time="0.0"/>
+  <testcase name="setsCanBeAddedAndRemoved" classname="com.thelab.workouts.session.ChangesTest" time="0.002"/>
   <testcase name="supersetsCanBeMadeAndLeft" classname="com.thelab.workouts.session.ChangesTest" time="0.0"/>
-  <testcase name="aDropSetIsAlwaysLighter" classname="com.thelab.workouts.session.ChangesTest" time="0.002"/>
+  <testcase name="aDropSetIsAlwaysLighter" classname="com.thelab.workouts.session.ChangesTest" time="0.004"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
