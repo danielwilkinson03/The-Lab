@@ -7,12 +7,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
@@ -30,6 +33,7 @@ import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.weekReview
 import com.thelab.core.isShown
 import com.thelab.core.ui.AskClaudeButton
+import com.thelab.core.ui.BuildWithClaudeButton
 import com.thelab.core.ui.LabBar
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
@@ -38,6 +42,7 @@ import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabTheme
 import com.thelab.core.ui.LabUnreadable
+import com.thelab.core.ui.rememberNotificationPermission
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
 import com.thelab.food.FoodFeature
@@ -48,9 +53,9 @@ import com.thelab.workouts.WorkoutsFeature
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
 
-/** A week of food, weight, lifting and habits on one page. */
+/** A week of food, weight, lifting and habits on one page. [withClaude] opens it with the request to Claude ready to share. */
 @Serializable
-data object WeeklyReview : NavKey
+data class WeeklyReview(val withClaude: Boolean = false) : NavKey
 
 /** It covers every tab and belongs to none, so Settings lists it by itself. */
 val WEEKLY_REVIEW_PART = FeaturePart("review.weekly", "Weekly review", "Your week of food, weight, lifting and habits on one page")
@@ -69,7 +74,7 @@ fun WeeklyReviewCard(navigator: Navigator) {
     if (!isShown(WEEKLY_REVIEW_PART)) return
     val today = rememberToday()
     val saved = rememberSaved(today) { newestReview(today) }
-    LabCard(title = "Weekly review", icon = R.drawable.ic_review, onClick = { navigator.open(WeeklyReview) }) {
+    LabCard(title = "Weekly review", icon = R.drawable.ic_review, onClick = { navigator.open(WeeklyReview()) }) {
         if (saved.unreadable) LabUnreadable()
         val loaded = saved.value ?: return@LabCard
         Text(loaded.review.title(loaded.weeksAgo, today))
@@ -78,13 +83,15 @@ fun WeeklyReviewCard(navigator: Navigator) {
 }
 
 @Composable
-internal fun WeeklyReviewScreen(navigator: Navigator) {
+internal fun WeeklyReviewScreen(key: WeeklyReview, navigator: Navigator) {
     val today = rememberToday()
     // Null until the owner picks another week.
     var chosen by rememberSaveable { mutableStateOf<Long?>(null) }
     val saved = rememberSaved(today, chosen) { chosen?.let { Loaded(it, weekReview(today, it)) } ?: newestReview(today) }
     val loaded = saved.value
     val shown = Shown(LocalFeatureVisibility.current)
+    val app = LocalContext.current.applicationContext
+    LaunchedEffect(loaded) { if (loaded?.weeksAgo == 1L) WeekReady.seen(app, loaded.review) }
     LabScreen(
         title = "Weekly review",
         onBack = navigator::back,
@@ -101,10 +108,25 @@ internal fun WeeklyReviewScreen(navigator: Navigator) {
         if (saved.unreadable) LabUnreadable()
         val review = loaded?.review ?: return@LabScreen
         Text(review.title(loaded.weeksAgo, today), style = MaterialTheme.typography.titleLarge)
+        // Only for the week it was asked for, not again for every other week that is looked at.
+        BuildWithClaudeButton("Review with Claude", askForCoaching(review, today, shown), startOpen = key.withClaude && chosen == null)
         if (shown.food) FoodCard(review.food, shown, onClick = { navigator.open(FoodFeature.home) })
         if (shown.weight) WeightCard(review.weight, review.unit, today, shown, onClick = { navigator.open(WeightFeature.home) })
         if (shown.workouts) LiftingCard(review.lifting, shown, onClick = { navigator.open(WorkoutsFeature.home) })
         if (shown.habits) HabitsCard(review.habits, shown, onClick = { navigator.open(HabitsFeature.home) })
+        WeekReadyBlockedCard()
+    }
+}
+
+/** While Android keeps the notification from showing. */
+@Composable
+private fun WeekReadyBlockedCard() {
+    if (!isShown(WEEK_READY_PART)) return
+    val permission = rememberNotificationPermission()
+    if (permission.allowed) return
+    LabCard(title = "Know when your week is ready") {
+        LabHint("The app can tell you on the first morning of each week. Android doesn't let The Lab show notifications yet.")
+        TextButton(onClick = permission.ask) { Text("Allow notifications") }
     }
 }
 

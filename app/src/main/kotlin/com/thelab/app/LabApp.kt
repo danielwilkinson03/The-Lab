@@ -12,6 +12,7 @@ class LabApp : Application() {
         super.onCreate()
         ClaudeSync.of(this).keepUpToDate()
         AutoBackup.of(this).keepUpToDate()
+        WeekReady.keepUpToDate(this)
         FoodWidgets.keepUpToDate(this)
         HabitsOutside.keepUpToDate(this)
         RestTimer.of(this).keepUpToDate()

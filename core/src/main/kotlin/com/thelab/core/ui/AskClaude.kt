@@ -43,15 +43,41 @@ val ASK_CLAUDE_PART = FeaturePart("claude.ask", "Ask Claude button", "Shares a p
 fun AskClaudeButton(text: String?) {
     if (text == null || !isShown(ASK_CLAUDE_PART)) return
     var open by rememberSaveable { mutableStateOf(false) }
-    val context = LocalContext.current
     LabIconButton(R.drawable.ic_ask_claude, "Ask Claude") { open = true }
+    if (open) ShareDialog("Ask Claude", "This is everything that gets shared. Tap Share, pick Claude, then type your question there.", text) { open = false }
+}
+
+/**
+ * Has Claude make something for the app, such as a program. What Claude makes only gets into the app as a suggestion
+ * that the owner approves.
+ *
+ * @param label says what gets made, such as "Build one with Claude".
+ * @param text the request, made with [buildWithClaudeText]. `null` leaves the button out.
+ * @param startOpen shows the request right away, for when the owner already asked for it outside the app.
+ */
+@Composable
+fun BuildWithClaudeButton(label: String, text: String?, startOpen: Boolean = false) {
+    if (text == null || !isShown(ASK_CLAUDE_PART)) return
+    var open by rememberSaveable { mutableStateOf(startOpen) }
+    LabSecondaryButton(label, onClick = { open = true })
     if (!open) return
+    ShareDialog(
+        title = label,
+        hint = "This is everything that gets shared. Tap Share, pick Claude, and talk it through there. Once Claude is connected in Settings, its plan " +
+            "shows up under Claude's suggestions on Today, and nothing changes until you approve it.",
+        text = text,
+    ) { open = false }
+}
+
+@Composable
+private fun ShareDialog(title: String, hint: String, text: String, onClose: () -> Unit) {
+    val context = LocalContext.current
     AlertDialog(
-        onDismissRequest = { open = false },
-        title = { Text("Ask Claude") },
+        onDismissRequest = onClose,
+        title = { Text(title) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                LabHint("This is everything that gets shared. Tap Share, pick Claude, then type your question there.")
+                LabHint(hint)
                 Surface(color = MaterialTheme.colorScheme.surfaceContainerLowest, shape = MaterialTheme.shapes.medium) {
                     Text(text, Modifier.fillMaxWidth().padding(12.dp), style = MaterialTheme.typography.bodyMedium)
                 }
@@ -60,11 +86,11 @@ fun AskClaudeButton(text: String?) {
         },
         confirmButton = {
             TextButton(onClick = {
-                open = false
+                onClose()
                 context.share(text)
             }) { Text("Share") }
         },
-        dismissButton = { TextButton(onClick = { open = false }) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onClose) { Text("Cancel") } },
     )
 }
 
@@ -75,6 +101,15 @@ private fun Context.share(text: String) =
 fun askClaudeText(vararg lines: String?): String =
     (listOf("From The Lab, the app I track my food, weight, workouts and habits in. These are the numbers for my question.", "") + lines.filterNotNull())
         .joinToString("\n")
+
+/** Like [askClaudeText], but starts with what Claude should make, and how it gets into the app. */
+fun buildWithClaudeText(request: String, vararg lines: String?): String = (
+    listOf(
+        request,
+        "When we agree, suggest it with the connector of The Lab, the app I track my training in, so that I can approve it there. If you don't have that connector, write it out for me instead.",
+        "",
+    ) + lines.filterNotNull()
+    ).joinToString("\n")
 
 /** Such as "Sat, Apr 5, 2031". Claude may read it on another day, so "today" is not enough. */
 fun LocalDate.inFull(): String = format(DateTimeFormatter.ofPattern("EEE, MMM d, yyyy", Locale.US))

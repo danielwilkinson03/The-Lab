@@ -38,13 +38,18 @@ class TodayFeature(private val features: List<LabFeature>) : LabFeature {
             }
         }
         entry<Proposals> { ProposalsScreen(onBack = navigator::back) }
-        entry<WeeklyReview> { WeeklyReviewScreen(navigator) }
+        entry<WeeklyReview> { WeeklyReviewScreen(it, navigator) }
         entry<Settings> { SettingsScreen(features, navigator) }
         entry<ClaudeConnection> { ClaudeConnectionScreen(onOpenSuggestions = { navigator.open(Proposals) }, onBack = navigator::back) }
     }
 
-    /** From the warning that a backup failed. */
-    override fun screenAt(link: String): NavKey? = if (link == BACKUP_LINK) Settings else null
+    /** From the warning that a backup failed, and the news that a week is ready. */
+    override fun screenAt(link: String): NavKey? = when (link) {
+        BACKUP_LINK -> Settings
+        REVIEW_LINK -> WeeklyReview()
+        COACHING_LINK -> WeeklyReview(withClaude = true)
+        else -> null
+    }
 
     @Composable
     override fun TodayCard(navigator: Navigator) = Unit
