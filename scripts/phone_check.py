@@ -423,7 +423,9 @@ def main(apk, folder):
         adb("shell", "input", "keyevent", "KEYCODE_BACK")
         wait_for("Today shows the tick again", has("1 of 3 done"))
         scroll_to("top")
-        print("OK: the weekly review shows what was logged")
+        wait_for("the workout that is going on is what's next", lowest("Continue workout"))
+        save_picture(pictures / "phone-today-next.png")
+        print("OK: the weekly review shows what was logged, and Today says what's next")
 
     def program_steps():
         """Writes a small program and follows it."""
@@ -513,7 +515,10 @@ def main(apk, folder):
 
     def workout_after_restart_steps():
         """The app was closed in the middle of the workout. Everything must still be there, and it can be finished."""
+        wait_for("Today suggests to go on with the workout", lowest("Continue workout"))
         tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
+        # Today says the same about the workout, so this must not look before the tab has changed.
+        wait_for("the Workouts tab opens", highest_is("Workouts"))
         wait_for("the logged set is still there", lowest("1 of 3 sets done"))
         tap(wait_for("the workout can go on", lowest("Continue workout")))
         ScreenReader.never_still = True  # It shows how long ago the last set was.
@@ -650,12 +655,25 @@ def main(apk, folder):
         tap(wait_for("the Workouts tab is visible once the phone is unlocked", unlocked))
         print(adb("shell", "locksettings", "clear", "--old", pin).strip())
         ScreenReader.never_still = False
+        wait_for("the Workouts tab opens", highest_is("Workouts"))
         wait_for("the set from the lock screen is logged", lowest("3 of 3 sets done"))
         print("OK: a set can be logged on the lock screen")
         tap(wait_for("the workout can go on", lowest("Continue workout")))
         tap(scroll_down_to("the workout can be finished", lowest("Finish workout")))
         tap(wait_for("the finish page opens", lowest("Finish")))
         wait_for("the workout is finished", has("done today"))
+        # One more, made easier for the day. The next version must still know that it was.
+        tap(wait_for("a workout can be made easier", lowest("Not feeling it")))
+        ScreenReader.never_still = True
+        wait_for("the workout is an easier one", has("Easier today"))
+        save_picture(pictures / "phone-easier-workout.png")
+        tap(wait_for("a set can be logged", starts("Log ")))
+        wait_for("the set is logged", has("1 of 2 sets done"))
+        tap(scroll_down_to("the easier workout can be finished", lowest("Finish workout")))
+        ScreenReader.never_still = False
+        tap(wait_for("the finish page opens", lowest("Finish")))
+        wait_for("the easier workout is finished", has("done today: 1 set"))
+        print("OK: a workout can be made easier for a day")
         tap(wait_for("the Today tab is visible", lowest("Today")))
         wait_for("Today opens again", highest_is("Today"))
 

@@ -6,6 +6,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.thelab.core.data.Automation
+import java.time.ZonedDateTime
 
 /**
  * One tab of the app. The app shell only knows about this interface, so a feature can be built
@@ -45,6 +46,13 @@ interface LabFeature {
     /** What the feature shows on the shared Today screen. */
     @Composable
     fun TodayCard(navigator: Navigator)
+
+    /**
+     * What the owner could do [now] in this feature, for the one suggestion at the top of Today. Only things they planned
+     * or have done before, and never something that is already done today.
+     */
+    @Composable
+    fun nextSteps(navigator: Navigator, now: ZonedDateTime): NextSteps = NextSteps.NONE
 }
 
 /**

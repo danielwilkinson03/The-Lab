@@ -49,7 +49,7 @@ fun SettingsScreen(features: List<LabFeature>, navigator: Navigator) {
                     }
                 }
             }
-            for (part in listOf(WEEKLY_REVIEW_PART, PATTERNS_PART, ASK_CLAUDE_PART, SHORTCUTS_PART)) {
+            for (part in listOf(NEXT_PART, WEEKLY_REVIEW_PART, PATTERNS_PART, ASK_CLAUDE_PART, SHORTCUTS_PART)) {
                 LabSwitchRow(part.label, visibility.isShown(part.id), { visibility.setShown(part.id, it) }, description = part.description)
             }
         }
