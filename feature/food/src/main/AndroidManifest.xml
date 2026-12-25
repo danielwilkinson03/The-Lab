@@ -7,6 +7,10 @@
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
 
     <application>
+        <!-- Only the app's own alarm for a new week gets here. -->
+        <receiver
+            android:name=".targets.NewWeekReceiver"
+            android:exported="false" />
         <receiver
             android:name=".today.FoodWidget"
             android:exported="false"

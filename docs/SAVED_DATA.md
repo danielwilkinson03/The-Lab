@@ -22,7 +22,7 @@ store.watch { inForce(TARGETS, today)?.data }                     // a Flow that
 - A widget has no screen to update it. Redraw it on every `everySave` and at midnight, as `FoodWidgets` does.
 - Never save `WEIGHT_TREND_DAY` yourself. Every `edit` that touches a weigh-in, a restore included, brings the trend up to date in the same save (`Editor.finish`).
 - The same goes for `EXPENDITURE_DAY`, the calories burned: every `edit` that touches food, day marks, weigh-ins or goals brings it up to date.
-- Start a phase with `startPhase`, which saves the goal and its targets together. `checkTargets` gives the weekly update and saves nothing: the owner accepts it first.
+- Start a phase with `startPhase`, which saves the goal and its targets together. `checkTargets` gives the weekly update and saves nothing. `WeeklyTargets` in `feature/food` applies it by itself on the first day of the week, unless its `waits` says that it needs a yes.
 - Food planned ahead is a `PLANNED_FOOD`: a `FoodEntry` under another kind, so nothing that adds up what was eaten can count it. Logging one adds a `FOOD_ENTRY` and deletes the plan in the same save. Never save a `FOOD_ENTRY` for something that wasn't eaten yet.
 - For what to eat on a day, ask `dayTargets` (`DayTargets.kt`), never the saved targets themselves. It picks the training or rest day targets when there are any.
 - Anything the app changes by itself goes through `doItself` or `doWhenAsked`, never a plain `edit`. See `docs/AUTOMATIONS.md`.

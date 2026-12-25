@@ -77,8 +77,7 @@ class AutomaticScreenTest {
     fun choosesWhatMayHappen() {
         open()
         waitFor("Nothing yet.")
-        app.onNodeWithText("Ask me first").assertIsSelected()
-        app.onNodeWithText("Do it").assertDoesNotExist()
+        app.onNodeWithText("Do it").assertIsSelected()
         picture("automatic-empty")
         app.onNodeWithText("Off").performClick()
         app.waitUntil(10_000) { runBlocking { store.read { modeOf(WEEKLY_TARGETS) } } == AutoMode.OFF }

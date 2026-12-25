@@ -28,9 +28,11 @@ import com.thelab.core.data.DayStatus
 import com.thelab.core.data.FoodDay
 import com.thelab.core.data.Nutrient
 import com.thelab.core.data.Nutrients
+import com.thelab.core.data.PastChange
 import com.thelab.core.data.TargetCheck
 import com.thelab.core.data.checkTargets
 import com.thelab.core.data.preferences
+import com.thelab.core.data.updatedByItself
 import com.thelab.core.isShown
 import com.thelab.core.ui.LabBar
 import com.thelab.core.ui.LabCard
@@ -50,14 +52,24 @@ import com.thelab.food.targets.TargetsHome
 import com.thelab.food.targets.explained
 import java.time.LocalDate
 
-/** What is left to eat today, and the weekly target update once it is ready. */
+/** The weekly update, as far as the Today screen shows it: waiting for a yes, or just applied by itself. */
+private data class WeekUpdate(val waits: Boolean, val done: PastChange?)
+
+/** What is left to eat today, and the weekly target update when there is one. */
 @Composable
 fun FoodTodayCards(navigator: Navigator) {
     val targetsShown = isShown(TARGETS_PART)
     val today = rememberNow().toLocalDate()
     val (shown, failed) = watch("today-$today", {
         // Trouble with the estimates must not hide what was eaten.
-        dayFood(today) to (runCatching { checkTargets(today, preferences().weekStartsOn) }.getOrNull() is TargetCheck.Update)
+        dayFood(today) to runCatching {
+            val weekStartsOn = preferences().weekStartsOn
+            WeekUpdate(
+                waits = (checkTargets(today, weekStartsOn) as? TargetCheck.Update)?.waits != null,
+                // For two days. After that it is on the Targets page.
+                done = updatedByItself(today, weekStartsOn)?.takeIf { it.data.day >= today.minusDays(1) },
+            )
+        }.getOrNull()
     })
     LabCard(title = "Food", icon = R.drawable.ic_food, onClick = { navigator.open(FoodHome) }, wide = true) {
         if (failed) LabUnreadable()
@@ -77,7 +89,15 @@ fun FoodTodayCards(navigator: Navigator) {
             modifier = Modifier.padding(top = 8.dp),
         )
     }
-    if (targetsShown && shown?.second == true) {
+    val update = shown?.second?.takeIf { targetsShown } ?: return
+    if (update.done != null) {
+        LabCard(title = "Your targets were updated", onClick = { navigator.open(TargetsHome) }) {
+            Text(update.done.data.title, style = MaterialTheme.typography.bodyLarge)
+            LabHint(update.done.data.why)
+            LabHint("Tap to see them, or to undo it.")
+        }
+    }
+    if (update.waits) {
         LabCard(title = "This week's update is ready", onClick = { navigator.open(TargetsHome) }) {
             LabHint("See the new daily targets, and decide whether to use them.")
         }

@@ -1,5 +1,6 @@
 package com.thelab.food.targets
 
+import android.app.AlarmManager
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
@@ -54,8 +55,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.time.DayOfWeek
+import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 import kotlin.math.sin
 
@@ -73,11 +78,12 @@ class TargetsTest {
     private val bulkTargets = Targets(bulkDay, nutrientsFor(2_750_000, 160, 80), null, null)
 
     /** Five weeks of a bulk: about 2,850 kcal a day and a slow gain, with ups and downs on the scale. */
-    private fun fillWeeks(skipFood: (Int) -> Boolean = { false }) = runBlocking {
+    private fun fillWeeks(mode: AutoMode = AutoMode.ASK, targets: Targets = bulkTargets, skipFood: (Int) -> Boolean = { false }) = runBlocking {
         store.edit {
+            setMode(WEEKLY_TARGETS, mode)
             set(PREFERENCES, Preferences(WeightUnit.LB, WeekStart.MONDAY))
             addVersion(GOAL, bulk)
-            addVersion(TARGETS, bulkTargets)
+            addVersion(TARGETS, targets)
             for (n in 35 downTo 1) {
                 val day = today.minusDays(n.toLong())
                 val at = day.atTime(7, 0).atZone(ZoneId.systemDefault()).toOffsetDateTime()
@@ -182,6 +188,77 @@ class TargetsTest {
         picture("targets-burned-light")
     }
 
+    /** What the app does at the start, after each save and when a week begins. */
+    private fun look() = runBlocking { WeeklyTargets.update(RuntimeEnvironment.getApplication()) }
+
+    private fun changes() = runBlocking { store.read { automaticChanges(today, 5, WEEKLY_TARGETS) } }
+
+    @Test
+    fun theWeeklyUpdateAppliesByItselfAndCanBeUndone() {
+        fillWeeks(AutoMode.DO_IT)
+        look()
+        look()
+        val (old, new) = targets()
+        assertEquals("looking twice changes it once", 2, targets().size)
+        assertEquals(bulkTargets to today, old to new.effectiveFrom)
+        val change = changes().single()
+        assertTrue(change.data.byItself)
+        show()
+        waitFor("Updated by itself today.")
+        waitFor(change.data.title)
+        waitFor(change.data.why)
+        picture("targets-updated-by-itself")
+        assertTrue(change.data.why in askAbout(runBlocking { store.read { targetsPage(today) } }, today)!!)
+        compose.onNodeWithText("Undo").performScrollTo().performClick()
+        waitFor("Your targets were set this week.")
+        assertEquals(bulkTargets.copy(effectiveFrom = today), targets().last())
+        look()
+        assertEquals("what was undone stays undone", 3, targets().size)
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun updatedByItselfInDark() {
+        fillWeeks(AutoMode.DO_IT)
+        look()
+        show()
+        waitFor("Updated by itself today.")
+        picture("targets-updated-by-itself-dark")
+    }
+
+    @Test
+    fun aBigChangeWaitsForAYes() {
+        val high = Targets(bulkDay, nutrientsFor(3_800_000, 160, 80), null, null)
+        fillWeeks(AutoMode.DO_IT, high)
+        look()
+        assertEquals(listOf(high), targets())
+        show()
+        waitFor("This is a big change, so it waits for your OK.")
+        picture("targets-update-big")
+        compose.onNodeWithText("Use from today").performScrollTo().performClick()
+        waitFor("Your targets were set this week.")
+        assertTrue(!changes().single().data.byItself)
+    }
+
+    @Test
+    fun askAndOffAreNeverAppliedByThemselves() {
+        for (mode in listOf(AutoMode.ASK, AutoMode.OFF)) {
+            if (mode == AutoMode.ASK) fillWeeks(mode) else runBlocking { store.edit { setMode(WEEKLY_TARGETS, mode) } }
+            look()
+            assertEquals(listOf(bulkTargets), targets())
+        }
+    }
+
+    @Test
+    fun looksAgainWhenTheNextWeekBegins() {
+        fillWeeks(AutoMode.DO_IT)
+        look()
+        val alarm = shadowOf(RuntimeEnvironment.getApplication().getSystemService(AlarmManager::class.java)).nextScheduledAlarm!!
+        val next = Instant.ofEpochMilli(alarm.triggerAtMs).atZone(ZoneId.systemDefault())
+        assertEquals(DayOfWeek.MONDAY to LocalTime.MIDNIGHT, next.dayOfWeek to next.toLocalTime())
+        assertTrue(next.toLocalDate() > today && next.toLocalDate() <= today.plusDays(7))
+    }
+
     @Test
     fun noWeeklyUpdateWhenItIsOff() {
         fillWeeks()
@@ -276,7 +353,7 @@ class TargetsTest {
 
     @Test
     fun weeksWithTooLittleDataAreFlagged() {
-        fillWeeks(skipFood = { it in 2..4 })
+        fillWeeks { it in 2..4 }
         show()
         waitFor("There's too little logged to judge your targets")
         waitFor("food on 4 of 7 days, 7 weigh-ins")

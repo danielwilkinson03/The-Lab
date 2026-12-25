@@ -3,7 +3,7 @@
 
 Usage: week_check.py <app.apk> <folder for pictures>
 phone_check.py looks at each feature on an empty phone. This looks at what only shows with time and a full history:
-restoring a big backup, how fast screens open, midnight, targets that differ by day, a whole workout, the weekly
+restoring a big backup, how fast screens open, midnight, targets that differ by day and update themselves, a whole workout, the weekly
 review, automatic backups, and the app being closed right after a tap. At the end it compares every restored record with the phone's.
 This erases The Lab from that phone first, so it refuses real ones.
 """
@@ -398,7 +398,10 @@ def main(apk, folder):
     adb("shell", "am", "force-stop", PACKAGE)
     open_app()
     wait_for("Today opens", highest_is("Today"))
+    # The first update after the phase started. Nobody taps anything for it.
+    scroll_down_to("the weekly update was applied by itself", has("Daily calories from 2,829 kcal to"))
     picture("monday-today")
+    scroll_to("top")
     open_tab("Workouts", has("Full body"))
     picture("monday-workouts")
     tap(lowest("Today")(screen()))
@@ -414,7 +417,12 @@ def main(apk, folder):
     open_tab("Food", described("Day before"))
     tap(scroll_down_to("the targets card is visible", has("Bulk")))
     wait_for("the targets open", highest_is("Targets"))
+    scroll_down_to("the update can be undone", lowest("Undo"))
     picture("monday-targets")
+    tap(lowest("Undo")(screen()))
+    wait_for("the targets are back", has("Your targets were set this week."))
+    scroll_to("top")
+    print("OK: the targets update themselves once a week, and that can be undone")
 
     tap(wait_for("the back button is visible", described("Back")))
     wait_for("the Food tab is back", lowest("Add food"))
