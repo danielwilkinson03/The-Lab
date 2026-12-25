@@ -123,646 +123,6 @@
    "id": "made-up-version-006",
    "rev": 327,
    "data": {
-    "effective_from": "2031-03-20",
-    "habit_id": "made-up-shower",
-    "name": "Cold shower",
-    "weekdays": [
-     "monday",
-     "tuesday",
-     "wednesday",
-     "thursday",
-     "friday",
-     "saturday",
-     "sunday"
-    ],
-    "times_a_week": null,
-    "auto": null,
-    "paused": true,
-    "goal": null
-   }
-  },
-  {
-   "kind": "habit",
-   "id": "made-up-version-007",
-   "rev": 328,
-   "data": {
-    "effective_from": "2031-03-26",
-    "habit_id": "made-up-read",
-    "name": "Read 10 pages",
-    "weekdays": null,
-    "times_a_week": 3,
-    "auto": null,
-    "paused": false,
-    "goal": null
-   }
-  },
-  {
-   "kind": "habit",
-   "id": "made-up-version-008",
-   "rev": 329,
-   "data": {
-    "effective_from": "2031-04-03",
-    "habit_id": "made-up-prep",
-    "name": "Meal prep",
-    "weekdays": [
-     "sunday"
-    ],
-    "times_a_week": null,
-    "auto": null,
-    "paused": false,
-    "goal": null
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-stretch-2031-03-01",
-   "rev": 330,
-   "data": {
-    "day": "2031-03-01",
-    "habit_id": "made-up-stretch"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-stretch-2031-03-03",
-   "rev": 331,
-   "data": {
-    "day": "2031-03-03",
-    "habit_id": "made-up-stretch"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-read-2031-03-03",
-   "rev": 332,
-   "data": {
-    "day": "2031-03-03",
-    "habit_id": "made-up-read"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-read-2031-03-04",
-   "rev": 333,
-   "data": {
-    "day": "2031-03-04",
-    "habit_id": "made-up-read"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-stretch-2031-03-05",
-   "rev": 334,
-   "data": {
-    "day": "2031-03-05",
-    "habit_id": "made-up-stretch"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-read-2031-03-05",
-   "rev": 335,
-   "data": {
-    "day": "2031-03-05",
-    "habit_id": "made-up-read"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-shower-2031-03-05",
-   "rev": 336,
-   "data": {
-    "day": "2031-03-05",
-    "habit_id": "made-up-shower"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-stretch-2031-03-06",
-   "rev": 337,
-   "data": {
-    "day": "2031-03-06",
-    "habit_id": "made-up-stretch"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-read-2031-03-06",
-   "rev": 338,
-   "data": {
-    "day": "2031-03-06",
-    "habit_id": "made-up-read"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-shower-2031-03-06",
-   "rev": 339,
-   "data": {
-    "day": "2031-03-06",
-    "habit_id": "made-up-shower"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-stretch-2031-03-07",
-   "rev": 340,
-   "data": {
-    "day": "2031-03-07",
-    "habit_id": "made-up-stretch"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-stretch-2031-03-08",
-   "rev": 341,
-   "data": {
-    "day": "2031-03-08",
-    "habit_id": "made-up-stretch"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-read-2031-03-08",
-   "rev": 342,
-   "data": {
-    "day": "2031-03-08",
-    "habit_id": "made-up-read"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-shower-2031-03-08",
-   "rev": 343,
-   "data": {
-    "day": "2031-03-08",
-    "habit_id": "made-up-shower"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-stretch-2031-03-09",
-   "rev": 344,
-   "data": {
-    "day": "2031-03-09",
-    "habit_id": "made-up-stretch"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-read-2031-03-09",
-   "rev": 345,
-   "data": {
-    "day": "2031-03-09",
-    "habit_id": "made-up-read"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-shower-2031-03-09",
-   "rev": 346,
-   "data": {
-    "day": "2031-03-09",
-    "habit_id": "made-up-shower"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-stretch-2031-03-10",
-   "rev": 347,
-   "data": {
-    "day": "2031-03-10",
-    "habit_id": "made-up-stretch"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-shower-2031-03-10",
-   "rev": 348,
-   "data": {
-    "day": "2031-03-10",
-    "habit_id": "made-up-shower"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-stretch-2031-03-11",
-   "rev": 349,
-   "data": {
-    "day": "2031-03-11",
-    "habit_id": "made-up-stretch"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-shower-2031-03-11",
-   "rev": 350,
-   "data": {
-    "day": "2031-03-11",
-    "habit_id": "made-up-shower"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-stretch-2031-03-12",
-   "rev": 351,
-   "data": {
-    "day": "2031-03-12",
-    "habit_id": "made-up-stretch"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-read-2031-03-12",
-   "rev": 352,
-   "data": {
-    "day": "2031-03-12",
-    "habit_id": "made-up-read"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-shower-2031-03-12",
-   "rev": 353,
-   "data": {
-    "day": "2031-03-12",
-    "habit_id": "made-up-shower"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-stretch-2031-03-13",
-   "rev": 354,
-   "data": {
-    "day": "2031-03-13",
-    "habit_id": "made-up-stretch"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-read-2031-03-13",
-   "rev": 355,
-   "data": {
-    "day": "2031-03-13",
-    "habit_id": "made-up-read"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-stretch-2031-03-14",
-   "rev": 356,
-   "data": {
-    "day": "2031-03-14",
-    "habit_id": "made-up-stretch"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-read-2031-03-14",
-   "rev": 357,
-   "data": {
-    "day": "2031-03-14",
-    "habit_id": "made-up-read"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-stretch-2031-03-15",
-   "rev": 358,
-   "data": {
-    "day": "2031-03-15",
-    "habit_id": "made-up-stretch"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-shower-2031-03-15",
-   "rev": 359,
-   "data": {
-    "day": "2031-03-15",
-    "habit_id": "made-up-shower"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-stretch-2031-03-16",
-   "rev": 360,
-   "data": {
-    "day": "2031-03-16",
-    "habit_id": "made-up-stretch"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-stretch-2031-03-17",
-   "rev": 361,
-   "data": {
-    "day": "2031-03-17",
-    "habit_id": "made-up-stretch"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-read-2031-03-17",
-   "rev": 362,
-   "data": {
-    "day": "2031-03-17",
-    "habit_id": "made-up-read"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-shower-2031-03-17",
-   "rev": 363,
-   "data": {
-    "day": "2031-03-17",
-    "habit_id": "made-up-shower"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-read-2031-03-18",
-   "rev": 364,
-   "data": {
-    "day": "2031-03-18",
-    "habit_id": "made-up-read"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-stretch-2031-03-19",
-   "rev": 365,
-   "data": {
-    "day": "2031-03-19",
-    "habit_id": "made-up-stretch"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-shower-2031-03-19",
-   "rev": 366,
-   "data": {
-    "day": "2031-03-19",
-    "habit_id": "made-up-shower"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-stretch-2031-03-20",
-   "rev": 367,
-   "data": {
-    "day": "2031-03-20",
-    "habit_id": "made-up-stretch"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-read-2031-03-20",
-   "rev": 368,
-   "data": {
-    "day": "2031-03-20",
-    "habit_id": "made-up-read"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-stretch-2031-03-22",
-   "rev": 369,
-   "data": {
-    "day": "2031-03-22",
-    "habit_id": "made-up-stretch"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-stretch-2031-03-23",
-   "rev": 370,
-   "data": {
-    "day": "2031-03-23",
-    "habit_id": "made-up-stretch"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-stretch-2031-03-24",
-   "rev": 371,
-   "data": {
-    "day": "2031-03-24",
-    "habit_id": "made-up-stretch"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-read-2031-03-24",
-   "rev": 372,
-   "data": {
-    "day": "2031-03-24",
-    "habit_id": "made-up-read"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-stretch-2031-03-25",
-   "rev": 373,
-   "data": {
-    "day": "2031-03-25",
-    "habit_id": "made-up-stretch"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-read-2031-03-25",
-   "rev": 374,
-   "data": {
-    "day": "2031-03-25",
-    "habit_id": "made-up-read"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-stretch-2031-03-26",
-   "rev": 375,
-   "data": {
-    "day": "2031-03-26",
-    "habit_id": "made-up-stretch"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-read-2031-03-26",
-   "rev": 376,
-   "data": {
-    "day": "2031-03-26",
-    "habit_id": "made-up-read"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-stretch-2031-03-27",
-   "rev": 377,
-   "data": {
-    "day": "2031-03-27",
-    "habit_id": "made-up-stretch"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-read-2031-03-27",
-   "rev": 378,
-   "data": {
-    "day": "2031-03-27",
-    "habit_id": "made-up-read"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-stretch-2031-03-28",
-   "rev": 379,
-   "data": {
-    "day": "2031-03-28",
-    "habit_id": "made-up-stretch"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-stretch-2031-03-29",
-   "rev": 380,
-   "data": {
-    "day": "2031-03-29",
-    "habit_id": "made-up-stretch"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-read-2031-03-29",
-   "rev": 381,
-   "data": {
-    "day": "2031-03-29",
-    "habit_id": "made-up-read"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-read-2031-03-30",
-   "rev": 382,
-   "data": {
-    "day": "2031-03-30",
-    "habit_id": "made-up-read"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-stretch-2031-04-01",
-   "rev": 383,
-   "data": {
-    "day": "2031-04-01",
-    "habit_id": "made-up-stretch"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-stretch-2031-04-02",
-   "rev": 384,
-   "data": {
-    "day": "2031-04-02",
-    "habit_id": "made-up-stretch"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-read-2031-04-02",
-   "rev": 385,
-   "data": {
-    "day": "2031-04-02",
-    "habit_id": "made-up-read"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-stretch-2031-04-03",
-   "rev": 386,
-   "data": {
-    "day": "2031-04-03",
-    "habit_id": "made-up-stretch"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-read-2031-04-03",
-   "rev": 387,
-   "data": {
-    "day": "2031-04-03",
-    "habit_id": "made-up-read"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-stretch-2031-04-04",
-   "rev": 388,
-   "data": {
-    "day": "2031-04-04",
-    "habit_id": "made-up-stretch"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-stretch-2031-04-05",
-   "rev": 389,
-   "data": {
-    "day": "2031-04-05",
-    "habit_id": "made-up-stretch"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-read-2031-04-05",
-   "rev": 390,
-   "data": {
-    "day": "2031-04-05",
-    "habit_id": "made-up-read"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-stretch-2031-04-06",
-   "rev": 391,
-   "data": {
-    "day": "2031-04-06",
-    "habit_id": "made-up-stretch"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-read-2031-04-06",
-   "rev": 392,
-   "data": {
-    "day": "2031-04-06",
-    "habit_id": "made-up-read"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-shower-2031-03-29",
-   "rev": 393,
-   "data": {
-    "day": "2031-03-29",
-    "habit_id": "made-up-shower"
-   }
-  },
-  {
-   "kind": "habit_check",
-   "id": "made-up-prep-2031-04-01",
-   "rev": 394,
-   "data": {
-    "day": "2031-04-01",
-    "habit_id": "made-up-prep"
-   }
-  },
-  {
-   "kind": "habit",
-   "id": "made-up-version-074",
-   "rev": 395,
-   "data": {
     "effective_from": "2031-03-17",
     "habit_id": "made-up-water",
     "name": "Drink water",
@@ -783,8 +143,31 @@
   },
   {
    "kind": "habit",
-   "id": "made-up-version-075",
-   "rev": 396,
+   "id": "made-up-version-007",
+   "rev": 328,
+   "data": {
+    "effective_from": "2031-03-20",
+    "habit_id": "made-up-shower",
+    "name": "Cold shower",
+    "weekdays": [
+     "monday",
+     "tuesday",
+     "wednesday",
+     "thursday",
+     "friday",
+     "saturday",
+     "sunday"
+    ],
+    "times_a_week": null,
+    "auto": null,
+    "paused": true,
+    "goal": null
+   }
+  },
+  {
+   "kind": "habit",
+   "id": "made-up-version-008",
+   "rev": 329,
    "data": {
     "effective_from": "2031-03-20",
     "habit_id": "made-up-water",
@@ -810,8 +193,23 @@
   },
   {
    "kind": "habit",
-   "id": "made-up-version-076",
-   "rev": 397,
+   "id": "made-up-version-009",
+   "rev": 330,
+   "data": {
+    "effective_from": "2031-03-26",
+    "habit_id": "made-up-read",
+    "name": "Read 10 pages",
+    "weekdays": null,
+    "times_a_week": 3,
+    "auto": null,
+    "paused": false,
+    "goal": null
+   }
+  },
+  {
+   "kind": "habit",
+   "id": "made-up-version-010",
+   "rev": 331,
    "data": {
     "effective_from": "2031-03-31",
     "habit_id": "made-up-water",
@@ -833,6 +231,608 @@
      "unit": "glasses",
      "step": 1
     }
+   }
+  },
+  {
+   "kind": "habit",
+   "id": "made-up-version-011",
+   "rev": 332,
+   "data": {
+    "effective_from": "2031-04-03",
+    "habit_id": "made-up-prep",
+    "name": "Meal prep",
+    "weekdays": [
+     "sunday"
+    ],
+    "times_a_week": null,
+    "auto": null,
+    "paused": false,
+    "goal": null
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-stretch-2031-03-01",
+   "rev": 333,
+   "data": {
+    "day": "2031-03-01",
+    "habit_id": "made-up-stretch"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-stretch-2031-03-03",
+   "rev": 334,
+   "data": {
+    "day": "2031-03-03",
+    "habit_id": "made-up-stretch"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-read-2031-03-03",
+   "rev": 335,
+   "data": {
+    "day": "2031-03-03",
+    "habit_id": "made-up-read"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-read-2031-03-04",
+   "rev": 336,
+   "data": {
+    "day": "2031-03-04",
+    "habit_id": "made-up-read"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-stretch-2031-03-05",
+   "rev": 337,
+   "data": {
+    "day": "2031-03-05",
+    "habit_id": "made-up-stretch"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-read-2031-03-05",
+   "rev": 338,
+   "data": {
+    "day": "2031-03-05",
+    "habit_id": "made-up-read"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-shower-2031-03-05",
+   "rev": 339,
+   "data": {
+    "day": "2031-03-05",
+    "habit_id": "made-up-shower"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-stretch-2031-03-06",
+   "rev": 340,
+   "data": {
+    "day": "2031-03-06",
+    "habit_id": "made-up-stretch"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-read-2031-03-06",
+   "rev": 341,
+   "data": {
+    "day": "2031-03-06",
+    "habit_id": "made-up-read"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-shower-2031-03-06",
+   "rev": 342,
+   "data": {
+    "day": "2031-03-06",
+    "habit_id": "made-up-shower"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-stretch-2031-03-07",
+   "rev": 343,
+   "data": {
+    "day": "2031-03-07",
+    "habit_id": "made-up-stretch"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-stretch-2031-03-08",
+   "rev": 344,
+   "data": {
+    "day": "2031-03-08",
+    "habit_id": "made-up-stretch"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-read-2031-03-08",
+   "rev": 345,
+   "data": {
+    "day": "2031-03-08",
+    "habit_id": "made-up-read"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-shower-2031-03-08",
+   "rev": 346,
+   "data": {
+    "day": "2031-03-08",
+    "habit_id": "made-up-shower"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-stretch-2031-03-09",
+   "rev": 347,
+   "data": {
+    "day": "2031-03-09",
+    "habit_id": "made-up-stretch"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-read-2031-03-09",
+   "rev": 348,
+   "data": {
+    "day": "2031-03-09",
+    "habit_id": "made-up-read"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-shower-2031-03-09",
+   "rev": 349,
+   "data": {
+    "day": "2031-03-09",
+    "habit_id": "made-up-shower"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-stretch-2031-03-10",
+   "rev": 350,
+   "data": {
+    "day": "2031-03-10",
+    "habit_id": "made-up-stretch"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-shower-2031-03-10",
+   "rev": 351,
+   "data": {
+    "day": "2031-03-10",
+    "habit_id": "made-up-shower"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-stretch-2031-03-11",
+   "rev": 352,
+   "data": {
+    "day": "2031-03-11",
+    "habit_id": "made-up-stretch"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-shower-2031-03-11",
+   "rev": 353,
+   "data": {
+    "day": "2031-03-11",
+    "habit_id": "made-up-shower"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-stretch-2031-03-12",
+   "rev": 354,
+   "data": {
+    "day": "2031-03-12",
+    "habit_id": "made-up-stretch"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-read-2031-03-12",
+   "rev": 355,
+   "data": {
+    "day": "2031-03-12",
+    "habit_id": "made-up-read"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-shower-2031-03-12",
+   "rev": 356,
+   "data": {
+    "day": "2031-03-12",
+    "habit_id": "made-up-shower"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-stretch-2031-03-13",
+   "rev": 357,
+   "data": {
+    "day": "2031-03-13",
+    "habit_id": "made-up-stretch"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-read-2031-03-13",
+   "rev": 358,
+   "data": {
+    "day": "2031-03-13",
+    "habit_id": "made-up-read"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-stretch-2031-03-14",
+   "rev": 359,
+   "data": {
+    "day": "2031-03-14",
+    "habit_id": "made-up-stretch"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-read-2031-03-14",
+   "rev": 360,
+   "data": {
+    "day": "2031-03-14",
+    "habit_id": "made-up-read"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-stretch-2031-03-15",
+   "rev": 361,
+   "data": {
+    "day": "2031-03-15",
+    "habit_id": "made-up-stretch"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-shower-2031-03-15",
+   "rev": 362,
+   "data": {
+    "day": "2031-03-15",
+    "habit_id": "made-up-shower"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-stretch-2031-03-16",
+   "rev": 363,
+   "data": {
+    "day": "2031-03-16",
+    "habit_id": "made-up-stretch"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-stretch-2031-03-17",
+   "rev": 364,
+   "data": {
+    "day": "2031-03-17",
+    "habit_id": "made-up-stretch"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-read-2031-03-17",
+   "rev": 365,
+   "data": {
+    "day": "2031-03-17",
+    "habit_id": "made-up-read"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-shower-2031-03-17",
+   "rev": 366,
+   "data": {
+    "day": "2031-03-17",
+    "habit_id": "made-up-shower"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-read-2031-03-18",
+   "rev": 367,
+   "data": {
+    "day": "2031-03-18",
+    "habit_id": "made-up-read"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-stretch-2031-03-19",
+   "rev": 368,
+   "data": {
+    "day": "2031-03-19",
+    "habit_id": "made-up-stretch"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-shower-2031-03-19",
+   "rev": 369,
+   "data": {
+    "day": "2031-03-19",
+    "habit_id": "made-up-shower"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-stretch-2031-03-20",
+   "rev": 370,
+   "data": {
+    "day": "2031-03-20",
+    "habit_id": "made-up-stretch"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-read-2031-03-20",
+   "rev": 371,
+   "data": {
+    "day": "2031-03-20",
+    "habit_id": "made-up-read"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-stretch-2031-03-22",
+   "rev": 372,
+   "data": {
+    "day": "2031-03-22",
+    "habit_id": "made-up-stretch"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-stretch-2031-03-23",
+   "rev": 373,
+   "data": {
+    "day": "2031-03-23",
+    "habit_id": "made-up-stretch"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-stretch-2031-03-24",
+   "rev": 374,
+   "data": {
+    "day": "2031-03-24",
+    "habit_id": "made-up-stretch"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-read-2031-03-24",
+   "rev": 375,
+   "data": {
+    "day": "2031-03-24",
+    "habit_id": "made-up-read"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-stretch-2031-03-25",
+   "rev": 376,
+   "data": {
+    "day": "2031-03-25",
+    "habit_id": "made-up-stretch"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-read-2031-03-25",
+   "rev": 377,
+   "data": {
+    "day": "2031-03-25",
+    "habit_id": "made-up-read"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-stretch-2031-03-26",
+   "rev": 378,
+   "data": {
+    "day": "2031-03-26",
+    "habit_id": "made-up-stretch"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-read-2031-03-26",
+   "rev": 379,
+   "data": {
+    "day": "2031-03-26",
+    "habit_id": "made-up-read"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-stretch-2031-03-27",
+   "rev": 380,
+   "data": {
+    "day": "2031-03-27",
+    "habit_id": "made-up-stretch"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-read-2031-03-27",
+   "rev": 381,
+   "data": {
+    "day": "2031-03-27",
+    "habit_id": "made-up-read"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-stretch-2031-03-28",
+   "rev": 382,
+   "data": {
+    "day": "2031-03-28",
+    "habit_id": "made-up-stretch"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-stretch-2031-03-29",
+   "rev": 383,
+   "data": {
+    "day": "2031-03-29",
+    "habit_id": "made-up-stretch"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-read-2031-03-29",
+   "rev": 384,
+   "data": {
+    "day": "2031-03-29",
+    "habit_id": "made-up-read"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-read-2031-03-30",
+   "rev": 385,
+   "data": {
+    "day": "2031-03-30",
+    "habit_id": "made-up-read"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-stretch-2031-04-01",
+   "rev": 386,
+   "data": {
+    "day": "2031-04-01",
+    "habit_id": "made-up-stretch"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-stretch-2031-04-02",
+   "rev": 387,
+   "data": {
+    "day": "2031-04-02",
+    "habit_id": "made-up-stretch"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-read-2031-04-02",
+   "rev": 388,
+   "data": {
+    "day": "2031-04-02",
+    "habit_id": "made-up-read"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-stretch-2031-04-03",
+   "rev": 389,
+   "data": {
+    "day": "2031-04-03",
+    "habit_id": "made-up-stretch"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-read-2031-04-03",
+   "rev": 390,
+   "data": {
+    "day": "2031-04-03",
+    "habit_id": "made-up-read"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-stretch-2031-04-04",
+   "rev": 391,
+   "data": {
+    "day": "2031-04-04",
+    "habit_id": "made-up-stretch"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-stretch-2031-04-05",
+   "rev": 392,
+   "data": {
+    "day": "2031-04-05",
+    "habit_id": "made-up-stretch"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-read-2031-04-05",
+   "rev": 393,
+   "data": {
+    "day": "2031-04-05",
+    "habit_id": "made-up-read"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-stretch-2031-04-06",
+   "rev": 394,
+   "data": {
+    "day": "2031-04-06",
+    "habit_id": "made-up-stretch"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-read-2031-04-06",
+   "rev": 395,
+   "data": {
+    "day": "2031-04-06",
+    "habit_id": "made-up-read"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-shower-2031-03-29",
+   "rev": 396,
+   "data": {
+    "day": "2031-03-29",
+    "habit_id": "made-up-shower"
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-prep-2031-04-01",
+   "rev": 397,
+   "data": {
+    "day": "2031-04-01",
+    "habit_id": "made-up-prep"
    }
   },
   {
@@ -1288,7 +1288,7 @@
    },
    {
     "id": "made-up-read",
-    "version": 328,
+    "version": 330,
     "name": "Read 10 pages",
     "since": "2031-03-03",
     "effective_from": "2031-03-26",
@@ -1357,7 +1357,7 @@
    },
    {
     "id": "made-up-shower",
-    "version": 327,
+    "version": 328,
     "name": "Cold shower",
     "since": "2031-03-05",
     "effective_from": "2031-03-20",
@@ -1561,43 +1561,8 @@
     ]
    },
    {
-    "id": "made-up-prep",
-    "version": 329,
-    "name": "Meal prep",
-    "since": "2031-04-03",
-    "effective_from": "2031-04-03",
-    "weekdays": [
-     "sunday"
-    ],
-    "times_a_week": null,
-    "auto": null,
-    "paused": false,
-    "goal": null,
-    "needs_target": false,
-    "weeks": [
-     {
-      "from": "2031-03-30",
-      "days": "--e----",
-      "done": 0,
-      "planned": 0,
-      "extra": 1,
-      "strength": 13,
-      "amounts": null
-     },
-     {
-      "from": "2031-04-06",
-      "days": "-",
-      "done": 0,
-      "planned": 0,
-      "extra": 0,
-      "strength": 13,
-      "amounts": null
-     }
-    ]
-   },
-   {
     "id": "made-up-water",
-    "version": 397,
+    "version": 331,
     "name": "Drink water",
     "since": "2031-03-17",
     "effective_from": "2031-03-31",
@@ -1681,6 +1646,41 @@
       "amounts": [
        7
       ]
+     }
+    ]
+   },
+   {
+    "id": "made-up-prep",
+    "version": 332,
+    "name": "Meal prep",
+    "since": "2031-04-03",
+    "effective_from": "2031-04-03",
+    "weekdays": [
+     "sunday"
+    ],
+    "times_a_week": null,
+    "auto": null,
+    "paused": false,
+    "goal": null,
+    "needs_target": false,
+    "weeks": [
+     {
+      "from": "2031-03-30",
+      "days": "--e----",
+      "done": 0,
+      "planned": 0,
+      "extra": 1,
+      "strength": 13,
+      "amounts": null
+     },
+     {
+      "from": "2031-04-06",
+      "days": "-",
+      "done": 0,
+      "planned": 0,
+      "extra": 0,
+      "strength": 13,
+      "amounts": null
      }
     ]
    }

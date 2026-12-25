@@ -196,18 +196,6 @@
       "done_that_week": 1
      },
      {
-      "name": "Meal prep",
-      "schedule": {
-       "weekdays": [
-        "sunday"
-       ],
-       "times_a_week": null
-      },
-      "strength": 13,
-      "done_that_day": false,
-      "done_that_week": 0
-     },
-     {
       "name": "Drink water",
       "daily_goal": {
        "amount": 8,
@@ -228,6 +216,18 @@
        "times_a_week": null
       },
       "strength": 23,
+      "done_that_day": false,
+      "done_that_week": 0
+     },
+     {
+      "name": "Meal prep",
+      "schedule": {
+       "weekdays": [
+        "sunday"
+       ],
+       "times_a_week": null
+      },
+      "strength": 13,
       "done_that_day": false,
       "done_that_week": 0
      }
@@ -4511,7 +4511,7 @@
     },
     {
      "id": "made-up-read",
-     "version": 328,
+     "version": 330,
      "name": "Read 10 pages",
      "schedule": {
       "weekdays": null,
@@ -4580,7 +4580,7 @@
     },
     {
      "id": "made-up-shower",
-     "version": 327,
+     "version": 328,
      "name": "Cold shower",
      "schedule": {
       "weekdays": [
@@ -4809,46 +4809,8 @@
      ]
     },
     {
-     "id": "made-up-prep",
-     "version": 329,
-     "name": "Meal prep",
-     "schedule": {
-      "weekdays": [
-       "sunday"
-      ],
-      "times_a_week": null
-     },
-     "ticks_itself_by": null,
-     "paused": false,
-     "since": "2031-04-03",
-     "schedule_since": "2031-04-03",
-     "strength": 13,
-     "weeks": [
-      {
-       "week_of": "2031-03-30",
-       "done": 0,
-       "planned": 0,
-       "extra": 1,
-       "strength": 13,
-       "done_on": [
-        "2031-04-01"
-       ],
-       "missed_on": []
-      },
-      {
-       "week_of": "2031-04-06",
-       "done": 0,
-       "planned": 0,
-       "extra": 0,
-       "strength": 13,
-       "done_on": [],
-       "missed_on": []
-      }
-     ]
-    },
-    {
      "id": "made-up-water",
-     "version": 397,
+     "version": 331,
      "name": "Drink water",
      "schedule": {
       "weekdays": [
@@ -4964,6 +4926,44 @@
        "amounts_by_day": [
         7
        ]
+      }
+     ]
+    },
+    {
+     "id": "made-up-prep",
+     "version": 332,
+     "name": "Meal prep",
+     "schedule": {
+      "weekdays": [
+       "sunday"
+      ],
+      "times_a_week": null
+     },
+     "ticks_itself_by": null,
+     "paused": false,
+     "since": "2031-04-03",
+     "schedule_since": "2031-04-03",
+     "strength": 13,
+     "weeks": [
+      {
+       "week_of": "2031-03-30",
+       "done": 0,
+       "planned": 0,
+       "extra": 1,
+       "strength": 13,
+       "done_on": [
+        "2031-04-01"
+       ],
+       "missed_on": []
+      },
+      {
+       "week_of": "2031-04-06",
+       "done": 0,
+       "planned": 0,
+       "extra": 0,
+       "strength": 13,
+       "done_on": [],
+       "missed_on": []
       }
      ]
     }

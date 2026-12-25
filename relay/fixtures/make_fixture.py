@@ -618,8 +618,12 @@ habit("made-up-read", "Read 10 pages", "2031-03-03", times=4)
 habit("made-up-shower", "Cold shower", "2031-03-05", EVERY_DAY)
 habit("made-up-protein", "Hit protein", "2031-03-10", EVERY_DAY, auto="protein")
 habit("made-up-log", "Log food", "2031-03-13", times=6, auto="food_logged")
+# One that began with a single tick, then counted glasses, then asked for more of them.
+habit("made-up-water", "Drink water", "2031-03-17", EVERY_DAY)
 habit("made-up-shower", "Cold shower", "2031-03-20", EVERY_DAY, paused=True)
+habit("made-up-water", "Drink water", "2031-03-20", EVERY_DAY, goal={"amount": 6, "unit": "glasses", "step": 1})
 habit("made-up-read", "Read 10 pages", "2031-03-26", times=3)
+habit("made-up-water", "Drink water", "2031-03-31", EVERY_DAY, goal={"amount": 8, "unit": "glasses", "step": 1})
 habit("made-up-prep", "Meal prep", "2031-04-03", ["sunday"])
 for key in days_in("2031-03-01", str(TODAY)):
     if dice.random() < 0.8:
@@ -630,10 +634,6 @@ for key in days_in("2031-03-01", str(TODAY)):
         tick("made-up-shower", key)
 tick("made-up-shower", "2031-03-29")  # once during the pause
 tick("made-up-prep", "2031-04-01")  # from before it was made
-# One that began with a single tick, then counted glasses, then asked for more of them.
-habit("made-up-water", "Drink water", "2031-03-17", EVERY_DAY)
-habit("made-up-water", "Drink water", "2031-03-20", EVERY_DAY, goal={"amount": 6, "unit": "glasses", "step": 1})
-habit("made-up-water", "Drink water", "2031-03-31", EVERY_DAY, goal={"amount": 8, "unit": "glasses", "step": 1})
 tick("made-up-water", "2031-03-18")
 for n, key in enumerate(days_in("2031-03-20", str(TODAY))):
     if n % 5 != 4:
