@@ -333,7 +333,7 @@ def main(apk, folder):
         tap(wait_for("a time can be picked", lowest("OK")))
         # A no must not stop the habit from being saved. habit_outside_steps says yes later.
         tap(wait_for("Android asks about notifications", lambda found: next((i for i in found if i[0].startswith("Don") and "allow" in i[0]), None)))
-        wait_for("the form says that notifications are off", lowest("Allow notifications"))
+        scroll_down_to("the form says that notifications are off", lowest("Allow notifications"))
         save_picture(pictures / "phone-habit-reminder.png")
         tap(wait_for("the second habit can be saved", lowest("Save")))
         wait_for("the Habits page says that reminders can't show", has("Your reminders can't show"))
