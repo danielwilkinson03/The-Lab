@@ -30,6 +30,7 @@ import com.thelab.core.data.DayStatus
 import com.thelab.core.data.EarlierProposal
 import com.thelab.core.data.FoodDay
 import com.thelab.core.data.FoodEntry
+import com.thelab.core.data.Goal
 import com.thelab.core.data.Habit
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.Nutrient
@@ -39,21 +40,32 @@ import com.thelab.core.data.ProposalSubject
 import com.thelab.core.data.ProposedChange
 import com.thelab.core.data.Reader
 import com.thelab.core.data.WaitingProposal
+import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.approve
 import com.thelab.core.data.earlierProposals
+import com.thelab.core.data.preferences
 import com.thelab.core.data.reject
+import com.thelab.core.data.shown
 import com.thelab.core.data.waitingProposals
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.food.custom.RecipePreview
+import com.thelab.food.targets.label
+import com.thelab.food.targets.paceText
+import com.thelab.habits.dailyText
 import com.thelab.habits.label
 import com.thelab.habits.scheduleText
 import com.thelab.workouts.library.ExerciseLibrary
+import com.thelab.workouts.program.FollowPreviewText
 import com.thelab.workouts.program.ProgramPreview
 import com.thelab.workouts.program.ProgramPreviewText
+import com.thelab.workouts.program.SettingsPreviewText
+import com.thelab.workouts.program.WorkoutPreview
+import com.thelab.workouts.program.WorkoutPreviewText
 import com.thelab.workouts.program.programPreview
+import com.thelab.workouts.program.workoutPreview
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
@@ -100,7 +112,7 @@ fun ProposalsScreen(onBack: () -> Unit, now: () -> OffsetDateTime = OffsetDateTi
                     LabHint("When you agree on a change in a chat with Claude, it shows up here.")
                 }
                 inbox.waiting.forEach {
-                    key(it.id) { WaitingCard(it, inbox.programs[it.id], enabled = !model.busy, onApprove = { model.approve(it) }, onReject = { model.reject(it) }) }
+                    key(it.id) { WaitingCard(it, inbox, enabled = !model.busy, onApprove = { model.approve(it) }, onReject = { model.reject(it) }) }
                 }
                 if (inbox.earlier.isNotEmpty()) EarlierCard(inbox.earlier)
             }
@@ -109,7 +121,7 @@ fun ProposalsScreen(onBack: () -> Unit, now: () -> OffsetDateTime = OffsetDateTi
 }
 
 @Composable
-private fun WaitingCard(proposal: WaitingProposal, program: ProgramPreview?, enabled: Boolean, onApprove: () -> Unit, onReject: () -> Unit) {
+private fun WaitingCard(proposal: WaitingProposal, inbox: Inbox.Ready, enabled: Boolean, onApprove: () -> Unit, onReject: () -> Unit) {
     val change = proposal.change
     LabCard(title = title(change)) {
         when (change) {
@@ -120,12 +132,20 @@ private fun WaitingCard(proposal: WaitingProposal, program: ProgramPreview?, ena
             }
             is ProposedChange.SetTargets -> NewTargets(change)
             is ProposedChange.SetHabit -> ChangedHabit(change.habit, change.now)
-            is ProposedChange.SetProgram -> program?.let { ProgramPreviewText(it) }
+            is ProposedChange.SetProgram -> inbox.programs[proposal.id]?.let { ProgramPreviewText(it) }
+            is ProposedChange.PlanWorkout -> inbox.workouts[proposal.id]?.let { WorkoutPreviewText(it) }
+            is ProposedChange.Follow -> FollowPreviewText(change)
+            is ProposedChange.SetExercises -> SettingsPreviewText(change, inbox.unit)
+            is ProposedChange.StartPhase -> NewPhase(change, inbox.unit)
             is ProposedChange.OutOfDate -> LabHint(
                 when (change.what) {
                     ProposalSubject.HABIT -> "This no longer fits, because your habits changed after Claude suggested it."
                     ProposalSubject.TARGETS -> "This no longer fits, because your targets changed after Claude suggested it."
                     ProposalSubject.PROGRAM -> "This no longer fits, because the program changed after Claude suggested it."
+                    ProposalSubject.WORKOUT -> "This no longer fits, because its day is over, or the workout it replaces was changed or started."
+                    ProposalSubject.FOLLOW -> "This no longer fits, because you follow another program now, or this one is gone."
+                    ProposalSubject.EXERCISES -> "This no longer fits, because the settings of these exercises changed after Claude suggested it."
+                    ProposalSubject.PHASE -> "This no longer fits, because your goal changed after Claude suggested it."
                     ProposalSubject.FOOD, ProposalSubject.RECIPE -> "This version of the app can't use it."
                 } + " Ask Claude again if you still want it.",
             )
@@ -148,6 +168,10 @@ private fun title(change: ProposedChange) = when (change) {
     is ProposedChange.SetTargets -> "New daily targets"
     is ProposedChange.SetHabit -> if (change.now == null) "New habit" else "Change a habit"
     is ProposedChange.SetProgram -> if (change.now == null) "New program" else "Change a program"
+    is ProposedChange.PlanWorkout -> if (change.now == null) "A workout for one day" else "Change a planned workout"
+    is ProposedChange.Follow -> if (change.program == null) "Stop following a program" else "Follow another program"
+    is ProposedChange.SetExercises -> "Change exercise settings"
+    is ProposedChange.StartPhase -> "Start a new phase"
     is ProposedChange.OutOfDate -> "Out of date"
 }
 
@@ -171,6 +195,17 @@ private fun Food(entry: FoodEntry, dayNow: FoodDay) {
             before = if (dayNow.entries == 0) "nothing logged" else amount(Nutrient.ENERGY, before, missing = "unknown"),
         )
     }
+}
+
+@Composable
+private fun NewPhase(change: ProposedChange.StartPhase, unit: WeightUnit) {
+    val (new, now) = change.goal to change.now
+    fun Goal.goalWeight() = goalWeightG?.let { "${unit.shown(it).stripTrailingZeros().toPlainString()} ${unit.name.lowercase()}" } ?: "none"
+    Line("Phase", new.phase.label, now?.phase?.label ?: "none")
+    Line("Pace", new.paceText(unit), now?.paceText(unit) ?: "none")
+    if (new.goalWeightG != null || now?.goalWeightG != null) Line("Goal weight", new.goalWeight(), now?.goalWeight() ?: "none")
+    change.planned?.let { LabHint("The ${it.phase.label.lowercase()} phase you planned for ${it.effectiveFrom.format(DAY)} still takes over then.") }
+    NewTargets(change.targets)
 }
 
 @Composable
@@ -205,8 +240,11 @@ private fun ChangedHabit(new: Habit, now: Habit?) {
     if (now != null && now.name != new.name) Line("Name", new.name, now.name)
     Line("When", new.scheduleText, now?.scheduleText)
     Line("Ticks itself by", new.tickText, now?.tickText)
+    if (new.goal != null || now?.goal != null) Line("Done at", new.goalText, now?.goalText)
     if (now != null && now.paused != new.paused) Line("Paused", if (new.paused) "yes" else "no", if (now.paused) "yes" else "no")
 }
+
+private val Habit.goalText get() = goal?.let { "${it.dailyText}, ${it.step} for each tap" } ?: "one tick"
 
 private val Habit.tickText get() = auto?.label ?: "nothing, you tick it"
 
@@ -232,7 +270,11 @@ private fun Line(label: String, value: String, before: String? = null) {
 private fun EarlierCard(earlier: List<EarlierProposal>) = LabCard(title = "Earlier") {
     earlier.forEach {
         Column(modifier = Modifier.padding(vertical = 4.dp).semantics(mergeDescendants = true) {}) {
-            Text(it.name ?: "New daily targets")
+            Text(it.name ?: when (it.subject) {
+                ProposalSubject.PHASE -> "New phase"
+                ProposalSubject.FOLLOW -> "Another program to follow"
+                else -> "New daily targets"
+            })
             val answer = when (it.status) {
                 Proposal.Status.APPROVED -> "Approved"
                 Proposal.Status.REJECTED -> "Rejected"
@@ -272,8 +314,17 @@ private sealed interface Inbox {
     data object Loading : Inbox
     data object Unreadable : Inbox
 
-    /** @property programs what a suggested program would change, by the id of its suggestion. */
-    data class Ready(val waiting: List<WaitingProposal>, val earlier: List<EarlierProposal>, val programs: Map<String, ProgramPreview>) : Inbox
+    /**
+     * @property programs what a suggested program would change, by the id of its suggestion.
+     * @property workouts the same for a workout for one day.
+     */
+    data class Ready(
+        val waiting: List<WaitingProposal>,
+        val earlier: List<EarlierProposal>,
+        val programs: Map<String, ProgramPreview>,
+        val workouts: Map<String, WorkoutPreview>,
+        val unit: WeightUnit,
+    ) : Inbox
 }
 
 @Composable
@@ -301,7 +352,10 @@ private class ProposalsModel(private val store: LabStore, private val library: (
         val programs = waiting.mapNotNull { (id, _, _, change) ->
             (change as? ProposedChange.SetProgram)?.let { id to programPreview(library(), it, at.toLocalDate()) }
         }
-        return Inbox.Ready(waiting, earlierProposals(at, limit = 20), programs.toMap())
+        val workouts = waiting.mapNotNull { (id, _, _, change) ->
+            (change as? ProposedChange.PlanWorkout)?.let { id to workoutPreview(library(), it, at.toLocalDate()) }
+        }
+        return Inbox.Ready(waiting, earlierProposals(at, limit = 20), programs.toMap(), workouts.toMap(), preferences().weightUnit)
     }
 
     fun approve(proposal: WaitingProposal) = run {
@@ -312,6 +366,10 @@ private class ProposalsModel(private val store: LabStore, private val library: (
             change is ProposedChange.AddRecipe -> "Added to your recipes. Find it in the Food tab when you add food."
             change is ProposedChange.SetHabit -> if (change.now == null) "Added to your habits." else "Your habit was changed."
             change is ProposedChange.SetProgram -> if (change.now == null) "Added to your programs." else "Your program was changed."
+            change is ProposedChange.PlanWorkout -> "Planned. Find it in the Workouts tab on its day, or under Do something else before that."
+            change is ProposedChange.Follow -> if (change.program == null) "You're not following a program now." else "You're following ${change.program?.name} now."
+            change is ProposedChange.SetExercises -> "The settings were changed."
+            change is ProposedChange.StartPhase -> "Your new phase and its targets start today."
             else -> "Your new targets start today."
         }
     }

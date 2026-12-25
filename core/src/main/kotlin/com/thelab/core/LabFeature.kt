@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.thelab.core.data.Automation
 
 /**
  * One tab of the app. The app shell only knows about this interface, so a feature can be built
@@ -31,6 +32,9 @@ interface LabFeature {
 
     /** What holding the app's icon offers. The launcher shows about four in all, so list only what is used most. */
     val shortcuts: List<AppShortcut> get() = emptyList()
+
+    /** What the feature does by itself. Each one gets a choice on the page for everything automatic, also while the feature is hidden. */
+    val automations: List<Automation> get() = emptyList()
 
     /** Registers every screen of the feature, [home] included, with `entry<Key> { ... }`. */
     fun EntryProviderScope<NavKey>.screens(navigator: Navigator)

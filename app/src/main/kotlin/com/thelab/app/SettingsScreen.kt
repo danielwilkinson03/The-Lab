@@ -53,6 +53,9 @@ fun SettingsScreen(features: List<LabFeature>, navigator: Navigator) {
                 LabSwitchRow(part.label, visibility.isShown(part.id), { visibility.setShown(part.id, it) }, description = part.description)
             }
         }
+        LabCard(title = "Automatic changes", onClick = { navigator.open(Automatic) }) {
+            LabHint("Choose what the app may change by itself, and undo what it changed.")
+        }
         UnitsCard()
         LabCard(title = "Claude connection", onClick = { navigator.open(ClaudeConnection) }) {
             LabHint("Let Claude read your numbers, and choose which ones.")
