@@ -478,7 +478,8 @@ def main(apk, folder):
         for key in ["5", "0", "Log"]:
             tap(wait_for(f"the {key} key is visible", described(key)))
         ScreenReader.never_still = True
-        wait_for("the set is logged", lowest("1 of 3 sets done"))
+        # The count of sets is at the top, which may have scrolled away to show the next set.
+        wait_for("the set is logged", has(", set 2"))
         save_picture(pictures / "phone-workout.png")
         ScreenReader.never_still = False
         print("OK: a set can be logged in a workout")
@@ -668,7 +669,7 @@ def main(apk, folder):
         wait_for("the workout is an easier one", has("Easier today"))
         save_picture(pictures / "phone-easier-workout.png")
         tap(wait_for("a set can be logged", starts("Log ")))
-        wait_for("the set is logged", has("1 of 2 sets done"))
+        wait_for("the set is logged", has(", set 2"))
         tap(scroll_down_to("the easier workout can be finished", lowest("Finish workout")))
         ScreenReader.never_still = False
         tap(wait_for("the finish page opens", lowest("Finish")))
