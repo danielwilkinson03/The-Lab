@@ -1,7 +1,8 @@
 <ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/widget_track">
     <item>
-        <shape android:shape="oval">
+        <shape>
             <solid android:color="@color/widget_calories" />
+            <corners android:radius="4dp" />
         </shape>
     </item>
 </ripple>
