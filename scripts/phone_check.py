@@ -4,10 +4,13 @@
 Usage: phone_check.py <app.apk> <folder for pictures>
 Needs `adb` and one running simulated phone. This erases The Lab from that phone first, so it refuses real ones.
 """
+import os
 import pathlib
 import re
+import select
 import subprocess
 import sys
+import tempfile
 import time
 import xml.etree.ElementTree as ET
 
@@ -16,15 +19,54 @@ TABS = ["Food", "Weight", "Workouts", "Habits", "Today"]
 
 
 def adb(*args, check=True, text=True):
+    if "screencap" not in args:
+        ScreenReader.may_have_changed = True
     return subprocess.run(["adb", *args], check=check, capture_output=True, text=text, timeout=120).stdout
+
+
+class ScreenReader:
+    """Keeps phone/ScreenReader.java running on the phone. Starting Android's own reader for every look takes seconds."""
+    running = None
+    may_have_changed = True
+
+    @classmethod
+    def start(cls):
+        sdk = pathlib.Path(os.environ["ANDROID_HOME"])
+        newest = lambda folder: max((sdk / folder).iterdir(), key=lambda path: [int(n) for n in re.findall(r"\d+", path.name)])
+        with tempfile.TemporaryDirectory() as built:
+            platform = newest("platforms") / "android.jar"
+            source = pathlib.Path(__file__).with_name("phone") / "ScreenReader.java"
+            subprocess.run(["javac", "--release", "17", "-cp", platform, "-d", built, source], check=True)
+            subprocess.run([newest("build-tools") / "d8", "--min-api", "34", "--output", f"{built}/reader.jar", f"{built}/ScreenReader.class"], check=True)
+            adb("push", f"{built}/reader.jar", "/data/local/tmp/reader.jar")
+        command = "CLASSPATH=/system/framework/uiautomator.jar:/data/local/tmp/reader.jar exec app_process /system/bin ScreenReader"
+        cls.running = subprocess.Popen(["adb", "shell", "-T", command], stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0)
+
+    @classmethod
+    def read(cls):
+        if not cls.running:
+            cls.start()
+        cls.running.stdin.write(b"T" if cls.may_have_changed else b"R")
+        cls.may_have_changed = False
+        if not select.select([cls.running.stdout], [], [], 60)[0]:
+            raise SystemExit("FAILED: the phone's screen can't be read")
+        header = cls.running.stdout.readline()
+        if not header:
+            raise SystemExit("FAILED: the screen reader stopped")
+        length, xml = int(header), b""
+        while len(xml) < length:
+            part = cls.running.stdout.read(length - len(xml))
+            if not part:
+                raise SystemExit("FAILED: the screen reader stopped")
+            xml += part
+        return xml
 
 
 def nodes():
     """Everything on screen, or nothing while the screen is busy."""
-    adb("shell", "uiautomator", "dump", "/sdcard/screen.xml", check=False)
     try:
-        return list(ET.fromstring(adb("exec-out", "cat", "/sdcard/screen.xml")).iter("node"))
-    except (ET.ParseError, subprocess.CalledProcessError):
+        return list(ET.fromstring(ScreenReader.read()).iter("node"))
+    except ET.ParseError:
         return []
 
 
@@ -45,7 +87,7 @@ def wait_for(description, condition, seconds=60):
         result = condition(found)
         if result:
             return result
-        time.sleep(1)
+        time.sleep(0.2)
     raise SystemExit(f"FAILED: {description}. On screen: {[text for text, _, _ in found]}")
 
 
@@ -74,6 +116,14 @@ def tap_box(item):
         return any(node.get("focused") == "true" and node.get("class") == "android.widget.EditText" for node in nodes())
 
     wait_for(f"the box {item[0]} takes typing", is_ready)
+    time.sleep(1)
+
+
+def scroll_to(end):
+    """Goes to the "top" or "bottom" of a page, however long it gets as features are added."""
+    start, stop = ("700", "2100") if end == "top" else ("2100", "700")
+    for _ in range(4):
+        adb("shell", "input", "swipe", "500", start, "500", stop, "300")
     time.sleep(1)
 
 
@@ -333,9 +383,9 @@ def main(apk, folder):
     tap(wait_for("the settings button is visible", lambda _: lowest("Settings")(screen("content-desc"))))
     wait_for("Settings opens", highest_is("Settings"))
     claude_steps()
-    adb("shell", "input", "swipe", "500", "1500", "500", "300", "300")
+    scroll_to("bottom")
     backup_steps()
-    adb("shell", "input", "swipe", "500", "700", "500", "1900", "300")
+    scroll_to("top")
     # The switch is the highest "Habits" on screen; the tab is below it.
     tap(wait_for("the Habits switch is visible", lambda found: next((i for i in found if i[0] == "Habits"), None)))
     wait_for("hiding Habits removes its tab", lambda _: habits_count() == 1)
@@ -357,7 +407,7 @@ def main(apk, folder):
 
     tap(wait_for("the settings button is visible", described("Settings")))
     wait_for("Settings opens", highest_is("Settings"))
-    adb("shell", "input", "swipe", "500", "1900", "500", "300", "300")
+    scroll_to("bottom")
     widget_steps()
 
     # Opened by a widget first, then by its icon: there must be one copy, still showing the same page.
