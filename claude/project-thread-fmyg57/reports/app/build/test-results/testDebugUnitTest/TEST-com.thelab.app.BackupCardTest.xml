@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.BackupCardTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-25T18:05:27.299Z" hostname="runnervmdxvd2" time="27.891">
+<testsuite name="com.thelab.app.BackupCardTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-25T19:27:33.303Z" hostname="runnervmdxvd2" time="22.217">
   <properties/>
-  <testcase name="aBackupReplacesDamagedData" classname="com.thelab.app.BackupCardTest" time="8.711"/>
-  <testcase name="deletedEntriesComeBackOnlyWhenAsked" classname="com.thelab.app.BackupCardTest" time="5.733"/>
-  <testcase name="problemsAreExplained" classname="com.thelab.app.BackupCardTest" time="2.029"/>
-  <testcase name="cancellingARestoreChangesNothing" classname="com.thelab.app.BackupCardTest" time="2.779"/>
-  <testcase name="savesABackupAndBringsBackADeletedApp" classname="com.thelab.app.BackupCardTest" time="3.141"/>
-  <testcase name="damagedDataIsExplainedInsteadOfClosingTheApp" classname="com.thelab.app.BackupCardTest" time="1.106"/>
-  <testcase name="savesOnThePhoneAndGoesBackToIt" classname="com.thelab.app.BackupCardTest" time="4.365"/>
+  <testcase name="aBackupReplacesDamagedData" classname="com.thelab.app.BackupCardTest" time="6.083"/>
+  <testcase name="deletedEntriesComeBackOnlyWhenAsked" classname="com.thelab.app.BackupCardTest" time="5.163"/>
+  <testcase name="problemsAreExplained" classname="com.thelab.app.BackupCardTest" time="1.864"/>
+  <testcase name="cancellingARestoreChangesNothing" classname="com.thelab.app.BackupCardTest" time="2.136"/>
+  <testcase name="savesABackupAndBringsBackADeletedApp" classname="com.thelab.app.BackupCardTest" time="2.388"/>
+  <testcase name="damagedDataIsExplainedInsteadOfClosingTheApp" classname="com.thelab.app.BackupCardTest" time="0.737"/>
+  <testcase name="savesOnThePhoneAndGoesBackToIt" classname="com.thelab.app.BackupCardTest" time="3.835"/>
   <system-out><![CDATA[Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
 Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
 Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
