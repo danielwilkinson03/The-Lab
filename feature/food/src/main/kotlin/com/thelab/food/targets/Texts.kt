@@ -1,6 +1,7 @@
 package com.thelab.food.targets
 
 import com.thelab.core.data.Burned
+import com.thelab.core.data.DayTargets
 import com.thelab.core.data.DayType
 import com.thelab.core.data.Goal
 import com.thelab.core.data.LoggedWeek
@@ -77,6 +78,20 @@ internal val DayType.label get() = if (this == DayType.TRAINING) "training day" 
 /** Which targets a day has. A rest day can still become a training day, so today's says how. */
 internal fun DayType.explained(isToday: Boolean): String =
     if (this == DayType.REST && isToday) "Rest day targets, until you log a set in a workout" else "${label.replaceFirstChar(Char::uppercase)} targets"
+
+/** What a day has more or less than usual for a big day, or `null` on any other day. */
+internal fun shiftText(shiftCal: Long): String? = when {
+    shiftCal > 0 -> "Big day: ${kcal(shiftCal)} more than usual"
+    shiftCal < 0 -> "${kcal(-shiftCal)} less than usual, for a big day"
+    else -> null
+}
+
+/** Why a day has the targets it has. */
+internal fun DayTargets.notes(isToday: Boolean): List<String> = listOfNotNull(type?.explained(isToday), shiftText(shiftCal))
+
+/** The same for Claude, such as " (rest day, 150 kcal less than usual, for a big day)". */
+internal fun DayTargets.inBrackets(): String =
+    listOfNotNull(type?.label, shiftText(shiftCal)?.replaceFirstChar(Char::lowercase)).joinToString(", ").let { if (it.isEmpty()) "" else " ($it)" }
 
 /** What accepting the weekly update did, for the list of changes. */
 internal fun TargetCheck.Update.title() = "Daily calories from ${kcal(old.everyDay.energyCal!!)} to ${kcal(new.everyDay.energyCal!!)}"

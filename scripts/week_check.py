@@ -109,7 +109,7 @@ def write_backup(path, records, saved_at):
         return json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n"
 
     saved_ms = int(saved_at.timestamp() * 1000)
-    text = line({"format": "the-lab-backup", "data_version": 12, "saved_at": saved_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    text = line({"format": "the-lab-backup", "data_version": 13, "saved_at": saved_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
                  "rev": len(records), "records": len(records)})
     for rev, (kind, record_id, data) in enumerate(records, 1):
         text += line({"kind": kind, "id": record_id, "rev": rev, "saved_at": saved_ms, "data": data})
@@ -415,6 +415,25 @@ def main(apk, folder):
     tap(scroll_down_to("the targets card is visible", has("Bulk")))
     wait_for("the targets open", highest_is("Targets"))
     picture("monday-targets")
+    # A dinner out on Saturday, which the five days before it save for.
+    tap(scroll_down_to("a big day can be planned", lowest("Plan a big day")))
+    wait_for("the page for a big day opens", highest_is("Save for a big day"))
+    picture("big-day")
+    scroll_down_to("the week keeps its total", has("No change"))
+    picture("big-day-week")
+    type_keys(["Save"])
+    scroll_down_to("the big day is planned", lowest("Change it"))
+    picture("big-day-planned")
+    tap(lowest("Today")(screen()))
+    scroll_to("top")
+    wait_for("Today saves for it", has("150 kcal less than usual"))
+    wait_for("Today has less to eat", has("2,450 kcal left"))
+    picture("big-day-today")
+    print("OK: a big day takes a little from the days before it")
+    open_tab("Food", has("150 kcal less than usual"))
+    tap(scroll_down_to("the targets card is visible", has("Bulk")))
+    wait_for("the targets open", has("Save for a big day"))
+    scroll_to("top")
 
     tap(wait_for("the back button is visible", described("Back")))
     wait_for("the Food tab is back", lowest("Add food"))

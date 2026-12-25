@@ -26,6 +26,7 @@ import com.thelab.core.data.LoggedWeek
 import com.thelab.core.data.Nutrients
 import com.thelab.core.data.Preferences
 import com.thelab.core.data.Reader
+import com.thelab.core.data.ShiftedWeek
 import com.thelab.core.data.TARGETS
 import com.thelab.core.data.TargetCheck
 import com.thelab.core.data.Targets
@@ -67,6 +68,8 @@ internal data class TargetsPage(
     val weightDay: LocalDate?,
     val check: TargetCheck,
     val burned: BurnedCheck,
+    /** This week and the next, with any big day in them. */
+    val weeks: List<ShiftedWeek>,
 )
 
 internal fun Reader.targetsPage(today: LocalDate): TargetsPage {
@@ -82,6 +85,7 @@ internal fun Reader.targetsPage(today: LocalDate): TargetsPage {
         weightDay = latest(WEIGHT_TREND_DAY, today)?.data?.day ?: latest(WEIGH_IN, today)?.data?.day,
         check = checkTargets(today, preferences.weekStartsOn),
         burned = burned(today),
+        weeks = bigDayWeeks(today),
     )
 }
 
@@ -97,7 +101,7 @@ fun TargetsCard(navigator: Navigator) {
         if (page.now == null) {
             LabHint("Choose a bulk, a cut or neither, and get daily calories and macros.")
         } else {
-            page.now.type?.let { LabHint(it.explained(isToday = true)) }
+            page.now.notes(isToday = true).forEach { LabHint(it) }
             TargetNumbers(page.now.nutrients)
         }
         if (page.check is TargetCheck.Update) Text("This week's update is ready.", style = MaterialTheme.typography.titleMedium)
@@ -130,6 +134,7 @@ internal fun TargetsScreen(navigator: Navigator) {
         }
         CheckCard(page, today, save)
         if (page.targets != null) TodaysTargetsCard(page.targets, page.now, today, save, navigator)
+        if (page.now?.nutrients?.energyCal != null && isShown(BIG_DAY_PART)) BigDayCard(page.weeks, today, navigator)
         BurnedCard(page.burned, page.preferences, today)
         for ((goal, targets) in page.planned) {
             LabCard(title = "${goal.phase.label} from ${goal.effectiveFrom.text(today)}") {
@@ -195,7 +200,7 @@ private fun CheckCard(page: TargetsPage, today: LocalDate, save: Save) {
 @Composable
 private fun TodaysTargetsCard(targets: Targets, now: DayTargets?, today: LocalDate, save: Save, navigator: Navigator) {
     LabCard(title = "Daily targets") {
-        now?.type?.let { LabHint(it.explained(isToday = true)) }
+        now?.notes(isToday = true)?.forEach { LabHint(it) }
         TargetNumbers(now?.nutrients ?: targets.everyDay)
         targets.extras().forEach { LabHint(it) }
         LabHint("Since ${targets.effectiveFrom.text(today)}")

@@ -606,6 +606,24 @@ def main(apk, folder):
         scroll_down_to("the restore finishes", has("nothing to restore"))
         print("OK: a backup can be saved and restored")
 
+    def big_day_steps():
+        """Starts a phase and saves calories for a big day, so that the next version is tested with both."""
+        tap(wait_for("the Food tab is visible", lowest("Food")))
+        tap(wait_for("tapping the tab again goes back to Food", lowest("Food")))
+        wait_for("the food log opens", highest_is("Food"))
+        tap(scroll_down_to("the targets card is visible", lowest("Targets")))
+        tap(wait_for("a phase can be chosen", lowest("Choose a phase")))
+        wait_for("the app asks for the calories burned", has("Calories you burn a day"))
+        for key in ["2", "8", "0", "0", "Next", "Next", "Next", "Start"]:
+            tap(wait_for(f"the {key} key is visible", described(key)))
+        wait_for("the phase has started", has("Since today"))
+        tap(scroll_down_to("a big day can be planned", lowest("Plan a big day")))
+        wait_for("the page for a big day opens", highest_is("Save for a big day"))
+        tap(wait_for("the big day can be saved", described("Save")))
+        scroll_down_to("the big day is planned", lowest("Change it"))
+        save_picture(pictures / "phone-big-day.png")
+        print("OK: calories can be saved for a big day")
+
     def automatic_steps():
         """Makes a choice on the page for everything automatic."""
         scroll_to("top")
@@ -826,6 +844,7 @@ def main(apk, folder):
     adb("shell", "am", "start", "-W", "-f", "0x10200000", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-n", f"{PACKAGE}/.MainActivity")
     wait_for("the app's icon goes back to the same page", lowest("Quick add"))
     print("OK: the widget and the icon open the same copy of the app")
+    big_day_steps()
     habit_outside_steps()
     if adb("logcat", "-d", "-b", "crash").strip():
         raise SystemExit("FAILED: the app crashed.\n" + adb("logcat", "-d", "-b", "crash"))

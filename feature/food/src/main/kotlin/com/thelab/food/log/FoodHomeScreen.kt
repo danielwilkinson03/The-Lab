@@ -55,9 +55,11 @@ import com.thelab.food.plan.openHour
 import com.thelab.food.plan.plannedMeals
 import com.thelab.food.plan.rememberUsualDay
 import com.thelab.food.plan.upToDate
+import com.thelab.food.targets.BIG_DAY_PART
+import com.thelab.food.targets.PlanBigDay
 import com.thelab.food.targets.TARGETS_PART
 import com.thelab.food.targets.TargetsCard
-import com.thelab.food.targets.explained
+import com.thelab.food.targets.notes
 import com.thelab.food.today.DayFood
 import java.time.LocalDate
 import java.time.ZonedDateTime
@@ -126,9 +128,9 @@ fun FoodHomeScreen(navigator: Navigator, start: LocalDate? = null, onBack: (() -
         if (failed) LabUnreadable()
         if (shown == null) return@LabScreen
         val targets = shown.targets.takeIf { targetsShown }
-        val withPlan = DayFood(shown.food.withPlanned(shown.planned.flatMap { it.entries }), targets?.nutrients, targets?.type)
+        val withPlan = DayFood(shown.food.withPlanned(shown.planned.flatMap { it.entries }), targets?.nutrients, targets?.type, targets?.shiftCal ?: 0)
         LabCard(title = if (isAhead) "Planned" else "Eaten") {
-            targets?.type?.let { LabHint(it.explained(isToday = day == today)) }
+            targets?.notes(isToday = day == today)?.forEach { LabHint(it) }
             if (isAhead && withPlan.food.status == DayStatus.MISSING) LabHint("Nothing planned yet.")
             DayTotals(if (isAhead) withPlan.food else shown.food, targets?.nutrients, sayWhyEmpty = !isAhead)
             if (isAhead && withPlan.food.entries > 0 && targets != null) OpenText(withPlan)
@@ -139,6 +141,9 @@ fun FoodHomeScreen(navigator: Navigator, start: LocalDate? = null, onBack: (() -
         if (isAhead) UsualMealsToPlan(day, shown.planned, usual.orEmpty())
         shown.entries.hours().forEach { (hour, entries) -> HourCard(hour, entries, day, today, navigator) }
         DayOptions(shown, day, today, isAhead)
+        if (targets != null && day > today && day <= today.plusDays(7) && isShown(BIG_DAY_PART)) {
+            LabSecondaryButton(if (targets.shiftCal > 0) "Change this big day" else "Save calories for this day", { navigator.open(PlanBigDay(day.toString())) })
+        }
         if (day == today && planShown) PlanAheadCard(shown.planned, today, navigator)
         if (day == today && targetsShown) TargetsCard(navigator)
     }

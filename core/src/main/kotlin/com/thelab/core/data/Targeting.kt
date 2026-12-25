@@ -110,6 +110,9 @@ fun Targets.trainingDaysAWeek(): Int? {
     return ((average - rest) * 7 / (training - rest).toDouble()).roundToLong().toInt().takeIf { it in 1..7 }
 }
 
+/** The same day with other calories. The macros move along, as they do for a weekly update. */
+internal fun Nutrients.withEnergy(energyCal: Long): Nutrients = copy(energyCal = energyCal).takingUp(energyCal - (this.energyCal ?: energyCal))
+
 private fun Nutrients.movedBy(change: Long): Nutrients {
     val energy = energyCal ?: return this
     return copy(energyCal = maxOf(LEAST_CAL, energy + change)).takingUp(maxOf(LEAST_CAL, energy + change) - energy)

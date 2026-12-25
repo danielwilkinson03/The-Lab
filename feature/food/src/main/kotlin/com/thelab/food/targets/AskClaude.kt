@@ -20,6 +20,7 @@ internal fun askAbout(page: TargetsPage, today: LocalDate): String? {
     if (targets != null) {
         lines += "${if (targets.differByDay) "Targets for an average day" else "Daily targets"} since ${targets.effectiveFrom.text(today)}: ${targets.everyDay.text()}"
         lines += targets.extras()
+        for (day in page.weeks.flatMap { it.open }) shiftText(day.shiftCal)?.let { lines += "${day.day.inFull()}: ${kcal(day.energyCal!!)}. $it" }
     }
     when (val check = page.check) {
         is TargetCheck.Update -> lines += "This week's update suggests, but I haven't accepted: ${check.new.everyDay.text()}. ${check.reason()}"

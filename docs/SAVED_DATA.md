@@ -24,7 +24,8 @@ store.watch { inForce(TARGETS, today)?.data }                     // a Flow that
 - The same goes for `EXPENDITURE_DAY`, the calories burned: every `edit` that touches food, day marks, weigh-ins or goals brings it up to date.
 - Start a phase with `startPhase`, which saves the goal and its targets together. `checkTargets` gives the weekly update and saves nothing: the owner accepts it first.
 - Food planned ahead is a `PLANNED_FOOD`: a `FoodEntry` under another kind, so nothing that adds up what was eaten can count it. Logging one adds a `FOOD_ENTRY` and deletes the plan in the same save. Never save a `FOOD_ENTRY` for something that wasn't eaten yet.
-- For what to eat on a day, ask `dayTargets` (`DayTargets.kt`), never the saved targets themselves. It picks the training or rest day targets when there are any.
+- For what to eat on a day, ask `dayTargets` (`DayTargets.kt`), never the saved targets themselves. It picks the training or rest day targets when there are any, and adds what is saved for a big day.
+- A big day is a `TARGET_SHIFT` on each day of its week that differs, and the shifts add up to 0 (`BigDay.kt`). Plan one with `withBigDay` and `saveShifts`, which leave past days alone.
 - Anything the app changes by itself goes through `doItself` or `doWhenAsked`, never a plain `edit`. See `docs/AUTOMATIONS.md`.
 - `preferences()` gives the saved units, or the usual ones for the phone's region until the owner has chosen.
 
@@ -32,7 +33,7 @@ store.watch { inForce(TARGETS, today)?.data }                     // a Flow that
 | Type | For | What it allows |
 |---|---|---|
 | `EntryKind` | Food entries, planned food, weigh-ins, custom foods, recipes, workouts, gyms | Add, change, delete, undo |
-| `DayKind` | One per day: trend, calories burned, a day marked partial or fasted | Set, clear |
+| `DayKind` | One per day: trend, calories burned, a shift for a big day, a day marked partial or fasted | Set, clear |
 | `KeyedKind` | One per thing with an id of its own: exercises, settings per exercise, and habit check-offs and amounts (habit id plus day) | Set, clear |
 | `VersionedKind` | Goals, targets, programs, habits | Add a version from a date, or cancel one that hasn't started. Never change one |
 | `SingleKind` | Preferences | Set |

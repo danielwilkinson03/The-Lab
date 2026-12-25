@@ -1,7 +1,7 @@
 {
  "now": "2031-04-05T22:30:00Z",
  "phone_time": "2031-04-06T00:30:00+02:00",
- "last_rev": 322,
+ "last_rev": 327,
  "answers": {
   "get_overview": {
    "today": "2031-04-06",
@@ -38,6 +38,28 @@
      "fiber_g": 35.0
     }
    },
+   "big_day_shifts": [
+    {
+     "date": "2031-04-07",
+     "energy_kcal_added": -150
+    },
+    {
+     "date": "2031-04-08",
+     "energy_kcal_added": -150
+    },
+    {
+     "date": "2031-04-09",
+     "energy_kcal_added": -150
+    },
+    {
+     "date": "2031-04-10",
+     "energy_kcal_added": -150
+    },
+    {
+     "date": "2031-04-12",
+     "energy_kcal_added": 600
+    }
+   ],
    "preferences": {
     "weight_unit": "lb",
     "week_starts_on": "sunday"
@@ -4110,7 +4132,7 @@
    ],
    "program": {
     "program_id": "made-up-program",
-    "version": 303,
+    "version": 308,
     "name": "Upper lower",
     "changed_on": "2031-03-24",
     "order": "next_in_line",
@@ -4243,12 +4265,12 @@
    "other_programs": [
     {
      "program_id": "made-up-program-fixed",
-     "version": 300,
+     "version": 305,
      "name": "Two-week block"
     },
     {
      "program_id": "made-up-program-away",
-     "version": 301,
+     "version": 306,
      "name": "Old plan",
      "put_away": true
     }
@@ -4309,7 +4331,7 @@
   "get_programs_fixed": {
    "program": {
     "program_id": "made-up-program-fixed",
-    "version": 300,
+    "version": 305,
     "name": "Two-week block",
     "changed_on": "2031-02-20",
     "order": "weekdays",
@@ -4382,7 +4404,7 @@
    "habits": [
     {
      "id": "made-up-weigh-in",
-     "version": 323,
+     "version": 328,
      "name": "Weigh in",
      "schedule": {
       "weekdays": [
@@ -4457,7 +4479,7 @@
     },
     {
      "id": "made-up-stretch",
-     "version": 324,
+     "version": 329,
      "name": "Stretch",
      "schedule": {
       "weekdays": [
@@ -4545,7 +4567,7 @@
     },
     {
      "id": "made-up-read",
-     "version": 332,
+     "version": 337,
      "name": "Read 10 pages",
      "schedule": {
       "weekdays": null,
@@ -4614,7 +4636,7 @@
     },
     {
      "id": "made-up-shower",
-     "version": 330,
+     "version": 335,
      "name": "Cold shower",
      "schedule": {
       "weekdays": [
@@ -4682,7 +4704,7 @@
     },
     {
      "id": "made-up-protein",
-     "version": 327,
+     "version": 332,
      "name": "Hit protein",
      "schedule": {
       "weekdays": [
@@ -4769,7 +4791,7 @@
     },
     {
      "id": "made-up-log",
-     "version": 328,
+     "version": 333,
      "name": "Log food",
      "schedule": {
       "weekdays": null,
@@ -4844,7 +4866,7 @@
     },
     {
      "id": "made-up-water",
-     "version": 333,
+     "version": 338,
      "name": "Drink water",
      "schedule": {
       "weekdays": [
@@ -4965,7 +4987,7 @@
     },
     {
      "id": "made-up-prep",
-     "version": 334,
+     "version": 339,
      "name": "Meal prep",
      "schedule": {
       "weekdays": [
@@ -5004,5 +5026,5 @@
    ]
   }
  },
- "last_habit_rev": 421
+ "last_habit_rev": 426
 }

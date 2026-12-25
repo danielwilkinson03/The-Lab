@@ -92,7 +92,7 @@ test('switching a kind off blocks it and deletes its rows', async () => {
   await phone('PUT', 'sections', { ...ALL_ON, nutrition: false });
   const kinds = (await env.DB.prepare('SELECT DISTINCT kind FROM records ORDER BY kind').all()).results.map((r) => r.kind);
   expect(kinds).toEqual([
-    'active_program', 'exercise', 'exercise_settings', 'goal', 'gym', 'habit', 'planned_workout', 'preferences', 'program', 'targets', 'weigh_in', 'weight_trend_day', 'workout',
+    'active_program', 'exercise', 'exercise_settings', 'goal', 'gym', 'habit', 'planned_workout', 'preferences', 'program', 'target_shift', 'targets', 'weigh_in', 'weight_trend_day', 'workout',
   ]);
   expect((await call('get_nutrition', twoWeeks)).error).toContain('switched off');
   expect((await call('search_food_log')).error).toContain('switched off');
@@ -245,6 +245,17 @@ test('targets corrected the same day count once', async () => {
   await sync(versions, { mode: 'changes', from: rev, to: rev + 2 });
   const { targets_in_force } = await call('get_nutrition', twoWeeks);
   expect(targets_in_force.map((t: any) => t.every_day.energy_kcal)).toEqual([2800, 2000]);
+});
+
+test('days that save for a big day are listed beside the targets', async () => {
+  const week = { from: '2031-04-08', to: '2031-04-12' };
+  const shifts = [['08', -150], ['09', -150], ['10', -150], ['12', 600]].map(([n, energy]) => ({ date: `2031-04-${n}`, energy_kcal_added: energy }));
+  expect((await call('get_nutrition', week)).big_day_shifts).toEqual(shifts);
+  expect(await call('get_nutrition', { from: '2031-03-24', to: '2031-04-06' })).not.toHaveProperty('big_day_shifts');
+  await phone('PUT', 'sections', { ...ALL_ON, goals: false });
+  expect(await call('get_nutrition', week)).not.toHaveProperty('big_day_shifts');
+  expect(await call('get_overview')).not.toHaveProperty('big_day_shifts');
+  expect((await env.DB.prepare(`SELECT COUNT(*) AS n FROM records WHERE kind = 'target_shift'`).first<{ n: number }>())!.n).toBe(0);
 });
 
 test('bad questions get a useful answer', async () => {
