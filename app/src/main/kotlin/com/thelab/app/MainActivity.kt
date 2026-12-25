@@ -22,7 +22,7 @@ import com.thelab.workouts.WorkoutsFeature
 private val features = listOf(FoodFeature, WeightFeature, WorkoutsFeature, HabitsFeature)
 
 class MainActivity : ComponentActivity() {
-    /** Where a widget asked to go, until the app has gone there. */
+    /** Where a widget or shortcut asked to go, until the app has gone there. */
     private var link by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -33,6 +33,7 @@ class MainActivity : ComponentActivity() {
         val visibility = FeatureVisibility.load(this)
         setContent {
             CompositionLocalProvider(LocalFeatureVisibility provides visibility) {
+                KeepShortcuts(features)
                 LabTheme { LabShell(features, link, onLinkOpened = { link = null }) }
             }
         }

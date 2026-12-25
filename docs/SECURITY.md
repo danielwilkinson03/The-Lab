@@ -18,6 +18,7 @@ One person, on their own Android phone.
 - **The copy Claude reads is exposed or changes history.** Follow the security section of `docs/CLAUDE_CONNECTOR.md`. The owner approved this one copy; each part gets real data only after that part's checks in the design pass. Claude can only propose changes.
 - **A reminder shows too much on the lock screen.** It names the habit there only if the phone is set to show private notifications while locked. Its one button ticks that habit and nothing else.
 - **The lock screen shows too much.** The rest timer names the next exercise there only if the phone is set to show private notifications while locked. Otherwise it shows just the time. Its buttons can add time, skip a rest, or tick the set it shows, and nothing else.
+- **The Scan button in Quick Settings gets around the lock.** On a locked phone it asks to unlock first, because the scanner opens on top of the food log.
 - **The app's internet permission gets used for something else.** Two addresses may be contacted: the owner's own relay, by `claude/` and only after the owner connects it, and Open Food Facts, by `OpenFoodFacts.kt` in `feature/food`. A test lists every permission. Any other address needs the owner's OK, as above.
 - **A bad outside package gets in.** Pin versions with a lockfile, and add a package only when it's needed.
 

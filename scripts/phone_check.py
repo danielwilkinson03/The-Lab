@@ -589,6 +589,37 @@ def main(apk, folder):
         tap(lowest("Today")(screen()))
         wait_for("Today opens again", lowest("Today"))
 
+    def shortcut_steps():
+        """Holds the app's icon like a person, uses what it offers, and taps the Scan button in Quick Settings."""
+        def hold_icon():
+            adb("shell", "input", "keyevent", "KEYCODE_HOME")
+            time.sleep(1)
+            adb("shell", "input", "swipe", "640", "2300", "640", "600", "250")
+            time.sleep(1)
+            icon = wait_for("the app's icon is in the list of apps", highest("The Lab"))
+            adb("shell", "input", "swipe", *[str(icon[1]), str(icon[2] - 60)] * 2, "1200")
+            wait_for("holding the icon offers all three", lambda found: all(lowest(label)(found) for label in ("Scan food", "Weigh in", "Start workout")))
+
+        hold_icon()
+        save_picture(pictures / "phone-shortcuts.png")
+        # Today already has a weight and a finished workout, so these pages correct the one and offer a choice for the other.
+        for label, title in [("Weigh in", "Change weight"), ("Scan food", "Scan barcode"), ("Start workout", "Start a workout")]:
+            hold_icon()
+            tap(wait_for(f"{label} is offered", lowest(label)))
+            wait_for(f"{label} opens the right page", highest_is(title))
+            print(f"OK: holding the icon and tapping {label} works")
+
+        tile = f"{PACKAGE}/com.thelab.food.ScanTile"
+        adb("shell", "input", "keyevent", "KEYCODE_HOME")
+        adb("shell", "cmd", "statusbar", "add-tile", tile)
+        adb("shell", "cmd", "statusbar", "expand-settings")
+        time.sleep(2)
+        save_picture(pictures / "phone-scan-button.png")
+        tap(wait_for("the Scan button is in Quick Settings", lambda found: lowest("Scan food")(found) or described("Scan food")(found)))
+        wait_for("the Scan button opens the scanner", highest_is("Scan barcode"))
+        adb("shell", "cmd", "statusbar", "remove-tile", tile)
+        print("OK: the Scan button in Quick Settings opens the scanner")
+
     def close_in_background():
         """Ends the app the way Android does when it needs room. Its alarms, widgets and notifications stay."""
         adb("shell", "input", "keyevent", "KEYCODE_HOME")
@@ -779,6 +810,7 @@ def main(apk, folder):
     adb("shell", "am", "start", "-W", "-f", "0x10200000", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-n", f"{PACKAGE}/.MainActivity")
     wait_for("the app's icon goes back to the same page", lowest("Quick add"))
     print("OK: the widget and the icon open the same copy of the app")
+    shortcut_steps()
     habit_outside_steps()
     if adb("logcat", "-d", "-b", "crash").strip():
         raise SystemExit("FAILED: the app crashed.\n" + adb("logcat", "-d", "-b", "crash"))

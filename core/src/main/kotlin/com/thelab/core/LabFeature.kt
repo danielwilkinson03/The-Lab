@@ -29,10 +29,13 @@ interface LabFeature {
     /** Smaller pieces the owner can hide on their own. Each one gets a switch in Settings. */
     val parts: List<FeaturePart> get() = emptyList()
 
+    /** What holding the app's icon offers. The launcher shows about four in all, so list only what is used most. */
+    val shortcuts: List<AppShortcut> get() = emptyList()
+
     /** Registers every screen of the feature, [home] included, with `entry<Key> { ... }`. */
     fun EntryProviderScope<NavKey>.screens(navigator: Navigator)
 
-    /** The screen that a widget opens with [link], made by [openAppAt]. `null` when the link isn't this feature's. */
+    /** The screen that a widget or shortcut opens with [link], made by [openAppAt]. `null` when the link isn't this feature's. */
     fun screenAt(link: String): NavKey? = null
 
     /** What the feature shows on the shared Today screen. */

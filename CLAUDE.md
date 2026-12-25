@@ -1,7 +1,7 @@
 # The Lab
 Wellness and self-improvement app for diet and macro tracking, weightlifting, and habit-building. Native Android app; the test device is a Pixel 9 Pro. No other platform for now.
 
-Five tabs so far. Food can be logged: search (USDA foods, kept on the phone), barcode scanning, usual foods and meals, custom foods, recipes, quick add, copying and undo. Today shows what's left to eat, and so does a Home Screen widget. Bulk, cut and maintain phases set weekly targets, which can differ on training and rest days. Weight works: weigh-ins, trend and chart. The Workouts tab has the exercise library, programs (any split, order and set scheme), the workout screen, where one tap logs a set and the rest timer runs on the lock screen, next weights suggested by the owner's own rule, plates and warm-ups for the owner's gyms, and the history, records and weekly sets of finished workouts. Habits work: check-off, schedules, a strength score, and habits that tick themselves. They can remind you, and be ticked from the reminder or a Home Screen widget. Storage, backup, restore and the sync to Claude's relay are built, but the relay is not online.
+Five tabs so far. Food can be logged: search (USDA foods, kept on the phone), barcode scanning, usual foods and meals, custom foods, recipes, quick add, copying and undo. Today shows what's left to eat, and so does a Home Screen widget. Holding the app's icon offers Scan food, Weigh in and Start workout, and a Scan button can go in Quick Settings. Bulk, cut and maintain phases set weekly targets, which can differ on training and rest days. Weight works: weigh-ins, trend and chart. The Workouts tab has the exercise library, programs (any split, order and set scheme), the workout screen, where one tap logs a set and the rest timer runs on the lock screen, next weights suggested by the owner's own rule, plates and warm-ups for the owner's gyms, and the history, records and weekly sets of finished workouts. Habits work: check-off, schedules, a strength score, and habits that tick themselves. They can remind you, and be ticked from the reminder or a Home Screen widget. Storage, backup, restore and the sync to Claude's relay are built, but the relay is not online.
 
 Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 
@@ -44,6 +44,11 @@ Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 - Never rename or move a released widget class. Android would remove the widget from the owner's Home Screen.
 - Colors and the background for every widget are in `core/src/main/res`. Put the button that adds it in Settings with `AddWidgetCard`.
 - To open a screen from a widget, use `openAppAt` and answer its link in the feature's `screenAt`.
+
+## Shortcuts
+- A feature lists what holding the app's icon offers in `shortcuts`, and answers each link in `screenAt`. Never change a released shortcut's id: the owner may have put it on the Home Screen.
+- Their look is decided in one place, `shortcutIcon` in `core/`. Android keeps the old look until the app is opened.
+- Never rename or move `ScanTile`, for the same reason as a widget.
 
 ## Merging
 Finished pull requests line up and are checked at the same time, instead of each waiting for the one before.
