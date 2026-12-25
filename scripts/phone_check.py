@@ -900,6 +900,9 @@ def main(apk, folder):
         save_picture(pictures / "phone-label-filled-in.png")
         tap(lowest("Food")(screen()))
         tap(wait_for("the app asks before dropping what was read", lowest("Leave")))
+        # Leaving a form goes back one page, to the scanner it was opened from.
+        wait_for("leaving goes back to the scanner", highest_is("Scan barcode"))
+        tap(lowest("Food")(screen()))
         wait_for("tapping the tab again goes back to Food", highest_is("Food"))
         print("OK: a barcode can be scanned, and an unknown one leads to adding the food from its label")
 
