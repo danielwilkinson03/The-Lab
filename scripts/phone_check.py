@@ -102,6 +102,11 @@ def highest(label):
     return lambda found: min((item for item in found if item[0] == label), key=lambda item: item[2], default=None)
 
 
+def below_search_box(name):
+    """The box says [name] too, sometimes with a capital from the keyboard. Once both do, the lower one is the result."""
+    return lambda found: lowest(name)(found) if sum(text.lower() == name.lower() for text, _, _ in found) == 2 else None
+
+
 def highest_is(title):
     return lambda found: bool(found) and min(found, key=lambda item: item[2])[0] == title
 
@@ -294,7 +299,7 @@ def main(apk, folder):
         tap(wait_for("a machine can be added", lowest("Add a machine")))
         tap_box(wait_for("the exercise search box is visible", has("Exercise, muscle or equipment")))
         adb("shell", "input", "text", "leg%spress")
-        tap(wait_for("the machine is found", highest("Leg press")))
+        tap(wait_for("the machine is found", below_search_box("Leg press")))
         wait_for("its page opens", has("Weight without plates"))
         for key in ["7", "5", "Save"]:
             tap(wait_for(f"the {key} key is visible", described(key)))
@@ -343,8 +348,7 @@ def main(apk, folder):
         tap(wait_for("exercises can be added", lowest("Add exercises")))
         tap_box(wait_for("the exercise search box is visible", has("Exercise, muscle or equipment")))
         adb("shell", "input", "text", "leg%spress")
-        # The box says it too, sometimes with a capital from the keyboard. Once both do, the lower one is the exercise.
-        tap(wait_for("the exercise is found", lambda found: lowest("Leg press")(found) if sum(text.lower() == "leg press" for text, _, _ in found) == 2 else None))
+        tap(wait_for("the exercise is found", below_search_box("Leg press")))
         wait_for("the exercise is added", has("Added: Leg press"))
         hide_keyboard()
         tap(wait_for("the list can be closed", lowest("Done")))
