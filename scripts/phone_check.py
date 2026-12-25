@@ -270,10 +270,20 @@ def main(apk, folder):
         tap(wait_for("the note can be saved", lowest("Save note")))
         # The button goes away once the note is saved.
         wait_for("the note is saved", lambda found: has("Testnote")(found) and not has("Save note")(found))
-        tap(wait_for("the exercise can be changed", lowest("Change this exercise")))
+        tap(scroll_down_to("the rule for the next weight can be changed", lowest("Change the rule or your max")))
+        tap(wait_for("a rule can be picked", lowest("Weight each time")))
+        wait_for("the rule is picked", has("add weight as soon as"))
+        save_picture(pictures / "phone-next-weight.png")
+        tap(wait_for("the back button is visible", described("Back")))
+        scroll_down_to("the rule is saved", has("the least reps"))
+        print("OK: an exercise can have its own rule for the next weight")
+
+        tap(scroll_down_to("the exercise can be changed", lowest("Change this exercise")))
         wait_for("the form opens", highest_is("Change exercise"))
         tap(wait_for("the equipment can be changed", highest("Kettlebell")))
         tap(wait_for("the change can be saved", lowest("Save")))
+        wait_for("its page opens again", lambda found: not has("Change exercise")(found))
+        scroll_to("top")
         wait_for("its page shows the change", has("Kettlebell · "))
         save_picture(pictures / "phone-exercise-changed.png")
         print("OK: an exercise can have a note and be changed")
@@ -429,7 +439,9 @@ def main(apk, folder):
         tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
         tap(wait_for("the program's workout can be started", lowest("Start Workout A")))
         ScreenReader.never_still = True
-        tap(wait_for("last time's numbers are filled in", starts("Log 50 ")))
+        # Last time was 50 lb, but this gym's machine now weighs 75 lb empty.
+        wait_for("the suggested weight has a reason", starts("You did 1 of 3 sets last time."))
+        tap(wait_for("only a weight the gym has is suggested", starts("Log 75 ")))
         wait_for("the rest counts down", starts("Rest 1:"))
         tap(wait_for("the lock screen is offered", lowest("Show the timer on the lock screen")))
         wait_for("Android asks about notifications", lowest("Allow"))
@@ -443,7 +455,7 @@ def main(apk, folder):
 
         tap(wait_for("the length can be changed", allow))
         tap(wait_for("half a minute can be picked", lowest("0:30")))
-        tap(wait_for("the next set can be logged", starts("Log 50 ")))
+        tap(wait_for("the next set can be logged", starts("Log 75 ")))
         wait_for("the shorter rest counts down", starts("Rest 0:"))
         save_picture(pictures / "phone-rest.png")
 

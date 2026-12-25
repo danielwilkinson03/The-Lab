@@ -33,7 +33,9 @@ import com.thelab.core.isShown
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.rememberSaved
 import com.thelab.workouts.Gyms
+import com.thelab.workouts.advice.suggestions
 import com.thelab.workouts.session.WorkoutLog
+import com.thelab.workouts.session.withRestPausesLikeTheirSet
 import java.math.BigDecimal
 
 /* What gyms, plates and warm-ups add to the workout screen. */
@@ -45,18 +47,27 @@ internal fun Reader.loadsIn(exercise: WorkoutExercise, gymId: String?) =
 /** The weight for a set planned as a part of the most the owner can lift, such as 85%. */
 internal fun Loads.percentOf(maxG: Long, percentTenths: Long): Long = nearest(maxG * percentTenths / 1000)
 
-/** Goes on at another gym. Percentages are worked out again for what it has, unless the owner changed the weight. */
+/** Goes on at another gym. Percentages and suggestions are worked out again for what it has, unless the owner changed the weight. */
 internal fun Reader.movedTo(workout: Workout, gymId: String): Workout = workout.copy(
     gymId = gymId,
     exercises = workout.exercises.map { exercise ->
-        val max = get(EXERCISE_SETTINGS, exercise.exerciseId)?.data?.maxG ?: return@map exercise
+        val before = suggestions(exercise, workout)
+        val after = suggestions(exercise, workout.copy(gymId = gymId))
+        val max = get(EXERCISE_SETTINGS, exercise.exerciseId)?.data?.maxG
         val old = loadsIn(exercise, workout.gymId)
         val new = loadsIn(exercise, gymId)
         exercise.copy(
-            sets = exercise.sets.map { set ->
+            sets = exercise.sets.mapIndexed { i, set ->
                 val percent = set.plan?.takeIf { it.weightG == null }?.percentTenths
-                if (set.doneAt != null || percent == null || set.weightG != old.percentOf(max, percent)) set else set.copy(weightG = new.percentOf(max, percent))
-            },
+                val (was, now) = before[i] to after[i]
+                when {
+                    set.doneAt != null || set.weightG == null -> set
+                    was?.weightG != null && now?.weightG != null ->
+                        if (set.weightG == was.weightG) set.copy(weightG = now.weightG, reps = if (set.reps == was.reps) now.reps else set.reps) else set
+                    max != null && percent != null && set.weightG == old.percentOf(max, percent) -> set.copy(weightG = new.percentOf(max, percent))
+                    else -> set
+                }
+            }.withRestPausesLikeTheirSet { main, i -> exercise.sets[i].weightG == exercise.sets[main].weightG },
         )
     },
 )

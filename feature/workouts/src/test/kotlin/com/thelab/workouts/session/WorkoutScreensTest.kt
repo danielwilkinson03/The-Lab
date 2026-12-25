@@ -66,7 +66,9 @@ class WorkoutScreensTest {
         val at = now().minusDays(3)
         store.edit {
             followProgram(today.minusDays(30))
-            set(EXERCISE_SETTINGS, "made-up-bench-press", ExerciseSettings(note = "Thumbs on the rings"))
+            // These tests start from last time's numbers. AdviceScreensTest has the suggestions.
+            set(EXERCISE_SETTINGS, "made-up-bench-press", ExerciseSettings(note = "Thumbs on the rings", suggest = false))
+            for (id in listOf("made-up-cable-row", "made-up-pull-up")) set(EXERCISE_SETTINGS, id, ExerciseSettings(suggest = false))
             val bench = anExercise("bench", BENCH, aSet("b1", 80_000, 10, at), aSet("b2", 80_000, 9, at), aSet("b3", 80_000, 8, at), planId = "plan-bench-00")
             val row = anExercise("row", ROW, aSet("r1", 60_000, 12, at), aSet("r2", 60_000, 11, at), planId = "plan-row-00")
             val pull = anExercise("pull", PULL_UP, aSet("p1", null, 8, at), aSet("p2", null, 6, at), planId = "plan-pull-00")
