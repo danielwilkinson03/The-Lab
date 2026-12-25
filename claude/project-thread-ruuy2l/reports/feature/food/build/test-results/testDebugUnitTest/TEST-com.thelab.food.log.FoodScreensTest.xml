@@ -1,29 +1,40 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.log.FoodScreensTest" tests="23" skipped="0" failures="0" errors="0" timestamp="2026-12-25T08:04:18.897Z" hostname="runnervmdxvd2" time="138.188">
+<testsuite name="com.thelab.food.log.FoodScreensTest" tests="34" skipped="0" failures="0" errors="0" timestamp="2026-12-25T21:56:45.324Z" hostname="runnervmdxvd2" time="201.922">
   <properties/>
-  <testcase name="aVeryLongNameLeavesRoomForItsButton" classname="com.thelab.food.log.FoodScreensTest" time="13.481"/>
-  <testcase name="breakfastEatenEarlyIsNotOfferedAgain" classname="com.thelab.food.log.FoodScreensTest" time="1.077"/>
-  <testcase name="emptyDaySaysNotLoggedUntilFasted" classname="com.thelab.food.log.FoodScreensTest" time="3.139"/>
-  <testcase name="doubleTapsLogOnceAndQuickTapsOnTwoFoodsLogBoth" classname="com.thelab.food.log.FoodScreensTest" time="3.123"/>
-  <testcase name="askClaudeNeverCallsAnEmptyDayZero" classname="com.thelab.food.log.FoodScreensTest" time="1.221"/>
-  <testcase name="aFoodThatIsNotListedIsTypedInAndLogged" classname="com.thelab.food.log.FoodScreensTest" time="13.339"/>
-  <testcase name="zeroIsNotAnAmount" classname="com.thelab.food.log.FoodScreensTest" time="5.236"/>
-  <testcase name="dark" classname="com.thelab.food.log.FoodScreensTest" time="2.817"/>
-  <testcase name="aPageLeftOpenOvernightMovesToTheNewDay" classname="com.thelab.food.log.FoodScreensTest" time="0.421"/>
-  <testcase name="light" classname="com.thelab.food.log.FoodScreensTest" time="2.726"/>
-  <testcase name="damagedDataIsExplained" classname="com.thelab.food.log.FoodScreensTest" time="0.177"/>
-  <testcase name="quickAddWorksOutCaloriesAndCanBeChanged" classname="com.thelab.food.log.FoodScreensTest" time="30.115"/>
-  <testcase name="aSearchedFoodIsLoggedAndRemembersItsServing" classname="com.thelab.food.log.FoodScreensTest" time="15.128"/>
-  <testcase name="aUsualMealTakesOneTapAndUndoTakesItBack" classname="com.thelab.food.log.FoodScreensTest" time="2.794"/>
-  <testcase name="largeText" classname="com.thelab.food.log.FoodScreensTest" time="3.759"/>
-  <testcase name="aChangedRecipeCountsTheNextTimeButNotForWhatWasLogged" classname="com.thelab.food.log.FoodScreensTest" time="1.953"/>
-  <testcase name="severalUsualFoodsInARowEachWithOneTap" classname="com.thelab.food.log.FoodScreensTest" time="5.691"/>
-  <testcase name="aNamedQuickAddCanBeLoggedAgainWithOtherNumbers" classname="com.thelab.food.log.FoodScreensTest" time="7.971"/>
-  <testcase name="correctingAPackagedFoodWhileLoggingItUsesTheNewNumbers" classname="com.thelab.food.log.FoodScreensTest" time="10.788"/>
-  <testcase name="aUsualFoodWithAnotherAmount" classname="com.thelab.food.log.FoodScreensTest" time="7.718"/>
-  <testcase name="anEarlierDayCanBeReadMarkedAndCopiedFrom" classname="com.thelab.food.log.FoodScreensTest" time="2.622"/>
-  <testcase name="askClaudeSharesTheNumbersOnThePage" classname="com.thelab.food.log.FoodScreensTest" time="1.012"/>
-  <testcase name="copyingYesterdayKeepsTheTimes" classname="com.thelab.food.log.FoodScreensTest" time="1.826"/>
+  <testcase name="aVeryLongNameLeavesRoomForItsButton" classname="com.thelab.food.log.FoodScreensTest" time="2.997"/>
+  <testcase name="breakfastEatenEarlyIsNotOfferedAgain" classname="com.thelab.food.log.FoodScreensTest" time="0.483"/>
+  <testcase name="aRecipeChangedJustOnceInDark" classname="com.thelab.food.log.FoodScreensTest" time="19.074"/>
+  <testcase name="emptyDaySaysNotLoggedUntilFasted" classname="com.thelab.food.log.FoodScreensTest" time="2.574"/>
+  <testcase name="doubleTapsLogOnceAndQuickTapsOnTwoFoodsLogBoth" classname="com.thelab.food.log.FoodScreensTest" time="2.47"/>
+  <testcase name="fillLargeText" classname="com.thelab.food.log.FoodScreensTest" time="3.751"/>
+  <testcase name="aRecipeChangedJustOnceInLargeText" classname="com.thelab.food.log.FoodScreensTest" time="20.4"/>
+  <testcase name="askClaudeNeverCallsAnEmptyDayZero" classname="com.thelab.food.log.FoodScreensTest" time="0.705"/>
+  <testcase name="aFoodThatIsNotListedIsTypedInAndLogged" classname="com.thelab.food.log.FoodScreensTest" time="11.266"/>
+  <testcase name="fillDark" classname="com.thelab.food.log.FoodScreensTest" time="2.887"/>
+  <testcase name="zeroIsNotAnAmount" classname="com.thelab.food.log.FoodScreensTest" time="4.662"/>
+  <testcase name="oneTapFillsInWhatReachesATarget" classname="com.thelab.food.log.FoodScreensTest" time="4.963"/>
+  <testcase name="dark" classname="com.thelab.food.log.FoodScreensTest" time="2.569"/>
+  <testcase name="aPageLeftOpenOvernightMovesToTheNewDay" classname="com.thelab.food.log.FoodScreensTest" time="0.253"/>
+  <testcase name="light" classname="com.thelab.food.log.FoodScreensTest" time="2.448"/>
+  <testcase name="damagedDataIsExplained" classname="com.thelab.food.log.FoodScreensTest" time="0.161"/>
+  <testcase name="aRecipeChangedJustOnceKeepsTheSavedOne" classname="com.thelab.food.log.FoodScreensTest" time="16.99"/>
+  <testcase name="loggingAChangedRecipeAgainKeepsItsOwnNumbers" classname="com.thelab.food.log.FoodScreensTest" time="2.068"/>
+  <testcase name="quickAddWorksOutCaloriesAndCanBeChanged" classname="com.thelab.food.log.FoodScreensTest" time="27.098"/>
+  <testcase name="aSearchedFoodIsLoggedAndRemembersItsServing" classname="com.thelab.food.log.FoodScreensTest" time="12.623"/>
+  <testcase name="aUsualMealTakesOneTapAndUndoTakesItBack" classname="com.thelab.food.log.FoodScreensTest" time="1.992"/>
+  <testcase name="largeText" classname="com.thelab.food.log.FoodScreensTest" time="3.122"/>
+  <testcase name="aChangedRecipeCountsTheNextTimeButNotForWhatWasLogged" classname="com.thelab.food.log.FoodScreensTest" time="2.308"/>
+  <testcase name="severalUsualFoodsInARowEachWithOneTap" classname="com.thelab.food.log.FoodScreensTest" time="4.904"/>
+  <testcase name="aNamedQuickAddCanBeLoggedAgainWithOtherNumbers" classname="com.thelab.food.log.FoodScreensTest" time="6.891"/>
+  <testcase name="theUsualMealOffersItsNotificationUntilThatIsAnswered" classname="com.thelab.food.log.FoodScreensTest" time="0.836"/>
+  <testcase name="correctingAPackagedFoodWhileLoggingItUsesTheNewNumbers" classname="com.thelab.food.log.FoodScreensTest" time="8.574"/>
+  <testcase name="aChangedRecipeIsNotLostByGoingBack" classname="com.thelab.food.log.FoodScreensTest" time="5.572"/>
+  <testcase name="aUsualFoodWithAnotherAmount" classname="com.thelab.food.log.FoodScreensTest" time="7.073"/>
+  <testcase name="anEarlierDayCanBeReadMarkedAndCopiedFrom" classname="com.thelab.food.log.FoodScreensTest" time="2.525"/>
+  <testcase name="fillFollowsTheChosenDayAndCanBeHidden" classname="com.thelab.food.log.FoodScreensTest" time="0.305"/>
+  <testcase name="startingOverOrGoingBackLogsTheUsualRecipe" classname="com.thelab.food.log.FoodScreensTest" time="13.305"/>
+  <testcase name="askClaudeSharesTheNumbersOnThePage" classname="com.thelab.food.log.FoodScreensTest" time="1.605"/>
+  <testcase name="copyingYesterdayKeepsTheTimes" classname="com.thelab.food.log.FoodScreensTest" time="2.417"/>
   <system-out><![CDATA[Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
 ]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
@@ -32,8 +43,61 @@ System.logW: A resource failed to call close.
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
@@ -46,15 +110,5 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
 ]]></system-err>
 </testsuite>
