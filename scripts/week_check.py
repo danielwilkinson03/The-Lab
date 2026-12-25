@@ -134,6 +134,20 @@ def open_app():
     print(f"The app opened in {took.group(1)} ms" if took else "The app opened")
 
 
+def stop_dead():
+    """
+    Ends the app with no warning, and waits until Android has noticed. Opened before that, Android hands the tap
+    to the app that is already gone, and the Home Screen stays.
+    """
+    process = adb("shell", "pidof", PACKAGE).strip()
+    adb("shell", "pkill", "-9", "-f", PACKAGE, check=False)
+    deadline = time.time() + 20
+    while not re.search(rf"am_proc_died.*\b{process}\b", adb("logcat", "-d", "-b", "events", "-s", "am_proc_died")):
+        if time.time() > deadline:
+            raise SystemExit("FAILED: Android never noticed that the app was stopped")
+        time.sleep(0.2)
+
+
 def open_tab(name, ready):
     """Goes to a tab's first page and says how long it took until [ready] was on it."""
     started = time.time()
@@ -302,13 +316,13 @@ def main(apk, folder):
     quick_add("640")
     type_keys(["Log"])
     wait_for("the food is logged", lowest("Done"))
-    adb("shell", "pkill", "-9", "-f", PACKAGE, check=False)
+    stop_dead()
     open_app()
     open_tab("Food", has("640"))
     print("OK: food stays logged when the app is stopped right after")
     # And closed with a number half typed. Nothing may be logged.
     quick_add("99")
-    adb("shell", "pkill", "-9", "-f", PACKAGE, check=False)
+    stop_dead()
     open_app()
     open_tab("Food", has("640"))
     if has("739")(screen()) or has("99 kcal")(screen()):
