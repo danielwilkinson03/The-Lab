@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -175,9 +176,9 @@ private fun ShortOnTimeScreen(key: ShortOnTime, navigator: Navigator) {
 
 /** On the Workouts tab, below the button that starts the whole of [routine]. */
 @Composable
-internal fun ShortOnTimeButton(programId: String?, routine: Routine, navigator: Navigator) {
+internal fun ShortOnTimeButton(programId: String?, routine: Routine, navigator: Navigator, modifier: Modifier = Modifier) {
     if (!isShown(SHORT_ON_TIME_PART) || programId == null || routine.exercises.isEmpty()) return
-    LabSecondaryButton("Short on time", onClick = { navigator.open(ShortOnTime(programId, routine.id)) })
+    LabSecondaryButton("Short on time", onClick = { navigator.open(ShortOnTime(programId, routine.id)) }, modifier)
 }
 
 /** Where a workout stands against its limit. Minutes are whole. */
@@ -243,7 +244,7 @@ internal fun CatchUpLine(record: Record<Workout>) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilledTonalButton({
                 shorten(log, limits, gymSwaps, record.id, "Shortened to ${pace.minutesLeft(short.workout)} min", there * 60L, limit.endsAt ?: clock(), limit.refused)
-            }, Modifier.weight(1f).heightIn(min = 52.dp)) { Text("Catch up") }
+            }, Modifier.weight(1f).heightIn(min = 52.dp), shape = MaterialTheme.shapes.small) { Text("Catch up") }
             TextButton({ limits.set(limit.copy(endsAt = null)) }, Modifier.heightIn(min = 52.dp)) { Text("Keep everything") }
         }
     }

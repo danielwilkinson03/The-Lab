@@ -62,7 +62,9 @@ internal fun changesFrom(workout: Workout, routine: Routine, lighter: Boolean = 
             })
         }
         val sets = now.asPlanned()
-        if (!lighter && sets.map { it.type } != plan.sets.map { it.type }) {
+        // Fewer sets on an easier day say nothing about the program.
+        val onlyEasier = workout.easier && SetType.entries.all { type -> sets.count { it.type == type } <= plan.sets.count { it.type == type } }
+        if (!lighter && !onlyEasier && sets.map { it.type } != plan.sets.map { it.type }) {
             add(ProgramChange("${now.exercise.name}: ${setCount(sets)} instead of ${setCount(plan.sets)}") { list ->
                 list.map { if (it.id == plan.id) it.copy(sets = sets) else it }
             })
