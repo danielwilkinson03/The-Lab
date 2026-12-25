@@ -11,10 +11,8 @@ import com.thelab.core.data.WorkoutSet
 import com.thelab.core.data.blocks
 import com.thelab.core.data.isReady
 import com.thelab.core.data.newId
-import com.thelab.core.data.toGrams
-import com.thelab.core.data.shownLoad
+import com.thelab.workouts.gym.Loads
 import java.math.BigDecimal
-import java.math.RoundingMode
 import java.time.OffsetDateTime
 
 /*
@@ -92,11 +90,14 @@ internal fun Workout.addWarmUp(exerciseId: String) = changeExercise(exerciseId) 
     exercise.copy(sets = exercise.sets.take(place) + newSet(SetType.WARM_UP) + exercise.sets.drop(place))
 }
 
-/** Goes on from the set done last, or else from the last one planned, with a fifth less weight. */
-internal fun Workout.addDrop(exerciseId: String, unit: WeightUnit) = changeExercise(exerciseId) { exercise ->
+/**
+ * Goes on from the set done last, or else from the last one planned, with about a fifth less weight. [loads] are the
+ * weights there are. The weight stays empty when none is lighter.
+ */
+internal fun Workout.addDrop(exerciseId: String, loads: Loads) = changeExercise(exerciseId) { exercise ->
     val after = exercise.sets.indexOfLast { it.doneAt != null }.takeIf { it >= 0 } ?: exercise.sets.lastIndex
     val from = exercise.sets.getOrNull(after)
-    val weight = from?.weightG?.takeIf { it > 0 }?.let { unit.nearestStep(it * 8 / 10) }
+    val weight = from?.weightG?.takeIf { it > 0 }?.let { heavy -> loads.nearest(heavy * 8 / 10).takeIf { it < heavy } ?: loads.below(heavy) }?.takeIf { it > 0 }
     exercise.copy(sets = exercise.sets.take(after + 1) + newSet(SetType.DROP).copy(weightG = weight, reps = from?.reps) + exercise.sets.drop(after + 1))
 }
 
@@ -188,5 +189,3 @@ internal fun WorkoutExercise.nameOf(set: WorkoutSet): String {
 
 /** The smallest jump on most equipment, for weights the app works out before it knows the owner's gym. */
 internal val WeightUnit.step: BigDecimal get() = if (this == WeightUnit.KG) BigDecimal("2.5") else BigDecimal(5)
-
-internal fun WeightUnit.nearestStep(grams: Long): Long = toGrams(shownLoad(grams).divide(step, 0, RoundingMode.HALF_UP) * step)
