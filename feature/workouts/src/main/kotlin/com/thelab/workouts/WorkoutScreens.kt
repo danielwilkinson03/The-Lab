@@ -40,6 +40,10 @@ data object Gyms : NavKey
 @Serializable
 data class Plates(val gymId: String? = null, val exerciseId: String? = null, val weightG: Long? = null) : NavKey
 
+/** Does the workout with [workoutId], or corrects it once it is finished. */
+@Serializable
+data class DoWorkout(val workoutId: String) : NavKey
+
 /** Every program, to switch between them or start a new one. */
 @Serializable
 data object Programs : NavKey
