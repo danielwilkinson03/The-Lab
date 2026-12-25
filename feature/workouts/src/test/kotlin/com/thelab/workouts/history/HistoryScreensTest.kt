@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -19,6 +20,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.click
+import androidx.compose.ui.unit.height
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import com.thelab.core.FeatureVisibility
@@ -43,6 +45,7 @@ import com.thelab.core.data.newId
 import com.thelab.core.data.toGrams
 import com.thelab.core.data.weekStart
 import com.thelab.core.ui.LabTheme
+import com.thelab.core.ui.Saved
 import com.thelab.core.ui.inFull
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
@@ -197,10 +200,25 @@ class HistoryScreensTest {
         lookAround("large-text")
     }
 
+    /** The cards below would move away from under a tap. */
+    @Test
+    fun theHistoryCardKeepsItsHeightWhenItsDataArrives() {
+        var saved by mutableStateOf(Saved<List<Workout>>(null))
+        compose.setContent { LabTheme { HistoryCard(saved, today, onClick = {}) } }
+        fun height() = compose.onNodeWithText("History and records").getUnclippedBoundsInRoot().height
+        val loading = height()
+        saved = Saved(emptyList())
+        waitFor("No finished workouts yet")
+        assertEquals(loading, height())
+        saved = Saved(listOf(workout(today.minusDays(1), "Push A", bench to listOf(set("80", 5)))))
+        waitFor("Last: Push A")
+        assertEquals(loading, height())
+    }
+
     @Test
     fun nothingLoggedYet() {
         show()
-        waitFor("Your finished workouts, records and weekly sets show up here.")
+        waitFor("No finished workouts yet")
         tap("History and records")
         waitFor("No finished workouts yet.")
         tap("Records")
