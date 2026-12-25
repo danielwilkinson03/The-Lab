@@ -8,9 +8,11 @@ import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.WorkoutSet
 import com.thelab.core.data.isLighter
 import com.thelab.core.data.lighterWeeks
+import com.thelab.core.data.withoutEasier
 import com.thelab.core.data.withoutLighter
 import com.thelab.core.data.workoutsWith
 import com.thelab.workouts.advice.suggestions
+import com.thelab.workouts.easier.madeEasier
 import com.thelab.workouts.gym.loadsIn
 import com.thelab.workouts.gym.percentOf
 import com.thelab.workouts.lighter.half
@@ -24,10 +26,10 @@ internal data class LastTime(val day: LocalDate, val sets: List<WorkoutSet>) {
 
 /**
  * The last time before [workout] that [exercise] was done. The same place in the program counts first, because a
- * heavy and a light day of one exercise have different numbers. Lighter weeks are looked past.
+ * heavy and a light day of one exercise have different numbers. Easier days and lighter weeks are looked past.
  */
 internal fun Reader.lastTime(exercise: WorkoutExercise, workout: Workout): LastTime? {
-    val times = workoutsWith(exercise.exerciseId, limit = 20).map { it.data }.filter { it.at.toInstant() < workout.at.toInstant() }.withoutLighter(lighterWeeks())
+    val times = workoutsWith(exercise.exerciseId, limit = 20).map { it.data }.filter { it.at.toInstant() < workout.at.toInstant() }.withoutEasier().withoutLighter(lighterWeeks())
     fun newest(counts: (WorkoutExercise) -> Boolean) = times.firstNotNullOfOrNull { time ->
         val sets = time.exercises.filter { it.exerciseId == exercise.exerciseId && counts(it) }.flatMap { it.sets }.filter { it.doneAt != null }
         LastTime(time.day, sets).takeIf { sets.isNotEmpty() }
@@ -40,7 +42,11 @@ internal fun Reader.lastTime(exercise: WorkoutExercise, workout: Workout): LastT
  * numbers for the rest. An exercise without sets gets as many as last time, or half in a lighter week.
  */
 internal fun Reader.filled(exercise: WorkoutExercise, workout: Workout): WorkoutExercise {
-    val filled = likeLastTime(exercise, workout)
+    val filled = likeLastTime(exercise, workout).let { full ->
+        if (!workout.easier) return@let full
+        val loads = loadsIn(exercise, workout.gymId)
+        full.copy(sets = full.sets.map { it.madeEasier(exercise, loads) })
+    }
     val suggested = suggestions(filled, workout)
     val sets = filled.sets.zip(suggested) { set, suggestion ->
         if (set.doneAt != null || suggestion == null) set else set.copy(weightG = suggestion.weightG ?: set.weightG, reps = suggestion.reps ?: set.reps)

@@ -136,7 +136,7 @@ class ProposalsScreenTest {
         assertEquals(old, targetsToday())
 
         tapFirst("Approve")
-        waitFor("Added to your food log.")
+        waitFor("Added Made-up burrito")
         assertEquals(listOf("Rolled oats", "Made-up burrito"), foods())
         assertEquals(old, targetsToday())
 
@@ -277,7 +277,7 @@ class ProposalsScreenTest {
         val old = Program(today.minusDays(20), "made-up-program", "Upper lower", Program.Order.NEXT_IN_LINE, listOf(upper, Routine("made-up-lower", "Lower", listOf(planned("squat", "Squat", 3)))))
         runBlocking { store.edit { saveProgram(old, old.effectiveFrom); follow(old.programId, old.effectiveFrom) } }
         val rev = runBlocking { store.read { all(PROGRAM).single().rev } }
-        val row = Json { encodeDefaults = true }.encodeToJsonElement(upper.exercises[1]).jsonObject.let { JsonObject(it - "note") }
+        val row = Json { encodeDefaults = true }.encodeToJsonElement(upper.exercises[1]).jsonObject.let { JsonObject(it - "note" - "plan_id") }
         val change = { id: String?, routine: String?, follow: Boolean ->
             """{"program_id":${id?.let { "\"$it\"" }},"name":"${if (id == null) "Short days" else "Upper lower"}","order":"next_in_line","cycle_weeks":1,"week_now":null,"follow":$follow,
             "routines":[{"id":${routine?.let { "\"$it\"" }},"name":"Upper","weekdays":[],"week":null,"exercises":[
@@ -327,9 +327,23 @@ class ProposalsScreenTest {
         tapFirst("Approve")
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Approve").fetchSemanticsNodes().size == 1 }
         compose.onNodeWithText("Approve").performClick()
-        waitFor("Added to your food log.")
+        waitFor("Added Made-up burrito")
         compose.waitUntil(10_000) { compose.onAllNodes(hasText("Approve") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
         assertEquals(listOf("Rolled oats", "Made-up burrito"), foods())
+    }
+
+    @Test
+    fun anEstimateSaysSoAndCanBeTakenBack() {
+        receive(burrito.replace(""""source":"claude"""", """"source":"claude_estimate""""))
+        show()
+        waitFor("An estimate. The real numbers can be well off.")
+        compose.onNode(isRoot()).saveScreenshot("suggestions-estimate")
+        tapFirst("Approve")
+        waitFor("Added Made-up burrito")
+        assertEquals("claude_estimate", runBlocking { store.read { all(FOOD_ENTRY) } }.last().data.source)
+        compose.onNode(isRoot()).saveScreenshot("suggestions-estimate-approved")
+        compose.onNodeWithText("Undo").performClick()
+        compose.waitUntil(10_000) { foods() == listOf("Rolled oats") }
     }
 
     @Test

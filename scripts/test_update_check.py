@@ -4,7 +4,7 @@ import sqlite3
 import tempfile
 import unittest
 
-from update_check import compare, read_records
+from update_check import REPAIRS, compare, read_records, repaired
 
 SAVED_DATA = pathlib.Path(__file__).parent.parent / "core/src/test/resources/saved-data/version-3.sql"
 
@@ -23,6 +23,12 @@ class UpdateCheckTest(unittest.TestCase):
 
     def test_an_update_that_changes_nothing_passes(self):
         self.assertEqual([], self.after())
+
+    def test_a_known_fault_in_a_published_script_is_repaired_and_nothing_else(self):
+        for fault, repair in REPAIRS.items():
+            self.assertEqual(f"first()\n{repair}\nlast()", repaired(f"first()\n{fault}\nlast()"))
+        current = (pathlib.Path(__file__).parent / "phone_check.py").read_text()
+        self.assertEqual(current, repaired(current))
 
     def test_additions_pass(self):
         self.assertEqual([], self.after("""
