@@ -1,11 +1,23 @@
 package com.thelab.claude
 
 import com.thelab.claude.Connection.Phase
+import com.thelab.core.data.Equipment
+import com.thelab.core.data.Exercise
 import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.LabStore
+import com.thelab.core.data.Muscle
+import com.thelab.core.data.PlannedExercise
+import com.thelab.core.data.PlannedSet
+import com.thelab.core.data.Program
+import com.thelab.core.data.Routine
+import com.thelab.core.data.SetType
+import com.thelab.core.data.Tracking
 import com.thelab.core.data.WEIGH_IN
+import com.thelab.core.data.activeProgram
 import com.thelab.core.data.approve
+import com.thelab.core.data.follow
 import com.thelab.core.data.habit
+import com.thelab.core.data.saveProgram
 import com.thelab.core.data.setHabitDone
 import com.thelab.core.data.waitingProposals
 import kotlinx.coroutines.runBlocking
@@ -36,6 +48,8 @@ import java.net.HttpURLConnection
 import java.time.OffsetDateTime
 import java.util.UUID
 import kotlinx.serialization.json.Json
+
+private val LIFTING = setOf("exercise", "exercise_settings", "gym", "program", "active_program", "workout")
 
 /** The app's sync against the real relay code. Run it with scripts/test_sync.sh; otherwise it is skipped. */
 @RunWith(RobolectricTestRunner::class)
@@ -192,6 +206,62 @@ class RealRelayTest {
         assertSameAsPhone()
         assertEquals("approved", lastProposal().text("status"))
         assertEquals(5, store.read { habit(stretch.text("id"), clock.toLocalDate()) }!!.habit.timesAWeek)
+    }
+
+    @Test
+    fun workoutsArriveWithTheirOwnSwitch() = runBlocking {
+        store.fillWithMadeUpData(withWorkouts = true)
+        val noWorkouts = ALL_ON.copy(workouts = false)
+        connect(noWorkouts)
+        assertTrue(sync.run())
+        assertSameAsPhone(noWorkouts)
+        assertTrue(onTheRelay().none { it.text("kind") in LIFTING })
+
+        sync.setSections(ALL_ON)
+        assertTrue(sync.run())
+        assertSameAsPhone()
+        assertEquals(LIFTING, onTheRelay().map { it.text("kind") }.toSet() intersect LIFTING)
+        assertFalse("the owner's notes stay on the phone", "\"note\"" in onTheRelay().toString())
+
+        sync.setSections(noWorkouts)
+        assertTrue(sync.run())
+        assertTrue(onTheRelay().none { it.text("kind") in LIFTING })
+    }
+
+    @Test
+    fun aProgramClaudeSuggestsIsChangedOnceItIsApproved() = runBlocking {
+        clock = OffsetDateTime.now()
+        // The relay uses the real date for suggestions, and the made-up program only starts in 2031.
+        fun planned(id: String, name: String, sets: PlannedSet) = PlannedExercise(
+            "made-up-$id", "std-$id", Exercise(name, Muscle.CHEST, emptyList(), Equipment.BARBELL, Tracking.WEIGHT_REPS), listOf(sets), superset = 1, note = "Made-up note",
+        )
+        val exercises = listOf(
+            planned("barbell-bench-press", "Barbell bench press", PlannedSet(SetType.WORKING, repsMin = 8, repsMax = 12, rirTenths = 20)),
+            planned("pull-up", "Pull-up", PlannedSet(SetType.WORKING, repsMin = 5, rirTenths = 15)),
+        )
+        val saved = Program(clock.toLocalDate(), "made-up-mine", "Mine", Program.Order.NEXT_IN_LINE, listOf(Routine("made-up-day", "Upper", exercises)))
+        store.edit { saveProgram(saved, clock.toLocalDate()); follow(saved.programId, clock.toLocalDate()) }
+        connect()
+        sync.run()
+        val old = store.read { activeProgram(clock.toLocalDate()) }!!
+        val program = claude("get_programs", "{}").getValue("program").jsonObject
+        val upper = program.getValue("routines").jsonArray.first().jsonObject
+        val (bench, pullUp) = upper.getValue("exercises").jsonArray.map { it.jsonObject.text("id") }
+        val input = """{"change":{"type":"program","program_id":"${program.text("program_id")}","based_on_version":${program.text("version")},
+            "name":"Upper only","weight_unit":"lb","order":"next_in_line","follow":true,"routines":[{"id":"${upper.text("id")}","name":"Upper","exercises":[{"keep":"$pullUp"},{"keep":"$bench"}]}]},
+            "reason":"Made-up reason"}""".replace("\n", "")
+        claude("propose_change", input)
+        assertTrue(sync.run())
+        assertEquals("nothing changes before yes", old, store.read { activeProgram(clock.toLocalDate()) })
+        assertTrue(store.approve(store.read { waitingProposals(clock) }.single().id, clock))
+        assertTrue(sync.run())
+        assertSameAsPhone()
+        assertEquals("approved", lastProposal().text("status"))
+        val new = store.read { activeProgram(clock.toLocalDate()) }!!.data
+        assertEquals("Upper only", new.name)
+        // What was kept is exactly as it was, with its notes, only in the new order.
+        val before = old.data.routines.first().exercises.associateBy { it.id }
+        assertEquals(listOf(before.getValue(pullUp), before.getValue(bench)), new.routines.single().exercises)
     }
 
     @Test

@@ -18,6 +18,7 @@ export type State = {
   weight_on: number;
   goals_on: number;
   habits_on: number;
+  workouts_on: number;
   utc_offset_minutes: number;
   synced_rev: number | null;
   complete: number;

@@ -1,10 +1,7 @@
 package com.thelab.workouts.program
 
-import com.thelab.core.data.ACTIVE_PROGRAM
-import com.thelab.core.data.ActiveProgram
 import com.thelab.core.data.Editor
 import com.thelab.core.data.Exercise
-import com.thelab.core.data.PROGRAM
 import com.thelab.core.data.PlannedExercise
 import com.thelab.core.data.PlannedSet
 import com.thelab.core.data.Program
@@ -15,23 +12,16 @@ import com.thelab.core.data.Tracking
 import com.thelab.core.data.goesOn
 import com.thelab.core.data.newId
 import com.thelab.core.data.programs
+import com.thelab.core.data.saveProgram
+import com.thelab.core.data.withTidySupersets
 import com.thelab.workouts.library.ExerciseLibrary
 import com.thelab.workouts.library.LibraryExercise
 import java.time.LocalDate
 
 /*
  * Every change to a program. The functions on Program and Routine only give back a changed copy, and nothing is saved
- * until saveProgram. Workouts have their own copy of the plan, so none of this can touch one.
+ * until saveProgram in core. Workouts have their own copy of the plan, so none of this can touch one.
  */
-
-/** Adds a version that applies from [today]. Does nothing when the program already is like this. */
-fun Editor.saveProgram(program: Program, today: LocalDate) {
-    val tidy = program.tidy()
-    val latest = all(PROGRAM).lastOrNull { it.data.programId == program.programId }?.data
-    // Never before the last version, or that one would win after flying to an earlier time zone.
-    val from = maxOf(today, latest?.effectiveFrom ?: today)
-    if (latest != tidy.copy(effectiveFrom = latest?.effectiveFrom ?: from)) addVersion(PROGRAM, tidy.copy(effectiveFrom = from))
-}
 
 /**
  * Changes one planned exercise from [today] on, such as after a workout. [change] gives `null` to take it out.
@@ -45,15 +35,8 @@ fun Editor.changePlanned(programId: String, planId: String, today: LocalDate, ch
     return true
 }
 
-/** Makes [programId] the program the owner follows, or none when it is `null`. */
-fun Editor.follow(programId: String?, today: LocalDate) {
-    val latest = all(ACTIVE_PROGRAM).lastOrNull()?.data
-    if (latest?.programId == programId) return
-    addVersion(ACTIVE_PROGRAM, ActiveProgram(maxOf(today, latest?.effectiveFrom ?: today), programId))
-}
-
 /** [program] with the library's own version of each exercise, where it still has one. */
-internal fun Reader.withLibrary(library: ExerciseLibrary, program: Program): Program {
+fun Reader.withLibrary(library: ExerciseLibrary, program: Program): Program {
     val found = program.routines.flatMap { it.exercises }.map { it.exerciseId }.distinct().associateWith { library.find(this, it)?.exercise }
     return program.copy(
         routines = program.routines.map { routine ->
@@ -164,17 +147,6 @@ internal fun Routine.withLink(place: Int, linked: Boolean): Routine {
 
 internal fun Routine.without(planId: String) = copy(exercises = exercises.filter { it.id != planId }.withTidySupersets())
 
-/** Numbers supersets from 1. An exercise left on its own isn't one anymore. */
-private fun List<PlannedExercise>.withTidySupersets(): List<PlannedExercise> {
-    var number = 0
-    return mapIndexed { i, exercise ->
-        val withLast = exercise.superset != null && getOrNull(i - 1)?.superset == exercise.superset
-        val withNext = exercise.superset != null && getOrNull(i + 1)?.superset == exercise.superset
-        if (withNext && !withLast) number++
-        exercise.copy(superset = number.takeIf { withLast || withNext })
-    }
-}
-
 /** Starts with the sets this exercise already has elsewhere in the program, or else with common ones. */
 internal fun Program.withExerciseAdded(routineId: String, picked: LibraryExercise): Program {
     val same = routines.flatMap { it.exercises }.lastOrNull { it.exerciseId == picked.id }
@@ -217,32 +189,4 @@ internal fun List<PlannedSet>.blocks(): List<SetBlock> {
         place += sets.size
     }
     return blocks
-}
-
-/** The lower number of reps first, however they were typed. */
-internal fun PlannedSet.tidy(): PlannedSet {
-    val (min, max) = repsMin to repsMax
-    return if (min != null && max != null && min > max) copy(repsMin = max, repsMax = min) else this
-}
-
-/** What is saved: only what fits the program's order, with every name filled in. */
-internal fun Program.tidy(): Program {
-    val fixedDays = order == Program.Order.WEEKDAYS
-    val cycle = fixedDays && cycleWeeks > 1
-    return copy(
-        name = name.trim(),
-        cycleWeeks = if (cycle) cycleWeeks else 1,
-        cycleStart = cycleStart.takeIf { cycle },
-        routines = routines.mapIndexed { i, routine ->
-            routine.copy(
-                name = routine.name.trim().ifEmpty { "Workout ${i + 1}" },
-                note = routine.note?.trim()?.ifEmpty { null },
-                weekdays = if (fixedDays) routine.weekdays.sorted() else emptyList(),
-                week = routine.week.takeIf { cycle },
-                exercises = routine.exercises.withTidySupersets().map { exercise ->
-                    exercise.copy(note = exercise.note?.trim()?.ifEmpty { null }, sets = exercise.sets.map(PlannedSet::tidy))
-                },
-            )
-        },
-    )
 }

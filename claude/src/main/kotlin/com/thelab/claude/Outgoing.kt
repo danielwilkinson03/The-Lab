@@ -25,12 +25,42 @@ import java.time.LocalDate
  * app later. The lists follow docs/SYNC_FORMAT.md, and the relay must know a field before it is added here.
  */
 
-private class Outgoing(val isOn: (Sections) -> Boolean, vararg val fields: String)
+/** The fields that go out, and for a field with more fields [inside], which of those. */
+private class Fields(vararg val names: String, val inside: Map<String, Fields> = emptyMap())
+
+private class Outgoing(val isOn: (Sections) -> Boolean, val fields: Fields) {
+    constructor(isOn: (Sections) -> Boolean, vararg names: String) : this(isOn, Fields(*names))
+}
 
 private val NUTRITION = Sections::nutrition
 private val WEIGHT = Sections::weight
 private val GOALS = Sections::goals
+private val WORKOUTS = Sections::workouts
 private val NUTRIENTS = arrayOf("energy_cal", "protein_mg", "carbs_mg", "fat_mg", "fiber_mg")
+private val AMOUNTS = Fields(*NUTRIENTS)
+
+// Lifting. The owner's notes are left out at every level.
+private val EXERCISE = Fields("name", "main_muscle", "other_muscles", "equipment", "tracking")
+private val RULE = Fields("method", "step_g", "good_workouts", "bad_workouts", "back_off_tenths")
+private val PLANNED_SET = Fields("type", "reps_min", "reps_max", "weight_g", "percent_tenths", "rir_tenths", "seconds", "distance_cm")
+private val DONE_SET = Fields("id", "type", "plan", "done_at", "weight_g", "reps", "rir_tenths", "seconds", "distance_cm", inside = mapOf("plan" to PLANNED_SET))
+private val PLANNED_EXERCISE = Fields(
+    "id", "exercise_id", "exercise", "sets", "superset", "rest_s", "progression",
+    inside = mapOf("exercise" to EXERCISE, "sets" to PLANNED_SET, "progression" to RULE),
+)
+private val DONE_EXERCISE = Fields(
+    "id", "plan_id", "exercise_id", "exercise", "superset", "rest_s", "sets",
+    inside = mapOf("exercise" to EXERCISE, "sets" to DONE_SET),
+)
+private val ROUTINE = Fields("id", "name", "weekdays", "week", "exercises", inside = mapOf("exercises" to PLANNED_EXERCISE))
+private val GYM = Fields(
+    "name", "weight_unit", "bars", "plates", "dumbbells_g", "machines",
+    inside = mapOf(
+        "bars" to Fields("name", "equipment", "weight_g"),
+        "plates" to Fields("weight_g", "pairs"),
+        "machines" to Fields("exercise_id", "weights_g", "empty_g", "one_end"),
+    ),
+)
 
 private val KINDS = mapOf(
     "food_entry" to Outgoing(NUTRITION, "day", "at", "name", "brand", "source", "amount", "unit", "weight_mg", *NUTRIENTS),
@@ -39,12 +69,24 @@ private val KINDS = mapOf(
     "weigh_in" to Outgoing(WEIGHT, "day", "at", "weight_g"),
     "weight_trend_day" to Outgoing(WEIGHT, "day", "weight_g"),
     "goal" to Outgoing(GOALS, "effective_from", "phase", "weekly_change_g", "goal_weight_g"),
-    "targets" to Outgoing(GOALS, "effective_from", "every_day", "training_day", "rest_day"),
+    "targets" to Outgoing(
+        GOALS,
+        Fields("effective_from", "every_day", "training_day", "rest_day", inside = listOf("every_day", "training_day", "rest_day").associateWith { AMOUNTS }),
+    ),
     "preferences" to Outgoing({ true }, "weight_unit", "week_starts_on"),
+    "workout" to Outgoing(
+        WORKOUTS,
+        Fields("day", "at", "ended_at", "name", "program_id", "routine_id", "gym_id", "exercises", inside = mapOf("exercises" to DONE_EXERCISE)),
+    ),
+    "program" to Outgoing(
+        WORKOUTS,
+        Fields("effective_from", "program_id", "name", "order", "routines", "cycle_weeks", "cycle_start", "archived", inside = mapOf("routines" to ROUTINE)),
+    ),
+    "active_program" to Outgoing(WORKOUTS, "effective_from", "program_id"),
+    "exercise" to Outgoing(WORKOUTS, EXERCISE),
+    "exercise_settings" to Outgoing(WORKOUTS, Fields("rest_s", "max_g", "suggest", "progression", inside = mapOf("progression" to RULE))),
+    "gym" to Outgoing(WORKOUTS, GYM),
 )
-
-/** Fields that hold a group of nutrients, which get the same check one level down. */
-private val GROUPS = setOf("every_day", "training_day", "rest_day")
 
 /** The relay shortens these to 100 characters or less. Cutting them here keeps a part from getting too big. */
 private val TEXTS = setOf("name", "brand", "unit")
@@ -58,20 +100,26 @@ internal fun RawRecord.outgoing(sections: Sections): JsonObject? {
         put("id", id)
         put("rev", rev)
         put("deleted", json == null)
-        json?.let { put("data", Json.parseToJsonElement(it).jsonObject.only(allowed.fields)) }
+        json?.let { put("data", Json.parseToJsonElement(it).only(allowed.fields)) }
     }
 }
 
-private fun JsonObject.only(fields: Array<out String>): JsonObject = JsonObject(
-    fields.associateWith { field ->
-        val value: JsonElement = this[field] ?: JsonNull
-        when {
-            field in GROUPS && value is JsonObject -> value.only(NUTRIENTS)
-            field in TEXTS -> JsonPrimitive(value.jsonPrimitive.contentOrNull?.take(MAX_TEXT))
-            else -> value
-        }
-    },
-)
+/** Keeps the listed fields of an object, or of every object in a list. */
+private fun JsonElement.only(fields: Fields): JsonElement = when (this) {
+    is JsonNull -> this
+    is JsonArray -> JsonArray(map { it.only(fields) })
+    else -> JsonObject(
+        fields.names.associateWith { field ->
+            val value = jsonObject[field] ?: JsonNull
+            val inside = fields.inside[field]
+            when {
+                inside != null -> value.only(inside)
+                field in TEXTS -> JsonPrimitive(value.jsonPrimitive.contentOrNull?.take(MAX_TEXT))
+                else -> value
+            }
+        },
+    )
+}
 
 /** Writes every field, also one that has its usual value. */
 private val WholeJson = Json { encodeDefaults = true }

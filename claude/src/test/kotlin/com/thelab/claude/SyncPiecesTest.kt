@@ -11,6 +11,7 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
@@ -51,6 +52,16 @@ class SyncPiecesTest {
     }
 
     @Test
+    fun workoutsGoOutWithoutTheOwnersNotes() {
+        val saved = madeUpWorkouts.getValue("saved").jsonArray.map { it.jsonObject }
+        val sent = saved.map { RawRecord(it.text("kind"), it.text("id"), it.text("rev").toLong(), 0, it["data"].toString()).outgoing(ALL_ON) }
+        assertEquals(madeUpWorkouts.getValue("sent").jsonArray.toList(), sent)
+        assertTrue("there are notes to leave out", "\"note\":\"" in saved.toString())
+        assertFalse("note" in sent.toString())
+        assertTrue(saved.all { RawRecord(it.text("kind"), it.text("id"), 1, 0, it["data"].toString()).outgoing(ALL_ON.copy(workouts = false)) == null })
+    }
+
+    @Test
     fun habitsGoOutAsWorkedOutSeparately() = runBlocking {
         val store = LabStore.of(app)
         store.fillWithMadeUpData(withHabits = true)
@@ -60,10 +71,10 @@ class SyncPiecesTest {
     }
 
     @Test
-    fun aConnectionFromBeforeHabitsDoesNotStartSendingThem() {
+    fun aConnectionFromBeforeHabitsAndWorkoutsDoesNotStartSendingThem() {
         val saved = """{"address":"https://relay.example","lockedKey":"locked:x","phase":"connected","sections":{"nutrition":true,"weight":true,"goals":true}}"""
         app.getSharedPreferences("claude_connection", Context.MODE_PRIVATE).edit().putString("connection", saved).commit()
-        assertEquals(ALL_ON.copy(habits = false), ConnectionStore(app).connection.value!!.sections)
+        assertEquals(ALL_ON.copy(habits = false, workouts = false), ConnectionStore(app).connection.value!!.sections)
     }
 
     @Test

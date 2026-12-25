@@ -43,6 +43,74 @@ private data class NewHabit(
     fun from(day: LocalDate, newId: String) = Habit(day, habitId ?: newId, name, weekdays, timesAWeek, auto, paused)
 }
 
+/**
+ * A program as it should be. A routine or planned exercise without an [id] is new. The owner's notes aren't in here,
+ * because Claude never sees them.
+ */
+@Serializable
+private data class NewProgram(
+    @SerialName("program_id") val programId: String?,
+    val name: String,
+    val order: Program.Order,
+    @SerialName("cycle_weeks") val cycleWeeks: Int,
+    /** Which week of the cycle the day of approval is in, or `null` to go on counting as before. */
+    @SerialName("week_now") val weekNow: Int?,
+    /** Also makes it the program the owner follows. */
+    val follow: Boolean,
+    val routines: List<NewRoutine>,
+) {
+    @Serializable
+    data class NewRoutine(val id: String?, val name: String, val weekdays: List<Weekday>, val week: Int?, val exercises: List<NewExercise>)
+
+    @Serializable
+    data class NewExercise(
+        val id: String?,
+        @SerialName("exercise_id") val exerciseId: String,
+        val exercise: Exercise,
+        val sets: List<PlannedSet>,
+        val superset: Int?,
+        @SerialName("rest_s") val restS: Long?,
+        val progression: Progression?,
+    )
+
+    /** The whole program. What stays from [now] keeps its notes, and new parts get an id that starts with [newId]. */
+    fun from(day: LocalDate, now: Program?, newId: String): Program {
+        val oldRoutines = now?.routines.orEmpty().associateBy { it.id }
+        val oldExercises = now?.routines.orEmpty().flatMap { it.exercises }.associateBy { it.id }
+        return Program(
+            effectiveFrom = day,
+            programId = programId ?: newId,
+            name = name,
+            order = order,
+            cycleWeeks = cycleWeeks,
+            cycleStart = if (weekNow != null) day.minusWeeks(weekNow - 1L) else now?.cycleStart ?: day,
+            archived = now?.archived == true && !follow,
+            routines = routines.mapIndexed { r, routine ->
+                Routine(
+                    id = routine.id ?: "$newId-$r",
+                    name = routine.name,
+                    weekdays = routine.weekdays,
+                    week = routine.week,
+                    note = oldRoutines[routine.id]?.note,
+                    exercises = routine.exercises.mapIndexed { e, exercise ->
+                        val old = oldExercises[exercise.id]
+                        PlannedExercise(
+                            id = exercise.id ?: "$newId-$r-$e",
+                            exerciseId = exercise.exerciseId,
+                            exercise = old?.exercise?.takeIf { old.exerciseId == exercise.exerciseId } ?: exercise.exercise,
+                            sets = exercise.sets,
+                            superset = exercise.superset,
+                            restS = exercise.restS,
+                            note = old?.note,
+                            progression = exercise.progression,
+                        )
+                    },
+                )
+            },
+        ).tidy()
+    }
+}
+
 /** What approving a proposal would do now, for showing before and after. */
 sealed interface ProposedChange {
     /** [dayNow] is the day it counts toward, without it. */
@@ -54,12 +122,18 @@ sealed interface ProposedChange {
     /** [now] is the habit as it stands, or `null` for a new one. */
     data class SetHabit(val habit: Habit, val now: Habit?) : ProposedChange
 
+    /**
+     * [now] is the program as it stands, or `null` for a new one. [follow] is true when it also becomes the program the
+     * owner follows, in place of [following].
+     */
+    data class SetProgram(val program: Program, val now: Program?, val follow: Boolean, val following: Program?) : ProposedChange
+
     /** It can't be applied any more, because what it was based on has changed. */
     data class OutOfDate(val what: ProposalSubject) : ProposedChange
 }
 
 /** What a proposal is about. */
-enum class ProposalSubject { FOOD, TARGETS, HABIT }
+enum class ProposalSubject { FOOD, TARGETS, HABIT, PROGRAM }
 
 data class WaitingProposal(val id: String, val at: OffsetDateTime, val reason: String, val change: ProposedChange)
 
@@ -68,7 +142,7 @@ fun Reader.waitingProposals(now: OffsetDateTime): List<WaitingProposal> =
     all(PROPOSAL).filter { it.data.isWaiting(now) }
         .map { WaitingProposal(it.id, it.data.at, it.data.reason, whatItWouldDo(it.id, it.data, now.toLocalDate())) }
 
-/** One that was answered or expired. [name] is that of the food or habit, or `null` for new targets. */
+/** One that was answered or expired. [name] is that of the food, habit or program, or `null` for new targets. */
 data class EarlierProposal(val id: String, val subject: ProposalSubject, val name: String?, val status: Proposal.Status, val at: OffsetDateTime)
 
 /** Newest first, by when each was answered or ran out. */
@@ -78,6 +152,7 @@ fun Reader.earlierProposals(now: OffsetDateTime, limit: Int): List<EarlierPropos
         val name = when (val change = data.read()) {
             is FoodEntry -> change.name
             is NewHabit -> change.name
+            is NewProgram -> change.name
             else -> null
         }
         EarlierProposal(id, data.subject, name, status, data.decidedAt ?: data.at.plusDays(DAYS_TO_ANSWER))
@@ -90,6 +165,7 @@ private val Proposal.subject
     get() = when (type) {
         FOOD_ENTRY.name -> ProposalSubject.FOOD
         HABIT.name -> ProposalSubject.HABIT
+        PROGRAM.name -> ProposalSubject.PROGRAM
         else -> ProposalSubject.TARGETS
     }
 
@@ -115,6 +191,17 @@ private fun Reader.whatItWouldDo(id: String, proposal: Proposal, today: LocalDat
         if (now?.rev != proposal.baseRev || nameIsTaken) ProposedChange.OutOfDate(proposal.subject)
         else ProposedChange.SetHabit(new, now?.data)
     }
+    is NewProgram -> {
+        val now = all(PROGRAM).lastOrNull { it.data.programId == change.programId }
+        val following = activeProgram(today)?.data
+        if (now?.rev != proposal.baseRev) ProposedChange.OutOfDate(proposal.subject)
+        else ProposedChange.SetProgram(
+            program = change.from(today, now?.data, newId(id)),
+            now = now?.data,
+            follow = change.follow && (now == null || following?.programId != change.programId),
+            following = following,
+        )
+    }
     else -> ProposedChange.OutOfDate(proposal.subject)
 }
 
@@ -127,9 +214,17 @@ private fun Proposal.read(): Any? = orNull {
             require((it.habitId == null) == (baseRev == null)) { "only a new habit is based on nothing" }
             it.from(at.toLocalDate(), newId("checked")).check()
         }
+        PROGRAM.name -> LabJson.decodeFromJsonElement<NewProgram>(change).also {
+            require((it.programId == null) == (baseRev == null)) { "only a new program is based on nothing" }
+            require(it.weekNow == null || it.weekNow in 1..it.cycleWeeks) { "that week isn't in the cycle" }
+            it.from(at.toLocalDate(), null, newId(PLACEHOLDER)).check()
+        }
         else -> null
     }
 }
+
+/** As long as an id from the relay. */
+private const val PLACEHOLDER = "00000000-0000-0000-0000-000000000000"
 
 /** `null` for anything malformed or outside the limits, such as a date that doesn't exist. */
 private inline fun <T> orNull(block: () -> T): T? = try {
@@ -151,6 +246,10 @@ suspend fun LabStore.approve(id: String, now: OffsetDateTime): Boolean = edit {
         is ProposedChange.AddFood -> addOnce(FOOD_ENTRY, newId(id), change.entry)
         is ProposedChange.SetTargets -> addVersion(TARGETS, change.targets)
         is ProposedChange.SetHabit -> saveHabit(change.habit)
+        is ProposedChange.SetProgram -> {
+            saveProgram(change.program, now.toLocalDate())
+            if (change.follow) follow(change.program.programId, now.toLocalDate())
+        }
         is ProposedChange.OutOfDate -> return@edit false
     }
     answer(id, proposal, Proposal.Status.APPROVED, now)

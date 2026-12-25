@@ -11,23 +11,41 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import com.thelab.core.data.Equipment
+import com.thelab.core.data.Exercise
 import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.FoodEntry
 import com.thelab.core.data.HABIT
 import com.thelab.core.data.Habit
 import com.thelab.core.data.LabStore
+import com.thelab.core.data.Muscle
 import com.thelab.core.data.Nutrients
+import com.thelab.core.data.PROGRAM
+import com.thelab.core.data.PlannedExercise
+import com.thelab.core.data.PlannedSet
+import com.thelab.core.data.Program
+import com.thelab.core.data.Routine
+import com.thelab.core.data.SetType
 import com.thelab.core.data.TARGETS
 import com.thelab.core.data.Targets
+import com.thelab.core.data.Tracking
 import com.thelab.core.data.Weekday
+import com.thelab.core.data.activeProgram
+import com.thelab.core.data.follow
 import com.thelab.core.data.habits
+import com.thelab.core.data.programs
 import com.thelab.core.data.receiveProposals
 import com.thelab.core.data.saveHabit
+import com.thelab.core.data.saveProgram
 import com.thelab.core.ui.LabTheme
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
+import java.time.LocalDate
+import java.time.OffsetDateTime
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -37,8 +55,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import java.time.LocalDate
-import java.time.OffsetDateTime
 
 /** Answers made-up suggestions with the real buttons. */
 @RunWith(RobolectricTestRunner::class)
@@ -179,6 +195,57 @@ class ProposalsScreenTest {
         tapFirst("Approve")
         waitFor("Added to your habits.")
         assertEquals(listOf("Evening walk", "Train"), runBlocking { store.read { habits(today) } }.map { it.habit.name })
+    }
+
+    private fun set(from: Int, to: Int) = PlannedSet(SetType.WORKING, repsMin = from.toLong(), repsMax = to.toLong())
+
+    private fun planned(id: String, name: String, sets: Int, note: String? = null, superset: Int? = null) = PlannedExercise(
+        "plan-$id", "made-up-$id", Exercise(name, Muscle.CHEST, emptyList(), Equipment.BARBELL, Tracking.WEIGHT_REPS), List(sets) { set(8, 12) }, superset, note = note,
+    )
+
+    private fun program(id: String, base: Long?, change: String) = """{"id":"$id","type":"program","base_rev":$base,
+        "at":"2031-04-05T09:00:00-05:00","reason":"Your bench has stood still for three weeks, and you have less time on Fridays.","change":$change}"""
+
+    private fun exercise(id: String?, name: String, sets: Int, rest: Int? = null) = """{"id":${id?.let { "\"plan-$it\"" }},"exercise_id":"made-up-${id ?: "new"}",
+        "exercise":{"name":"$name","main_muscle":"chest","other_muscles":[],"equipment":"barbell","tracking":"weight_reps"},
+        "sets":[${List(sets) { """{"type":"working","reps_min":6,"reps_max":10,"weight_g":null,"percent_tenths":null,"rir_tenths":20,"seconds":null,"distance_cm":null}""" }.joinToString()}],
+        "superset":null,"rest_s":$rest,"progression":null}"""
+
+    @Test
+    fun aProgramShowsEverythingThatChanges() {
+        val upper = Routine("made-up-upper", "Upper", listOf(planned("bench", "Bench press", 3, note = "Feet flat"), planned("row", "Row", 3), planned("fly", "Fly", 2)))
+        val old = Program(today.minusDays(20), "made-up-program", "Upper lower", Program.Order.NEXT_IN_LINE, listOf(upper, Routine("made-up-lower", "Lower", listOf(planned("squat", "Squat", 3)))))
+        runBlocking { store.edit { saveProgram(old, old.effectiveFrom); follow(old.programId, old.effectiveFrom) } }
+        val rev = runBlocking { store.read { all(PROGRAM).single().rev } }
+        val row = Json { encodeDefaults = true }.encodeToJsonElement(upper.exercises[1]).jsonObject.let { JsonObject(it - "note") }
+        val change = { id: String?, routine: String?, follow: Boolean ->
+            """{"program_id":${id?.let { "\"$it\"" }},"name":"${if (id == null) "Short days" else "Upper lower"}","order":"next_in_line","cycle_weeks":1,"week_now":null,"follow":$follow,
+            "routines":[{"id":${routine?.let { "\"$it\"" }},"name":"Upper","weekdays":[],"week":null,"exercises":[
+            ${exercise(if (id == null) null else "bench", "Bench press", 4, rest = 150)}${if (id == null) "" else ",$row"},${exercise(null, "Dip", 2)}]}]}"""
+        }
+        receive(program("prog-0001", rev, change(old.programId, "made-up-upper", false)), program("prog-0002", null, change(null, null, true)))
+        show()
+        waitFor("Change a program")
+        waitFor("Sets: 3 × 8–12 → 4 × 6–10 · 2 in reserve")
+        compose.onNodeWithText("Rest: as usual → 2:30").assertExists()
+        compose.onNodeWithText("Stays the same: Row").assertExists()
+        compose.onNodeWithText("Added: Dip").assertExists()
+        compose.onNodeWithText("Removed: Fly").assertExists()
+        compose.onNodeWithText("Removed: Lower").assertExists()
+        compose.onNodeWithText("You start following it instead of Upper lower.").assertExists()
+        compose.onNode(isRoot()).saveScreenshot("suggestions-program")
+        compose.onNodeWithText("New program").performScrollTo()
+        compose.onAllNodesWithText("Approve")[1].performScrollTo()
+        compose.onNode(isRoot()).saveScreenshot("suggestions-program-new")
+
+        val saved = { runBlocking { store.read { programs(today) } }.map { it.data } }
+        assertEquals("nothing happens before yes", listOf(old), saved())
+        tapFirst("Approve")
+        waitFor("Your program was changed.")
+        assertEquals("Feet flat", saved().single().routines.single().exercises.first().note)
+        tapFirst("Approve")
+        waitFor("Added to your programs.")
+        assertEquals("Short days", runBlocking { store.read { activeProgram(today) } }!!.data.name)
     }
 
     @Test

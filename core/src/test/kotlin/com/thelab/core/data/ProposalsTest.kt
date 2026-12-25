@@ -5,6 +5,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -42,6 +43,8 @@ class ProposalsTest {
     private val burrito = fromRelay.getValue("proposals").jsonArray[0].jsonObject.getValue("change").toString()
     private val lighter = fromRelay.getValue("proposals").jsonArray[1].jsonObject.getValue("change").toString()
 
+    private val twoDays = fromRelay.getValue("proposals").jsonArray[3].jsonObject.getValue("change").toString()
+
     private fun sent(id: String, type: String, change: String, baseRev: Long? = null, at: String = "2031-04-05T09:00:00-05:00") =
         """{"id":"$id","type":"$type","change":$change,"reason":"Made-up reason","base_rev":$baseRev,"at":"$at"}"""
 
@@ -62,9 +65,12 @@ class ProposalsTest {
         val now = OffsetDateTime.parse("2031-04-06T08:00:00+02:00")
         assertNull(store.receiveProposals(fromRelay, now))
         val waiting = read { waitingProposals(now) }
-        assertEquals(setOf("You described dinner.", "Your trend is rising faster than planned.", "You want to move more on work days."), waiting.map { it.reason }.toSet())
+        assertEquals(setOf("You described dinner.", "Your trend is rising faster than planned.", "You want to move more on work days.", "You can only train twice a week for now."), waiting.map { it.reason }.toSet())
         waiting.forEach { assertTrue(store.approve(it.id, now)) }
-        assertEquals(listOf("approved", "approved", "approved"), store.receiveProposals(fromRelay, now)!!.answers().values.toList())
+        assertEquals(List(4) { "approved" }, store.receiveProposals(fromRelay, now)!!.answers().values.toList())
+        val program = read { activeProgram(now.toLocalDate()) }!!.data
+        assertEquals("Two days", program.name)
+        assertEquals(listOf(1, 1), program.routines.single().exercises.map { it.superset })
     }
 
     @Test
@@ -198,6 +204,98 @@ class ProposalsTest {
         assertEquals(2, read { all(HABIT) }.size)
     }
 
+    private fun fillWithWorkouts() = runBlocking { store.restoreBackup(madeUpData(withWorkouts = true)) }
+
+    private val later = OffsetDateTime.parse("2031-04-06T18:00:00+02:00")
+
+    private val upperLower get() = read { programs(later.toLocalDate()).single { it.data.programId == "made-up-program" } }
+
+    /** The program as Claude would send it back: the same, without the notes it never sees. */
+    private fun asSent(program: Program, name: String = program.name, follow: Boolean = false, programId: String? = program.programId): String {
+        val saved = PROGRAM.toJson(program)
+        val routines = saved.getValue("routines").jsonArray.map { routine ->
+            JsonObject(
+                (routine.jsonObject - "note") + ("exercises" to JsonArray(routine.jsonObject.getValue("exercises").jsonArray.map { JsonObject(it.jsonObject - "note") })),
+            )
+        }
+        val id = programId?.let { "\"$it\"" }
+        return """{"program_id":$id,"name":"$name","order":${saved["order"]},"cycle_weeks":${program.cycleWeeks},"week_now":null,"follow":$follow,"routines":${JsonArray(routines)}}"""
+    }
+
+    private fun receiveLater(vararg proposals: String) = runBlocking { store.receiveProposals(answerWith(*proposals), later) }
+
+    private fun programChange(id: String) = read { waitingProposals(later) }.single { it.id == id }.change
+
+    @Test
+    fun aChangedProgramKeepsItsNotesAndEveryWorkout() = runBlocking {
+        fillWithWorkouts()
+        val (before, old) = history() to upperLower
+        assertTrue("the made-up program has notes", old.data.routines.any { r -> r.note != null || r.exercises.any { it.note != null } })
+        val shorter = old.data.copy(routines = old.data.routines.map { it.copy(exercises = it.exercises.take(2)) })
+        receiveLater(sent("prog-0001", "program", asSent(shorter, "Short upper lower"), old.rev), sent("prog-0002", "program", asSent(shorter, "Second"), old.rev))
+        assertEquals("nothing changes before yes", before, history())
+
+        val change = programChange("prog-0001") as ProposedChange.SetProgram
+        assertEquals(old.data, change.now)
+        assertFalse(change.follow)
+        assertEquals(1, List(5) { async { store.approve("prog-0001", later) } }.awaitAll().count { it })
+        assertEquals(shorter.copy(name = "Short upper lower", effectiveFrom = later.toLocalDate()).tidy(), upperLower.data)
+        assertTrue("workouts and older versions are untouched", history().containsAll(before))
+        assertEquals("one new version and nothing else", before.size + 1, history().size)
+        assertEquals("the program it was based on is gone", ProposedChange.OutOfDate(ProposalSubject.PROGRAM), programChange("prog-0002"))
+        assertFalse(store.approve("prog-0002", later))
+        assertEquals("Short upper lower", read { earlierProposals(later, 20) }.single().name)
+    }
+
+    @Test
+    fun aNewProgramIsMadeOnceAndFollowedOnlyWhenAsked() = runBlocking {
+        fillWithWorkouts()
+        val before = history()
+        val text = asSent(upperLower.data, "Copy", programId = null)
+        receiveLater(sent("prog-0001", "program", text), sent("prog-0002", "program", text.replace("\"follow\":false", "\"follow\":true")))
+        assertNull((programChange("prog-0001") as ProposedChange.SetProgram).now)
+        assertTrue(store.approve("prog-0001", later))
+        assertEquals("made-up-program", read { activeProgram(later.toLocalDate()) }!!.data.programId)
+
+        val change = programChange("prog-0002") as ProposedChange.SetProgram
+        assertTrue(change.follow)
+        assertEquals("made-up-program", change.following?.programId)
+        assertTrue(store.approve("prog-0002", later))
+        assertFalse(store.approve("prog-0002", later))
+        assertEquals("proposal-prog-0002", read { activeProgram(later.toLocalDate()) }!!.data.programId)
+        assertTrue(history().containsAll(before))
+        assertEquals("two programs and one switch", before.size + 3, history().size)
+    }
+
+    @Test
+    fun rejectingAProgramChangesNothing() = runBlocking {
+        fillWithWorkouts()
+        val before = history()
+        receiveLater(sent("prog-0001", "program", asSent(upperLower.data, "Other name"), upperLower.rev))
+        store.reject("prog-0001", later)
+        assertEquals(before, history())
+        assertFalse(store.approve("prog-0001", later))
+        assertEquals(before, history())
+    }
+
+    @Test
+    fun aCycleGoesOnCountingUnlessClaudeSetsTheWeek() = runBlocking {
+        fillWithWorkouts()
+        val today = later.toLocalDate()
+        val fixed = read { programs(today).single { it.data.programId == "made-up-program-fixed" } }
+        val same = asSent(fixed.data, "Renamed")
+        receiveLater(
+            sent("prog-0001", "program", same, fixed.rev),
+            sent("prog-0002", "program", same.replace("\"week_now\":null", "\"week_now\":2"), fixed.rev),
+            sent("prog-0003", "program", same.replace("\"week_now\":null", "\"week_now\":3"), fixed.rev),
+        )
+        val start = read { preferences() }.weekStartsOn
+        fun week(id: String) = (programChange(id) as ProposedChange.SetProgram).program.weekOn(today, start)
+        assertEquals(fixed.data.weekOn(today, start), week("prog-0001"))
+        assertEquals(2, week("prog-0002"))
+        assertNull("there is no week 3", read { get(PROPOSAL, "prog-0003") })
+    }
+
     @Test
     fun proposalsExpireAfterFourteenDays() = runBlocking {
         val before = history()
@@ -234,6 +332,9 @@ class ProposalsTest {
             sent("food-bad-4", "food_entry", burrito, at = "2031-02-30T09:00:00-05:00"),
             sent("food-bad-5", "food_entry", burrito, at = "1931-02-20T09:00:00-05:00"),
             sent("bad id", "food_entry", burrito),
+            sent("prog-bad-1", "program", twoDays, 5),
+            sent("prog-bad-2", "program", twoDays.replace("\"reps_min\":10", "\"reps_min\":-1")),
+            sent("prog-bad-3", "program", twoDays.replace("\"follow\":true", "\"follow\":true,\"note\":\"x\"")),
             sent("food-good-1", "food_entry", burrito),
         )
         assertNull(reply)

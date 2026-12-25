@@ -35,18 +35,21 @@ Read tools, all marked read-only. Each result says when the phone last synced, a
 
 | Tool | Returns |
 |---|---|
-| `get_overview` | Goals, current targets, weight trend, recent averages, active routine, preferences. Claude starts here |
+| `get_overview` | Goals, current targets, weight trend, recent averages, program and what is next in it, preferences. Claude starts here |
 | `get_nutrition` | Totals by day or week for a date range |
 | `search_food_log` | Logged foods, servings and times |
 | `get_weight_trend` | Weigh-ins, trend, estimated calories burned |
-| `get_workouts` | Sessions and sets for a date range |
-| `get_exercise_history` | One exercise over time, with records |
-| `get_routines` | Routines, progression rules, gym equipment |
+| `get_workouts` | Finished workouts for a date range, planned and done sets, and one that is going on |
+| `get_exercise_history` | One exercise over time, with records and estimated max |
+| `get_weekly_sets` | Working sets per muscle, by week |
+| `get_programs` | Programs with their routines, sets and next-weight rules, maxes, gym equipment |
+| `find_exercises` | The app's exercise list and the owner's own, by name, muscle or equipment |
 | `get_habits` | Schedules, check-offs, strength scores |
 | `list_proposals` | Earlier proposals and whether they were approved, so Claude learns what gets turned down |
 
 One write tool, `propose_change`:
-- Kinds: new targets, a new food entry, and a new or changed habit. Routine changes come with C2, and meal plans when the app has them.
+- Kinds: new targets, a new food entry, a new or changed habit, and a new or changed program. Meal plans come when the app has them.
+- A program is sent whole, but Claude can write `keep` for a routine or exercise that stays as it is, so it can't change one by accident.
 - Each carries the exact change, a short reason, and the version it was based on.
 - The Lab checks it, shows before and after, and waits for Approve or Reject. If the item changed since, it says so and does not apply it.
 - An approved change to targets, routines, meal plans or habits starts from today. Past days and past workouts keep their old values.
@@ -54,7 +57,7 @@ One write tool, `propose_change`:
 - Each proposal has a permanent ID, and the app saves the change and the approval together, so a retry or a crash can't log a meal twice.
 - Proposals expire after 14 days, and at most 20 can wait at once. Asking twice for the same change gives back the first proposal.
 
-Tools arrive with their data: food and weight in piece C1, workouts in C2, habits with H3. So far `get_overview`, `get_nutrition`, `search_food_log`, `get_weight_trend`, `get_habits`, `list_proposals` and `propose_change` exist.
+All of these are built. A tool answers only while its kind of data is switched on.
 
 ## Inside the app
 - An **Ask Claude** button (built, `AskClaude.kt` in `core/`) on the Food, Targets, Weight, Habits, Weekly review, workout, records and weekly sets screens shows a short text summary of that screen, then opens Android's share sheet with it. It needs no relay. The owner sees the whole text before sharing it, and nothing is sent without that tap. Food names get the same cleaning as on the relay. One switch in Settings hides the button everywhere. New main screens get the button too.
@@ -65,7 +68,7 @@ Tools arrive with their data: food and weight in piece C1, workouts in C2, habit
 - **Phone to relay.** The app sets itself up once, with a single-use setup code. It then uses a random 256-bit key that is encrypted with Android Keystore on the phone. The relay stores only a hash. If the phone can no longer open that key, it says it can't delete the copy, instead of treating it as gone.
 - **Claude to relay.** OAuth with PKCE, using Cloudflare's [workers-oauth-provider](https://github.com/cloudflare/workers-oauth-provider). The sign-in page asks for a code shown in The Lab that works once, lasts 10 minutes, and dies after 5 wrong tries. Only Claude's [documented callback address](https://claude.com/docs/connectors/building/authentication.md) is accepted, and only an app that identifies itself from claude.ai. No other app can register. This leaves out Claude Code, which signs in through a different address.
 - **Never use "No sign-in".** With it, anyone who has the address could read everything.
-- **Only listed fields are copied.** No email, location or photos, and free-text notes stay on the phone. Names the owner types (foods, recipes, routines, habits) and time zone offsets are copied, so those can hint at people or places.
+- **Only listed fields are copied.** No email, location or photos, and free-text notes stay on the phone. Names the owner types (foods, recipes, programs, routines, exercises, gyms, habits) and time zone offsets are copied, so those can hint at people or places.
 - **Lost phone or reinstall.** The phone's key can't be moved. A new setup code, made from the Cloudflare account, cancels the old key and Claude's access at once, and starts a full resync. If the phone is gone, deleting the Worker and its database in the Cloudflare dashboard cuts off all access. The setup guide covers both.
 - **No data in logs.** The relay logs only the time, tool name and success or failure.
 - **Text in the data is not trusted.** Food names from public databases could contain instructions aimed at Claude. Public food names are cleaned, shortened and marked as data. In The Lab the worst case is a bad proposal to reject. But other tools switched on in the same chat, such as web search or email, could be tricked into sending data out, so the setup guide advises keeping other connectors off in these chats.

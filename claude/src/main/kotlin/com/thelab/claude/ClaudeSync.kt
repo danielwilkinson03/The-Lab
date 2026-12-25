@@ -341,6 +341,7 @@ private fun Sections.toJson() = buildJsonObject {
     put("weight", weight)
     put("goals", goals)
     put("habits", habits)
+    put("workouts", workouts)
 }
 
 @Serializable

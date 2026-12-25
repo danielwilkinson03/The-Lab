@@ -5,6 +5,7 @@ import { ALL_ON, FIRST_CODE, PHONE_KEY, claude, env, pair, phone, records, reset
 
 let call: Awaited<ReturnType<typeof claude>>['call'];
 let version: number;
+let line: any;
 let stretch: { id: string; version: number };
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(expected.now) });
@@ -13,6 +14,7 @@ beforeEach(async () => {
   await syncAll();
   ({ call } = await claude((await signIn()).access_token));
   version = (await call('get_overview')).targets.version;
+  line = (await call('get_programs')).program;
   stretch = (await call('get_habits')).habits.find((h: any) => h.name === 'Stretch');
 });
 afterEach(() => vi.useRealTimers());
@@ -28,6 +30,18 @@ const targets = (changes: object = {}) => ({
 });
 const walk = { type: 'habit', habit_id: null, based_on_version: null, name: 'Evening walk', weekdays: ['friday', 'monday', 'wednesday'], times_a_week: null, ticks_itself_by: null };
 const habit = (changes: object = {}) => ({ reason: 'You want to move more on work days.', change: { ...walk, ...changes } });
+const twoDays = {
+  type: 'program', program_id: null, based_on_version: null, name: 'Two days', order: 'weekdays', follow: true, weight_unit: 'lb',
+  routines: [{ name: 'Push and pull', weekdays: ['friday', 'monday'], exercises: [
+    {
+      exercise_id: 'std-barbell-bench-press', superset: 4,
+      sets: [{ type: 'warm_up', reps_min: 10, reps_max: 10, weight: 45 }, { count: 2, reps_min: 6, reps_max: 10, reps_in_reserve: 1.5 }, { type: 'drop', percent_of_max: 62.5 }],
+      next_weight_rule: { method: 'weight', add: 2.5, back_off_percent: 7.5 },
+    },
+    { exercise_id: 'std-pull-up', superset: 4, rest_seconds: 90, sets: [{ count: 3, reps_min: 5 }] },
+  ] }],
+};
+const program = (changes: object = {}) => ({ reason: 'You can only train twice a week for now.', change: { ...twoDays, ...changes } });
 const waiting = async () => (await phone('GET', 'proposals')).body.proposals as any[];
 const answer = (id: string, status: string) =>
   phone('POST', 'proposals', { answers: [{ id, status, decided_at: '2031-04-06T08:00:00+02:00' }] });
@@ -42,6 +56,8 @@ test('proposals reach the phone as the app expects them, and the copy is untouch
   await call('propose_change', targets({ rest_day: { ...target, energy_kcal: 2400 } }));
   vi.advanceTimersByTime(1000);
   await call('propose_change', habit());
+  vi.advanceTimersByTime(1000);
+  await call('propose_change', program());
   // The app's own tests read the same file.
   const anyIdAndTime = { id: expect.stringMatching(/^[a-f0-9-]{36}$/), at: expect.stringMatching(/^2031-04-06T00:3\d:\d\d\+02:00$/) };
   expect(await waiting()).toEqual(onThePhone.proposals.map((proposal) => ({ ...proposal, ...anyIdAndTime })));
@@ -213,4 +229,66 @@ test('impossible proposals are refused with a reason', async () => {
   expect(await waiting()).toEqual([]);
   await call('propose_change', food({ eaten_at: '2031-04-05T00:20', day: '2031-04-04', name: 'Late\u202e  snack\n' }));
   expect((await waiting())[0].change).toMatchObject({ day: '2031-04-04', at: '2031-04-05T00:20:00+02:00', name: 'Late snack' });
+});
+
+test('a change to a program keeps what it says to keep, and only fits the program as it is now', async () => {
+  const [upper, lower] = line.routines;
+  const saved = records.findLast((r) => r.kind === 'program')!.data;
+  const base = { type: 'program', program_id: line.program_id, based_on_version: line.version, name: line.name, order: line.order, follow: false, weight_unit: 'lb' };
+  const [bench, pullUp, fly] = upper.exercises;
+  const swapped = { id: pullUp.id, exercise_id: 'std-barbell-squat', sets: [{ count: 2, reps_min: 5, reps_max: 5, weight: 225 }] };
+  const more = { id: bench.id, exercise_id: bench.exercise_id, rest_seconds: bench.rest_seconds, sets: [{ count: 5, reps_min: 8, reps_max: 12 }] };
+  const change = { ...base, routines: [{ keep: lower.id }, { id: upper.id, name: 'Upper', exercises: [swapped, more, { keep: fly.id }] }] };
+  const { proposal } = await call('propose_change', { change, reason: 'More bench.' });
+  expect(proposal.change.routines[1].exercises).toEqual(['Barbell squat, 2 sets', 'Barbell bench press, 5 sets', 'Made-up ring fly, 4 sets']);
+  const [{ base_rev, change: sent }] = await waiting();
+  expect(base_rev).toBe(line.version);
+  expect(sent.routines[0]).toEqual(saved.routines[1]);
+  const [squat, newBench, newFly] = sent.routines[1].exercises;
+  expect(squat).toMatchObject({ id: pullUp.id, exercise_id: 'std-barbell-squat', exercise: { name: 'Barbell squat' }, progression: null, superset: null });
+  expect(squat.sets[1].weight_g).toBe(102058);
+  expect(newBench.progression).toEqual(saved.routines[0].exercises[0].progression); // not mentioned, so it stays
+  expect(newBench.sets).toHaveLength(5);
+  expect(newFly).toEqual({ ...saved.routines[0].exercises[2], superset: null }); // its partner is gone
+
+  const refused = async (changes: object) => (await call('propose_change', { change: { ...base, ...changes }, reason: 'Made-up' })).error as string;
+  const keepAll = [{ keep: upper.id }, { keep: lower.id }];
+  const day = (exercises: object[], changes: object = {}) => [{ name: 'Day', exercises, ...changes }];
+  const set = { reps_min: 5 };
+  const squats = (sets: object[]) => day([{ exercise_id: 'std-barbell-squat', sets }]);
+  expect(await refused({ routines: keepAll })).toContain('already like that');
+  expect(await refused({ routines: keepAll, follow: true })).toContain('already like that'); // it is followed already
+  expect(await refused({ routines: keepAll, based_on_version: line.version - 1 })).toContain('get_programs');
+  expect(await refused({ routines: keepAll, program_id: 'never-existed' })).toContain('no program');
+  expect(await refused({ routines: keepAll, name: 'TWO-week block' })).toContain('already has that name');
+  expect(await refused({ routines: [{ keep: upper.id }, { keep: upper.id }] })).toContain('twice');
+  expect(await refused({ routines: [{ keep: upper.id }, ...day([{ keep: bench.id }])] })).toContain('twice');
+  expect(await refused({ routines: [{ keep: 'never-existed' }] })).toContain('no routine');
+  expect(await refused({ routines: day([{ keep: 'never-existed' }]) })).toContain('no planned exercise');
+  expect(await refused({ routines: day([{ exercise_id: 'never-existed', sets: [set] }]) })).toContain('find_exercises');
+  expect(await refused({ routines: squats([{ reps_min: 9, reps_max: 8 }]) })).toContain('reps_min');
+  expect(await refused({ routines: squats([{ weight: 100, percent_of_max: 80 }]) })).toContain('Give one');
+  expect(await refused({ routines: squats([{ type: 'drop' }]) })).toContain('starts with');
+  expect(await refused({ routines: [], name: 'Nothing' })).toBeTruthy();
+  expect(await refused({ routines: day([{ exercise_id: 'std-pull-up', sets: [set] }], { weekdays: ['monday'] }) })).toContain('only for order weekdays');
+  expect(await refused({ routines: keepAll, cycle_weeks: 2 })).toContain('list the routines');
+  expect(await refused({ routines: keepAll, order: 'weekdays' })).toContain('no weekdays yet');
+  expect(await refused({ routines: keepAll, order: 'weekdays', cycle_weeks: 2 })).toContain('week_now');
+  expect(await waiting()).toHaveLength(1);
+});
+
+test('a program can be switched to as it is, and one that was put away can come back', async () => {
+  const { other_programs } = await call('get_programs');
+  const [fixed, away] = other_programs;
+  const details = (await call('get_programs', { program_id: fixed.program_id })).program;
+  const same = { type: 'program', program_id: fixed.program_id, based_on_version: fixed.version, name: fixed.name, order: 'weekdays', cycle_weeks: 2, weight_unit: 'lb', routines: details.routines.map((r: any) => ({ keep: r.id })) };
+  expect((await call('propose_change', { change: { ...same, follow: false }, reason: 'x' })).error).toContain('already like that');
+  await call('propose_change', { change: { ...same, follow: true }, reason: 'Time for the block.' });
+  expect((await waiting())[0].change).toMatchObject({ follow: true, week_now: null, cycle_weeks: 2 });
+  const back = { ...twoDays, program_id: away.program_id, based_on_version: away.version, name: away.name };
+  expect((await call('propose_change', program({ ...back, follow: false }))).error).toContain('put that program away');
+  expect((await call('propose_change', program(back))).proposal.status).toBe('waiting');
+  await phone('PUT', 'sections', { ...ALL_ON, workouts: false });
+  expect(await waiting()).toEqual([]);
+  expect((await call('propose_change', program())).error).toContain('switched off');
 });

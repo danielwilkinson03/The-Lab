@@ -184,6 +184,74 @@ class SameAnswersAsClaudeTest {
         assertEquals("a paused one without a tick is left out", expected.keys - "Cold shower", shown.map { it.habit.name }.toSet())
     }
 
+    private fun fillWithWorkouts() = runBlocking { store.restoreBackup(madeUpData(withWorkouts = true)) }
+
+    @Test
+    fun liftingRecordsAndEstimatedMaxes() {
+        fillWithWorkouts()
+        for ((id, answer) in answers.at("get_exercise_history").jsonObject) {
+            val sessions = read { liftSessions(id) }
+            val expected = answer.jsonObject.at("sessions").objects()
+            assertEquals(id, expected.map { it.text("workout_id") }, sessions.map { it.workoutId })
+            assertEquals(id, expected.map { it.at("sets").objects().size }, sessions.map { it.sets.size })
+            assertEquals(id, expected.map { it.number("estimated_max") }, sessions.map { s -> s.top(Best.ESTIMATED_MAX)?.let { WeightUnit.LB.shown(it.value).plain() } })
+            assertEquals(
+                id,
+                answer.jsonObject.at("records").objects().map { listOf(it.text("record"), it.number("value"), it.text("date"), it.text("workout_id")) }.toSet(),
+                sessions.records().map { best ->
+                    val shown = when (best.best) {
+                        Best.ESTIMATED_MAX, Best.WEIGHT -> WeightUnit.LB.shown(best.value)
+                        Best.DISTANCE -> BigDecimal.valueOf(best.value, 2)
+                        else -> BigDecimal.valueOf(best.value)
+                    }
+                    listOf(best.best.name.lowercase(), shown.plain(), best.day.toString(), best.workoutId)
+                }.toSet(),
+            )
+        }
+    }
+
+    @Test
+    fun weeklySets() {
+        fillWithWorkouts()
+        for (week in answers.at("get_weekly_sets", "weeks").objects()) {
+            val shown = read { muscleSets(day(week.text("from")), day(week.text("to"))) }
+            val expected = week.at("by_muscle").jsonObject.mapValues { (_, sets) ->
+                MuscleSets(sets.jsonObject.getValue("sets").jsonPrimitive.int, sets.jsonObject.getValue("more_as_a_helper").jsonPrimitive.int)
+            }
+            assertEquals(week.text("week_of"), expected, shown.mapKeys { it.key.name.lowercase() })
+            assertEquals(week.getValue("sets").jsonPrimitive.int, shown.values.sumOf { it.main })
+        }
+    }
+
+    @Test
+    fun whichProgramAndWhatIsNext() {
+        fillWithWorkouts()
+        val answer = answers.at("get_programs").jsonObject
+        val active = read { activeProgram(today) }!!
+        assertEquals(answer.at("following").jsonObject.text("program_id"), active.data.programId)
+        assertEquals("the same version of it", answer.at("program").jsonObject.text("changed_on"), active.data.effectiveFrom.toString())
+        assertEquals(answer.at("next_up").objects().map { it.text("id") }, read { routinesFor(today) }.map { it.id })
+        val fixed = answers.at("get_programs_fixed", "program").jsonObject
+        val program = read { programs(today) }.single { it.data.programId == fixed.text("program_id") }.data
+        assertEquals(fixed.getValue("week_now").jsonPrimitive.int, program.weekOn(today, read { preferences() }.weekStartsOn))
+    }
+
+    /** The owner's notes are left out of what is sent, and nothing else is. */
+    @Test
+    fun savedWorkoutsHaveTheFieldsTheRelayExpectsAndNotes() {
+        // An exercise and its settings have the same id.
+        val sent = fixture("workouts.json").jsonObject.getValue("sent").objects().associateBy { it.text("kind") to it.text("id") }
+        val saved = madeUpData(withWorkouts = true).records.filter { it.kind to it.id in sent }
+        assertEquals(sent.size, saved.size)
+        for (record in saved) assertEquals(record.id, sent.getValue(record.kind to record.id).at("data").fields(), kindOf(record).savedAgain(record.json!!).withoutNotes().fields())
+    }
+
+    private fun JsonElement.withoutNotes(): JsonElement = when (this) {
+        is JsonObject -> JsonObject((this - "note").mapValues { it.value.withoutNotes() })
+        is JsonArray -> JsonArray(map { it.withoutNotes() })
+        else -> this
+    }
+
     /** Saved for the app itself. A sync must leave these out. */
     private val phoneOnly = mapOf("food_entry" to setOf("food_id"))
 

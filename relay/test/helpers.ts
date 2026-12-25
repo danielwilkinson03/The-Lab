@@ -2,7 +2,8 @@ import { applyD1Migrations } from 'cloudflare:test';
 import { env as testEnv, exports } from 'cloudflare:workers';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import habits from '../fixtures/habits.json';
-import records from '../fixtures/records.json';
+import foodAndWeight from '../fixtures/records.json';
+import workouts from '../fixtures/workouts.json';
 import type { Env } from '../src/state';
 
 export const env = testEnv as unknown as Env & { TEST_MIGRATIONS: any };
@@ -11,7 +12,9 @@ export const CLIENT_ID = 'https://claude.ai/oauth/test-client';
 export const CALLBACK = 'https://claude.ai/api/mcp/auth_callback';
 export const PHONE_KEY = 'made-up-phone-key-'.padEnd(43, 'x');
 export const FIRST_CODE = 'made-up-setup-code-0000000001';
-export { habits, records };
+export { habits };
+/** Their revs go on from each other, so the last one's rev is how many there are. */
+export const records: { kind: string; id: string; rev: number; deleted: boolean; data: any }[] = [...foodAndWeight, ...workouts.sent];
 
 export const relay = (path: string, init?: RequestInit): Promise<Response> =>
   (exports as any).default.fetch(new Request(new URL(path, RELAY), { redirect: 'manual', ...init }));
@@ -37,7 +40,7 @@ export async function phone(method: string, path: string, body?: unknown, key = 
   return { status: response.status, body: (await response.json()) as any };
 }
 
-export const ALL_ON = { nutrition: true, weight: true, goals: true, habits: true };
+export const ALL_ON = { nutrition: true, weight: true, goals: true, habits: true, workouts: true };
 export async function pair() {
   await phone('POST', 'pair', { setup_code: FIRST_CODE, phone_key: PHONE_KEY });
   await phone('PUT', 'sections', ALL_ON);

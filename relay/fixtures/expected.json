@@ -1,7 +1,7 @@
 {
  "now": "2031-04-05T22:30:00Z",
  "phone_time": "2031-04-06T00:30:00+02:00",
- "last_rev": 294,
+ "last_rev": 320,
  "answers": {
   "get_overview": {
    "today": "2031-04-06",
@@ -98,6 +98,28 @@
      "weight": 178.3,
      "change_7_days": 0.1,
      "change_28_days": 0.7
+    }
+   },
+   "lifting": {
+    "program": "Upper lower",
+    "next_up": [
+     "Upper"
+    ],
+    "last_workout": {
+     "date": "2031-04-05",
+     "name": "Opened by mistake"
+    },
+    "last_7_days": {
+     "from": "2031-03-31",
+     "to": "2031-04-06",
+     "workouts": 4,
+     "sets": 19
+    },
+    "last_28_days": {
+     "from": "2031-03-10",
+     "to": "2031-04-06",
+     "workouts": 9,
+     "sets": 49
     }
    },
    "habits": {
@@ -1838,12 +1860,2471 @@
     }
    ]
   },
+  "get_workouts": {
+   "found": 15,
+   "unit": "lb",
+   "workouts": [
+    {
+     "id": "made-up-workout-014",
+     "date": "2031-04-06",
+     "name": "Upper",
+     "started_at": "2031-04-06T17:00:00+02:00",
+     "program_id": "made-up-program",
+     "routine_id": "made-up-upper",
+     "exercises": [
+      {
+       "exercise_id": "std-barbell-bench-press",
+       "name": "Barbell bench press",
+       "planned": [
+        {
+         "count": 1,
+         "type": "warm_up",
+         "reps_min": 10,
+         "reps_max": 10
+        },
+        {
+         "count": 4,
+         "reps_min": 8,
+         "reps_max": 12,
+         "reps_in_reserve": 2.0
+        }
+       ],
+       "done": [
+        {
+         "weight": 155.0,
+         "reps": 2,
+         "reps_in_reserve": 2.5
+        },
+        {
+         "weight": 140.0,
+         "reps": 10
+        }
+       ],
+       "sets_not_done": 3
+      },
+      {
+       "exercise_id": "std-pull-up",
+       "name": "Pull-up",
+       "superset": 1,
+       "planned": [
+        {
+         "count": 3,
+         "reps_min": 5
+        }
+       ],
+       "done": [
+        {
+         "weight": 10.0,
+         "reps": 9
+        }
+       ],
+       "sets_not_done": 2
+      },
+      {
+       "exercise_id": "made-up-ring-fly",
+       "name": "Made-up ring fly",
+       "superset": 1,
+       "planned": [
+        {
+         "count": 1,
+         "reps_min": 12,
+         "reps_max": 15
+        },
+        {
+         "count": 1,
+         "type": "drop"
+        },
+        {
+         "count": 1,
+         "reps_min": 12,
+         "reps_max": 15
+        },
+        {
+         "count": 1,
+         "type": "drop"
+        }
+       ],
+       "done": [
+        {
+         "weight": 22.5,
+         "reps": 10
+        }
+       ],
+       "sets_not_done": 3
+      }
+     ],
+     "still_going_on": true
+    },
+    {
+     "id": "made-up-workout-013",
+     "date": "2031-04-05",
+     "name": "Opened by mistake",
+     "started_at": "2031-04-05T17:00:00+02:00",
+     "program_id": "made-up-program",
+     "routine_id": "made-up-upper",
+     "exercises": [
+      {
+       "exercise_id": "std-barbell-bench-press",
+       "name": "Barbell bench press",
+       "planned": [
+        {
+         "count": 1,
+         "type": "warm_up",
+         "reps_min": 10,
+         "reps_max": 10
+        },
+        {
+         "count": 4,
+         "reps_min": 8,
+         "reps_max": 12,
+         "reps_in_reserve": 2.0
+        }
+       ],
+       "done": [],
+       "sets_not_done": 5
+      },
+      {
+       "exercise_id": "std-pull-up",
+       "name": "Pull-up",
+       "superset": 1,
+       "planned": [
+        {
+         "count": 3,
+         "reps_min": 5
+        }
+       ],
+       "done": [],
+       "sets_not_done": 3
+      },
+      {
+       "exercise_id": "made-up-ring-fly",
+       "name": "Made-up ring fly",
+       "superset": 1,
+       "planned": [
+        {
+         "count": 1,
+         "reps_min": 12,
+         "reps_max": 15
+        },
+        {
+         "count": 1,
+         "type": "drop"
+        },
+        {
+         "count": 1,
+         "reps_min": 12,
+         "reps_max": 15
+        },
+        {
+         "count": 1,
+         "type": "drop"
+        }
+       ],
+       "done": [],
+       "sets_not_done": 4
+      }
+     ],
+     "ended_at": "2031-04-05T17:59:00+02:00"
+    },
+    {
+     "id": "made-up-workout-012",
+     "date": "2031-04-04",
+     "name": "Lower",
+     "started_at": "2031-04-04T17:00:00+02:00",
+     "program_id": "made-up-program",
+     "routine_id": "made-up-lower",
+     "exercises": [
+      {
+       "exercise_id": "std-barbell-squat",
+       "name": "Barbell squat",
+       "planned": [
+        {
+         "count": 1,
+         "reps_min": 5,
+         "reps_max": 5,
+         "percent_of_max": 75.0
+        },
+        {
+         "count": 1,
+         "reps_min": 3,
+         "reps_max": 3,
+         "percent_of_max": 85.0
+        },
+        {
+         "count": 1,
+         "reps_min": 1,
+         "percent_of_max": 95.0
+        }
+       ],
+       "done": [
+        {
+         "weight": 240.0,
+         "reps": 14
+        },
+        {
+         "weight": 242.5,
+         "reps": 8
+        },
+        {
+         "weight": 235.0,
+         "reps": 3
+        }
+       ]
+      },
+      {
+       "exercise_id": "std-plank",
+       "name": "Long plank",
+       "planned": [
+        {
+         "count": 2,
+         "seconds": 60
+        }
+       ],
+       "done": [
+        {
+         "seconds": 66
+        },
+        {
+         "seconds": 53
+        }
+       ]
+      },
+      {
+       "exercise_id": "std-farmers-carry",
+       "name": "Farmer's carry",
+       "planned": [
+        {
+         "count": 1,
+         "distance_m": 40.0
+        }
+       ],
+       "done": [
+        {
+         "weight": 50.0,
+         "seconds": 41,
+         "distance_m": 40.5
+        }
+       ]
+      }
+     ],
+     "ended_at": "2031-04-04T17:59:00+02:00"
+    },
+    {
+     "id": "made-up-workout-011",
+     "date": "2031-04-02",
+     "name": "Upper",
+     "started_at": "2031-04-02T17:00:00+02:00",
+     "program_id": "made-up-program",
+     "routine_id": "made-up-upper",
+     "exercises": [
+      {
+       "exercise_id": "std-barbell-bench-press",
+       "name": "Barbell bench press",
+       "planned": [
+        {
+         "count": 1,
+         "type": "warm_up",
+         "reps_min": 10,
+         "reps_max": 10
+        },
+        {
+         "count": 4,
+         "reps_min": 8,
+         "reps_max": 12,
+         "reps_in_reserve": 2.0
+        }
+       ],
+       "done": [
+        {
+         "weight": 140.0,
+         "reps": 8,
+         "reps_in_reserve": 2.5
+        },
+        {
+         "weight": 147.5,
+         "reps": 11
+        },
+        {
+         "weight": 152.5,
+         "reps": 5,
+         "reps_in_reserve": 0.0
+        },
+        {
+         "weight": 147.5,
+         "reps": 4,
+         "reps_in_reserve": 0.0
+        }
+       ],
+       "sets_not_done": 1
+      },
+      {
+       "exercise_id": "std-pull-up",
+       "name": "Pull-up",
+       "superset": 1,
+       "planned": [
+        {
+         "count": 3,
+         "reps_min": 5
+        }
+       ],
+       "done": [
+        {
+         "weight": -20.0,
+         "reps": 1
+        },
+        {
+         "reps": 0
+        },
+        {
+         "reps": 1
+        }
+       ]
+      },
+      {
+       "exercise_id": "made-up-ring-fly",
+       "name": "Made-up ring fly",
+       "superset": 1,
+       "planned": [
+        {
+         "count": 1,
+         "reps_min": 12,
+         "reps_max": 15
+        },
+        {
+         "count": 1,
+         "type": "drop"
+        },
+        {
+         "count": 1,
+         "reps_min": 12,
+         "reps_max": 15
+        },
+        {
+         "count": 1,
+         "type": "drop"
+        }
+       ],
+       "done": [
+        {
+         "weight": 25.0,
+         "reps": 5
+        },
+        {
+         "type": "drop",
+         "weight": 27.5,
+         "reps": 7
+        },
+        {
+         "weight": 32.5,
+         "reps": 11
+        },
+        {
+         "type": "drop",
+         "weight": 27.5,
+         "reps": 5
+        }
+       ]
+      }
+     ],
+     "ended_at": "2031-04-02T17:59:00+02:00"
+    },
+    {
+     "id": "made-up-workout-010",
+     "date": "2031-03-31",
+     "name": "Lower",
+     "started_at": "2031-03-31T17:00:00+02:00",
+     "program_id": "made-up-program",
+     "routine_id": "made-up-lower",
+     "exercises": [
+      {
+       "exercise_id": "std-barbell-squat",
+       "name": "Barbell squat",
+       "planned": [
+        {
+         "count": 1,
+         "reps_min": 5,
+         "reps_max": 5,
+         "percent_of_max": 75.0
+        },
+        {
+         "count": 1,
+         "reps_min": 3,
+         "reps_max": 3,
+         "percent_of_max": 85.0
+        },
+        {
+         "count": 1,
+         "reps_min": 1,
+         "percent_of_max": 95.0
+        }
+       ],
+       "done": [
+        {
+         "weight": 240.0,
+         "reps": 14
+        },
+        {
+         "weight": 230.0,
+         "reps": 8
+        },
+        {
+         "weight": 227.5,
+         "reps": 11
+        }
+       ]
+      },
+      {
+       "exercise_id": "std-plank",
+       "name": "Long plank",
+       "planned": [
+        {
+         "count": 2,
+         "seconds": 60
+        }
+       ],
+       "done": [
+        {
+         "seconds": 67
+        },
+        {
+         "seconds": 68
+        }
+       ]
+      },
+      {
+       "exercise_id": "std-farmers-carry",
+       "name": "Farmer's carry",
+       "planned": [
+        {
+         "count": 1,
+         "distance_m": 40.0
+        }
+       ],
+       "done": [],
+       "sets_not_done": 1
+      }
+     ],
+     "ended_at": "2031-03-31T17:59:00+02:00"
+    },
+    {
+     "id": "made-up-workout-009",
+     "date": "2031-03-21",
+     "name": "Upper",
+     "started_at": "2031-03-21T17:00:00+01:00",
+     "program_id": "made-up-program",
+     "routine_id": "made-up-upper",
+     "exercises": [
+      {
+       "exercise_id": "std-barbell-bench-press",
+       "name": "Barbell bench press",
+       "planned": [
+        {
+         "count": 1,
+         "type": "warm_up",
+         "reps_min": 10,
+         "reps_max": 10
+        },
+        {
+         "count": 3,
+         "reps_min": 8,
+         "reps_max": 12,
+         "reps_in_reserve": 2.0
+        }
+       ],
+       "done": [
+        {
+         "type": "warm_up",
+         "weight": 45.0,
+         "reps": 7
+        },
+        {
+         "weight": 142.5,
+         "reps": 3,
+         "reps_in_reserve": 1.0
+        },
+        {
+         "weight": 152.5,
+         "reps": 9
+        },
+        {
+         "weight": 142.5,
+         "reps": 8,
+         "reps_in_reserve": 0.0
+        }
+       ]
+      },
+      {
+       "exercise_id": "std-pull-up",
+       "name": "Pull-up",
+       "superset": 1,
+       "planned": [
+        {
+         "count": 3,
+         "reps_min": 5
+        }
+       ],
+       "done": [
+        {
+         "reps": 2
+        },
+        {
+         "reps": 2
+        }
+       ],
+       "sets_not_done": 1
+      },
+      {
+       "exercise_id": "made-up-ring-fly",
+       "name": "Made-up ring fly",
+       "superset": 1,
+       "planned": [
+        {
+         "count": 1,
+         "reps_min": 12,
+         "reps_max": 15
+        },
+        {
+         "count": 1,
+         "type": "drop"
+        },
+        {
+         "count": 1,
+         "reps_min": 12,
+         "reps_max": 15
+        },
+        {
+         "count": 1,
+         "type": "drop"
+        }
+       ],
+       "done": [
+        {
+         "weight": 27.5,
+         "reps": 9
+        },
+        {
+         "type": "drop",
+         "weight": 30.0,
+         "reps": 1
+        },
+        {
+         "weight": 37.5,
+         "reps": 7
+        },
+        {
+         "type": "drop",
+         "weight": 22.5,
+         "reps": 5
+        }
+       ]
+      }
+     ],
+     "ended_at": "2031-03-21T17:59:00+01:00"
+    },
+    {
+     "id": "made-up-workout-008",
+     "date": "2031-03-19",
+     "name": "Lower",
+     "started_at": "2031-03-19T17:00:00+01:00",
+     "program_id": "made-up-program",
+     "routine_id": "made-up-lower",
+     "exercises": [
+      {
+       "exercise_id": "std-barbell-squat",
+       "name": "Barbell squat",
+       "planned": [
+        {
+         "count": 1,
+         "reps_min": 5,
+         "reps_max": 5,
+         "percent_of_max": 75.0
+        },
+        {
+         "count": 1,
+         "reps_min": 3,
+         "reps_max": 3,
+         "percent_of_max": 85.0
+        },
+        {
+         "count": 1,
+         "reps_min": 1,
+         "percent_of_max": 95.0
+        }
+       ],
+       "done": [
+        {
+         "weight": 227.5,
+         "reps": 9
+        },
+        {
+         "weight": 225.0,
+         "reps": 9
+        },
+        {
+         "weight": 230.0,
+         "reps": 11
+        }
+       ]
+      },
+      {
+       "exercise_id": "std-plank",
+       "name": "Long plank",
+       "planned": [
+        {
+         "count": 2,
+         "seconds": 60
+        }
+       ],
+       "done": [
+        {
+         "seconds": 53
+        }
+       ],
+       "sets_not_done": 1
+      },
+      {
+       "exercise_id": "std-farmers-carry",
+       "name": "Farmer's carry",
+       "planned": [
+        {
+         "count": 1,
+         "distance_m": 40.0
+        }
+       ],
+       "done": [
+        {
+         "weight": 50.0,
+         "distance_m": 20.0
+        }
+       ]
+      }
+     ],
+     "ended_at": "2031-03-19T17:59:00+01:00"
+    },
+    {
+     "id": "made-up-workout-007",
+     "date": "2031-03-17",
+     "name": "Upper",
+     "started_at": "2031-03-17T17:00:00+01:00",
+     "program_id": "made-up-program",
+     "routine_id": "made-up-upper",
+     "exercises": [
+      {
+       "exercise_id": "std-barbell-bench-press",
+       "name": "Barbell bench press",
+       "planned": [
+        {
+         "count": 1,
+         "type": "warm_up",
+         "reps_min": 10,
+         "reps_max": 10
+        },
+        {
+         "count": 3,
+         "reps_min": 8,
+         "reps_max": 12,
+         "reps_in_reserve": 2.0
+        }
+       ],
+       "done": [
+        {
+         "type": "warm_up",
+         "weight": 45.0,
+         "reps": 5
+        },
+        {
+         "weight": 147.5,
+         "reps": 4,
+         "reps_in_reserve": 0.0
+        },
+        {
+         "weight": 135.0,
+         "reps": 1,
+         "reps_in_reserve": 1.0
+        },
+        {
+         "weight": 145.0,
+         "reps": 4,
+         "reps_in_reserve": 0.0
+        }
+       ]
+      },
+      {
+       "exercise_id": "std-pull-up",
+       "name": "Pull-up",
+       "superset": 1,
+       "planned": [
+        {
+         "count": 3,
+         "reps_min": 5
+        }
+       ],
+       "done": [
+        {
+         "weight": -20.0,
+         "reps": 2
+        },
+        {
+         "reps": 0
+        }
+       ],
+       "sets_not_done": 1
+      },
+      {
+       "exercise_id": "made-up-ring-fly",
+       "name": "Made-up ring fly",
+       "superset": 1,
+       "planned": [
+        {
+         "count": 1,
+         "reps_min": 12,
+         "reps_max": 15
+        },
+        {
+         "count": 1,
+         "type": "drop"
+        },
+        {
+         "count": 1,
+         "reps_min": 12,
+         "reps_max": 15
+        },
+        {
+         "count": 1,
+         "type": "drop"
+        }
+       ],
+       "done": [
+        {
+         "weight": 32.5,
+         "reps": 1
+        },
+        {
+         "type": "drop",
+         "weight": 30.0,
+         "reps": 10
+        },
+        {
+         "weight": 30.0,
+         "reps": 2
+        },
+        {
+         "type": "drop",
+         "weight": 22.5,
+         "reps": 7
+        }
+       ]
+      }
+     ],
+     "ended_at": "2031-03-17T17:59:00+01:00"
+    },
+    {
+     "id": "made-up-workout-006",
+     "date": "2031-03-14",
+     "name": "Lower",
+     "started_at": "2031-03-14T17:00:00+01:00",
+     "program_id": "made-up-program",
+     "routine_id": "made-up-lower",
+     "exercises": [
+      {
+       "exercise_id": "std-barbell-squat",
+       "name": "Barbell squat",
+       "planned": [
+        {
+         "count": 1,
+         "reps_min": 5,
+         "reps_max": 5,
+         "percent_of_max": 75.0
+        },
+        {
+         "count": 1,
+         "reps_min": 3,
+         "reps_max": 3,
+         "percent_of_max": 85.0
+        },
+        {
+         "count": 1,
+         "reps_min": 1,
+         "percent_of_max": 95.0
+        }
+       ],
+       "done": [
+        {
+         "weight": 245.0,
+         "reps": 5
+        },
+        {
+         "weight": 225.0,
+         "reps": 7
+        },
+        {
+         "weight": 230.0,
+         "reps": 5
+        }
+       ]
+      },
+      {
+       "exercise_id": "std-plank",
+       "name": "Long plank",
+       "planned": [
+        {
+         "count": 2,
+         "seconds": 60
+        }
+       ],
+       "done": [
+        {
+         "seconds": 83
+        },
+        {
+         "seconds": 47
+        }
+       ]
+      },
+      {
+       "exercise_id": "std-farmers-carry",
+       "name": "Farmer's carry",
+       "planned": [
+        {
+         "count": 1,
+         "distance_m": 40.0
+        }
+       ],
+       "done": [],
+       "sets_not_done": 1
+      }
+     ],
+     "ended_at": "2031-03-14T17:59:00+01:00"
+    },
+    {
+     "id": "made-up-workout-005",
+     "date": "2031-03-11",
+     "name": "Upper",
+     "started_at": "2031-03-11T17:00:00+01:00",
+     "program_id": "made-up-program",
+     "routine_id": "made-up-upper",
+     "exercises": [
+      {
+       "exercise_id": "std-barbell-bench-press",
+       "name": "Barbell bench press",
+       "planned": [
+        {
+         "count": 1,
+         "type": "warm_up",
+         "reps_min": 10,
+         "reps_max": 10
+        },
+        {
+         "count": 3,
+         "reps_min": 8,
+         "reps_max": 12,
+         "reps_in_reserve": 2.0
+        }
+       ],
+       "done": [
+        {
+         "type": "warm_up",
+         "weight": 45.0,
+         "reps": 5
+        },
+        {
+         "weight": 140.0,
+         "reps": 12,
+         "reps_in_reserve": 1.0
+        },
+        {
+         "weight": 150.0,
+         "reps": 13,
+         "reps_in_reserve": 0.0
+        }
+       ],
+       "sets_not_done": 1
+      },
+      {
+       "exercise_id": "std-pull-up",
+       "name": "Pull-up",
+       "superset": 1,
+       "planned": [
+        {
+         "count": 3,
+         "reps_min": 5
+        }
+       ],
+       "done": [
+        {
+         "reps": 1
+        },
+        {
+         "reps": 4
+        },
+        {
+         "weight": 10.0,
+         "reps": 9
+        }
+       ]
+      },
+      {
+       "exercise_id": "made-up-ring-fly",
+       "name": "Made-up ring fly",
+       "superset": 1,
+       "planned": [
+        {
+         "count": 1,
+         "reps_min": 12,
+         "reps_max": 15
+        },
+        {
+         "count": 1,
+         "type": "drop"
+        },
+        {
+         "count": 1,
+         "reps_min": 12,
+         "reps_max": 15
+        },
+        {
+         "count": 1,
+         "type": "drop"
+        }
+       ],
+       "done": [
+        {
+         "weight": 35.0,
+         "reps": 4
+        },
+        {
+         "type": "drop",
+         "weight": 27.5,
+         "reps": 5
+        },
+        {
+         "weight": 27.5,
+         "reps": 13
+        },
+        {
+         "type": "drop",
+         "weight": 25.0,
+         "reps": 7
+        }
+       ]
+      }
+     ],
+     "ended_at": "2031-03-11T17:59:00+01:00"
+    },
+    {
+     "id": "made-up-workout-004",
+     "date": "2031-03-09",
+     "name": "Heavy",
+     "started_at": "2031-03-09T17:00:00+01:00",
+     "program_id": "made-up-program-fixed",
+     "routine_id": "made-up-fixed-heavy",
+     "exercises": [
+      {
+       "exercise_id": "std-barbell-squat",
+       "name": "Barbell squat",
+       "planned": [
+        {
+         "count": 1,
+         "reps_min": 5,
+         "reps_max": 5,
+         "percent_of_max": 75.0
+        },
+        {
+         "count": 1,
+         "reps_min": 3,
+         "reps_max": 3,
+         "percent_of_max": 85.0
+        },
+        {
+         "count": 1,
+         "reps_min": 1,
+         "percent_of_max": 95.0
+        }
+       ],
+       "done": [
+        {
+         "weight": 242.5,
+         "reps": 8
+        },
+        {
+         "weight": 225.0,
+         "reps": 1
+        }
+       ],
+       "sets_not_done": 1
+      }
+     ],
+     "ended_at": "2031-03-09T17:59:00+01:00"
+    },
+    {
+     "id": "made-up-workout-003",
+     "date": "2031-03-06",
+     "name": "Heavy",
+     "started_at": "2031-03-06T17:00:00+01:00",
+     "program_id": "made-up-program-fixed",
+     "routine_id": "made-up-fixed-heavy",
+     "exercises": [
+      {
+       "exercise_id": "std-barbell-squat",
+       "name": "Barbell squat",
+       "planned": [
+        {
+         "count": 1,
+         "reps_min": 5,
+         "reps_max": 5,
+         "percent_of_max": 75.0
+        },
+        {
+         "count": 1,
+         "reps_min": 3,
+         "reps_max": 3,
+         "percent_of_max": 85.0
+        },
+        {
+         "count": 1,
+         "reps_min": 1,
+         "percent_of_max": 95.0
+        }
+       ],
+       "done": [
+        {
+         "weight": 235.0,
+         "reps": 4
+        },
+        {
+         "weight": 245.0,
+         "reps": 2
+        },
+        {
+         "weight": 240.0,
+         "reps": 8
+        }
+       ]
+      }
+     ],
+     "ended_at": "2031-03-06T17:59:00+01:00"
+    },
+    {
+     "id": "made-up-workout-002",
+     "date": "2031-03-03",
+     "name": "Heavy",
+     "started_at": "2031-03-03T17:00:00+01:00",
+     "program_id": "made-up-program-fixed",
+     "routine_id": "made-up-fixed-heavy",
+     "exercises": [
+      {
+       "exercise_id": "std-barbell-squat",
+       "name": "Barbell squat",
+       "planned": [
+        {
+         "count": 1,
+         "reps_min": 5,
+         "reps_max": 5,
+         "percent_of_max": 75.0
+        },
+        {
+         "count": 1,
+         "reps_min": 3,
+         "reps_max": 3,
+         "percent_of_max": 85.0
+        },
+        {
+         "count": 1,
+         "reps_min": 1,
+         "percent_of_max": 95.0
+        }
+       ],
+       "done": [
+        {
+         "weight": 237.5,
+         "reps": 1
+        },
+        {
+         "weight": 232.5,
+         "reps": 3
+        },
+        {
+         "weight": 237.5,
+         "reps": 12
+        }
+       ]
+      }
+     ],
+     "ended_at": "2031-03-03T17:59:00+01:00"
+    },
+    {
+     "id": "made-up-workout-001",
+     "date": "2031-02-27",
+     "name": "Heavy",
+     "started_at": "2031-02-27T17:00:00+01:00",
+     "program_id": "made-up-program-fixed",
+     "routine_id": "made-up-fixed-heavy",
+     "exercises": [
+      {
+       "exercise_id": "std-barbell-squat",
+       "name": "Barbell squat",
+       "planned": [
+        {
+         "count": 1,
+         "reps_min": 5,
+         "reps_max": 5,
+         "percent_of_max": 75.0
+        },
+        {
+         "count": 1,
+         "reps_min": 3,
+         "reps_max": 3,
+         "percent_of_max": 85.0
+        },
+        {
+         "count": 1,
+         "reps_min": 1,
+         "percent_of_max": 95.0
+        }
+       ],
+       "done": [
+        {
+         "weight": 237.5,
+         "reps": 3
+        },
+        {
+         "weight": 242.5,
+         "reps": 11
+        },
+        {
+         "weight": 242.5,
+         "reps": 12
+        }
+       ]
+      }
+     ],
+     "ended_at": "2031-02-27T17:59:00+01:00"
+    },
+    {
+     "id": "made-up-workout-000",
+     "date": "2031-02-24",
+     "name": "Heavy",
+     "started_at": "2031-02-24T17:00:00+01:00",
+     "program_id": "made-up-program-fixed",
+     "routine_id": "made-up-fixed-heavy",
+     "exercises": [
+      {
+       "exercise_id": "std-barbell-squat",
+       "name": "Barbell squat",
+       "planned": [
+        {
+         "count": 1,
+         "reps_min": 5,
+         "reps_max": 5,
+         "percent_of_max": 75.0
+        },
+        {
+         "count": 1,
+         "reps_min": 3,
+         "reps_max": 3,
+         "percent_of_max": 85.0
+        },
+        {
+         "count": 1,
+         "reps_min": 1,
+         "percent_of_max": 95.0
+        }
+       ],
+       "done": [
+        {
+         "weight": 232.5,
+         "reps": 3
+        },
+        {
+         "weight": 227.5,
+         "reps": 7
+        },
+        {
+         "weight": 232.5,
+         "reps": 2
+        }
+       ]
+      }
+     ],
+     "ended_at": "2031-02-24T17:59:00+01:00"
+    }
+   ]
+  },
+  "get_exercise_history": {
+   "std-barbell-bench-press": {
+    "unit": "lb",
+    "exercise": {
+     "id": "std-barbell-bench-press",
+     "name": "Barbell bench press",
+     "main_muscle": "chest",
+     "other_muscles": [
+      "front_delts",
+      "triceps"
+     ],
+     "equipment": "barbell",
+     "tracking": "weight_reps"
+    },
+    "records": [
+     {
+      "record": "estimated_max",
+      "value": 204.2,
+      "unit": "lb",
+      "date": "2031-04-02",
+      "workout_id": "made-up-workout-011",
+      "set": {
+       "weight": 147.5,
+       "reps": 11
+      }
+     },
+     {
+      "record": "weight",
+      "value": 152.5,
+      "unit": "lb",
+      "date": "2031-03-21",
+      "workout_id": "made-up-workout-009",
+      "set": {
+       "weight": 152.5,
+       "reps": 9
+      }
+     }
+    ],
+    "times_done": 4,
+    "sessions": [
+     {
+      "workout_id": "made-up-workout-011",
+      "date": "2031-04-02",
+      "estimated_max": 204.2,
+      "sets": [
+       {
+        "weight": 140.0,
+        "reps": 8,
+        "reps_in_reserve": 2.5
+       },
+       {
+        "weight": 147.5,
+        "reps": 11
+       },
+       {
+        "weight": 152.5,
+        "reps": 5,
+        "reps_in_reserve": 0.0
+       },
+       {
+        "weight": 147.5,
+        "reps": 4,
+        "reps_in_reserve": 0.0
+       }
+      ]
+     },
+     {
+      "workout_id": "made-up-workout-009",
+      "date": "2031-03-21",
+      "estimated_max": 196.1,
+      "sets": [
+       {
+        "type": "warm_up",
+        "weight": 45.0,
+        "reps": 7
+       },
+       {
+        "weight": 142.5,
+        "reps": 3,
+        "reps_in_reserve": 1.0
+       },
+       {
+        "weight": 152.5,
+        "reps": 9
+       },
+       {
+        "weight": 142.5,
+        "reps": 8,
+        "reps_in_reserve": 0.0
+       }
+      ]
+     },
+     {
+      "workout_id": "made-up-workout-007",
+      "date": "2031-03-17",
+      "estimated_max": 160.9,
+      "sets": [
+       {
+        "type": "warm_up",
+        "weight": 45.0,
+        "reps": 5
+       },
+       {
+        "weight": 147.5,
+        "reps": 4,
+        "reps_in_reserve": 0.0
+       },
+       {
+        "weight": 135.0,
+        "reps": 1,
+        "reps_in_reserve": 1.0
+       },
+       {
+        "weight": 145.0,
+        "reps": 4,
+        "reps_in_reserve": 0.0
+       }
+      ]
+     },
+     {
+      "workout_id": "made-up-workout-005",
+      "date": "2031-03-11",
+      "sets": [
+       {
+        "type": "warm_up",
+        "weight": 45.0,
+        "reps": 5
+       },
+       {
+        "weight": 140.0,
+        "reps": 12,
+        "reps_in_reserve": 1.0
+       },
+       {
+        "weight": 150.0,
+        "reps": 13,
+        "reps_in_reserve": 0.0
+       }
+      ]
+     }
+    ]
+   },
+   "std-barbell-squat": {
+    "unit": "lb",
+    "exercise": {
+     "id": "std-barbell-squat",
+     "name": "Barbell squat",
+     "main_muscle": "quads",
+     "other_muscles": [
+      "glutes",
+      "adductors",
+      "lower_back"
+     ],
+     "equipment": "barbell",
+     "tracking": "weight_reps"
+    },
+    "records": [
+     {
+      "record": "estimated_max",
+      "value": 349.2,
+      "unit": "lb",
+      "date": "2031-02-27",
+      "workout_id": "made-up-workout-001",
+      "set": {
+       "weight": 242.5,
+       "reps": 12
+      }
+     },
+     {
+      "record": "weight",
+      "value": 245.0,
+      "unit": "lb",
+      "date": "2031-03-06",
+      "workout_id": "made-up-workout-003",
+      "set": {
+       "weight": 245.0,
+       "reps": 2
+      }
+     }
+    ],
+    "times_done": 9,
+    "sessions": [
+     {
+      "workout_id": "made-up-workout-012",
+      "date": "2031-04-04",
+      "estimated_max": 301.0,
+      "sets": [
+       {
+        "weight": 240.0,
+        "reps": 14
+       },
+       {
+        "weight": 242.5,
+        "reps": 8
+       },
+       {
+        "weight": 235.0,
+        "reps": 3
+       }
+      ]
+     },
+     {
+      "workout_id": "made-up-workout-010",
+      "date": "2031-03-31",
+      "estimated_max": 315.0,
+      "sets": [
+       {
+        "weight": 240.0,
+        "reps": 14
+       },
+       {
+        "weight": 230.0,
+        "reps": 8
+       },
+       {
+        "weight": 227.5,
+        "reps": 11
+       }
+      ]
+     },
+     {
+      "workout_id": "made-up-workout-008",
+      "date": "2031-03-19",
+      "estimated_max": 318.5,
+      "sets": [
+       {
+        "weight": 227.5,
+        "reps": 9
+       },
+       {
+        "weight": 225.0,
+        "reps": 9
+       },
+       {
+        "weight": 230.0,
+        "reps": 11
+       }
+      ]
+     },
+     {
+      "workout_id": "made-up-workout-006",
+      "date": "2031-03-14",
+      "estimated_max": 275.6,
+      "sets": [
+       {
+        "weight": 245.0,
+        "reps": 5
+       },
+       {
+        "weight": 225.0,
+        "reps": 7
+       },
+       {
+        "weight": 230.0,
+        "reps": 5
+       }
+      ]
+     },
+     {
+      "workout_id": "made-up-workout-004",
+      "date": "2031-03-09",
+      "estimated_max": 301.0,
+      "sets": [
+       {
+        "weight": 242.5,
+        "reps": 8
+       },
+       {
+        "weight": 225.0,
+        "reps": 1
+       }
+      ]
+     },
+     {
+      "workout_id": "made-up-workout-003",
+      "date": "2031-03-06",
+      "estimated_max": 297.9,
+      "sets": [
+       {
+        "weight": 235.0,
+        "reps": 4
+       },
+       {
+        "weight": 245.0,
+        "reps": 2
+       },
+       {
+        "weight": 240.0,
+        "reps": 8
+       }
+      ]
+     },
+     {
+      "workout_id": "made-up-workout-002",
+      "date": "2031-03-03",
+      "estimated_max": 342.0,
+      "sets": [
+       {
+        "weight": 237.5,
+        "reps": 1
+       },
+       {
+        "weight": 232.5,
+        "reps": 3
+       },
+       {
+        "weight": 237.5,
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "workout_id": "made-up-workout-001",
+      "date": "2031-02-27",
+      "estimated_max": 349.2,
+      "sets": [
+       {
+        "weight": 237.5,
+        "reps": 3
+       },
+       {
+        "weight": 242.5,
+        "reps": 11
+       },
+       {
+        "weight": 242.5,
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "workout_id": "made-up-workout-000",
+      "date": "2031-02-24",
+      "estimated_max": 273.0,
+      "sets": [
+       {
+        "weight": 232.5,
+        "reps": 3
+       },
+       {
+        "weight": 227.5,
+        "reps": 7
+       },
+       {
+        "weight": 232.5,
+        "reps": 2
+       }
+      ]
+     }
+    ]
+   },
+   "std-pull-up": {
+    "unit": "lb",
+    "exercise": {
+     "id": "std-pull-up",
+     "name": "Pull-up",
+     "main_muscle": "lats",
+     "other_muscles": [
+      "upper_back",
+      "biceps",
+      "forearms"
+     ],
+     "equipment": "bodyweight",
+     "tracking": "bodyweight_reps"
+    },
+    "records": [
+     {
+      "record": "weight",
+      "value": 10.0,
+      "unit": "lb",
+      "date": "2031-03-11",
+      "workout_id": "made-up-workout-005",
+      "set": {
+       "weight": 10.0,
+       "reps": 9
+      }
+     },
+     {
+      "record": "reps",
+      "value": 9,
+      "unit": "reps",
+      "date": "2031-03-11",
+      "workout_id": "made-up-workout-005",
+      "set": {
+       "weight": 10.0,
+       "reps": 9
+      }
+     }
+    ],
+    "times_done": 4,
+    "sessions": [
+     {
+      "workout_id": "made-up-workout-011",
+      "date": "2031-04-02",
+      "sets": [
+       {
+        "weight": -20.0,
+        "reps": 1
+       },
+       {
+        "reps": 0
+       },
+       {
+        "reps": 1
+       }
+      ]
+     },
+     {
+      "workout_id": "made-up-workout-009",
+      "date": "2031-03-21",
+      "sets": [
+       {
+        "reps": 2
+       },
+       {
+        "reps": 2
+       }
+      ]
+     },
+     {
+      "workout_id": "made-up-workout-007",
+      "date": "2031-03-17",
+      "sets": [
+       {
+        "weight": -20.0,
+        "reps": 2
+       },
+       {
+        "reps": 0
+       }
+      ]
+     },
+     {
+      "workout_id": "made-up-workout-005",
+      "date": "2031-03-11",
+      "sets": [
+       {
+        "reps": 1
+       },
+       {
+        "reps": 4
+       },
+       {
+        "weight": 10.0,
+        "reps": 9
+       }
+      ]
+     }
+    ]
+   },
+   "std-plank": {
+    "unit": "lb",
+    "exercise": {
+     "id": "std-plank",
+     "name": "Long plank",
+     "main_muscle": "abs",
+     "other_muscles": [
+      "obliques",
+      "glutes"
+     ],
+     "equipment": "bodyweight",
+     "tracking": "time"
+    },
+    "records": [
+     {
+      "record": "time",
+      "value": 83,
+      "unit": "seconds",
+      "date": "2031-03-14",
+      "workout_id": "made-up-workout-006",
+      "set": {
+       "seconds": 83
+      }
+     }
+    ],
+    "times_done": 4,
+    "sessions": [
+     {
+      "workout_id": "made-up-workout-012",
+      "date": "2031-04-04",
+      "sets": [
+       {
+        "seconds": 66
+       },
+       {
+        "seconds": 53
+       }
+      ]
+     },
+     {
+      "workout_id": "made-up-workout-010",
+      "date": "2031-03-31",
+      "sets": [
+       {
+        "seconds": 67
+       },
+       {
+        "seconds": 68
+       }
+      ]
+     },
+     {
+      "workout_id": "made-up-workout-008",
+      "date": "2031-03-19",
+      "sets": [
+       {
+        "seconds": 53
+       }
+      ]
+     },
+     {
+      "workout_id": "made-up-workout-006",
+      "date": "2031-03-14",
+      "sets": [
+       {
+        "seconds": 83
+       },
+       {
+        "seconds": 47
+       }
+      ]
+     }
+    ]
+   },
+   "std-farmers-carry": {
+    "unit": "lb",
+    "exercise": {
+     "id": "std-farmers-carry",
+     "name": "Farmer's carry",
+     "main_muscle": "forearms",
+     "other_muscles": [
+      "traps",
+      "abs",
+      "glutes"
+     ],
+     "equipment": "dumbbell",
+     "tracking": "distance_time"
+    },
+    "records": [
+     {
+      "record": "weight",
+      "value": 50.0,
+      "unit": "lb",
+      "date": "2031-03-19",
+      "workout_id": "made-up-workout-008",
+      "set": {
+       "weight": 50.0,
+       "distance_m": 20.0
+      }
+     },
+     {
+      "record": "distance",
+      "value": 40.5,
+      "unit": "m",
+      "date": "2031-04-04",
+      "workout_id": "made-up-workout-012",
+      "set": {
+       "weight": 50.0,
+       "seconds": 41,
+       "distance_m": 40.5
+      }
+     }
+    ],
+    "times_done": 2,
+    "sessions": [
+     {
+      "workout_id": "made-up-workout-012",
+      "date": "2031-04-04",
+      "sets": [
+       {
+        "weight": 50.0,
+        "seconds": 41,
+        "distance_m": 40.5
+       }
+      ]
+     },
+     {
+      "workout_id": "made-up-workout-008",
+      "date": "2031-03-19",
+      "sets": [
+       {
+        "weight": 50.0,
+        "distance_m": 20.0
+       }
+      ]
+     }
+    ]
+   },
+   "made-up-ring-fly": {
+    "unit": "lb",
+    "exercise": {
+     "id": "made-up-ring-fly",
+     "name": "Made-up ring fly",
+     "main_muscle": "chest",
+     "other_muscles": [],
+     "equipment": "other",
+     "tracking": "weight_reps"
+    },
+    "records": [
+     {
+      "record": "estimated_max",
+      "value": 45.0,
+      "unit": "lb",
+      "date": "2031-03-21",
+      "workout_id": "made-up-workout-009",
+      "set": {
+       "weight": 37.5,
+       "reps": 7
+      }
+     },
+     {
+      "record": "weight",
+      "value": 37.5,
+      "unit": "lb",
+      "date": "2031-03-21",
+      "workout_id": "made-up-workout-009",
+      "set": {
+       "weight": 37.5,
+       "reps": 7
+      }
+     }
+    ],
+    "times_done": 4,
+    "sessions": [
+     {
+      "workout_id": "made-up-workout-011",
+      "date": "2031-04-02",
+      "estimated_max": 45.0,
+      "sets": [
+       {
+        "weight": 25.0,
+        "reps": 5
+       },
+       {
+        "type": "drop",
+        "weight": 27.5,
+        "reps": 7
+       },
+       {
+        "weight": 32.5,
+        "reps": 11
+       },
+       {
+        "type": "drop",
+        "weight": 27.5,
+        "reps": 5
+       }
+      ]
+     },
+     {
+      "workout_id": "made-up-workout-009",
+      "date": "2031-03-21",
+      "estimated_max": 45.0,
+      "sets": [
+       {
+        "weight": 27.5,
+        "reps": 9
+       },
+       {
+        "type": "drop",
+        "weight": 30.0,
+        "reps": 1
+       },
+       {
+        "weight": 37.5,
+        "reps": 7
+       },
+       {
+        "type": "drop",
+        "weight": 22.5,
+        "reps": 5
+       }
+      ]
+     },
+     {
+      "workout_id": "made-up-workout-007",
+      "date": "2031-03-17",
+      "estimated_max": 32.5,
+      "sets": [
+       {
+        "weight": 32.5,
+        "reps": 1
+       },
+       {
+        "type": "drop",
+        "weight": 30.0,
+        "reps": 10
+       },
+       {
+        "weight": 30.0,
+        "reps": 2
+       },
+       {
+        "type": "drop",
+        "weight": 22.5,
+        "reps": 7
+       }
+      ]
+     },
+     {
+      "workout_id": "made-up-workout-005",
+      "date": "2031-03-11",
+      "estimated_max": 38.2,
+      "sets": [
+       {
+        "weight": 35.0,
+        "reps": 4
+       },
+       {
+        "type": "drop",
+        "weight": 27.5,
+        "reps": 5
+       },
+       {
+        "weight": 27.5,
+        "reps": 13
+       },
+       {
+        "type": "drop",
+        "weight": 25.0,
+        "reps": 7
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "get_weekly_sets": {
+   "weeks": [
+    {
+     "week_of": "2031-02-16",
+     "from": "2031-02-20",
+     "to": "2031-02-22",
+     "workouts": 0,
+     "sets": 0,
+     "by_muscle": {}
+    },
+    {
+     "week_of": "2031-02-23",
+     "from": "2031-02-23",
+     "to": "2031-03-01",
+     "workouts": 2,
+     "sets": 6,
+     "by_muscle": {
+      "quads": {
+       "sets": 6,
+       "more_as_a_helper": 0
+      },
+      "glutes": {
+       "sets": 0,
+       "more_as_a_helper": 6
+      },
+      "adductors": {
+       "sets": 0,
+       "more_as_a_helper": 6
+      },
+      "lower_back": {
+       "sets": 0,
+       "more_as_a_helper": 6
+      }
+     }
+    },
+    {
+     "week_of": "2031-03-02",
+     "from": "2031-03-02",
+     "to": "2031-03-08",
+     "workouts": 2,
+     "sets": 6,
+     "by_muscle": {
+      "quads": {
+       "sets": 6,
+       "more_as_a_helper": 0
+      },
+      "glutes": {
+       "sets": 0,
+       "more_as_a_helper": 6
+      },
+      "adductors": {
+       "sets": 0,
+       "more_as_a_helper": 6
+      },
+      "lower_back": {
+       "sets": 0,
+       "more_as_a_helper": 6
+      }
+     }
+    },
+    {
+     "week_of": "2031-03-09",
+     "from": "2031-03-09",
+     "to": "2031-03-15",
+     "workouts": 3,
+     "sets": 14,
+     "by_muscle": {
+      "quads": {
+       "sets": 5,
+       "more_as_a_helper": 0
+      },
+      "glutes": {
+       "sets": 0,
+       "more_as_a_helper": 7
+      },
+      "adductors": {
+       "sets": 0,
+       "more_as_a_helper": 5
+      },
+      "lower_back": {
+       "sets": 0,
+       "more_as_a_helper": 5
+      },
+      "abs": {
+       "sets": 2,
+       "more_as_a_helper": 0
+      },
+      "obliques": {
+       "sets": 0,
+       "more_as_a_helper": 2
+      },
+      "chest": {
+       "sets": 4,
+       "more_as_a_helper": 0
+      },
+      "front_delts": {
+       "sets": 0,
+       "more_as_a_helper": 2
+      },
+      "triceps": {
+       "sets": 0,
+       "more_as_a_helper": 2
+      },
+      "lats": {
+       "sets": 3,
+       "more_as_a_helper": 0
+      },
+      "upper_back": {
+       "sets": 0,
+       "more_as_a_helper": 3
+      },
+      "biceps": {
+       "sets": 0,
+       "more_as_a_helper": 3
+      },
+      "forearms": {
+       "sets": 0,
+       "more_as_a_helper": 3
+      }
+     }
+    },
+    {
+     "week_of": "2031-03-16",
+     "from": "2031-03-16",
+     "to": "2031-03-22",
+     "workouts": 3,
+     "sets": 18,
+     "by_muscle": {
+      "chest": {
+       "sets": 10,
+       "more_as_a_helper": 0
+      },
+      "front_delts": {
+       "sets": 0,
+       "more_as_a_helper": 6
+      },
+      "triceps": {
+       "sets": 0,
+       "more_as_a_helper": 6
+      },
+      "lats": {
+       "sets": 4,
+       "more_as_a_helper": 0
+      },
+      "upper_back": {
+       "sets": 0,
+       "more_as_a_helper": 4
+      },
+      "biceps": {
+       "sets": 0,
+       "more_as_a_helper": 4
+      },
+      "forearms": {
+       "sets": 0,
+       "more_as_a_helper": 4
+      },
+      "quads": {
+       "sets": 3,
+       "more_as_a_helper": 0
+      },
+      "glutes": {
+       "sets": 0,
+       "more_as_a_helper": 4
+      },
+      "adductors": {
+       "sets": 0,
+       "more_as_a_helper": 3
+      },
+      "lower_back": {
+       "sets": 0,
+       "more_as_a_helper": 3
+      },
+      "abs": {
+       "sets": 1,
+       "more_as_a_helper": 0
+      },
+      "obliques": {
+       "sets": 0,
+       "more_as_a_helper": 1
+      }
+     }
+    },
+    {
+     "week_of": "2031-03-23",
+     "from": "2031-03-23",
+     "to": "2031-03-29",
+     "workouts": 0,
+     "sets": 0,
+     "by_muscle": {}
+    },
+    {
+     "week_of": "2031-03-30",
+     "from": "2031-03-30",
+     "to": "2031-04-05",
+     "workouts": 4,
+     "sets": 19,
+     "by_muscle": {
+      "quads": {
+       "sets": 6,
+       "more_as_a_helper": 0
+      },
+      "glutes": {
+       "sets": 0,
+       "more_as_a_helper": 10
+      },
+      "adductors": {
+       "sets": 0,
+       "more_as_a_helper": 6
+      },
+      "lower_back": {
+       "sets": 0,
+       "more_as_a_helper": 6
+      },
+      "abs": {
+       "sets": 4,
+       "more_as_a_helper": 0
+      },
+      "obliques": {
+       "sets": 0,
+       "more_as_a_helper": 4
+      },
+      "chest": {
+       "sets": 6,
+       "more_as_a_helper": 0
+      },
+      "front_delts": {
+       "sets": 0,
+       "more_as_a_helper": 4
+      },
+      "triceps": {
+       "sets": 0,
+       "more_as_a_helper": 4
+      },
+      "lats": {
+       "sets": 3,
+       "more_as_a_helper": 0
+      },
+      "upper_back": {
+       "sets": 0,
+       "more_as_a_helper": 3
+      },
+      "biceps": {
+       "sets": 0,
+       "more_as_a_helper": 3
+      },
+      "forearms": {
+       "sets": 0,
+       "more_as_a_helper": 3
+      }
+     }
+    },
+    {
+     "week_of": "2031-04-06",
+     "from": "2031-04-06",
+     "to": "2031-04-06",
+     "workouts": 0,
+     "sets": 0,
+     "by_muscle": {}
+    }
+   ]
+  },
+  "get_programs": {
+   "unit": "lb",
+   "following": {
+    "program_id": "made-up-program",
+    "name": "Upper lower"
+   },
+   "next_up": [
+    {
+     "id": "made-up-upper",
+     "name": "Upper"
+    }
+   ],
+   "program": {
+    "program_id": "made-up-program",
+    "version": 303,
+    "name": "Upper lower",
+    "changed_on": "2031-03-24",
+    "order": "next_in_line",
+    "routines": [
+     {
+      "id": "made-up-upper",
+      "name": "Upper",
+      "exercises": [
+       {
+        "id": "made-up-plan-bench",
+        "exercise_id": "std-barbell-bench-press",
+        "name": "Barbell bench press",
+        "rest_seconds": 150,
+        "sets": [
+         {
+          "count": 1,
+          "type": "warm_up",
+          "reps_min": 10,
+          "reps_max": 10
+         },
+         {
+          "count": 4,
+          "reps_min": 8,
+          "reps_max": 12,
+          "reps_in_reserve": 2.0
+         }
+        ],
+        "next_weight_rule": {
+         "method": "weight",
+         "add": 5,
+         "good_workouts": 2,
+         "bad_workouts": null,
+         "back_off_percent": 10
+        }
+       },
+       {
+        "id": "made-up-plan-pull-up",
+        "exercise_id": "std-pull-up",
+        "name": "Pull-up",
+        "superset": 1,
+        "sets": [
+         {
+          "count": 3,
+          "reps_min": 5
+         }
+        ]
+       },
+       {
+        "id": "made-up-plan-fly",
+        "exercise_id": "made-up-ring-fly",
+        "name": "Made-up ring fly",
+        "superset": 1,
+        "sets": [
+         {
+          "count": 1,
+          "reps_min": 12,
+          "reps_max": 15
+         },
+         {
+          "count": 1,
+          "type": "drop"
+         },
+         {
+          "count": 1,
+          "reps_min": 12,
+          "reps_max": 15
+         },
+         {
+          "count": 1,
+          "type": "drop"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "made-up-lower",
+      "name": "Lower",
+      "exercises": [
+       {
+        "id": "made-up-plan-squat",
+        "exercise_id": "std-barbell-squat",
+        "name": "Barbell squat",
+        "sets": [
+         {
+          "count": 1,
+          "reps_min": 5,
+          "reps_max": 5,
+          "percent_of_max": 75.0
+         },
+         {
+          "count": 1,
+          "reps_min": 3,
+          "reps_max": 3,
+          "percent_of_max": 85.0
+         },
+         {
+          "count": 1,
+          "reps_min": 1,
+          "percent_of_max": 95.0
+         }
+        ]
+       },
+       {
+        "id": "made-up-plan-plank",
+        "exercise_id": "std-plank",
+        "name": "Long plank",
+        "sets": [
+         {
+          "count": 2,
+          "seconds": 60
+         }
+        ]
+       },
+       {
+        "id": "made-up-plan-carry",
+        "exercise_id": "std-farmers-carry",
+        "name": "Farmer's carry",
+        "sets": [
+         {
+          "count": 1,
+          "distance_m": 40.0
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "other_programs": [
+    {
+     "program_id": "made-up-program-fixed",
+     "version": 300,
+     "name": "Two-week block"
+    },
+    {
+     "program_id": "made-up-program-away",
+     "version": 301,
+     "name": "Old plan",
+     "put_away": true
+    }
+   ],
+   "exercise_settings": [
+    {
+     "exercise_id": "std-barbell-squat",
+     "name": "Barbell squat",
+     "max": 315,
+     "rest_seconds": 180
+    },
+    {
+     "exercise_id": "std-plank",
+     "name": "Long plank",
+     "suggests_weights": false
+    }
+   ],
+   "gyms": [
+    {
+     "id": "made-up-gym",
+     "name": "Made-up gym",
+     "unit": "lb",
+     "bars": [
+      {
+       "name": "Bar",
+       "equipment": "barbell",
+       "weight": 45
+      }
+     ],
+     "plates": [
+      {
+       "weight": 45
+      },
+      {
+       "weight": 25,
+       "pairs": 2
+      },
+      {
+       "weight": 5,
+       "pairs": 1
+      }
+     ],
+     "dumbbells": [
+      25,
+      50
+     ],
+     "machines": [
+      {
+       "exercise_id": "made-up-ring-fly",
+       "name": "Made-up ring fly",
+       "empty_weight": 0,
+       "plates_on": "one end"
+      }
+     ]
+    }
+   ]
+  },
+  "get_programs_fixed": {
+   "program": {
+    "program_id": "made-up-program-fixed",
+    "version": 300,
+    "name": "Two-week block",
+    "changed_on": "2031-02-20",
+    "order": "weekdays",
+    "cycle_weeks": 2,
+    "week_now": 1,
+    "routines": [
+     {
+      "id": "made-up-fixed-heavy",
+      "name": "Heavy",
+      "weekdays": [
+       "monday",
+       "thursday"
+      ],
+      "week": 1,
+      "exercises": [
+       {
+        "id": "made-up-fixed-squat",
+        "exercise_id": "std-barbell-squat",
+        "name": "Barbell squat",
+        "sets": [
+         {
+          "count": 1,
+          "reps_min": 5,
+          "reps_max": 5,
+          "percent_of_max": 75.0
+         },
+         {
+          "count": 1,
+          "reps_min": 3,
+          "reps_max": 3,
+          "percent_of_max": 85.0
+         },
+         {
+          "count": 1,
+          "reps_min": 1,
+          "percent_of_max": 95.0
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "made-up-fixed-light",
+      "name": "Light",
+      "weekdays": [
+       "sunday"
+      ],
+      "week": 2,
+      "exercises": [
+       {
+        "id": "made-up-fixed-light-squat",
+        "exercise_id": "std-barbell-squat",
+        "name": "Barbell squat",
+        "sets": [
+         {
+          "count": 3,
+          "reps_min": 8,
+          "reps_max": 8,
+          "percent_of_max": 60.0
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
   "get_habits": {
    "as_of": "2031-04-06",
    "habits": [
     {
      "id": "made-up-weigh-in",
-     "version": 295,
+     "version": 321,
      "name": "Weigh in",
      "schedule": {
       "weekdays": [
@@ -1918,7 +4399,7 @@
     },
     {
      "id": "made-up-stretch",
-     "version": 296,
+     "version": 322,
      "name": "Stretch",
      "schedule": {
       "weekdays": [
@@ -2006,7 +4487,7 @@
     },
     {
      "id": "made-up-read",
-     "version": 302,
+     "version": 328,
      "name": "Read 10 pages",
      "schedule": {
       "weekdays": null,
@@ -2075,7 +4556,7 @@
     },
     {
      "id": "made-up-shower",
-     "version": 301,
+     "version": 327,
      "name": "Cold shower",
      "schedule": {
       "weekdays": [
@@ -2143,7 +4624,7 @@
     },
     {
      "id": "made-up-protein",
-     "version": 299,
+     "version": 325,
      "name": "Hit protein",
      "schedule": {
       "weekdays": [
@@ -2230,7 +4711,7 @@
     },
     {
      "id": "made-up-log",
-     "version": 300,
+     "version": 326,
      "name": "Log food",
      "schedule": {
       "weekdays": null,
@@ -2305,7 +4786,7 @@
     },
     {
      "id": "made-up-prep",
-     "version": 303,
+     "version": 329,
      "name": "Meal prep",
      "schedule": {
       "weekdays": [
@@ -2344,5 +4825,5 @@
    ]
   }
  },
- "last_habit_rev": 374
+ "last_habit_rev": 400
 }

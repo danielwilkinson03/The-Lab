@@ -64,6 +64,149 @@
    "reason": "You want to move more on work days.",
    "base_rev": null,
    "at": "2031-04-06T00:30:00+02:00"
+  },
+  {
+   "id": "made-up-proposal-program",
+   "type": "program",
+   "change": {
+    "program_id": null,
+    "name": "Two days",
+    "order": "weekdays",
+    "cycle_weeks": 1,
+    "week_now": null,
+    "follow": true,
+    "routines": [
+     {
+      "id": null,
+      "name": "Push and pull",
+      "weekdays": [
+       "monday",
+       "friday"
+      ],
+      "week": null,
+      "exercises": [
+       {
+        "id": null,
+        "exercise_id": "std-barbell-bench-press",
+        "exercise": {
+         "name": "Barbell bench press",
+         "main_muscle": "chest",
+         "other_muscles": [
+          "front_delts",
+          "triceps"
+         ],
+         "equipment": "barbell",
+         "tracking": "weight_reps"
+        },
+        "sets": [
+         {
+          "type": "warm_up",
+          "reps_min": 10,
+          "reps_max": 10,
+          "weight_g": 20412,
+          "percent_tenths": null,
+          "rir_tenths": null,
+          "seconds": null,
+          "distance_cm": null
+         },
+         {
+          "type": "working",
+          "reps_min": 6,
+          "reps_max": 10,
+          "weight_g": null,
+          "percent_tenths": null,
+          "rir_tenths": 15,
+          "seconds": null,
+          "distance_cm": null
+         },
+         {
+          "type": "working",
+          "reps_min": 6,
+          "reps_max": 10,
+          "weight_g": null,
+          "percent_tenths": null,
+          "rir_tenths": 15,
+          "seconds": null,
+          "distance_cm": null
+         },
+         {
+          "type": "drop",
+          "reps_min": null,
+          "reps_max": null,
+          "weight_g": null,
+          "percent_tenths": 625,
+          "rir_tenths": null,
+          "seconds": null,
+          "distance_cm": null
+         }
+        ],
+        "superset": 1,
+        "rest_s": null,
+        "progression": {
+         "method": "weight",
+         "step_g": 1134,
+         "good_workouts": 1,
+         "bad_workouts": 3,
+         "back_off_tenths": 75
+        }
+       },
+       {
+        "id": null,
+        "exercise_id": "std-pull-up",
+        "exercise": {
+         "name": "Pull-up",
+         "main_muscle": "lats",
+         "other_muscles": [
+          "upper_back",
+          "biceps",
+          "forearms"
+         ],
+         "equipment": "bodyweight",
+         "tracking": "bodyweight_reps"
+        },
+        "sets": [
+         {
+          "type": "working",
+          "reps_min": 5,
+          "reps_max": null,
+          "weight_g": null,
+          "percent_tenths": null,
+          "rir_tenths": null,
+          "seconds": null,
+          "distance_cm": null
+         },
+         {
+          "type": "working",
+          "reps_min": 5,
+          "reps_max": null,
+          "weight_g": null,
+          "percent_tenths": null,
+          "rir_tenths": null,
+          "seconds": null,
+          "distance_cm": null
+         },
+         {
+          "type": "working",
+          "reps_min": 5,
+          "reps_max": null,
+          "weight_g": null,
+          "percent_tenths": null,
+          "rir_tenths": null,
+          "seconds": null,
+          "distance_cm": null
+         }
+        ],
+        "superset": 1,
+        "rest_s": 90,
+        "progression": null
+       }
+      ]
+     }
+    ]
+   },
+   "reason": "You can only train twice a week for now.",
+   "base_rev": null,
+   "at": "2031-04-06T00:30:00+02:00"
   }
  ]
 }

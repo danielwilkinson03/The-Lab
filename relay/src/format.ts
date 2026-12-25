@@ -7,7 +7,7 @@ export const FORMAT = 1;
 export const MAX_RECORDS_PER_PART = 200;
 export const MAX_BODY_BYTES = 512 * 1024;
 
-export const SECTIONS = ['nutrition', 'weight', 'goals', 'habits'] as const;
+export const SECTIONS = ['nutrition', 'weight', 'goals', 'habits', 'workouts'] as const;
 export type Section = (typeof SECTIONS)[number];
 
 const isRealDay = (value: string) => {
@@ -46,6 +46,55 @@ const nutrients = {
 export const NUTRIENTS = Object.keys(nutrients) as (keyof typeof nutrients)[];
 export type Nutrients = Record<keyof typeof nutrients, number | null>;
 
+export const WEEKDAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const;
+export const MUSCLES = [
+  'chest', 'front_delts', 'side_delts', 'rear_delts', 'triceps', 'biceps', 'forearms', 'lats', 'upper_back', 'traps', 'lower_back',
+  'abs', 'obliques', 'hip_flexors', 'quads', 'hamstrings', 'glutes', 'adductors', 'abductors', 'calves', 'shins', 'neck',
+] as const;
+export const EQUIPMENT = [
+  'barbell', 'dumbbell', 'cable', 'machine', 'plate_loaded', 'smith_machine', 'bodyweight', 'kettlebell', 'ez_bar', 'trap_bar', 'band', 'other',
+] as const;
+export const TRACKING = ['weight_reps', 'bodyweight_reps', 'time', 'distance_time'] as const;
+export const SET_TYPES = ['working', 'warm_up', 'drop', 'rest_pause'] as const;
+export const ORDERS = ['next_in_line', 'weekdays'] as const;
+export const METHODS = ['reps_then_weight', 'weight'] as const;
+
+// Lifting. The limits are the app's own, in WorkoutKinds.kt.
+const reps = z.int().min(0).max(10_000).nullable();
+const seconds = z.int().min(0).max(86_400).nullable();
+/** Below zero on a bodyweight exercise with help. */
+const load = z.int().min(-1_000_000).max(1_000_000).nullable();
+const equipmentWeight = z.int().min(0).max(1_000_000);
+const inReserve = z.int().min(0).max(200).nullable();
+const centimeters = z.int().min(0).max(100_000_000).nullable();
+const exercise = z.strictObject({
+  name: z.string(),
+  main_muscle: z.enum(MUSCLES),
+  other_muscles: z.array(z.enum(MUSCLES)),
+  equipment: z.enum(EQUIPMENT),
+  tracking: z.enum(TRACKING),
+});
+const plannedSet = z.strictObject({
+  type: z.enum(SET_TYPES),
+  reps_min: reps,
+  reps_max: reps,
+  weight_g: load,
+  percent_tenths: z.int().min(1).max(2_000).nullable(),
+  rir_tenths: inReserve,
+  seconds,
+  distance_cm: centimeters,
+});
+const progression = z
+  .strictObject({
+    method: z.enum(METHODS),
+    step_g: grams.nullable(),
+    good_workouts: z.int().min(1).max(20),
+    bad_workouts: z.int().min(1).max(20).nullable(),
+    back_off_tenths: z.int().min(1).max(900),
+  })
+  .nullable();
+const superset = z.int().nullable();
+
 const data = {
   food_entry: z.strictObject({
     day,
@@ -78,6 +127,71 @@ const data = {
     weight_unit: z.enum(['kg', 'lb']),
     week_starts_on: z.enum(['monday', 'sunday', 'saturday']),
   }),
+  exercise,
+  exercise_settings: z.strictObject({ rest_s: seconds, max_g: grams.nullable(), suggest: z.boolean(), progression }),
+  gym: z.strictObject({
+    name: z.string(),
+    weight_unit: z.enum(['kg', 'lb']),
+    bars: z.array(z.strictObject({ name: z.string(), equipment: z.enum(EQUIPMENT), weight_g: equipmentWeight })),
+    plates: z.array(z.strictObject({ weight_g: grams, pairs: z.int().min(1).max(100).nullable() })),
+    dumbbells_g: z.array(grams),
+    machines: z.array(
+      z.strictObject({ exercise_id: id, weights_g: z.array(grams).nullable(), empty_g: equipmentWeight.nullable(), one_end: z.boolean() }),
+    ),
+  }),
+  program: z.strictObject({
+    effective_from: day,
+    program_id: id,
+    name: z.string(),
+    order: z.enum(ORDERS),
+    routines: z.array(
+      z.strictObject({
+        id,
+        name: z.string(),
+        weekdays: z.array(z.enum(WEEKDAYS)),
+        week: z.int().min(1).max(52).nullable(),
+        exercises: z.array(
+          z.strictObject({ id, exercise_id: id, exercise, sets: z.array(plannedSet), superset, rest_s: seconds, progression }),
+        ),
+      }),
+    ),
+    cycle_weeks: z.int().min(1).max(52),
+    cycle_start: day.nullable(),
+    archived: z.boolean(),
+  }),
+  active_program: z.strictObject({ effective_from: day, program_id: id.nullable() }),
+  workout: z.strictObject({
+    day,
+    at: time,
+    ended_at: time.nullable(),
+    name: z.string(),
+    program_id: id.nullable(),
+    routine_id: id.nullable(),
+    gym_id: id.nullable(),
+    exercises: z.array(
+      z.strictObject({
+        id,
+        plan_id: id.nullable(),
+        exercise_id: id,
+        exercise,
+        superset,
+        rest_s: seconds,
+        sets: z.array(
+          z.strictObject({
+            id,
+            type: z.enum(SET_TYPES),
+            plan: plannedSet.nullable(),
+            done_at: time.nullable(),
+            weight_g: load,
+            reps,
+            rir_tenths: inReserve,
+            seconds,
+            distance_cm: centimeters,
+          }),
+        ),
+      }),
+    ),
+  }),
 };
 export type Kind = keyof typeof data;
 export type RecordData = { [K in Kind]: z.infer<(typeof data)[K]> };
@@ -91,6 +205,7 @@ export const KINDS: Record<Section, StoredKind[]> = {
   weight: ['weigh_in', 'weight_trend_day'],
   goals: ['goal', 'targets'],
   habits: ['habit'],
+  workouts: ['workout', 'program', 'active_program', 'exercise', 'exercise_settings', 'gym'],
 };
 const SECTION_OF = Object.fromEntries(SECTIONS.flatMap((s) => KINDS[s].map((k) => [k, s]))) as Partial<
   Record<StoredKind, Section>
@@ -109,7 +224,9 @@ export const sectionsBody = z.strictObject({
   nutrition: z.boolean(),
   weight: z.boolean(),
   goals: z.boolean(),
-  habits: z.boolean().default(false), // a phone from before habits doesn't mention them
+  // A phone from before one of these doesn't mention it.
+  habits: z.boolean().default(false),
+  workouts: z.boolean().default(false),
 });
 export const startBody = z.strictObject({
   format: z.literal(FORMAT),
@@ -126,7 +243,6 @@ export const partBody = z.strictObject({
 });
 export const finishBody = z.strictObject({ sync_id: id, parts: z.int().min(0), current_rev: z.int().min(0) });
 
-export const WEEKDAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const;
 export const AUTO_TICKS = ['protein', 'calories', 'food_logged', 'weigh_in', 'workout'] as const;
 export const MAX_HABIT_WEEKS = 26;
 const timesAWeek = z.int().min(1).max(7);
@@ -208,6 +324,18 @@ export const searchable = (value: string) =>
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
 
+/** Cleans every name in a lifting record: those of programs, workouts, exercises, gyms and bars. */
+function cleanNames(value: unknown) {
+  if (typeof value !== 'object' || value === null) return;
+  for (const [field, inside] of Object.entries(value)) {
+    if (field === 'name') (value as { name: string }).name = cleanText(inside as string, 100) || '(unnamed)';
+    else cleanNames(inside);
+  }
+}
+
+/** So that the workouts with one exercise are found without reading them all. Spaces around each id keep it whole. */
+const exerciseIds = (workout: RecordData['workout']) => ` ${[...new Set(workout.exercises.map((e) => e.exercise_id))].join(' ')} `;
+
 export type StoredRow = {
   kind: Kind;
   id: string;
@@ -233,6 +361,7 @@ export function readRecord(value: unknown, index: number): ReadRecord {
     if (fields.brand !== null) fields.brand = cleanText(fields.brand as string, 60) || null;
     if (fields.unit !== null) fields.unit = cleanText(fields.unit as string, 30) || null;
   }
+  if (SECTION_OF[kind] === 'workouts') cleanNames(fields);
   const at = fields.at as string | undefined;
   return {
     ...base,
@@ -241,7 +370,10 @@ export function readRecord(value: unknown, index: number): ReadRecord {
       ...base,
       day: (fields.day ?? fields.effective_from ?? '') as string,
       sort_at: at ? new Date(at).toISOString() : '',
-      search: kind === 'food_entry' ? searchable(`${fields.name} ${fields.brand ?? ''}`) : '',
+      search:
+        kind === 'food_entry' ? searchable(`${fields.name} ${fields.brand ?? ''}`)
+        : kind === 'workout' ? exerciseIds(fields as RecordData['workout'])
+        : '',
       data: JSON.stringify(fields),
     },
   };

@@ -103,7 +103,11 @@ All in `LiftRecords.kt`. Nothing is saved: records are worked out from finished 
 - Never rename the two notification channels: that would undo the sound the owner chose.
 
 ## Claude
-Nothing about lifting leaves the phone yet. That comes with C2, relay first.
+While the owner has Workouts switched on under Claude connection, everything here is copied to the relay except the notes. `docs/SYNC_FORMAT.md` lists the fields.
+
+- A new field in `WorkoutKinds.kt` stays on the phone until it is added to `Outgoing.kt`, `relay/src/format.ts` and the made-up data, relay first.
+- Changing a rule for records, estimated maxes, weekly sets or what is next means changing `relay/src/records.ts` or `lifting.ts` and `make_fixture.py` too. `SameAnswersAsClaudeTest` fails until they agree.
+- Claude can suggest a new or changed program. `ProgramPreview.kt` shows what would change, and must show every field of a program, because it is all the owner sees before approving. Approving goes through `saveProgram`, like the editor.
 
 ## The exercise list
 `feature/workouts/src/main/assets/exercises.txt` has one exercise per line; its first lines name the columns. It was written for this app. The free public set in the build plan (free-exercise-db) was used to look for gaps, but not copied: it has one "shoulders" for all three parts, many near-duplicates, and lacks common machines.
