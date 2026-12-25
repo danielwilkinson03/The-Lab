@@ -6,12 +6,16 @@ import com.thelab.core.data.SetType
 import com.thelab.core.data.Workout
 import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.WorkoutSet
+import com.thelab.core.data.isLighter
+import com.thelab.core.data.lighterWeeks
 import com.thelab.core.data.withoutEasier
+import com.thelab.core.data.withoutLighter
 import com.thelab.core.data.workoutsWith
 import com.thelab.workouts.advice.suggestions
 import com.thelab.workouts.easier.madeEasier
 import com.thelab.workouts.gym.loadsIn
 import com.thelab.workouts.gym.percentOf
+import com.thelab.workouts.lighter.half
 import java.time.LocalDate
 
 /** What was done the last time an exercise came up. */
@@ -22,10 +26,10 @@ internal data class LastTime(val day: LocalDate, val sets: List<WorkoutSet>) {
 
 /**
  * The last time before [workout] that [exercise] was done. The same place in the program counts first, because a
- * heavy and a light day of one exercise have different numbers. One that was made easier for the day is looked past.
+ * heavy and a light day of one exercise have different numbers. Easier days and lighter weeks are looked past.
  */
 internal fun Reader.lastTime(exercise: WorkoutExercise, workout: Workout): LastTime? {
-    val times = workoutsWith(exercise.exerciseId, limit = 20).map { it.data }.filter { it.at.toInstant() < workout.at.toInstant() }.withoutEasier()
+    val times = workoutsWith(exercise.exerciseId, limit = 20).map { it.data }.filter { it.at.toInstant() < workout.at.toInstant() }.withoutEasier().withoutLighter(lighterWeeks())
     fun newest(counts: (WorkoutExercise) -> Boolean) = times.firstNotNullOfOrNull { time ->
         val sets = time.exercises.filter { it.exerciseId == exercise.exerciseId && counts(it) }.flatMap { it.sets }.filter { it.doneAt != null }
         LastTime(time.day, sets).takeIf { sets.isNotEmpty() }
@@ -35,7 +39,7 @@ internal fun Reader.lastTime(exercise: WorkoutExercise, workout: Workout): LastT
 
 /**
  * Fills in the numbers of every set still to do, so that one tap logs it: what [suggestions] says, and last time's
- * numbers for the rest. An exercise without sets gets as many as last time.
+ * numbers for the rest. An exercise without sets gets as many as last time, or half in a lighter week.
  */
 internal fun Reader.filled(exercise: WorkoutExercise, workout: Workout): WorkoutExercise {
     val filled = likeLastTime(exercise, workout).let { full ->
@@ -65,7 +69,10 @@ private fun Reader.likeLastTime(exercise: WorkoutExercise, workout: Workout): Wo
     val last = lastTime(exercise, workout)
     val max = get(EXERCISE_SETTINGS, exercise.exerciseId)?.data?.maxG
     val loads = loadsIn(exercise, workout.gymId)
-    val sets = exercise.sets.ifEmpty { last?.sets?.map { newSet(it.type) } ?: listOf(newSet()) }
+    val sets = exercise.sets.ifEmpty {
+        val before = last?.sets?.map { newSet(it.type) } ?: listOf(newSet())
+        if (isLighter(workout.day)) before.half { it.type } else before
+    }
     return exercise.copy(
         sets = sets.mapIndexed { i, set ->
             if (set.doneAt != null) return@mapIndexed set

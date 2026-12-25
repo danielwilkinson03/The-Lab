@@ -1,11 +1,14 @@
 package com.thelab.workouts.session
 
+import com.thelab.core.data.Program
+import com.thelab.core.data.Routine
 import com.thelab.core.data.SetType
 import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.Workout
 import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.ui.asName
 import com.thelab.core.ui.askClaudeText
+import com.thelab.core.ui.buildWithClaudeText
 import com.thelab.core.ui.inFull
 import java.time.LocalDate
 
@@ -30,3 +33,14 @@ private fun WorkoutExercise.lines(lastTime: LastTime?, unit: WeightUnit, today: 
     }
     return listOfNotNull("", exercise.name.asName(100), aim?.let { "Plan: $it" }, lastTime?.text(exercise.tracking, unit, today)) + done.ifEmpty { listOf("- No sets done") }
 }
+
+/** Asks Claude for a workout for one day. [next] is what the program has for today. */
+internal fun askForWorkout(program: Program?, next: List<Routine>, today: LocalDate): String = buildWithClaudeText(
+    "Plan one workout for me, just for one day. First ask me what you need to know, such as the day, how much time I have, where I train and how I feel.",
+    "Today is ${today.inFull()}.",
+    if (program == null) "I don't follow a program now." else "I follow the program ${program.name.asName(100)}, which has these workouts:",
+    *program?.routines.orEmpty().map { routine ->
+        val isNext = if (next.any { it.id == routine.id }) " (next)" else ""
+        "- ${routine.name.asName(100)}$isNext: ${routine.exercises.joinToString { it.exercise.name.asName(100) }.ifEmpty { "no exercises yet" }}"
+    }.toTypedArray(),
+)

@@ -9,6 +9,7 @@ import com.thelab.core.data.SetType
 import com.thelab.core.data.Workout
 import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.blocks
+import com.thelab.core.data.isLighter
 import com.thelab.core.data.newId
 import com.thelab.core.data.programs
 import java.time.LocalDate
@@ -20,7 +21,10 @@ internal class ProgramChange(val text: String, val apply: (List<PlannedExercise>
 internal fun Reader.programChanges(workout: Workout, today: LocalDate): List<ProgramChange> {
     val program = programs(today).firstOrNull { it.data.programId == workout.programId }?.data?.takeIf { !it.archived }
     val routine = program?.routines?.firstOrNull { it.id == workout.routineId } ?: return emptyList()
-    return changesFrom(workout, routine)
+    // A workout for one day can take the place of a routine. It was meant to be different, so there is nothing to keep.
+    val plans = workout.exercises.mapNotNull { it.planId }
+    if (plans.isNotEmpty() && routine.exercises.none { it.id in plans }) return emptyList()
+    return changesFrom(workout, routine, lighter = isLighter(workout.day))
 }
 
 internal fun Program.with(changes: List<ProgramChange>, routineId: String?): Program = copy(
@@ -37,7 +41,8 @@ private fun List<PlannedExercise>.inBlocks(): List<List<PlannedExercise>> = buil
     }
 }
 
-internal fun changesFrom(workout: Workout, routine: Routine): List<ProgramChange> = buildList {
+/** In a [lighter] week there are fewer sets on purpose, so their number isn't a change to keep. */
+internal fun changesFrom(workout: Workout, routine: Routine, lighter: Boolean = false): List<ProgramChange> = buildList {
     val planned = routine.exercises
     val done = workout.exercises.filter { it.planId != null }.associateBy { it.planId }
 
@@ -55,7 +60,7 @@ internal fun changesFrom(workout: Workout, routine: Routine): List<ProgramChange
         val sets = now.asPlanned()
         // Fewer sets on an easier day say nothing about the program.
         val onlyEasier = workout.easier && SetType.entries.all { type -> sets.count { it.type == type } <= plan.sets.count { it.type == type } }
-        if (!onlyEasier && sets.map { it.type } != plan.sets.map { it.type }) {
+        if (!lighter && !onlyEasier && sets.map { it.type } != plan.sets.map { it.type }) {
             add(ProgramChange("${now.exercise.name}: ${setCount(sets)} instead of ${setCount(plan.sets)}") { list ->
                 list.map { if (it.id == plan.id) it.copy(sets = sets) else it }
             })

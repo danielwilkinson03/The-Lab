@@ -20,19 +20,23 @@ import com.thelab.core.data.EXERCISE_SETTINGS
 import com.thelab.core.data.Editor
 import com.thelab.core.data.Exercise
 import com.thelab.core.data.LabStore
+import com.thelab.core.data.PlannedSwitch
 import com.thelab.core.data.Program
 import com.thelab.core.data.Reader
 import com.thelab.core.data.Routine
 import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.activeProgram
 import com.thelab.core.data.follow
+import com.thelab.core.data.lighterWeeks
 import com.thelab.core.data.nextPlannedDay
+import com.thelab.core.data.plannedSwitches
 import com.thelab.core.data.preferences
 import com.thelab.core.data.programs
 import com.thelab.core.data.routinesFor
 import com.thelab.core.data.saveProgram
 import com.thelab.core.data.weekOn
 import com.thelab.core.data.workoutInProgress
+import com.thelab.core.ui.BuildWithClaudeButton
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
@@ -41,11 +45,13 @@ import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
+import com.thelab.core.ui.textWithin
 import com.thelab.workouts.DoWorkout
 import com.thelab.workouts.ExerciseInfo
 import com.thelab.workouts.ProgramInfo
 import com.thelab.workouts.Programs
 import com.thelab.workouts.library.ExerciseLibrary
+import com.thelab.workouts.lighter.LighterWeekInfo
 import com.thelab.workouts.session.ProblemLine
 import com.thelab.workouts.session.rememberWorkoutLog
 import kotlinx.coroutines.launch
@@ -127,20 +133,22 @@ internal fun Problem(text: String?) {
     if (text != null) Text(text, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error)
 }
 
-private data class AllPrograms(val activeId: String?, val kept: List<Program>, val putAway: List<Program>)
+private data class AllPrograms(val active: Program?, val kept: List<Program>, val putAway: List<Program>, val unit: WeightUnit)
 
 @Composable
 private fun ProgramsScreen(navigator: Navigator) {
+    val library = ExerciseLibrary.of(LocalContext.current)
     val today = rememberToday()
     val saved = rememberSaved(today) {
         val (putAway, kept) = programs(today).map { it.data }.sortedBy { it.name.lowercase() }.partition { it.archived }
-        AllPrograms(activeProgram(today)?.data?.programId, kept, putAway)
+        AllPrograms(activeProgram(today)?.data?.let { withLibrary(library, it) }, kept, putAway, preferences().weightUnit)
     }
     LabScreen(title = "Programs", onBack = navigator::back, bottom = { LabButton("New program", onClick = { navigator.open(EditProgram()) }) }) {
         if (saved.unreadable) LabUnreadable()
         val all = saved.value ?: return@LabScreen
         if (all.kept.isEmpty()) LabHint("Keep as many as you like, such as one for a bulk and one for a cut, and switch when you want.")
-        for (program in all.kept.sortedBy { it.programId != all.activeId }) ProgramLink(program, program.programId == all.activeId, navigator)
+        for (program in all.kept.sortedBy { it.programId != all.active?.programId }) ProgramLink(program, program.programId == all.active?.programId, navigator)
+        BuildWithClaudeButton("Build one with Claude", askForProgram(all.active, all.unit))
         if (all.putAway.isNotEmpty()) {
             Text("Put away", style = MaterialTheme.typography.titleMedium)
             for (program in all.putAway) ProgramLink(program, false, navigator)
@@ -168,6 +176,8 @@ private data class Info(
     val noMax: List<Pair<String, Exercise>>,
     val unit: WeightUnit,
     val canStart: Boolean,
+    /** The switches planned with a bulk or cut that are about this program. */
+    val switches: List<PlannedSwitch>,
 )
 
 private fun Reader.info(library: ExerciseLibrary, programId: String, today: LocalDate): Info {
@@ -178,10 +188,11 @@ private fun Reader.info(library: ExerciseLibrary, programId: String, today: Loca
         program = program,
         active = active,
         nextIds = if (active) routinesFor(today).map { it.id }.toSet() else emptySet(),
-        week = program?.weekOn(today, preferences().weekStartsOn) ?: 1,
+        week = program?.weekOn(today, preferences().weekStartsOn, lighterWeeks()) ?: 1,
         noMax = byPercent.map { it.exerciseId to it.exercise }.distinctBy { it.first }.filter { (id, _) -> get(EXERCISE_SETTINGS, id)?.data?.maxG == null },
         unit = preferences().weightUnit,
         canStart = active && workoutInProgress() == null,
+        switches = plannedSwitches(today).filter { active || it.program.programId == programId },
     )
 }
 
@@ -212,6 +223,16 @@ private fun ProgramInfoScreen(key: ProgramInfo, navigator: Navigator) {
         if (info == null) return@LabScreen
         if (program == null) return@LabScreen LabHint("This program isn't there anymore.")
         LabHint(aboutText(program, info))
+        for ((goal, next) in info.switches) {
+            val day = "On ${goal.effectiveFrom.textWithin(today)}, when your ${goal.phase.name.lowercase().replace("maintain", "maintenance")} starts,"
+            LabHint(
+                when {
+                    next.archived -> "$day the plan was to switch to ${next.name}, but it was put away."
+                    next.programId == program.programId -> "$day you'll follow this one."
+                    else -> "$day you'll switch to ${next.name}."
+                },
+            )
+        }
         for ((id, exercise) in info.noMax) {
             LabCard(title = "No max for ${exercise.name}", onClick = { navigator.open(ExerciseInfo(id)) }) {
                 LabHint("The percentages below can't become weights until it has one.")
@@ -224,6 +245,7 @@ private fun ProgramInfoScreen(key: ProgramInfo, navigator: Navigator) {
         if (!info.active && !program.archived) LabSecondaryButton("Change it", onClick = { navigator.open(EditProgram(program.programId)) })
         LabSecondaryButton("Make a copy", onClick = { navigator.open(EditProgram(program.programId, asCopy = true)) })
         LabSecondaryButton("All programs", onClick = { navigator.openFresh(Programs) })
+        if (info.active) LabSecondaryButton("Take a lighter week", onClick = { navigator.open(LighterWeekInfo) })
         if (info.active) LabSecondaryButton("Stop following", onClick = { saver.save { follow(null, today) } })
         if (!program.archived) LabSecondaryButton("Put it away", onClick = { saver.save { saveProgram(program.copy(archived = true), today) } })
     }
