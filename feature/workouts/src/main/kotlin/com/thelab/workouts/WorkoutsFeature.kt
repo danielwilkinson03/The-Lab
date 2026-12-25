@@ -10,6 +10,7 @@ import com.thelab.core.data.LIGHTER_WEEKS
 import com.thelab.core.ui.LabScreen
 import com.thelab.workouts.advice.ADVICE_PART
 import com.thelab.workouts.advice.adviceScreens
+import com.thelab.workouts.easier.NOT_FEELING_IT_PART
 import com.thelab.workouts.goals.GOALS_PART
 import com.thelab.workouts.goals.goalScreens
 import com.thelab.workouts.gym.GymCard
@@ -34,6 +35,7 @@ import com.thelab.workouts.session.StartNow
 import com.thelab.workouts.session.TAKEN_PART
 import com.thelab.workouts.session.WorkoutTodayCard
 import com.thelab.workouts.session.sessionScreens
+import com.thelab.workouts.session.workoutNextSteps
 import com.thelab.workouts.setgoals.SET_GOALS_PART
 import com.thelab.workouts.setgoals.setGoalScreens
 import com.thelab.workouts.timebox.SHORT_ON_TIME_PART
@@ -41,13 +43,14 @@ import com.thelab.workouts.timebox.timeboxScreens
 import com.thelab.workouts.timer.REST_TIMER_PART
 import com.thelab.workouts.timer.REST_TIMES
 import com.thelab.workouts.timer.WORKOUT_LINK
+import java.time.ZonedDateTime
 
 object WorkoutsFeature : LabFeature {
     override val id = "workouts"
     override val home = WorkoutsHome
     override val label = "Workouts"
     override val icon = R.drawable.ic_workouts
-    override val parts = listOf(REST_TIMER_PART, REPS_IN_RESERVE, PLATES_PART, TAKEN_PART, ESTIMATED_MAX_PART, GOALS_PART, WEEKLY_SETS_PART, SET_GOALS_PART, ADVICE_PART, SHORT_ON_TIME_PART)
+    override val parts = listOf(REST_TIMER_PART, REPS_IN_RESERVE, PLATES_PART, TAKEN_PART, ESTIMATED_MAX_PART, GOALS_PART, WEEKLY_SETS_PART, SET_GOALS_PART, ADVICE_PART, SHORT_ON_TIME_PART, NOT_FEELING_IT_PART)
     override val shortcuts = listOf(AppShortcut("workouts.start", "Start workout", R.drawable.ic_workouts, START_LINK))
 
     override val automations = listOf(LIGHTER_WEEKS, GYM_SWAPS)
@@ -77,6 +80,9 @@ object WorkoutsFeature : LabFeature {
 
     @Composable
     override fun TodayCard(navigator: Navigator) = WorkoutTodayCard(navigator)
+
+    @Composable
+    override fun nextSteps(navigator: Navigator, now: ZonedDateTime) = workoutNextSteps(navigator, now)
 }
 
 /** One card for each piece, most needed first. A piece fills in its own card, so this rarely changes. */

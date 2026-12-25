@@ -36,6 +36,7 @@ import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
 import com.thelab.workouts.DoWorkout
+import com.thelab.workouts.easier.EASIER_HINT
 import com.thelab.workouts.history.ESTIMATED_MAX_PART
 import com.thelab.workouts.history.Line
 import com.thelab.workouts.history.recordText
@@ -118,6 +119,7 @@ internal fun FinishScreen(key: FinishWorkout, navigator: Navigator) {
     ) {
         LabCard(title = workout.name) {
             Text("${workout.doneText()} in ${lengthText(workout.at, endOf(workout, now()))}")
+            if (workout.easier) LabHint(EASIER_HINT)
             val skipped = workout.exercises.sumOf { exercise -> exercise.sets.count { it.doneAt == null && !it.type.goesOn } }
             if (!done) LabHint("No set is ticked off yet, so there is nothing to finish. Go back to log one, or delete this workout.")
             else if (skipped > 0) LabHint(if (skipped == 1) "1 set wasn't done and won't count." else "$skipped sets weren't done and won't count.")

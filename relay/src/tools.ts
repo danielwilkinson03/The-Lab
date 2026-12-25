@@ -811,14 +811,16 @@ function buildServer(env: Env) {
     'get_workouts',
     'Workouts',
     'Workouts of a date range (up to 371 days), newest first: what was planned, and every set that was done. ' +
-      'A set without a "type" is a working set. "sets_not_done" were planned or added, but never ticked off. "in_lighter_week" means half the sets on purpose, to recover: not a decline.',
+      'A set without a "type" is a working set. "sets_not_done" were planned or added, but never ticked off. "in_lighter_week" means half the sets on purpose, to recover: not a decline. ' +
+      '"made_easier" is a day the owner made lighter on purpose. Leave it out when judging whether a lift goes up or down.',
     { ...range, exercise_id: exercise_id.optional(), ...page(50, 10) },
     getWorkouts,
   );
   add(
     'get_exercise_history',
     'One exercise over time',
-    'Records of one exercise and the sets of each time it was done, newest first, with the estimated one-rep max of its best set.',
+    'Records of one exercise and the sets of each time it was done, newest first, with the estimated one-rep max of its best set. ' +
+      '"made_easier" is a day the owner made lighter on purpose. Leave it out when judging whether a lift goes up or down.',
     { exercise_id, ...page(100, 20) },
     getExerciseHistory,
   );

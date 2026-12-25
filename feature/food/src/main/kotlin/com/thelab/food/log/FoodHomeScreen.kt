@@ -51,7 +51,6 @@ import com.thelab.food.plan.PlanAheadCard
 import com.thelab.food.plan.PlannedMeal
 import com.thelab.food.plan.PlannedMealCard
 import com.thelab.food.plan.UsualMealsToPlan
-import com.thelab.food.plan.isAround
 import com.thelab.food.plan.openHour
 import com.thelab.food.plan.plannedMeals
 import com.thelab.food.plan.rememberUsualDay
@@ -164,10 +163,7 @@ fun DayTotals(day: FoodDay, targets: Nutrients?, sayWhyEmpty: Boolean = true) {
 private fun UsualMealCard(entries: List<FoodEntry>, planned: List<PlannedMeal>, today: LocalDate) {
     val now = LocalNow.current
     val meal = rememberUsuals(Slot(), rememberNow()).value?.meals?.firstOrNull() ?: return
-    // Eaten a little early still counts, so look around the meal's usual time as well as around now.
-    val times = listOf(now().toLocalTime(), meal.entries.first().at.toLocalTime())
-    val eaten = entries.filter { entry -> times.any(entry::isAround) }.map { it.foodKey }
-    if (meal.foods.any { it in eaten } || planned.any { plan -> times.any(plan::isAround) }) return
+    if (!meal.isStillOpen(now().toLocalTime(), entries, planned)) return
     val log = rememberFoodLog()
     LabCard(title = "Usual around now") {
         MealSummary(meal)
