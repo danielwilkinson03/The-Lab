@@ -277,10 +277,7 @@ def main(apk, folder):
         wait_for("the gym's page opens", highest_is("Testgym"))
         save_picture(pictures / "phone-gym.png")
 
-        for _ in range(4):
-            if lowest("Add a machine")(screen()):
-                break
-            adb("shell", "input", "swipe", "500", "1500", "500", "900", "300")
+        scroll_to("bottom")
         tap(wait_for("a machine can be added", lowest("Add a machine")))
         tap_box(wait_for("the exercise search box is visible", has("Exercise, muscle or equipment")))
         adb("shell", "input", "text", "leg%spress")
@@ -301,6 +298,26 @@ def main(apk, folder):
         tap(lowest("Workouts")(screen()))
         wait_for("tapping the tab again goes back to Workouts", highest_is("Workouts"))
         print("OK: a gym can be added, and plates are worked out for it")
+
+    def habit_steps():
+        """Makes a habit, ticks it off, and looks for the tick on the Today screen. The update check relies on both being saved."""
+        tap(wait_for("the Habits tab is visible", lowest("Habits")))
+        tap(wait_for("a habit can be added", lowest("Add a habit")))
+        tap_box(wait_for("the habit's name can be typed", lowest("Name")))
+        adb("shell", "input", "text", "Stretch")
+        wait_for("the habit's name is typed", lowest("Stretch"))
+        hide_keyboard()
+        tap(wait_for("the habit can be saved", lowest("Save")))
+        wait_for("the habit is in the list", has("strength 0%"))
+        tap(wait_for("the habit's tick is visible", described("Stretch")))
+        wait_for("the tick raises the strength", has("strength 5%"))
+        save_picture(pictures / "phone-habit-ticked.png")
+        tap(lowest("Today")(screen()))
+        scroll_to("bottom")
+        wait_for("Today shows the tick", has("1 of 1 done"))
+        save_picture(pictures / "phone-today-habits.png")
+        scroll_to("top")
+        print("OK: a habit can be made and ticked")
 
     def program_steps():
         """Writes a small program and follows it."""
@@ -409,6 +426,7 @@ def main(apk, folder):
     food_steps()
     exercise_steps()
     gym_steps()
+    habit_steps()
     program_steps()
     tap(wait_for("the Today tab is visible", lowest("Today")))
     tap(wait_for("the settings button is visible", lambda _: lowest("Settings")(screen("content-desc"))))
