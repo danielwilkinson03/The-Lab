@@ -238,7 +238,7 @@ def main(apk, folder):
     wait_for("the bulk has started", has("Since today"))
     picture("targets")
     tap(wait_for("the back button is visible", described("Back")))
-    wait_for("the Food tab is back", highest_is("Food"))
+    wait_for("the Food tab is back, where it was scrolled to", lowest("Add food"))
     scroll_to("top")
 
     # The usual breakfast, with one tap.
