@@ -584,7 +584,7 @@ class WorkoutScreensTest {
         assertEquals("the numbers are filled in from last time", 8L, current().exercises.first().sets.first().reps)
         val id = runBlocking { store.read { workoutInProgress() } }!!.id
         val workout = current()
-        assertEquals("it was never meant to be like the program", emptyList<Any>(), runBlocking { store.read { programChanges(workout, today) } })
+        assertEquals("it was never meant to be like the program", emptyList<Any>(), runBlocking { store.read { programChanges(workout, today, emptyMap()) } })
         runBlocking {
             store.edit { change(WORKOUT, id, workout.copy(endedAt = now(), exercises = workout.exercises.map { e -> e.copy(sets = e.sets.map { it.copy(reps = 5, doneAt = now()) }) })) }
         }

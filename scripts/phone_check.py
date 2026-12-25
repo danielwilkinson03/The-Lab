@@ -317,7 +317,7 @@ def main(apk, folder):
         print("OK: an exercise can have a note and be changed")
 
     def gym_steps():
-        """Adds a gym with the usual equipment, gives a machine a weight, and works out plates."""
+        """Adds a gym with the usual equipment but no bands, gives a machine a weight, and works out plates."""
         tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
         # The first tap goes to the tab, which may still show another of its pages. The second goes to its first page.
         if not highest_is("Workouts")(screen()):
@@ -335,6 +335,8 @@ def main(apk, folder):
         save_picture(pictures / "phone-gym.png")
 
         scroll_to("bottom")
+        # Nothing in these steps needs a band, so no workout changes. The update check relies on it being saved.
+        tap(wait_for("what the gym doesn't have can be taken off", lowest("Bands")))
         tap(wait_for("a machine can be added", lowest("Add a machine")))
         tap_box(wait_for("the exercise search box is visible", has("Exercise, muscle or equipment")))
         adb("shell", "input", "text", "leg%spress")
