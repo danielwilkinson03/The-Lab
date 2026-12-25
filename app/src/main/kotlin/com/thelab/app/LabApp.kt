@@ -11,6 +11,7 @@ class LabApp : Application() {
     override fun onCreate() {
         super.onCreate()
         ClaudeSync.of(this).keepUpToDate()
+        AutoBackup.of(this).keepUpToDate()
         FoodWidgets.keepUpToDate(this)
         HabitsOutside.keepUpToDate(this)
         RestTimer.of(this).keepUpToDate()

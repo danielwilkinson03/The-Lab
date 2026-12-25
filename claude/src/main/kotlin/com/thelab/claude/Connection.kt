@@ -42,6 +42,8 @@ data class Connection(
     val copiedAt: String? = null,
     /** Why the last try failed, or `null` if it worked. */
     val problem: Problem? = null,
+    /** The phone's data was replaced from a backup, so the next sync must be a full one. */
+    val startOver: Boolean = false,
 ) {
     @Serializable
     enum class Phase {
