@@ -295,7 +295,7 @@ private fun FoodDay.reachedProtein(target: Nutrients): Boolean {
 }
 
 /** Needs the whole day: with a part of it missing, nobody knows the total. */
-private fun FoodDay.isNearCalories(target: Nutrients): Boolean {
+internal fun FoodDay.isNearCalories(target: Nutrients): Boolean {
     if (status != DayStatus.LOGGED || Nutrient.ENERGY in unknown) return false
     val wanted = target.energyCal?.takeIf { it > 0 } ?: return false
     val off = (Nutrient.ENERGY.shown(totals.energyCal ?: return false) - Nutrient.ENERGY.shown(wanted)).abs()

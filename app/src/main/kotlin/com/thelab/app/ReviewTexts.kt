@@ -11,6 +11,7 @@ import com.thelab.core.data.WeekWeight
 import com.thelab.core.data.WeightUnit
 import com.thelab.core.ui.asName
 import com.thelab.core.ui.askClaudeText
+import com.thelab.core.ui.buildWithClaudeText
 import com.thelab.core.ui.inFull
 import com.thelab.core.ui.progressText
 import com.thelab.food.FoodFeature
@@ -147,7 +148,29 @@ internal fun WeekReview.highlights(shown: Shown): String = listOfNotNull(
 ).joinToString(" · ").replaceFirstChar(Char::uppercase)
 
 /** The review page for Claude, or `null` when the page has no numbers. */
-internal fun askAbout(review: WeekReview, today: LocalDate, shown: Shown): String? {
+internal fun askAbout(review: WeekReview, today: LocalDate, shown: Shown): String? =
+    numbers(review, today, shown)?.let { askClaudeText(*it.toTypedArray()) }
+
+/** Asks Claude to go through the week like a coach, with the numbers of [askAbout]. */
+internal fun askForCoaching(review: WeekReview, today: LocalDate, shown: Shown): String? {
+    val numbers = numbers(review, today, shown) ?: return null
+    val changeable = listOfNotNull("my targets".takeIf { shown.targets }, "my program".takeIf { shown.workouts }, "my habits".takeIf { shown.habits })
+    val to = when (changeable.size) {
+        0 -> ""
+        1 -> ", to ${changeable.single()}"
+        else -> ", to ${changeable.dropLast(1).joinToString(", ")} or ${changeable.last()}"
+    }
+    val request = listOfNotNull(
+        "Go through my week with me, like a coach.",
+        "Start with what went well and what stands out, in a few sentences. Compare it with the weeks before if you can see them.",
+        "Then suggest at most three changes for the week ahead$to, and ask me about each one.",
+        "One odd week is no reason to change anything, so tell me when it's best to carry on as I am.",
+        "The app already suggests new calories when my weight trend calls for it, so leave that to the app.".takeIf { shown.targets },
+    ).joinToString(" ")
+    return buildWithClaudeText(request, *numbers.toTypedArray())
+}
+
+private fun numbers(review: WeekReview, today: LocalDate, shown: Shown): List<String>? {
     if (review.isEmpty) return null
     val so = if (review.through == today) ", so far" else ""
     val lines = mutableListOf("My week from ${review.from.inFull()} to ${review.through.inFull()}$so. The app wrote this, so \"you\" is me.")
@@ -174,7 +197,7 @@ internal fun askAbout(review: WeekReview, today: LocalDate, shown: Shown): Strin
     if (shown.habits && review.habits.isNotEmpty()) {
         section("Habits", *review.habits.map { week -> listOfNotNull(week.fact().run { "${label.asName(100)}: $value" }, week.note(shown.strength)).joinToString(" · ") }.toTypedArray())
     }
-    return askClaudeText(*lines.toTypedArray())
+    return lines
 }
 
 private fun days(count: Int) = if (count == 1) "1 day" else "$count days"

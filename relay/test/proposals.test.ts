@@ -23,7 +23,7 @@ afterEach(() => vi.useRealTimers());
 
 const DAY = 86_400_000;
 const amounts = { energy_kcal: 520.5, protein_g: 31.25, carbs_g: 60, fat_g: 15, fiber_g: null };
-const burrito = { type: 'food_entry', name: 'Made-up burrito', brand: null, eaten_at: '2031-04-05T19:30', amount: 1, unit: 'burrito', weight_g: 310, ...amounts };
+const burrito = { type: 'food_entry', name: 'Made-up burrito', brand: null, eaten_at: '2031-04-05T19:30', is_estimate: false, amount: 1, unit: 'burrito', weight_g: 310, ...amounts };
 const food = (changes: object = {}) => ({ reason: 'You described dinner.', change: { ...burrito, ...changes } });
 const target = { energy_kcal: 2600, protein_g: 180, carbs_g: 290, fat_g: 80, fiber_g: 30 };
 const targets = (changes: object = {}) => ({
@@ -73,6 +73,12 @@ const waiting = async () => (await phone('GET', 'proposals')).body.proposals as 
 const answer = (id: string, status: string) =>
   phone('POST', 'proposals', { answers: [{ id, status, decided_at: '2031-04-06T08:00:00+02:00' }] });
 const copied = async () => (await env.DB.prepare('SELECT * FROM records ORDER BY kind, id').all()).results;
+
+test('an estimate is marked as one, for the app and for Claude', async () => {
+  const answered = await call('propose_change', food({ is_estimate: true }));
+  expect(answered.proposal.change.source).toBe('claude_estimate');
+  expect((await waiting()).map((p) => p.change.source)).toEqual(['claude_estimate']);
+});
 
 test('proposals reach the phone as the app expects them, and the copy is untouched', async () => {
   const before = await copied();

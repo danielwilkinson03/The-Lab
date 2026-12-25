@@ -76,7 +76,7 @@ private val KINDS = mapOf(
     "preferences" to Outgoing({ true }, "weight_unit", "week_starts_on"),
     "workout" to Outgoing(
         WORKOUTS,
-        Fields("day", "at", "ended_at", "name", "program_id", "routine_id", "gym_id", "exercises", inside = mapOf("exercises" to DONE_EXERCISE)),
+        Fields("day", "at", "ended_at", "name", "program_id", "routine_id", "gym_id", "exercises", "easier", inside = mapOf("exercises" to DONE_EXERCISE)),
     ),
     "program" to Outgoing(
         WORKOUTS,

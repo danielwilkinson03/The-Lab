@@ -5,6 +5,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.thelab.core.AppShortcut
 import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
 import com.thelab.core.data.WEIGH_IN
@@ -16,6 +17,10 @@ import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
 import kotlinx.serialization.Serializable
+import java.time.LocalDate
+import java.time.ZonedDateTime
+
+private const val WEIGH_IN_LINK = "the-lab:weight/log"
 
 @Serializable
 data object WeightHome : NavKey
@@ -29,11 +34,14 @@ object WeightFeature : LabFeature {
     override val home = WeightHome
     override val label = "Weight"
     override val icon = R.drawable.ic_weight
+    override val shortcuts = listOf(AppShortcut("weight.log", "Weigh in", R.drawable.ic_weight, WEIGH_IN_LINK))
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
         entry<WeightHome> { WeightScreen(navigator) }
         entry<LogWeight> { LogWeightScreen(it, onDone = navigator::back) }
     }
+
+    override fun screenAt(link: String): NavKey? = if (link == WEIGH_IN_LINK) LogWeight(LocalDate.now().toString()) else null
 
     /** Before today's weigh-in, one tap opens the number pad. After it, the card opens the trend. */
     @Composable
@@ -51,4 +59,7 @@ object WeightFeature : LabFeature {
             LabHint(if (weighIn == null) "No weigh-in yet today. Tap to log it." else "Weighed in at ${unit.text(weighIn.weightG)} today")
         }
     }
+
+    @Composable
+    override fun nextSteps(navigator: Navigator, now: ZonedDateTime) = weightNextSteps(navigator, now)
 }

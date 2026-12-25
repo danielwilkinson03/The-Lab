@@ -47,6 +47,13 @@ test('missing days stay missing, and a fast is a real zero', async () => {
   expect(on('2031-03-31')).toMatchObject({ fiber_g: null, entries_without_a_value: { fiber_g: 2 } });
 });
 
+test('claude is told how to go through a week, with tools that exist', async () => {
+  const told = client.getInstructions()!;
+  expect(told).toContain('go through a week');
+  const names = (await client.listTools()).tools.map((t) => t.name);
+  for (const [tool] of told.matchAll(/\b(get|list|find|search)_[a-z_]+/g)) expect(names).toContain(tool);
+});
+
 test('the reading tools can only read', async () => {
   const { tools } = await client.listTools();
   expect(tools.map((t) => t.name).sort()).toEqual([

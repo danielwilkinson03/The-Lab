@@ -182,6 +182,10 @@ data class Gym(
     /** Every weight on the rack, for one dumbbell. */
     @SerialName("dumbbells_g") val dumbbellsG: List<Long>,
     val machines: List<Machine>,
+    /** Kinds of equipment it doesn't have. Bars and dumbbells aren't in here: those are just not listed. */
+    val lacks: List<Equipment> = emptyList(),
+    /** Exercises that can't be done here although their kind of equipment is there, such as one machine that is missing. */
+    @SerialName("missing_exercises") val missingExercises: List<String> = emptyList(),
 ) {
     /** The first one that matches an exercise's [equipment] is its usual bar. */
     @Serializable
@@ -222,6 +226,7 @@ data class Gym(
             it.emptyG?.let(::checkLoad)
         }
         require(machines.distinctBy { it.exerciseId }.size == machines.size) { "an exercise has two machines" }
+        missingExercises.forEach(::checkId)
     }
 
     private fun checkLoad(grams: Long) = require(grams in 0..1_000_000) { "weight is out of range" }
@@ -449,6 +454,8 @@ data class Workout(
     @SerialName("gym_id") val gymId: String?,
     val note: String?,
     val exercises: List<WorkoutExercise>,
+    /** The owner didn't feel up to all of it, so it was made easier. It says nothing about how strong they are: see [withoutEasier]. */
+    val easier: Boolean = false,
 ) {
     internal fun check() {
         checkDay(day)

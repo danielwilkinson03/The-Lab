@@ -44,6 +44,7 @@ import com.thelab.core.ui.rememberToday
 import com.thelab.workouts.DoWorkout
 import com.thelab.workouts.ExerciseInfo
 import com.thelab.workouts.PastWorkout
+import com.thelab.workouts.easier.EASIER_HINT
 import com.thelab.workouts.goals.StrengthGoals
 import com.thelab.workouts.goals.goalsShown
 import com.thelab.workouts.session.REPS_IN_RESERVE
@@ -102,6 +103,7 @@ internal fun PastWorkoutScreen(key: PastWorkout, navigator: Navigator) {
         if (saved.unreadable) LabUnreadable()
         val workout = past?.workout ?: return@LabScreen
         LabHint(workout.summary(today))
+        if (workout.easier) LabHint(EASIER_HINT)
         if (past.lighter) LabHint("Part of a lighter week, with half the sets.")
         workout.note?.let { Text(it) }
         val done = workout.exercises.map { it to it.sets.filter { set -> set.doneAt != null } }.filter { (_, sets) -> sets.isNotEmpty() }

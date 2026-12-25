@@ -96,7 +96,8 @@ fun Reader.checkLifts(today: LocalDate): LiftCheck {
     val pauses = lifePauses()
     val from = (lighter.filter { it.day <= today }.maxOfOrNull { it.lastDay.plusDays(1) } ?: LocalDate.MIN).coerceAtLeast(today.minusDays(LOOK_BACK_DAYS))
     if (from > today) return LiftCheck(emptyList(), 0)
-    val workouts = between(WORKOUT, from, today).map { it.data }.filter { it.endedAt != null }.asReversed()
+    // A day that was made easier is lighter on purpose, not a drop.
+    val workouts = between(WORKOUT, from, today).map { it.data }.filter { it.endedAt != null && !it.easier }.asReversed()
     val times = workouts.flatMap { workout -> workout.exercises.mapNotNull { timeOf(it, workout) } }
     // A heavy and a light day of one exercise are different places in the program, and never compared with each other.
     val lifts = times.groupBy { it.exercise.exerciseId }.values.map { all -> all.groupBy { it.exercise.planId }.values.mapNotNull { trend(it, today, pauses) } }.filter { it.isNotEmpty() }

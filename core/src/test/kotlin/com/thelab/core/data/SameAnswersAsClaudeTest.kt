@@ -256,7 +256,7 @@ class SameAnswersAsClaudeTest {
     }
 
     /** Saved for the app itself. A sync must leave these out. */
-    private val phoneOnly = mapOf("food_entry" to setOf("food_id"), "exercise_settings" to setOf("goal"))
+    private val phoneOnly = mapOf("food_entry" to setOf("food_id"), "exercise_settings" to setOf("goal"), "gym" to setOf("lacks", "missing_exercises"))
 
     /** The relay refuses a record with a missing or extra field, so what is saved must have the fields it knows. */
     @Test
