@@ -24,6 +24,7 @@ store.watch { inForce(TARGETS, today)?.data }                     // a Flow that
 - The same goes for `EXPENDITURE_DAY`, the calories burned: every `edit` that touches food, day marks, weigh-ins or goals brings it up to date.
 - Start a phase with `startPhase`, which saves the goal and its targets together. `checkTargets` gives the weekly update and saves nothing: the owner accepts it first.
 - For what to eat on a day, ask `dayTargets` (`DayTargets.kt`), never the saved targets themselves. It picks the training or rest day targets when there are any.
+- Anything the app changes by itself goes through `doItself` or `doWhenAsked`, never a plain `edit`. See `docs/AUTOMATIONS.md`.
 - `preferences()` gives the saved units, or the usual ones for the phone's region until the owner has chosen.
 
 ## The five types of kind
@@ -42,7 +43,7 @@ store.watch { inForce(TARGETS, today)?.data }                     // a Flow that
 ## Adding a kind or changing a field
 1. Write the class and its `Kind` in `Kinds.kt`, `WorkoutKinds.kt` for lifting or `HabitKinds.kt` for habits. Everything Claude, Today or the weekly review reads belongs there, not in a feature.
 2. Raise `DATA_VERSION` in `LabDatabase.kt`, once per pull request. This also stops an older app from misreading a newer backup.
-3. In `onUpgrade`, bring old records to the new shape. A new kind, or a new field with a default, needs no steps, but the version must still be accepted. Anything else must change the saved JSON, both there and in `readBackup`, because old backups must keep working. A waiting `proposal` holds a `food_entry` in its `change`, so bring that along too.
+3. In `onUpgrade`, bring old records to the new shape. A new kind, or a new field with a default, needs no steps, but the version must still be accepted. Anything else must change the saved JSON, both there and in `readBackup`, because old backups must keep working. A waiting `proposal` holds a `food_entry` in its `change`, so bring that along too. An `automatic_change` holds copies of records in `touched`: the same goes for those.
 4. Add `core/src/test/resources/saved-data/version-N.sql` with made-up data that has every kind, and add the kind to `KINDS` in `TestData.kt`. Never edit an older file.
 5. Run `:core:testDebugUnitTest`. `OlderVersionsTest` fails if a step was missed.
 
