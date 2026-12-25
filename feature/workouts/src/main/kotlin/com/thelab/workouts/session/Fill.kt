@@ -7,6 +7,7 @@ import com.thelab.core.data.Workout
 import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.WorkoutSet
 import com.thelab.core.data.workoutsWith
+import com.thelab.workouts.advice.suggestions
 import com.thelab.workouts.gym.loadsIn
 import com.thelab.workouts.gym.percentOf
 import java.time.LocalDate
@@ -31,10 +32,20 @@ internal fun Reader.lastTime(exercise: WorkoutExercise, workout: Workout): LastT
 }
 
 /**
- * Fills in the numbers of every set still to do, so that one tap logs it: what the program says, and last time's
+ * Fills in the numbers of every set still to do, so that one tap logs it: what [suggestions] says, and last time's
  * numbers for the rest. An exercise without sets gets as many as last time.
  */
 internal fun Reader.filled(exercise: WorkoutExercise, workout: Workout): WorkoutExercise {
+    val filled = likeLastTime(exercise, workout)
+    return filled.copy(
+        sets = filled.sets.zip(suggestions(filled, workout)) { set, suggestion ->
+            if (set.doneAt != null || suggestion == null) set else set.copy(weightG = suggestion.weightG ?: set.weightG, reps = suggestion.reps ?: set.reps)
+        },
+    )
+}
+
+/** What the program says, and last time's numbers for the rest. */
+private fun Reader.likeLastTime(exercise: WorkoutExercise, workout: Workout): WorkoutExercise {
     val last = lastTime(exercise, workout)
     val max = get(EXERCISE_SETTINGS, exercise.exerciseId)?.data?.maxG
     val loads = loadsIn(exercise, workout.gymId)

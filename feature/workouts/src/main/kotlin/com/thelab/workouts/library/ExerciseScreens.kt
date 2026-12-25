@@ -34,6 +34,8 @@ import com.thelab.core.ui.rememberSaved
 import com.thelab.workouts.EditExercise
 import com.thelab.workouts.ExerciseInfo
 import com.thelab.workouts.Exercises
+import com.thelab.workouts.advice.AdviceCard
+import com.thelab.workouts.advice.changeSettings
 import com.thelab.workouts.history.ExerciseHistory
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
@@ -108,11 +110,9 @@ internal fun ExerciseInfoScreen(key: ExerciseInfo, navigator: Navigator) {
             LabHint("${exercise.exercise.equipment.label} · ${exercise.exercise.tracking.label.lowercase()}")
         }
         NoteCard(info.settings.note) { note ->
-            save({}) {
-                val settings = (get(EXERCISE_SETTINGS, id)?.data ?: ExerciseSettings()).copy(note = note)
-                if (settings == ExerciseSettings()) clear(EXERCISE_SETTINGS, id) else set(EXERCISE_SETTINGS, id, settings)
-            }
+            save({}) { changeSettings(id) { it.copy(note = note) } }
         }
+        AdviceCard(id, exercise.exercise.tracking, info.settings, navigator) { save({}, it) }
         ExerciseHistory(id, navigator)
         LabSecondaryButton("Change this exercise", onClick = { navigator.open(EditExercise(id)) })
         if (exercise.origin != LibraryExercise.Origin.APP) {
