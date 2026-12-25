@@ -5,6 +5,7 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
+import com.thelab.core.data.WEEKLY_TARGETS
 import com.thelab.food.custom.RECIPE_ONCE_PART
 import com.thelab.food.log.AddFoodScreen
 import com.thelab.food.log.ChangeEntryScreen
@@ -27,6 +28,7 @@ object FoodFeature : LabFeature {
     override val label = "Food"
     override val icon = R.drawable.ic_food
     override val parts = listOf(BarcodeScan, RECIPE_ONCE_PART, TARGETS_PART, DAY_TARGETS_PART, FILL_PART, PLAN_PART)
+    override val automations = listOf(WEEKLY_TARGETS)
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
         entry<FoodHome> { FoodHomeScreen(navigator) }
