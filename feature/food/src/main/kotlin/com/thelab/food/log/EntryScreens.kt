@@ -26,7 +26,9 @@ import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.FoodEntry
 import com.thelab.core.data.Nutrient
 import com.thelab.core.data.Nutrients
+import com.thelab.core.data.RECIPE
 import com.thelab.core.data.Record
+import com.thelab.core.isShown
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabNumberField
@@ -35,11 +37,17 @@ import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.NumberEntry
+import com.thelab.core.ui.confirmLeaving
 import com.thelab.core.ui.rememberNumberEntry
 import com.thelab.food.ChangeEntry
 import com.thelab.food.ChangeFoodButton
 import com.thelab.food.FoodAmountScreen
 import com.thelab.food.LogFood
+import com.thelab.food.custom.ChangeOnceScreen
+import com.thelab.food.custom.RECIPE_ONCE_PART
+import com.thelab.food.custom.RECIPE_PREFIX
+import com.thelab.food.custom.RecipeOnce
+import com.thelab.food.custom.RecipeOnceSaver
 import com.thelab.food.library.Food
 import java.math.BigDecimal
 import java.time.ZonedDateTime
@@ -57,31 +65,61 @@ fun LogFoodScreen(key: LogFood, navigator: Navigator) {
             // The entry it was opened from, or else the last time this food was logged.
             val last = key.entryId?.let { get(FOOD_ENTRY, it) }?.data
                 ?: between(FOOD_ENTRY, today.minusDays(HISTORY_DAYS), today).map { it.data }.lastOrNull { it.foodId != null && it.foodId == key.foodId }
+            val recipe = key.foodId?.takeIf { it.startsWith(RECIPE_PREFIX) }?.let { get(RECIPE, it.removePrefix(RECIPE_PREFIX)) }?.data
             // The number of the last save, to look the food up again after the owner changed it on another page.
-            rev to last
+            Triple(rev, last, recipe)
         },
-        prepare = { (_, last) -> Pair(key.foodId?.let { log.find(it) }, last) },
+        prepare = { (_, last, recipe) -> Triple(key.foodId?.let { log.find(it) }, last, recipe) },
     )
     if (failed) return LabScreen("Log food", onBack = navigator::back) { LabUnreadable() }
-    val (current, last) = found ?: return LabScreen("Log food", onBack = navigator::back) {}
+    val (current, last, recipe) = found ?: return LabScreen("Log food", onBack = navigator::back) {}
     if (current == null && last != null && !last.hasAmount) return NumbersScreen(null, key.slot, navigator, key, like = last)
     val food: Food = current ?: last?.takeIf { it.hasAmount }?.asFood()
         ?: return Gone("Log food", "This food can't be found any more. Go back and search for it, or use Quick add.", navigator)
 
+    // The recipe as it was made this time. Until it is logged it is only on this page, so leaving asks first.
+    var once by rememberSaveable(stateSaver = RecipeOnceSaver) { mutableStateOf(null) }
+    var changing by rememberSaveable { mutableStateOf(false) }
+    var chosen by rememberSaveable { mutableStateOf<Pair<String, String>?>(null) }
+    val leave = confirmLeaving(once != null, navigator::back)
+    val start = once ?: recipe?.let { RecipeOnce(it) }
+    if (changing && start != null) {
+        return ChangeOnceScreen(
+            start,
+            onBack = { changing = false },
+            onDone = {
+                once = it.takeIf { it.isChanged }
+                changing = false
+            },
+        )
+    }
+    val changed = once?.asFood()
+
     FoodAmountScreen(
-        food = food,
+        food = changed ?: food,
         action = "Log",
-        onBack = navigator::back,
+        onBack = leave,
         onDone = { portion ->
             val time = slot.at(now())
-            val entry = if (current != null) portion.toEntry(time) else last!!.copy(day = time.day, at = time.at).with(portion)
+            // Without the recipe's id, so that logging this again repeats these numbers instead of the saved recipe's.
+            val entry = if (changed != null) portion.toEntry(time).copy(foodId = null)
+            else if (current != null) portion.toEntry(time)
+            else last!!.copy(day = time.day, at = time.at).with(portion)
             log.add(listOf(entry)) { navigator.close(key) }
         },
-        start = last?.let(food::portionLike),
-    ) {
+        // The amount chosen before the recipe was changed, or else last time's.
+        start = chosen?.let { (amount, unit) -> (changed ?: food).portionLike(BigDecimal(amount), unit) } ?: last?.let((changed ?: food)::portionLike),
+    ) { portion ->
         ProblemLine(null)
         SlotPicker(slot) { slot = it }
-        if (current != null) ChangeFoodButton(current, navigator)
+        if (start != null && (changed != null || isShown(RECIPE_ONCE_PART))) {
+            LabSecondaryButton(if (changed == null) "Change it just this once" else "Change it again", {
+                chosen = portion?.let { it.amount.toPlainString() to it.serving.label }
+                changing = true
+            })
+        }
+        if (changed != null) LabHint("Changed just this once. Your saved recipe stays the same.")
+        else if (current != null) ChangeFoodButton(current, navigator)
     }
 }
 
