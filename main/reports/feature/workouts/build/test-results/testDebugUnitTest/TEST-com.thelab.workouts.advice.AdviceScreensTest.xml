@@ -1,22 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.advice.AdviceScreensTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-25T11:43:29.335Z" hostname="runnervmdxvd2" time="59.773">
+<testsuite name="com.thelab.workouts.advice.AdviceScreensTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-25T15:28:27.775Z" hostname="runnervmdxvd2" time="58.429">
   <properties/>
-  <testcase name="theWorkoutSaysWhyUntilTheWeightIsChanged" classname="com.thelab.workouts.advice.AdviceScreensTest" time="15.716"/>
-  <testcase name="turningItOffKeepsTheRule" classname="com.thelab.workouts.advice.AdviceScreensTest" time="3.464"/>
-  <testcase name="aTypedMaxIsNotLostByMistake" classname="com.thelab.workouts.advice.AdviceScreensTest" time="8.114"/>
-  <testcase name="dark" classname="com.thelab.workouts.advice.AdviceScreensTest" time="2.853"/>
-  <testcase name="aMaxAddedDuringTheWorkoutCanBeUsedRightAway" classname="com.thelab.workouts.advice.AdviceScreensTest" time="2.34"/>
-  <testcase name="light" classname="com.thelab.workouts.advice.AdviceScreensTest" time="2.782"/>
-  <testcase name="theMaxCanBeTypedAndTakenAway" classname="com.thelab.workouts.advice.AdviceScreensTest" time="13.788"/>
-  <testcase name="largeText" classname="com.thelab.workouts.advice.AdviceScreensTest" time="3.208"/>
-  <testcase name="aRuleIsSavedAsItIsTappedAndKeepsTheNote" classname="com.thelab.workouts.advice.AdviceScreensTest" time="6.201"/>
+  <testcase name="theWorkoutSaysWhyUntilTheWeightIsChanged" classname="com.thelab.workouts.advice.AdviceScreensTest" time="14.064"/>
+  <testcase name="turningItOffKeepsTheRule" classname="com.thelab.workouts.advice.AdviceScreensTest" time="3.14"/>
+  <testcase name="aTypedMaxIsNotLostByMistake" classname="com.thelab.workouts.advice.AdviceScreensTest" time="7.077"/>
+  <testcase name="dark" classname="com.thelab.workouts.advice.AdviceScreensTest" time="2.79"/>
+  <testcase name="aMaxAddedDuringTheWorkoutCanBeUsedRightAway" classname="com.thelab.workouts.advice.AdviceScreensTest" time="2.396"/>
+  <testcase name="light" classname="com.thelab.workouts.advice.AdviceScreensTest" time="2.902"/>
+  <testcase name="theMaxCanBeTypedAndTakenAway" classname="com.thelab.workouts.advice.AdviceScreensTest" time="14.476"/>
+  <testcase name="largeText" classname="com.thelab.workouts.advice.AdviceScreensTest" time="3.538"/>
+  <testcase name="aRuleIsSavedAsItIsTappedAndKeepsTheNote" classname="com.thelab.workouts.advice.AdviceScreensTest" time="6.874"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
 ]]></system-err>
 </testsuite>

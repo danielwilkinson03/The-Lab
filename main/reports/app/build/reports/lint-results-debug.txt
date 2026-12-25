@@ -31,10 +31,16 @@ kotlinx-serialization = "1.11.0"
 /home/runner/work/The-Lab/The-Lab/gradle/libs.versions.toml:9: Warning: A newer version of org.jetbrains.kotlinx:kotlinx-serialization-json than 1.11.0 is available: 1.13.0 [NewerVersionAvailable]
 kotlinx-serialization = "1.11.0"
                         ~~~~~~~~
-/home/runner/work/The-Lab/The-Lab/gradle/libs.versions.toml:13: Warning: A newer version of io.github.takahirom.roborazzi:roborazzi than 1.83.0 is available: 1.84.0 [NewerVersionAvailable]
+/home/runner/work/The-Lab/The-Lab/gradle/libs.versions.toml:13: Warning: A newer version of com.microsoft.onnxruntime:onnxruntime than 1.23.2 is available: 1.32.0 [NewerVersionAvailable]
+onnxruntime = "1.23.2"
+              ~~~~~~~~
+/home/runner/work/The-Lab/The-Lab/gradle/libs.versions.toml:13: Warning: A newer version of com.microsoft.onnxruntime:onnxruntime-android than 1.23.2 is available: 1.32.0 [NewerVersionAvailable]
+onnxruntime = "1.23.2"
+              ~~~~~~~~
+/home/runner/work/The-Lab/The-Lab/gradle/libs.versions.toml:15: Warning: A newer version of io.github.takahirom.roborazzi:roborazzi than 1.83.0 is available: 1.84.0 [NewerVersionAvailable]
 roborazzi = "1.83.0"
             ~~~~~~~~
-/home/runner/work/The-Lab/The-Lab/gradle/libs.versions.toml:13: Warning: A newer version of io.github.takahirom.roborazzi:roborazzi-compose than 1.83.0 is available: 1.84.0 [NewerVersionAvailable]
+/home/runner/work/The-Lab/The-Lab/gradle/libs.versions.toml:15: Warning: A newer version of io.github.takahirom.roborazzi:roborazzi-compose than 1.83.0 is available: 1.84.0 [NewerVersionAvailable]
 roborazzi = "1.83.0"
             ~~~~~~~~
 
@@ -156,4 +162,4 @@ private class BackupModel(private val app: Context) : ViewModel() {
    </lint>
    ```
 
-0 errors, 12 warnings
+0 errors, 14 warnings

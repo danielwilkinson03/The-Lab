@@ -1,6 +1,15 @@
-/home/runner/work/The-Lab/The-Lab/feature/food/src/main/kotlin/com/thelab/food/log/AddFoodScreen.kt:64: Warning: Creating a MutableState object with a mutable collection type [MutableCollectionMutableState from androidx.compose.runtime]
+/home/runner/work/The-Lab/The-Lab/feature/food/src/main/kotlin/com/thelab/food/log/AddFoodScreen.kt:66: Warning: Creating a MutableState object with a mutable collection type [MutableCollectionMutableState from androidx.compose.runtime]
     var added by rememberSaveable { mutableStateOf(hashMapOf<String, ArrayList<String>>()) }
                                     ~~~~~~~~~~~~~~
+/home/runner/work/The-Lab/The-Lab/feature/food/src/main/kotlin/com/thelab/food/custom/EditFoodScreen.kt:62: Warning: Creating a MutableState object with a mutable collection type [MutableCollectionMutableState from androidx.compose.runtime]
+    var filled by rememberSaveable { mutableStateOf<HashMap<String, String>?>(null) }
+                                     ~~~~~~~~~~~~~~
+/home/runner/work/The-Lab/The-Lab/feature/food/src/main/kotlin/com/thelab/food/custom/EditFoodScreen.kt:64: Warning: Creating a MutableState object with a mutable collection type [MutableCollectionMutableState from androidx.compose.runtime]
+    var unread by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
+                                     ~~~~~~~~~~~~~~
+/home/runner/work/The-Lab/The-Lab/feature/food/src/main/kotlin/com/thelab/food/today/FinishScreen.kt:76: Warning: Creating a MutableState object with a mutable collection type [MutableCollectionMutableState from androidx.compose.runtime]
+    var without by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
+                                      ~~~~~~~~~~~~~~
 /home/runner/work/The-Lab/The-Lab/feature/food/src/main/kotlin/com/thelab/food/plan/PlanCards.kt:110: Warning: Creating a MutableState object with a mutable collection type [MutableCollectionMutableState from androidx.compose.runtime]
     var chosen by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
                                      ~~~~~~~~~~~~~~
@@ -68,4 +77,4 @@
    performance if you pre-mix the background with your drawable and use that
    resulting image or color as a custom theme background instead.
 
-0 errors, 5 warnings, 1 hint
+0 errors, 8 warnings, 1 hint
