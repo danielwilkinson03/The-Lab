@@ -123,10 +123,11 @@ class FinishTest {
     }
 
     @Test
-    fun foodWithNumbersMissingIsNotSuggested() {
+    fun foodWithMissingOrRoughNumbersIsNotSuggested() {
         val gap = bar(3, "21:00").copy(proteinMg = null)
         val numbers = FoodEntry(TODAY.minusDays(1), time("19:00", TODAY.minusDays(1)).toOffsetDateTime(), "Dinner out", null, "quick_add", null, null, null, Nutrients(600_000, 30_000, 60_000, 25_000, null))
-        assertEquals(emptyList<Idea>(), left(700, 60, 80, 15).ideas(pantry(gap, numbers), evening))
+        val photo = chicken(1, "18:30").copy(source = FoodOrigin.CLAUDE_ESTIMATE.code)
+        assertEquals(emptyList<Idea>(), left(700, 60, 80, 15).ideas(pantry(gap, numbers, photo), evening))
     }
 
     @Test

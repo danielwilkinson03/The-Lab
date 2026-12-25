@@ -23,6 +23,7 @@ import com.thelab.food.log.LogTime
 import com.thelab.food.log.asFood
 import com.thelab.food.log.foodKey
 import com.thelab.food.log.hasAmount
+import com.thelab.food.log.isClaudesEstimate
 import com.thelab.food.log.mealsIn
 import com.thelab.food.log.portionLike
 import com.thelab.food.log.toEntry
@@ -51,10 +52,10 @@ internal data class Idea(val foods: List<FoodEntry>, val after: DayFood)
 internal class Pantry(val history: List<Record<FoodEntry>>, private val own: Map<String, Food>, val unlogged: List<FoodEntry>) {
     /**
      * The food of [entry] as it is now, with last time's amount. `null` when it has no amount or numbers to work with,
-     * or was deleted since.
+     * or was deleted since. A plate that Claude estimated from a photo is left out too: its numbers are too rough to land on.
      */
     fun current(entry: FoodEntry): FoodEntry? {
-        if (!entry.hasAmount) return null
+        if (!entry.hasAmount || entry.isClaudesEstimate) return null
         val id = entry.foodId ?: return entry.takeIf { it.isKnown }
         if (!id.startsWith(CUSTOM_PREFIX) && !id.startsWith(RECIPE_PREFIX)) return entry.takeIf { it.isKnown }
         val food = own[id] ?: return null
