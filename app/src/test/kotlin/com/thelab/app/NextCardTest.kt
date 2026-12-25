@@ -29,8 +29,10 @@ import com.thelab.core.data.NUTRITION_DAY
 import com.thelab.core.data.Nutrients
 import com.thelab.core.data.NutritionDay
 import com.thelab.core.data.PLANNED_FOOD
+import com.thelab.core.data.PLANNED_WORKOUT
 import com.thelab.core.data.PlannedExercise
 import com.thelab.core.data.PlannedSet
+import com.thelab.core.data.PlannedWorkout
 import com.thelab.core.data.Program
 import com.thelab.core.data.PROGRAM
 import com.thelab.core.data.Routine
@@ -232,6 +234,20 @@ class NextCardTest {
         edit { program(today.dayOfWeek) }
         show("10:00")
         waitFor("Start Upper A")
+    }
+
+    @Test
+    fun aWorkoutPlannedForThisDayGoesBeforeTheProgram() {
+        val curl = Exercise("Cable curl", Muscle.BICEPS, emptyList(), Equipment.CABLE, Tracking.WEIGHT_REPS)
+        edit {
+            program(today.dayOfWeek)
+            add(PLANNED_WORKOUT, PlannedWorkout(today, "Made-up arms", null, null, listOf(PlannedExercise("plan-0002", "made-up-curl", curl, List(2) { PlannedSet() }))))
+        }
+        show("10:00")
+        waitFor("Start Made-up arms")
+        assertEquals(false, isShown("Start Upper A"))
+        tap("Start Made-up arms")
+        waitUntilSaved { runBlocking { store.read { all(WORKOUT) } }.singleOrNull()?.data?.name == "Made-up arms" }
     }
 
     @Test

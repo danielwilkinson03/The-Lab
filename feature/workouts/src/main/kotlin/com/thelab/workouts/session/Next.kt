@@ -48,6 +48,19 @@ internal fun workoutNextSteps(navigator: Navigator, now: ZonedDateTime): NextSte
             justDone,
         )
     }
+    // Planned for this very day, so it goes before the program, as on the Workouts tab.
+    day.oneTimeToday.firstOrNull()?.let { (id, _, planned) ->
+        val time = usualTime(times, emptyList(), now, FIRST_GUESS, STILL_TO_DO)!!
+        val step = NextStep(
+            id = "one-time-$id",
+            title = planned.name,
+            details = listOf(planned.exercises.contents()),
+            action = "Start ${planned.name}",
+            fit = maxOf(time.fit, STILL_TO_DO),
+            at = time.at,
+        ) { log.startPlanned(id, open) }
+        return NextSteps(listOf(step), justDone)
+    }
     val next = day.toDo.firstOrNull() ?: return NextSteps(emptyList(), justDone)
     val onFixedDays = day.program?.order == Program.Order.WEEKDAYS
     // A program that goes in order always has a next workout, but one a day is enough.

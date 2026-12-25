@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.thelab.core.data.Automation
 import java.time.ZonedDateTime
 
 /**
@@ -29,6 +30,9 @@ interface LabFeature {
 
     /** Smaller pieces the owner can hide on their own. Each one gets a switch in Settings. */
     val parts: List<FeaturePart> get() = emptyList()
+
+    /** What the feature does by itself. Each one gets a choice on the page for everything automatic, also while the feature is hidden. */
+    val automations: List<Automation> get() = emptyList()
 
     /** Registers every screen of the feature, [home] included, with `entry<Key> { ... }`. */
     fun EntryProviderScope<NavKey>.screens(navigator: Navigator)
