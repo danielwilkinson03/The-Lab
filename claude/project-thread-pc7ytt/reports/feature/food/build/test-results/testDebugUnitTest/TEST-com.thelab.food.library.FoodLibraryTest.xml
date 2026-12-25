@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.library.FoodLibraryTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-24T23:55:47.131Z" hostname="runnervmdxvd2" time="18.909">
+<testsuite name="com.thelab.food.library.FoodLibraryTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-25T00:11:08.642Z" hostname="runnervmdxvd2" time="16.768">
   <properties/>
-  <testcase name="everydayFoodsComeFirst" classname="com.thelab.food.library.FoodLibraryTest" time="3.246"/>
-  <testcase name="startsFromASensibleServing" classname="com.thelab.food.library.FoodLibraryTest" time="1.386"/>
-  <testcase name="commonFoodsStayWhileALongWordIsBeingTyped" classname="com.thelab.food.library.FoodLibraryTest" time="4.317"/>
-  <testcase name="knownFoodHasTheUsdaNumbers" classname="com.thelab.food.library.FoodLibraryTest" time="1.345"/>
-  <testcase name="ranksOtherFoodsTheSameWay" classname="com.thelab.food.library.FoodLibraryTest" time="0.051"/>
-  <testcase name="findsBrands" classname="com.thelab.food.library.FoodLibraryTest" time="1.503"/>
-  <testcase name="findsBarcodesHoweverTheyAreWritten" classname="com.thelab.food.library.FoodLibraryTest" time="1.058"/>
-  <testcase name="usesTheSpaceForCommonFoodsWhenNoPackageMatches" classname="com.thelab.food.library.FoodLibraryTest" time="0.948"/>
-  <testcase name="everyFoodShownHasASourceAndMacrosThatFit" classname="com.thelab.food.library.FoodLibraryTest" time="1.664"/>
-  <testcase name="recoversFromADamagedCopy" classname="com.thelab.food.library.FoodLibraryTest" time="1.621"/>
-  <testcase name="findsFoodsWhileTheWordIsStillBeingTyped" classname="com.thelab.food.library.FoodLibraryTest" time="1.052"/>
-  <testcase name="offersTheClosestWhenAWordMatchesNothing" classname="com.thelab.food.library.FoodLibraryTest" time="0.7"/>
+  <testcase name="everydayFoodsComeFirst" classname="com.thelab.food.library.FoodLibraryTest" time="3.283"/>
+  <testcase name="startsFromASensibleServing" classname="com.thelab.food.library.FoodLibraryTest" time="1.574"/>
+  <testcase name="commonFoodsStayWhileALongWordIsBeingTyped" classname="com.thelab.food.library.FoodLibraryTest" time="3.392"/>
+  <testcase name="knownFoodHasTheUsdaNumbers" classname="com.thelab.food.library.FoodLibraryTest" time="0.865"/>
+  <testcase name="ranksOtherFoodsTheSameWay" classname="com.thelab.food.library.FoodLibraryTest" time="0.027"/>
+  <testcase name="findsBrands" classname="com.thelab.food.library.FoodLibraryTest" time="1.133"/>
+  <testcase name="findsBarcodesHoweverTheyAreWritten" classname="com.thelab.food.library.FoodLibraryTest" time="0.751"/>
+  <testcase name="usesTheSpaceForCommonFoodsWhenNoPackageMatches" classname="com.thelab.food.library.FoodLibraryTest" time="0.746"/>
+  <testcase name="everyFoodShownHasASourceAndMacrosThatFit" classname="com.thelab.food.library.FoodLibraryTest" time="1.427"/>
+  <testcase name="recoversFromADamagedCopy" classname="com.thelab.food.library.FoodLibraryTest" time="1.473"/>
+  <testcase name="findsFoodsWhileTheWordIsStillBeingTyped" classname="com.thelab.food.library.FoodLibraryTest" time="1.27"/>
+  <testcase name="offersTheClosestWhenAWordMatchesNothing" classname="com.thelab.food.library.FoodLibraryTest" time="0.794"/>
   <testcase name="expandsShortBarcodes" classname="com.thelab.food.library.FoodLibraryTest" time="0.01"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
@@ -22,6 +22,27 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
@@ -31,39 +52,14 @@ System.logW: A resource failed to call SQLiteConnectionPool.close.
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
@@ -77,5 +73,16 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 ]]></system-err>
 </testsuite>
