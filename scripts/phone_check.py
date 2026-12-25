@@ -494,11 +494,23 @@ def main(apk, folder):
             if time.time() > deadline:
                 raise SystemExit(f"FAILED: the timer stays after the last set. Notifications: {notifications()}")
             time.sleep(1)
+        adb("shell", "am", "start", "-n", f"{PACKAGE}/.MainActivity")
+
+        def unlocked(found):
+            """Types the PIN, again if the first time came too early, until the app shows."""
+            tab = lowest("Workouts")(found)
+            if not tab:
+                if lowest("0")(found):
+                    adb("shell", "input", "text", pin)
+                    adb("shell", "input", "keyevent", "KEYCODE_ENTER")
+                else:
+                    adb("shell", "wm", "dismiss-keyguard")
+                time.sleep(2)
+            return tab
+
+        tap(wait_for("the Workouts tab is visible once the phone is unlocked", unlocked))
         print(adb("shell", "locksettings", "clear", "--old", pin).strip())
-        adb("shell", "wm", "dismiss-keyguard")
         ScreenReader.never_still = False
-        adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
-        tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
         wait_for("the set from the lock screen is logged", lowest("3 of 3 sets done"))
         print("OK: a set can be logged on the lock screen")
         tap(wait_for("the workout can go on", lowest("Continue workout")))
