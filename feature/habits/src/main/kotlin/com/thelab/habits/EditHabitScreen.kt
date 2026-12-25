@@ -1,0 +1,153 @@
+package com.thelab.habits
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import com.thelab.core.Navigator
+import com.thelab.core.data.AutoTick
+import com.thelab.core.data.Habit
+import com.thelab.core.data.LabStore
+import com.thelab.core.data.WeekStart
+import com.thelab.core.data.habits
+import com.thelab.core.data.newId
+import com.thelab.core.data.preferences
+import com.thelab.core.data.saveHabit
+import com.thelab.core.ui.LabButton
+import com.thelab.core.ui.LabCard
+import com.thelab.core.ui.LabChips
+import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabScreen
+import com.thelab.core.ui.LabUnreadable
+import com.thelab.core.ui.confirmLeaving
+import com.thelab.core.ui.rememberSaved
+import com.thelab.core.ui.rememberToday
+import kotlinx.coroutines.launch
+import java.time.DayOfWeek
+import java.time.LocalDate
+
+private enum class Plan(val label: String) {
+    EVERY_DAY("Every day"), CERTAIN_DAYS("Certain days"), TIMES_A_WEEK("Times a week")
+}
+
+private class Existing(val habits: List<Habit>, val weekStartsOn: WeekStart)
+
+@Composable
+internal fun EditHabitScreen(key: EditHabit, navigator: Navigator) {
+    val today = rememberToday()
+    val saved = rememberSaved(key) { Existing(habits(today).map { it.habit }, preferences().weekStartsOn) }
+    val existing = saved.value
+    if (existing == null) LabScreen("Habit", onBack = navigator::back) { if (saved.unreadable) LabUnreadable() }
+    else EditForm(key, existing, navigator)
+}
+
+@Composable
+private fun EditForm(key: EditHabit, existing: Existing, navigator: Navigator) {
+    val store = LabStore.of(LocalContext.current)
+    val scope = rememberCoroutineScope()
+    // Made once, so that saving again after a failure can't add it twice.
+    val id = rememberSaveable { key.habitId ?: newId() }
+    val old = existing.habits.firstOrNull { it.habitId == id }
+    var name by rememberSaveable { mutableStateOf(old?.name.orEmpty()) }
+    var auto by rememberSaveable { mutableStateOf(old?.auto) }
+    var plan by rememberSaveable {
+        mutableStateOf(if (old?.timesAWeek != null) Plan.TIMES_A_WEEK else if (old != null && old.perWeek < 7) Plan.CERTAIN_DAYS else Plan.EVERY_DAY)
+    }
+    var days by rememberSaveable { mutableStateOf(ArrayList(old?.weekdays?.takeIf { it.size < 7 }.orEmpty())) }
+    var times by rememberSaveable { mutableIntStateOf(old?.timesAWeek ?: 3) }
+    var message by rememberSaveable { mutableStateOf<String?>(null) }
+    var saving by remember { mutableStateOf(false) }
+
+    fun save() {
+        val typed = name.trim()
+        message = when {
+            typed.isEmpty() -> "Type a name first."
+            existing.habits.any { it.habitId != id && it.name.equals(typed, ignoreCase = true) } -> "There is already a habit with that name."
+            plan == Plan.CERTAIN_DAYS && days.isEmpty() -> "Pick at least one day."
+            else -> null
+        }
+        if (message != null || saving) return
+        saving = true
+        val weekdays = when (plan) {
+            Plan.EVERY_DAY -> DayOfWeek.entries.toList()
+            Plan.CERTAIN_DAYS -> days.sorted()
+            Plan.TIMES_A_WEEK -> null
+        }
+        val habit = Habit(LocalDate.now(), id, typed, weekdays, times.takeIf { weekdays == null }, auto, old?.paused ?: false)
+        scope.launch {
+            try {
+                store.edit { saveHabit(habit) }
+                navigator.close(key)
+            } catch (_: Exception) {
+                message = "That didn't save. Nothing was changed. Try again."
+                saving = false
+            }
+        }
+    }
+
+    val filledIn = listOf(name, "$auto", "$plan", "$days", "$times")
+    val atStart = rememberSaveable { ArrayList(filledIn) }
+    val leave = confirmLeaving(changed = filledIn != atStart, onLeave = navigator::back)
+    LabScreen(
+        title = if (key.habitId == null) "New habit" else "Change habit",
+        onBack = leave,
+        bottom = {
+            message?.let { Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error) }
+            LabButton("Save", onClick = { save() }, enabled = !saving)
+        },
+    ) {
+        OutlinedTextField(
+            value = name,
+            onValueChange = {
+                name = it
+                message = null
+            },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Name") },
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            singleLine = true,
+        )
+        LabCard(title = "How often") {
+            LabChips(Plan.entries, setOf(plan), { it.label }, {
+                plan = it
+                message = null
+            })
+            when (plan) {
+                Plan.EVERY_DAY -> Unit
+                Plan.CERTAIN_DAYS -> LabChips(List(7) { existing.weekStartsOn.day.plus(it.toLong()) }, days, { it.shortName }, {
+                    days = ArrayList(if (it in days) days - it else days + it)
+                    message = null
+                })
+                Plan.TIMES_A_WEEK -> {
+                    LabChips((1..6).toList(), setOf(times), { "$it" }, { times = it })
+                    LabHint("On any days you like.")
+                }
+            }
+        }
+        LabCard(title = "Who ticks it") {
+            LabChips(listOf(null) + AutoTick.entries, setOf(auto), { it?.label ?: "I do" }, {
+                // The suggested name follows the choice until the owner types one.
+                if (name.isBlank() || AutoTick.entries.any { rule -> rule.habitName == name }) name = it?.habitName.orEmpty()
+                auto = it
+                message = null
+            })
+            LabHint(auto?.explanation ?: "You tick it with one tap, here or on the Today screen.")
+        }
+        if (old != null) LabHint("A change counts from today. Past days stay as they were.")
+    }
+}
