@@ -3,19 +3,18 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- A lab flask, two thirds full -->
+    <!-- A chart whose frame is an L for Lab, with gym plates for bars -->
     <path
-        android:pathData="M47,32 L47,48 L34.5,70 C32.5,73.6 34.8,77 38.5,77 L69.5,77 C73.2,77 75.5,73.6 73.5,70 L61,48 L61,32"
-        android:strokeWidth="4.5"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
+        android:pathData="M35.94,30.78 L35.94,73.78 L77.22,73.78"
+        android:strokeWidth="6"
+        android:strokeColor="#FF141413" />
     <path
-        android:pathData="M43,32 L65,32"
-        android:strokeWidth="4.5"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeLineCap="round" />
+        android:fillColor="#FFE8AE00"
+        android:pathData="M43.66,54.86 L48.86,54.86 Q50.56,54.86 50.56,56.56 L50.56,66.92 Q50.56,68.62 48.86,68.62 L43.66,68.62 Q41.96,68.62 41.96,66.92 L41.96,56.56 Q41.96,54.86 43.66,54.86 Z" />
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M45.5,60 L62.5,60 L68.6,71 C69.2,72.1 68.7,72.5 68,72.5 L40,72.5 C39.3,72.5 38.8,72.1 39.4,71 Z" />
+        android:fillColor="#FF1F66CC"
+        android:pathData="M54.84,44.54 L60.04,44.54 Q61.74,44.54 61.74,46.24 L61.74,66.92 Q61.74,68.62 60.04,68.62 L54.84,68.62 Q53.14,68.62 53.14,66.92 L53.14,46.24 Q53.14,44.54 54.84,44.54 Z" />
+    <path
+        android:fillColor="#FFD8292A"
+        android:pathData="M66.02,33.36 L71.22,33.36 Q72.92,33.36 72.92,35.06 L72.92,66.92 Q72.92,68.62 71.22,68.62 L66.02,68.62 Q64.32,68.62 64.32,66.92 L64.32,35.06 Q64.32,33.36 66.02,33.36 Z" />
 </vector>
