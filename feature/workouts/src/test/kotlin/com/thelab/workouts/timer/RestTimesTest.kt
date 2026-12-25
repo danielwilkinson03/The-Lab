@@ -13,7 +13,9 @@ import com.thelab.core.Navigator
 import com.thelab.core.data.AutoMode
 import com.thelab.core.data.EXERCISE_SETTINGS
 import com.thelab.core.data.ExerciseSettings
+import com.thelab.core.data.LIGHTER_WEEK
 import com.thelab.core.data.LabStore
+import com.thelab.core.data.LighterWeek
 import com.thelab.core.data.PlannedSet
 import com.thelab.core.data.SetType
 import com.thelab.core.data.WORKOUT
@@ -129,6 +131,19 @@ class RestTimesTest {
         assertNull("nothing left at the end", after(3) { bench(10, 10, 10, rir = listOf(3, 1, 0), daysAgo = it) })
         assertNull("written down afterwards", after(3) { bench(10, 10, 10, rested = -50, daysAgo = it) })
         assertNull("heavy sets keep 2 minutes", after(3) { bench(5, 5, 5, rested = 80, daysAgo = it) })
+    }
+
+    @Test
+    fun easierDaysAndLighterWeeksSayNothing() {
+        val easy = bench(10, 10, 10, rested = 80)
+        for (day in 1L..2L) save(bench(10, 10, 10, rested = 80, daysAgo = day), day)
+        assertEquals(90L, suggested(easy)?.to)
+        assertTrue(runBlocking { store.read { restSuggestions("workout-now", workout(easy).copy(easier = true), today) { false } } }.isEmpty())
+        runBlocking { store.edit { add(LIGHTER_WEEK, LighterWeek(today.minusDays(8), today.minusDays(2))) } }
+        assertNull("only one of the two before it still counts", suggested(easy))
+        runBlocking { store.edit { add(LIGHTER_WEEK, LighterWeek(today, today.plusDays(6))) } }
+        save(bench(10, 10, 10, rested = 80, daysAgo = 9), 9)
+        assertNull("today is in a lighter week", suggested(easy))
     }
 
     @Test

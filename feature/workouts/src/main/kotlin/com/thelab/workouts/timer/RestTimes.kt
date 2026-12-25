@@ -17,6 +17,7 @@ import com.thelab.core.data.automaticChanges
 import com.thelab.core.data.doItself
 import com.thelab.core.data.doWhenAsked
 import com.thelab.core.data.goesOn
+import com.thelab.core.data.isLighter
 import com.thelab.core.data.modeOf
 import com.thelab.core.data.programs
 import com.thelab.core.data.workoutsWith
@@ -132,11 +133,14 @@ private fun PlannedSet?.asks() = this?.let { it.repsMin to it.repsMax }
  * @param refused whether the owner said no to a suggestion with this title not long ago.
  */
 internal fun Reader.restSuggestions(workoutId: String, workout: Workout, today: LocalDate, refused: (String) -> Boolean): List<RestSuggestion> {
-    if (modeOf(REST_TIMES) == AutoMode.OFF) return emptyList()
+    if (modeOf(REST_TIMES) == AutoMode.OFF || wasLighter(workout)) return emptyList()
     val undone = automaticChanges(today, 100, REST_TIMES).filter { it.data.undoneAt != null }.map { it.data.title }
     return workout.exercises.mapNotNull { suggestion(workoutId, workout, it, today) }.distinctBy { it.exerciseId to it.planId }
         .filter { it.title !in undone && !refused(it.title) }
 }
+
+/** With less to do than usual, keeping all the reps says nothing about the rest. */
+private fun Reader.wasLighter(workout: Workout) = workout.easier || isLighter(workout.day)
 
 private fun Reader.suggestion(workoutId: String, workout: Workout, exercise: WorkoutExercise, today: LocalDate): RestSuggestion? {
     val now = exercise.restedSets() ?: return null
@@ -150,7 +154,7 @@ private fun Reader.suggestion(workoutId: String, workout: Workout, exercise: Wor
     // Workouts from before the owner last changed this exercise's settings say nothing about the rest it has now.
     val changed = if (planned == null) get(EXERCISE_SETTINGS, exercise.exerciseId)?.rev ?: 0 else 0
     val before = workoutsWith(exercise.exerciseId, 2 * LOOK_AT)
-        .filter { (id, rev, past) -> id != workoutId && rev > changed && past.at.toInstant() < workout.at.toInstant() && past.at.isAfter(workout.at.minusDays(DAYS_BACK)) }
+        .filter { (id, rev, past) -> id != workoutId && rev > changed && past.at.toInstant() < workout.at.toInstant() && past.at.isAfter(workout.at.minusDays(DAYS_BACK)) && !wasLighter(past) }
         .mapNotNull { (_, _, past) ->
             past.exercises.filter { it.exerciseId == exercise.exerciseId && it.restS == exercise.restS && (planned == null || it.planId == planned.id) }.firstNotNullOfOrNull { it.restedSets() }
         }

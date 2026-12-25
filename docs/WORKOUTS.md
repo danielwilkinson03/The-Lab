@@ -188,7 +188,7 @@ In `LiftGoals.kt`. Only the goal and the day it was set are saved. `progress` wo
 - **What it goes by:** the most sets in a row with the same weight and plan, and the time that really passed between them: `done_at` to `done_at`, less the time a set takes. So a rest that was skipped or stretched counts for what it was.
 - **Longer:** in 2 workouts in a row, each rest cost at least 15% of the first set's reps, although the whole rest was taken. Reps in reserve that went up explain a drop, and so does a set that got all its reps.
 - **Shorter:** in 3 workouts in a row no rep was lost, either with 2 or more left in the last set, or with every set started well before the rest was over. Never under 1 minute, or 2 minutes for sets of 5 reps or fewer, and never back to a length that was too short in the last 8 workouts.
-- **Left out:** supersets, sets around a drop set, sets written down afterwards, and imported ones, whose times aren't real.
+- **Left out:** easier days, lighter weeks, supersets, sets around a drop set, sets written down afterwards, and imported ones, whose times aren't real.
 - **What the owner set stays** until there are enough new workouts: only those saved after the exercise's settings count.
 - **A rest the program sets** never changes without a yes, also with Do it. After a yes the program gets a new version.
 - What was left off isn't offered again for 4 weeks, and what was undone is never offered again.
