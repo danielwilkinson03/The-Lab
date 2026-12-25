@@ -15,7 +15,7 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 | L4 Programs (built) | `program` | Every change to `PROGRAM` and `ACTIVE_PROGRAM` |
 | L5 Next-weight advice (built) | `advice` | Suggested weight and reps, with the reason |
 | L6 Plates and warm-ups (built) | `gym` | Every change to a `GYM`, plates per side, warm-up sets |
-| L7 History and records | `history` | Past workouts, and `ExerciseHistory` on an exercise's page |
+| L7 History and records (built) | `history` | Past workouts, records, weekly sets, and `ExerciseHistory` on an exercise's page |
 
 Where pieces meet:
 - **Pick an exercise** with `ExercisePicker`, and read one with `ExerciseLibrary.find`. Open an exercise's page with the `ExerciseInfo` key.
@@ -32,7 +32,8 @@ Where pieces meet:
 - **What a gym can load** comes from `loadsFor(gym, exerciseId, exercise, unit)`: the nearest, next heavier and next lighter weight, and the plates for one. It always answers. When `known` is false, the gym doesn't say and it goes by steps of 5 lb or 2.5 kg. `usualGym()` is the gym to start with, and `gyms()` lists them all.
 - **Warm-up sets** come from `warmUps(workingG, loads)`. They are only for exercises whose program has none of its own.
 - **Changes made during a workout are for that day.** The finish page compares the workout with the program (`session/KeepChanges.kt`) and offers to keep each difference from now on.
-- A question that a second screen or Claude also asks goes in `core/data/Workouts.kt`.
+- A question that a second screen or Claude also asks goes in `core/data/Workouts.kt`, or in `LiftRecords.kt` when it is about records.
+- **Show a finished workout** with the `PastWorkout` key. `newRecords` says which of its sets are records, for a workout that is still going on too.
 - Screens that more than one piece opens have their key in `WorkoutScreens.kt`.
 
 Version 4 of the saved data already has nearly every kind and field these pieces should need. Version 6 added `one_end` (L6), and version 7 the owner's rule for the next weight, `progression` (L5). Whoever needs another follows the steps in `docs/SAVED_DATA.md`.
@@ -83,6 +84,15 @@ The editor (`program/EditProgram.kt`) is one screen with pages inside, so that n
 - **Down:** after so many workouts in a row with a set below the least reps.
 - **Not up or down:** after more than 4 weeks without the exercise. One workout that was more than 10% lighter is looked past.
 - **What the gym has** decides the last step, through `loadsIn`. Moving to another gym during a workout works out again what the owner didn't change.
+
+## Records
+All in `LiftRecords.kt`. Nothing is saved: records are worked out from finished workouts each time, so correcting an old set corrects them too.
+
+- Only working sets that were done count, each for its own numbers. A set of 0 reps is a failed lift and sets no record.
+- **Estimated max** is `estimatedMaxG`, everywhere: Brzycki's weight × 36 / (37 − reps), with reps in reserve counted as reps. There is none after more than 12 reps in total, or on bodyweight exercises, because the body is part of the weight there.
+- **Heaviest weight** is what was added on a bodyweight exercise. **Most reps** is for sets without weight and without help. Timed exercises have the longest, and distances the farthest.
+- The first time an exercise is done sets no new record, and neither does doing the same again.
+- **Weekly sets**: each working set counts once, for the main muscle, so the muscles add up to the sets that were logged. Sets that also work a muscle are shown apart as "more as a helper". Failed sets count. Exercises tracked by distance don't.
 
 ## Rest timer
 - It follows every save, so nothing has to start or stop it. `Rest.kt` works out the rest, and `RestTimer` makes the notification and the alarm fit it.

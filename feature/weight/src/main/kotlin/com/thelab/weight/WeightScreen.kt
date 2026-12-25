@@ -40,6 +40,8 @@ import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
+import com.thelab.core.ui.text
+import com.thelab.core.ui.textWithin
 import java.time.LocalDate
 
 internal data class WeightHistory(

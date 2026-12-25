@@ -15,7 +15,7 @@ data object WorkoutsHome : NavKey
 @Serializable
 data object Exercises : NavKey
 
-/** One exercise: its muscles, the owner's note and, later, its history. */
+/** One exercise: its muscles, the owner's note and its history. */
 @Serializable
 data class ExerciseInfo(val exerciseId: String) : NavKey
 
@@ -26,6 +26,14 @@ data class ExerciseInfo(val exerciseId: String) : NavKey
  */
 @Serializable
 data class EditExercise(val exerciseId: String? = null, val name: String = "") : NavKey
+
+/** Every finished workout, and the way to records and weekly sets. */
+@Serializable
+data object WorkoutHistory : NavKey
+
+/** What was done in one finished workout. */
+@Serializable
+data class PastWorkout(val workoutId: String) : NavKey
 
 /** The owner's gyms, to change or add one. */
 @Serializable

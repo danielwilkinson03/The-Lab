@@ -389,9 +389,17 @@ def main(apk, folder):
         tap(wait_for("the finish page opens", lowest("Finish")))
         wait_for("the workout is finished", has("done today: 1 set"))
         save_picture(pictures / "phone-workout-finished.png")
+        tap(scroll_down_to("the history card is visible", lowest("History and records")))
+        tap(wait_for("the finished workout is in the history", lowest("Workout A")))
+        wait_for("the finished workout shows its set", lowest("Set 1"))
+        save_picture(pictures / "phone-past-workout.png")
+        # Back to the tab's first page, where the next steps start.
+        for page in ["History", "Workouts"]:
+            tap(wait_for("the back button is visible", described("Back")))
+            wait_for(f"{page} opens again", highest_is(page))
         tap(wait_for("the Today tab is visible", lowest("Today")))
         wait_for("Today opens again", highest_is("Today"))
-        print("OK: a workout goes on after the app was closed, and can be finished")
+        print("OK: a workout goes on after the app was closed, can be finished, and is in the history")
 
     def rest_steps():
         """Rests between sets with the app closed and the phone in its deepest sleep, then logs a set on the lock screen."""
@@ -509,14 +517,14 @@ def main(apk, folder):
         def button(label):
             return lambda found: next((item for item in found if item[0].lower() == label.lower()), None)
 
-        tap(wait_for("the backup button is visible", button("Save a backup")))
+        tap(scroll_down_to("the backup button is visible", button("Save a backup")))
         tap(wait_for("Android asks where to save", button("Save")))
-        wait_for("the backup is saved", button("Backup saved and checked."))
+        scroll_down_to("the backup is saved", button("Backup saved and checked."))
         save_picture(pictures / "phone-backup.png")
-        tap(wait_for("the restore button is visible", button("Restore a backup")))
+        tap(scroll_down_to("the restore button is visible", button("Restore a backup")))
         tap(wait_for("the backup file is listed", has("the-lab-backup-")))
         tap(wait_for("the app asks before restoring", button("Restore")))
-        wait_for("the restore finishes", has("nothing to restore"))
+        scroll_down_to("the restore finishes", has("nothing to restore"))
         print("OK: a backup can be saved and restored")
 
     def widget_steps():
@@ -594,11 +602,11 @@ def main(apk, folder):
     tap(wait_for("the settings button is visible", lambda _: lowest("Settings")(screen("content-desc"))))
     wait_for("Settings opens", highest_is("Settings"))
     claude_steps()
-    scroll_to("bottom")
     backup_steps()
     scroll_to("top")
     # The switch is the highest "Habits" on screen; the tab is below it.
-    tap(wait_for("the Habits switch is visible", lambda found: next((i for i in found if i[0] == "Habits"), None)))
+    both = lambda found: len([item for item in found if item[0] == "Habits"]) == 2 and highest("Habits")(found)
+    tap(scroll_down_to("the Habits switch is visible", both))
     wait_for("hiding Habits removes its tab", lambda _: habits_count() == 1)
     save_picture(pictures / "phone-settings.png")
     print("OK: Habits can be hidden")
