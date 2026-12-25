@@ -534,8 +534,10 @@ def main(apk, folder):
     wait_for("the request shows before anything is shared", has("like a coach"))
     picture("review-with-claude")
     tap(wait_for("it can be left", lowest("Cancel")))
-    if any("channel=week_ready" in line for line in adb("shell", "dumpsys", "notification", "--noredact").splitlines() if "NotificationRecord(" in line):
-        raise SystemExit("FAILED: the news stays after the review was opened")
+    # By its number, WEEK_READY_ID: Android's own group around several notifications can carry the same channel.
+    left = [line.strip() for line in adb("shell", "dumpsys", "notification", "--noredact").splitlines() if "NotificationRecord(" in line and PACKAGE in line]
+    if any(" id=30 " in line for line in left):
+        raise SystemExit("FAILED: the news stays after the review was opened:\n" + "\n".join(left))
     print("OK: with the app closed, the news that the week is ready came and led to the review")
     wait_for("it shows last week", has("Last week"))
     wait_for("it has last week's numbers", has("Calories"))
@@ -626,7 +628,7 @@ def main(apk, folder):
     tap(wait_for("the old workout can be opened", lowest("Continue workout")))
     tap(scroll_down_to("it can be finished", lowest("Finish workout")))
     tap(wait_for("the finish page opens", lowest("Finish")))
-    wait_for("the break was noticed", lowest("Welcome back"))
+    scroll_down_to("the break was noticed", lowest("Welcome back"))
     picture("welcome-back")
     tap(scroll_down_to("lighter weights are offered", lowest("Ease back in")))
     wait_for("the way back has started", lowest("Easing back in"))
