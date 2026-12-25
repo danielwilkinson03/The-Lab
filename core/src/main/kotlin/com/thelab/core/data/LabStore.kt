@@ -16,10 +16,12 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+import java.lang.ref.WeakReference
 import java.time.DateTimeException
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.util.UUID
+import java.util.WeakHashMap
 
 /**
  * Everything the owner has logged, saved on the phone. Screens, backups and the copy for Claude all read
@@ -61,13 +63,18 @@ class LabStore internal constructor(context: Context, private val clock: () -> L
     companion object {
         @SuppressLint("StaticFieldLeak") // Only ever holds the app itself.
         private var current: Pair<Context, LabStore>? = null
+        private val inUse = WeakHashMap<Context, WeakReference<LabStore>>()
 
-        /** The app's one store. */
+        /**
+         * The app's one store. Tests start many apps in turn, and work left over from an earlier one may still ask
+         * for its store. That must not give the next app a second one, whose screens would miss the first one's saves.
+         */
         @Synchronized
         fun of(context: Context): LabStore {
             val app = context.applicationContext
             current?.let { (owner, store) -> if (owner === app) return store }
-            return LabStore(app).also { current = app to it }
+            val store = inUse[app]?.get() ?: LabStore(app).also { inUse[app] = WeakReference(it) }
+            return store.also { current = app to it }
         }
     }
 }
