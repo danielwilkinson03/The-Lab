@@ -2,7 +2,6 @@ package com.thelab.core.data
 
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
-import java.time.temporal.TemporalAdjusters
 
 /*
  * Questions about lifting that more than one screen asks. History and records add their sums here too, so that
@@ -73,6 +72,12 @@ fun Reader.workoutInProgress(): Record<Workout>? = newestWith(WORKOUT, GOING_ON,
 fun Reader.workoutsWith(exerciseId: String, limit: Int): List<Record<Workout>> =
     newestWith(WORKOUT, "\"exercise_id\":\"$exerciseId\"", limit, without = GOING_ON)
 
+/**
+ * Without the workouts that were made easier for a day, for anything that looks at how a lift is going. All of them if
+ * there are no others.
+ */
+fun List<Workout>.withoutEasier(): List<Workout> = filterNot { it.easier }.ifEmpty { this }
+
 /** The owner's gyms by name, so that changing one doesn't move it. */
 fun Reader.gyms(): List<Record<Gym>> = all(GYM).sortedWith(compareBy({ it.data.name.lowercase() }, { it.id }))
 
@@ -96,21 +101,49 @@ fun Reader.activeProgram(day: LocalDate): Record<Program>? {
 
 /**
  * What the active program has for [day]: the next one in line, or everything planned for that weekday. Empty on a
- * rest day and without a program. It is only a suggestion, because any routine can be done on any day.
+ * rest day and without a program. During a [LifePause] fixed weekdays are empty, and the next in line stays the next.
+ * It is only a suggestion, because any routine can be done on any day. A routine that was moved from [day] to another
+ * one isn't in it, and [oneTimeWorkouts] has the workout it became.
  */
 fun Reader.routinesFor(day: LocalDate): List<Routine> {
     val program = activeProgram(day)?.data ?: return emptyList()
     return when (program.order) {
-        Program.Order.NEXT_IN_LINE -> listOfNotNull(nextInLine(program))
-        Program.Order.WEEKDAYS -> program.plannedOn(day, preferences().weekStartsOn)
+        Program.Order.NEXT_IN_LINE -> listOfNotNull(nextInLine(program, day))
+        Program.Order.WEEKDAYS -> withoutMoved(program, day, preferences().weekStartsOn, standstill())
     }
 }
+
+private fun Reader.withoutMoved(program: Program, day: LocalDate, weekStart: WeekStart, off: Standstill): List<Routine> {
+    val planned = program.plannedOn(day, weekStart, off).ifEmpty { return emptyList() }
+    val moved = all(PLANNED_WORKOUT).filter { it.data.movedFrom == day && it.data.programId == program.programId }.map { it.data.routineId }
+    return planned.filter { it.id !in moved }
+}
+
+/** What a program with fixed days has on [day], with the workouts that were moved there or take a routine's place. */
+fun Reader.routinesOn(program: Program, day: LocalDate, weekStart: WeekStart, off: Standstill): List<Routine> {
+    val movedHere = between(PLANNED_WORKOUT, day, day).filter { it.data.programId == program.programId }.map { it.data.routineId }
+    return (program.routines.filter { it.id in movedHere } + withoutMoved(program, day, weekStart, off)).distinctBy { it.id }
+}
+
+/** One that wasn't done stays in sight this long. The relay uses the same number, in lifting.ts. */
+private const val DAYS_KEPT = 7L
+
+/** Workouts planned for one day that nobody started yet, first the ones whose day comes first. The last week's are still in it. */
+fun Reader.oneTimeWorkouts(today: LocalDate): List<Record<PlannedWorkout>> =
+    all(PLANNED_WORKOUT).filter { it.data.day >= today.minusDays(DAYS_KEPT) && !wasStarted(it) }
+
+/** Whether a workout was made from it. Before `planned_id` was there, only the exercises said so. */
+fun Reader.wasStarted(planned: Record<PlannedWorkout>): Boolean =
+    newestWith(WORKOUT, "\"planned_id\":\"${planned.id}\"", 1).isNotEmpty() ||
+        planned.data.exercises.any { newestWith(WORKOUT, "\"plan_id\":\"${it.id}\"", 1).isNotEmpty() }
 
 /** On a rest day of a program with fixed days: the next day after [day] that has something planned, and what. */
 fun Reader.nextPlannedDay(day: LocalDate): Pair<LocalDate, List<Routine>>? {
     val program = activeProgram(day)?.data?.takeIf { it.order == Program.Order.WEEKDAYS } ?: return null
     val weekStart = preferences().weekStartsOn
-    return (1L..7L * program.cycleWeeks).asSequence().map { day.plusDays(it) }.map { it to program.plannedOn(it, weekStart) }.firstOrNull { it.second.isNotEmpty() }
+    val off = standstill()
+    // One week more than the cycle, because a lighter week can put it off.
+    return (1L..7L * (program.cycleWeeks + 1)).asSequence().map { day.plusDays(it) }.map { it to routinesOn(program, it, weekStart, off) }.firstOrNull { it.second.isNotEmpty() }
 }
 
 /** The days in the range that a program with fixed days had something for, going by the program followed at the time. */
@@ -119,30 +152,46 @@ fun Reader.plannedDays(from: LocalDate, to: LocalDate): Set<LocalDate> {
     val versions = all(PROGRAM).map { it.data }
     if (versions.none { it.order == Program.Order.WEEKDAYS }) return emptySet()
     val weekStart = preferences().weekStartsOn
+    val off = standstill()
     return from.daysThrough(to).filter { day ->
         val id = followed.lastOrNull { it.effectiveFrom <= day }?.programId ?: return@filter false
         val program = versions.lastOrNull { it.programId == id && it.effectiveFrom <= day }
-        program != null && !program.archived && program.order == Program.Order.WEEKDAYS && program.plannedOn(day, weekStart).isNotEmpty()
+        program != null && !program.archived && program.order == Program.Order.WEEKDAYS && routinesOn(program, day, weekStart, off).isNotEmpty()
     }.toSet()
 }
 
-private fun Program.plannedOn(day: LocalDate, weekStart: WeekStart): List<Routine> {
-    val week = weekOn(day, weekStart)
+/** What the program itself has on a day, before anything was moved. Only for one with fixed days. */
+fun Program.plannedOn(day: LocalDate, weekStart: WeekStart, off: Standstill): List<Routine> {
+    if (off.pauses.cover(day)) return emptyList()
+    val week = weekOn(day, weekStart, off)
     return routines.filter { day.dayOfWeek in it.weekdays && (it.week == null || it.week == week) }
 }
 
-/** Follows the last one that was really done. One that is no longer in the program is skipped over. */
-private fun Reader.nextInLine(program: Program): Routine? {
+/**
+ * Follows the last one that was really done. One that is no longer in the program is skipped over, and so are those of
+ * a lighter week that is over: the program goes on where it was before.
+ */
+private fun Reader.nextInLine(program: Program, day: LocalDate): Routine? {
     val places = program.routines.withIndex().associate { (place, routine) -> routine.id to place }
+    val over = lighterWeeks().filter { it.lastDay < day }
     val last = newestWith(WORKOUT, "\"program_id\":\"${program.programId}\"", 100, without = GOING_ON)
-        .firstOrNull { (_, _, workout) -> workout.routineId in places && workout.doneSets.isNotEmpty() }
+        .firstOrNull { (_, _, workout) -> workout.routineId in places && workout.doneSets.isNotEmpty() && over.none { workout.day in it } }
         ?: return program.routines.firstOrNull()
     return program.routines[(places.getValue(last.data.routineId!!) + 1) % program.routines.size]
 }
 
-/** Which week of its cycle a program with fixed days is in on [day], from 1. Weeks start on the day the owner chose in Settings. */
-fun Program.weekOn(day: LocalDate, weekStart: WeekStart): Int {
-    val start = cycleStart ?: return 1
-    val firstDay = TemporalAdjusters.previousOrSame(weekStart.day)
-    return Math.floorMod(ChronoUnit.WEEKS.between(start.with(firstDay), day.with(firstDay)), cycleWeeks) + 1
+/**
+ * Which week of its cycle a program with fixed days is in on [day], from 1. Weeks start on the day the owner chose in
+ * Settings. The cycle stands still for each week that was taken [off], so none of its weeks is lost to one.
+ */
+fun Program.weekOn(day: LocalDate, weekStart: WeekStart, off: Standstill): Int {
+    val start = cycleStart?.weekStart(weekStart) ?: return 1
+    val stoodStill = off.weeksBefore(day, since = start, weekStart)
+    return Math.floorMod(ChronoUnit.WEEKS.between(start, day.weekStart(weekStart)) - stoodStill, cycleWeeks) + 1
+}
+
+/** Moves the start of the cycle so that [day] is in its week number [week]. */
+fun Program.withWeekNow(week: Int, day: LocalDate, weekStart: WeekStart, off: Standstill): Program {
+    require(week in 1..cycleWeeks) { "that week isn't in the cycle" }
+    return generateSequence(0L) { it + 1 }.map { copy(cycleStart = day.minusWeeks(it)) }.first { it.weekOn(day, weekStart, off) == week }
 }

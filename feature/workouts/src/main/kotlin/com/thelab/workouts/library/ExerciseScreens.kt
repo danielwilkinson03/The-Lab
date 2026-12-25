@@ -120,11 +120,11 @@ internal fun ExerciseInfoScreen(key: ExerciseInfo, navigator: Navigator) {
         NoteCard(info.settings.note) { note ->
             save({}) { changeSettings(id) { copy(note = note) } }
         }
-        RestCard(info.settings.restS) { seconds ->
+        RestCard(id, info.settings.restS) { seconds ->
             save({}) { changeSettings(id) { copy(restS = seconds) } }
         }
         AdviceCard(id, exercise.exercise.tracking, info.settings, info.unit, navigator) { save({}, it) }
-        ExerciseHistory(id, navigator)
+        ExerciseHistory(id, exercise.exercise.tracking, navigator)
         LabSecondaryButton("Change this exercise", onClick = { navigator.open(EditExercise(id)) })
         if (exercise.origin != LibraryExercise.Origin.APP) {
             LabSecondaryButton(if (exercise.origin == LibraryExercise.Origin.OWN) "Delete this exercise" else "Go back to the original", onClick = {

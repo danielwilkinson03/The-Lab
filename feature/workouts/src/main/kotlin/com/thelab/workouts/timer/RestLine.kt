@@ -29,6 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.Record
 import com.thelab.core.data.Workout
+import com.thelab.core.data.undoAutomatic
 import com.thelab.core.isShown
 import com.thelab.core.ui.LabBar
 import com.thelab.core.ui.LabCard
@@ -36,8 +37,10 @@ import com.thelab.core.ui.LabChips
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.rememberNotificationPermission
 import com.thelab.core.ui.rememberSaved
+import com.thelab.core.ui.rememberToday
 import com.thelab.workouts.library.changeSettings
 import com.thelab.workouts.session.WorkoutLog
+import com.thelab.workouts.session.now
 import com.thelab.workouts.session.timeText
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -47,7 +50,7 @@ import java.time.Instant
 internal val LocalRestClock = staticCompositionLocalOf<() -> Instant> { Instant::now }
 
 /** In seconds. Zero is no timer. */
-private val LENGTHS = listOf(0L, 30, 45, 60, 90, 120, 150, 180, 240, 300)
+internal val LENGTHS = listOf(0L, 30, 45, 60, 90, 120, 150, 180, 240, 300)
 
 /** What to show about the rest. */
 private data class Shown(val rest: Rest?, val lengthNow: Long, val fromProgram: Boolean)
@@ -90,9 +93,9 @@ internal fun RestLine(workout: Record<Workout>) {
                     LabHint("Last set ${timeText(ago)} ago")
                 }
             }
-            FilledTonalButton({ scope.launch { timer.addTime(rest, clock()) } }, Modifier.heightIn(min = 52.dp)) { Text("+${RestTimer.MORE_S} s") }
+            FilledTonalButton({ scope.launch { timer.addTime(rest, clock()) } }, Modifier.heightIn(min = 52.dp), shape = MaterialTheme.shapes.small) { Text("+${RestTimer.MORE_S} s") }
             if (left > 0) {
-                FilledTonalButton({ scope.launch { timer.skip(rest, clock()) } }, Modifier.heightIn(min = 52.dp)) { Text("Skip") }
+                FilledTonalButton({ scope.launch { timer.skip(rest, clock()) } }, Modifier.heightIn(min = 52.dp), shape = MaterialTheme.shapes.small) { Text("Skip") }
             }
         }
         if (left > 0) LabBar(left.toFloat() / rest.secondsLeft(rest.startedAt))
@@ -129,11 +132,21 @@ private fun Workout.withRest(exerciseId: String, seconds: Long) =
 
 /** On an exercise's own page. [saved] is `null` while the app decides. */
 @Composable
-internal fun RestCard(saved: Long?, onChange: (Long) -> Unit) {
+internal fun RestCard(exerciseId: String, saved: Long?, onChange: (Long) -> Unit) {
     if (!isShown(REST_TIMER_PART)) return
+    val store = LabStore.of(LocalContext.current)
+    val scope = rememberCoroutineScope()
+    val today = rememberToday()
+    val learned = rememberSaved(exerciseId, saved, today) { listOfNotNull(learnedRest(exerciseId, saved, today)) }.value?.firstOrNull()
     LabCard(title = "Rest after a set") {
         LengthChips(saved ?: USUAL_REST_S, onChange)
         LabHint("A program that sets its own rest goes first.")
+        if (learned != null) {
+            LabHint("The app changed this from ${timeText(learned.from)} to ${timeText(learned.to)}. ${learned.change.data.why}")
+            if (learned.change.canUndo) {
+                TextButton({ scope.launch { runCatching { store.edit { undoAutomatic(learned.change.id, now()) } } } }, Modifier.heightIn(min = 48.dp)) { Text("Undo") }
+            }
+        }
     }
 }
 

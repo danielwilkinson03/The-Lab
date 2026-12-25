@@ -1,6 +1,7 @@
 package com.thelab.food.targets
 
 import com.thelab.core.data.Burned
+import com.thelab.core.data.DayTargets
 import com.thelab.core.data.DayType
 import com.thelab.core.data.Goal
 import com.thelab.core.data.LoggedWeek
@@ -24,6 +25,13 @@ val Goal.Phase.label get() = when (this) {
     Goal.Phase.BULK -> "Bulk"
     Goal.Phase.MAINTAIN -> "Maintain"
     Goal.Phase.CUT -> "Cut"
+}
+
+/** For the middle of a sentence. */
+internal val Goal.Phase?.noun get() = when (this) {
+    Goal.Phase.BULK -> "bulk"
+    Goal.Phase.CUT -> "cut"
+    Goal.Phase.MAINTAIN, null -> "phase"
 }
 
 /** Such as "2,750 kcal". */
@@ -72,13 +80,42 @@ internal fun Targets.extras(): List<String> = listOfNotNull(
     restDay?.let { "Rest days: ${it.text()}" },
 )
 
-internal val DayType.label get() = if (this == DayType.TRAINING) "training day" else "rest day"
+internal val DayType.label
+    get() = when (this) {
+        DayType.TRAINING -> "training day"
+        DayType.REST -> "rest day"
+        DayType.ON_HOLD -> "on hold"
+    }
 
 /** Which targets a day has. A rest day can still become a training day, so today's says how. */
 internal fun DayType.explained(isToday: Boolean): String =
-    if (this == DayType.REST && isToday) "Rest day targets, until you log a set in a workout" else "${label.replaceFirstChar(Char::uppercase)} targets"
+    if (this == DayType.ON_HOLD) "On hold, so these calories hold your weight" else if (this == DayType.REST && isToday) "Rest day targets, until you log a set in a workout" else "${label.replaceFirstChar(Char::uppercase)} targets"
 
-/** Why the weekly update suggests these targets. */
+/** What a day has more or less than usual for a big day, or `null` on any other day. */
+internal fun shiftText(shiftCal: Long): String? = when {
+    shiftCal > 0 -> "Big day: ${kcal(shiftCal)} more than usual"
+    shiftCal < 0 -> "${kcal(-shiftCal)} less than usual, for a big day"
+    else -> null
+}
+
+/** Why a day has the targets it has. */
+internal fun DayTargets.notes(isToday: Boolean): List<String> = listOfNotNull(type?.explained(isToday), shiftText(shiftCal))
+
+/** The same for Claude, such as " (rest day, 150 kcal less than usual, for a big day)". */
+internal fun DayTargets.inBrackets(): String =
+    listOfNotNull(type?.label, shiftText(shiftCal)?.replaceFirstChar(Char::lowercase)).joinToString(", ").let { if (it.isEmpty()) "" else " ($it)" }
+
+/** What the weekly update did, for the list of changes. */
+internal fun TargetCheck.Update.title() = "Daily calories from ${kcal(old.everyDay.energyCal!!)} to ${kcal(new.everyDay.energyCal!!)}"
+
+/** Why it isn't applied by itself, although the owner lets the app do that. */
+internal fun TargetCheck.Waits.text(): String? = when (this) {
+    TargetCheck.Waits.CHOSEN -> null
+    TargetCheck.Waits.BIG -> "This is a big change, so it waits for your OK. Check that all your food was logged."
+    TargetCheck.Waits.UNDONE -> "You undid the last update, so this one waits for your OK."
+}
+
+/** Why the weekly update has these targets. */
 internal fun TargetCheck.Update.reason(): String {
     val difference = weeklyChangeG * CAL_PER_WEEKLY_GRAM
     return "You burn about ${kcal(burned.perDayCal)} a day. " + when {
@@ -89,6 +126,8 @@ internal fun TargetCheck.Update.reason(): String {
     }
 }
 
+internal const val ON_HOLD = "Waits until you're back. You can turn that off on Today."
+internal const val CALORIES_ON_HOLD = "Everything is on hold now, so your calories stay the same until you're back."
 internal const val ON_TRACK = "Your targets still fit. Nothing to change."
 internal const val TOO_LITTLE_DATA = "There's too little logged to judge your targets, so they stay as they are."
 

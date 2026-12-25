@@ -56,7 +56,7 @@ internal object HabitWidgets {
         val forToday = habits.filter { it.isForToday }
         return when {
             habits.isEmpty() -> message(app, R.string.habit_widget_none)
-            forToday.isEmpty() -> message(app, R.string.habit_widget_nothing_today)
+            forToday.isEmpty() -> message(app, if (habits.any { it.isOnHold }) R.string.habit_widget_on_hold else R.string.habit_widget_nothing_today)
             else -> list(app, forToday)
         }
     }
@@ -85,12 +85,28 @@ internal object HabitWidgets {
     private fun row(app: Context, now: HabitNow) = RemoteViews(app.packageName, R.layout.habit_widget_row).apply {
         val done = now.isDoneToday
         val canTick = now.canChange(now.today)
-        setImageViewResource(R.id.tick, if (done) R.drawable.widget_tick_done else if (canTick) R.drawable.widget_tick_open else R.drawable.widget_tick_waiting)
+        val goal = now.goalOn(now.today)
+        setImageViewResource(
+            R.id.tick,
+            when {
+                done -> R.drawable.widget_tick_done
+                !canTick -> R.drawable.widget_tick_waiting
+                goal != null -> R.drawable.widget_tick_add
+                else -> R.drawable.widget_tick_open
+            },
+        )
         setTextViewText(R.id.name, now.habit.name)
         setTextViewText(R.id.summary, now.summary(withStrength = false))
-        setContentDescription(R.id.row, "${now.habit.name}, ${if (done) "done" else "not done yet"}")
+        setContentDescription(R.id.row, listOfNotNull(now.habit.name, now.progressToday, if (done) "done" else "not done yet").joinToString())
         // Android reuses rows while scrolling. An empty one does nothing, but without it a tap would tick the habit that was in this row before.
-        setOnClickFillInIntent(R.id.row, if (canTick) HabitReceiver.tickIntent(now.habit.habitId, now.today, !done) else Intent())
+        setOnClickFillInIntent(
+            R.id.row,
+            when {
+                !canTick -> Intent()
+                goal != null -> HabitReceiver.addIntent(now.habit.habitId, now.today, goal.step)
+                else -> HabitReceiver.tickIntent(now.habit.habitId, now.today, !done)
+            },
+        )
     }
 
     /** Doesn't wake the phone: if it's asleep at midnight, this happens as soon as it wakes up. */
@@ -103,4 +119,4 @@ internal object HabitWidgets {
 
 /** For Settings. */
 @Composable
-fun HabitWidgetCard() = AddWidgetCard("Habits widget", "Shows today's habits. One tap ticks each off.", "Add the habits widget", HabitWidget::class.java)
+fun HabitWidgetCard() = AddWidgetCard("Habits widget", "Shows today's habits. One tap ticks each off, or adds to one with an amount.", "Add the habits widget", HabitWidget::class.java)

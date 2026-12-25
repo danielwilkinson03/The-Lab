@@ -20,6 +20,7 @@ import com.thelab.core.data.Targets
 import com.thelab.core.data.changedTo
 import com.thelab.core.data.differByDay
 import com.thelab.core.data.energyFor
+import com.thelab.core.data.lifePause
 import com.thelab.core.data.nutrientsFor
 import com.thelab.core.data.proteinAndFatCal
 import com.thelab.core.data.shown
@@ -38,13 +39,17 @@ import com.thelab.core.ui.rememberToday
 import java.math.BigDecimal
 import java.time.LocalDate
 
-private data class Before(val targets: Targets?, val weightG: Long?)
+private data class Before(val targets: Targets?, val weightG: Long?, val onHold: Boolean)
 
 /** What to eat: calories, protein and fat are typed, and carbs are the rest. Either for a new phase or by hand. */
 @Composable
 internal fun EditTargetsScreen(key: EditTargets, navigator: Navigator) {
     val today = rememberToday()
-    val saved = rememberSaved(today) { Before(inForce(TARGETS, today)?.data, trendWeight(today)) }
+    val saved = rememberSaved(today) { 
+        // Changing a planned phase starts from what was planned for it.
+        val day = key.phase?.replaces?.let(LocalDate::parse)?.takeIf { it > today } ?: today
+        Before(inForce(TARGETS, day)?.data, trendWeight(today), lifePause() != null)
+    }
     val before = saved.value
     if (before == null) LabScreen("Daily targets", onBack = navigator::back) { if (saved.unreadable) LabUnreadable() }
     else EditTargetsForm(key.phase, before, today, navigator)
@@ -90,7 +95,7 @@ private fun EditTargetsForm(phase: NewPhase?, before: Before, today: LocalDate, 
                 val now = LocalDate.now()
                 val day = maxOf(from ?: now, now)
                 val new = old?.changedTo(nutrients, day) ?: Targets(day, nutrients, null, null)
-                if (phase != null) startPhase(Goal(day, phase.phase, phase.weeklyChangeG, phase.goalWeightG), new, now)
+                if (phase != null) startPhase(Goal(day, phase.phase, phase.weeklyChangeG, phase.goalWeightG), new, now, phase.programId, phase.replaces?.let(LocalDate::parse))
                 else if (new.everyDay != old?.everyDay) addVersion(TARGETS, new)
             }
         }
@@ -116,6 +121,7 @@ private fun EditTargetsForm(phase: NewPhase?, before: Before, today: LocalDate, 
             val low = wanted != null && wanted < LEAST_CAL
             LabHint("${phase.phase.label} $whenText. " + if (low) "Your pace would need only ${kcal(maxOf(0, wanted))}, which is less than the app suggests eating. Consider a slower cut." else "Past days keep the targets they had.")
         }
+        if (before.onHold) LabHint(CALORIES_ON_HOLD)
         if (old?.differByDay == true) LabHint("These are for an average day. Your training and rest day targets change by the same amounts.")
         LabNumberField("Calories", energy, part == Part.ENERGY, { part = Part.ENERGY }, unit = "kcal")
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -130,4 +136,4 @@ private fun EditTargetsForm(phase: NewPhase?, before: Before, today: LocalDate, 
     }
 }
 
-private fun wholeGrams(mg: Long) = BigDecimal(Math.round(mg / 1000.0))
+internal fun wholeGrams(mg: Long) = BigDecimal(Math.round(mg / 1000.0))

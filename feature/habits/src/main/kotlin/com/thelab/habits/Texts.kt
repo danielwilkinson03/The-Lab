@@ -2,6 +2,7 @@ package com.thelab.habits
 
 import com.thelab.core.data.AutoTick
 import com.thelab.core.data.Habit
+import com.thelab.core.data.HabitGoal
 import com.thelab.core.data.HabitNow
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -16,12 +17,29 @@ val Habit.scheduleText: String
         else -> if (days.size == 7) "Every day" else days.sorted().joinToString { it.shortName }
     }
 
+/** Such as "8 glasses a day". */
+val HabitGoal.dailyText: String get() = "${withUnit(amount)} a day"
+
+/** Such as "43 glasses", or a bare number when the goal has no unit. */
+fun HabitGoal.withUnit(counted: Int): String = listOfNotNull("%,d".format(Locale.US, counted), unit).joinToString(" ")
+
+/** Such as "5 of 8 glasses". */
+internal fun HabitGoal.progress(counted: Int): String = "${"%,d".format(Locale.US, counted)} of ${withUnit(amount)}"
+
+/** Such as "5 of 8 glasses", or `null` when one tick makes today done. */
+internal val HabitNow.progressToday: String? get() = goalOn(today)?.progress(amountOn(today))
+
 /** The line under a habit's name in a list. */
 internal fun HabitNow.summary(withStrength: Boolean): String = listOfNotNull(
-    if (habit.paused || habit.timesAWeek == null) habit.scheduleText else "$doneThisWeek of ${habit.timesAWeek} this week",
+    if (habit.paused) null else progressToday,
+    if (!habit.paused && habit.goal != null && habit.weekdays?.size == 7) null // The amount already says it is for each day.
+    else if (habit.paused || habit.timesAWeek == null) habit.scheduleText else "$doneThisWeek of ${habit.timesAWeek} this week",
     if (habit.auto == null) null else "ticks itself",
     if (withStrength) "strength $strength%" else null,
 ).joinToString(" · ")
+
+/** In place of today's list. */
+internal val List<HabitNow>.nothingToday get() = if (any { it.isOnHold }) "Your habits are on hold until you're back." else "Nothing is planned for today."
 
 /** Such as "2 of 5 done", for the habits on today's list. */
 internal fun List<HabitNow>.doneText() = "${count { it.isDoneToday }} of $size done"

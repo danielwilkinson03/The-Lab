@@ -1,9 +1,10 @@
 package com.thelab.claude
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
 import com.thelab.claude.Connection.Phase
+import com.thelab.core.Background
+import com.thelab.core.OnePerApp
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.PREFERENCES
 import com.thelab.core.data.RawRecord
@@ -13,6 +14,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -63,9 +65,9 @@ class ClaudeSync(
     private val schedule: SyncSchedule,
     private val now: () -> OffsetDateTime = OffsetDateTime::now,
     private val relayAt: (String) -> Relay = ::HttpRelay,
-) {
     /** Outlives any screen, so that leaving one can't stop a sync or a disconnect halfway. */
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+) {
     private val oneAtATime = Mutex()
 
     val connection: StateFlow<Connection?> get() = saved.connection
@@ -88,6 +90,20 @@ class ClaudeSync(
                     val now = connection.value
                     if (now != null && (rev != now.syncedRev || now.sections != now.confirmed)) schedule.soon()
                 }
+        }
+    }
+
+    /**
+     * Fetches what Claude suggested, without waiting for the next sync. Call when the app comes to the front. While
+     * something else is going on with the relay it does nothing, because every sync begins with this too.
+     */
+    fun checkSuggestions(): Job = scope.launch {
+        val now = connection.value?.takeIf { it.phase == Phase.CONNECTED } ?: return@launch
+        if (!oneAtATime.tryLock()) return@launch
+        try {
+            fetchProposals(now)
+        } finally {
+            oneAtATime.unlock()
         }
     }
 
@@ -333,16 +349,10 @@ class ClaudeSync(
         // Lower case xxx writes +00:00 where the usual format writes Z, which the relay refuses.
         private val PHONE_TIME = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ssxxx")
 
-        @SuppressLint("StaticFieldLeak") // Only ever holds the app itself.
-        private var current: Pair<Context, ClaudeSync>? = null
+        private val one = OnePerApp { app -> ClaudeSync(LabStore.of(app), ConnectionStore(app), PhoneKeyLock, SyncJobs(app), scope = Background.of(app)) }
 
         /** The app's one sync. */
-        @Synchronized
-        fun of(context: Context): ClaudeSync {
-            val app = context.applicationContext
-            current?.let { (owner, sync) -> if (owner === app) return sync }
-            return ClaudeSync(LabStore.of(app), ConnectionStore(app), PhoneKeyLock, SyncJobs(app)).also { current = app to it }
-        }
+        fun of(context: Context): ClaudeSync = one.of(context)
     }
 }
 

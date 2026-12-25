@@ -29,6 +29,8 @@ import com.thelab.food.LogFood
 import com.thelab.food.MyFoods
 import com.thelab.food.QuickAdd
 import com.thelab.food.ScanBarcode
+import com.thelab.food.photo.PHOTO_PART
+import com.thelab.food.photo.PhotoMeal
 import com.thelab.food.restaurants.ChooseRestaurant
 import com.thelab.food.restaurants.Restaurants
 import java.time.ZonedDateTime
@@ -68,12 +70,19 @@ fun AddFoodScreen(start: Slot, navigator: Navigator) {
         onBack = navigator::back,
         beforeTyping = {
             SlotPicker(slot) { slot = it }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (isShown(BarcodeScan)) LabSecondaryButton("Scan", { navigator.open(ScanBarcode(slot)) }, Modifier.weight(1f))
-                LabSecondaryButton("My foods", { navigator.open(MyFoods(slot)) }, Modifier.weight(1f))
-                LabSecondaryButton("Quick add", { navigator.open(QuickAdd(slot)) }, Modifier.weight(1f))
+            val ways = listOfNotNull(
+                ("Scan" to ScanBarcode(slot)).takeIf { isShown(BarcodeScan) },
+                // Claude can only suggest food that was eaten.
+                ("Photo" to PhotoMeal(slot)).takeIf { isShown(PHOTO_PART) && !slot.isPlan() },
+                "My foods" to MyFoods(slot),
+                "Quick add" to QuickAdd(slot),
+                ("Restaurants" to ChooseRestaurant(slot)).takeIf { isShown(Restaurants) },
+            )
+            for (row in ways.chunked(if (ways.size == 4) 2 else 3)) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { (label, screen) -> LabSecondaryButton(label, { navigator.open(screen) }, Modifier.weight(1f)) }
+                }
             }
-            if (isShown(Restaurants)) LabSecondaryButton("Restaurants", { navigator.open(ChooseRestaurant(slot)) })
             val (usuals, failed) = rememberUsuals(slot, opened)
             if (failed) LabUnreadable()
             if (usuals == null) return@FoodSearchScreen

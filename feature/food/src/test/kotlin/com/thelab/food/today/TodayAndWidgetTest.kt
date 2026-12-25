@@ -18,6 +18,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -26,6 +27,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.navigation3.runtime.NavKey
+import com.thelab.core.Background
 import com.thelab.core.FeatureVisibility
 import com.thelab.core.LocalFeatureVisibility
 import com.thelab.core.Navigator
@@ -41,10 +43,12 @@ import com.thelab.core.data.SetType
 import com.thelab.core.data.TARGETS
 import com.thelab.core.data.Targets
 import com.thelab.core.data.Tracking
+import com.thelab.core.data.WEEKLY_TARGETS
 import com.thelab.core.data.WORKOUT
 import com.thelab.core.data.Workout
 import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.WorkoutSet
+import com.thelab.core.data.doItself
 import com.thelab.core.data.foodDays
 import com.thelab.core.ui.LabTheme
 import com.thelab.food.AddFood
@@ -53,9 +57,11 @@ import com.thelab.food.FoodHome
 import com.thelab.food.R
 import com.thelab.food.log.LocalNow
 import com.thelab.food.log.dayLog
+import com.thelab.food.targets.TargetsHome
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -123,6 +129,12 @@ class TodayAndWidgetTest {
     private fun waitFor(text: String) =
         compose.waitUntil(10_000) { compose.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty() }
 
+    private fun top(text: String) = bounds(text).top
+
+    private fun bottom(text: String) = bounds(text).bottom
+
+    private fun bounds(text: String) = compose.onNode(hasText(text), useUnmergedTree = true).getUnclippedBoundsInRoot()
+
     private fun pictures(suffix: String) {
         save(food(LUNCH), food(DINNER))
         val wide = widget(380, 200)
@@ -142,6 +154,10 @@ class TodayAndWidgetTest {
         assertTrue(smallest.words().contains("850"))
     }
 
+    /** Drawing that goes on after its test would fail the next one, because its app is gone by then. */
+    @After
+    fun stopDrawing() = Background.stop(app)
+
     @Test
     fun light() = pictures("light")
 
@@ -153,6 +169,17 @@ class TodayAndWidgetTest {
     fun largeText() {
         RuntimeEnvironment.setFontScale(1.5f)
         pictures("large-text")
+    }
+
+    /** As with a bigger display size, or half of a split screen. */
+    @Test
+    @Config(qualifiers = "w320dp-h952dp-port-xxhdpi")
+    fun aNarrowScreenPutsTheMacrosBelowTheRing() {
+        save(food(LUNCH), food(DINNER))
+        show { TodayCard() }
+        waitFor("850 kcal left")
+        compose.onNode(isRoot()).saveScreenshot("left-today-narrow")
+        assertTrue("below the ring", top("Protein") >= bottom("850 kcal left"))
     }
 
     /** The check from the build plan: today's numbers match the food log. */
@@ -172,6 +199,37 @@ class TodayAndWidgetTest {
             widget(380, 200).words(),
         )
         assertEquals(listOf(left[0], "kcal left", "Ate 1,650 of 2,500", "Protein", "${left[1]} g left"), widget(180, 200).words())
+    }
+
+    private fun updateTargets(on: LocalDate) {
+        save(food(LUNCH), food(DINNER), targets = TARGET)
+        runBlocking {
+            store.edit {
+                val higher = TARGET.copy(energyCal = 2_600_000, carbsMg = TARGET.carbsMg!! + 25_000)
+                doItself(WEEKLY_TARGETS, "Daily calories from 2,500 kcal to 2,600 kcal", "You burn about 2,400 kcal a day. Your pace needs about 200 kcal a day more than that.", on.atTime(0, 5).atZone(now.zone).toOffsetDateTime()) {
+                    addVersion(TARGETS, Targets(on, higher, null, null))
+                }
+            }
+        }
+    }
+
+    @Test
+    fun saysWhatTheWeeklyUpdateDidAndOpensThePageWithUndo() {
+        updateTargets(today.minusDays(1))
+        show { Column(Modifier.padding(16.dp), Arrangement.spacedBy(12.dp)) { TodayCard() } }
+        waitFor("950 kcal left")
+        waitFor("You burn about 2,400 kcal a day.")
+        compose.onNode(isRoot()).saveScreenshot("left-today-targets-updated")
+        compose.onNodeWithText("Your targets were updated").performClick()
+        assertEquals(listOf<NavKey>(TargetsHome), opened)
+    }
+
+    @Test
+    fun theNewsOfAnUpdateIsGoneAfterTwoDays() {
+        updateTargets(today.minusDays(2))
+        show { TodayCard() }
+        waitFor("950 kcal left")
+        compose.onNodeWithText("Your targets were updated").assertDoesNotExist()
     }
 
     @Test
@@ -195,6 +253,9 @@ class TodayAndWidgetTest {
         show { TodayCard() }
         waitFor("Up to 1,550 kcal left")
         waitFor("numbers missing")
+        compose.onNode(isRoot()).saveScreenshot("left-today-missing-numbers")
+        // Laid out as while loading, so the cards below stay where they are.
+        assertTrue("beside the ring", top("Protein") < bottom("Up to 1,550 kcal left"))
         assertEquals(listOf("≤ 1,550", "kcal left"), widget(180, 200).words().take(2))
         assertTrue("≤ 176.1 g left" in widget(380, 200).words())
     }

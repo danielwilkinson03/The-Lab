@@ -35,6 +35,19 @@ data class AddFood(val slot: Slot = Slot(), val opened: Long = 0) : NavKey {
 @Serializable
 data class LogFood(val foodId: String?, val slot: Slot = Slot(), val entryId: String? = null) : NavKey
 
+/**
+ * Meals and snacks that land on what is left today.
+ *
+ * @property opened tells one visit from another, as in [AddFood].
+ */
+@Serializable
+data class FinishDay(val opened: Long = 0) : NavKey {
+    companion object {
+        /** For opening it with [com.thelab.core.Navigator.openFresh]. */
+        fun now() = FinishDay(System.currentTimeMillis())
+    }
+}
+
 /** Changes or deletes one entry, or one food in the plan when [planned]. */
 @Serializable
 data class ChangeEntry(val entryId: String, val planned: Boolean = false) : NavKey

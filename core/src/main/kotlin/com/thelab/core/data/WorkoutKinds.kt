@@ -8,6 +8,7 @@ import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import java.time.DayOfWeek
+import java.time.LocalDate
 
 /*
  * What the app saves for lifting. docs/WORKOUTS.md explains how the pieces fit together, and docs/SAVED_DATA.md
@@ -25,8 +26,20 @@ val GYM = EntryKind("gym", Gym.serializer(), Gym::check)
 val PROGRAM = VersionedKind("program", Program.serializer(), Program::check)
 val ACTIVE_PROGRAM = VersionedKind("active_program", ActiveProgram.serializer(), ActiveProgram::check)
 
+/** How many sets a week the owner wants for each muscle. Save with [saveSetGoals]. */
+val SET_GOALS = VersionedKind("set_goals", SetGoals.serializer(), SetGoals::check)
+
+/** Workouts for one day, beside the program. [Reader.oneTimeWorkouts] gives those still to do. */
+val PLANNED_WORKOUT = EntryKind("planned_workout", PlannedWorkout.serializer(), PlannedWorkout::check)
+
 /** Holds its sets, so that a workout is always saved, changed and undone as a whole. */
 val WORKOUT = EntryKind("workout", Workout.serializer(), Workout::check)
+
+/** The lighter weeks the owner took or planned. Never two at the same time: see [planLighterWeek]. */
+val LIGHTER_WEEK = EntryKind("lighter_week", LighterWeek.serializer(), LighterWeek::check)
+
+/** Times the owner came back after a break. Save them with the functions in `EaseBack.kt`. */
+val EASE_BACK = EntryKind("ease_back", EaseBack.serializer(), EaseBack::check)
 
 @Serializable
 enum class Muscle {
@@ -112,12 +125,24 @@ data class ExerciseSettings(
     val suggest: Boolean = true,
     /** When to add weight, where the program doesn't have a rule of its own. */
     val progression: Progression? = null,
+    /** What the owner wants to lift once. */
+    val goal: LiftGoal? = null,
 ) {
     internal fun check() {
         require(note == null || note.isNotBlank()) { "an empty note is no note" }
         checkSeconds(restS)
         maxG?.let(::checkWeight)
         progression?.check()
+        goal?.check()
+    }
+}
+
+/** @property since the day it was set. Lifting the weight counts from then on, so that a goal can also be to get back to it. */
+@Serializable
+data class LiftGoal(@SerialName("weight_g") val weightG: Long, val since: Day) {
+    internal fun check() {
+        checkWeight(weightG)
+        checkDay(since)
     }
 }
 
@@ -160,6 +185,10 @@ data class Gym(
     /** Every weight on the rack, for one dumbbell. */
     @SerialName("dumbbells_g") val dumbbellsG: List<Long>,
     val machines: List<Machine>,
+    /** Kinds of equipment it doesn't have. Bars and dumbbells aren't in here: those are just not listed. */
+    val lacks: List<Equipment> = emptyList(),
+    /** Exercises that can't be done here although their kind of equipment is there, such as one machine that is missing. */
+    @SerialName("missing_exercises") val missingExercises: List<String> = emptyList(),
 ) {
     /** The first one that matches an exercise's [equipment] is its usual bar. */
     @Serializable
@@ -200,6 +229,7 @@ data class Gym(
             it.emptyG?.let(::checkLoad)
         }
         require(machines.distinctBy { it.exerciseId }.size == machines.size) { "an exercise has two machines" }
+        missingExercises.forEach(::checkId)
     }
 
     private fun checkLoad(grams: Long) = require(grams in 0..1_000_000) { "weight is out of range" }
@@ -281,14 +311,52 @@ data class PlannedExercise(
     val note: String? = null,
     /** When to add weight, or `null` for the rule in [ExerciseSettings]. */
     val progression: Progression? = null,
+    /** In a [PlannedWorkout]: the exercise of the program that this is a copy of. */
+    @SerialName("plan_id") val planId: String? = null,
 ) {
     internal fun check() {
         checkId(id)
+        planId?.let(::checkId)
         checkId(exerciseId)
         exercise.check()
         sets.forEach(PlannedSet::check)
         checkSeconds(restS)
         progression?.check()
+    }
+}
+
+/**
+ * One workout for one day, such as at a hotel, or a workout of the program that was moved. Doing it makes a normal
+ * [Workout] that remembers it as `planned_id`. That is how the app knows that this one was started, so nothing has to
+ * change here.
+ */
+@Serializable
+data class PlannedWorkout(
+    val day: Day,
+    val name: String,
+    /** The routine it takes the place of, so that the program goes on after it. Both are `null` for an extra workout. */
+    @SerialName("program_id") val programId: String?,
+    @SerialName("routine_id") val routineId: String?,
+    val exercises: List<PlannedExercise>,
+    /**
+     * The day the program had this routine on, which is free now. `null` when nothing makes room, also for a workout
+     * that was missed before it was moved: that day is over.
+     */
+    @SerialName("moved_from") val movedFrom: Day? = null,
+    /** The note of the routine it is a copy of. */
+    val note: String? = null,
+) {
+    internal fun check() {
+        checkDay(day)
+        checkName(name)
+        require((programId == null) == (routineId == null)) { "a routine belongs to a program" }
+        movedFrom?.let(::checkDay)
+        require(movedFrom == null || routineId != null) { "only a routine of a program can move" }
+        programId?.let(::checkId)
+        routineId?.let(::checkId)
+        require(exercises.isNotEmpty()) { "a workout needs an exercise" }
+        exercises.forEach(PlannedExercise::check)
+        checkDifferent(exercises.map { it.id })
     }
 }
 
@@ -342,6 +410,103 @@ data class ActiveProgram(
     }
 }
 
+/**
+ * Days on which workouts have half their sets, while the program stays as it is. Every workout on these days counts as
+ * a lighter one, so the next weights and the place in the program go on from the workout before.
+ */
+@Serializable
+data class LighterWeek(
+    /** The first day. */
+    val day: Day,
+    /** Seven days in all, or fewer when the owner ended it early. */
+    @SerialName("last_day") val lastDay: Day,
+) {
+    operator fun contains(other: LocalDate) = other in day..lastDay
+
+    internal fun check() {
+        checkDay(day)
+        checkDay(lastDay)
+        require(lastDay in day..day.plusDays(6)) { "a lighter week has one to seven days" }
+    }
+}
+
+/**
+ * How the owner came back after time off: with lighter weights that go up a step each time a lift is done, until it is
+ * back at its usual weight.
+ */
+@Serializable
+data class EaseBack(
+    /** The first day back. */
+    val day: Day,
+    /** No lift is held back after this day. */
+    @SerialName("last_day") val lastDay: Day,
+    /** The day of the last workout before the break. */
+    @SerialName("off_since") val offSince: Day,
+    /** How many steps of 5% below the usual weight each lift starts. 0 when the owner chose the usual weights right away. */
+    val steps: Int,
+) {
+    operator fun contains(other: LocalDate) = steps > 0 && other in day..lastDay
+
+    internal fun check() {
+        checkDay(day)
+        checkDay(lastDay)
+        checkDay(offSince)
+        require(offSince < day && lastDay >= day) { "the days are out of order" }
+        require(steps in 0..10) { "steps is out of range" }
+    }
+}
+
+/** Everything the owner wants from [effectiveFrom] on. A muscle that isn't in [goals] has no goal. */
+@Serializable
+data class SetGoals(
+    @SerialName("effective_from") val effectiveFrom: Day,
+    val goals: List<SetGoal>,
+    /** For a program without fixed days, which doesn't say itself. `null` counts each of its workouts once a week. */
+    @SerialName("workouts_a_week") val workoutsAWeek: Int? = null,
+    /** What the app changed about the number of sets, beside the program. The program itself stays as the owner wrote it. */
+    @SerialName("extra_sets") val extraSets: List<ExtraSets> = emptyList(),
+) {
+    internal fun check() {
+        checkDay(effectiveFrom)
+        goals.forEach(SetGoal::check)
+        extraSets.forEach(ExtraSets::check)
+        require(extraSets.distinctBy { it.planId }.size == extraSets.size) { "an exercise has extra sets twice" }
+        require(goals.distinctBy { it.muscles.toSet() }.size == goals.size) { "a muscle has two goals" }
+        require(workoutsAWeek == null || workoutsAWeek in 1..14) { "number of workouts is out of range" }
+    }
+}
+
+/** Working [sets] a week for these [muscles] together: one, or all of a larger area such as the back. */
+@Serializable
+data class SetGoal(val muscles: List<Muscle>, val sets: Int) {
+    internal fun check() {
+        require(muscles.isNotEmpty() && muscles.distinct() == muscles) { "a goal needs a muscle, and each only once" }
+        require(sets in 1..100) { "number of sets is out of range" }
+    }
+}
+
+/**
+ * Working sets a week that one [PlannedExercise] gets beside what the program says.
+ *
+ * @property sets how many more, or fewer when negative.
+ * @property plannedSets how many working sets the program had for it in one workout. Once that number or the exercise
+ * is changed in the program, this no longer counts: what the owner writes goes first.
+ */
+@Serializable
+data class ExtraSets(
+    @SerialName("plan_id") val planId: String,
+    @SerialName("exercise_id") val exerciseId: String,
+    val sets: Int,
+    @SerialName("planned_sets") val plannedSets: Int,
+) {
+    internal fun check() {
+        checkId(planId)
+        checkId(exerciseId)
+        require(sets != 0 && sets in -100..100) { "number of extra sets is out of range" }
+        require(plannedSets in 1..100) { "number of sets is out of range" }
+    }
+}
+
 /** A workout from its first moment on: it is saved when it starts, and again after every tap. */
 @Serializable
 data class Workout(
@@ -357,13 +522,17 @@ data class Workout(
     @SerialName("gym_id") val gymId: String?,
     val note: String?,
     val exercises: List<WorkoutExercise>,
+    /** The owner didn't feel up to all of it, so it was made easier. It says nothing about how strong they are: see [withoutEasier]. */
+    val easier: Boolean = false,
+    /** The [PlannedWorkout] it was started from. */
+    @SerialName("planned_id") val plannedId: String? = null,
 ) {
     internal fun check() {
         checkDay(day)
         checkMoment(at)
         endedAt?.let(::checkMoment)
         checkName(name)
-        listOfNotNull(programId, routineId, gymId).forEach(::checkId)
+        listOfNotNull(programId, routineId, gymId, plannedId).forEach(::checkId)
         exercises.forEach(WorkoutExercise::check)
         checkDifferent(exercises.map { it.id } + exercises.flatMap { exercise -> exercise.sets.map { it.id } })
     }

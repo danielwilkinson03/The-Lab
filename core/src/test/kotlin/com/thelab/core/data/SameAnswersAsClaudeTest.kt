@@ -233,27 +233,31 @@ class SameAnswersAsClaudeTest {
         assertEquals(answer.at("next_up").objects().map { it.text("id") }, read { routinesFor(today) }.map { it.id })
         val fixed = answers.at("get_programs_fixed", "program").jsonObject
         val program = read { programs(today) }.single { it.data.programId == fixed.text("program_id") }.data
-        assertEquals(fixed.getValue("week_now").jsonPrimitive.int, program.weekOn(today, read { preferences() }.weekStartsOn))
+        assertEquals(fixed.getValue("week_now").jsonPrimitive.int, program.weekOn(today, read { preferences() }.weekStartsOn, read { standstill() }))
     }
 
-    /** The owner's notes are left out of what is sent, and nothing else is. */
+    /** The owner's notes and [phoneOnly] are left out of what is sent, and nothing else is. */
     @Test
     fun savedWorkoutsHaveTheFieldsTheRelayExpectsAndNotes() {
         // An exercise and its settings have the same id.
         val sent = fixture("workouts.json").jsonObject.getValue("sent").objects().associateBy { it.text("kind") to it.text("id") }
         val saved = madeUpData(withWorkouts = true).records.filter { it.kind to it.id in sent }
         assertEquals(sent.size, saved.size)
-        for (record in saved) assertEquals(record.id, sent.getValue(record.kind to record.id).at("data").fields(), kindOf(record).savedAgain(record.json!!).withoutNotes().fields())
+        for (record in saved) {
+            val fields = JsonObject(kindOf(record).savedAgain(record.json!!) - phoneOnly[record.kind].orEmpty())
+            assertEquals(record.id, sent.getValue(record.kind to record.id).at("data").fields(), fields.withoutNotes().fields())
+        }
     }
 
     private fun JsonElement.withoutNotes(): JsonElement = when (this) {
-        is JsonObject -> JsonObject((this - "note").mapValues { it.value.withoutNotes() })
+        // An exercise of a planned workout also knows which one of the program it is a copy of. Only the app needs that.
+        is JsonObject -> JsonObject((this - "note" - (if ("progression" in this) setOf("plan_id") else emptySet())).mapValues { it.value.withoutNotes() })
         is JsonArray -> JsonArray(map { it.withoutNotes() })
         else -> this
     }
 
     /** Saved for the app itself. A sync must leave these out. */
-    private val phoneOnly = mapOf("food_entry" to setOf("food_id"))
+    private val phoneOnly = mapOf("food_entry" to setOf("food_id"), "exercise_settings" to setOf("goal"), "gym" to setOf("lacks", "missing_exercises"))
 
     /** The relay refuses a record with a missing or extra field, so what is saved must have the fields it knows. */
     @Test

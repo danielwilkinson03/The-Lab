@@ -42,18 +42,20 @@ Read tools, all marked read-only. Each result says when the phone last synced, a
 | `get_workouts` | Finished workouts for a date range, planned and done sets, and one that is going on |
 | `get_exercise_history` | One exercise over time, with records and estimated max |
 | `get_weekly_sets` | Working sets per muscle, by week |
-| `get_programs` | Programs with their routines, sets and next-weight rules, maxes, gym equipment |
+| `get_programs` | Workouts planned for one day, and programs with their routines, sets and next-weight rules, maxes, gym equipment |
 | `find_exercises` | The app's exercise list and the owner's own, by name, muscle or equipment |
-| `get_habits` | Schedules, check-offs, strength scores |
+| `get_habits` | Schedules, check-offs, daily amounts, strength scores |
 | `list_proposals` | Earlier proposals and whether they were approved, so Claude learns what gets turned down |
 
 One write tool, `propose_change`:
-- Kinds: new targets, a new food entry, a new recipe, a new or changed habit, and a new or changed program. Meal plans come when the app has them.
-- A program is sent whole, but Claude can write `keep` for a routine or exercise that stays as it is, so it can't change one by accident.
+- Kinds: new targets, a bulk, cut or maintain phase with its targets, a new food entry, a new recipe, a new or changed habit, a new or changed program, one workout for one day, which program to follow, and what is set for an exercise (max, rest, suggested weights and their rule). Meal plans come when the app has them.
+- A program is sent whole, but Claude can write `keep` for a routine or exercise that stays as it is, so it can't change one by accident. A kept routine can move to other days. A program or workout can bring an exercise that isn't in the list yet.
+- A workout for one day, such as at a hotel, can take the place of a routine, so that the program goes on after it. The program itself stays the same.
+- Claude can't suggest changes to gyms, to exercises that exist, or to anything logged.
 - Each carries the exact change, a short reason, and the version it was based on.
 - The Lab checks it, shows before and after, and waits for Approve or Reject. If the item changed since, it says so and does not apply it.
 - An approved change to targets, routines, meal plans or habits starts from today. Past days and past workouts keep their old values.
-- A new food entry adds to the log after approval. It cannot edit or delete an entry. It carries the date and time the food was eaten, shown before approval, so a meal approved the next morning lands on the right day. This also covers logging from a photo or a spoken description: the owner sends it to Claude, and Claude proposes the entry.
+- A new food entry adds to the log after approval. It cannot edit or delete an entry. It carries the date and time the food was eaten, shown before approval, so a meal approved the next morning lands on the right day. This also covers logging from a photo or a spoken description: the owner sends it to Claude, and Claude proposes the entry, marked as an estimate. The app labels it that way from then on. "Photo" on the Add food page shares a photo with what is left of the day, through Android's share sheet. The photo goes to the chat, and never to the relay.
 - A recipe comes from a link, a photo of a page or a pasted list that the owner gives Claude. Claude reads it in the chat; the relay gets only the finished ingredients. Their numbers are marked as Claude's in the app. The relay refuses an ingredient with more protein, carbs and fat than it weighs. Claude can't see, change or delete the recipes that are already there.
 - Each proposal has a permanent ID, and the app saves the change and the approval together, so a retry or a crash can't log a meal twice.
 - Proposals expire after 14 days, and at most 20 can wait at once. Asking twice for the same change gives back the first proposal.
@@ -61,8 +63,10 @@ One write tool, `propose_change`:
 All of these are built. A tool answers only while its kind of data is switched on.
 
 ## Inside the app
-- An **Ask Claude** button (built, `AskClaude.kt` in `core/`) on the Food, Targets, Weight, Habits, Weekly review, workout, records and weekly sets screens shows a short text summary of that screen, then opens Android's share sheet with it. It needs no relay. The owner sees the whole text before sharing it, and nothing is sent without that tap. Food names get the same cleaning as on the relay. One switch in Settings hides the button everywhere. New main screens get the button too.
-- A **Claude's suggestions** inbox (built), with a count on the Today screen while something waits.
+- An **Ask Claude** button (built, `AskClaude.kt` in `core/`) on the Food, Targets, Weight, Habits, Weekly review, What works for me, workout, records, weekly sets and lighter week screens shows a short text summary of that screen, then opens Android's share sheet with it. It needs no relay. The owner sees the whole text before sharing it, and nothing is sent without that tap. Food names get the same cleaning as on the relay. One switch in Settings hides the button everywhere. New main screens get the button too.
+- A **Claude's suggestions** inbox (built), with a count on the Today screen while something waits. The app looks for new suggestions each time it comes to the front, so coming back from a chat with Claude is enough to see them.
+- **Build with Claude** buttons (built, `BuildWithClaudeButton`) where a program or a workout is made. They share a request the same way as Ask Claude, with the followed program and without the owner's notes. The same switch hides them.
+- **Review with Claude** (built, `askForCoaching`) on the weekly review and on the notification that a week is ready. It shares the week's numbers with a request to go through them like a coach, after showing all of it. Without the relay, Claude writes its advice in the chat. With it, Claude also reads the weeks before and can propose changes to targets, programs and habits. How it should coach is in `INSTRUCTIONS` in `relay/src/tools.ts`. There is no new tool and no new data.
 - A **Claude connection** screen: on/off for each kind of data, last sync time, and **Disconnect and delete the copy**. Switching a kind off deletes its rows from the relay and blocks its tools.
 
 ## Security

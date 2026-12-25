@@ -111,6 +111,79 @@ class TargetingTest {
         assertEquals(LEAST_CAL, update.new.everyDay.energyCal)
     }
 
+    private fun check(day: LocalDate) = read { checkTargets(day, WeekStart.SUNDAY) }
+
+    private fun apply(update: TargetCheck.Update, day: LocalDate) = runBlocking {
+        store.edit { doItself(WEEKLY_TARGETS, "New", "Because", day.atTime(6, 0).atOffset(ZoneOffset.UTC)) { addVersion(TARGETS, update.new) } }
+    }
+
+    @Test
+    fun appliesByItselfUnlessTheOwnerWantsToBeAsked() {
+        fourSteadyWeeks()
+        val update = check(today) as TargetCheck.Update
+        assertNull(update.waits)
+        runBlocking { store.edit { setMode(WEEKLY_TARGETS, AutoMode.ASK) } }
+        assertEquals(update.copy(waits = TargetCheck.Waits.CHOSEN), check(today))
+        assertFalse(apply(update, today))
+        runBlocking { store.edit { setMode(WEEKLY_TARGETS, AutoMode.OFF) } }
+        assertEquals(TargetCheck.Off, check(today))
+        assertEquals(listOf(old), read { all(TARGETS) }.map { it.data })
+    }
+
+    @Test
+    fun aBigChangeNeedsAYes() {
+        fourSteadyWeeks()
+        for ((kcal, waits) in listOf(3_650L to null, 3_660L to TargetCheck.Waits.BIG, 2_650L to null, 2_640L to TargetCheck.Waits.BIG)) {
+            runBlocking { store.edit { addVersion(TARGETS, old.copy(everyDay = nutrientsFor(kcal * 1000, 160, 80))) } }
+            assertEquals("$kcal to 3150", waits, (check(today) as TargetCheck.Update).waits)
+        }
+    }
+
+    @Test
+    fun whatTheOwnerUndidIsNotDoneAgainWithoutAYes() {
+        fourSteadyWeeks()
+        val saturday = today.plusDays(6)
+        assertTrue(apply(check(today) as TargetCheck.Update, today))
+        val done = read { updatedByItself(saturday, WeekStart.SUNDAY) }!!
+        assertTrue(runBlocking { store.edit { undoAutomatic(done.id, saturday.atTime(20, 0).atOffset(ZoneOffset.UTC)) } })
+        assertNull(read { updatedByItself(saturday, WeekStart.SUNDAY) })
+        assertEquals(TargetCheck.Later(today.plusWeeks(1)), check(saturday))
+        // The next morning is a new week.
+        runBlocking {
+            store.edit {
+                for (day in today.daysThrough(saturday)) {
+                    add(WEIGH_IN, WeighIn(day, day.atTime(7, 0).atOffset(ZoneOffset.UTC), 80_000))
+                    add(FOOD_ENTRY, oats("$day").copy(energyCal = 2_900_000))
+                }
+            }
+        }
+        val again = check(today.plusWeeks(1)) as TargetCheck.Update
+        assertEquals(TargetCheck.Waits.UNDONE, again.waits)
+        // Other targets are a fresh start.
+        runBlocking { store.edit { addVersion(TARGETS, old.copy(effectiveFrom = saturday, everyDay = nutrientsFor(2_800_000, 160, 80))) } }
+        assertNull((check(today.plusWeeks(1)) as TargetCheck.Update).waits)
+    }
+
+    @Test
+    fun targetsThatFitOnTheFirstDayOfTheWeekStayAllWeek() {
+        fourSteadyWeeks()
+        runBlocking { store.edit { addVersion(TARGETS, old.copy(everyDay = nutrientsFor(3_120_000, 160, 80))) } }
+        assertTrue(check(today) is TargetCheck.OnTrack)
+        val wednesday = today.plusDays(3)
+        runBlocking {
+            store.edit {
+                // Much more food at the same weight, so more is burned.
+                for (day in today.daysThrough(wednesday.minusDays(1))) {
+                    add(WEIGH_IN, WeighIn(day, day.atTime(7, 0).atOffset(ZoneOffset.UTC), 80_000))
+                    add(FOOD_ENTRY, oats("$day").copy(energyCal = 5_000_000))
+                }
+            }
+        }
+        assertTrue(check(wednesday) is TargetCheck.OnTrack)
+        runBlocking { store.edit { setMode(WEEKLY_TARGETS, AutoMode.ASK) } }
+        assertTrue("asking goes by today", check(wednesday) is TargetCheck.Update)
+    }
+
     @Test
     fun switchingPhaseKeepsPastGoalsAndTargets() = runBlocking {
         fourSteadyWeeks()

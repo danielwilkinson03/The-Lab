@@ -1,7 +1,7 @@
 package com.thelab.food.library
 
-import android.annotation.SuppressLint
 import android.content.Context
+import com.thelab.core.OnePerApp
 import com.thelab.core.data.CUSTOM_FOOD
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.RECIPE
@@ -126,19 +126,13 @@ class FoodLibrary internal constructor(context: Context) {
     internal class Matches(val foods: List<Food>, val exact: Boolean = true)
 
     companion object {
-        @SuppressLint("StaticFieldLeak") // Only ever holds the app itself.
-        private var current: Pair<Context, FoodLibrary>? = null
+        private val one = OnePerApp { FoodLibrary(it) }
 
         /** False while there is too little to search for, such as one letter. */
         internal fun isLongEnough(query: String) = searchWords(query).any { it.length > 1 }
 
         /** The app's one library. */
-        @Synchronized
-        fun of(context: Context): FoodLibrary {
-            val app = context.applicationContext
-            current?.let { (owner, library) -> if (owner === app) return library }
-            return FoodLibrary(app).also { current = app to it }
-        }
+        fun of(context: Context): FoodLibrary = one.of(context)
     }
 }
 

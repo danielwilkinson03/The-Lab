@@ -2,6 +2,7 @@ package com.thelab.app
 
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.pm.ShortcutManager
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
@@ -30,6 +31,7 @@ import com.thelab.core.data.LabStore
 import com.thelab.core.data.Nutrients
 import com.thelab.core.data.PROPOSAL
 import com.thelab.core.data.Proposal
+import com.thelab.core.data.WORKOUT
 import com.thelab.core.data.saveHabit
 import com.thelab.core.link
 import com.thelab.core.openAppAt
@@ -183,6 +185,70 @@ class AppTest {
         assertNull("the list of recent apps repeats an old link", tap.addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY).link)
     }
 
+    private val shortcuts get() = app.activity.getSystemService(ShortcutManager::class.java)
+    private fun offered() = shortcuts.dynamicShortcuts.sortedBy { it.rank }.map { "${it.shortLabel}" }
+    private fun waitForOffered(vararg labels: String) = app.waitUntil(10_000) { offered() == labels.toList() }
+
+    private fun useShortcut(label: String) {
+        waitForOffered("Scan food", "Weigh in", "Start workout")
+        val tap = shortcuts.dynamicShortcuts.single { "${it.shortLabel}" == label }.intent!!
+        assertEquals(MainActivity::class.java.name, tap.component?.className)
+        app.activityRule.scenario.onActivity { InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(it, tap) }
+    }
+
+    @Test
+    fun holdingTheIconOffersWhatTheAppShows() {
+        waitForOffered("Scan food", "Weigh in", "Start workout")
+        openSettings()
+        fun flip(label: String) = app.onNode(hasText(label) and isToggleable()).performScrollTo().performClick()
+        app.onNode(hasText("Shortcuts on the app's icon")).performScrollTo()
+        app.onNode(isRoot()).saveScreenshot("settings-shortcuts")
+        app.onNodeWithText("Add the Scan button").performScrollTo()
+        app.onNode(isRoot()).saveScreenshot("settings-scan-button")
+        flip("Barcode scanner")
+        waitForOffered("Weigh in", "Start workout")
+        app.onNodeWithText("Add the Scan button").assertDoesNotExist()
+        flip("Weight")
+        waitForOffered("Start workout")
+        flip("Shortcuts on the app's icon")
+        waitForOffered()
+        flip("Shortcuts on the app's icon")
+        flip("Weight")
+        flip("Barcode scanner")
+        waitForOffered("Scan food", "Weigh in", "Start workout")
+    }
+
+    @Test
+    fun aShortcutOpensTheScannerOnTopOfTheFoodLog() {
+        useShortcut("Scan food")
+        waitFor("Scan barcode")
+        app.runOnUiThread { app.activity.onBackPressedDispatcher.onBackPressed() }
+        assertOnScreen("Food")
+    }
+
+    @Test
+    fun aShortcutOpensTheNumberPadForTodaysWeight() {
+        useShortcut("Weigh in")
+        waitFor("Log weight")
+        app.runOnUiThread { app.activity.onBackPressedDispatcher.onBackPressed() }
+        assertOnScreen("Weight")
+    }
+
+    /** Using it again must go on with the same workout, not start a second one. */
+    @Test
+    fun aShortcutStartsOneWorkout() {
+        val store = LabStore.of(app.activity)
+        fun workouts() = runBlocking { store.read { all(WORKOUT) } }
+        repeat(2) {
+            tapTab("Today")
+            useShortcut("Start workout")
+            waitFor("Add exercise")
+            assertEquals(1, workouts().size)
+        }
+        app.runOnUiThread { app.activity.onBackPressedDispatcher.onBackPressed() }
+        assertOnScreen("Workouts")
+    }
+
     @Test
     fun doubleTappingTheGearOpensSettingsOnce() {
         val gear = app.onNodeWithContentDescription("Settings").fetchSemanticsNode()
@@ -228,10 +294,12 @@ class AppTest {
     fun savingAHabitClosesTheFormOnScreen() {
         val habit = Habit(LocalDate.now(), "habit-0001", "Stretch", DayOfWeek.entries.toList(), null)
         runBlocking { LabStore.of(app.activity).edit { saveHabit(habit) } }
+        // In the evening, Today suggests the habit at the top too. That card has buttons, and can't be tapped itself.
+        val row = hasText("Stretch") and hasClickAction()
         for (tab in listOf("Today", "Habits")) {
             tapTab(tab)
-            waitFor("Stretch")
-            app.onNodeWithText("Stretch").performScrollTo().performClick()
+            app.waitUntil(5_000) { app.onAllNodes(row).fetchSemanticsNodes().isNotEmpty() }
+            app.onNode(row).performScrollTo().performClick()
             waitFor("Change habit")
             app.onNodeWithText("Change habit").performScrollTo().performClick()
             waitFor("Who ticks it")

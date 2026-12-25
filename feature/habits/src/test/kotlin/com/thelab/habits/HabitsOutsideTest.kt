@@ -27,16 +27,24 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.thelab.core.FeatureVisibility
+import com.thelab.core.data.AutoMode
 import com.thelab.core.data.AutoTick
 import com.thelab.core.data.Editor
 import com.thelab.core.data.HABIT_CHECK
+import com.thelab.core.data.HABIT_COUNT
 import com.thelab.core.data.Habit
+import com.thelab.core.data.HabitGoal
 import com.thelab.core.data.LabStore
+import com.thelab.core.data.REMINDER_TIMES
 import com.thelab.core.data.WEIGH_IN
 import com.thelab.core.data.WeighIn
+import com.thelab.core.data.automaticChanges
+import com.thelab.core.data.habitReminders
 import com.thelab.core.data.saveHabit
+import com.thelab.core.data.setHabitAmount
 import com.thelab.core.data.setHabitDone
 import com.thelab.core.data.setHabitReminder
+import com.thelab.core.data.setMode
 import com.thelab.core.ui.LabTheme
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
@@ -57,6 +65,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.ZonedDateTime
 
 /** Reminders and the widget on made-up habits at a made-up time. No screen of the app is open in any of these. */
@@ -189,6 +198,63 @@ class HabitsOutsideTest {
         assertEquals(listOf(stretch.habitId to today), checks())
     }
 
+    private val water = habit("Water").copy(goal = HabitGoal(8, "glasses"))
+    private fun counts() = runBlocking { store.read { all(HABIT_COUNT) } }.map { it.data.day to it.data.amount }
+    private fun Notification.says() = extras.getCharSequence(Notification.EXTRA_TEXT).toString()
+
+    @Test
+    fun aReminderAddsAndFollowsTheAmountUntilItIsReached() {
+        edit { remind(water, "20:00"); setHabitAmount(water.habitId, today, 6) }
+        update(at("19:00"))
+        update(at("20:00"))
+        val first = shown().getValue(water.habitId)
+        assertEquals("Not done yet · 6 of 8 glasses", first.says())
+        val add = first.actions.single()
+        assertEquals("Add 1", add.title)
+        send(shadowOf(add.actionIntent).savedIntent, at("20:01"))
+        val second = shown().getValue(water.habitId)
+        assertEquals("Not done yet · 7 of 8 glasses", second.says())
+        assertTrue("without a second sound", second.flags and Notification.FLAG_ONLY_ALERT_ONCE != 0)
+        assertEquals(0, first.flags and Notification.FLAG_ONLY_ALERT_ONCE)
+        send(shadowOf(add.actionIntent).savedIntent, at("20:02"))
+        assertTrue("it leaves once the amount is reached", shown().isEmpty())
+        assertEquals(listOf(today to 8), counts())
+    }
+
+    @Test
+    fun aSwipedReminderDoesNotComeBackWhenMoreIsCounted() {
+        edit { remind(water, "20:00") }
+        update(at("19:00"))
+        update(at("20:00"))
+        notifications.cancelAll()
+        edit { setHabitAmount(water.habitId, today, 3) }
+        update(at("20:05"))
+        assertTrue(shown().isEmpty())
+    }
+
+    @Test
+    fun aButtonFromBeforeTheHabitWasChangedDoesNothing() {
+        edit { saveHabit(water) }
+        send(HabitReceiver.tickIntent(water.habitId, today, true).setAction(HabitReceiver.TICK), at("12:00"))
+        assertTrue(checks().isEmpty())
+        edit { saveHabit(stretch) }
+        send(HabitReceiver.addIntent(stretch.habitId, today, 1).setAction(HabitReceiver.TICK), at("12:00"))
+        assertTrue(counts().isEmpty())
+    }
+
+    @Test
+    fun eachTapOnTheWidgetAdds() {
+        edit { saveHabit(water.copy(goal = HabitGoal(10, "minutes", 5))) }
+        assertEquals(listOf("Water, 0 of 10 minutes, not done yet"), widget().said())
+        for (n in 1..3) {
+            tapFirstRow() // Reaches the receiver by itself here, and sending it again would count twice, as a second tap should.
+            val deadline = System.nanoTime() + 10_000_000_000
+            while (counts() != listOf(today to 5 * n)) assertTrue("tap $n: ${counts()}", System.nanoTime() < deadline).also { Thread.sleep(20) }
+        }
+        assertEquals(listOf("Water, 15 of 10 minutes, done"), widget().said())
+        assertEquals("1 of 1 done", widget().text(R.id.done))
+    }
+
     /** A late evening's habit must not land on the next day. */
     @Test
     fun aTapAfterMidnightCountsForTheDayOfTheReminder() {
@@ -260,6 +326,72 @@ class HabitsOutsideTest {
         SQLiteDatabase.openDatabase(app.getDatabasePath("the-lab.db").path, null, SQLiteDatabase.OPEN_READWRITE).use { it.execSQL("ALTER TABLE away RENAME TO records") }
         update(at("08:30"))
         assertEquals(listOf("Stretch"), titles())
+    }
+
+    private val mornings = List(6) { "07:00" }
+    private fun reminderTime() = runBlocking { store.read { habitReminders() } }[stretch.habitId]
+    private fun choose(mode: AutoMode) = edit { setMode(REMINDER_TIMES, mode) }
+
+    private fun usedAt(times: List<String>, reminder: String = "21:00") {
+        edit { saveHabit(stretch) }
+        runBlocking { app.usedAt(stretch.habitId, reminder, times, today) }
+    }
+
+    @Test
+    fun aReminderOnlyMovesByItselfWhenAllowed() {
+        usedAt(mornings)
+        for (mode in listOf(null, AutoMode.ASK, AutoMode.OFF)) {
+            mode?.let(::choose)
+            update(at("05:00"))
+            assertEquals(LocalTime.of(21, 0), reminderTime())
+        }
+        choose(AutoMode.DO_IT)
+        update(at("05:00"))
+        assertEquals(LocalTime.of(7, 0), reminderTime())
+        assertEquals("the alarm follows at once", at("07:00").toInstant().toEpochMilli(), nextReminder()!!.triggerAtMs)
+        val change = runBlocking { store.read { automaticChanges(today, 5) } }.single()
+        assertEquals("Stretch reminder from 9:00 PM to 7:00 AM", change.data.title)
+        assertEquals("You usually do it around 7:00 AM: 6 of the last 6 times.", change.data.why)
+        assertTrue(change.canUndo)
+        val rev = runBlocking { store.read { rev } }
+        update(at("05:01"))
+        assertEquals("and that was all", rev, runBlocking { store.read { rev } })
+        update(at("07:00"))
+        assertEquals(listOf("Stretch"), titles())
+    }
+
+    @Test
+    fun movingAReminderNeverCostsTodaysOne() {
+        usedAt(mornings)
+        choose(AutoMode.DO_IT)
+        update(at("12:00"))
+        assertEquals("7:00 is over, so it waits", LocalTime.of(21, 0), reminderTime())
+        update(at("21:00"))
+        assertEquals("today's still came", listOf("Stretch"), titles())
+        assertEquals("then it moved", LocalTime.of(7, 0), reminderTime())
+        update(at("21:01"))
+        assertEquals("and what is on screen stays", listOf("Stretch"), titles())
+        assertEquals(at("07:00", today.plusDays(1)).toInstant().toEpochMilli(), nextReminder()!!.triggerAtMs)
+    }
+
+    @Test
+    fun aTripToAnotherTimeZoneDoesNotMoveReminders() {
+        usedAt(List(6) { "21:00" })
+        choose(AutoMode.DO_IT)
+        update(at("05:00"))
+        for (hour in listOf(5, 6)) {
+            update(at("0$hour:30", zone = ZoneOffset.ofHours(at("05:00").offset.totalSeconds / 3600 - 6)))
+            assertEquals(LocalTime.of(21, 0), reminderTime())
+        }
+    }
+
+    @Test
+    fun hiddenRemindersStayWhereTheyAre() {
+        usedAt(mornings)
+        choose(AutoMode.DO_IT)
+        FeatureVisibility.load(app).setShown(HabitsFeature.REMINDERS.id, false)
+        update(at("05:00"))
+        assertEquals(LocalTime.of(21, 0), reminderTime())
     }
 
     /** Draws the widget the way a Home Screen would. */
@@ -364,14 +496,15 @@ class HabitsOutsideTest {
     private fun pictures(suffix: String) {
         val empty = widget(width = 280, height = 110)
         fill()
-        val wide = widget(height = 200)
+        edit { saveHabit(water); setHabitAmount(water.habitId, today, 5) }
+        val wide = widget(height = 280)
         val tall = widget(width = 180, height = 300)
         val preview = View.inflate(ContextThemeWrapper(app, android.R.style.Theme_DeviceDefault_DayNight), R.layout.habit_widget_preview, null) as ViewGroup
         compose.setContent {
             LabTheme {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     Column(Modifier.padding(16.dp), Arrangement.spacedBy(12.dp)) {
-                        AndroidView({ wide }, Modifier.size(380.dp, 200.dp))
+                        AndroidView({ wide }, Modifier.size(380.dp, 280.dp))
                         AndroidView({ tall }, Modifier.size(180.dp, 300.dp))
                         AndroidView({ empty }, Modifier.size(280.dp, 110.dp))
                         AndroidView({ preview }, Modifier.size(380.dp, 160.dp))

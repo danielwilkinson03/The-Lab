@@ -16,9 +16,11 @@ fun Editor.saveProgram(program: Program, today: LocalDate) {
     if (latest != tidy.copy(effectiveFrom = latest?.effectiveFrom ?: from)) addVersion(PROGRAM, tidy.copy(effectiveFrom = from))
 }
 
-/** Makes [programId] the program the owner follows, or none when it is `null`. */
+/** Makes [programId] the program the owner follows, or none when it is `null`. A switch planned with a later phase stays planned. */
 fun Editor.follow(programId: String?, today: LocalDate) {
-    val latest = all(ACTIVE_PROGRAM).lastOrNull()?.data
+    val planned = all(GOAL).map { it.data.effectiveFrom }.filter { it > today }.toSet()
+    // One from after today that no phase planned is there because the owner flew to an earlier time zone.
+    val latest = all(ACTIVE_PROGRAM).lastOrNull { it.data.effectiveFrom !in planned }?.data
     if (latest?.programId == programId) return
     addVersion(ACTIVE_PROGRAM, ActiveProgram(maxOf(today, latest?.effectiveFrom ?: today), programId))
 }

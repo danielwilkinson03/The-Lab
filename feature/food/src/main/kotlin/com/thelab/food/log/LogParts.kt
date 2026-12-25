@@ -66,7 +66,7 @@ fun EntryRow(entry: FoodEntry, onClick: () -> Unit, modifier: Modifier = Modifie
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(entry.name, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            listOfNotNull(entry.brand, entry.amountText).joinToString(" · ").ifEmpty { null }?.let { LabHint(it) }
+            listOfNotNull(entry.brand, entry.amountText, "Estimate".takeIf { entry.isClaudesEstimate }).joinToString(" · ").ifEmpty { null }?.let { LabHint(it) }
             LabHint("${entry.nutrients.kcalText()}  ·  ${entry.nutrients.macroText()}")
         }
         end()
@@ -81,7 +81,7 @@ fun AddButton(name: String, done: Boolean, onClick: () -> Unit) {
 
 @Composable
 fun IconAction(@DrawableRes icon: Int, description: String, onClick: () -> Unit) {
-    FilledTonalIconButton(onClick = onClick) { Icon(painterResource(icon), contentDescription = description) }
+    FilledTonalIconButton(onClick = onClick, shape = MaterialTheme.shapes.small) { Icon(painterResource(icon), contentDescription = description) }
 }
 
 /** What was logged with one tap on a page, to show a tick and allow taking it back. */
@@ -174,7 +174,7 @@ fun SlotPicker(slot: Slot, plans: Boolean = slot.isPlan(), isSaved: Boolean = fa
 private fun Choice(label: String, chosen: String, options: List<Pair<String, () -> Unit>>) {
     var open by remember { mutableStateOf(false) }
     Box {
-        FilledTonalButton(onClick = { open = true }, modifier = Modifier.semantics { contentDescription = "$label: $chosen" }) { Text(chosen) }
+        FilledTonalButton(onClick = { open = true }, modifier = Modifier.semantics { contentDescription = "$label: $chosen" }, shape = MaterialTheme.shapes.small) { Text(chosen) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             options.forEach { (name, choose) ->
                 DropdownMenuItem(

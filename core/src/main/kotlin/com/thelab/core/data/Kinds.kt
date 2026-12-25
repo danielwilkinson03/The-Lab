@@ -28,6 +28,9 @@ val WEIGH_IN = EntryKind("weigh_in", WeighIn.serializer(), WeighIn::check)
 val WEIGHT_TREND_DAY = DayKind("weight_trend_day", WeightTrendDay.serializer(), WeightTrendDay::check)
 val GOAL = VersionedKind("goal", Goal.serializer(), Goal::check)
 val TARGETS = VersionedKind("targets", Targets.serializer(), Targets::check)
+
+/** What a day has more or less than its targets, to save for a big day. Kept apart, so that no target is edited. */
+val TARGET_SHIFT = DayKind("target_shift", TargetShift.serializer(), TargetShift::check)
 val PREFERENCES = SingleKind("preferences", Preferences.serializer())
 val PROPOSAL = EntryKind("proposal", Proposal.serializer(), Proposal::check)
 val CUSTOM_FOOD = EntryKind("custom_food", CustomFood.serializer(), CustomFood::check)
@@ -36,8 +39,8 @@ val RECIPE = EntryKind("recipe", Recipe.serializer(), Recipe::check)
 /** Saved under "menu-" and the restaurant's own short name, so that a newer menu takes the place of the old one. */
 val RESTAURANT_MENU = KeyedKind("restaurant_menu", RestaurantMenu.serializer(), RestaurantMenu::check)
 
-/** Worked out by the app. They are backed up, but not counted when telling the owner how much was logged. */
-internal val ESTIMATES = setOf(WEIGHT_TREND_DAY.name, EXPENDITURE_DAY.name)
+/** Written by the app itself. They are backed up, but not counted when telling the owner how much was logged. */
+internal val ESTIMATES = setOf(WEIGHT_TREND_DAY.name, EXPENDITURE_DAY.name, AUTOMATIC_CHANGE.name)
 
 /** Amounts in small whole units: calories (1 kcal is 1,000) and milligrams. `null` means unknown, never zero. */
 @Serializable
@@ -175,6 +178,23 @@ data class Targets(
     internal fun check() {
         checkDay(effectiveFrom)
         listOfNotNull(everyDay, trainingDay, restDay).forEach(Nutrients::check)
+    }
+}
+
+/** Read it with `dayTargets`, which adds it to the day's targets. Plan it with [withBigDay]. */
+@Serializable
+data class TargetShift(
+    val day: Day,
+    /** Negative on a day that saves. The macros aren't saved: they follow from the calories. */
+    @SerialName("energy_cal") val energyCal: Long,
+) {
+    internal fun check() {
+        checkDay(day)
+        require(energyCal != 0L && energyCal in -MOST_SHIFTED_CAL..MOST_SHIFTED_CAL) { "the shift is out of range" }
+    }
+
+    companion object {
+        const val MOST_SHIFTED_CAL = 10_000_000L
     }
 }
 

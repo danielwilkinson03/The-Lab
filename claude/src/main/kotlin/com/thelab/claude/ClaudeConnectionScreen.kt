@@ -111,11 +111,11 @@ private fun SectionsCard(sections: Sections, confirmed: Sections?, onChange: (Se
         LabSwitchRow("Goals", sections.goals, { onChange(sections.copy(goals = it)) }, description = "Bulk or cut phases and daily targets")
         LabSwitchRow(
             "Habits", sections.habits, { onChange(sections.copy(habits = it)) },
-            description = "Check-offs, schedules and strength, also of habits that tick themselves",
+            description = "Check-offs, amounts, schedules and strength, also of habits that tick themselves",
         )
         LabSwitchRow(
             "Workouts", sections.workouts, { onChange(sections.copy(workouts = it)) },
-            description = "Workouts, programs, your exercises and gyms",
+            description = "Workouts, programs, lighter weeks, when things are on hold, your exercises and gyms",
         )
         val leaving = confirmed != null &&
             (confirmed.nutrition && !sections.nutrition || confirmed.weight && !sections.weight || confirmed.goals && !sections.goals ||
