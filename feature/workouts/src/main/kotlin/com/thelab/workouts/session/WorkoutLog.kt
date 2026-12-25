@@ -17,6 +17,7 @@ import com.thelab.core.data.programs
 import com.thelab.core.data.saveProgram
 import com.thelab.core.data.workoutInProgress
 import com.thelab.workouts.library.ExerciseLibrary
+import com.thelab.workouts.timer.changeRests
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -101,14 +102,16 @@ class WorkoutLog internal constructor(private val store: LabStore, private val l
      * Ends a workout. One that was left open ends at its last set.
      *
      * @param keep what to change in the program from now on.
+     * @param rests the titles of the changed rest times the owner agreed to.
      */
-    internal fun finish(workoutId: String, name: String, note: String?, keep: List<ProgramChange>, then: () -> Unit) = save<Unit>({ then() }) { undo ->
+    internal fun finish(workoutId: String, name: String, note: String?, keep: List<ProgramChange>, rests: Set<String> = emptySet(), then: () -> Unit) = save<Unit>({ then() }) { undo ->
         // A double tap must not keep the same changes twice.
         val workout = get(WORKOUT, workoutId)?.data?.takeIf { it.endedAt == null } ?: return@save
         val now = now()
         change(WORKOUT, workoutId, workout.copy(name = name, note = note, endedAt = endOf(workout, now)))
         val program = programs(now.toLocalDate()).firstOrNull { it.data.programId == workout.programId }?.data
         if (keep.isNotEmpty() && program != null) saveProgram(program.with(keep, workout.routineId), now.toLocalDate())
+        changeRests(workoutId, workout, rests, now)
         undo.set(null)
     }
 

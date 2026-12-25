@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.thelab.core.Navigator
+import com.thelab.core.data.AutoMode
 import com.thelab.core.data.Best
 import com.thelab.core.data.Record
 import com.thelab.core.data.WORKOUT
@@ -21,6 +22,7 @@ import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.Workout
 import com.thelab.core.data.doneSets
 import com.thelab.core.data.goesOn
+import com.thelab.core.data.modeOf
 import com.thelab.core.data.newRecords
 import com.thelab.core.data.preferences
 import com.thelab.core.isShown
@@ -38,8 +40,13 @@ import com.thelab.workouts.history.ESTIMATED_MAX_PART
 import com.thelab.workouts.history.Line
 import com.thelab.workouts.history.recordText
 import com.thelab.workouts.timebox.TimeLimits
+import com.thelab.workouts.timer.REST_TIMER_PART
+import com.thelab.workouts.timer.REST_TIMES
+import com.thelab.workouts.timer.RefusedRests
+import com.thelab.workouts.timer.RestSuggestion
+import com.thelab.workouts.timer.restSuggestions
 
-private class Ending(val workout: Record<Workout>?, val changes: List<ProgramChange>, val records: Map<String, List<Best>>, val unit: WeightUnit)
+private class Ending(val workout: Record<Workout>?, val changes: List<ProgramChange>, val records: Map<String, List<Best>>, val unit: WeightUnit, val rests: List<RestSuggestion>, val changesRests: Boolean)
 
 /** Sums up a workout, asks what to keep in the program, and ends it. */
 @Composable
@@ -49,9 +56,13 @@ internal fun FinishScreen(key: FinishWorkout, navigator: Navigator) {
     val id = key.workoutId
     // What was left out only to save time says nothing about the program.
     val onlyForTime = TimeLimits.of(LocalContext.current).of(id)?.differences.orEmpty()
+    val refused = RefusedRests.of(LocalContext.current)
     val saved = rememberSaved(id, today) {
         val workout = get(WORKOUT, id)
-        Ending(workout, workout?.let { programChanges(it.data, today) }.orEmpty().filter { it.text !in onlyForTime }, workout?.let { newRecords(id, it.data) }.orEmpty(), preferences().weightUnit)
+        Ending(
+            workout, workout?.let { programChanges(it.data, today) }.orEmpty().filter { it.text !in onlyForTime }, workout?.let { newRecords(id, it.data) }.orEmpty(), preferences().weightUnit,
+            workout?.let { restSuggestions(id, it.data, today) { title -> refused.has(title, today) } }.orEmpty(), modeOf(REST_TIMES) == AutoMode.DO_IT,
+        )
     }
 
     fun leave() {
@@ -71,6 +82,11 @@ internal fun FinishScreen(key: FinishWorkout, navigator: Navigator) {
     var note by rememberSaveable { mutableStateOf(workout.note.orEmpty()) }
     // By text, because that is what the owner agreed to. A change that isn't there any more is simply not kept.
     var keep by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    // Those that differ from how they start: on when the app may change it by itself, and otherwise off.
+    var flipped by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    val rests = if (isShown(REST_TIMER_PART)) saved.value!!.rests else emptyList()
+    fun startsOn(rest: RestSuggestion) = saved.value!!.changesRests && rest.planId == null
+    fun isOn(rest: RestSuggestion) = startsOn(rest) != (rest.title in flipped)
     val done = workout.doneSets.isNotEmpty()
     val newName = name.trim().ifEmpty { UNPLANNED_NAME }
     val newNote = note.trim().ifEmpty { null }
@@ -90,7 +106,11 @@ internal fun FinishScreen(key: FinishWorkout, navigator: Navigator) {
             ProblemLine()
             if (done) {
                 LabButton("Finish", onClick = {
-                    log.finish(id, newName, newNote, changes.filter { it.text in keep }) { leave() }
+                    val (wanted, left) = rests.partition(::isOn)
+                    log.finish(id, newName, newNote, changes.filter { it.text in keep }, wanted.map { it.title }.toSet()) {
+                        refused.add(left.map { it.title }, today)
+                        leave()
+                    }
                 })
             }
         },
@@ -115,6 +135,18 @@ internal fun FinishScreen(key: FinishWorkout, navigator: Navigator) {
                 LabHint("You did this differently from your program. What you turn on changes the program from now on. The rest was just for today.")
                 for (change in changes) {
                     LabSwitchRow(change.text, change.text in keep, { on -> keep = if (on) keep + change.text else keep - change.text })
+                }
+            }
+        }
+        if (rests.isNotEmpty()) {
+            LabCard(title = "Rest times") {
+                LabHint(if (rests.any(::startsOn)) "What is on changes when you finish. Turn it off to keep your rest as it is." else "Turn on what you want to change from now on.")
+                for (rest in rests) {
+                    LabSwitchRow(
+                        "${rest.name}: ${timeText(rest.to)} instead of ${timeText(rest.from)}", isOn(rest),
+                        { flipped = if (rest.title in flipped) flipped - rest.title else flipped + rest.title },
+                        description = if (rest.planId != null) "${rest.why} Your program sets this one, so it changes there." else rest.why,
+                    )
                 }
             }
         }
