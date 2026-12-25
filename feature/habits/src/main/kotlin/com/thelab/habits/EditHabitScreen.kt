@@ -108,7 +108,7 @@ private fun EditForm(key: EditHabit, existing: Existing, navigator: Navigator) {
         onBack = leave,
         bottom = {
             message?.let { Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error) }
-            LabButton("Save", onClick = ::save, enabled = !saving)
+            LabButton("Save", onClick = { save() }, enabled = !saving)
         },
     ) {
         OutlinedTextField(
