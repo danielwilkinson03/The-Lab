@@ -140,7 +140,7 @@ def scroll_down_to(description, condition):
         found = condition(screen())
         if found:
             return found
-        adb("shell", "input", "swipe", "500", "1700", "500", "1000", "300")
+        adb("shell", "input", "swipe", "500", "1300", "500", "600", "300")
         time.sleep(1)
     return wait_for(description, condition, seconds=5)
 
