@@ -758,6 +758,7 @@ def main(apk, folder):
         wait_for("the serving is read too", has("1 bar"))
         save_picture(pictures / "phone-label-filled-in.png")
         tap(lowest("Food")(screen()))
+        tap(wait_for("the app asks before dropping what was read", lowest("Leave")))
         wait_for("tapping the tab again goes back to Food", highest_is("Food"))
         print("OK: a barcode can be scanned, and an unknown one leads to adding the food from its label")
 
