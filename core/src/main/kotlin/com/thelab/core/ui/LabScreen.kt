@@ -76,12 +76,17 @@ fun LabScreen(
     }
 }
 
-/** The standard card: a title with content below it. With [onClick], the whole card opens something when tapped. */
+/**
+ * The standard card: a title with content below it. With [onClick], the whole card opens something when tapped.
+ *
+ * @param actions small buttons at the end of the title, best made with [LabIconButton].
+ */
 @Composable
 fun LabCard(
     title: String,
     @DrawableRes icon: Int? = null,
     onClick: (() -> Unit)? = null,
+    actions: (@Composable RowScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
@@ -89,7 +94,14 @@ fun LabCard(
         Row(modifier = Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             if (icon != null) CardIcon(icon)
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(text = title, style = MaterialTheme.typography.titleMedium)
+                if (actions == null) {
+                    Text(text = title, style = MaterialTheme.typography.titleMedium)
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(text = title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                        actions()
+                    }
+                }
                 content()
             }
         }

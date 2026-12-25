@@ -57,7 +57,7 @@ One write tool, `propose_change`:
 Tools arrive with their data: food and weight in piece C1, workouts in C2, habits with H3. So far `get_overview`, `get_nutrition`, `search_food_log`, `get_weight_trend`, `list_proposals` and `propose_change` exist.
 
 ## Inside the app
-- An **Ask Claude** button (built, `AskClaude.kt` in `core/`) on the Food, Targets, Weight and Habits screens shows a short text summary of that screen, then opens Android's share sheet with it. It needs no relay. The owner sees the whole text before sharing it, and nothing is sent without that tap. Food names get the same cleaning as on the relay. One switch in Settings hides the button everywhere. New main screens get the button too.
+- An **Ask Claude** button (built, `AskClaude.kt` in `core/`) on the Food, Targets, Weight, Habits and workout screens shows a short text summary of that screen, then opens Android's share sheet with it. It needs no relay. The owner sees the whole text before sharing it, and nothing is sent without that tap. Food names get the same cleaning as on the relay. One switch in Settings hides the button everywhere. New main screens get the button too.
 - A **Claude's suggestions** inbox (built), with a count on the Today screen while something waits.
 - A **Claude connection** screen: on/off for each kind of data, last sync time, and **Disconnect and delete the copy**. Switching a kind off deletes its rows from the relay and blocks its tools.
 
