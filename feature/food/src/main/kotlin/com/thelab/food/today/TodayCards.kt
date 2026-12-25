@@ -37,6 +37,7 @@ import com.thelab.food.log.rememberNow
 import com.thelab.food.log.watch
 import com.thelab.food.targets.TARGETS_PART
 import com.thelab.food.targets.TargetsHome
+import com.thelab.food.targets.explained
 import java.time.LocalDate
 
 /** What is left to eat today, and the weekly target update once it is ready. */
@@ -79,6 +80,7 @@ private fun loading(day: LocalDate) = DayFood(FoodDay(day, DayStatus.MISSING, 0,
 private fun WhatsLeft(day: DayFood) {
     val lines = day.left()
     if (lines.all { it.target == null }) return DayTotals(day.food, null)
+    day.type?.let { LabHint(it.explained(isToday = true)) }
     if (day.food.status == DayStatus.MISSING) LabHint("Nothing logged yet.")
     if (day.food.status == DayStatus.FASTED) LabHint("Fasted")
     val macros = LabTheme.macros

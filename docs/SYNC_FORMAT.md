@@ -60,6 +60,7 @@ The app's screens must follow the same rules, so Claude's answers match them.
 - A change in weight is the difference in grams, then rounded.
 - A day with no entries is **missing**, unless it is marked `fasted`, which is a real zero. A `complete` mark on an empty day still means missing.
 - Averages use finished days that were logged or fasted. They leave out missing days, `partial` days and today. If the phone hasn't synced today, the relay counts up to the day of the last sync instead and says so.
+- With separate targets, a day with at least one set done in a workout uses `training_day`, and any other day `rest_day`. Either one missing means `every_day`. On the phone, today also counts as a training day when a program with fixed weekdays has something planned for it. `every_day` is the average day: the weekly update compares it with the calories burned and moves all three by the same amount.
 - A nutrient's average uses only the days where at least one entry had a value for it.
 - The goal or targets in force on a day are the ones with the latest `effective_from` on or before it. If two share a date, the higher `rev` wins.
 

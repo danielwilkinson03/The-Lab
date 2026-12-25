@@ -77,6 +77,7 @@ internal fun WeekFood.notes(targetsShown: Boolean): List<String> {
         "The real average may be higher. Some food has no value for: $missingValues.".takeIf { missingValues.isNotEmpty() },
         "Left out: ${days(average.daysMissing)} without anything logged.".takeIf { average.daysMissing > 0 },
         "Left out: ${days(average.daysPartial)} you marked as partial.".takeIf { average.daysPartial > 0 },
+        "Your target is the average of your training and rest days.".takeIf { targetsShown && targetsDiffer },
         "Your targets changed this week, so there isn't one to compare with.".takeIf { targetsShown && targetsChanged },
     )
 }

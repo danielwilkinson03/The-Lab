@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import com.thelab.core.Navigator
 import com.thelab.core.isShown
 import com.thelab.core.data.DayStatus
+import com.thelab.core.data.DayTargets
 import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.FoodDay
 import com.thelab.core.data.FoodEntry
@@ -24,7 +25,7 @@ import com.thelab.core.data.Nutrients
 import com.thelab.core.data.NutritionDay
 import com.thelab.core.data.Reader
 import com.thelab.core.data.Record
-import com.thelab.core.data.TARGETS
+import com.thelab.core.data.dayTargets
 import com.thelab.core.data.foodDays
 import com.thelab.core.ui.AskClaudeButton
 import com.thelab.core.ui.LabButton
@@ -42,17 +43,18 @@ import com.thelab.food.ChangeEntry
 import com.thelab.food.R
 import com.thelab.food.targets.TARGETS_PART
 import com.thelab.food.targets.TargetsCard
+import com.thelab.food.targets.explained
 import java.time.LocalDate
 import java.time.ZonedDateTime
 
 /** What a day's page shows, all read at the same moment. */
-data class DayLog(val food: FoodDay, val entries: List<Record<FoodEntry>>, val before: List<FoodEntry>, val targets: Nutrients?)
+data class DayLog(val food: FoodDay, val entries: List<Record<FoodEntry>>, val before: List<FoodEntry>, val targets: DayTargets?)
 
-fun Reader.dayLog(day: LocalDate) = DayLog(
+fun Reader.dayLog(day: LocalDate, today: LocalDate) = DayLog(
     food = foodDays(day, day).single(),
     entries = between(FOOD_ENTRY, day, day),
     before = day.minusDays(1).let { between(FOOD_ENTRY, it, it) }.map { it.data },
-    targets = inForce(TARGETS, day)?.data?.everyDay,
+    targets = dayTargets(day, today),
 )
 
 /** The day's log, hour by hour. */
@@ -65,7 +67,7 @@ fun FoodHomeScreen(navigator: Navigator) {
     fun show(other: LocalDate) {
         chosen = other.takeIf { it != today }?.toString()
     }
-    val (shown, failed) = watch("day-$day", { dayLog(day) })
+    val (shown, failed) = watch("day-$day-$today", { dayLog(day, today) })
 
     val targetsShown = isShown(TARGETS_PART)
     LabScreen(
@@ -83,7 +85,11 @@ fun FoodHomeScreen(navigator: Navigator) {
         }
         if (failed) LabUnreadable()
         if (shown == null) return@LabScreen
-        LabCard(title = "Eaten") { DayTotals(shown.food, shown.targets.takeIf { targetsShown }) }
+        LabCard(title = "Eaten") {
+            val targets = shown.targets.takeIf { targetsShown }
+            targets?.type?.let { LabHint(it.explained(isToday = day == today)) }
+            DayTotals(shown.food, targets?.nutrients)
+        }
         if (day == today) UsualMealCard(shown.entries.map { it.data }, today)
         shown.entries.hours().forEach { (hour, entries) -> HourCard(hour, entries, day, today, navigator) }
         DayOptions(shown, day, today)

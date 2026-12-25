@@ -1,11 +1,12 @@
 package com.thelab.food.today
 
 import com.thelab.core.data.DayStatus
+import com.thelab.core.data.DayType
 import com.thelab.core.data.FoodDay
 import com.thelab.core.data.Nutrient
 import com.thelab.core.data.Nutrients
 import com.thelab.core.data.Reader
-import com.thelab.core.data.TARGETS
+import com.thelab.core.data.dayTargets
 import com.thelab.core.data.foodDays
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -14,9 +15,9 @@ import java.util.Locale
 /* What is left to eat, for the Today screen and the Home Screen widget alike. */
 
 /** A day's food and the targets that applied on it. */
-internal data class DayFood(val food: FoodDay, val targets: Nutrients?)
+internal data class DayFood(val food: FoodDay, val targets: Nutrients?, val type: DayType? = null)
 
-internal fun Reader.dayFood(day: LocalDate) = DayFood(foodDays(day, day).single(), inForce(TARGETS, day)?.data?.everyDay)
+internal fun Reader.dayFood(today: LocalDate) = dayTargets(today, today).let { DayFood(foodDays(today, today).single(), it?.nutrients, it?.type) }
 
 /**
  * One nutrient of a day. [eaten] and [target] are rounded as in the food log, so that [left] is always exactly the

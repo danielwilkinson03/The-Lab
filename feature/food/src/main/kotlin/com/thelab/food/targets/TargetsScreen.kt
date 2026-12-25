@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.thelab.core.Navigator
 import com.thelab.core.data.BurnedCheck
+import com.thelab.core.data.DayTargets
 import com.thelab.core.data.Editor
 import com.thelab.core.data.GOAL
 import com.thelab.core.data.Goal
@@ -33,6 +34,8 @@ import com.thelab.core.data.WEIGH_IN
 import com.thelab.core.data.burned
 import com.thelab.core.data.cancelPhase
 import com.thelab.core.data.checkTargets
+import com.thelab.core.data.dayTargets
+import com.thelab.core.data.differByDay
 import com.thelab.core.data.preferences
 import com.thelab.core.data.trendWeight
 import com.thelab.core.ui.AskClaudeButton
@@ -51,6 +54,8 @@ internal data class TargetsPage(
     val preferences: Preferences,
     val goal: Goal?,
     val targets: Targets?,
+    /** Those of [targets] that apply today. */
+    val now: DayTargets?,
     /** Phases that haven't started, with their own targets. */
     val planned: List<Pair<Goal, Targets?>>,
     val weightG: Long?,
@@ -66,6 +71,7 @@ internal fun Reader.targetsPage(today: LocalDate): TargetsPage {
         preferences = preferences,
         goal = inForce(GOAL, today)?.data,
         targets = inForce(TARGETS, today)?.data,
+        now = dayTargets(today, today),
         planned = all(GOAL).map { it.data }.filter { it.effectiveFrom > today }
             .map { goal -> goal to inForce(TARGETS, goal.effectiveFrom)?.data?.takeIf { it.effectiveFrom == goal.effectiveFrom } },
         weightG = trendWeight(today),
@@ -84,10 +90,11 @@ fun TargetsCard(navigator: Navigator) {
     LabCard(title = page?.goal?.phase?.label ?: "Targets", onClick = { navigator.open(TargetsHome) }) {
         if (saved.unreadable) LabUnreadable()
         if (page == null) return@LabCard
-        if (page.targets == null) {
+        if (page.now == null) {
             LabHint("Choose a bulk, a cut or neither, and get daily calories and macros.")
         } else {
-            TargetNumbers(page.targets.everyDay)
+            page.now.type?.let { LabHint(it.explained(isToday = true)) }
+            TargetNumbers(page.now.nutrients)
         }
         if (page.check is TargetCheck.Update) Text("This week's update is ready.", style = MaterialTheme.typography.titleMedium)
     }
@@ -118,7 +125,7 @@ internal fun TargetsScreen(navigator: Navigator) {
             PhaseCard(page.goal, page.weightG, page.preferences, today)
         }
         CheckCard(page, today, save)
-        if (page.targets != null) TodaysTargetsCard(page.targets, today, onEdit = { navigator.open(EditTargets()) })
+        if (page.targets != null) TodaysTargetsCard(page.targets, page.now, today, save, onEdit = { navigator.open(EditTargets()) })
         BurnedCard(page.burned, page.preferences, today)
         for ((goal, targets) in page.planned) {
             LabCard(title = "${goal.phase.label} from ${goal.effectiveFrom.text(today)}") {
@@ -175,12 +182,25 @@ private fun CheckCard(page: TargetsPage, today: LocalDate, save: Save) {
 }
 
 @Composable
-private fun TodaysTargetsCard(targets: Targets, today: LocalDate, onEdit: () -> Unit) {
+private fun TodaysTargetsCard(targets: Targets, now: DayTargets?, today: LocalDate, save: Save, onEdit: () -> Unit) {
     LabCard(title = "Daily targets") {
-        TargetNumbers(targets.everyDay)
+        now?.type?.let { LabHint(it.explained(isToday = true)) }
+        TargetNumbers(now?.nutrients ?: targets.everyDay)
         targets.extras().forEach { LabHint(it) }
         LabHint("Since ${targets.effectiveFrom.text(today)}")
         LabSecondaryButton("Change by hand", onClick = onEdit, modifier = Modifier.padding(top = 8.dp))
+        if (targets.differByDay) {
+            LabSecondaryButton(
+                "Use ${targets.everyDay.energyCal?.let(::kcal) ?: "the same"} every day",
+                onClick = {
+                    save {
+                        val day = LocalDate.now()
+                        if (inForce(TARGETS, day)?.data == targets) addVersion(TARGETS, targets.copy(effectiveFrom = day, trainingDay = null, restDay = null))
+                    }
+                },
+                enabled = !save.busy,
+            )
+        }
     }
 }
 

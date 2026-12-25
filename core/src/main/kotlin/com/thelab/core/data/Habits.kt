@@ -100,7 +100,7 @@ fun Reader.habitWeeks(last: LocalDate, weeks: Int, today: LocalDate): List<Habit
     val revs = all(HABIT).associate { it.data.habitId to it.rev }
     val all = habitVersions(today).groupBy { it.habitId }.values
     val from = all.minOfOrNull { minOf(starts.first(), Timeline(it).strengthFrom(minOf(starts.first().plusDays(6), today))) } ?: return emptyList()
-    val targets = all(TARGETS).map { it.data }
+    val targets = dayTargets(from, today, today)
     return habitsNow(all, from, today).map { now ->
         val timeline = Timeline(now.versions) { rule, day -> targets.canTick(rule, day) }
         val began = minOf(timeline.since, now.done.minOrNull() ?: timeline.since)
@@ -172,8 +172,8 @@ private fun Reader.habitsNow(all: Collection<List<Habit>>, from: LocalDate, toda
     val weekStartsOn = preferences().weekStartsOn
     val week = today.weekStart(weekStartsOn)
     val checks = between(HABIT_CHECK, from, today).groupBy({ it.data.habitId }, { it.data.day })
-    val automatic = automaticDays(all.flatten(), from, today)
-    val targets = all(TARGETS).map { it.data }
+    val targets = dayTargets(from, today, today)
+    val automatic = automaticDays(all.flatten(), from, today, targets)
     return all.map { versions ->
         val timeline = Timeline(versions) { rule, day -> targets.canTick(rule, day) }
         val ticked = checks[versions.first().habitId].orEmpty().toSet()
@@ -193,7 +193,7 @@ private fun Reader.habitsNow(all: Collection<List<Habit>>, from: LocalDate, toda
 }
 
 /** What each day had that can tick a habit. Reads only what one of the [habits] asks for. */
-private fun Reader.automaticDays(habits: List<Habit>, from: LocalDate, today: LocalDate): Map<LocalDate, Set<AutoTick>> {
+private fun Reader.automaticDays(habits: List<Habit>, from: LocalDate, today: LocalDate, targets: DayTargetsLookup): Map<LocalDate, Set<AutoTick>> {
     val rules = habits.mapNotNull { it.auto }.toSet()
     if (rules.isEmpty()) return emptyMap()
     val start = maxOf(from, habits.filter { it.auto != null }.minOf { it.effectiveFrom })
@@ -205,10 +205,9 @@ private fun Reader.automaticDays(habits: List<Habit>, from: LocalDate, today: Lo
         between(WORKOUT, start, today).map { it.data }.filter { it.endedAt != null && it.doneSets.isNotEmpty() }.forEach { tick(it.day, AutoTick.WORKOUT) }
     }
     if (rules.any { it == AutoTick.PROTEIN || it == AutoTick.CALORIES || it == AutoTick.FOOD_LOGGED }) {
-        val targets = all(TARGETS).map { it.data }
         for (food in foodDays(start, today)) {
             if (food.status == DayStatus.LOGGED || food.status == DayStatus.FASTED) tick(food.day, AutoTick.FOOD_LOGGED)
-            val target = targets.on(food.day) ?: continue
+            val target = targets.on(food.day)?.nutrients ?: continue
             if (food.reachedProtein(target)) tick(food.day, AutoTick.PROTEIN)
             if (food.isNearCalories(target)) tick(food.day, AutoTick.CALORIES)
         }
@@ -216,13 +215,10 @@ private fun Reader.automaticDays(habits: List<Habit>, from: LocalDate, today: Lo
     return found
 }
 
-/** The target the food screens show for a day. A target for training days has to be added there and here together. */
-private fun List<Targets>.on(day: LocalDate): Nutrients? = lastOrNull { it.effectiveFrom <= day }?.everyDay
-
 /** False on days without the target that [rule] waits for. Such a day is nobody's miss. */
-private fun List<Targets>.canTick(rule: AutoTick?, day: LocalDate): Boolean = when (rule) {
-    AutoTick.PROTEIN -> (on(day)?.proteinMg ?: 0) > 0
-    AutoTick.CALORIES -> (on(day)?.energyCal ?: 0) > 0
+private fun DayTargetsLookup.canTick(rule: AutoTick?, day: LocalDate): Boolean = when (rule) {
+    AutoTick.PROTEIN -> (on(day)?.nutrients?.proteinMg ?: 0) > 0
+    AutoTick.CALORIES -> (on(day)?.nutrients?.energyCal ?: 0) > 0
     else -> true
 }
 

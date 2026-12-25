@@ -24,7 +24,7 @@ How habits are saved, scored and ticked. Read this before any habit work. The co
 | `weigh_in` | There is a weigh-in |
 | `workout` | A finished workout has at least one set done |
 
-- Protein and calories use the target the food screens show for that day, which is `every_day`. When training day targets reach those screens, change `Habits.kt` in the same pull request.
+- Protein and calories use the target the food screens show for that day, from `dayTargets`.
 - A day without the target it needs is never missed.
 - Days from before the habit was made don't count. The owner's earlier ticks stay when a habit becomes automatic.
 

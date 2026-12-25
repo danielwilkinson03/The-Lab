@@ -17,6 +17,7 @@ import com.thelab.core.data.LEAST_CAL
 import com.thelab.core.data.Nutrient
 import com.thelab.core.data.TARGETS
 import com.thelab.core.data.Targets
+import com.thelab.core.data.differByDay
 import com.thelab.core.data.energyFor
 import com.thelab.core.data.movedTo
 import com.thelab.core.data.nutrientsFor
@@ -115,6 +116,7 @@ private fun EditTargetsForm(phase: NewPhase?, before: Before, today: LocalDate, 
             val low = wanted != null && wanted < LEAST_CAL
             LabHint("${phase.phase.label} $whenText. " + if (low) "Your pace would need only ${kcal(maxOf(0, wanted))}, which is less than the app suggests eating. Consider a slower cut." else "Past days keep the targets they had.")
         }
+        if (old?.differByDay == true) LabHint("These are for an average day. Your training and rest day targets move by the same calories.")
         LabNumberField("Calories", energy, part == Part.ENERGY, { part = Part.ENERGY }, unit = "kcal")
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             LabNumberField("Protein", protein, part == Part.PROTEIN, { part = Part.PROTEIN }, Modifier.weight(1f), unit = "g")

@@ -160,7 +160,7 @@ class SameAnswersAsClaudeTest {
         val review = read { weekReview(today, weeksAgo = 1) }
         assertEquals(from to through, review.from to review.through)
         assertSameAverage(answers.at("get_nutrition_by_week", "weeks").objects().single { it.text("week_of") == "2031-03-30" }, review.food.average)
-        assertEquals(read { inForce(TARGETS, through) }!!.data.everyDay, review.food.targets)
+        assertEquals("no workouts were restored, so every day was a rest day", read { inForce(TARGETS, through) }!!.data.restDay, review.food.targets)
 
         val weights = answers.at("get_weight_trend", "days").objects().associateBy { it.text("date") }
         assertEquals(from.daysThrough(through).count { weights.getValue("$it").at("weigh_ins").objects().isNotEmpty() }, review.weight.weighInDays)
