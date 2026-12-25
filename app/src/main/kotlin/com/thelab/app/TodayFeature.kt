@@ -15,7 +15,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object TodayHome : NavKey
 
-/** The first tab: a failed backup, one card from each feature that isn't hidden, what Claude suggested, the weekly review, and the way into Settings. */
+/** The first tab: a failed backup, one card from each feature that isn't hidden, what Claude suggested, the weekly review, what works for the owner, and the way into Settings. */
 class TodayFeature(private val features: List<LabFeature>) : LabFeature {
     override val id = "today"
     override val home = TodayHome
@@ -33,12 +33,16 @@ class TodayFeature(private val features: List<LabFeature>) : LabFeature {
                 val visibility = LocalFeatureVisibility.current
                 val shown = features.filter { visibility.isShown(it.id) }
                 shown.forEach { it.TodayCard(navigator) }
-                if (shown.isNotEmpty()) WeeklyReviewCard(navigator)
+                if (shown.isNotEmpty()) {
+                    WeeklyReviewCard(navigator)
+                    PatternsCard(navigator)
+                }
                 if (shown.isEmpty()) LabHint("Everything is hidden. Turn features back on in Settings, at the top right.")
             }
         }
         entry<Proposals> { ProposalsScreen(onBack = navigator::back) }
         entry<WeeklyReview> { WeeklyReviewScreen(navigator) }
+        entry<Patterns> { PatternsScreen(navigator) }
         entry<Settings> { SettingsScreen(features, navigator) }
         entry<ClaudeConnection> { ClaudeConnectionScreen(onOpenSuggestions = { navigator.open(Proposals) }, onBack = navigator::back) }
     }
