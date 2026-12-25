@@ -352,10 +352,11 @@ def main(apk, folder):
     picture("training-and-rest-days-average")
     type_keys(["Save"])
     wait_for("the targets are saved", highest_is("Targets"))
-    # The food log is still scrolled down to its targets card, which hides its title.
+    # The food log is still scrolled down to its targets card, which hides its title and the kind of day.
     tap(lowest("Food")(screen()))
-    wait_for("the food log is back", has("Rest day targets"))
+    wait_for("the food log is back", lowest("Add food"))
     scroll_to("top")
+    wait_for("the food log says it is a rest day", has("Rest day targets"))
     open_tab("Food", has("2,600"))
     tap(lowest("Today")(screen()))
     wait_for("Friday starts as a rest day", has("2,600 kcal left"))
