@@ -1,0 +1,163 @@
+package com.thelab.app
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.NavKey
+import com.thelab.core.FeaturePart
+import com.thelab.core.LocalFeatureVisibility
+import com.thelab.core.Navigator
+import com.thelab.core.data.HabitWeek
+import com.thelab.core.data.Nutrient
+import com.thelab.core.data.Reader
+import com.thelab.core.data.WeekFood
+import com.thelab.core.data.WeekLifting
+import com.thelab.core.data.WeekReview
+import com.thelab.core.data.WeekWeight
+import com.thelab.core.data.WeightUnit
+import com.thelab.core.data.weekReview
+import com.thelab.core.isShown
+import com.thelab.core.ui.AskClaudeButton
+import com.thelab.core.ui.LabBar
+import com.thelab.core.ui.LabCard
+import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabProgress
+import com.thelab.core.ui.LabScreen
+import com.thelab.core.ui.LabSecondaryButton
+import com.thelab.core.ui.LabTheme
+import com.thelab.core.ui.LabUnreadable
+import com.thelab.core.ui.rememberSaved
+import com.thelab.core.ui.rememberToday
+import com.thelab.food.FoodFeature
+import com.thelab.food.targets.text
+import com.thelab.habits.HabitsFeature
+import com.thelab.weight.WeightFeature
+import com.thelab.workouts.WorkoutsFeature
+import kotlinx.serialization.Serializable
+import java.time.LocalDate
+
+/** A week of food, weight, lifting and habits on one page. */
+@Serializable
+data object WeeklyReview : NavKey
+
+/** It covers every tab and belongs to none, so Settings lists it by itself. */
+val WEEKLY_REVIEW_PART = FeaturePart("review.weekly", "Weekly review", "Your week of food, weight, lifting and habits on one page")
+
+private class Loaded(val weeksAgo: Long, val review: WeekReview)
+
+/** The week that is worth looking back on: the last full one, or this one when nothing was logged before it. */
+private fun Reader.newestReview(today: LocalDate): Loaded {
+    val last = weekReview(today, 1)
+    return if (last.isEmpty) Loaded(0, weekReview(today, 0)) else Loaded(1, last)
+}
+
+/** On Today, below the cards of the tabs. */
+@Composable
+fun WeeklyReviewCard(navigator: Navigator) {
+    if (!isShown(WEEKLY_REVIEW_PART)) return
+    val today = rememberToday()
+    val saved = rememberSaved(today) { newestReview(today) }
+    LabCard(title = "Weekly review", icon = R.drawable.ic_review, onClick = { navigator.open(WeeklyReview) }) {
+        if (saved.unreadable) LabUnreadable()
+        val loaded = saved.value ?: return@LabCard
+        Text(loaded.review.title(loaded.weeksAgo, today))
+        LabHint(loaded.review.highlights(Shown(LocalFeatureVisibility.current)).ifEmpty { "Nothing to look back on yet." })
+    }
+}
+
+@Composable
+internal fun WeeklyReviewScreen(navigator: Navigator) {
+    val today = rememberToday()
+    // Null until the owner picks another week.
+    var chosen by rememberSaveable { mutableStateOf<Long?>(null) }
+    val saved = rememberSaved(today, chosen) { chosen?.let { Loaded(it, weekReview(today, it)) } ?: newestReview(today) }
+    val loaded = saved.value
+    val shown = Shown(LocalFeatureVisibility.current)
+    LabScreen(
+        title = "Weekly review",
+        onBack = navigator::back,
+        actions = { AskClaudeButton(loaded?.let { askAbout(it.review, today, shown) }) },
+        bottom = {
+            // What was picked last, so that two quick taps go two weeks even while the first is still loading.
+            val weeksAgo = chosen ?: loaded?.weeksAgo ?: 0
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                LabSecondaryButton("Week before", { chosen = weeksAgo + 1 }, Modifier.weight(1f), enabled = loaded != null)
+                LabSecondaryButton("Week after", { chosen = weeksAgo - 1 }, Modifier.weight(1f), enabled = weeksAgo > 0)
+            }
+        },
+    ) {
+        if (saved.unreadable) LabUnreadable()
+        val review = loaded?.review ?: return@LabScreen
+        Text(review.title(loaded.weeksAgo, today), style = MaterialTheme.typography.titleLarge)
+        if (shown.food) FoodCard(review.food, shown, onClick = { navigator.open(FoodFeature.home) })
+        if (shown.weight) WeightCard(review.weight, review.unit, today, shown, onClick = { navigator.open(WeightFeature.home) })
+        if (shown.workouts) LiftingCard(review.lifting, shown, onClick = { navigator.open(WorkoutsFeature.home) })
+        if (shown.habits) HabitsCard(review.habits, shown, onClick = { navigator.open(HabitsFeature.home) })
+    }
+}
+
+@Composable
+private fun FoodCard(food: WeekFood, shown: Shown, onClick: () -> Unit) = LabCard(title = "Food", onClick = onClick) {
+    LabHint(food.basis())
+    val macros = LabTheme.macros
+    for (average in food.averages(shown.targets)) {
+        val color = when (average.nutrient) {
+            Nutrient.PROTEIN -> macros.protein
+            Nutrient.CARBS -> macros.carbs
+            Nutrient.FAT -> macros.fat
+            else -> macros.calories
+        }
+        LabProgress(average.label, average.amount, average.target, average.unit, average.decimals, color = color)
+    }
+    if (shown.targets) food.burned?.let { Line("Calories burned", it.text(), "An estimate from the weeks up to then") }
+    food.notes(shown.targets).forEach { LabHint(it) }
+}
+
+@Composable
+private fun WeightCard(weight: WeekWeight, unit: WeightUnit, today: LocalDate, shown: Shown, onClick: () -> Unit) = LabCard(title = "Weight", onClick = onClick) {
+    weight.facts(unit, today).forEach { Line(it.label, it.value) }
+    if (shown.targets) weight.plan(unit)?.let { LabHint(it) }
+}
+
+@Composable
+private fun LiftingCard(lifting: WeekLifting, shown: Shown, onClick: () -> Unit) = LabCard(title = "Lifting", onClick = onClick) {
+    lifting.facts(shown.estimatedMax).forEach { Line(it.label, it.value) }
+    if (shown.weeklySets) lifting.perMuscle()?.let { LabHint(it) }
+}
+
+@Composable
+private fun HabitsCard(habits: List<HabitWeek>, shown: Shown, onClick: () -> Unit) = LabCard(title = "Habits", onClick = onClick) {
+    if (habits.isEmpty()) LabHint("No habits in this week.")
+    for (week in habits) {
+        val fact = week.fact()
+        Line(fact.label, fact.value, week.note(shown.strength))
+        if (week.planned > 0) LabBar(week.done.toFloat() / week.planned)
+    }
+}
+
+/** A label with its number at the end of the line, and an optional [hint] below. */
+@Composable
+private fun Line(label: String, value: String, hint: String? = null) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.bodyLarge)
+            if (hint != null) LabHint(hint)
+        }
+        Text(value, style = MaterialTheme.typography.titleMedium)
+    }
+}

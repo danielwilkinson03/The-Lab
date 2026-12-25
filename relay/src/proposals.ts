@@ -1,5 +1,5 @@
 // Changes Claude suggests. They wait here until the phone picks them up; only the app can apply one.
-import { type RecordData, type Section, answersBody, check } from './format';
+import { type Habit, type RecordData, type Section, answersBody, check } from './format';
 import type { Env, State } from './state';
 
 /** The app uses the same number, in Proposals.kt. */
@@ -9,9 +9,11 @@ export const MAX_WAITING = 20;
 const MAX_SENT = 100;
 
 export type Targets = Omit<RecordData['targets'], 'effective_from'>;
+/** `habit_id` is null for a new habit. */
+export type ProposedHabit = { habit_id: string | null } & Pick<Habit, 'name' | 'weekdays' | 'times_a_week' | 'auto' | 'paused'>;
 /** What each type of proposal changes. The types are named after the kind of record they add. */
-export type Change = { type: 'food_entry'; data: RecordData['food_entry'] } | { type: 'targets'; data: Targets };
-export const SECTION_OF_CHANGE: Record<Change['type'], Section> = { food_entry: 'nutrition', targets: 'goals' };
+export type Change = { type: 'food_entry'; data: RecordData['food_entry'] } | { type: 'targets'; data: Targets } | { type: 'habit'; data: ProposedHabit };
+export const SECTION_OF_CHANGE: Record<Change['type'], Section> = { food_entry: 'nutrition', targets: 'goals', habit: 'habits' };
 
 export type ProposalRow = {
   id: string;

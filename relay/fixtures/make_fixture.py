@@ -1,4 +1,4 @@
-"""Writes made-up app data (records.json) and the answers it must give (expected.json).
+"""Writes made-up app data (records.json, habits.json) and the answers it must give (expected.json).
 
 The sums here are done a second time, in another language with exact fractions, so that a mistake in the
 relay can't hide in its own test. The Android app should be tested against the same two files.
@@ -306,6 +306,150 @@ expected = {
                       "estimated_kcal_burned": show("energy_cal", burned.get(k))} for k in days_in("2031-03-01", str(TODAY))]},
     },
 }
+
+
+# ---- Habits. docs/HABITS.md has the rules in words. The app works them out and sends the result, so habits.json holds
+# both: what the app has saved, and what it must send.
+EVERY_DAY = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+WEEKS_SENT = 26
+dice = random.Random(20310407)  # its own, so that the data above stays the same
+saved_habits, habits, ticks = [], {}, {}
+
+
+def save_habit(kind, record_id, data):
+    saved_habits.append({"kind": kind, "id": record_id, "rev": rev + len(saved_habits) + 1, "data": data})
+    return saved_habits[-1]
+
+
+def habit(habit_id, name, start, weekdays=None, times=None, auto=None, paused=False):
+    data = {"effective_from": start, "habit_id": habit_id, "name": name, "weekdays": weekdays, "times_a_week": times, "auto": auto, "paused": paused}
+    habits.setdefault(habit_id, []).append(save_habit("habit", f"made-up-version-{len(saved_habits):03d}", data))
+
+
+def tick(habit_id, key):
+    ticks.setdefault(habit_id, set()).add(key)
+    save_habit("habit_check", f"{habit_id}-{key}", {"day": key, "habit_id": habit_id})
+
+
+habit("made-up-weigh-in", "Weigh in", "2031-02-24", ["monday", "thursday", "friday"], auto="weigh_in")
+habit("made-up-stretch", "Stretch", "2031-03-01", EVERY_DAY)
+habit("made-up-read", "Read 10 pages", "2031-03-03", times=4)
+habit("made-up-shower", "Cold shower", "2031-03-05", EVERY_DAY)
+habit("made-up-protein", "Hit protein", "2031-03-10", EVERY_DAY, auto="protein")
+habit("made-up-log", "Log food", "2031-03-13", times=6, auto="food_logged")
+habit("made-up-shower", "Cold shower", "2031-03-20", EVERY_DAY, paused=True)
+habit("made-up-read", "Read 10 pages", "2031-03-26", times=3)
+habit("made-up-prep", "Meal prep", "2031-04-03", ["sunday"])
+for key in days_in("2031-03-01", str(TODAY)):
+    if dice.random() < 0.8:
+        tick("made-up-stretch", key)
+    if key >= "2031-03-03" and dice.random() < 0.5:
+        tick("made-up-read", key)
+    if "2031-03-05" <= key < "2031-03-20" and dice.random() < 0.6:
+        tick("made-up-shower", key)
+tick("made-up-shower", "2031-03-29")  # once during the pause
+tick("made-up-prep", "2031-04-01")  # from before it was made
+
+
+# None of the made-up days reach the protein target by themselves. Only the app has these shakes, not records.json.
+shakes = {}
+for key in ("2031-03-12", "2031-03-16", "2031-03-24", "2031-03-29", "2031-03-31", "2031-04-05"):
+    shakes[key] = max(1, 175_000 - (total(key, "protein_mg") or 0) - (1000 if key == "2031-03-29" else 0))
+    data = {"day": key, "at": at(date.fromisoformat(key), 21, 0), "name": "Protein shake", "brand": None, "source": "usda", "amount": 1, "unit": "shake",
+            "weight_mg": 400000, **nutrients((700000, shakes[key], 10000, 5000, 0))}
+    save_habit("food_entry", f"made-up-shake-{key}", data)
+
+
+def version_on(versions, key):
+    return ([v["data"] for v in versions if v["data"]["effective_from"] <= key] or [versions[0]["data"]])[-1]
+
+
+def ticks_itself(rule, key):
+    if rule == "weigh_in":
+        return key in weigh_ins
+    if rule == "food_logged":
+        return state_of(key) in ("logged", "fasted")
+    goal = [t for t in targets if t["effective_from"] <= key][-1]["every_day"]
+    eaten = (total(key, "protein_mg") or 0) + shakes.get(key, 0)
+    return show("protein_mg", eaten) >= show("protein_mg", goal["protein_mg"])
+
+
+def weekday(key):
+    return EVERY_DAY[date.fromisoformat(key).weekday()]
+
+
+def sunday_before(key):
+    d = date.fromisoformat(key)
+    return str(d - timedelta(days=(d.weekday() + 1) % 7))
+
+
+def add_days(key, n):
+    return str(date.fromisoformat(key) + timedelta(days=n))
+
+
+def habit_weeks(versions):
+    habit_id, since = versions[0]["data"]["habit_id"], versions[0]["data"]["effective_from"]
+    own = ticks.get(habit_id, set())
+    done = own | {k for k in days_in(since, str(TODAY)) if (rule := version_on(versions, k)["auto"]) and ticks_itself(rule, k)}
+    first = min([since, *done])
+    going = lambda k: k >= since and not version_on(versions, k)["paused"]
+    planned = lambda k: going(k) and weekday(k) in (version_on(versions, k)["weekdays"] or [])
+
+    letters, strengths, strength = {}, {}, 0.0
+    for key in days_in(sunday_before(first), str(TODAY)):
+        v = version_on(versions, key)
+        is_done, over = key in done, key < str(TODAY)
+        keep = 0.5 ** (1 / (13 * math.sqrt((v["times_a_week"] or len(v["weekdays"])) / 7)))
+        if is_done:
+            strength = 1 - (1 - strength) * keep
+            letters[key] = "d" if planned(key) or going(key) and v["times_a_week"] else "e"
+        elif planned(key) and over:
+            strength *= keep
+            letters[key] = "m"
+        else:
+            letters[key] = "-"
+        if over and weekday(key) == "saturday":
+            week = days_in(add_days(key, -6), key)
+            goals_then = [version_on(versions, k)["times_a_week"] for k in week]
+            if week[0] >= first and all(going(k) for k in week) and all(goals_then):
+                strength *= keep ** max(0, min(goals_then) - sum(k in done for k in week))
+        strengths[key] = math.floor(strength * 100 + 0.5)
+
+    result = []
+    for start in [k for k in letters if weekday(k) == "sunday"][-WEEKS_SENT:]:
+        week = [k for k in days_in(start, add_days(start, 6)) if k in letters]
+        text = "".join(letters[k] for k in week)
+        times = version_on(versions, week[-1])["times_a_week"]
+        counted = text.count("d") + (text.count("e") if times else 0)
+        result.append({"from": start, "days": text, "done": counted, "planned": times or text.count("d") + text.count("m"),
+                       "extra": 0 if times else text.count("e"), "strength": strengths[week[-1]]})
+    return result
+
+
+sent_habits = [{
+    "id": habit_id, "version": versions[-1]["rev"], "name": versions[-1]["data"]["name"], "since": versions[0]["data"]["effective_from"],
+    **{field: versions[-1]["data"][field] for field in ("effective_from", "weekdays", "times_a_week", "auto", "paused")},
+    "needs_target": False, "weeks": habit_weeks(versions),
+} for habit_id, versions in habits.items()]
+
+
+def shown_habit(h, count):
+    def dates(week, letters):
+        return [add_days(week["from"], n) for n, letter in enumerate(week["days"]) if letter in letters]
+    earliest = add_days(sunday_before(str(TODAY)), -7 * (count - 1))
+    return {
+        "id": h["id"], "version": h["version"], "name": h["name"], "schedule": {"weekdays": h["weekdays"], "times_a_week": h["times_a_week"]},
+        "ticks_itself_by": h["auto"], "paused": h["paused"], "since": h["since"], "schedule_since": h["effective_from"], "strength": h["weeks"][-1]["strength"],
+        "weeks": [{"week_of": w["from"], "done": w["done"], "planned": w["planned"], "extra": w["extra"], "strength": w["strength"],
+                   "done_on": dates(w, "de"), "missed_on": dates(w, "m")} for w in h["weeks"] if w["from"] >= earliest]}
+
+
+expected["last_habit_rev"] = rev + len(saved_habits)
+expected["answers"]["get_habits"] = {"as_of": str(TODAY), "habits": [shown_habit(h, 4) for h in sent_habits]}
+expected["answers"]["get_overview"]["habits"] = {"as_of": str(TODAY), "active": [
+    {"name": h["name"], "schedule": {"weekdays": h["weekdays"], "times_a_week": h["times_a_week"]}, "strength": h["weeks"][-1]["strength"],
+     "done_that_day": h["weeks"][-1]["days"][-1] in "de", "done_that_week": h["weeks"][-1]["done"]} for h in sent_habits if not h["paused"]]}
+(HERE / "habits.json").write_text(json.dumps({"saved": saved_habits, "sent": {"day": str(TODAY), "habits": sent_habits}}, indent=1) + "\n")
 (HERE / "records.json").write_text(json.dumps(records, indent=1, ensure_ascii=False) + "\n")
 (HERE / "expected.json").write_text(json.dumps(expected, indent=1, ensure_ascii=False) + "\n")
 print(len(records), "records")

@@ -19,7 +19,7 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
-internal val Goal.Phase.label get() = when (this) {
+val Goal.Phase.label get() = when (this) {
     Goal.Phase.BULK -> "Bulk"
     Goal.Phase.MAINTAIN -> "Maintain"
     Goal.Phase.CUT -> "Cut"
@@ -44,7 +44,7 @@ internal val WeightUnit.label get() = name.lowercase()
 internal fun WeightUnit.text(grams: Long) = "${shown(grams).toPlainString()} $label"
 
 /** Such as "gain 0.5 lb a week". */
-internal fun Goal.paceText(unit: WeightUnit): String {
+fun Goal.paceText(unit: WeightUnit): String {
     val pace = weeklyChangeG?.let(unit::shownPace) ?: return if (phase == Goal.Phase.MAINTAIN) "hold your weight" else "no pace set"
     val size = "${pace.abs().stripTrailingZeros().toPlainString()} ${unit.label} a week"
     return if (pace.signum() == 0) "hold your weight" else if (pace.signum() > 0) "gain $size" else "lose $size"
@@ -106,7 +106,7 @@ internal fun Burned.reason(unit: WeightUnit): String {
 }
 
 /** Such as "About 2,600 kcal a day". */
-internal fun Burned.text() = "About ${kcal(perDayCal)} a day"
+fun Burned.text() = "About ${kcal(perDayCal)} a day"
 
 /** What the estimate rests on, and how sure it is. */
 internal fun Burned.explained(unit: WeightUnit): List<String> = listOfNotNull(

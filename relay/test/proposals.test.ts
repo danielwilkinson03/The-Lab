@@ -5,6 +5,7 @@ import { ALL_ON, FIRST_CODE, PHONE_KEY, claude, env, pair, phone, records, reset
 
 let call: Awaited<ReturnType<typeof claude>>['call'];
 let version: number;
+let stretch: { id: string; version: number };
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(expected.now) });
   await reset();
@@ -12,6 +13,7 @@ beforeEach(async () => {
   await syncAll();
   ({ call } = await claude((await signIn()).access_token));
   version = (await call('get_overview')).targets.version;
+  stretch = (await call('get_habits')).habits.find((h: any) => h.name === 'Stretch');
 });
 afterEach(() => vi.useRealTimers());
 
@@ -24,6 +26,8 @@ const targets = (changes: object = {}) => ({
   reason: 'Your trend is rising faster than planned.',
   change: { type: 'targets', based_on_version: version, every_day: target, training_day: null, rest_day: null, ...changes },
 });
+const walk = { type: 'habit', habit_id: null, based_on_version: null, name: 'Evening walk', weekdays: ['friday', 'monday', 'wednesday'], times_a_week: null, ticks_itself_by: null };
+const habit = (changes: object = {}) => ({ reason: 'You want to move more on work days.', change: { ...walk, ...changes } });
 const waiting = async () => (await phone('GET', 'proposals')).body.proposals as any[];
 const answer = (id: string, status: string) =>
   phone('POST', 'proposals', { answers: [{ id, status, decided_at: '2031-04-06T08:00:00+02:00' }] });
@@ -36,6 +40,8 @@ test('proposals reach the phone as the app expects them, and the copy is untouch
   expect(eaten.proposal).toMatchObject({ type: 'food_entry', status: 'waiting', change: { energy_kcal: 521, protein_g: 31.3, fiber_g: null } });
   vi.advanceTimersByTime(1000);
   await call('propose_change', targets({ rest_day: { ...target, energy_kcal: 2400 } }));
+  vi.advanceTimersByTime(1000);
+  await call('propose_change', habit());
   // The app's own tests read the same file.
   const anyIdAndTime = { id: expect.stringMatching(/^[a-f0-9-]{36}$/), at: expect.stringMatching(/^2031-04-06T00:3\d:\d\d\+02:00$/) };
   expect(await waiting()).toEqual(onThePhone.proposals.map((proposal) => ({ ...proposal, ...anyIdAndTime })));
@@ -170,6 +176,27 @@ test('only the connected phone can fetch or answer', async () => {
   const { status } = await phone('POST', 'proposals', { answers: [] }, stranger);
   expect(status).toBe(401);
   expect((await phone('POST', 'proposals', { answers: [{ id: 'made-up-1', status: 'waiting', decided_at: '2031-04-06T08:00:00+02:00' }] })).status).toBe(400);
+});
+
+test('a habit can be changed, but only from how it is now', async () => {
+  const change = { habit_id: stretch.id, based_on_version: stretch.version, name: 'Stretch', weekdays: null, times_a_week: 5 };
+  const { proposal } = await call('propose_change', habit(change));
+  expect(proposal.change).toEqual({ habit_id: stretch.id, name: 'Stretch', weekdays: null, times_a_week: 5, ticks_itself_by: null, paused: false });
+  expect((await waiting())[0]).toMatchObject({ type: 'habit', base_rev: stretch.version, change: { auto: null } });
+  const refused = async (changes: object) => (await call('propose_change', habit(changes))).error as string;
+  expect(await refused({ ...change, based_on_version: stretch.version - 1 })).toContain('get_habits');
+  expect(await refused({ ...change, habit_id: 'never-existed' })).toContain('no habit');
+  expect(await refused({ name: 'STRETCH' })).toContain('already has that name');
+  expect(await refused({ times_a_week: 3 })).toContain('either');
+  expect(await refused({ weekdays: null })).toContain('either');
+  expect(await refused({ weekdays: ['monday', 'monday'] })).toContain('twice');
+  expect(await refused({ name: '\u200b' })).toContain('name');
+  expect(await refused({ paused: true })).toContain('paused');
+  const everyDay = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+  expect(await refused({ ...change, times_a_week: null, weekdays: everyDay })).toContain('already like that');
+  expect(await waiting()).toHaveLength(1);
+  await phone('PUT', 'sections', { ...ALL_ON, habits: false });
+  expect(await refused({})).toContain('switched off');
 });
 
 test('impossible proposals are refused with a reason', async () => {

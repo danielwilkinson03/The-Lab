@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import expected from '../fixtures/expected.json';
-import { ALL_ON, claude, env, pair, phone, records, reset, signIn, sync, syncAll } from './helpers';
+import { ALL_ON, claude, env, habits, pair, phone, records, reset, signIn, sync, syncAll } from './helpers';
 
 let call: Awaited<ReturnType<typeof claude>>['call'];
 let client: Awaited<ReturnType<typeof claude>>['client'];
@@ -18,6 +18,7 @@ const twoWeeks = { from: '2031-03-24', to: '2031-04-06' };
 
 test('every tool gives the numbers worked out separately', async () => {
   expect(await call('get_overview')).toMatchObject(answers.get_overview);
+  expect(await call('get_habits')).toMatchObject(answers.get_habits);
   expect(await call('get_nutrition', twoWeeks)).toMatchObject(answers.get_nutrition_by_day);
   expect(await call('get_nutrition', { from: '2031-03-05', to: '2031-04-06', by: 'week' })).toMatchObject(
     answers.get_nutrition_by_week,
@@ -41,6 +42,7 @@ test('missing days stay missing, and a fast is a real zero', async () => {
 test('the reading tools can only read', async () => {
   const { tools } = await client.listTools();
   expect(tools.map((t) => t.name).sort()).toEqual([
+    'get_habits',
     'get_nutrition',
     'get_overview',
     'get_weight_trend',
@@ -76,7 +78,7 @@ test('answers say when the copy is from, and when it is incomplete', async () =>
 test('switching a kind off blocks it and deletes its rows', async () => {
   await phone('PUT', 'sections', { ...ALL_ON, nutrition: false });
   const kinds = (await env.DB.prepare('SELECT DISTINCT kind FROM records ORDER BY kind').all()).results.map((r) => r.kind);
-  expect(kinds).toEqual(['goal', 'preferences', 'targets', 'weigh_in', 'weight_trend_day']);
+  expect(kinds).toEqual(['goal', 'habit', 'preferences', 'targets', 'weigh_in', 'weight_trend_day']);
   expect((await call('get_nutrition', twoWeeks)).error).toContain('switched off');
   expect((await call('search_food_log')).error).toContain('switched off');
   const overview = await call('get_overview');
@@ -88,6 +90,23 @@ test('switching a kind off blocks it and deletes its rows', async () => {
   await phone('PUT', 'sections', { nutrition: false, weight: false, goals: false });
   expect((await call('get_weight_trend', twoWeeks)).error).toContain('switched off');
   expect(Object.keys(await call('get_overview')).sort()).toEqual(['copy', 'not_available_yet', 'preferences', 'switched_off', 'today']);
+});
+
+test('habits can be switched off by themselves', async () => {
+  await phone('PUT', 'sections', { ...ALL_ON, habits: false });
+  expect(await env.DB.prepare(`SELECT COUNT(*) AS n FROM records WHERE kind = 'habit'`).first('n')).toBe(0);
+  expect((await call('get_habits')).error).toContain('switched off');
+  expect(await call('get_overview')).toMatchObject({ switched_off: ['Habits'], food: answers.get_overview.food });
+  expect(await call('get_overview')).not.toHaveProperty('habits');
+});
+
+test('habits go back as many weeks as asked for', async () => {
+  const sent = habits.sent.habits;
+  const { habits: whole } = await call('get_habits', { weeks: 26 });
+  expect(whole.map((h: any) => h.weeks.length)).toEqual(sent.map((h) => h.weeks.length));
+  const { habits: now } = await call('get_habits', { weeks: 1 });
+  expect(now.map((h: any) => h.weeks.map((w: any) => w.week_of))).toEqual(sent.map(() => ['2031-04-06']));
+  expect(whole.map((h: any) => h.strength)).toEqual(now.map((h: any) => h.strength));
 });
 
 test('days the phone has not sent yet are not called missing', async () => {

@@ -1,6 +1,7 @@
 import { applyD1Migrations } from 'cloudflare:test';
 import { env as testEnv, exports } from 'cloudflare:workers';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
+import habits from '../fixtures/habits.json';
 import records from '../fixtures/records.json';
 import type { Env } from '../src/state';
 
@@ -10,7 +11,7 @@ export const CLIENT_ID = 'https://claude.ai/oauth/test-client';
 export const CALLBACK = 'https://claude.ai/api/mcp/auth_callback';
 export const PHONE_KEY = 'made-up-phone-key-'.padEnd(43, 'x');
 export const FIRST_CODE = 'made-up-setup-code-0000000001';
-export { records };
+export { habits, records };
 
 export const relay = (path: string, init?: RequestInit): Promise<Response> =>
   (exports as any).default.fetch(new Request(new URL(path, RELAY), { redirect: 'manual', ...init }));
@@ -36,7 +37,7 @@ export async function phone(method: string, path: string, body?: unknown, key = 
   return { status: response.status, body: (await response.json()) as any };
 }
 
-export const ALL_ON = { nutrition: true, weight: true, goals: true };
+export const ALL_ON = { nutrition: true, weight: true, goals: true, habits: true };
 export async function pair() {
   await phone('POST', 'pair', { setup_code: FIRST_CODE, phone_key: PHONE_KEY });
   await phone('PUT', 'sections', ALL_ON);
@@ -44,8 +45,8 @@ export async function pair() {
 
 let syncs = 0;
 export const newSyncId = () => `test-sync-${++syncs}`;
-type Sync = { mode?: 'full' | 'changes'; from?: number; to: number; time?: string; partSize?: number };
-export async function sync(list: unknown[], { mode = 'full', from = 0, to, time, partSize = 90 }: Sync) {
+type Sync = { mode?: 'full' | 'changes'; from?: number; to: number; time?: string; partSize?: number; habits?: { day: string; habits: object[] } };
+export async function sync(list: unknown[], { mode = 'full', from = 0, to, time, partSize = 90, habits }: Sync) {
   const sync_id = newSyncId();
   const phone_time = time ?? '2031-04-06T00:30:00+02:00';
   const started = await phone('POST', 'start', { format: 1, sync_id, mode, from_rev: from, to_rev: to, phone_time });
@@ -55,9 +56,13 @@ export async function sync(list: unknown[], { mode = 'full', from = 0, to, time,
     const sent = await phone('POST', 'records', { sync_id, part: ++part, records: list.slice(i, i + partSize) });
     if (sent.status !== 200) return sent;
   }
+  if (habits) {
+    const sent = await phone('PUT', 'habits', { sync_id, ...habits });
+    if (sent.status !== 200) return sent;
+  }
   return phone('POST', 'finish', { sync_id, parts: part, current_rev: to });
 }
-export const syncAll = () => sync(records, { to: records.length });
+export const syncAll = () => sync(records, { to: records.length, habits: habits.sent });
 
 const base64url = (bytes: Uint8Array) =>
   btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');

@@ -47,12 +47,9 @@ fun SettingsScreen(features: List<LabFeature>, navigator: Navigator) {
                     }
                 }
             }
-            LabSwitchRow(
-                label = ASK_CLAUDE_PART.label,
-                checked = visibility.isShown(ASK_CLAUDE_PART.id),
-                onChange = { visibility.setShown(ASK_CLAUDE_PART.id, it) },
-                description = ASK_CLAUDE_PART.description,
-            )
+            for (part in listOf(WEEKLY_REVIEW_PART, ASK_CLAUDE_PART)) {
+                LabSwitchRow(part.label, visibility.isShown(part.id), { visibility.setShown(part.id, it) }, description = part.description)
+            }
         }
         UnitsCard()
         LabCard(title = "Claude connection", onClick = { navigator.open(ClaudeConnection) }) {

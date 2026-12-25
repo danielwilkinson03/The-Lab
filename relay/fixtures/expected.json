@@ -99,6 +99,93 @@
      "change_7_days": 0.1,
      "change_28_days": 0.7
     }
+   },
+   "habits": {
+    "as_of": "2031-04-06",
+    "active": [
+     {
+      "name": "Weigh in",
+      "schedule": {
+       "weekdays": [
+        "monday",
+        "thursday",
+        "friday"
+       ],
+       "times_a_week": null
+      },
+      "strength": 91,
+      "done_that_day": false,
+      "done_that_week": 0
+     },
+     {
+      "name": "Stretch",
+      "schedule": {
+       "weekdays": [
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday",
+        "sunday"
+       ],
+       "times_a_week": null
+      },
+      "strength": 73,
+      "done_that_day": true,
+      "done_that_week": 1
+     },
+     {
+      "name": "Read 10 pages",
+      "schedule": {
+       "weekdays": null,
+       "times_a_week": 3
+      },
+      "strength": 79,
+      "done_that_day": true,
+      "done_that_week": 1
+     },
+     {
+      "name": "Hit protein",
+      "schedule": {
+       "weekdays": [
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday",
+        "sunday"
+       ],
+       "times_a_week": null
+      },
+      "strength": 15,
+      "done_that_day": false,
+      "done_that_week": 0
+     },
+     {
+      "name": "Log food",
+      "schedule": {
+       "weekdays": null,
+       "times_a_week": 6
+      },
+      "strength": 68,
+      "done_that_day": true,
+      "done_that_week": 1
+     },
+     {
+      "name": "Meal prep",
+      "schedule": {
+       "weekdays": [
+        "sunday"
+       ],
+       "times_a_week": null
+      },
+      "strength": 13,
+      "done_that_day": false,
+      "done_that_week": 0
+     }
+    ]
    }
   },
   "get_nutrition_by_day": {
@@ -1750,6 +1837,512 @@
      "estimated_kcal_burned": 1405
     }
    ]
+  },
+  "get_habits": {
+   "as_of": "2031-04-06",
+   "habits": [
+    {
+     "id": "made-up-weigh-in",
+     "version": 295,
+     "name": "Weigh in",
+     "schedule": {
+      "weekdays": [
+       "monday",
+       "thursday",
+       "friday"
+      ],
+      "times_a_week": null
+     },
+     "ticks_itself_by": "weigh_in",
+     "paused": false,
+     "since": "2031-02-24",
+     "schedule_since": "2031-02-24",
+     "strength": 91,
+     "weeks": [
+      {
+       "week_of": "2031-03-16",
+       "done": 3,
+       "planned": 3,
+       "extra": 2,
+       "strength": 79,
+       "done_on": [
+        "2031-03-16",
+        "2031-03-17",
+        "2031-03-18",
+        "2031-03-20",
+        "2031-03-21"
+       ],
+       "missed_on": []
+      },
+      {
+       "week_of": "2031-03-23",
+       "done": 3,
+       "planned": 3,
+       "extra": 3,
+       "strength": 87,
+       "done_on": [
+        "2031-03-23",
+        "2031-03-24",
+        "2031-03-25",
+        "2031-03-27",
+        "2031-03-28",
+        "2031-03-29"
+       ],
+       "missed_on": []
+      },
+      {
+       "week_of": "2031-03-30",
+       "done": 3,
+       "planned": 3,
+       "extra": 2,
+       "strength": 91,
+       "done_on": [
+        "2031-03-30",
+        "2031-03-31",
+        "2031-04-01",
+        "2031-04-03",
+        "2031-04-04"
+       ],
+       "missed_on": []
+      },
+      {
+       "week_of": "2031-04-06",
+       "done": 0,
+       "planned": 0,
+       "extra": 0,
+       "strength": 91,
+       "done_on": [],
+       "missed_on": []
+      }
+     ]
+    },
+    {
+     "id": "made-up-stretch",
+     "version": 296,
+     "name": "Stretch",
+     "schedule": {
+      "weekdays": [
+       "monday",
+       "tuesday",
+       "wednesday",
+       "thursday",
+       "friday",
+       "saturday",
+       "sunday"
+      ],
+      "times_a_week": null
+     },
+     "ticks_itself_by": null,
+     "paused": false,
+     "since": "2031-03-01",
+     "schedule_since": "2031-03-01",
+     "strength": 73,
+     "weeks": [
+      {
+       "week_of": "2031-03-16",
+       "done": 5,
+       "planned": 7,
+       "extra": 0,
+       "strength": 56,
+       "done_on": [
+        "2031-03-16",
+        "2031-03-17",
+        "2031-03-19",
+        "2031-03-20",
+        "2031-03-22"
+       ],
+       "missed_on": [
+        "2031-03-18",
+        "2031-03-21"
+       ]
+      },
+      {
+       "week_of": "2031-03-23",
+       "done": 7,
+       "planned": 7,
+       "extra": 0,
+       "strength": 70,
+       "done_on": [
+        "2031-03-23",
+        "2031-03-24",
+        "2031-03-25",
+        "2031-03-26",
+        "2031-03-27",
+        "2031-03-28",
+        "2031-03-29"
+       ],
+       "missed_on": []
+      },
+      {
+       "week_of": "2031-03-30",
+       "done": 5,
+       "planned": 7,
+       "extra": 0,
+       "strength": 71,
+       "done_on": [
+        "2031-04-01",
+        "2031-04-02",
+        "2031-04-03",
+        "2031-04-04",
+        "2031-04-05"
+       ],
+       "missed_on": [
+        "2031-03-30",
+        "2031-03-31"
+       ]
+      },
+      {
+       "week_of": "2031-04-06",
+       "done": 1,
+       "planned": 1,
+       "extra": 0,
+       "strength": 73,
+       "done_on": [
+        "2031-04-06"
+       ],
+       "missed_on": []
+      }
+     ]
+    },
+    {
+     "id": "made-up-read",
+     "version": 302,
+     "name": "Read 10 pages",
+     "schedule": {
+      "weekdays": null,
+      "times_a_week": 3
+     },
+     "ticks_itself_by": null,
+     "paused": false,
+     "since": "2031-03-03",
+     "schedule_since": "2031-03-26",
+     "strength": 79,
+     "weeks": [
+      {
+       "week_of": "2031-03-16",
+       "done": 3,
+       "planned": 4,
+       "extra": 0,
+       "strength": 53,
+       "done_on": [
+        "2031-03-17",
+        "2031-03-18",
+        "2031-03-20"
+       ],
+       "missed_on": []
+      },
+      {
+       "week_of": "2031-03-23",
+       "done": 5,
+       "planned": 3,
+       "extra": 0,
+       "strength": 68,
+       "done_on": [
+        "2031-03-24",
+        "2031-03-25",
+        "2031-03-26",
+        "2031-03-27",
+        "2031-03-29"
+       ],
+       "missed_on": []
+      },
+      {
+       "week_of": "2031-03-30",
+       "done": 4,
+       "planned": 3,
+       "extra": 0,
+       "strength": 77,
+       "done_on": [
+        "2031-03-30",
+        "2031-04-02",
+        "2031-04-03",
+        "2031-04-05"
+       ],
+       "missed_on": []
+      },
+      {
+       "week_of": "2031-04-06",
+       "done": 1,
+       "planned": 3,
+       "extra": 0,
+       "strength": 79,
+       "done_on": [
+        "2031-04-06"
+       ],
+       "missed_on": []
+      }
+     ]
+    },
+    {
+     "id": "made-up-shower",
+     "version": 301,
+     "name": "Cold shower",
+     "schedule": {
+      "weekdays": [
+       "monday",
+       "tuesday",
+       "wednesday",
+       "thursday",
+       "friday",
+       "saturday",
+       "sunday"
+      ],
+      "times_a_week": null
+     },
+     "ticks_itself_by": null,
+     "paused": true,
+     "since": "2031-03-05",
+     "schedule_since": "2031-03-20",
+     "strength": 39,
+     "weeks": [
+      {
+       "week_of": "2031-03-16",
+       "done": 2,
+       "planned": 4,
+       "extra": 0,
+       "strength": 35,
+       "done_on": [
+        "2031-03-17",
+        "2031-03-19"
+       ],
+       "missed_on": [
+        "2031-03-16",
+        "2031-03-18"
+       ]
+      },
+      {
+       "week_of": "2031-03-23",
+       "done": 0,
+       "planned": 0,
+       "extra": 1,
+       "strength": 39,
+       "done_on": [
+        "2031-03-29"
+       ],
+       "missed_on": []
+      },
+      {
+       "week_of": "2031-03-30",
+       "done": 0,
+       "planned": 0,
+       "extra": 0,
+       "strength": 39,
+       "done_on": [],
+       "missed_on": []
+      },
+      {
+       "week_of": "2031-04-06",
+       "done": 0,
+       "planned": 0,
+       "extra": 0,
+       "strength": 39,
+       "done_on": [],
+       "missed_on": []
+      }
+     ]
+    },
+    {
+     "id": "made-up-protein",
+     "version": 299,
+     "name": "Hit protein",
+     "schedule": {
+      "weekdays": [
+       "monday",
+       "tuesday",
+       "wednesday",
+       "thursday",
+       "friday",
+       "saturday",
+       "sunday"
+      ],
+      "times_a_week": null
+     },
+     "ticks_itself_by": "protein",
+     "paused": false,
+     "since": "2031-03-10",
+     "schedule_since": "2031-03-10",
+     "strength": 15,
+     "weeks": [
+      {
+       "week_of": "2031-03-16",
+       "done": 1,
+       "planned": 7,
+       "extra": 0,
+       "strength": 7,
+       "done_on": [
+        "2031-03-16"
+       ],
+       "missed_on": [
+        "2031-03-17",
+        "2031-03-18",
+        "2031-03-19",
+        "2031-03-20",
+        "2031-03-21",
+        "2031-03-22"
+       ]
+      },
+      {
+       "week_of": "2031-03-23",
+       "done": 1,
+       "planned": 7,
+       "extra": 0,
+       "strength": 9,
+       "done_on": [
+        "2031-03-24"
+       ],
+       "missed_on": [
+        "2031-03-23",
+        "2031-03-25",
+        "2031-03-26",
+        "2031-03-27",
+        "2031-03-28",
+        "2031-03-29"
+       ]
+      },
+      {
+       "week_of": "2031-03-30",
+       "done": 2,
+       "planned": 7,
+       "extra": 0,
+       "strength": 15,
+       "done_on": [
+        "2031-03-31",
+        "2031-04-05"
+       ],
+       "missed_on": [
+        "2031-03-30",
+        "2031-04-01",
+        "2031-04-02",
+        "2031-04-03",
+        "2031-04-04"
+       ]
+      },
+      {
+       "week_of": "2031-04-06",
+       "done": 0,
+       "planned": 0,
+       "extra": 0,
+       "strength": 15,
+       "done_on": [],
+       "missed_on": []
+      }
+     ]
+    },
+    {
+     "id": "made-up-log",
+     "version": 300,
+     "name": "Log food",
+     "schedule": {
+      "weekdays": null,
+      "times_a_week": 6
+     },
+     "ticks_itself_by": "food_logged",
+     "paused": false,
+     "since": "2031-03-13",
+     "schedule_since": "2031-03-13",
+     "strength": 68,
+     "weeks": [
+      {
+       "week_of": "2031-03-16",
+       "done": 7,
+       "planned": 6,
+       "extra": 0,
+       "strength": 40,
+       "done_on": [
+        "2031-03-16",
+        "2031-03-17",
+        "2031-03-18",
+        "2031-03-19",
+        "2031-03-20",
+        "2031-03-21",
+        "2031-03-22"
+       ],
+       "missed_on": []
+      },
+      {
+       "week_of": "2031-03-23",
+       "done": 5,
+       "planned": 6,
+       "extra": 0,
+       "strength": 52,
+       "done_on": [
+        "2031-03-23",
+        "2031-03-24",
+        "2031-03-26",
+        "2031-03-28",
+        "2031-03-29"
+       ],
+       "missed_on": []
+      },
+      {
+       "week_of": "2031-03-30",
+       "done": 6,
+       "planned": 6,
+       "extra": 0,
+       "strength": 66,
+       "done_on": [
+        "2031-03-30",
+        "2031-03-31",
+        "2031-04-02",
+        "2031-04-03",
+        "2031-04-04",
+        "2031-04-05"
+       ],
+       "missed_on": []
+      },
+      {
+       "week_of": "2031-04-06",
+       "done": 1,
+       "planned": 6,
+       "extra": 0,
+       "strength": 68,
+       "done_on": [
+        "2031-04-06"
+       ],
+       "missed_on": []
+      }
+     ]
+    },
+    {
+     "id": "made-up-prep",
+     "version": 303,
+     "name": "Meal prep",
+     "schedule": {
+      "weekdays": [
+       "sunday"
+      ],
+      "times_a_week": null
+     },
+     "ticks_itself_by": null,
+     "paused": false,
+     "since": "2031-04-03",
+     "schedule_since": "2031-04-03",
+     "strength": 13,
+     "weeks": [
+      {
+       "week_of": "2031-03-30",
+       "done": 0,
+       "planned": 0,
+       "extra": 1,
+       "strength": 13,
+       "done_on": [
+        "2031-04-01"
+       ],
+       "missed_on": []
+      },
+      {
+       "week_of": "2031-04-06",
+       "done": 0,
+       "planned": 0,
+       "extra": 0,
+       "strength": 13,
+       "done_on": [],
+       "missed_on": []
+      }
+     ]
+    }
+   ]
   }
- }
+ },
+ "last_habit_rev": 374
 }

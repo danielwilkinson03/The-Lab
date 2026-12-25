@@ -8,8 +8,8 @@ import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /*
- * Questions about habits that more than one place asks: the Habits tab, Today, the widget, reminders, and later the
- * weekly review and Claude. docs/HABITS.md has the rules in words.
+ * Questions about habits that more than one place asks: the Habits tab, Today, the widget, reminders, the weekly review
+ * and Claude. docs/HABITS.md has the rules in words.
  */
 
 /** Older unpaused days can't move the strength score by a whole percent, so they aren't read for it. */
@@ -48,6 +48,83 @@ data class HabitNow(
 
     /** False for days that are up to what was logged, by the rule the habit had then. */
     fun canChange(day: LocalDate): Boolean = day !in byItself && (day in ticked || versions.on(day).auto == null)
+}
+
+/** What one day was for a habit. */
+enum class HabitDay {
+    /** Done on a day it was planned for. Every day a "times a week" habit is done is one of these. */
+    DONE,
+    /** Done without being planned, such as on a pause. */
+    EXTRA,
+    MISSED,
+    /** Nothing was planned, or the day isn't over. */
+    NONE,
+}
+
+/** A habit in one week, up to today at most. */
+data class HabitWeek(
+    /** The version that applied at the end. */
+    val habit: Habit,
+    val from: LocalDate,
+    /** One for each day from [from] on. */
+    val days: List<HabitDay>,
+    /** From 0 to 100, at the end of the last of the [days]. */
+    val strength: Int,
+) {
+    /** What counts toward [planned]. Like the Habits tab, a "times a week" habit counts every day it was done. */
+    val done: Int get() = days.count { it == HabitDay.DONE || it == HabitDay.EXTRA && habit.timesAWeek != null }
+
+    /** The planned days that are over or done, or the times in a full week for a "times a week" habit. */
+    val planned: Int get() = habit.timesAWeek ?: days.count { it == HabitDay.DONE || it == HabitDay.MISSED }
+
+    /** Done on days without a plan. */
+    val extra: Int get() = days.count { it == HabitDay.DONE || it == HabitDay.EXTRA } - done
+}
+
+/** One habit's weeks, oldest first. Weeks from before it was made or first done are left out, so there can be none. */
+data class HabitHistory(
+    /** The [Record.rev] of the version that applies now, to notice when it changed. */
+    val rev: Long,
+    val now: HabitNow,
+    val weeks: List<HabitWeek>,
+)
+
+/**
+ * The [weeks] weeks up to the one that [last] is in, for every habit. The days are the same as in the habit's own
+ * history, so a week looks back with what is known now: a tick filled in later counts.
+ */
+fun Reader.habitWeeks(last: LocalDate, weeks: Int, today: LocalDate): List<HabitHistory> {
+    val startsOn = preferences().weekStartsOn
+    val starts = List(weeks) { last.weekStart(startsOn).minusWeeks(weeks - 1L - it) }.filter { it <= today }
+    if (starts.isEmpty()) return emptyList()
+    val revs = all(HABIT).associate { it.data.habitId to it.rev }
+    val all = habitVersions(today).groupBy { it.habitId }.values
+    val from = all.minOfOrNull { minOf(starts.first(), Timeline(it).strengthFrom(minOf(starts.first().plusDays(6), today))) } ?: return emptyList()
+    val targets = all(TARGETS).map { it.data }
+    return habitsNow(all, from, today).map { now ->
+        val timeline = Timeline(now.versions) { rule, day -> targets.canTick(rule, day) }
+        val began = minOf(timeline.since, now.done.minOrNull() ?: timeline.since)
+        HabitHistory(
+            rev = revs.getValue(now.habit.habitId),
+            now = now,
+            weeks = starts.filter { it.plusDays(6) >= began }.map { start ->
+                val end = minOf(start.plusDays(6), today)
+                HabitWeek(
+                    habit = now.versions.on(end),
+                    from = start,
+                    days = start.daysThrough(end).map { day ->
+                        when (day) {
+                            in now.done -> if (timeline.counts(day)) HabitDay.DONE else HabitDay.EXTRA
+                            in now.missed -> HabitDay.MISSED
+                            else -> HabitDay.NONE
+                        }
+                    },
+                    // A week that is over is judged the next morning, when its last day can be missed too.
+                    strength = (end.plusDays(1).let { next -> if (next <= today) timeline.strength(now.done - next, next, startsOn) else timeline.strength(now.done, end, startsOn) } * 100).roundToInt(),
+                )
+            },
+        )
+    }
 }
 
 /** Every habit in the order they were made, paused ones included. The days go back a little over a year, not counting pauses. */
@@ -174,6 +251,9 @@ private class Timeline(private val versions: List<Habit>, private val canTick: (
 
     /** Planned for this very day. */
     fun isPlanned(day: LocalDate): Boolean = expects(day) && versions.on(day).weekdays?.contains(day.dayOfWeek) == true
+
+    /** Planned for this day, or for any days of its week. */
+    fun counts(day: LocalDate): Boolean = isPlanned(day) || expects(day) && versions.on(day).timesAWeek != null
 
     /** The day the strength score starts from. Paused days don't use up its reach, so a long pause can't wear it down. */
     fun strengthFrom(today: LocalDate): LocalDate {

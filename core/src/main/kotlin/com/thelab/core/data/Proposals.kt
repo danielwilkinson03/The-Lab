@@ -30,6 +30,19 @@ private data class NewTargets(
     fun from(day: LocalDate) = Targets(day, everyDay, trainingDay, restDay)
 }
 
+/** A habit as it should be. A new one has no [habitId] yet, and it starts on the day it is approved, like a change does. */
+@Serializable
+private data class NewHabit(
+    @SerialName("habit_id") val habitId: String?,
+    val name: String,
+    val weekdays: List<Weekday>?,
+    @SerialName("times_a_week") val timesAWeek: Int?,
+    val auto: AutoTick?,
+    val paused: Boolean,
+) {
+    fun from(day: LocalDate, newId: String) = Habit(day, habitId ?: newId, name, weekdays, timesAWeek, auto, paused)
+}
+
 /** What approving a proposal would do now, for showing before and after. */
 sealed interface ProposedChange {
     /** [dayNow] is the day it counts toward, without it. */
@@ -38,42 +51,71 @@ sealed interface ProposedChange {
     /** [planned] are targets the owner already set for a later day. They still take over then. */
     data class SetTargets(val targets: Targets, val now: Targets?, val planned: Targets?) : ProposedChange
 
+    /** [now] is the habit as it stands, or `null` for a new one. */
+    data class SetHabit(val habit: Habit, val now: Habit?) : ProposedChange
+
     /** It can't be applied any more, because what it was based on has changed. */
-    data object OutOfDate : ProposedChange
+    data class OutOfDate(val what: ProposalSubject) : ProposedChange
 }
+
+/** What a proposal is about. */
+enum class ProposalSubject { FOOD, TARGETS, HABIT }
 
 data class WaitingProposal(val id: String, val at: OffsetDateTime, val reason: String, val change: ProposedChange)
 
 /** The proposals to answer, oldest first. */
 fun Reader.waitingProposals(now: OffsetDateTime): List<WaitingProposal> =
     all(PROPOSAL).filter { it.data.isWaiting(now) }
-        .map { WaitingProposal(it.id, it.data.at, it.data.reason, whatItWouldDo(it.data, now.toLocalDate())) }
+        .map { WaitingProposal(it.id, it.data.at, it.data.reason, whatItWouldDo(it.id, it.data, now.toLocalDate())) }
 
-/** One that was answered or expired. [food] is the name of the food, or `null` for new targets. */
-data class EarlierProposal(val id: String, val food: String?, val status: Proposal.Status, val at: OffsetDateTime)
+/** One that was answered or expired. [name] is that of the food or habit, or `null` for new targets. */
+data class EarlierProposal(val id: String, val subject: ProposalSubject, val name: String?, val status: Proposal.Status, val at: OffsetDateTime)
 
 /** Newest first, by when each was answered or ran out. */
 fun Reader.earlierProposals(now: OffsetDateTime, limit: Int): List<EarlierProposal> =
     all(PROPOSAL).filter { !it.data.isWaiting(now) }.map { (id, _, data) ->
         val status = if (data.status == Proposal.Status.WAITING) Proposal.Status.EXPIRED else data.status
-        EarlierProposal(id, (data.read() as? FoodEntry)?.name, status, data.decidedAt ?: data.at.plusDays(DAYS_TO_ANSWER))
+        val name = when (val change = data.read()) {
+            is FoodEntry -> change.name
+            is NewHabit -> change.name
+            else -> null
+        }
+        EarlierProposal(id, data.subject, name, status, data.decidedAt ?: data.at.plusDays(DAYS_TO_ANSWER))
     }.sortedByDescending { it.at.toInstant() }.take(limit)
 
 private fun Proposal.isWaiting(now: OffsetDateTime) =
     status == Proposal.Status.WAITING && now.isBefore(at.plusDays(DAYS_TO_ANSWER))
 
-private fun Reader.whatItWouldDo(proposal: Proposal, today: LocalDate): ProposedChange = when (val change = proposal.read()) {
+private val Proposal.subject
+    get() = when (type) {
+        FOOD_ENTRY.name -> ProposalSubject.FOOD
+        HABIT.name -> ProposalSubject.HABIT
+        else -> ProposalSubject.TARGETS
+    }
+
+/** The id a new record gets. It comes from the proposal, so one proposal can never become two of them. */
+private fun newId(proposalId: String) = "proposal-$proposalId"
+
+private fun Reader.whatItWouldDo(id: String, proposal: Proposal, today: LocalDate): ProposedChange = when (val change = proposal.read()) {
     is FoodEntry -> ProposedChange.AddFood(change, foodDays(change.day, change.day).single())
     is NewTargets -> {
         val now = inForce(TARGETS, today)
-        if (now?.rev != proposal.baseRev) ProposedChange.OutOfDate
+        if (now?.rev != proposal.baseRev) ProposedChange.OutOfDate(proposal.subject)
         else ProposedChange.SetTargets(
             targets = change.from(today),
             now = now?.data,
             planned = all(TARGETS).firstOrNull { it.data.effectiveFrom > today }?.data,
         )
     }
-    else -> ProposedChange.OutOfDate
+    is NewHabit -> {
+        val new = change.from(today, newId(id))
+        val versions = all(HABIT)
+        val now = versions.lastOrNull { it.data.habitId == new.habitId }
+        val nameIsTaken = versions.associate { it.data.habitId to it.data.name }.any { (other, name) -> other != new.habitId && name.equals(new.name, ignoreCase = true) }
+        if (now?.rev != proposal.baseRev || nameIsTaken) ProposedChange.OutOfDate(proposal.subject)
+        else ProposedChange.SetHabit(new, now?.data)
+    }
+    else -> ProposedChange.OutOfDate(proposal.subject)
 }
 
 /** The change in its own type, or `null` if this version of the app can't read or save it. */
@@ -81,6 +123,10 @@ private fun Proposal.read(): Any? = orNull {
     when (type) {
         FOOD_ENTRY.name -> LabJson.decodeFromJsonElement<FoodEntry>(change).also(FoodEntry::check)
         TARGETS.name -> LabJson.decodeFromJsonElement<NewTargets>(change).also { it.from(at.toLocalDate()).check() }
+        HABIT.name -> LabJson.decodeFromJsonElement<NewHabit>(change).also {
+            require((it.habitId == null) == (baseRev == null)) { "only a new habit is based on nothing" }
+            it.from(at.toLocalDate(), newId("checked")).check()
+        }
         else -> null
     }
 }
@@ -101,11 +147,11 @@ private inline fun <T> orNull(block: () -> T): T? = try {
 suspend fun LabStore.approve(id: String, now: OffsetDateTime): Boolean = edit {
     val proposal = get(PROPOSAL, id)?.data
     if (proposal == null || !proposal.isWaiting(now)) return@edit false
-    when (val change = whatItWouldDo(proposal, now.toLocalDate())) {
-        // The id comes from the proposal, so one proposal can never become two entries.
-        is ProposedChange.AddFood -> addOnce(FOOD_ENTRY, "proposal-$id", change.entry)
+    when (val change = whatItWouldDo(id, proposal, now.toLocalDate())) {
+        is ProposedChange.AddFood -> addOnce(FOOD_ENTRY, newId(id), change.entry)
         is ProposedChange.SetTargets -> addVersion(TARGETS, change.targets)
-        ProposedChange.OutOfDate -> return@edit false
+        is ProposedChange.SetHabit -> saveHabit(change.habit)
+        is ProposedChange.OutOfDate -> return@edit false
     }
     answer(id, proposal, Proposal.Status.APPROVED, now)
     true
@@ -115,7 +161,7 @@ suspend fun LabStore.approve(id: String, now: OffsetDateTime): Boolean = edit {
 suspend fun LabStore.reject(id: String, now: OffsetDateTime) = edit {
     val proposal = get(PROPOSAL, id)?.data
     if (proposal != null && proposal.status == Proposal.Status.WAITING) {
-        val usable = proposal.isWaiting(now) && whatItWouldDo(proposal, now.toLocalDate()) != ProposedChange.OutOfDate
+        val usable = proposal.isWaiting(now) && whatItWouldDo(id, proposal, now.toLocalDate()) !is ProposedChange.OutOfDate
         answer(id, proposal, if (usable) Proposal.Status.REJECTED else Proposal.Status.EXPIRED, now)
     }
 }

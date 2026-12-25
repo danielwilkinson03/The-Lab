@@ -2,7 +2,7 @@
 
 What the phone sends to the relay (`relay/`). Read this before building saved data (F2) or the sync (C1c). The exact rules are in `relay/src/format.ts`; if the two differ, the code wins and this file needs fixing.
 
-Covers food, weight and goals. Workouts come with C2 and habits with H3, as new kinds in the same envelope.
+Covers food, weight, goals and habits. Workouts come with C2, as new kinds in the same envelope. Habits travel in a way of their own, described under Habits.
 
 ## What F2 must store so this works
 - **One change counter for the whole app, called `rev`.** Every save raises it by one and stamps the new value on each record it touched. Deleting counts as a change. It never goes down or repeats.
@@ -79,6 +79,17 @@ The app works it out (`Burned.kt`) and the relay passes it on. `make_fixture.py`
 
 A weekly pace shows with two decimals on the app's own screens. The relay's answers give it with one.
 
+## Habits
+A missed day or a lower strength score comes from the calendar, not from a save, and a workout that ticks a habit isn't in the copy. So the phone works out every habit and sends the result whole, instead of its records. `docs/HABITS.md` has the rules, `outgoingHabits` in `Outgoing.kt` builds it, and `habits.json` has an example.
+
+`day` is the phone's today. Each habit has:
+- `id`, and `version`: the `rev` of the newest version, for proposals.
+- `name`, `since` (the day it was made), `effective_from` (of the newest version), `weekdays`? or `times_a_week`?, `auto`?, `paused`.
+- `needs_target`: true while it waits for a target the owner hasn't set.
+- `weeks`: up to 26, oldest first, ending with this one. Each has `from`, `days`, `done`, `planned`, `extra` and `strength` (0 to 100). `days` has one letter per day up to today: `d` done, `e` done without a plan, `m` missed, `-` nothing.
+
+The relay keeps one row per habit, of kind `habit`. That kind is refused in the records envelope.
+
 ## Made-up data
 `relay/fixtures/records.json` is made-up data in this format and `expected.json` holds the right answers. Test the app's own sums against them too.
 
@@ -88,9 +99,10 @@ All requests and answers are JSON. All but the first need `Authorization: Bearer
 | Request | Body | What it does |
 |---|---|---|
 | `POST /sync/v1/pair` | `setup_code`, `phone_key` | Connects the phone. The phone makes the key: 32 random bytes in base64url without padding, 43 characters. Starts empty, with every switch off |
-| `PUT /sync/v1/sections` | `nutrition`, `weight`, `goals`: true or false | Sets the switches. Off deletes those rows at once. On needs a full sync next |
+| `PUT /sync/v1/sections` | `nutrition`, `weight`, `goals`, `habits`: true or false. `habits` may be left out, which means false | Sets the switches. Off deletes those rows at once. On needs a full sync next |
 | `POST /sync/v1/start` | `format`: 1, `sync_id`, `mode`, `from_rev`, `to_rev`, `phone_time` | Starts a sync, or resumes it if `sync_id` is the one running. Answers with `parts_received` and `received_through` |
 | `POST /sync/v1/records` | `sync_id`, `part`, `records` | Sends part 1, 2, 3 and so on, up to 200 records and 512 KB each. Records go in order of `rev`, then `kind`, then `id`, across the whole sync |
+| `PUT /sync/v1/habits` | `sync_id`, `day`, `habits` | Replaces everything known about habits. Only while that sync runs and `habits` is on. Safe to repeat. Every sync sends it, after the records |
 | `POST /sync/v1/finish` | `sync_id`, `parts`, `current_rev` | Checks that every part arrived. `current_rev` is the app's counter at this moment. The copy counts as complete only if nothing changed since `start`; if `complete` comes back false, run a normal sync straight away |
 | `GET /sync/v1/status` | | Switches, `synced_rev`, `complete`, `data_as_of`, the running sync and how many records of each kind are held |
 | `GET /sync/v1/proposals` | | What Claude suggested and the phone hasn't answered. See "Proposals" |
@@ -115,11 +127,13 @@ Changes Claude suggested travel the other way, outside the sync. The code is `re
 2. `LabStore.receiveProposals` saves new ones as waiting and returns the answers to `POST`. It skips any it can't read.
 3. An answer is `{"id", "status", "decided_at"}`, with status `approved`, `rejected` or `expired`. The first answer stands. Up to 200 at a time.
 
-- `propose_change` waits until the first sync has finished, and for targets until the copy is complete.
+- `propose_change` waits until the first sync has finished, and for targets and habits until the copy is complete.
 - Do this at the start of every sync, and before switching a kind off or disconnecting, because both delete proposals. So does setting the phone up again. A full sync leaves them alone.
 - `type` is the kind of record it would add, and its switch must be on.
 - For `food_entry`, `change` is the whole record, with source `claude`. It is saved under the id `proposal-` plus the proposal's id.
 - For `targets`, `change` has `every_day`, `training_day` and `rest_day`. The app adds `effective_from`, the day of approval. `base_rev` is the `rev` of the targets it was based on, and the app refuses it if others are in force by then.
+
+- For `habit`, `change` has `habit_id` (null for a new one), `name`, `weekdays`, `times_a_week`, `auto` and `paused`. It starts on the day of approval. `base_rev` is the habit's `version`, or null for a new one. The app refuses it if the habit changed since, or if another habit has the name by then.
 
 ## Changing the format
 Adding a kind or a field needs both sides updated, relay first. Anything that changes the meaning of what is already there needs a new `format` number, and the relay must keep accepting the old one until the phone has updated.

@@ -272,6 +272,35 @@ class HabitsTest {
         assertEquals(setOf(today.minusDays(5), today), now().done)
     }
 
+    private fun weeks(last: LocalDate, count: Int, on: LocalDate = today) = runBlocking { store.read { habitWeeks(last, count, on).single().weeks } }
+
+    @Test
+    fun aWeekLooksBackWithTheScheduleOfThatWeek() {
+        val monday = day("2031-03-24")
+        edit { saveHabit(habit(monday.plusDays(2), listOf(DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY))) }
+        check(monday, monday.plusDays(2))
+        edit { saveHabit(habit(monday.plusDays(7), weekdays = null, times = 3)) }
+        check(day("2031-04-01"), today)
+
+        val (before, now) = weeks(today, 5).also { assertEquals("none from before it began", 2, it.size) }
+        assertEquals(listOf(HabitDay.EXTRA, HabitDay.NONE, HabitDay.DONE, HabitDay.NONE, HabitDay.MISSED, HabitDay.NONE, HabitDay.NONE), before.days)
+        assertEquals(listOf(1, 2, 1), listOf(before.done, before.planned, before.extra))
+        assertEquals("the week isn't over", 6, now.days.size)
+        assertEquals(listOf(2, 3, 0), listOf(now.done, now.planned, now.extra))
+        assertEquals("the same as on its own page", now().strength, now.strength)
+        assertEquals(listOf(before), weeks(monday, 1))
+    }
+
+    @Test
+    fun aFinishedWeekKeepsItsStrengthLater() {
+        edit { saveHabit(habit(day("2031-03-24"), weekdays = null, times = 4)) }
+        check(day("2031-03-25"), day("2031-03-26"))
+        val nextMorning = now(day("2031-03-31")).strength
+        assertEquals(nextMorning, weeks(day("2031-03-30"), 1, on = day("2031-03-31")).single().strength)
+        check(day("2031-04-02"))
+        assertEquals(nextMorning, weeks(day("2031-03-30"), 1).single().strength)
+    }
+
     @Test
     fun habitsKeepTheirOrderAndUnknownOnesAreNull() {
         for (name in listOf("first", "second")) edit { saveHabit(habit(today.minusDays(1)).copy(habitId = "habit-$name", name = name)) }

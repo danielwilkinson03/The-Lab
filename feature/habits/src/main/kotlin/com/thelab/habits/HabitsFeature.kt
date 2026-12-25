@@ -25,7 +25,7 @@ object HabitsFeature : LabFeature {
     override val label = "Habits"
     override val icon = R.drawable.ic_habits
 
-    internal val STRENGTH = FeaturePart("habits.strength", "Strength score", "How steady each habit is, from 0 to 100%.")
+    val STRENGTH = FeaturePart("habits.strength", "Strength score", "How steady each habit is, from 0 to 100%.")
     internal val REMINDERS = FeaturePart("habits.reminders", "Reminders", "A notification at a time you set, if a habit isn't done by then.")
     override val parts = listOf(STRENGTH, REMINDERS)
 

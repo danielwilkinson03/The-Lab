@@ -186,6 +186,7 @@ def main(apk, folder):
             adb("shell", "input", "keyevent", "KEYCODE_ENTER")
         wait_for("the app says it can't be reached", lambda found: any("couldn't be reached" in text for text, _, _ in found))
         save_picture(pictures / "phone-claude-unreachable.png")
+        scroll_to("top")  # the back button scrolls away with the page
         tap(wait_for("the back button is visible", lambda _: lowest("Back")(screen("content-desc"))))
         wait_for("Settings opens again", has("Let Claude read your numbers"))
         print("OK: the Claude connection explains an address that can't be reached")
@@ -358,8 +359,17 @@ def main(apk, folder):
         scroll_to("bottom")
         wait_for("Today shows the tick", has("1 of 2 done"))
         save_picture(pictures / "phone-today-habits.png")
-        scroll_to("top")
         print("OK: a habit can be made, ticked and given a reminder")
+
+        tap(wait_for("the weekly review card is visible", lowest("Weekly review")))
+        wait_for("the review shows this week", lambda found: highest_is("Weekly review")(found) and has("This week so far")(found))
+        save_picture(pictures / "phone-weekly-review.png")
+        scroll_down_to("the review has the habit", has("1 of 1 day"))
+        save_picture(pictures / "phone-weekly-review-habits.png")
+        adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        wait_for("Today shows the tick again", has("1 of 2 done"))
+        scroll_to("top")
+        print("OK: the weekly review shows what was logged")
 
     def program_steps():
         """Writes a small program and follows it."""

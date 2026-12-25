@@ -8,7 +8,7 @@ How habits are saved, scored and ticked. Read this before any habit work. The co
 - `HABIT_REMINDER` is the time to remind of one habit. Save through `setHabitReminder`. It isn't history, so it has no versions.
 - Nothing else. The strength score, the missed days and automatic ticks are worked out each time by `habits(today)`, or `habit(id, today)` for one with its whole history. So correcting a food entry also corrects the tick.
 - Habits can't be deleted, only paused, because they are history.
-- Habits stay on the phone. The sync doesn't send them until piece H3 adds them to `docs/SYNC_FORMAT.md` and the relay.
+- The sync sends what came of each habit, never these records. See Habits in `docs/SYNC_FORMAT.md`.
 
 ## Schedules
 - **Weekdays**, all seven for every day. Each planned day that passes without a tick is missed.
@@ -27,6 +27,16 @@ How habits are saved, scored and ticked. Read this before any habit work. The co
 - Protein and calories use the target the food screens show for that day, which is `every_day`. When training day targets reach those screens, change `Habits.kt` in the same pull request.
 - A day without the target it needs is never missed.
 - Days from before the habit was made don't count. The owner's earlier ticks stay when a habit becomes automatic.
+
+## Weeks
+`habitWeeks` gives each habit week by week, for the weekly review and for Claude.
+
+- Each day is done, extra (done without a plan, such as on a pause), missed, or nothing. A habit for a number of times a week has no extra days: each one counts toward the number.
+- A week goes by the schedule it had at its end, and its strength is the score of the next morning. For the week that is still going on, it is today's score.
+- Weeks look back with what is known now, so a tick filled in later counts.
+
+## The weekly review
+One page from the Today screen: `WeeklyReview.kt` in `core/data` collects a week, and `WeeklyReviewScreen.kt` in `app` shows it. It never works out a number itself. Each one comes from the function its own screen uses, so the two can't differ. A piece the owner hid elsewhere is hidden there too.
 
 ## Reminders and the widget
 `HabitsOutside.kt` keeps both up to date after every save, and its `HabitReceiver` gets every tick, alarm and restart. Neither needs the app to be open.
