@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.food.label.ReadLabelScreenTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-25T08:03:33.411Z" hostname="runnervmdxvd2" time="25.015">
+  <properties/>
+  <testcase name="aLabelThatIsHardToReadGetsAdvice" classname="com.thelab.food.label.ReadLabelScreenTest" time="0.282"/>
+  <testcase name="withoutTheCameraTypingStillWorks" classname="com.thelab.food.label.ReadLabelScreenTest" time="2.993"/>
+  <testcase name="goingBackChangesNothing" classname="com.thelab.food.label.ReadLabelScreenTest" time="1.519"/>
+  <testcase name="readingASecondTimeReplacesTheFirst" classname="com.thelab.food.label.ReadLabelScreenTest" time="4.103"/>
+  <testcase name="whatCouldNotBeReadKeepsWhatWasThere" classname="com.thelab.food.label.ReadLabelScreenTest" time="4.863"/>
+  <testcase name="readingTheSameLabelAgainUndoesATypo" classname="com.thelab.food.label.ReadLabelScreenTest" time="7.739"/>
+  <testcase name="aReadLabelFillsInTheFormAndIsOnlySavedAfterAskingToSave" classname="com.thelab.food.label.ReadLabelScreenTest" time="3.501"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
