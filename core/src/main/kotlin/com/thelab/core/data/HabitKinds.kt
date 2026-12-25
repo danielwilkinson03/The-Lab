@@ -14,6 +14,9 @@ val HABIT = VersionedKind("habit", Habit.serializer(), Habit::check)
 /** Saved with [setHabitDone]. A day without one wasn't ticked by the owner. */
 val HABIT_CHECK = KeyedKind("habit_check", HabitCheck.serializer(), HabitCheck::check)
 
+/** When to remind the owner of a habit, saved under the habit's id with [setHabitReminder]. Not part of its history, so it has no versions. */
+val HABIT_REMINDER = KeyedKind("habit_reminder", HabitReminder.serializer(), HabitReminder::check)
+
 /** A change adds a version with the same [habitId], so past days keep the schedule they had. */
 @Serializable
 data class Habit(
@@ -63,4 +66,10 @@ data class HabitCheck(val day: Day, @SerialName("habit_id") val habitId: String)
         checkDay(day)
         checkId(habitId)
     }
+}
+
+/** On each day the habit is on the list and not done by [time]. */
+@Serializable
+data class HabitReminder(@SerialName("habit_id") val habitId: String, val time: ClockTime) {
+    internal fun check() = checkId(habitId)
 }

@@ -10,6 +10,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.thelab.core.Navigator
 import com.thelab.core.data.HabitNow
+import com.thelab.core.data.habitReminders
 import com.thelab.core.data.habits
 import com.thelab.core.isShown
 import com.thelab.core.ui.AskClaudeButton
@@ -22,12 +23,14 @@ import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
 
+private class Listed(val habits: List<HabitNow>, val withReminder: Set<String>)
+
 @Composable
 internal fun HabitsScreen(navigator: Navigator) {
     val today = rememberToday()
-    val saved = rememberSaved(today) { habits(today) }
+    val saved = rememberSaved(today) { Listed(habits(today), habitReminders().keys) }
     val saver = rememberSaver()
-    val habits = saved.value
+    val habits = saved.value?.habits
     val withStrength = isShown(HabitsFeature.STRENGTH)
     val new = { navigator.open(EditHabit()) }
     LabScreen(
@@ -48,6 +51,7 @@ internal fun HabitsScreen(navigator: Navigator) {
         }
         SaveFailed(saver)
         val (paused, active) = habits.partition { it.habit.paused }
+        if (isShown(HabitsFeature.REMINDERS) && active.any { it.habit.habitId in saved.value!!.withReminder }) RemindersBlockedCard()
         val (forToday, others) = active.partition { it.isForToday }
         LabCard(title = "Today") {
             if (forToday.isEmpty()) LabHint(if (active.isEmpty()) "All your habits are paused." else "Nothing is planned for today.")
@@ -87,7 +91,7 @@ internal fun HabitsTodayCard(navigator: Navigator) {
         when {
             habits.isEmpty() -> LabHint("No habits yet. Tap to add one.")
             forToday.isEmpty() -> LabHint("Nothing is planned for today.")
-            else -> Text("${forToday.count { it.isDoneToday }} of ${forToday.size} done", style = MaterialTheme.typography.titleLarge)
+            else -> Text(forToday.doneText(), style = MaterialTheme.typography.titleLarge)
         }
         SaveFailed(saver)
         for (habit in forToday) HabitRow(habit, habit.summary(withStrength = false), saver) { navigator.open(HabitInfo(habit.habit.habitId)) }

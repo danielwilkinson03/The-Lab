@@ -2,13 +2,14 @@ package com.thelab.core.data
 
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.time.LocalTime
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /*
- * Questions about habits that more than one place asks: the Habits tab, Today, the weekly review, Claude, and later
- * the widget and reminders. docs/HABITS.md has the rules in words.
+ * Questions about habits that more than one place asks: the Habits tab, Today, the widget, reminders, the weekly review
+ * and Claude. docs/HABITS.md has the rules in words.
  */
 
 /** Older unpaused days can't move the strength score by a whole percent, so they aren't read for it. */
@@ -156,6 +157,14 @@ fun Editor.saveHabit(habit: Habit) {
     // The phone's date can have been ahead before. An earlier version would never apply.
     val new = if (old == null) habit else habit.copy(effectiveFrom = maxOf(habit.effectiveFrom, old.effectiveFrom))
     if (new != old?.copy(effectiveFrom = new.effectiveFrom)) addVersion(HABIT, new)
+}
+
+/** When to remind the owner of each habit that has a reminder, by habit id. */
+fun Reader.habitReminders(): Map<String, LocalTime> = all(HABIT_REMINDER).associate { it.data.habitId to it.data.time }
+
+/** Sets the one reminder of a habit, or takes it away when [time] is `null`. */
+fun Editor.setHabitReminder(habitId: String, time: LocalTime?) {
+    if (time != null) set(HABIT_REMINDER, habitId, HabitReminder(habitId, time)) else clear(HABIT_REMINDER, habitId)
 }
 
 private fun Reader.habitsNow(all: Collection<List<Habit>>, from: LocalDate, today: LocalDate): List<HabitNow> {
