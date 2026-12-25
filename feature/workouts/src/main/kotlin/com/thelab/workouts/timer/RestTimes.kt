@@ -37,7 +37,7 @@ import java.time.OffsetDateTime
 
 val REST_TIMES = Automation(
     "rest-times", "Rest times",
-    "Makes rest longer when your reps drop off between sets, and shorter when you're clearly ready. Looks after each workout. A rest your program sets only changes if you say so.",
+    "Makes rest longer when your reps drop off between sets, and shorter when you're clearly ready. Checks this after every workout. A rest your program sets only changes if you say so.",
 )
 
 /** Workouts in a row that have to say the same, so that one odd day changes nothing. */

@@ -1,5 +1,6 @@
 package com.thelab.app
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
@@ -9,8 +10,11 @@ import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onSiblings
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.thelab.core.data.AutoMode
@@ -23,6 +27,8 @@ import com.thelab.core.data.doWhenAsked
 import com.thelab.core.data.modeOf
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
+import java.time.LocalDate
+import java.time.OffsetDateTime
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -30,8 +36,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.LocalDate
-import java.time.OffsetDateTime
 
 /** Chooses what may happen by itself, and undoes made-up changes, in the real app. */
 @RunWith(RobolectricTestRunner::class)
@@ -77,10 +81,10 @@ class AutomaticScreenTest {
     fun choosesWhatMayHappen() {
         open()
         waitFor("Nothing yet.")
-        app.onNodeWithText("Ask me first").assertIsSelected()
-        app.onNodeWithText("Do it").assertDoesNotExist()
+        // The weekly update comes first on the page. It has no "Do it", only "Ask me first" and "Off".
+        app.onAllNodesWithText("Ask me first").onFirst().assertIsSelected().onSiblings().assertCountEquals(1)
         picture("automatic-empty")
-        app.onNodeWithText("Off").performClick()
+        app.onAllNodesWithText("Off").onFirst().performClick()
         app.waitUntil(10_000) { runBlocking { store.read { modeOf(WEEKLY_TARGETS) } } == AutoMode.OFF }
         app.waitUntil(10_000) { app.onAllNodes(hasText("Off") and isSelected()).fetchSemanticsNodes().isNotEmpty() }
     }
