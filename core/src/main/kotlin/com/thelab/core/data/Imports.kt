@@ -6,7 +6,7 @@ package com.thelab.core.data
  */
 
 /** Every id ever used for this kind, with false for the ones that were deleted since. */
-fun Reader.usedIds(kind: EntryKind<*>): Map<String, Boolean> =
+fun Reader.usedIds(kind: Kind<*>): Map<String, Boolean> =
     db.rawQuery("SELECT id, json IS NOT NULL FROM records WHERE kind = ?", arrayOf(kind.name)).use { rows ->
         buildMap { while (rows.moveToNext()) put(rows.getString(0), rows.getInt(1) == 1) }
     }

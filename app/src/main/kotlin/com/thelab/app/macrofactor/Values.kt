@@ -33,6 +33,12 @@ enum class Column(vararg val names: String) {
     RIR("rir", "reps in reserve"),
     LENGTH("duration", "set duration"),
     DISTANCE("distance"),
+    PARTIAL("partial logging"),
+    NAME("name"),
+    MUSCLES("primary muscle groups"),
+    OTHER_MUSCLES("secondary muscle groups"),
+    EQUIPMENT("resistance equipment"),
+    METRIC("trackable metric"),
 }
 
 /** @property unit in lower case, such as "lbs", or empty when the header has none. */

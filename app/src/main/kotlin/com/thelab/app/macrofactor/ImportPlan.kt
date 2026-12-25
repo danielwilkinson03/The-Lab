@@ -1,10 +1,13 @@
 package com.thelab.app.macrofactor
 
+import com.thelab.core.data.EXERCISE
 import com.thelab.core.data.Editor
 import com.thelab.core.data.EntryKind
 import com.thelab.core.data.Equipment
 import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.FoodEntry
+import com.thelab.core.data.NUTRITION_DAY
+import com.thelab.core.data.NutritionDay
 import com.thelab.core.data.Reader
 import com.thelab.core.data.Record
 import com.thelab.core.data.Tracking
@@ -50,7 +53,10 @@ class Part<T : Any>(
     val refused: Int,
 )
 
-class ImportPlan(val foods: Part<FoodEntry>, val weights: Part<WeighIn>, val workouts: Part<Workout>) {
+class ImportPlan(val foods: Part<FoodEntry>, val weights: Part<WeighIn>, val workouts: Part<Workout>, val partialDays: Set<LocalDate>) {
+    /** The owner's exercises that these workouts need. */
+    val ownExercises = (workouts.new + workouts.deleted).flatMap { it.data.exercises }.filter { it.exerciseId.startsWith(IMPORTED) }
+        .associate { it.exerciseId to it.exercise }
     val parts = listOf(foods, weights, workouts)
 }
 
@@ -66,6 +72,7 @@ fun Reader.planImport(past: PastHistory, exercises: Map<String, LibraryExercise>
         },
         weights = part(WEIGH_IN, past.weights.map { "${IMPORTED}weight-${it.day}" to WeighIn(it.day, it.day.at(it.time ?: MORNING, zone), it.weightG) }, { it.day }),
         workouts = part(WORKOUT, workouts.withIds("workout", { listOf(it.day, it.name) }) { it.toWorkout(exercises, zone) }, { it.day }),
+        partialDays = past.partialDays,
     )
 }
 
@@ -85,8 +92,33 @@ private fun <T : Any> Reader.part(
     )
 }
 
-/** Adds everything [parts] has. The owner's own entries are never touched. */
-fun Editor.runImport(parts: List<Part<*>>, bringBackDeleted: Boolean): Int = parts.sumOf { run(it, bringBackDeleted) }
+/** Adds everything in [parts], which are the ones of [plan] that the owner wants. The owner's own entries are never touched. */
+fun Editor.runImport(plan: ImportPlan, bringBackDeleted: Boolean, parts: List<Part<*>> = plan.parts): Int {
+    val added = parts.sumOf { run(it, bringBackDeleted) }
+    if (plan.foods in parts) markPartialDays(plan, bringBackDeleted)
+    if (plan.workouts in parts) {
+        val here = usedIds(EXERCISE)
+        // One the owner changed or deleted in The Lab stays that way.
+        for ((id, exercise) in plan.ownExercises) if (id !in here) set(EXERCISE, id, exercise)
+    }
+    return added
+}
+
+/** A mark the owner made or took away in The Lab stays that way, unless the day only now gets its food. */
+private fun Editor.markPartialDays(plan: ImportPlan, bringBackDeleted: Boolean) {
+    val getsFood = (plan.foods.new + if (bringBackDeleted) plan.foods.deleted else emptyList()).map { it.data.day }.toSet()
+    val marks = usedIds(NUTRITION_DAY)
+    for (day in importedFoodDays() intersect plan.partialDays) {
+        val mark = marks["day-$day"]
+        if (mark == null || !mark && day in getsFood) set(NUTRITION_DAY, NutritionDay(day, NutritionDay.Status.PARTIAL))
+    }
+}
+
+/** Days whose food all came from MacroFactor. */
+private fun Reader.importedFoodDays(): Set<LocalDate> {
+    val (imported, own) = all(FOOD_ENTRY).partition { it.id.startsWith(IMPORTED) }
+    return imported.map { it.data.day }.toSet() - own.map { it.data.day }.toSet()
+}
 
 private fun <T : Any> Editor.run(part: Part<T>, bringBackDeleted: Boolean): Int {
     val back = if (bringBackDeleted) part.deleted else emptyList()
@@ -102,8 +134,11 @@ private val KINDS = listOf(FOOD_ENTRY, WEIGH_IN, WORKOUT)
 /** How many imported records there are of food, weigh-ins and workouts. */
 fun Reader.importedCounts(): List<Int> = KINDS.map { kind -> usedIds(kind).count { (id, isHere) -> isHere && id.startsWith(IMPORTED) } }
 
-/** Takes out everything that was imported, and nothing else. */
-fun Editor.removeImported() = KINDS.forEach { kind -> usedIds(kind).filter { (id, isHere) -> isHere && id.startsWith(IMPORTED) }.keys.forEach { delete(kind, it) } }
+/** Takes out everything that was imported, and nothing else. A day left without food has no use for its mark. */
+fun Editor.removeImported() {
+    importedFoodDays().forEach { clear(NUTRITION_DAY, it) }
+    KINDS.forEach { kind -> usedIds(kind).filter { (id, isHere) -> isHere && id.startsWith(IMPORTED) }.keys.forEach { delete(kind, it) } }
+}
 
 /**
  * Gives each item an id made from what it is, so that the same row of a later export has the same id. Two that are

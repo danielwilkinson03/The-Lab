@@ -1,8 +1,12 @@
 package com.thelab.app.macrofactor
 
 import android.app.Application
+import com.thelab.core.data.Equipment
+import com.thelab.core.data.Exercise
+import com.thelab.core.data.Muscle
 import com.thelab.core.data.Nutrients
 import com.thelab.core.data.SetType
+import com.thelab.core.data.Tracking
 import com.thelab.core.data.WeightUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -145,6 +149,20 @@ class ReadHistoryTest {
         assertThrows(UnreadableFile::class.java) { readTables(folder.newFile().apply { writeBytes(byteArrayOf(80, 75, 3, 4, 0, 0)) }, "a.xlsx") { true } }
         assertThrows(UnreadableFile::class.java) { readTables(folder.newFile().apply { writeBytes(ByteArray(100)) }, "a.png") { true } }
         assertEquals(listOf("notes"), csv("just some text\nand more", "notes.txt").unused)
+    }
+
+    @Test
+    fun readsExercisesTheOwnerMade() {
+        val header = listOf("Name", "Trackable Metric", "Primary Muscle Groups", "Secondary Muscle Groups", "Resistance Equipment")
+        val own = history("Custom Exercises" to listOf(
+            header,
+            listOf("Made-up row", "Reps x Weight", "Biceps, Lats, Upper Back", null, "Made-up row machine, Weight Plates"),
+            listOf("Made-up hold", "Duration", "Abs", "Obliques", "Bodyweight Only"),
+            listOf("Made-up cardio", "Duration", null, null, "Bodyweight Only"),
+        )).ownExercises
+        assertEquals(Exercise("Made-up row", Muscle.LATS, listOf(Muscle.BICEPS, Muscle.UPPER_BACK), Equipment.PLATE_LOADED, Tracking.WEIGHT_REPS), own["Made-up row"])
+        assertEquals(Exercise("Made-up hold", Muscle.ABS, listOf(Muscle.OBLIQUES), Equipment.BODYWEIGHT, Tracking.TIME), own["Made-up hold"])
+        assertEquals("without a muscle the owner chooses", null, own["Made-up cardio"])
     }
 
     @Test

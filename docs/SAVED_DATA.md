@@ -70,7 +70,9 @@ Settings > MacroFactor history reads MacroFactor's export files (`app/.../macrof
 - **Ids start with `mf-`** and come from the row itself: day, time and name for a food, the day for a weigh-in, day and name for a workout. Never change how they are made, or importing again would add everything twice.
 - **The owner's own log goes first.** A day with food logged in The Lab gets no food from MacroFactor. Weigh-ins and workouts work the same way, each on their own.
 - A day with only a daily total gets one entry for it, which goes away once that day's separate foods are imported.
+- Days marked as partly logged in MacroFactor get that mark here too, on days whose food all came from there.
 - Something the owner deleted after importing comes back only when asked. "Remove what was imported" deletes every `mf-` record and nothing else.
 - An export has no start time for a workout, so it starts at noon. Without a length it ends when it starts, and screens then leave the length out (`Workout.lengthText`).
 - A guessed exercise name is shown to check, and MacroFactor's own name stays in the note.
+- An exercise the owner made in MacroFactor is added to the exercise list when a workout needs it (`mf-custom-`). It stays there when the import is removed.
 - Real exports are personal. Tests use `MadeUpExport.kt`.

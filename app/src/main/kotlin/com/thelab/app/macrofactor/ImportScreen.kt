@@ -48,6 +48,7 @@ import com.thelab.core.ui.textWithin
 import com.thelab.workouts.library.ExerciseLibrary
 import com.thelab.workouts.library.ExercisePicker
 import com.thelab.workouts.library.LibraryExercise
+import com.thelab.workouts.library.label
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -163,6 +164,9 @@ private fun Parts(found: Found, model: ImportModel) {
             if (separate.isNotEmpty() && totals.isNotEmpty()) LabHint("${counted(totals.size, "more day")} with only a daily total")
             LabHint(range(days.toList()))
             LabHint("About %,d kcal a day".format(eaten))
+            val partial = days.count { it in past.partialDays }
+            if (partial > 0) LabHint("${counted(partial, "day")} marked as partly logged, so averages leave ${if (partial == 1) "it" else "them"} out")
+            if (separate.isEmpty()) LabHint("These files only have daily totals. To bring over each food, export the food log too.")
         }
     }
     if (past.weights.isNotEmpty()) PartCard("Weight", found.plan.weights, model, IMPORT_WEIGHT) {
@@ -175,6 +179,9 @@ private fun Parts(found: Found, model: ImportModel) {
         Text("${counted(past.workouts.size, "workout")}, ${counted(past.workouts.sumOf { workout -> workout.exercises.sumOf { it.sets.size } }, "set")}")
         LabHint(range(past.workouts.map { it.day }))
         LabHint(if (past.workouts.any { it.time == null }) "The files don't say what time you trained, so these show as noon." else "")
+    }
+    if (past.workouts.isEmpty()) LabCard("No workouts found") {
+        LabHint("To bring over your sets, export the workout log and choose it here too.")
     }
     val deleted = model.chosen.sumOf { it.deleted.size }
     if (deleted > 0) LabSwitchRow(
@@ -214,7 +221,7 @@ private fun ExerciseLine(name: String, match: NameMatch, onPick: (String) -> Uni
     Column(Modifier.fillMaxWidth().clickable { onPick(name) }.heightIn(min = 60.dp).padding(vertical = 8.dp)) {
         Text(name, style = MaterialTheme.typography.bodyLarge)
         val exercise = match.exercise
-        if (exercise == null) Text("Tap to choose", color = MaterialTheme.colorScheme.error) else LabHint(exercise.exercise.name)
+        if (exercise == null) Text("Tap to choose", color = MaterialTheme.colorScheme.error) else LabHint(if (match.isNew) "Added as an exercise of your own: ${exercise.exercise.mainMuscle.label.lowercase()}" else exercise.exercise.name)
     }
 }
 
@@ -227,8 +234,10 @@ private fun LeftOut(found: Found) {
         if (problems.size > SHOWN_PROBLEMS) LabHint("And ${counted(problems.size - SHOWN_PROBLEMS, "more", "more")}.")
     }
     if (found.past.unused.isNotEmpty()) LabCard("Not used") {
-        LabHint("There's no food, weight or workout history in these:")
-        found.past.unused.forEach { Text(it) }
+        val unused = found.past.unused
+        LabHint("${counted(unused.size, "sheet")} ${if (unused.size == 1) "has" else "have"} no food, weight or workout history, such as summaries, settings and plans.")
+        var open by rememberSaveable { mutableStateOf(false) }
+        if (open) unused.forEach { Text(it) } else TextButton(onClick = { open = true }) { Text("Show which") }
     }
 }
 
@@ -308,7 +317,7 @@ private class ImportModel(private val store: LabStore, private val library: Exer
             message = "Importing. This can take a minute."
             val exercises = now.exercises()
             // Worked out again, because something may have been logged since the owner looked.
-            val added = store.edit { runImport(chosenOf(planImport(now.past, exercises, ZoneId.systemDefault())), bringBackDeleted) }
+            val added = store.edit { planImport(now.past, exercises, ZoneId.systemDefault()).let { runImport(it, bringBackDeleted, chosenOf(it)) } }
             found = null
             "Imported ${counted(added, "record")}. Save a new backup in Settings to keep them safe."
         }
@@ -331,7 +340,7 @@ private class ImportModel(private val store: LabStore, private val library: Exer
     private suspend fun look(tables: List<Table>): Found = withContext(Dispatchers.Default) {
         val today = LocalDate.now()
         val past = readHistory(tables, today, unit)
-        val names = ExerciseNames(store.read { library.all(this, today) })
+        val names = ExerciseNames(store.read { library.all(this, today) }, past.ownExercises)
         val matches = past.workouts.flatMap { it.exercises }.map { it.name }.distinct().associateWith { name -> picks[name]?.let { NameMatch(it, false) } ?: names.match(name) }
         Found(tables, past, matches, store.read { planImport(past, matches.found(), ZoneId.systemDefault()) })
     }

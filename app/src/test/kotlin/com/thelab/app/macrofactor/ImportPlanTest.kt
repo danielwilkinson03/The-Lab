@@ -1,10 +1,13 @@
 package com.thelab.app.macrofactor
 
 import android.app.Application
+import com.thelab.core.data.EXERCISE
 import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.FoodEntry
 import com.thelab.core.data.LabStore
+import com.thelab.core.data.NUTRITION_DAY
 import com.thelab.core.data.Nutrients
+import com.thelab.core.data.NutritionDay
 import com.thelab.core.data.WEIGH_IN
 import com.thelab.core.data.WORKOUT
 import com.thelab.core.data.WeighIn
@@ -46,7 +49,7 @@ class ImportPlanTest {
 
     private fun import(past: PastHistory, bringBack: Boolean = false): Int = runBlocking {
         val exercises = past.workouts.flatMap { it.exercises }.associate { it.name to names.match(it.name).exercise!! }
-        store.edit { runImport(planImport(past, exercises, zone).parts, bringBack) }
+        store.edit { runImport(planImport(past, exercises, zone), bringBack) }
     }
 
     private fun foods() = runBlocking { store.read { all(FOOD_ENTRY) } }
@@ -139,6 +142,62 @@ class ImportPlanTest {
         assertEquals(listOf(DAY.plusDays(2)), foods().filter { it.data.name.startsWith("Whole day") }.map { it.data.day })
         import(past(totals), bringBack = true)
         assertEquals("not even when deleted ones come back", 1, foods().count { it.data.name.startsWith("Whole day") })
+    }
+
+    @Test
+    fun partlyLoggedDaysKeepTheirMark() {
+        fun marks() = runBlocking { store.read { all(NUTRITION_DAY).map { it.data.day to it.data.status } } }
+        val partial = "Partial Logging" to listOf(listOf("Date", "Partial Logging"), listOf("3/10/2025", "No"), listOf("3/11/2025", "Yes"), listOf("3/20/2025", "Yes"))
+        val both = past("Food Log" to foodRows(), partial)
+        import(both)
+        val marked = listOf(DAY.plusDays(1) to NutritionDay.Status.PARTIAL)
+        assertEquals("a day without food gets none", marked, marks())
+        runBlocking { store.edit { clear(NUTRITION_DAY, DAY.plusDays(1)) } }
+        import(both)
+        assertEquals("taken away by the owner", emptyList<Any>(), marks())
+        runBlocking { store.edit { removeImported() } }
+        import(both, bringBack = true)
+        assertEquals(marked, marks())
+        runBlocking { store.edit { removeImported() } }
+        assertEquals(emptyList<Any>(), marks())
+    }
+
+    @Test
+    fun aMarkOnAnOwnDayStays() {
+        ownFood(DAY.plusDays(1))
+        runBlocking { store.edit { set(NUTRITION_DAY, NutritionDay(DAY.plusDays(1), NutritionDay.Status.COMPLETE)) } }
+        import(past("Food Log" to foodRows(), "Partial Logging" to listOf(listOf("Date", "Partial Logging"), listOf("3/11/2025", "Yes"), listOf("3/20/2025", "No"))))
+        runBlocking { store.edit { removeImported() } }
+        assertEquals(NutritionDay.Status.COMPLETE, runBlocking { store.read { get(NUTRITION_DAY, DAY.plusDays(1)) } }?.data?.status)
+    }
+
+    @Test
+    fun exercisesTheOwnerMadeComeAlong() {
+        val own = mapOf("Bayesian Cable Curl" to ownExercise("Bayesian Cable Curl", "Biceps", "", "Pin-Loaded Cable Crossover", "Reps x Weight")!!)
+        val match = ExerciseNames(library, own).match("Bayesian Cable Curl")
+        assertTrue(match.isNew)
+        val past = past("Workout Log" to workoutRows())
+        val exercises = past.workouts.flatMap { it.exercises }.associate { it.name to (if (it.name in own) match else names.match(it.name)).exercise!! }
+        fun run() = runBlocking { store.edit { runImport(planImport(past, exercises, zone), bringBackDeleted = true) } }
+        run()
+        fun saved() = runBlocking { store.read { all(EXERCISE) } }
+        assertEquals(own.values.toList(), saved().map { it.data })
+        val again = ExerciseNames(runBlocking { store.read { ExerciseLibrary.of(app).all(this, DAY) } }, own).match("Bayesian Cable Curl")
+        assertEquals("the next import finds it", saved().single().id to true, again.exercise?.id to again.isSure)
+        runBlocking { store.edit { val id = all(EXERCISE).single().id; set(EXERCISE, id, own.values.single().copy(name = "Changed")) } }
+        run()
+        assertEquals("Changed", saved().single().data.name)
+    }
+
+    @Test
+    fun theOppositeIsNotAGuess() {
+        fun guess(name: String) = names.match(name).exercise?.exercise?.name
+        assertEquals("One-arm lat pulldown", guess("Single Arm Cable Lat Pulldown"))
+        assertFalse(guess("Overhand Grip Pull-Up")!!.startsWith("Neutral"))
+        assertFalse(guess("Overhand Grip Cable Lat Pulldown")!!.startsWith("Close"))
+        assertFalse(guess("Neutral Grip Cable Row")!!.startsWith("Wide"))
+        assertEquals("Seated leg curl" to true, names.match("Seated Hamstring Curl").let { it.exercise?.exercise?.name to it.isSure })
+        assertEquals("Machine chest fly" to true, names.match("Pec Deck Fly").let { it.exercise?.exercise?.name to it.isSure })
     }
 
     @Test

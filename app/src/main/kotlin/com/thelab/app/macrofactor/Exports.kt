@@ -1,5 +1,6 @@
 package com.thelab.app.macrofactor
 
+import com.thelab.core.data.Exercise
 import com.thelab.core.data.Nutrients
 import com.thelab.core.data.SetType
 import com.thelab.core.data.WeightUnit
@@ -38,6 +39,10 @@ class PastHistory(
     val days: List<PastDay>,
     val weights: List<PastWeight>,
     val workouts: List<PastWorkout>,
+    /** Days the owner marked as only partly logged. Their numbers are too low, so averages must leave them out. */
+    val partialDays: Set<LocalDate>,
+    /** Exercises the owner made in MacroFactor, by name. */
+    val ownExercises: Map<String, Exercise>,
     val problems: List<Problem>,
     /** Sheets with nothing in them that this can bring over. */
     val unused: List<String>,
@@ -60,6 +65,8 @@ private class HistoryReader(private val today: LocalDate, private val unit: Weig
     private val days = LinkedHashMap<LocalDate, PastDay>()
     private val weights = LinkedHashMap<LocalDate, PastWeight>()
     private val sets = mutableListOf<SetRow>()
+    private val partialDays = mutableSetOf<LocalDate>()
+    private val ownExercises = mutableMapOf<String, Exercise>()
     private val problems = mutableListOf<Problem>()
     private val unused = mutableListOf<String>()
     private var needsUnit = false
@@ -128,7 +135,9 @@ private class HistoryReader(private val today: LocalDate, private val unit: Weig
         // What was planned looks just like what was eaten.
         val isPlan = PLANS.containsMatchIn(table.name.lowercase())
         when {
+            Column.NAME in sheet && Column.MUSCLES in sheet && Column.EQUIPMENT in sheet -> readOwnExercises(sheet)
             Column.DATE !in sheet -> unused += table.name
+            Column.PARTIAL in sheet -> readPartialDays(sheet)
             Column.EXERCISE in sheet && listOf(Column.REPS, Column.LENGTH, Column.DISTANCE).any { it in sheet } -> readSets(sheet)
             Column.FOOD in sheet && Column.ENERGY in sheet -> readFoods(sheet)
             Column.EXERCISE in sheet || Column.FOOD in sheet || isPlan -> unused += table.name
@@ -161,6 +170,18 @@ private class HistoryReader(private val today: LocalDate, private val unit: Weig
             val moment = day(row) ?: continue
             val nutrients = nutrients(row) ?: continue
             days.putIfAbsent(moment.day, PastDay(moment.day, nutrients))
+        }
+    }
+
+    private fun readPartialDays(sheet: Sheet) = with(sheet) {
+        for (row in table.rows) if (row.text(Column.PARTIAL).lowercase() in setOf("yes", "true", "1")) day(row)?.let { partialDays += it.day }
+    }
+
+    private fun readOwnExercises(sheet: Sheet) = with(sheet) {
+        for (row in table.rows) {
+            val name = row.text(Column.NAME)
+            // Without a muscle the owner has to pick one, so then it is chosen by hand.
+            if (name.isNotEmpty()) ownExercise(name, row.text(Column.MUSCLES), row.text(Column.OTHER_MUSCLES), row.text(Column.EQUIPMENT), row.text(Column.METRIC))?.let { ownExercises[name] = it }
         }
     }
 
@@ -250,7 +271,7 @@ private class HistoryReader(private val today: LocalDate, private val unit: Weig
             val exercises = rows.groupBy { it.exercise }.map { (name, sets) -> PastExercise(name, sets.map { it.set }.startingWithASet()) }
             PastWorkout(key.first, rows.firstNotNullOfOrNull { it.time }, key.second, key.third, exercises)
         }
-        return PastHistory(foods, days.values.toList(), weights.values.toList(), workouts, problems, unused, needsUnit)
+        return PastHistory(foods, days.values.toList(), weights.values.toList(), workouts, partialDays, ownExercises, problems, unused, needsUnit)
     }
 
     /** A drop set goes on from the set before, so the first one can't be one. */
