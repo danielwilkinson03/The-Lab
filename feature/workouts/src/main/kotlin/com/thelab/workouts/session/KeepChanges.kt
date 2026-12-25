@@ -49,7 +49,7 @@ internal fun changesFrom(workout: Workout, routine: Routine): List<ProgramChange
         }
         if (now.exerciseId != plan.exerciseId) {
             add(ProgramChange("${now.exercise.name} instead of ${plan.exercise.name}") { list ->
-                list.map { if (it.id == plan.id) it.copy(exerciseId = now.exerciseId, exercise = now.exercise, sets = it.sets.map { set -> set.forSwap(plan.exercise, now.exercise) }) else it }
+                list.map { if (it.id == plan.id) it.copy(exerciseId = now.exerciseId, exercise = now.exercise, progression = null, sets = it.sets.map { set -> set.forSwap(plan.exercise, now.exercise) }) else it }
             })
         }
         val sets = now.asPlanned()

@@ -206,19 +206,19 @@ class AppTest {
     @Test
     fun hidingAFeatureIsRememberedAndCanBeUndone() {
         openSettings()
-        app.onNode(hasText("Habits") and isToggleable()).assertIsOn().performClick()
+        app.onNode(hasText("Habits") and isToggleable()).performScrollTo().assertIsOn().performClick()
         app.onNode(hasText("Habits") and isSelectable()).assertDoesNotExist()
 
         // Starting over reads the choice back from the phone.
         app.activityRule.scenario.recreate()
         app.onNode(hasText("Habits") and isToggleable()).assertIsOff()
-        app.onNodeWithContentDescription("Back").performClick()
+        app.onNodeWithContentDescription("Back").performScrollTo().performClick()
         assertOnScreen("Today")
         app.onNodeWithText("Habits").assertDoesNotExist()
         app.onNode(isRoot()).saveScreenshot("today-habits-hidden")
 
         openSettings()
-        app.onNode(hasText("Habits") and isToggleable()).performClick()
+        app.onNode(hasText("Habits") and isToggleable()).performScrollTo().performClick()
         tapTab("Habits")
         assertOnScreen("Habits")
     }

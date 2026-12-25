@@ -8,7 +8,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.thelab.core.data.Exercise
+import com.thelab.core.data.PlannedExercise
 import com.thelab.core.data.PlannedSet
+import com.thelab.core.data.Progression
 import com.thelab.core.data.SetType
 import com.thelab.core.data.Tracking
 import com.thelab.core.data.WeightUnit
@@ -22,6 +24,7 @@ import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabSwitchRow
+import com.thelab.workouts.advice.ProgressionEditor
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -82,6 +85,26 @@ internal fun ExercisePage(page: Page.OneExercise, draft: Draft, onBack: () -> Un
             }
         }
         PlanTextField("Note (optional)", exercise.note.orEmpty(), { draft.change(page.routineId, exercise.copy(note = it.ifEmpty { null })) }, oneLine = false)
+        if (exercise.exercise.countsReps) {
+            // From the newest draft, because a second tap can come before the first one is shown.
+            fun changeRule(change: (PlannedExercise) -> Progression?) {
+                draft.exercise(page.routineId, page.planId)?.let { draft.change(page.routineId, it.copy(progression = change(it))) }
+            }
+            LabCard(title = "Next weight") {
+                LabSwitchRow(
+                    "Use a different rule here",
+                    exercise.progression != null,
+                    { on ->
+                        form.select(null)
+                        changeRule { if (on) it.progression ?: Progression() else null }
+                    },
+                    description = "Otherwise it follows the rule on the exercise's own page.",
+                )
+            }
+            exercise.progression?.let { rule ->
+                ProgressionEditor(rule, draft.opened.unit) { change -> changeRule { it.progression?.let(change) } }
+            }
+        }
         LabSecondaryButton("Swap for another exercise", onClick = {
             form.select(null)
             draft.page = Page.Swap(page.routineId, page.planId)
