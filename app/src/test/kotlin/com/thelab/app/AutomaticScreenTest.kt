@@ -10,6 +10,8 @@ import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -77,10 +79,11 @@ class AutomaticScreenTest {
     fun choosesWhatMayHappen() {
         open()
         waitFor("Nothing yet.")
-        app.onNodeWithText("Ask me first").assertIsSelected()
+        // The weekly update is the first one on the page.
+        app.onAllNodesWithText("Ask me first").onFirst().assertIsSelected()
         app.onNodeWithText("Do it").assertDoesNotExist()
         picture("automatic-empty")
-        app.onNodeWithText("Off").performClick()
+        app.onAllNodesWithText("Off").onFirst().performClick()
         app.waitUntil(10_000) { runBlocking { store.read { modeOf(WEEKLY_TARGETS) } } == AutoMode.OFF }
         app.waitUntil(10_000) { app.onAllNodes(hasText("Off") and isSelected()).fetchSemanticsNodes().isNotEmpty() }
     }

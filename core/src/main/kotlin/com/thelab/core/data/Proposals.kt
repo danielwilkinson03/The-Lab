@@ -64,16 +64,16 @@ private data class NewProgram(
     data class NewRoutine(val id: String?, val name: String, val weekdays: List<Weekday>, val week: Int?, val exercises: List<NewExercise>)
 
     /** The whole program. What stays from [now] keeps its notes, and new parts get an id that starts with [newId]. */
-    fun from(day: LocalDate, now: Program?, newId: String, made: MadeUpExercises): Program {
+    fun from(day: LocalDate, now: Program?, newId: String, made: MadeUpExercises, weekStart: WeekStart, lighter: List<LighterWeek>): Program {
         val oldRoutines = now?.routines.orEmpty().associateBy { it.id }
         val oldExercises = now?.routines.orEmpty().flatMap { it.exercises }.associateBy { it.id }
-        return Program(
+        val new = Program(
             effectiveFrom = day,
             programId = programId ?: newId,
             name = name,
             order = order,
             cycleWeeks = cycleWeeks,
-            cycleStart = if (weekNow != null) day.minusWeeks(weekNow - 1L) else now?.cycleStart ?: day,
+            cycleStart = now?.cycleStart ?: day,
             archived = now?.archived == true && !follow,
             routines = routines.mapIndexed { r, routine ->
                 Routine(
@@ -89,7 +89,8 @@ private data class NewProgram(
                     },
                 )
             },
-        ).tidy()
+        )
+        return (if (weekNow != null) new.withWeekNow(weekNow, day, weekStart, lighter) else new).tidy()
     }
 }
 
@@ -298,7 +299,7 @@ private fun Reader.whatItWouldDo(id: String, proposal: Proposal, today: LocalDat
         else {
             val made = MadeUpExercises(all(EXERCISE), newId(id))
             ProposedChange.SetProgram(
-                program = change.from(today, now?.data, newId(id), made),
+                program = change.from(today, now?.data, newId(id), made, preferences().weekStartsOn, lighterWeeks()),
                 now = now?.data,
                 follow = change.follow && (now == null || following?.programId != change.programId),
                 following = following,
@@ -366,7 +367,7 @@ private fun Proposal.read(): Any? = orNull {
         PROGRAM.name -> LabJson.decodeFromJsonElement<NewProgram>(change).also {
             require((it.programId == null) == (baseRev == null)) { "only a new program is based on nothing" }
             require(it.weekNow == null || it.weekNow in 1..it.cycleWeeks) { "that week isn't in the cycle" }
-            it.from(at.toLocalDate(), null, newId(PLACEHOLDER), MadeUpExercises(emptyList(), newId(PLACEHOLDER))).check()
+            it.from(at.toLocalDate(), null, newId(PLACEHOLDER), MadeUpExercises(emptyList(), newId(PLACEHOLDER)), WeekStart.MONDAY, emptyList()).check()
         }
         PLANNED_WORKOUT.name -> LabJson.decodeFromJsonElement<NewWorkout>(change).also {
             require((it.plannedId == null) == (baseRev == null)) { "only a new workout is based on nothing" }

@@ -27,6 +27,7 @@ import com.thelab.core.data.WORKOUT
 import com.thelab.core.data.Workout
 import com.thelab.core.data.activeProgram
 import com.thelab.core.data.doneSets
+import com.thelab.core.data.isLighter
 import com.thelab.core.data.oneTimeWorkouts
 import com.thelab.core.data.routinesFor
 import com.thelab.core.data.workoutInProgress
@@ -117,6 +118,7 @@ private fun Reader.insteadOf(key: PickExercise, all: List<LibraryExercise>, toda
  */
 private data class Day(
     val today: LocalDate, val goingOn: Record<Workout>?, val program: Program?, val toDo: List<Routine>, val done: List<Workout>, val oneTime: List<Record<PlannedWorkout>>,
+    val lighter: Boolean,
 ) {
     /** These go before the program. */
     val oneTimeToday = oneTime.filter { it.data.day == today }
@@ -130,7 +132,7 @@ private fun Reader.dayOf(today: LocalDate): Day {
     val toDo = if (program?.order == Program.Order.WEEKDAYS) planned.filter { routine -> done.none { it.routineId == routine.id } } else planned
     val oneTime = oneTimeWorkouts(today)
     val replaced = oneTime.filter { it.data.day == today }.map { it.data.routineId }
-    return Day(today, workoutInProgress(), program, toDo.filter { it.id !in replaced }, done, oneTime)
+    return Day(today, workoutInProgress(), program, toDo.filter { it.id !in replaced }, done, oneTime, isLighter(today))
 }
 
 private fun Workout.summary() = "$name done today: ${doneText()} in ${lengthText(at, endedAt!!)}"
@@ -244,7 +246,7 @@ internal fun WorkoutTodayCard(navigator: Navigator) {
             day == null -> Text("")
             goingOn != null -> Text("${goingOn.data.name} is going on: ${goingOn.data.progressText().replaceFirstChar(Char::lowercase)}")
             day.done.isNotEmpty() -> day.done.forEach { Text(it.summary()) }
-            day.toDo.isNotEmpty() || day.oneTimeToday.isNotEmpty() -> Text("Next: ${(day.oneTimeToday.map { it.data.name } + day.toDo.map { it.name }).joinToString()}")
+            day.toDo.isNotEmpty() || day.oneTimeToday.isNotEmpty() -> Text("Next: ${(day.oneTimeToday.map { it.data.name } + day.toDo.map { it.name }).joinToString()}" + if (day.lighter && day.oneTimeToday.isEmpty()) ", with half the sets" else "")
             day.program != null -> Text("Nothing is planned for today.")
             else -> Text("No workout yet today.")
         }
