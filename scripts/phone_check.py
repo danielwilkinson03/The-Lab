@@ -232,6 +232,17 @@ def main(apk, folder):
         save_picture(pictures / "phone-food-logged.png")
         print("OK: a food can be searched for and logged")
 
+        tap(wait_for("Claude can be asked", button_named("Ask Claude")))
+        wait_for("the text to share shows first", has("This is everything that gets shared"))
+        save_picture(pictures / "phone-ask-claude.png")
+        tap(wait_for("the text can be shared", lowest("Share")))
+        # Android's own share sheet, which belongs to another app than The Lab.
+        wait_for("Android asks which app", lambda found: found and not has("everything that gets shared")(found) and has("From The Lab")(found))
+        save_picture(pictures / "phone-ask-claude-share.png")
+        adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        wait_for("the Food tab is back", highest_is("Food"))
+        print("OK: the numbers on a page can be shared")
+
     def exercise_steps():
         """Finds an exercise in the list that comes with the app, adds a note to it and changes it."""
         tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
