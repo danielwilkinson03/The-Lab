@@ -902,9 +902,18 @@ def main(apk, folder):
         if offered:
             tap(offered)
         wait_for("an unknown barcode leads to adding the food", highest_is("New food"))
+        # The same made-up package has a nutrition label. This runs the real reader in the shrunk release app.
+        tap(wait_for("the label can be read", lowest("Read the label with the camera")))
+        wait_for("the camera opens for the label", highest_is("Read the label"))
+        time.sleep(1)
+        save_picture(pictures / "phone-read-label.png")
+        wait_for("the label is read and fills in the page", lambda found: has("Check every number")(found) and has("250")(found), 60)
+        wait_for("the serving is read too", has("1 bar"))
+        save_picture(pictures / "phone-label-filled-in.png")
         tap(lowest("Food")(screen()))
+        tap(wait_for("the app asks before dropping what was read", lowest("Leave")))
         wait_for("tapping the tab again goes back to Food", highest_is("Food"))
-        print("OK: a barcode can be scanned, and an unknown one leads to adding the food")
+        print("OK: a barcode can be scanned, and an unknown one leads to adding the food from its label")
 
     own_food_steps()
     scan_steps()
