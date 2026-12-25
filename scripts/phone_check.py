@@ -346,7 +346,9 @@ def main(apk, folder):
 
         countdown, = notifications()
         ends = int(re.search(r"\bwhen=(\d{12,})", countdown).group(1)) / 1000
-        if "PROMOTED_ONGOING" not in countdown:
+        # Android shows Live Updates from version 36.1 on. RestTimerTest checks that this one meets all its rules.
+        version = adb("shell", "getprop", "ro.build.version.sdk_full").strip() or "36.0"
+        if tuple(map(int, version.split("."))) >= (36, 1) and "PROMOTED_ONGOING" not in countdown:
             raise SystemExit("FAILED: the countdown isn't a Live Update.\n" + countdown)
         # From here on nothing of the app runs: only Android's own countdown and alarm are left.
         adb("shell", "input", "keyevent", "KEYCODE_HOME")

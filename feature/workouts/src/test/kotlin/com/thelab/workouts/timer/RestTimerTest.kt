@@ -161,6 +161,9 @@ class RestTimerTest {
         assertEquals(QUIET, countdown.channelId)
         assertEquals(at(USUAL_REST_S).toEpochMilli(), countdown.`when`)
         assertTrue(countdown.extras.getBoolean(Notification.EXTRA_CHRONOMETER_COUNT_DOWN))
+        // Android's own rules for a Live Update, which stays on top of the lock screen.
+        assertTrue(countdown.hasPromotableCharacteristics())
+        assertTrue(countdown.extras.getBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING))
         // Android counts by itself and wakes up for the alarm, so nothing has to run in between.
         assertEquals(at(USUAL_REST_S).toEpochMilli(), alarm()!!.triggerAtMs)
         assertEquals(AlarmManager.RTC_WAKEUP, alarm()!!.type)
