@@ -5,11 +5,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import com.thelab.core.Navigator
 import com.thelab.core.data.HabitNow
+import com.thelab.core.data.ReminderMove
 import com.thelab.core.data.habitReminders
 import com.thelab.core.data.habits
 import com.thelab.core.isShown
@@ -23,12 +27,14 @@ import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
 
-private class Listed(val habits: List<HabitNow>, val withReminder: Set<String>)
+private class Listed(val habits: List<HabitNow>, val withReminder: Set<String>, val moves: List<ReminderMove>)
 
 @Composable
 internal fun HabitsScreen(navigator: Navigator) {
     val today = rememberToday()
-    val saved = rememberSaved(today) { Listed(habits(today), habitReminders().keys) }
+    val times = ReminderTimes.of(LocalContext.current)
+    var refused by remember { mutableIntStateOf(0) }
+    val saved = rememberSaved(today, refused) { Listed(habits(today), habitReminders().keys, with(times) { suggestedMoves(today) }) }
     val saver = rememberSaver()
     val habits = saved.value?.habits
     val withStrength = isShown(HabitsFeature.STRENGTH)
@@ -57,6 +63,7 @@ internal fun HabitsScreen(navigator: Navigator) {
             if (forToday.isEmpty()) LabHint(if (active.isEmpty()) "All your habits are paused." else active.nothingToday)
             Rows(forToday, saver, navigator)
         }
+        if (isShown(HabitsFeature.REMINDERS)) ReminderMovesCard(saved.value!!.moves, saver, onRefused = { refused++ })
         if (others.isNotEmpty()) {
             LabCard(title = "Not needed today") { Rows(others, saver, navigator) }
         }
@@ -82,11 +89,12 @@ private fun Rows(habits: List<HabitNow>, saver: Saver, navigator: Navigator) {
 @Composable
 internal fun HabitsTodayCard(navigator: Navigator) {
     val today = rememberToday()
-    val saved = rememberSaved(today) { habits(today) }
+    val times = ReminderTimes.of(LocalContext.current)
+    val saved = rememberSaved(today) { habits(today) to with(times) { suggestedMoves(today) }.size }
     val saver = rememberSaver()
     LabCard(title = HabitsFeature.label, icon = R.drawable.ic_habits, onClick = { navigator.open(HabitsHome) }) {
         if (saved.unreadable) LabUnreadable()
-        val habits = saved.value ?: return@LabCard
+        val (habits, moves) = saved.value ?: return@LabCard
         val forToday = habits.filter { it.isForToday }
         when {
             habits.isEmpty() -> LabHint("No habits yet. Tap to add one.")
@@ -95,5 +103,6 @@ internal fun HabitsTodayCard(navigator: Navigator) {
         }
         SaveFailed(saver)
         for (habit in forToday) HabitRow(habit, habit.summary(withStrength = false), saver) { navigator.open(HabitInfo(habit.habit.habitId)) }
+        if (moves > 0 && isShown(HabitsFeature.REMINDERS)) LabHint(if (moves == 1) "A reminder could come at a better time. Tap to see." else "$moves reminders could come at better times. Tap to see.")
     }
 }
