@@ -1,6 +1,7 @@
 // Changes Claude suggests. They wait here until the phone picks them up; only the app can apply one.
 import { type Habit, type RecordData, type Section, answersBody, check } from './format';
 import type { PlannedExercise, Routine } from './lifting';
+import type { ProposedRecipe } from './recipes';
 import type { Env, State } from './state';
 
 /** The app uses the same number, in Proposals.kt. */
@@ -25,11 +26,13 @@ export type ProposedProgram = Pick<RecordData['program'], 'name' | 'order' | 'cy
 /** What each type of proposal changes. The types are named after the kind of record they add. */
 export type Change =
   | { type: 'food_entry'; data: RecordData['food_entry'] }
+  | { type: 'recipe'; data: ProposedRecipe }
   | { type: 'targets'; data: Targets }
   | { type: 'habit'; data: ProposedHabit }
   | { type: 'program'; data: ProposedProgram };
 export const SECTION_OF_CHANGE: Record<Change['type'], Section> = {
   food_entry: 'nutrition',
+  recipe: 'nutrition',
   targets: 'goals',
   habit: 'habits',
   program: 'workouts',
@@ -62,10 +65,11 @@ export function localTime(at: number, offsetMinutes: number): string {
 export async function addProposal(env: Env, state: State, change: Change, reason: string, baseRev: number | null) {
   const now = Date.now();
   // An approved food that is no longer in the log was deleted, so it may be proposed again. Until a whole copy from
-  // after the approval has arrived, it may just not be here yet.
+  // after the approval has arrived, it may just not be here yet. Recipes never come back here, so one that was deleted
+  // looks like one that is still there. After that sync it may be proposed again, and the app says if it has one by that name.
   const same = `type = ?1 AND change = ?2 AND base_rev IS ?3 AND (
     (status = 'waiting' AND expires_at > ?4)
-    OR (status = 'approved' AND (type <> 'food_entry'
+    OR (status = 'approved' AND (type NOT IN ('food_entry', 'recipe')
       OR EXISTS (SELECT 1 FROM records WHERE kind = 'food_entry' AND id = 'proposal-' || proposals.id)
       OR (SELECT complete = 0 OR unixepoch(data_as_of) <= unixepoch(proposals.decided_at) FROM state))))`;
   const what = [change.type, JSON.stringify(change.data), baseRev, now];

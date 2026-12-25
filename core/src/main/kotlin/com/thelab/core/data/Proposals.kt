@@ -117,6 +117,9 @@ sealed interface ProposedChange {
     /** [dayNow] is the day it counts toward, without it. */
     data class AddFood(val entry: FoodEntry, val dayNow: FoodDay) : ProposedChange
 
+    /** [nameTaken] when the owner already has a recipe called that. Both are kept if they approve it anyway. */
+    data class AddRecipe(val recipe: Recipe, val nameTaken: Boolean) : ProposedChange
+
     /** [planned] are targets the owner already set for a later day. They still take over then. */
     data class SetTargets(val targets: Targets, val now: Targets?, val planned: Targets?) : ProposedChange
 
@@ -134,7 +137,7 @@ sealed interface ProposedChange {
 }
 
 /** What a proposal is about. */
-enum class ProposalSubject { FOOD, TARGETS, HABIT, PROGRAM }
+enum class ProposalSubject { FOOD, RECIPE, TARGETS, HABIT, PROGRAM }
 
 data class WaitingProposal(val id: String, val at: OffsetDateTime, val reason: String, val change: ProposedChange)
 
@@ -143,7 +146,7 @@ fun Reader.waitingProposals(now: OffsetDateTime): List<WaitingProposal> =
     all(PROPOSAL).filter { it.data.isWaiting(now) }
         .map { WaitingProposal(it.id, it.data.at, it.data.reason, whatItWouldDo(it.id, it.data, now.toLocalDate())) }
 
-/** One that was answered or expired. [name] is that of the food, habit or program, or `null` for new targets. */
+/** One that was answered or expired. [name] is that of the food, recipe, habit or program, or `null` for new targets. */
 data class EarlierProposal(val id: String, val subject: ProposalSubject, val name: String?, val status: Proposal.Status, val at: OffsetDateTime)
 
 /** Newest first, by when each was answered or ran out. */
@@ -152,6 +155,7 @@ fun Reader.earlierProposals(now: OffsetDateTime, limit: Int): List<EarlierPropos
         val status = if (data.status == Proposal.Status.WAITING) Proposal.Status.EXPIRED else data.status
         val name = when (val change = data.read()) {
             is FoodEntry -> change.name
+            is Recipe -> change.name
             is NewHabit -> change.name
             is NewProgram -> change.name
             else -> null
@@ -165,6 +169,7 @@ private fun Proposal.isWaiting(now: OffsetDateTime) =
 private val Proposal.subject
     get() = when (type) {
         FOOD_ENTRY.name -> ProposalSubject.FOOD
+        RECIPE.name -> ProposalSubject.RECIPE
         HABIT.name -> ProposalSubject.HABIT
         PROGRAM.name -> ProposalSubject.PROGRAM
         else -> ProposalSubject.TARGETS
@@ -175,6 +180,7 @@ private fun newId(proposalId: String) = "proposal-$proposalId"
 
 private fun Reader.whatItWouldDo(id: String, proposal: Proposal, today: LocalDate): ProposedChange = when (val change = proposal.read()) {
     is FoodEntry -> ProposedChange.AddFood(change, foodDays(change.day, change.day).single())
+    is Recipe -> ProposedChange.AddRecipe(change, nameTaken = all(RECIPE).any { it.data.name.equals(change.name, ignoreCase = true) })
     is NewTargets -> {
         val now = inForce(TARGETS, today)
         if (now?.rev != proposal.baseRev) ProposedChange.OutOfDate(proposal.subject)
@@ -210,6 +216,7 @@ private fun Reader.whatItWouldDo(id: String, proposal: Proposal, today: LocalDat
 private fun Proposal.read(): Any? = orNull {
     when (type) {
         FOOD_ENTRY.name -> LabJson.decodeFromJsonElement<FoodEntry>(change).also(FoodEntry::check)
+        RECIPE.name -> LabJson.decodeFromJsonElement<Recipe>(change).also(Recipe::check)
         TARGETS.name -> LabJson.decodeFromJsonElement<NewTargets>(change).also { it.from(at.toLocalDate()).check() }
         HABIT.name -> LabJson.decodeFromJsonElement<NewHabit>(change).also {
             require((it.habitId == null) == (baseRev == null)) { "only a new habit is based on nothing" }
@@ -245,6 +252,7 @@ suspend fun LabStore.approve(id: String, now: OffsetDateTime): Boolean = edit {
     if (proposal == null || !proposal.isWaiting(now)) return@edit false
     when (val change = whatItWouldDo(id, proposal, now.toLocalDate())) {
         is ProposedChange.AddFood -> addOnce(FOOD_ENTRY, newId(id), change.entry)
+        is ProposedChange.AddRecipe -> addOnce(RECIPE, newId(id), change.recipe)
         is ProposedChange.SetTargets -> addVersion(TARGETS, change.targets)
         is ProposedChange.SetHabit -> saveHabit(change.habit)
         is ProposedChange.SetProgram -> {
