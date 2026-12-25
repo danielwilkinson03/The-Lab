@@ -9,6 +9,7 @@ The folder needs restaurants.csv (id, name, source, checked_on) and one <id>.csv
 """
 import csv
 import datetime
+import hashlib
 import json
 import pathlib
 import re
@@ -30,7 +31,9 @@ def thousandths(text):
 
 
 def slug(text):
-    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:60].strip("-")
+    text = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    # The app takes 60 characters. Two sizes of a drink can differ only after that, so a cut name ends with a code.
+    return text if len(text) <= 60 else f"{text[:51].strip('-')}-{hashlib.sha256(text.encode()).hexdigest()[:8]}"
 
 
 def looks_wrong(row):
