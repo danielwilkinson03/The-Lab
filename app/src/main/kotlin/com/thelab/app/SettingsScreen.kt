@@ -13,6 +13,7 @@ import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSwitchRow
+import com.thelab.core.ui.rememberNotificationPermission
 import com.thelab.food.BarcodeScan
 import com.thelab.food.FoodFeature
 import com.thelab.food.ScanTileCard
@@ -49,8 +50,20 @@ fun SettingsScreen(features: List<LabFeature>, navigator: Navigator) {
                     }
                 }
             }
-            for (part in listOf(NEXT_PART, WEEKLY_REVIEW_PART, ASK_CLAUDE_PART, SHORTCUTS_PART)) {
-                LabSwitchRow(part.label, visibility.isShown(part.id), { visibility.setShown(part.id, it) }, description = part.description)
+            val notifications = rememberNotificationPermission()
+            for (part in listOf(NEXT_PART, WEEKLY_REVIEW_PART, WEEK_READY_PART, ASK_CLAUDE_PART, SHORTCUTS_PART)) {
+                val inside = part == WEEK_READY_PART
+                if (inside && !visibility.isShown(WEEKLY_REVIEW_PART.id)) continue
+                LabSwitchRow(
+                    label = part.label,
+                    checked = visibility.isShown(part.id),
+                    onChange = {
+                        visibility.setShown(part.id, it)
+                        if (inside && it && !notifications.allowed) notifications.ask()
+                    },
+                    modifier = if (inside) Modifier.padding(start = 24.dp) else Modifier,
+                    description = part.description,
+                )
             }
         }
         LabCard(title = "Automatic changes", onClick = { navigator.open(Automatic) }) {

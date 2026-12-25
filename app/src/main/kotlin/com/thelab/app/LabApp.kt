@@ -15,6 +15,7 @@ class LabApp : Application() {
         super.onCreate()
         ClaudeSync.of(this).keepUpToDate()
         AutoBackup.of(this).keepUpToDate()
+        WeekReady.keepUpToDate(this)
         WeeklyTargets.keepUpToDate(this)
         FoodWidgets.keepUpToDate(this)
         MealPhotos.deleteOld(this)
