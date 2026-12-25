@@ -10,6 +10,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.thelab.core.data.Day
+import com.thelab.core.isShown
+import com.thelab.food.plan.PLAN_PART
 import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
@@ -17,15 +19,26 @@ import java.time.LocalTime
 import java.time.OffsetDateTime
 import java.time.ZonedDateTime
 
-/** Where new food goes in the log. A `null` [day] is today and a `null` [hour] is the time of saving. */
+/**
+ * Where new food goes in the log. A `null` [day] is today and a `null` [hour] is the time of saving.
+ *
+ * @property plan puts it in the plan instead, for later today. A day that hasn't come yet is always a plan: see [isPlan].
+ */
 @Serializable
-data class Slot(val day: Day? = null, val hour: Int? = null) {
+data class Slot(val day: Day? = null, val hour: Int? = null, val plan: Boolean = false) {
     companion object {
         val Saver = listSaver<Slot, Any?>(
-            save = { listOf(it.day?.toString(), it.hour) },
-            restore = { Slot((it[0] as String?)?.let(LocalDate::parse), it[1] as Int?) },
+            save = { listOf(it.day?.toString(), it.hour, it.plan) },
+            restore = { Slot((it[0] as String?)?.let(LocalDate::parse), it[1] as Int?, it.getOrNull(2) == true) },
         )
     }
+}
+
+/** Whether food added here is planned instead of eaten. Without the meal plan, food can only be logged. */
+@Composable
+fun Slot.isPlan(): Boolean {
+    val today = rememberNow().toLocalDate()
+    return isShown(PLAN_PART) && (plan || (day != null && day > today))
 }
 
 /** Whether "now" makes sense for this day: today, or yesterday while it is still late at night. */

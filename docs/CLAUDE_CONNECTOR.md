@@ -44,16 +44,17 @@ Read tools, all marked read-only. Each result says when the phone last synced, a
 | `get_weekly_sets` | Working sets per muscle, by week |
 | `get_programs` | Programs with their routines, sets and next-weight rules, maxes, gym equipment |
 | `find_exercises` | The app's exercise list and the owner's own, by name, muscle or equipment |
-| `get_habits` | Schedules, check-offs, strength scores |
+| `get_habits` | Schedules, check-offs, daily amounts, strength scores |
 | `list_proposals` | Earlier proposals and whether they were approved, so Claude learns what gets turned down |
 
 One write tool, `propose_change`:
-- Kinds: new targets, a new food entry, a new or changed habit, and a new or changed program. Meal plans come when the app has them.
+- Kinds: new targets, a new food entry, a new recipe, a new or changed habit, and a new or changed program. Meal plans come when the app has them.
 - A program is sent whole, but Claude can write `keep` for a routine or exercise that stays as it is, so it can't change one by accident.
 - Each carries the exact change, a short reason, and the version it was based on.
 - The Lab checks it, shows before and after, and waits for Approve or Reject. If the item changed since, it says so and does not apply it.
 - An approved change to targets, routines, meal plans or habits starts from today. Past days and past workouts keep their old values.
 - A new food entry adds to the log after approval. It cannot edit or delete an entry. It carries the date and time the food was eaten, shown before approval, so a meal approved the next morning lands on the right day. This also covers logging from a photo or a spoken description: the owner sends it to Claude, and Claude proposes the entry.
+- A recipe comes from a link, a photo of a page or a pasted list that the owner gives Claude. Claude reads it in the chat; the relay gets only the finished ingredients. Their numbers are marked as Claude's in the app. The relay refuses an ingredient with more protein, carbs and fat than it weighs. Claude can't see, change or delete the recipes that are already there.
 - Each proposal has a permanent ID, and the app saves the change and the approval together, so a retry or a crash can't log a meal twice.
 - Proposals expire after 14 days, and at most 20 can wait at once. Asking twice for the same change gives back the first proposal.
 
@@ -71,7 +72,7 @@ All of these are built. A tool answers only while its kind of data is switched o
 - **Only listed fields are copied.** No email, location or photos, and free-text notes stay on the phone. Names the owner types (foods, recipes, programs, routines, exercises, gyms, habits) and time zone offsets are copied, so those can hint at people or places.
 - **Lost phone or reinstall.** The phone's key can't be moved. A new setup code, saved as the `RELAY_SETUP_CODE` secret on GitHub and sent on by running the Relay workflow, cancels the old key and Claude's access at once, and starts a full resync. If the phone is gone, deleting the Worker and its database in the Cloudflare dashboard cuts off all access. The setup guide covers both.
 - **No data in logs.** The relay logs only the time, tool name and success or failure.
-- **Text in the data is not trusted.** Food names from public databases could contain instructions aimed at Claude. Public food names are cleaned, shortened and marked as data. In The Lab the worst case is a bad proposal to reject. But other tools switched on in the same chat, such as web search or email, could be tricked into sending data out, so the setup guide advises keeping other connectors off in these chats.
+- **Text in the data is not trusted.** Food names from public databases could contain instructions aimed at Claude. Public food names are cleaned, shortened and marked as data. In The Lab the worst case is a bad proposal to reject. But other tools switched on in the same chat, such as web search or email, could be tricked into sending data out, so the setup guide advises keeping other connectors off in these chats. Adding a recipe from a link is the exception: Claude has to open that page. It is told to take only the recipe from it and never to put the owner's data in a web address, but that is a request, not a lock. A photo or pasted text needs no web access.
 - **This repo is public.** The relay's address, account IDs and keys stay out of it, and out of GitHub's build logs, which are public too. Tests use made-up data.
 - **Leaving.** Disconnect deletes the copy and cancels Claude's access. If the relay can't be reached, the app says it isn't done and keeps retrying. Cloudflare keeps [restorable history for 7 days](https://developers.cloudflare.com/d1/platform/limits) on the free plan, reachable only from the owner's Cloudflare account, and the disconnect screen says so. Anything already in a Claude chat stays there until that chat is deleted.
 

@@ -47,6 +47,8 @@ import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
+import com.thelab.food.custom.RecipePreview
+import com.thelab.habits.dailyText
 import com.thelab.habits.label
 import com.thelab.habits.scheduleText
 import com.thelab.workouts.library.ExerciseLibrary
@@ -113,6 +115,10 @@ private fun WaitingCard(proposal: WaitingProposal, program: ProgramPreview?, ena
     LabCard(title = title(change)) {
         when (change) {
             is ProposedChange.AddFood -> Food(change.entry, change.dayNow)
+            is ProposedChange.AddRecipe -> {
+                if (change.nameTaken) LabHint("You already have a recipe with this name. Approving this adds a second one.")
+                RecipePreview(change.recipe)
+            }
             is ProposedChange.SetTargets -> NewTargets(change)
             is ProposedChange.SetHabit -> ChangedHabit(change.habit, change.now)
             is ProposedChange.SetProgram -> program?.let { ProgramPreviewText(it) }
@@ -121,7 +127,7 @@ private fun WaitingCard(proposal: WaitingProposal, program: ProgramPreview?, ena
                     ProposalSubject.HABIT -> "This no longer fits, because your habits changed after Claude suggested it."
                     ProposalSubject.TARGETS -> "This no longer fits, because your targets changed after Claude suggested it."
                     ProposalSubject.PROGRAM -> "This no longer fits, because the program changed after Claude suggested it."
-                    ProposalSubject.FOOD -> "This version of the app can't use it."
+                    ProposalSubject.FOOD, ProposalSubject.RECIPE -> "This version of the app can't use it."
                 } + " Ask Claude again if you still want it.",
             )
         }
@@ -139,6 +145,7 @@ private fun WaitingCard(proposal: WaitingProposal, program: ProgramPreview?, ena
 
 private fun title(change: ProposedChange) = when (change) {
     is ProposedChange.AddFood -> "Add to your food log"
+    is ProposedChange.AddRecipe -> "New recipe"
     is ProposedChange.SetTargets -> "New daily targets"
     is ProposedChange.SetHabit -> if (change.now == null) "New habit" else "Change a habit"
     is ProposedChange.SetProgram -> if (change.now == null) "New program" else "Change a program"
@@ -199,8 +206,11 @@ private fun ChangedHabit(new: Habit, now: Habit?) {
     if (now != null && now.name != new.name) Line("Name", new.name, now.name)
     Line("When", new.scheduleText, now?.scheduleText)
     Line("Ticks itself by", new.tickText, now?.tickText)
+    if (new.goal != null || now?.goal != null) Line("Done at", new.goalText, now?.goalText)
     if (now != null && now.paused != new.paused) Line("Paused", if (new.paused) "yes" else "no", if (now.paused) "yes" else "no")
 }
+
+private val Habit.goalText get() = goal?.let { "${it.dailyText}, ${it.step} for each tap" } ?: "one tick"
 
 private val Habit.tickText get() = auto?.label ?: "nothing, you tick it"
 
@@ -303,6 +313,7 @@ private class ProposalsModel(private val store: LabStore, private val library: (
         when {
             !store.approve(proposal.id, now()) -> "That suggestion can't be used any more. Nothing was changed."
             change is ProposedChange.AddFood -> "Added to your food log."
+            change is ProposedChange.AddRecipe -> "Added to your recipes. Find it in the Food tab when you add food."
             change is ProposedChange.SetHabit -> if (change.now == null) "Added to your habits." else "Your habit was changed."
             change is ProposedChange.SetProgram -> if (change.now == null) "Added to your programs." else "Your program was changed."
             else -> "Your new targets start today."

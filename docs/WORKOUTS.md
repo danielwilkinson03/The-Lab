@@ -15,6 +15,7 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 | L4 Programs (built) | `program` | Every change to `PROGRAM` and `ACTIVE_PROGRAM` |
 | L5 Next-weight advice (built) | `advice` | Suggested weight and reps, with the reason |
 | L6 Plates and warm-ups (built) | `gym` | Every change to a `GYM`, plates per side, warm-up sets |
+| Short on time (built) | `timebox` | How long a workout takes, and making it fit in less |
 | L7 History and records (built) | `history` | Past workouts, records, weekly sets, and `ExerciseHistory` on an exercise's page |
 
 Where pieces meet:
@@ -85,6 +86,15 @@ The editor (`program/EditProgram.kt`) is one screen with pages inside, so that n
 - **Not up or down:** after more than 4 weeks without the exercise. One workout that was more than 10% lighter is looked past.
 - **What the gym has** decides the last step, through `loadsIn`. Moving to another gym during a workout works out again what the owner didn't change.
 
+## When a machine is taken
+`session/Taken.kt`. "Taken?" next to the next set goes around that exercise in one tap, with Undo. It saves nothing new: only the order or the exercises of this workout change. The program and the sets that were done stay as they are.
+
+- **First a new order:** a later exercise goes ahead when the taken one wasn't started and doesn't need the muscle the other one trains. In a superset, only the taken exercise is swapped.
+- **Then a swap**, also for an exercise that is taken again: the first of `swapsFor`, which is also the list on top of the swap page. The sets that are left get their numbers from `filled`, and worked-out warm-ups are worked out again.
+- **What fits:** the same main muscle, the same large helping muscles (a fly is no press), and counted the same way. What the gym surely doesn't have is left out. Most machines aren't listed at a gym, so those count as possible, and as there once they were done there.
+- **Best first:** other equipment than what is taken, then what was done most in the last 90 days, then common ones.
+- What was taken is remembered for this workout in the app's settings, not in the history.
+
 ## Records
 All in `LiftRecords.kt`. Nothing is saved: records are worked out from finished workouts each time, so correcting an old set corrects them too.
 
@@ -93,6 +103,17 @@ All in `LiftRecords.kt`. Nothing is saved: records are worked out from finished 
 - **Heaviest weight** is what was added on a bodyweight exercise. **Most reps** is for sets without weight and without help. Timed exercises have the longest, and distances the farthest.
 - The first time an exercise is done sets no new record, and neither does doing the same again.
 - **Weekly sets**: each working set counts once, for the main muscle, so the muscles add up to the sets that were logged. Sets that also work a muscle are shown apart as "more as a helper". Failed sets count. Exercises tracked by distance don't.
+
+## Short on time
+`shortened` in `timebox/Shorten.kt` makes a workout fit in a number of seconds. It works before the start and on what is left of one that is going on. It saves nothing itself, never touches a set that was done, and never changes a program.
+
+- **What goes first:** small exercises that share no muscle take turns, then they lose sets down to 2, then they are left out, and only then the main lifts lose sets, down to 1. What turns out not to be needed comes back. A main lift is never left out.
+- **Main lifts** are the first exercise for each large muscle that works others too. Without any, it is the first exercise.
+- **Which sets go:** the lightest, or else the last, together with their drop sets. So the top set of 5/3/1 stays.
+- **How long it takes** is worked out in `Pace.kt` from the sets, reps and rests, with `secondsBetween` of the rest timer. That is corrected by the owner's last 5 finished workouts, once there are 3.
+- **The time limit** is in the app's settings and not in the history (`TimeLimit.kt`), with what the owner turned down. When a workout runs 3 minutes or more behind, its screen offers to shorten the rest with one tap.
+- **The finish page** leaves out differences that only saved time, so that nobody makes a rushed day the plan by accident.
+- The next weight goes by the sets that were in the workout, so a shortened one can still lead to more weight.
 
 ## Rest timer
 - It follows every save, so nothing has to start or stop it. `Rest.kt` works out the rest, and `RestTimer` makes the notification and the alarm fit it.

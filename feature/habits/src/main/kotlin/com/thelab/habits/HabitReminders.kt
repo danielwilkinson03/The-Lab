@@ -53,7 +53,7 @@ internal object HabitReminders {
         val clock = now.toLocalDateTime()
         val waitingFor = saved.getString("next", null)?.let(LocalDateTime::parse)
         val shown = notifications.activeNotifications.filter { it.id == REMINDER_ID }
-            .associate { it.tag to it.notification.extras.getString(DAY)?.let(LocalDate::parse) }
+            .associate { it.tag to it.notification }
 
         val plan = try {
             if (FeatureVisibility.load(app).run { isShown(HabitsFeature.id) && isShown(HabitsFeature.REMINDERS.id) }) read(app, clock) else Plan(emptyList(), null)
@@ -65,8 +65,16 @@ internal object HabitReminders {
             return@withLock
         }
 
-        for ((habitId, day) in shown) if (plan.waiting.none { it.habitId == habitId && it.at.toLocalDate() == day }) notifications.cancel(habitId, REMINDER_ID)
-        for (reminder in plan.waiting) if (waitingFor != null && reminder.at in waitingFor..clock) show(app, notifications, reminder, now)
+        for ((habitId, old) in shown) {
+            val day = old.extras.getString(DAY)?.let(LocalDate::parse)
+            if (plan.waiting.none { it.habitId == habitId && it.at.toLocalDate() == day }) notifications.cancel(habitId, REMINDER_ID)
+        }
+        for (reminder in plan.waiting) {
+            val isDue = waitingFor != null && reminder.at in waitingFor..clock
+            // One that is still there says how far along the habit is, so it changes with every glass. Silently: it isn't news.
+            val isBehind = shown[reminder.habitId]?.let { !it.says(reminder) } == true
+            if (isDue || isBehind) show(app, notifications, reminder, now, silently = !isDue)
+        }
         // Only now, so that a phone that dies in between reminds twice rather than never.
         saved.edit().putString("next", plan.next?.toString()).apply()
         setAlarm(app, plan.next, now)
@@ -74,7 +82,14 @@ internal object HabitReminders {
 
     private class Reminder(val now: HabitNow, val at: LocalDateTime) {
         val habitId get() = now.habit.habitId
+        val goal get() = now.goalOn(now.today)
+        val text: String
+            get() = now.habit.auto?.explanation ?: if (goal == null && now.habit.timesAWeek == null) "Not done yet" else "Not done yet · ${now.summary(withStrength = false)}"
+        val button: String? get() = if (now.habit.auto != null) null else goal?.let { "Add ${it.step}" } ?: "Done"
     }
+
+    private fun Notification.says(reminder: Reminder) =
+        extras.getCharSequence(Notification.EXTRA_TEXT)?.toString() == reminder.text && actions?.firstOrNull()?.title?.toString() == reminder.button
 
     /** [waiting] are the reminders whose time has come for a habit that still isn't done. */
     private class Plan(val waiting: List<Reminder>, val next: LocalDateTime?)
@@ -101,7 +116,7 @@ internal object HabitReminders {
 
     // Does nothing until the owner allows notifications, which the app asks when a reminder is set.
     @SuppressLint("MissingPermission")
-    private fun show(app: Context, notifications: NotificationManager, reminder: Reminder, now: ZonedDateTime) {
+    private fun show(app: Context, notifications: NotificationManager, reminder: Reminder, now: ZonedDateTime, silently: Boolean) {
         notifications.createNotificationChannel(
             NotificationChannel(REMINDERS_CHANNEL, "Habit reminders", NotificationManager.IMPORTANCE_DEFAULT).apply {
                 description = "At the times you set, on days when a habit isn't done yet."
@@ -120,13 +135,14 @@ internal object HabitReminders {
             .setContentIntent(openAppAt(app, HABITS_LINK))
         val notification = base()
             .setContentTitle(habit.name)
-            .setContentText(habit.auto?.explanation ?: if (habit.timesAWeek == null) "Not done yet" else "Not done yet · ${reminder.now.summary(withStrength = false)}")
+            .setContentText(reminder.text)
+            .setOnlyAlertOnce(silently)
             .addExtras(Bundle().apply { putString(DAY, day.toString()) })
             // Which habit it is stays off a locked screen, unless the phone is set to show private notifications there.
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .setPublicVersion(base().setContentTitle("Habit reminder").build())
-        if (habit.auto == null) {
-            notification.addAction(Notification.Action.Builder(null, "Done", HabitReceiver.tickButton(app, habit.habitId, day)).build())
+        reminder.button?.let {
+            notification.addAction(Notification.Action.Builder(null, it, HabitReceiver.reminderButton(app, habit.habitId, day, reminder.goal?.step)).build())
         }
         notifications.notify(habit.habitId, REMINDER_ID, notification.build())
     }

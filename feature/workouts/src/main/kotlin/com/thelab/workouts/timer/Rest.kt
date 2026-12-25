@@ -81,7 +81,8 @@ internal fun Reader.rest(workoutId: String, workout: Workout, change: RestChange
 internal fun Reader.restLength(exercise: WorkoutExercise): Long =
     exercise.restS ?: get(EXERCISE_SETTINGS, exercise.exerciseId)?.data?.restS ?: USUAL_REST_S
 
-private fun secondsBetween(
+/** How long to rest between a set and the one after it, when [usual] is the rest of [exercise]. */
+internal fun secondsBetween(
     workout: Workout, exercise: WorkoutExercise, set: WorkoutSet, next: WorkoutExercise, nextSet: WorkoutSet, usual: Long,
 ): Long {
     if (next.id == exercise.id) {
