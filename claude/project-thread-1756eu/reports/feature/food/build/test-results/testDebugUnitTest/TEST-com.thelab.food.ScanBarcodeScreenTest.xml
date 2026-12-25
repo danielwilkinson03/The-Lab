@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.food.ScanBarcodeScreenTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-25T13:09:06.786Z" hostname="runnervmdxvd2" time="23.58">
+  <properties/>
+  <testcase name="goingBackToTheCameraDoesNotWaitForASlowAnswer" classname="com.thelab.food.ScanBarcodeScreenTest" time="3.835"/>
+  <testcase name="anAnswerThatComesAfterLeavingOpensNothing" classname="com.thelab.food.ScanBarcodeScreenTest" time="0.146"/>
+  <testcase name="aStoreLabelSaysToSearchInstead" classname="com.thelab.food.ScanBarcodeScreenTest" time="0.212"/>
+  <testcase name="anUnknownBarcodeLeadsStraightToAddingTheFood" classname="com.thelab.food.ScanBarcodeScreenTest" time="0.168"/>
+  <testcase name="withoutAConnectionTheFoodCanStillBeAdded" classname="com.thelab.food.ScanBarcodeScreenTest" time="2.23"/>
+  <testcase name="theLightTurnsOnAndOff" classname="com.thelab.food.ScanBarcodeScreenTest" time="0.732"/>
+  <testcase name="tryingAgainWorksOnceThereIsAConnection" classname="com.thelab.food.ScanBarcodeScreenTest" time="1.688"/>
+  <testcase name="withoutTheCameraItExplainsAndTypingStillWorks" classname="com.thelab.food.ScanBarcodeScreenTest" time="2.221"/>
+  <testcase name="aFoodListThatCannotBeOpenedCanBeTriedAgain" classname="com.thelab.food.ScanBarcodeScreenTest" time="1.738"/>
+  <testcase name="aCameraThatFailsCanBeTriedAgain" classname="com.thelab.food.ScanBarcodeScreenTest" time="1.548"/>
+  <testcase name="aFoodOnThePhoneIsNeverLookedUpOnline" classname="com.thelab.food.ScanBarcodeScreenTest" time="0.151"/>
+  <testcase name="aNumberCanBeTyped" classname="com.thelab.food.ScanBarcodeScreenTest" time="4.352"/>
+  <testcase name="aTypedNumberSurvivesALostConnection" classname="com.thelab.food.ScanBarcodeScreenTest" time="3.943"/>
+  <testcase name="aKnownBarcodeOpensItsFoodOnce" classname="com.thelab.food.ScanBarcodeScreenTest" time="0.461"/>
+  <testcase name="whatIsFoundOnlineFillsInTheNewFood" classname="com.thelab.food.ScanBarcodeScreenTest" time="0.113"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
