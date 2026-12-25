@@ -443,7 +443,9 @@ def main(apk, folder):
         tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
         tap(wait_for("the program's workout can be started", lowest("Start Workout A")))
         ScreenReader.never_still = True
-        tap(wait_for("last time's numbers are filled in", starts("Log 50 ")))
+        # Last time was 50 lb, but this gym's machine now weighs 75 lb empty.
+        wait_for("the suggested weight has a reason", starts("You did 1 of 3 sets last time."))
+        tap(wait_for("only a weight the gym has is suggested", starts("Log 75 ")))
         wait_for("the rest counts down", starts("Rest 1:"))
         tap(wait_for("the lock screen is offered", lowest("Show the timer on the lock screen")))
         wait_for("Android asks about notifications", lowest("Allow"))
@@ -457,7 +459,7 @@ def main(apk, folder):
 
         tap(wait_for("the length can be changed", allow))
         tap(wait_for("half a minute can be picked", lowest("0:30")))
-        tap(wait_for("the next set can be logged", starts("Log 50 ")))
+        tap(wait_for("the next set can be logged", starts("Log 75 ")))
         wait_for("the shorter rest counts down", starts("Rest 0:"))
         save_picture(pictures / "phone-rest.png")
 
