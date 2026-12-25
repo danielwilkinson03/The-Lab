@@ -95,14 +95,16 @@ internal fun differences(new: Program, old: Program?, unit: WeightUnit): List<Ro
         val gone = before?.exercises.orEmpty().filter { it.id !in kept }.map { ExerciseDifference(null, it, null, emptyList()) }
         val stayed = routine.exercises.filter { e -> before?.exercises.orEmpty().any { it.id == e.id } }
         val stayedBefore = before?.exercises.orEmpty().filter { e -> stayed.any { it.id == e.id } }
+        // Where someone expects it: what stays keeps its order, and what is added comes last.
+        val expected = stayedBefore.map { it.id } + routine.exercises.map { it.id }.filter { id -> stayed.none { it.id == id } }
         RoutineDifference(
             new = routine,
             old = before,
             lines = listOfNotNull(
                 before?.let { Difference("Name", it.name, routine.name) },
                 Difference("Days", before?.takeIf { old?.order == new.order }?.whenText(), routine.whenText()).takeIf { fixedDays },
-                Difference("Order", stayedBefore.joinToString { it.exercise.name }, routine.exercises.joinToString { it.exercise.name })
-                    .takeIf { stayed.map { it.id } != stayedBefore.map { it.id } },
+                Difference("Order", before?.exercises.orEmpty().joinToString { it.exercise.name }, routine.exercises.joinToString { it.exercise.name })
+                    .takeIf { before != null && routine.exercises.map { it.id } != expected },
             ).filter { it.isChange },
             exercises = exercises + gone,
         )
