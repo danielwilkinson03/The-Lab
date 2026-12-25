@@ -47,6 +47,7 @@ import com.thelab.food.log.rice
 import com.thelab.food.log.time
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
+import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -55,7 +56,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import java.time.LocalDate
 
 /** Uses the real screens and the real saved data, at a made-up time. */
 @RunWith(RobolectricTestRunner::class)
@@ -133,6 +133,23 @@ class PlanScreensTest {
         waitUntil { planned().size == 3 }
         assertEquals(1, eaten().size)
         assertEquals((lunch + bar(0, "19:00")).toSet(), planned().toSet())
+    }
+
+    @Test
+    fun aRecipeChangedJustOnceCanBePlannedWithoutCountingAsEaten() {
+        fun part(name: String, calories: Long) = Ingredient(name, null, "custom", 1.0, "1 pack", Ingredient.Measure.SERVINGS, 1.0, 1.0, Nutrients(calories, 0, 0, 0, 0))
+        val id = runBlocking { store.edit { add(RECIPE, Recipe("Noodle soup", listOf(part("Stock", 100_000), part("Cheese", 300_000)), null, 1.0)) } }
+        show(start = LogFood("recipe-$id", Slot(tomorrow, 12)))
+        waitFor("Change it just this once")
+        tap("Change it just this once")
+        waitFor("Your saved recipe stays the same.")
+        tapIcon("Leave out Cheese")
+        compose.onNodeWithText("Use this time").performClick()
+        waitFor("Noodle soup (no Cheese)")
+        compose.onNodeWithContentDescription("Plan").performClick()
+        waitUntil { planned(tomorrow).size == 1 }
+        assertEquals(listOf<Any?>("Noodle soup (no Cheese)", 100_000L, null), planned(tomorrow).single().let { listOf(it.name, it.energyCal, it.foodId) })
+        assertEquals(0, eaten(tomorrow).size + eaten().size)
     }
 
     @Test
