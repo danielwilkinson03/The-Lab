@@ -175,6 +175,9 @@ fun LocalDate.shortName(today: LocalDate): String = when (ChronoUnit.DAYS.betwee
     else -> format(if (year == today.year) DAY else DAY_AND_YEAR)
 }
 
+/** A [shortName] in the middle of a sentence. */
+internal fun String.inSentence() = if (this == "Today" || this == "Yesterday" || this == "Tomorrow") lowercase() else this
+
 private val HOUR = DateTimeFormatter.ofPattern("h a", Locale.US)
 private val DAY = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.US)
 private val DAY_AND_YEAR = DateTimeFormatter.ofPattern("EEE, MMM d, yyyy", Locale.US)

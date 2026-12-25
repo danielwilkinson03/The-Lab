@@ -31,8 +31,11 @@ import com.thelab.core.data.Targets
 import com.thelab.core.ui.LabTheme
 import com.thelab.food.FoodFeature
 import com.thelab.food.FoodHome
+import com.thelab.food.LogFood
 import com.thelab.food.WeekPlan
+import com.thelab.food.library.FoodLibrary
 import com.thelab.food.log.LocalNow
+import com.thelab.food.log.Slot
 import com.thelab.food.log.TODAY
 import com.thelab.food.log.askAbout
 import com.thelab.food.log.bar
@@ -198,6 +201,17 @@ class PlanScreensTest {
         tapIcon("Remove 7 AM from the plan")
         waitUntil { planned(TODAY.plusDays(2)).isEmpty() }
         assertEquals("nothing was ever logged", history.size, runBlocking { store.read { all(FOOD_ENTRY) } }.size)
+    }
+
+    /** 175 g of protein is the target, and 62.6 g is planned already. */
+    @Test
+    fun fillingADayAheadCountsWhatIsPlanned() {
+        show(planned = listOf(chicken(-1, "12:00"), rice(-1, "12:00")))
+        val food = runBlocking { FoodLibrary.of(RuntimeEnvironment.getApplication()).search("chicken breast").first { it.name == "Chicken breast, skinless, roasted" } }
+        compose.runOnUiThread { Screens.open(LogFood(food.id, Slot(tomorrow, 18, plan = true))) }
+        waitFor("Fill what's left tomorrow")
+        compose.onNodeWithText("Protein · ", substring = true).performScrollTo().performClick()
+        waitFor("Protein: 112.4 g left.")
     }
 
     @Test

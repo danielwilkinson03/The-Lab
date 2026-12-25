@@ -42,6 +42,7 @@ import com.thelab.food.ChangeFoodButton
 import com.thelab.food.FoodAmountScreen
 import com.thelab.food.LogFood
 import com.thelab.food.library.Food
+import com.thelab.food.today.watchLeft
 import java.math.BigDecimal
 import java.time.ZonedDateTime
 
@@ -52,6 +53,8 @@ fun LogFoodScreen(key: LogFood, navigator: Navigator) {
     val now = LocalNow.current
     var slot by rememberSaveable(stateSaver = Slot.Saver) { mutableStateOf(key.slot) }
     val today = rememberNow().toLocalDate()
+    val plan = slot.isPlan()
+    val left = watchLeft(slot.day ?: today, plan)
     val (found, failed) = watch(
         "log-${key.foodId}-${key.entryId}",
         read = {
@@ -63,7 +66,6 @@ fun LogFoodScreen(key: LogFood, navigator: Navigator) {
         },
         prepare = { (_, last) -> Pair(key.foodId?.let { log.find(it) }, last) },
     )
-    val plan = slot.isPlan()
     if (failed) return LabScreen("Log food", onBack = navigator::back) { LabUnreadable() }
     val (current, last) = found ?: return LabScreen("Log food", onBack = navigator::back) {}
     if (current == null && last != null && !last.hasAmount) return NumbersScreen(null, key.slot, navigator, key, like = last)
@@ -80,6 +82,7 @@ fun LogFoodScreen(key: LogFood, navigator: Navigator) {
             log.add(listOf(entry), plan) { navigator.close(key) }
         },
         start = last?.let(food::portionLike),
+        left = left,
     ) {
         ProblemLine(null)
         SlotPicker(slot) { slot = it }

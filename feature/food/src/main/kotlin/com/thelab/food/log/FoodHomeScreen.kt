@@ -245,5 +245,3 @@ private fun DayOptions(shown: DayLog, day: LocalDate, today: LocalDate, isAhead:
         }
     }
 }
-
-internal fun String.inSentence() = if (this == "Today" || this == "Yesterday" || this == "Tomorrow") lowercase() else this
