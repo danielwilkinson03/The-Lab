@@ -7,6 +7,7 @@ import com.thelab.core.FeaturePart
 import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
 import kotlinx.serialization.Serializable
+import java.time.ZonedDateTime
 
 @Serializable
 data object HabitsHome : NavKey
@@ -40,4 +41,7 @@ object HabitsFeature : LabFeature {
 
     @Composable
     override fun TodayCard(navigator: Navigator) = HabitsTodayCard(navigator)
+
+    @Composable
+    override fun nextSteps(navigator: Navigator, now: ZonedDateTime) = habitNextSteps(now)
 }
