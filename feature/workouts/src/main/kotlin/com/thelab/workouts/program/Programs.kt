@@ -84,7 +84,8 @@ internal fun ProgramCard(navigator: Navigator) {
             current == null -> LabHint("")
             active != null -> LabHint(current.next)
             current.hasPrograms -> LabHint("You're not following one now. Pick one here.")
-            else -> LabHint("Write it the way you train: any split, any order, any sets and reps.")
+            // One line, like while loading, so that the cards below don't move away from under a tap.
+            else -> LabHint("Write it the way you train, set by set.")
         }
     }
 }

@@ -2,6 +2,7 @@ package com.thelab.workouts.history
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.thelab.core.FeaturePart
@@ -16,6 +17,7 @@ import com.thelab.core.data.shown
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabUnreadable
+import com.thelab.core.ui.Saved
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
 import com.thelab.core.ui.text
@@ -42,18 +44,19 @@ internal fun EntryProviderScope<NavKey>.historyScreens(navigator: Navigator) {
 /** The last workout, and the way to all of them. */
 @Composable
 internal fun HistoryCard(navigator: Navigator) {
-    val today = rememberToday()
     // In a list, because "no workout yet" is an answer too.
     val saved = rememberSaved { finishedWorkouts(1).map { it.data } }
-    LabCard(title = "History and records", onClick = { navigator.open(WorkoutHistory) }) {
-        if (saved.unreadable) LabUnreadable()
-        val last = (saved.value ?: return@LabCard).firstOrNull()
-        if (last == null) {
-            LabHint("Your finished workouts, records and weekly sets show up here.")
-        } else {
-            Text("Last: ${last.name}")
-            LabHint(last.summary(today))
-        }
+    HistoryCard(saved, rememberToday(), onClick = { navigator.open(WorkoutHistory) })
+}
+
+@Composable
+internal fun HistoryCard(saved: Saved<List<Workout>>, today: LocalDate, onClick: () -> Unit) {
+    LabCard(title = "History and records", onClick = onClick) {
+        if (saved.unreadable) return@LabCard LabUnreadable()
+        val last = saved.value?.firstOrNull()
+        // Always two lines, also while loading, so that the cards below don't move away from under a tap.
+        Text(if (last != null) "Last: ${last.name}" else if (saved.value != null) "No finished workouts yet" else "", maxLines = 1, overflow = TextOverflow.Ellipsis)
+        LabHint(last?.summary(today) ?: if (saved.value != null) "Your records and weekly sets show up here too." else "")
     }
 }
 
