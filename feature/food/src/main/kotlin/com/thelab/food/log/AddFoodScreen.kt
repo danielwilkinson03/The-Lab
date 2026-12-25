@@ -29,6 +29,8 @@ import com.thelab.food.LogFood
 import com.thelab.food.MyFoods
 import com.thelab.food.QuickAdd
 import com.thelab.food.ScanBarcode
+import com.thelab.food.restaurants.ChooseRestaurant
+import com.thelab.food.restaurants.Restaurants
 import java.time.ZonedDateTime
 
 /** What is usually eaten around a slot's time. The numbers are the foods' current ones, ready to log. */
@@ -56,33 +58,22 @@ fun rememberUsuals(slot: Slot, now: ZonedDateTime): Watched<Usuals> {
 @Composable
 fun AddFoodScreen(start: Slot, navigator: Navigator) {
     val now = LocalNow.current
-    val log = rememberFoodLog()
     var slot by rememberSaveable(stateSaver = Slot.Saver) { mutableStateOf(start) }
-    // What was logged with one tap on this page, to show a tick and allow taking it back.
-    var added by rememberSaveable { mutableStateOf(hashMapOf<String, ArrayList<String>>()) }
+    val oneTap = rememberOneTapLog(slot)
     val day = slot.at(rememberNow()).day
     // The time this page opened, so that the list never moves under a thumb.
     val opened = remember(slot, day) { now() }
-    val saved = watch("ids-$day", { between(FOOD_ENTRY, day, day).map { it.id }.toSet() }).value.orEmpty()
-
-    fun isAdded(key: String) = added[key].orEmpty().any { it in saved }
-    fun toggle(key: String, entries: List<FoodEntry>) {
-        if (isAdded(key)) log.takeBack(added.getValue(key), entries)
-        else log.addNow(entries, slot.at(now())) { added = HashMap(added).apply { put(key, ArrayList(it)) } }
-    }
 
     FoodSearchScreen(
         onBack = navigator::back,
         beforeTyping = {
-            SlotPicker(slot) {
-                slot = it
-                added = hashMapOf()
-            }
+            SlotPicker(slot) { slot = it }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (isShown(BarcodeScan)) LabSecondaryButton("Scan", { navigator.open(ScanBarcode(slot)) }, Modifier.weight(1f))
                 LabSecondaryButton("My foods", { navigator.open(MyFoods(slot)) }, Modifier.weight(1f))
                 LabSecondaryButton("Quick add", { navigator.open(QuickAdd(slot)) }, Modifier.weight(1f))
             }
+            if (isShown(Restaurants)) LabSecondaryButton("Restaurants", { navigator.open(ChooseRestaurant(slot)) })
             val (usuals, failed) = rememberUsuals(slot, opened)
             if (failed) LabUnreadable()
             if (usuals == null) return@FoodSearchScreen
@@ -94,7 +85,7 @@ fun AddFoodScreen(start: Slot, navigator: Navigator) {
                         val key = "meal-${meal.foods.sorted()}"
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             Column(Modifier.weight(1f)) { MealSummary(meal) }
-                            AddButton("this meal", isAdded(key)) { toggle(key, meal.entries) }
+                            AddButton("this meal", oneTap.isAdded(key)) { oneTap.toggle(key, meal.entries) }
                         }
                     }
                 }
@@ -103,7 +94,7 @@ fun AddFoodScreen(start: Slot, navigator: Navigator) {
                 LabCard(title = "Usual foods") {
                     usuals.foods.forEach { (id, _, food) ->
                         EntryRow(food, onClick = { navigator.open(LogFood(food.foodId, slot, id)) }) {
-                            AddButton(food.name, isAdded(food.foodKey)) { toggle(food.foodKey, listOf(food)) }
+                            AddButton(food.name, oneTap.isAdded(food.foodKey)) { oneTap.toggle(food.foodKey, listOf(food)) }
                         }
                     }
                 }

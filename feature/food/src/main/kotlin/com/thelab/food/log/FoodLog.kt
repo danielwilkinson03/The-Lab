@@ -92,12 +92,12 @@ class FoodLog(private val store: LabStore, private val lookUp: suspend (String) 
     }
 
     /**
-     * What logging [entry] again should save. For the owner's own foods and recipes that is the food as it is now, so
-     * a corrected recipe is used from then on. For anything else it is a copy of the entry, which needs no looking
+     * What logging [entry] again should save. For the owner's own foods, recipes and restaurant menus that is the food as it is now, so
+     * a corrected recipe or a newer menu is used from then on. For anything else it is a copy of the entry, which needs no looking
      * up: opening the food database takes a few seconds after an update.
      */
     suspend fun current(entry: FoodEntry): FoodEntry {
-        if (entry.source != FoodOrigin.CUSTOM.code && entry.source != FoodOrigin.RECIPE.code) return entry
+        if (entry.source !in KEPT_ON_PHONE) return entry
         val food = entry.foodId?.let { find(it) } ?: return entry
         return food.portionLike(entry)?.toEntry(LogTime(entry.day, entry.at)) ?: entry
     }
@@ -143,6 +143,8 @@ class FoodLog(private val store: LabStore, private val lookUp: suspend (String) 
         }
     }
 }
+
+private val KEPT_ON_PHONE = setOf(FoodOrigin.CUSTOM.code, FoodOrigin.RECIPE.code, FoodOrigin.MENU.code)
 
 private const val DOUBLE_TAP = 600L
 

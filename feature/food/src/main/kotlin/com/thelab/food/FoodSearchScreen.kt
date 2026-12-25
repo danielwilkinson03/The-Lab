@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.thelab.core.data.Nutrient
+import com.thelab.core.isShown
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabIconButton
@@ -45,6 +46,7 @@ import com.thelab.food.library.FoodLibrary
 import com.thelab.food.library.FoodOrigin
 import com.thelab.food.library.Portion
 import com.thelab.food.library.usualPortion
+import com.thelab.food.restaurants.Restaurants
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 
@@ -103,12 +105,12 @@ private sealed interface Answer {
 }
 
 @Composable
-private fun SearchBox(query: String, onChange: (String) -> Unit, onSearch: () -> Unit) {
+internal fun SearchBox(query: String, onChange: (String) -> Unit, onSearch: () -> Unit, hint: String = "Food, brand or barcode number") {
     TextField(
         value = query,
         onValueChange = onChange,
         modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Search foods" },
-        placeholder = { Text("Food, brand or barcode number") },
+        placeholder = { Text(hint) },
         leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
         trailingIcon = { if (query.isNotEmpty()) LabIconButton(R.drawable.ic_clear, "Clear", onClick = { onChange("") }) },
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -124,7 +126,8 @@ private fun SearchBox(query: String, onChange: (String) -> Unit, onSearch: () ->
 
 @Composable
 private fun Results(answer: Answer.Found, onPick: (Food) -> Unit) {
-    val foods = answer.matches.foods
+    val withMenus = isShown(Restaurants)
+    val foods = answer.matches.foods.filter { withMenus || it.origin != FoodOrigin.MENU }
     if (foods.isEmpty()) {
         LabHint("No food matches “${answer.query.trim()}”. Try fewer or simpler words, such as “chicken breast”.")
         return
@@ -153,6 +156,7 @@ private const val SHORT_LIST = 6
 private val FoodOrigin.section
     get() = when (this) {
         FoodOrigin.CUSTOM, FoodOrigin.RECIPE, FoodOrigin.PAST_ENTRY -> "Your foods"
+        FoodOrigin.MENU -> "Restaurants"
         FoodOrigin.LABEL -> "Packaged foods"
         FoodOrigin.LAB, FoodOrigin.REFERENCE, FoodOrigin.ESTIMATE -> "Common foods"
     }

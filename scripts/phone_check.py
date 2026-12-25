@@ -4,6 +4,7 @@
 Usage: phone_check.py <app.apk> <folder for pictures>
 Needs `adb` and one running simulated phone. This erases The Lab from that phone first, so it refuses real ones.
 """
+import json
 import os
 import pathlib
 import re
@@ -726,8 +727,38 @@ def main(apk, folder):
         wait_for("tapping the tab again goes back to Food", highest_is("Food"))
         print("OK: a barcode can be scanned, and an unknown one leads to adding the food")
 
+    def restaurant_steps():
+        """Adds a made-up menu through Android's own file screen and logs something from it."""
+        numbers = {"energy_cal": 650000, "protein_mg": 45000, "carbs_mg": 62000, "fat_mg": 24000, "fiber_mg": None}
+        item = {"id": "test-bowl", "section": "Bowls", "name": "Test bowl", "serving_name": "1 bowl", "serving_weight_mg": None, "nutrients": numbers}
+        menu = {"name": "Testgrill", "source": "example.com", "checked_on": "2031-04-01", "items": [item]}
+        name = "menus-made-up.json"
+        with tempfile.TemporaryDirectory() as made:
+            path = pathlib.Path(made) / name
+            path.write_text(json.dumps({"format": "the-lab-menus-1", "menus": [{"id": "testgrill", "menu": menu}]}))
+            adb("push", str(path), f"/sdcard/Download/{name}")
+        adb("shell", "content", "call", "--uri", "content://media/", "--method", "scan_file", "--arg", f"/sdcard/Download/{name}")
+        tap(wait_for("food can be added", lowest("Add food")))
+        tap(wait_for("restaurants are offered", lowest("Restaurants")))
+        tap(wait_for("a menu can be added", lowest("Add menus from a file")))
+        wait_for("Android's file screen opens", lowest("Recent files"))
+        if not has(name)(screen()):
+            tap(wait_for("its list of places can be opened", described("Show roots")))
+            tap(wait_for("the downloads folder is listed", lowest("Downloads")))
+        tap(wait_for("the menu file is listed", has(name)))
+        wait_for("the menu is added", has("Added Testgrill."))
+        tap(wait_for("the restaurant is listed", lowest("Testgrill")))
+        tap(wait_for("the bowl can be logged with one tap", described("Add Test bowl")))
+        wait_for("the bowl is logged", described("Take back Test bowl"))
+        save_picture(pictures / "phone-restaurant.png")
+        tap(lowest("Food")(screen()))
+        wait_for("tapping the tab again goes back to Food", highest_is("Food"))
+        wait_for("the log shows the bowl", has("Test bowl"))
+        print("OK: a restaurant's menu can be added from a file and logged from")
+
     own_food_steps()
     scan_steps()
+    restaurant_steps()
 
     def habits_count():
         return sum(text == "Habits" for text, _, _ in screen())

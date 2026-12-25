@@ -21,6 +21,10 @@ fun List<Food>.matching(query: String): List<Food> {
     }.sortedByDescending { it.score(words) }
 }
 
+/** Whether one of the typed [words] is a whole word of this name, or the start of one with at least three letters. */
+internal fun String.hasWordFrom(words: List<String>): Boolean =
+    searchWords(this).any { own -> words.any { likeness(own, it) > if (it.length < 3) 0.4 else 0.0 } }
+
 /**
  * How well a food fits the typed [words]. The USDA writes names as "Cheese, cheddar, sharp", most important part
  * first, so words found early count more and every word nobody asked for counts a little against it.
