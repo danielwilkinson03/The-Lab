@@ -31,6 +31,17 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/food_widget" />
         </receiver>
+        <!-- Only Android's own Quick Settings may use this. -->
+        <service
+            android:name=".ScanTile"
+            android:exported="true"
+            android:icon="@drawable/ic_scan"
+            android:label="@string/scan_tile_name"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
     </application>
 
 </manifest>
