@@ -165,7 +165,7 @@ private fun TickButton(now: HabitNow, onChange: (Boolean) -> Unit) {
     Box(
         modifier = Modifier
             .size(56.dp)
-            .clip(CircleShape)
+            .clip(MaterialTheme.shapes.small)
             .then(if (byItself) Modifier else Modifier.toggleable(value = done, role = Role.Checkbox, onValueChange = onChange))
             .semantics {
                 contentDescription = now.habit.name
@@ -176,7 +176,7 @@ private fun TickButton(now: HabitNow, onChange: (Boolean) -> Unit) {
         val colors = MaterialTheme.colorScheme
         Surface(
             modifier = Modifier.size(if (byItself) 28.dp else 40.dp),
-            shape = CircleShape,
+            shape = MaterialTheme.shapes.small,
             color = if (done) colors.primary else colors.surfaceContainerLow,
             contentColor = colors.onPrimary,
             border = if (done) null else BorderStroke(2.dp, if (byItself) colors.outlineVariant else colors.outline),
