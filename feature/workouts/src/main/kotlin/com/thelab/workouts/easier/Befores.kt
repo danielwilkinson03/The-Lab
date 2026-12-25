@@ -1,7 +1,7 @@
 package com.thelab.workouts.easier
 
-import android.annotation.SuppressLint
 import android.content.Context
+import com.thelab.core.OnePerApp
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.json.Json
@@ -25,14 +25,8 @@ internal class Befores private constructor(app: Context) {
     }
 
     companion object {
-        @SuppressLint("StaticFieldLeak") // Only ever holds the app itself.
-        private var current: Pair<Context, Befores>? = null
+        private val one = OnePerApp { app -> Befores(app) }
 
-        @Synchronized
-        fun of(context: Context): Befores {
-            val app = context.applicationContext
-            current?.let { (owner, befores) -> if (owner === app) return befores }
-            return Befores(app).also { current = app to it }
-        }
+        fun of(context: Context): Befores = one.of(context)
     }
 }

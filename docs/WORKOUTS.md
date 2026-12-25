@@ -167,7 +167,7 @@ In `LiftGoals.kt`. Only the goal and the day it was set are saved. `progress` wo
 
 - **Sets:** two thirds of the working sets stay, rounded up, so 3 become 2 and 4 become 3. The lightest go first, as in `shortened`. Drop sets and rest-pauses go. No exercise is left out.
 - **Weight:** about 10% less, at what the gym has, also where the program names the weight. Where there is none like that, such as an empty bar or a pull-up without added weight, it is 2 reps fewer. Worked-out warm-ups are worked out again.
-- **`easier` is saved on the workout**, because this must never look like getting weaker. `lastTime` and `suggestions` look past these workouts, and the line in an exercise's chart skips their dots. Use `withoutEasier` in anything new that looks at how a lift is going.
+- **`easier` is saved on the workout**, because this must never look like getting weaker. `lastTime`, `suggestions`, the check for lighter weeks (`checkLifts`) and the forecast of strength goals look past these workouts, and the line in an exercise's chart skips their dots. Use `withoutEasier` in anything new that looks at how a lift is going.
 - Records and weekly sets still count the sets, because they were really done, and the program moves on to the next workout.
 - While `easier` is on, `filled` and `suggestions` give easier numbers, so a swap or another gym fits in by itself.
 - **"Back to full"** is there until the first easier set is done. After that, the light set would count as a normal one. What the workout was before is in the app's settings (`Befores.kt`), not in the history.

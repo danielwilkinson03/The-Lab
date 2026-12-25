@@ -95,7 +95,7 @@ These are the app's own records from `WorkoutKinds.kt`, **without the owner's no
 - The fields inside are in `format.ts`, and the limits are those of `WorkoutKinds.kt`. A field with its usual value must still be sent.
 - A workout and a program carry a copy of each exercise. The relay prefers the newest name: the owner's `exercise`, then the app's list, then the copy.
 - The relay reads the app's exercise list from `feature/workouts/src/main/assets/exercises.txt`, so the list isn't sent.
-- `easier` is true for a workout that was made easier for a day. It is missing in workouts saved before version 11 of the saved data, which means no. The relay shows it as `made_easier`, so that Claude doesn't take the day for a step back.
+- `easier` is true for a workout that was made easier for a day. It is missing in workouts saved before version 17 of the saved data, which means no. The relay shows it as `made_easier`, so that Claude doesn't take the day for a step back.
 - A program changes by adding a version. The newest one per `program_id` counts, and the newest `active_program` says which is followed.
 - What is next goes on from before a `lighter_week` once it is over, and a cycle of weeks stands still for each whole one. See Lighter weeks in `docs/WORKOUTS.md`.
 - A `planned_workout` is a workout for one day, beside the program. It counts as started once a workout has an exercise whose `plan_id` is one of its exercises' `id`s, and nothing about it changes then. One that wasn't started is offered until 7 days after its day.

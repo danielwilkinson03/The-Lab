@@ -57,6 +57,16 @@ class LiftGoalsTest {
     }
 
     @Test
+    fun aDayMadeEasierDoesntSlowThePace() {
+        fun ahead(kgLastWeek: Double, easier: Boolean) = daysUntil(
+            weekly(102.0, 104.0, 106.0, kgLastWeek, 110.0).map { (daysAgo, kg) ->
+                session(daysAgo.toLong(), kg).let { if (daysAgo == 7) it.copy(workout = it.workout.copy(easier = easier)) else it }
+            }.progress(goal, today).outlook,
+        )
+        assertEquals("as if it was a week like the others", ahead(108.0, easier = false), ahead(90.0, easier = true))
+    }
+
+    @Test
     fun itSaysSoWhenThereIsNoForecast() {
         assertEquals(Outlook.TooEarly(0), outlook())
         assertEquals(Outlook.TooEarly(3), outlook(*weekly(106.0, 108.0, 110.0)))
