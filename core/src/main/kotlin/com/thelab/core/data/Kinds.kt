@@ -33,8 +33,8 @@ val PROPOSAL = EntryKind("proposal", Proposal.serializer(), Proposal::check)
 val CUSTOM_FOOD = EntryKind("custom_food", CustomFood.serializer(), CustomFood::check)
 val RECIPE = EntryKind("recipe", Recipe.serializer(), Recipe::check)
 
-/** Worked out by the app. They are backed up, but not counted when telling the owner how much was logged. */
-internal val ESTIMATES = setOf(WEIGHT_TREND_DAY.name, EXPENDITURE_DAY.name)
+/** Written by the app itself. They are backed up, but not counted when telling the owner how much was logged. */
+internal val ESTIMATES = setOf(WEIGHT_TREND_DAY.name, EXPENDITURE_DAY.name, AUTOMATIC_CHANGE.name)
 
 /** Amounts in small whole units: calories (1 kcal is 1,000) and milligrams. `null` means unknown, never zero. */
 @Serializable

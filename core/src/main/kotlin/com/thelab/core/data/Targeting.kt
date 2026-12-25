@@ -86,6 +86,30 @@ fun Targets.changedTo(everyDay: Nutrients, day: LocalDate): Targets {
     return moved.copy(everyDay = everyDay, trainingDay = moved.trainingDay?.alongside(), restDay = moved.restDay?.alongside())
 }
 
+/**
+ * These targets with training and rest days typed by hand. The average day follows from how many of the seven days are
+ * training days, because the weekly update compares it with the calories burned. Two that are alike need no separate days.
+ */
+fun Targets.withDays(trainingDay: Nutrients, restDay: Nutrients, trainingDaysAWeek: Int, day: LocalDate): Targets {
+    require(trainingDaysAWeek in 1..7) { "a week has 1 to 7 training days" }
+    if (trainingDay == restDay) return Targets(day, trainingDay, null, null)
+    fun average(of: (Nutrients) -> Long?): Long {
+        val week = (of(trainingDay) ?: 0) * trainingDaysAWeek + (of(restDay) ?: 0) * (7 - trainingDaysAWeek)
+        return (week / 7_000.0).roundToLong()
+    }
+    val average = nutrientsFor(average { it.energyCal } * 1000, average { it.proteinMg }, average { it.fatMg }, everyDay.fiberMg)
+    return Targets(day, average, trainingDay, restDay)
+}
+
+/** How many training days a week the average day stands for, or `null` when the numbers don't say. */
+fun Targets.trainingDaysAWeek(): Int? {
+    val training = trainingDay?.energyCal ?: return null
+    val rest = restDay?.energyCal ?: return null
+    val average = everyDay.energyCal ?: return null
+    if (training == rest) return null
+    return ((average - rest) * 7 / (training - rest).toDouble()).roundToLong().toInt().takeIf { it in 1..7 }
+}
+
 private fun Nutrients.movedBy(change: Long): Nutrients {
     val energy = energyCal ?: return this
     return copy(energyCal = maxOf(LEAST_CAL, energy + change)).takingUp(maxOf(LEAST_CAL, energy + change) - energy)
@@ -115,10 +139,20 @@ private fun Nutrients.takingUp(change: Long): Nutrients {
 
 private fun Long.toWholeGrams() = (this / 1000.0).roundToLong() * 1000
 
+val WEEKLY_TARGETS = Automation(
+    id = "weekly-targets",
+    label = "Weekly calorie update",
+    description = "Once a week, moves your daily calories to fit what you really burn.",
+    modes = listOf(AutoMode.ASK, AutoMode.OFF),
+)
+
 /** Whether the targets need changing this week. */
 sealed interface TargetCheck {
     /** No phase or no targets yet. */
     data object NotSetUp : TargetCheck
+
+    /** The owner turned [WEEKLY_TARGETS] off. */
+    data object Off : TargetCheck
 
     /** Already set or updated this week. The next look is on [next]. */
     data class Later(val next: LocalDate) : TargetCheck
@@ -134,6 +168,7 @@ sealed interface TargetCheck {
 
 /** Looks once a week, from the owner's first day of the week, at whether the targets still fit. Changes nothing. */
 fun Reader.checkTargets(today: LocalDate, weekStartsOn: WeekStart): TargetCheck {
+    if (modeOf(WEEKLY_TARGETS) == AutoMode.OFF) return TargetCheck.Off
     val goal = inForce(GOAL, today)?.data ?: return TargetCheck.NotSetUp
     val old = inForce(TARGETS, today)?.data ?: return TargetCheck.NotSetUp
     val oldEnergy = old.everyDay.energyCal ?: return TargetCheck.NotSetUp
@@ -167,16 +202,23 @@ fun Goal.weeksLeft(weightG: Long): Long? {
     return if (left == 0L || (left > 0) != (pace > 0)) null else (left + pace - (if (pace > 0) 1 else -1)) / pace
 }
 
-/** Starts a phase and its targets together, on the same day. One planned for that day before is replaced. */
-fun Editor.startPhase(goal: Goal, targets: Targets, today: LocalDate) {
-    require(goal.effectiveFrom == targets.effectiveFrom) { "a phase and its targets start on the same day" }
-    if (goal.effectiveFrom > today) cancelPhase(goal.effectiveFrom, today)
+/**
+ * Starts a phase and its targets together, on the same day. One planned for that day before is replaced.
+ *
+ * @param programId the lifting program to follow from then on, or `null` to leave that alone.
+ * @param replaces the day of a planned phase that this one is a change of. It goes, even when the new one starts on another day.
+ */
+fun Editor.startPhase(goal: Goal, targets: Targets, today: LocalDate, programId: String? = null, replaces: LocalDate? = null) {
+    val day = goal.effectiveFrom
+    require(day == targets.effectiveFrom) { "a phase and its targets start on the same day" }
+    if (replaces != null && replaces > today) cancelPhase(replaces, today)
+    if (day > today) cancelPhase(day, today)
     addVersion(GOAL, goal)
     addVersion(TARGETS, targets)
+    if (programId != null) if (day > today) addVersion(ACTIVE_PROGRAM, ActiveProgram(day, programId)) else follow(programId, today)
 }
 
-/** Drops a phase that hasn't started, with the targets planned for the same day. */
+/** Drops a phase that hasn't started, with the targets and the program planned for the same day. */
 fun Editor.cancelPhase(day: LocalDate, today: LocalDate) {
-    between(GOAL, day, day).forEach { cancelPlanned(GOAL, it.id, today) }
-    between(TARGETS, day, day).forEach { cancelPlanned(TARGETS, it.id, today) }
+    for (kind in listOf(GOAL, TARGETS, ACTIVE_PROGRAM)) between(kind, day, day).forEach { cancelPlanned(kind, it.id, today) }
 }

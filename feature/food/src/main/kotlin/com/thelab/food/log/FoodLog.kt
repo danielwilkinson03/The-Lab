@@ -1,10 +1,10 @@
 package com.thelab.food.log
 
-import android.annotation.SuppressLint
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.thelab.core.OnePerApp
 import com.thelab.core.data.Editor
 import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.FoodEntry
@@ -53,6 +53,13 @@ class FoodLog(private val store: LabStore, private val lookUp: suspend (String) 
         val kind = kind(plan)
         val ids = entries.map { add(kind, it) }
         ids to LastChange(text) { ids.forEach { delete(kind, it) } }
+    }
+
+    /** Lets the owner take back a suggestion of Claude's that was just approved. Approving saves the [entry] itself. */
+    fun approved(proposalId: String, entry: FoodEntry) {
+        // The id that docs/SYNC_FORMAT.md gives it.
+        val id = "proposal-$proposalId"
+        lastChange = LastChange("Added ${entry.name}") { if (get(FOOD_ENTRY, id) != null) delete(FOOD_ENTRY, id) }
     }
 
     /** Turns [planned] food into what was eaten, all in one save. Each keeps its planned time, or gets the time [at]. */
@@ -155,16 +162,10 @@ class FoodLog(private val store: LabStore, private val lookUp: suspend (String) 
     }
 
     companion object {
-        @SuppressLint("StaticFieldLeak") // Only ever holds the app itself.
-        private var current: Pair<Context, FoodLog>? = null
+        private val one = OnePerApp { app -> FoodLog(LabStore.of(app)) { FoodLibrary.of(app).find(it) } }
 
         /** The app's one food log. */
-        @Synchronized
-        fun of(context: Context): FoodLog {
-            val app = context.applicationContext
-            current?.let { (owner, log) -> if (owner === app) return log }
-            return FoodLog(LabStore.of(app)) { FoodLibrary.of(app).find(it) }.also { current = app to it }
-        }
+        fun of(context: Context): FoodLog = one.of(context)
     }
 }
 

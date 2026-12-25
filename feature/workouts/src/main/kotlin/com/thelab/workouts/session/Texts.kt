@@ -10,6 +10,7 @@ import com.thelab.core.data.WorkoutSet
 import com.thelab.core.data.doneSets
 import com.thelab.core.data.goesOn
 import com.thelab.core.data.shownLoad
+import com.thelab.core.ui.textWithin
 import com.thelab.workouts.program.targetText
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -113,3 +114,6 @@ internal fun lengthText(from: OffsetDateTime, to: OffsetDateTime): String {
     val minutes = Duration.between(from, to).toMinutes().coerceAtLeast(0)
     return if (minutes < 60) "$minutes min" else "${minutes / 60} h ${minutes % 60} min"
 }
+
+/** A day that a workout is planned for, in the middle of a sentence: "tomorrow", "Tue, Apr 8". */
+internal fun LocalDate.asPlanned(today: LocalDate) = if (this == today.plusDays(1)) "tomorrow" else textWithin(today)

@@ -12,6 +12,8 @@ android {
         val build = providers.gradleProperty("labBuild").orNull?.toInt()
         versionCode = build ?: 1
         versionName = "0.1.${build ?: "dev"}"
+        // Real phones, and the simulated one that checks every build. Others would only make the app bigger.
+        ndk.abiFilters += listOf("arm64-v8a", "x86_64")
     }
 
     buildTypes {

@@ -26,6 +26,13 @@ val Goal.Phase.label get() = when (this) {
     Goal.Phase.CUT -> "Cut"
 }
 
+/** For the middle of a sentence. */
+internal val Goal.Phase?.noun get() = when (this) {
+    Goal.Phase.BULK -> "bulk"
+    Goal.Phase.CUT -> "cut"
+    Goal.Phase.MAINTAIN, null -> "phase"
+}
+
 /** Such as "2,750 kcal". */
 internal fun kcal(cal: Long) = "%,d kcal".format(Locale.US, Nutrient.ENERGY.shown(cal).toLong())
 
@@ -77,6 +84,9 @@ internal val DayType.label get() = if (this == DayType.TRAINING) "training day" 
 /** Which targets a day has. A rest day can still become a training day, so today's says how. */
 internal fun DayType.explained(isToday: Boolean): String =
     if (this == DayType.REST && isToday) "Rest day targets, until you log a set in a workout" else "${label.replaceFirstChar(Char::uppercase)} targets"
+
+/** What accepting the weekly update did, for the list of changes. */
+internal fun TargetCheck.Update.title() = "Daily calories from ${kcal(old.everyDay.energyCal!!)} to ${kcal(new.everyDay.energyCal!!)}"
 
 /** Why the weekly update suggests these targets. */
 internal fun TargetCheck.Update.reason(): String {

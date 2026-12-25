@@ -22,15 +22,16 @@ store.watch { inForce(TARGETS, today)?.data }                     // a Flow that
 - A widget has no screen to update it. Redraw it on every `everySave` and at midnight, as `FoodWidgets` does.
 - Never save `WEIGHT_TREND_DAY` yourself. Every `edit` that touches a weigh-in, a restore included, brings the trend up to date in the same save (`Editor.finish`).
 - The same goes for `EXPENDITURE_DAY`, the calories burned: every `edit` that touches food, day marks, weigh-ins or goals brings it up to date.
-- Start a phase with `startPhase`, which saves the goal and its targets together. `checkTargets` gives the weekly update and saves nothing: the owner accepts it first.
+- Start a phase with `startPhase`, which saves the goal, its targets and its lifting program together, and drop or move a planned one with `cancelPhase` or `replaces`, which take all three along. `season` (`Season.kt`) gives the whole cycle with the weights to expect. `checkTargets` gives the weekly update and saves nothing: the owner accepts it first.
 - Food planned ahead is a `PLANNED_FOOD`: a `FoodEntry` under another kind, so nothing that adds up what was eaten can count it. Logging one adds a `FOOD_ENTRY` and deletes the plan in the same save. Never save a `FOOD_ENTRY` for something that wasn't eaten yet.
 - For what to eat on a day, ask `dayTargets` (`DayTargets.kt`), never the saved targets themselves. It picks the training or rest day targets when there are any.
+- Anything the app changes by itself goes through `doItself` or `doWhenAsked`, never a plain `edit`. See `docs/AUTOMATIONS.md`.
 - `preferences()` gives the saved units, or the usual ones for the phone's region until the owner has chosen.
 
 ## The five types of kind
 | Type | For | What it allows |
 |---|---|---|
-| `EntryKind` | Food entries, planned food, weigh-ins, custom foods, recipes, workouts, gyms | Add, change, delete, undo |
+| `EntryKind` | Food entries, planned food, weigh-ins, custom foods, recipes, workouts, gyms, lighter weeks | Add, change, delete, undo |
 | `DayKind` | One per day: trend, calories burned, a day marked partial or fasted | Set, clear |
 | `KeyedKind` | One per thing with an id of its own: exercises, settings per exercise, and habit check-offs and amounts (habit id plus day) | Set, clear |
 | `VersionedKind` | Goals, targets, programs, habits | Add a version from a date, or cancel one that hasn't started. Never change one |
@@ -43,7 +44,7 @@ store.watch { inForce(TARGETS, today)?.data }                     // a Flow that
 ## Adding a kind or changing a field
 1. Write the class and its `Kind` in `Kinds.kt`, `WorkoutKinds.kt` for lifting or `HabitKinds.kt` for habits. Everything Claude, Today or the weekly review reads belongs there, not in a feature.
 2. Raise `DATA_VERSION` in `LabDatabase.kt`, once per pull request. This also stops an older app from misreading a newer backup.
-3. In `onUpgrade`, bring old records to the new shape. A new kind, or a new field with a default, needs no steps, but the version must still be accepted. Anything else must change the saved JSON, both there and in `readBackup`, because old backups must keep working. A waiting `proposal` holds a `food_entry` or a `recipe` in its `change`, so bring those along too.
+3. In `onUpgrade`, bring old records to the new shape. A new kind, or a new field with a default, needs no steps, but the version must still be accepted. Anything else must change the saved JSON, both there and in `readBackup`, because old backups must keep working. A waiting `proposal` holds a `food_entry` or a `recipe` in its `change`, so bring those along too. An `automatic_change` holds copies of records in `touched`: the same goes for those.
 4. Add `core/src/test/resources/saved-data/version-N.sql` with made-up data that has every kind, and add the kind to `KINDS` in `TestData.kt`. Never edit an older file.
 5. Run `:core:testDebugUnitTest`. `OlderVersionsTest` fails if a step was missed.
 

@@ -11,17 +11,16 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import com.thelab.core.Background
 import com.thelab.core.FeaturePart
 import com.thelab.core.FeatureVisibility
+import com.thelab.core.OnePerApp
 import com.thelab.core.data.LabStore
 import com.thelab.core.openAppAt
 import com.thelab.workouts.R
 import com.thelab.workouts.WorkoutsFeature
 import com.thelab.workouts.session.WorkoutLog
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.conflate
@@ -48,8 +47,6 @@ internal const val READY_ID = 2
 /** How long the next set stays on the lock screen, for a workout that was never finished. */
 private const val FORGOTTEN_MS = 30 * 60_000L
 
-private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-
 /**
  * The rest timer outside the app. It follows what is saved, so a set counts wherever it was ticked. Android itself
  * counts down on the lock screen, and an alarm ends the rest. Neither needs the app to be open or the screen on.
@@ -68,7 +65,7 @@ class RestTimer private constructor(private val app: Context) {
 
     /** Call when the app starts. */
     fun keepUpToDate() {
-        scope.launch { merge(LabStore.of(app).everySave, FeatureVisibility.changes(app)).conflate().collect { update() } }
+        Background.of(app).launch { merge(LabStore.of(app).everySave, FeatureVisibility.changes(app)).conflate().collect { update() } }
     }
 
     internal suspend fun change(change: RestChange, now: Instant = Instant.now()) {
@@ -202,14 +199,9 @@ class RestTimer private constructor(private val app: Context) {
         /** What one tap adds to a rest. */
         internal const val MORE_S = 30L
 
-        @SuppressLint("StaticFieldLeak") // Only ever holds the app itself.
-        private var current: RestTimer? = null
+        private val one = OnePerApp { RestTimer(it) }
 
-        @Synchronized
-        fun of(context: Context): RestTimer {
-            val app = context.applicationContext
-            return current?.takeIf { it.app === app } ?: RestTimer(app).also { current = it }
-        }
+        fun of(context: Context): RestTimer = one.of(context)
     }
 }
 
@@ -217,7 +209,7 @@ class RestTimer private constructor(private val app: Context) {
 class RestReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val pending: PendingResult? = goAsync()
-        scope.launch {
+        Background.of(context).launch {
             try {
                 handle(context.applicationContext, intent)
             } finally {
