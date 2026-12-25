@@ -18,6 +18,7 @@ import com.thelab.workouts.library.ExerciseLibrary
 import com.thelab.workouts.program.saveProgram
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -43,8 +44,8 @@ class WorkoutLog internal constructor(private val store: LabStore, private val l
         private set
 
     /** Starts [routine], or a workout without a plan. If one is still going on, [then] gets that one instead. */
-    fun start(programId: String?, routine: Routine?, then: (String) -> Unit) = save(then) {
-        workoutInProgress()?.id ?: add(WORKOUT, newWorkout(programId, routine, now(), library))
+    fun start(programId: String?, routine: Routine?, then: (String) -> Unit) {
+        save(then) { workoutInProgress()?.id ?: add(WORKOUT, newWorkout(programId, routine, now(), library)) }
     }
 
     /** Saves what [change] makes of the workout as it is now. [text] says what was done, such as "Removed Squat". */
@@ -120,17 +121,15 @@ class WorkoutLog internal constructor(private val store: LabStore, private val l
         }
     }
 
-    /** [then] isn't called when the save failed. The last change then stays undoable. */
-    private fun <T> save(then: (T) -> Unit, block: Editor.(Undo) -> T) {
-        scope.launch {
-            oneAtATime.withLock {
-                failure = null
-                val undo = Undo()
-                runCatching { store.edit { block(undo) } }.onSuccess {
-                    if (undo.isSet) lastChange = undo.change
-                    then(it)
-                }.onFailure { failure = "That didn't save. Nothing was changed." }
-            }
+    /** Wait for the job when nothing else keeps the app awake. [then] isn't called when the save failed. The last change then stays undoable. */
+    private fun <T> save(then: (T) -> Unit, block: Editor.(Undo) -> T): Job = scope.launch {
+        oneAtATime.withLock {
+            failure = null
+            val undo = Undo()
+            runCatching { store.edit { block(undo) } }.onSuccess {
+                if (undo.isSet) lastChange = undo.change
+                then(it)
+            }.onFailure { failure = "That didn't save. Nothing was changed." }
         }
     }
 
