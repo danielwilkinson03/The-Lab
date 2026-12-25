@@ -6,7 +6,7 @@ import android.database.sqlite.SQLiteDatabaseCorruptException
 import android.database.sqlite.SQLiteOpenHelper
 
 /** Goes up whenever saved data changes shape, tables or records. docs/SAVED_DATA.md has the steps. */
-internal const val DATA_VERSION = 8
+internal const val DATA_VERSION = 9
 
 /** The file on the phone. Its name must never change. */
 private const val FILE = "the-lab.db"
@@ -63,7 +63,8 @@ internal class LabDatabase(private val context: Context) : SQLiteOpenHelper(cont
         // 5 added habits.
         // 6 added one_end to a gym's machines. An older one reads as loaded on both sides.
         // 7 added progression to exercise settings and planned exercises. An older one reads as having no rule of its own.
-        // 8 added habit reminders. New kinds need no steps.
+        // 8 added habit reminders.
+        // 9 added planned food. New kinds need no steps.
         check(oldVersion in 1..<newVersion) { "No steps to bring saved data from version $oldVersion to $newVersion" }
     }
 

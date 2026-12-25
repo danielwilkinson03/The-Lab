@@ -44,6 +44,18 @@ fun Reader.foodDays(from: LocalDate, to: LocalDate): List<FoodDay> {
     }
 }
 
+/** This day as it would be with [planned] eaten too. Only for looking ahead, never for a page about what was eaten. */
+fun FoodDay.withPlanned(planned: List<FoodEntry>): FoodDay {
+    if (planned.isEmpty()) return this
+    val more = planned.map { it.nutrients }
+    return copy(
+        status = if (status == DayStatus.PARTIAL) DayStatus.PARTIAL else DayStatus.LOGGED,
+        entries = entries + planned.size,
+        totals = nutrients { n -> (listOfNotNull(n.of(totals)) + more.mapNotNull(n.of)).takeIf { it.isNotEmpty() }?.sum() },
+        unknown = Nutrient.entries.associateWith { n -> (unknown[n] ?: 0) + more.count { n.of(it) == null } }.filterValues { it > 0 },
+    )
+}
+
 /** [perDay] is ready to show, and leaves out a nutrient that no counted day had a value for. */
 data class FoodAverage(val daysCounted: Int, val daysMissing: Int, val daysPartial: Int, val perDay: Map<Nutrient, BigDecimal>)
 

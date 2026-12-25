@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.dp
 import com.thelab.core.FeaturePart
 import com.thelab.core.data.Nutrient
 import com.thelab.core.data.Nutrients
+import com.thelab.core.data.withPlanned
 import com.thelab.core.isShown
 import com.thelab.core.ui.LabChips
 import com.thelab.core.ui.LabHint
@@ -21,9 +22,12 @@ import com.thelab.food.library.Serving
 import com.thelab.food.library.isUnit
 import com.thelab.food.library.units
 import com.thelab.food.log.inSentence
+import com.thelab.food.log.rememberFoodLog
 import com.thelab.food.log.rememberNow
 import com.thelab.food.log.shortName
 import com.thelab.food.log.watch
+import com.thelab.food.plan.plannedMeals
+import com.thelab.food.plan.upToDate
 import com.thelab.food.targets.TARGETS_PART
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -85,11 +89,18 @@ internal fun DayFood.explain(fill: Fill): String {
     return if (after.isEmpty()) now else "$now After this: ${after.joinToString { "${it.label.lowercase()} ${it.text}" }}."
 }
 
-/** What is left on [day], for [FillChoices]. `null` when there are no targets, or while either piece is hidden. */
+/**
+ * What is left on [day], for [FillChoices]. `null` when there are no targets, or while either piece is hidden.
+ *
+ * @param plan for food that is being planned, so what is planned already takes up its share.
+ */
 @Composable
-internal fun watchLeft(day: LocalDate): DayFood? {
+internal fun watchLeft(day: LocalDate, plan: Boolean): DayFood? {
+    val log = rememberFoodLog()
     // Without it, food can still be logged, so a problem reading it is not worth a message here.
-    val shown = watch("left-$day", { dayFood(day) }).value
+    val shown = watch("left-$day-$plan", { Triple(rev, dayFood(day), if (plan) plannedMeals(day) else emptyList()) }) { (_, day, planned) ->
+        day.copy(food = day.food.withPlanned(log.upToDate(planned).flatMap { it.entries }))
+    }.value
     return shown?.takeIf { it.targets != null && isShown(TARGETS_PART) && isShown(FILL_PART) }
 }
 
