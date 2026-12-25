@@ -165,6 +165,7 @@ private fun Cursor.textOrNull(column: Int) = if (isNull(column)) null else getSt
 class Editor internal constructor(db: SQLiteDatabase, private val now: Long) : Reader(db) {
     private var weighInsChanged = false
     private val burnedChanges = BurnedChanges()
+    private var touched: MutableMap<Pair<String, String>, JsonObject?>? = null
     private val newRev by lazy { (rev + 1).also { setState("rev", it.toString()) } }
 
     /** Saves a new record and returns its permanent id. */
@@ -225,6 +226,25 @@ class Editor internal constructor(db: SQLiteDatabase, private val now: Long) : R
         remove(kind, id)
     }
 
+    /** Runs [change] and gives every record it changed, as it was before and after. See [AutomaticChange.Touched]. */
+    internal fun whatChanges(change: () -> Unit): List<AutomaticChange.Touched> {
+        check(touched == null) { "one automatic change can't be part of another" }
+        val before = mutableMapOf<Pair<String, String>, JsonObject?>()
+        touched = before
+        try {
+            change()
+        } finally {
+            touched = null
+        }
+        return before.map { (record, old) ->
+            val (kind, id) = record
+            AutomaticChange.Touched(kind, id, old, find(kind, id)?.json?.let(::parsed))
+        }.filter { it.before != it.after }
+    }
+
+    /** For undoing: saves a record as it was, or deletes it when [json] is `null`. */
+    internal fun putBack(kind: String, id: String, json: JsonObject?) = put(kind, id, json)
+
     /** Runs at the end of every edit, so the app's own estimates always fit what is logged, whatever changed it. */
     internal fun finish() {
         unlessUnreadable { updateTrend() }
@@ -260,6 +280,7 @@ class Editor internal constructor(db: SQLiteDatabase, private val now: Long) : R
         val text = json?.toString()?.encodeToByteArray()?.decodeToString()
         val old = find(kind, id)
         if (text != null && text == old?.json) return
+        touched?.let { if ((kind to id) !in it) it[kind to id] = old?.json?.let(::parsed) ?: json?.startsOn()?.let { day -> versionBefore(kind, json, day) } }
         // A later save always has a later time, even if the phone's clock was ahead before.
         put(RawRecord(kind, id, newRev, maxOf(now, (old?.savedAt ?: 0) + 1), text))
     }

@@ -29,6 +29,7 @@ import com.thelab.core.data.Reader
 import com.thelab.core.data.TARGETS
 import com.thelab.core.data.TargetCheck
 import com.thelab.core.data.Targets
+import com.thelab.core.data.WEEKLY_TARGETS
 import com.thelab.core.data.WEIGHT_TREND_DAY
 import com.thelab.core.data.WEIGH_IN
 import com.thelab.core.data.burned
@@ -36,6 +37,7 @@ import com.thelab.core.data.cancelPhase
 import com.thelab.core.data.checkTargets
 import com.thelab.core.data.dayTargets
 import com.thelab.core.data.differByDay
+import com.thelab.core.data.doWhenAsked
 import com.thelab.core.data.preferences
 import com.thelab.core.data.trendWeight
 import com.thelab.core.ui.AskClaudeButton
@@ -49,6 +51,7 @@ import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.OffsetDateTime
 
 internal data class TargetsPage(
     val preferences: Preferences,
@@ -154,7 +157,7 @@ private fun PhaseCard(goal: Goal, weightG: Long?, preferences: Preferences, toda
 @Composable
 private fun CheckCard(page: TargetsPage, today: LocalDate, save: Save) {
     when (val check = page.check) {
-        TargetCheck.NotSetUp -> Unit
+        TargetCheck.NotSetUp, TargetCheck.Off -> Unit
         is TargetCheck.Update -> LabCard(title = "This week's update") {
             val old = check.old.everyDay
             val new = check.new.everyDay
@@ -169,8 +172,11 @@ private fun CheckCard(page: TargetsPage, today: LocalDate, save: Save) {
                     save {
                         // A second tap, or a change made elsewhere since, must not save it again.
                         // And the day is asked again, in case midnight has passed since the screen opened.
-                        val now = LocalDate.now()
-                        if (inForce(TARGETS, now)?.data == check.old) addVersion(TARGETS, check.new.copy(effectiveFrom = now))
+                        val now = OffsetDateTime.now()
+                        doWhenAsked(WEEKLY_TARGETS, check.title(), check.reason(), now) {
+                            val day = now.toLocalDate()
+                            if (inForce(TARGETS, day)?.data == check.old) addVersion(TARGETS, check.new.copy(effectiveFrom = day))
+                        }
                     }
                 },
                 enabled = !save.busy,
