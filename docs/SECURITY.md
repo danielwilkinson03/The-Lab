@@ -9,8 +9,9 @@ One person, on their own Android phone.
 
 ## What could go wrong, and the rule for each
 - **An update wipes or corrupts history.** Test every change to saved data against data from the previous version.
-- **The only copy is lost.** The first version that saves data includes a way to export and re-import all of it. <!-- verify --> Built: `docs/SAVED_DATA.md`. Android's habit of deleting a damaged data file is switched off.
+- **The only copy is lost.** The first version that saves data includes a way to export and re-import all of it. <!-- verify --> Built: `docs/SAVED_DATA.md`. The app also saves a copy by itself on the phone, which helps with damaged data but not with a lost phone. Android's habit of deleting a damaged data file is switched off.
 - **Personal data ends up in the code.** This repo is public. Never commit real entries, exports, screenshots of real data, names, emails or locations.
+- **An automatic backup ends up somewhere else.** It stays in the app's own storage, out of Google's cloud backup and out of reach of other apps. Sending it anywhere needs the owner's OK.
 - **A key or password leaks.** Keep them in environment variables or GitHub Actions secrets, never in code, in build logs or inside the installable app file. The logs of this public repo are public: `scripts/deploy_relay.py` never prints what Cloudflare answers.
 - **Data goes to an outside service unnoticed.** No analytics, ads or trackers. An outside service, such as a food database, needs the owner's OK first, and then gets only the search text or barcode.
 - **A barcode lookup says too much.** The owner approved Open Food Facts for barcodes that the phone doesn't know. It gets the barcode and nothing else: no search text, name, amount or contact address. `OpenFoodFactsTest` checks the whole request.

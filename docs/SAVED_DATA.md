@@ -57,9 +57,21 @@ If two branches raise `DATA_VERSION` to the same number, the second to merge tak
 ## Backup
 The counts it shows leave out the app's own estimates (`ESTIMATES` in `Kinds.kt`), because the owner never logged those.
 
-Settings has Save and Restore. A backup is one compressed text file with every record and a checksum, saved wherever the owner picks. It is not encrypted, and the screen says so.
+The app saves a backup by itself, and Settings has Save one now, Restore and Save to a file. A backup is one compressed text file with every record and a checksum. It is not encrypted, and the screen says so.
 
 - A save counts only after the file was read back and matched.
 - A restore checks the whole file first, then adds what is missing. Where both sides have a record, the one saved last stays. It never removes anything that was only on the phone, and asks before bringing back what was deleted since.
+- If the saved data can't be read at all, a restore offers to replace it (`replaceUnreadable`). The damaged file is renamed to `the-lab-damaged-….db`, never deleted, and comes back if the restore fails. Call `ClaudeSync.startOver` after it, because the change numbers go back too.
 - Hidden tabs and other display choices are not in the backup.
-- Android's cloud backup stays off for this app, so these files are the only copy outside the phone.
+- Android's cloud backup stays off for this app, so files the owner saves elsewhere are the only copy outside the phone. When the app is deleted, Android offers to keep its data (`hasFragileUserData`).
+
+### Automatic backups
+`AutoBackup.kt` in `app` decides when, and `PhoneCopies.kt` in `core/data` keeps the files, in the app's own storage where no other app can read them.
+
+- Android runs `BackupJob` every six hours, and it saves only if something changed. Opening the app catches up if the last copy is over a day old.
+- The last copy of each day is kept, for the 14 newest days with one. Old ones go only after the new one was read back and matched, and never if they hold more records than the new one.
+- Order comes from the number in a file's name, never its date: the clock can be wrong.
+- A failure shows on Today and in Settings until a save works. From the second in a row there is also a notification, once a day at most.
+- Copies on the phone don't count as saved elsewhere: `backupStatus(automatic = true)` and `backupStatus()` are separate.
+- There is no switch to turn it off, on purpose.
+- To add another place, such as the owner's cloud storage, give it what `PhoneCopies` has: list, open, add and remove old ones. Sending backups anywhere needs the owner's OK first (`docs/SECURITY.md`).
