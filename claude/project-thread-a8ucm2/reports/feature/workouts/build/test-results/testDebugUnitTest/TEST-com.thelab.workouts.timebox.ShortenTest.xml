@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.workouts.timebox.ShortenTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-25T08:06:20.425Z" hostname="runnervmdxvd2" time="0.097">
+  <properties/>
+  <testcase name="twoExercisesWithPlatesOrTheSameMuscleAreNotPaired" classname="com.thelab.workouts.timebox.ShortenTest" time="0.006"/>
+  <testcase name="setsThatWereDoneStay" classname="com.thelab.workouts.timebox.ShortenTest" time="0.002"/>
+  <testcase name="smallExercisesArePairedFirst" classname="com.thelab.workouts.timebox.ShortenTest" time="0.002"/>
+  <testcase name="aShorterTimeNeverTakesMoreThanItSaysAndKeepsTheMainLifts" classname="com.thelab.workouts.timebox.ShortenTest" time="0.084"/>
+  <testcase name="theFirstLiftForEachLargeMuscleIsAMainLift" classname="com.thelab.workouts.timebox.ShortenTest" time="0.0"/>
+  <testcase name="whatTheOwnerTurnsDownStays" classname="com.thelab.workouts.timebox.ShortenTest" time="0.002"/>
+  <testcase name="theTimeIsSetsAndRests" classname="com.thelab.workouts.timebox.ShortenTest" time="0.0"/>
+  <testcase name="nothingChangesWhenItFits" classname="com.thelab.workouts.timebox.ShortenTest" time="0.001"/>
+  <testcase name="theHeaviestSetsStayWithTheirDropSets" classname="com.thelab.workouts.timebox.ShortenTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>
