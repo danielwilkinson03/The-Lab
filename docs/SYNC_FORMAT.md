@@ -44,6 +44,7 @@ Covers food, weight, goals, workouts and habits. Habits travel in a way of their
 
 - **`energy_cal` is small calories: 1 kcal is 1,000.** The `_mg` fields are thousandths of a gram.
 - The app also saves `food_id` with a `food_entry`, to find the food again. It stays on the phone: leave it out of a sync.
+- Food that is only planned (`planned_food`) stays on the phone, so Claude never mistakes it for eaten.
 - A `food_entry` carries its own copy of the nutrition for the amount eaten.
 - `name`, `brand` and `unit` can be any length. The relay strips invisible characters and shortens them to 100, 60 and 30.
 - Limits: dates from 2000 to 2099, weights above 0 and up to 1,000,000 g, other whole numbers from 0 to 100,000,000, `amount` from 0 to 1,000,000, `weekly_change_g` from -10,000 to 10,000. The app must not save anything outside them, because one refused record holds up the whole sync.
@@ -145,8 +146,9 @@ Changes Claude suggested travel the other way, outside the sync. The code is `re
 
 - `propose_change` waits until the first sync has finished, and for targets, habits and programs until the copy is complete.
 - Do this at the start of every sync, and before switching a kind off or disconnecting, because both delete proposals. So does setting the phone up again. A full sync leaves them alone.
-- `type` is the kind of record it would add, and its switch must be on.
+- `type` is the kind of record it would add, and the switch in `SECTION_OF_CHANGE` must be on.
 - For `food_entry`, `change` is the whole record, with source `claude`. It is saved under the id `proposal-` plus the proposal's id.
+- For `recipe`, `change` is the app's whole `Recipe` record from `Kinds.kt`, with source `claude` on every ingredient, and it needs the `nutrition` switch. `amount` times `unit_size` is the `per` that the nutrients are for, except for rounding. It is saved under the id `proposal-` plus the proposal's id, logs nothing as eaten, and never travels back to the relay. If the shape of a saved recipe changes, waiting proposals and `relay/src/recipes.ts` must change with it.
 - For `targets`, `change` has `every_day`, `training_day` and `rest_day`. The app adds `effective_from`, the day of approval. `base_rev` is the `rev` of the targets it was based on, and the app refuses it if others are in force by then.
 
 - For `habit`, `change` has `habit_id` (null for a new one), `name`, `weekdays`, `times_a_week`, `auto` and `paused`. It starts on the day of approval. `base_rev` is the habit's `version`, or null for a new one. The app refuses it if the habit changed since, or if another habit has the name by then.
