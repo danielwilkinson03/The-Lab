@@ -55,11 +55,12 @@ fun AskClaudeButton(text: String?) {
  *
  * @param label says what gets made, such as "Build one with Claude".
  * @param text the request, made with [buildWithClaudeText]. `null` leaves the button out.
+ * @param startOpen shows the request right away, for when the owner already asked for it outside the app.
  */
 @Composable
-fun BuildWithClaudeButton(label: String, text: String?) {
+fun BuildWithClaudeButton(label: String, text: String?, startOpen: Boolean = false) {
     if (text == null || !isShown(ASK_CLAUDE_PART)) return
-    var open by rememberSaveable { mutableStateOf(false) }
+    var open by rememberSaveable { mutableStateOf(startOpen) }
     LabSecondaryButton(label, onClick = { open = true })
     if (!open) return
     ShareDialog(

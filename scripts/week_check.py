@@ -417,8 +417,25 @@ def main(apk, folder):
     picture("monday-today")
     open_tab("Workouts", has("Full body"))
     picture("monday-workouts")
-    tap(lowest("Today")(screen()))
-    tap(scroll_down_to("the weekly review is visible", lowest("Weekly review")))
+
+    # At nine the app says that the week is ready, even while it is closed. Its button goes straight to the request to Claude.
+    adb("shell", "pm", "grant", PACKAGE, "android.permission.POST_NOTIFICATIONS")
+    adb("shell", "input", "keyevent", "KEYCODE_HOME")
+    time.sleep(2)
+    adb("shell", "am", "kill", PACKAGE)
+    set_clock(monday, "09:00")
+    adb("shell", "cmd", "statusbar", "expand-notifications")
+    wait_for("the week is ready", lowest("Your week is ready"))
+    picture("week-ready")
+    if not lowest("Review with Claude")(screen()):  # Folded.
+        tap(wait_for("the notification can be unfolded", described("Expand")))
+    tap(wait_for("Claude can review it", lowest("Review with Claude")))
+    wait_for("the request shows before anything is shared", has("like a coach"))
+    picture("review-with-claude")
+    tap(wait_for("it can be left", lowest("Cancel")))
+    if any("channel=week_ready" in line for line in adb("shell", "dumpsys", "notification", "--noredact").splitlines() if "NotificationRecord(" in line):
+        raise SystemExit("FAILED: the news stays after the review was opened")
+    print("OK: with the app closed, the news that the week is ready came and led to the review")
     wait_for("it shows last week", has("Last week"))
     wait_for("it has last week's numbers", has("Calories"))
     picture("review")

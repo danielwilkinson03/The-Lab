@@ -1,5 +1,7 @@
 package com.thelab.app
 
+import android.app.NotificationManager
+import android.content.Intent
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -14,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.test.platform.app.InstrumentationRegistry
 import com.thelab.core.data.Equipment
 import com.thelab.core.data.Exercise
 import com.thelab.core.data.FOOD_ENTRY
@@ -45,14 +48,17 @@ import com.thelab.core.data.saveSetGoals
 import com.thelab.core.data.setHabitAmount
 import com.thelab.core.data.setHabitDone
 import com.thelab.core.data.weekStart
+import com.thelab.core.openAppAt
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -158,6 +164,46 @@ class WeeklyReviewTest {
     }
 
     @Test
+    fun oneButtonAsksClaudeToGoThroughTheWeek() {
+        openReview()
+        app.onNodeWithText("Review with Claude").performClick()
+        waitFor("like a coach")
+        app.onNode(isRoot()).saveScreenshot("weekly-review-with-claude")
+        app.onNode(hasText("to my targets, my program or my habits", substring = true) and hasText("Workouts: 2", substring = true)).assertExists()
+        app.onNodeWithText("Share").performClick()
+        val shared = shadowOf(app.activity).nextStartedActivity.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)!!
+        assertTrue(shared.getStringExtra(Intent.EXTRA_TEXT)!!.startsWith("Go through my week with me, like a coach."))
+    }
+
+    @Test
+    fun theNotificationOpensTheReviewAndItsButtonTheRequest() {
+        fill()
+        waitFor("Food on 5 days")
+        fun tap(link: String) = app.activityRule.scenario.onActivity { InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(it, shadowOf(openAppAt(it, link)).savedIntent) }
+        tap(REVIEW_LINK)
+        waitFor("Read 10 pages")
+        app.onNodeWithText("Share").assertDoesNotExist()
+        tap(COACHING_LINK)
+        waitFor("like a coach")
+        app.onNodeWithText("Cancel").performClick()
+        // Looking at another week must not ask again.
+        app.onNodeWithText("Week before").performClick()
+        waitFor("Weigh-ins")
+        app.waitForIdle()
+        app.onNodeWithText("Share").assertDoesNotExist()
+        app.onNodeWithContentDescription("Back").performClick()
+        app.onNode(hasText("Today") and isHeading()).assertIsDisplayed()
+    }
+
+    @Test
+    fun saysWhenAndroidKeepsTheNotificationAway() {
+        shadowOf(app.activity.getSystemService(NotificationManager::class.java)).setNotificationsEnabled(false)
+        openReview()
+        app.onNodeWithText("Allow notifications").performScrollTo()
+        app.onNode(isRoot()).saveScreenshot("weekly-review-notifications-off")
+    }
+
+    @Test
     fun hiddenTabsAreLeftOutAndSoIsTheReviewItself() {
         fill()
         fun flip(switch: String) = app.onNode(hasText(switch) and isToggleable()).performScrollTo().performClick()
@@ -171,10 +217,16 @@ class WeeklyReviewTest {
         app.onNode(hasText("Weekly review") and hasClickAction()).performScrollTo().performClick()
         waitFor("Read 10 pages")
         app.onNodeWithText("Lifting").assertDoesNotExist()
+        app.onNodeWithText("Review with Claude").performClick()
+        app.onNode(hasText("to my targets or my habits, and", substring = true)).assertExists()
+        app.onNodeWithText("Cancel").performClick()
         app.onNodeWithContentDescription("Back").performClick()
 
         app.onNodeWithContentDescription("Settings").performScrollTo().performClick()
+        app.onNodeWithText("Tell me when my week is ready").performScrollTo()
+        app.onNode(isRoot()).saveScreenshot("settings-week-ready")
         flip("Weekly review")
+        app.onNodeWithText("Tell me when my week is ready").assertDoesNotExist()
         leaveSettings()
         app.onNodeWithText("Weekly review").assertDoesNotExist()
     }
