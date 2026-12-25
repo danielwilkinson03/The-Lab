@@ -15,6 +15,7 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 | L4 Programs (built) | `program` | Every change to `PROGRAM` and `ACTIVE_PROGRAM` |
 | L5 Next-weight advice (built) | `advice` | Suggested weight and reps, with the reason |
 | L6 Plates and warm-ups (built) | `gym` | Every change to a `GYM`, plates per side, warm-up sets |
+| Short on time (built) | `timebox` | How long a workout takes, and making it fit in less |
 | L7 History and records (built) | `history` | Past workouts, records, weekly sets, and `ExerciseHistory` on an exercise's page |
 | Weekly set goals (built) | `setgoals` | Every change to `SET_GOALS`, and the program editor's card that compares with them |
 
@@ -111,6 +112,17 @@ All in `LiftRecords.kt`. Nothing is saved: records are worked out from finished 
 - `plannedWeek` counts a program's sets in a week. Fixed days count by their days, and a block by its written weeks. Any other program that is next in line has no week, so each workout counts once, or at the "Workouts a week" the owner set with the goals.
 - Going over a goal is only said, never warned about. A week that isn't over yet says "to go", not "short".
 - Goals stay on the phone. Claude sees them only in what the owner shares with Ask Claude.
+
+## Short on time
+`shortened` in `timebox/Shorten.kt` makes a workout fit in a number of seconds. It works before the start and on what is left of one that is going on. It saves nothing itself, never touches a set that was done, and never changes a program.
+
+- **What goes first:** small exercises that share no muscle take turns, then they lose sets down to 2, then they are left out, and only then the main lifts lose sets, down to 1. What turns out not to be needed comes back. A main lift is never left out.
+- **Main lifts** are the first exercise for each large muscle that works others too. Without any, it is the first exercise.
+- **Which sets go:** the lightest, or else the last, together with their drop sets. So the top set of 5/3/1 stays.
+- **How long it takes** is worked out in `Pace.kt` from the sets, reps and rests, with `secondsBetween` of the rest timer. That is corrected by the owner's last 5 finished workouts, once there are 3.
+- **The time limit** is in the app's settings and not in the history (`TimeLimit.kt`), with what the owner turned down. When a workout runs 3 minutes or more behind, its screen offers to shorten the rest with one tap.
+- **The finish page** leaves out differences that only saved time, so that nobody makes a rushed day the plan by accident.
+- The next weight goes by the sets that were in the workout, so a shortened one can still lead to more weight.
 
 ## Rest timer
 - It follows every save, so nothing has to start or stop it. `Rest.kt` works out the rest, and `RestTimer` makes the notification and the alarm fit it.

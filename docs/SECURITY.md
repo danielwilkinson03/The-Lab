@@ -9,15 +9,17 @@ One person, on their own Android phone.
 
 ## What could go wrong, and the rule for each
 - **An update wipes or corrupts history.** Test every change to saved data against data from the previous version.
-- **The only copy is lost.** The first version that saves data includes a way to export and re-import all of it. <!-- verify --> Built: `docs/SAVED_DATA.md`. Android's habit of deleting a damaged data file is switched off.
+- **The only copy is lost.** The first version that saves data includes a way to export and re-import all of it. <!-- verify --> Built: `docs/SAVED_DATA.md`. The app also saves a copy by itself on the phone, which helps with damaged data but not with a lost phone. Android's habit of deleting a damaged data file is switched off.
 - **Personal data ends up in the code.** This repo is public. Never commit real entries, exports, screenshots of real data, names, emails or locations.
+- **An automatic backup ends up somewhere else.** It stays in the app's own storage, out of Google's cloud backup and out of reach of other apps. Sending it anywhere needs the owner's OK.
 - **A key or password leaks.** Keep them in environment variables or GitHub Actions secrets, never in code, in build logs or inside the installable app file. The logs of this public repo are public: `scripts/deploy_relay.py` never prints what Cloudflare answers.
 - **Data goes to an outside service unnoticed.** No analytics, ads or trackers. An outside service, such as a food database, needs the owner's OK first, and then gets only the search text or barcode.
 - **A barcode lookup says too much.** The owner approved Open Food Facts for barcodes that the phone doesn't know. It gets the barcode and nothing else: no search text, name, amount or contact address. `OpenFoodFactsTest` checks the whole request.
 - **The camera sees something private.** It is on only while the barcode scanner is open. Pictures are read on the phone and never saved or sent. Google's own barcode reader (ML Kit) was ruled out because it reports usage to Google.
 - **The copy Claude reads is exposed or changes history.** Follow the security section of `docs/CLAUDE_CONNECTOR.md`. The owner approved this one copy; each part gets real data only after that part's checks in the design pass. Claude can only propose changes.
 - **A web page with a recipe misleads Claude.** Claude opens the page in the chat, not the app or the relay. What comes of it is a suggestion that shows every ingredient and saves nothing until approved.
-- **A reminder shows too much on the lock screen.** It names the habit there only if the phone is set to show private notifications while locked. Its one button ticks that habit and nothing else.
+- **Amounts of habits go to Claude's copy.** What was counted each day, the daily amount and its unit go along with the habits, only while Habits is switched on for Claude.
+- **A reminder shows too much on the lock screen.** It names the habit there only if the phone is set to show private notifications while locked. Its one button ticks that habit or adds to it, and nothing else.
 - **The lock screen shows too much.** The rest timer names the next exercise there only if the phone is set to show private notifications while locked. Otherwise it shows just the time. Its buttons can add time, skip a rest, or tick the set it shows, and nothing else.
 - **The app's internet permission gets used for something else.** Two addresses may be contacted: the owner's own relay, by `claude/` and only after the owner connects it, and Open Food Facts, by `OpenFoodFacts.kt` in `feature/food`. A test lists every permission. Any other address needs the owner's OK, as above.
 - **A bad outside package gets in.** Pin versions with a lockfile, and add a package only when it's needed.

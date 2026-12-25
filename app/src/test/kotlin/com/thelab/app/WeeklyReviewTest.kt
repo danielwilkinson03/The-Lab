@@ -21,6 +21,7 @@ import com.thelab.core.data.FoodEntry
 import com.thelab.core.data.GOAL
 import com.thelab.core.data.Goal
 import com.thelab.core.data.Habit
+import com.thelab.core.data.HabitGoal
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.Muscle
 import com.thelab.core.data.Nutrients
@@ -41,6 +42,7 @@ import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.WorkoutSet
 import com.thelab.core.data.saveHabit
 import com.thelab.core.data.saveSetGoals
+import com.thelab.core.data.setHabitAmount
 import com.thelab.core.data.setHabitDone
 import com.thelab.core.data.weekStart
 import com.thelab.testing.PIXEL_9_PRO
@@ -81,6 +83,8 @@ class WeeklyReviewTest {
             saveSetGoals(listOf(SetGoal(listOf(Muscle.CHEST), 8), SetGoal(listOf(Muscle.SIDE_DELTS), 4)), null, start.minusDays(28))
             saveHabit(Habit(start.minusDays(14), "made-up-stretch", "Stretch", DayOfWeek.entries.toList(), null))
             saveHabit(Habit(start.minusDays(14), "made-up-read", "Read 10 pages before going to bed", null, 3))
+            saveHabit(Habit(start.minusDays(14), "made-up-water", "Water", DayOfWeek.entries.toList(), null, goal = HabitGoal(8, "glasses")))
+            for ((n, glasses) in listOf(0L to 8, 2L to 9, 3L to 5)) setHabitAmount("made-up-water", start.plusDays(n), glasses)
             for (n in listOf(-3L, -1L, 0L, 1L, 2L, 4L, 5L)) setHabitDone("made-up-stretch", start.plusDays(n), true)
             for (n in listOf(1L, 3L, 6L)) setHabitDone("made-up-read", start.plusDays(n), true)
         }
@@ -120,6 +124,8 @@ class WeeklyReviewTest {
         app.onNodeWithText("5 of 7 days").assertExists()
         app.onNodeWithText("3 of 3 times").assertExists()
         app.onNodeWithText("Short of your goal: Chest 6 of 8, Side delts 0 of 4").assertExists()
+        app.onNodeWithText("2 of 7 days").assertExists()
+        app.onNode(hasText("22 glasses in all", substring = true)).assertExists()
         app.onNodeWithText("Week after").assertIsEnabled().performClick()
         waitFor("This week so far")
         app.onNodeWithText("Week after").assertIsNotEnabled()
@@ -167,7 +173,7 @@ class WeeklyReviewTest {
 
         app.onNodeWithContentDescription("Settings").performClick()
         flip("Weekly review")
-        app.onNodeWithContentDescription("Back").performClick()
+        app.onNodeWithContentDescription("Back").performScrollTo().performClick()
         app.onNodeWithText("Weekly review").assertDoesNotExist()
     }
 

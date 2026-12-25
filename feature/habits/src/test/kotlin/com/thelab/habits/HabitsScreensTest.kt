@@ -32,7 +32,9 @@ import com.thelab.core.data.AutoTick
 import com.thelab.core.data.Editor
 import com.thelab.core.data.HABIT
 import com.thelab.core.data.HABIT_CHECK
+import com.thelab.core.data.HABIT_COUNT
 import com.thelab.core.data.Habit
+import com.thelab.core.data.HabitGoal
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.PREFERENCES
 import com.thelab.core.data.Preferences
@@ -44,6 +46,7 @@ import com.thelab.core.data.daysThrough
 import com.thelab.core.data.habitReminders
 import com.thelab.core.data.habits
 import com.thelab.core.data.saveHabit
+import com.thelab.core.data.setHabitAmount
 import com.thelab.core.data.setHabitDone
 import com.thelab.core.data.setHabitReminder
 import com.thelab.core.ui.LabTheme
@@ -276,6 +279,136 @@ class HabitsScreensTest {
         tap("Hit protein")
         waitFor("You have no protein target yet.")
         picture("habits-needs-target")
+    }
+
+    private fun counts() = runBlocking { store.read { all(HABIT_COUNT) } }.associate { it.data.day to it.data.amount }
+
+    @Test
+    fun aHabitWithAnAmountIsMadeAndEachTapAddsOne() {
+        show()
+        tap("Add a habit")
+        waitFor("Who ticks it")
+        compose.onNode(hasSetTextAction()).performTextInput("Water")
+        compose.onNodeWithText("An amount").performScrollTo().performClick()
+        tap("Save")
+        waitFor("Type the amount for a day.")
+        compose.onNode(hasSetTextAction() and hasText("Amount a day")).performScrollTo().performTextInput("3 cups")
+        compose.onNode(hasSetTextAction() and hasText("Unit")).performTextInput("glasses")
+        compose.onNodeWithText("Each tap adds").performScrollTo()
+        picture("habits-new-amount")
+        tap("Save")
+        waitFor("0 of 3 glasses")
+        assertEquals(HabitGoal(3, "glasses", 1), versions().single().goal)
+        val add = compose.onNodeWithContentDescription("Add 1 to Water")
+        compose.onNodeWithContentDescription("Take 1 off Water").assertDoesNotExist()
+        repeat(2) { add.performClick() }
+        waitFor("2 of 3 glasses")
+        picture("habits-amount-partly")
+        repeat(2) { add.performClick() }
+        waitFor("4 of 3 glasses")
+        compose.onNode(hasStateDescription("4 of 3 glasses, done")).assertExists()
+        repeat(2) { compose.onNodeWithContentDescription("Take 1 off Water").performClick() }
+        waitFor("2 of 3 glasses")
+        assertEquals(mapOf(today to 2), counts())
+        assertTrue("an amount is not a tick", checks().isEmpty())
+    }
+
+    private fun counted(suffix: String) {
+        edit {
+            set(PREFERENCES, Preferences(WeightUnit.LB, WeekStart.MONDAY))
+            saveHabit(habit("Water", 24).copy(goal = HabitGoal(8, "glasses")))
+            saveHabit(habit("Read", 20, weekdays = null, times = 5).copy(goal = HabitGoal(20, "minutes", 5)))
+            saveHabit(habit("Stretch", 20))
+            for (n in 1L..24L) setHabitAmount("habit-water", today.minusDays(n), listOf(8, 9, 4, 8, 0, 8, 10)[(n % 7).toInt()])
+            setHabitAmount("habit-water", today, 5)
+            setHabitAmount("habit-read", today, 20)
+        }
+        show()
+        waitFor("5 of 8 glasses")
+        picture("habits-counted-$suffix")
+        tap("Water")
+        waitFor("Type the amount")
+        picture("habits-counted-info-$suffix")
+        compose.onNodeWithText("Show earlier weeks").performScrollTo()
+        picture("habits-counted-history-$suffix")
+    }
+
+    @Test
+    fun countedLight() = counted("light")
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun countedDark() = counted("dark")
+
+    @Test
+    fun countedLargeText() {
+        RuntimeEnvironment.setFontScale(1.5f)
+        counted("large-text")
+    }
+
+    @Test
+    fun anAmountIsTypedForTodayAndForAForgottenDay() {
+        edit { saveHabit(habit("Water", 10).copy(goal = HabitGoal(8, "glasses"))) }
+        show()
+        tap("Water")
+        waitFor("Type the amount")
+        compose.onNodeWithText("Add 1").performClick()
+        waitFor("1 of 8 glasses")
+        compose.onNodeWithText("Type the amount").performClick()
+        tap("6")
+        picture("habits-type-amount")
+        tap("Save")
+        waitFor("6 of 8 glasses")
+        val yesterday = today.minusDays(1).text(today)
+        compose.onNode(hasContentDescription(yesterday) and hasStateDescription("Missed, 0 of 8 glasses")).performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithContentDescription("Delete").assertDoesNotExist()
+        compose.onNodeWithContentDescription(yesterday).performClick()
+        compose.onNodeWithContentDescription("8").performClick()
+        tap("Save")
+        compose.waitUntil(10_000) { compose.onAllNodes(hasContentDescription(yesterday) and hasStateDescription("Done, 8 of 8 glasses")).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(mapOf(today to 6, today.minusDays(1) to 8), counts())
+        // Nothing typed is not the same as zero.
+        compose.onNodeWithContentDescription(yesterday).performClick()
+        compose.onNodeWithContentDescription("Delete").performClick()
+        tap("Save")
+        compose.waitForIdle()
+        assertEquals(8, counts()[today.minusDays(1)])
+    }
+
+    @Test
+    fun aTickedHabitCanBeginToCountAndKeepsItsTicks() {
+        edit {
+            saveHabit(habit("Water", 5))
+            setHabitDone("habit-water", today.minusDays(2), true)
+        }
+        show()
+        tap("Water")
+        waitFor("Change habit")
+        compose.onNodeWithText("Change habit").performScrollTo().performClick()
+        waitFor("Who ticks it")
+        compose.onNodeWithText("An amount").performScrollTo().performClick()
+        compose.onNode(hasSetTextAction() and hasText("Amount a day")).performScrollTo().performTextInput("20")
+        tap("Save")
+        waitFor("0 of 20")
+        compose.onNode(hasContentDescription(today.minusDays(2).text(today)) and hasStateDescription("Done")).performScrollTo().assertIsOn()
+        assertEquals(listOf(null, HabitGoal(20, null, 1)), versions().map { it.goal })
+        assertEquals(listOf("habit-water" to today.minusDays(2)), checks())
+    }
+
+    @Test
+    fun hidingAmountsLeavesHabitsThatCountAlone() {
+        edit { saveHabit(habit("Water").copy(goal = HabitGoal(8, "glasses"))) }
+        show(FeatureVisibility(setOf("habits.amounts")))
+        waitFor("0 of 8 glasses")
+        compose.onNodeWithContentDescription("New habit").performClick()
+        waitFor("Who ticks it")
+        compose.onNodeWithText("An amount").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Back").performClick()
+        tap("Water")
+        waitFor("Change habit")
+        compose.onNodeWithText("Change habit").performScrollTo().performClick()
+        waitFor("An amount")
     }
 
     @Test

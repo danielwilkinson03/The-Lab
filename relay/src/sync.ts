@@ -280,7 +280,11 @@ async function saveHabits(body: unknown, env: Env, state: State) {
     id: habit.id,
     rev: habit.version,
     place: String(place).padStart(4, '0'),
-    data: JSON.stringify({ ...habit, name: cleanText(habit.name, 100) || '(unnamed)' }),
+    data: JSON.stringify({
+      ...habit,
+      name: cleanText(habit.name, 100) || '(unnamed)',
+      goal: habit.goal && { ...habit.goal, unit: habit.goal.unit && (cleanText(habit.goal.unit, 40) || null) },
+    }),
   }));
   const running = '(SELECT sync_id FROM state) = ?2';
   await env.DB.batch([
