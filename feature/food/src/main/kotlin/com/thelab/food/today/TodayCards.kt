@@ -1,19 +1,28 @@
 package com.thelab.food.today
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.thelab.core.Navigator
 import com.thelab.core.data.DayStatus
 import com.thelab.core.data.FoodDay
@@ -26,6 +35,7 @@ import com.thelab.core.isShown
 import com.thelab.core.ui.LabBar
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabRing
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabTheme
 import com.thelab.core.ui.LabUnreadable
@@ -49,7 +59,7 @@ fun FoodTodayCards(navigator: Navigator) {
         // Trouble with the estimates must not hide what was eaten.
         dayFood(today) to (runCatching { checkTargets(today, preferences().weekStartsOn) }.getOrNull() is TargetCheck.Update)
     })
-    LabCard(title = "Food", icon = R.drawable.ic_food, onClick = { navigator.open(FoodHome) }) {
+    LabCard(title = "Food", icon = R.drawable.ic_food, onClick = { navigator.open(FoodHome) }, wide = true) {
         if (failed) LabUnreadable()
         when {
             shown != null -> WhatsLeft(if (targetsShown) shown.first else shown.first.copy(targets = null))
@@ -84,20 +94,45 @@ private fun WhatsLeft(day: DayFood) {
     if (day.food.status == DayStatus.MISSING) LabHint("Nothing logged yet.")
     if (day.food.status == DayStatus.FASTED) LabHint("Fasted")
     val macros = LabTheme.macros
-    lines.zip(listOf(macros.calories, macros.protein, macros.carbs, macros.fat)).forEach { (line, color) ->
-        if (line.nutrient == Nutrient.ENERGY && line.left != null) Headline(line, color) else Line(line, color)
+    val calories = lines.first()
+    val others: @Composable () -> Unit = {
+        lines.drop(1).zip(listOf(macros.protein, macros.carbs, macros.fat)).forEach { (line, color) -> Line(line, color) }
     }
+    if (calories.left == null) {
+        Line(calories, macros.calories)
+        others()
+    } else {
+        // Decided by the room there is and never by the numbers, so that nothing moves once they have loaded.
+        BoxWithConstraints {
+            if (maxWidth < 300.dp || LocalDensity.current.fontScale > 1.1f) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Ring(calories, macros.calories, Modifier.fillMaxWidth().wrapContentWidth())
+                    others()
+                }
+            } else {
+                Row(Modifier.padding(top = 8.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
+                    Ring(calories, macros.calories)
+                    Column(Modifier.weight(1f)) { others() }
+                }
+            }
+        }
+    }
+    calories.eatenText?.let { LabHint(it) }
     if (lines.any { it.isLeast }) {
         LabHint(if (day.food.status == DayStatus.PARTIAL) "Not everything was logged today." else "Some food has numbers missing, so you may have eaten more.")
     }
 }
 
+/** Read out as one sentence, such as "850 kcal left". */
 @Composable
-private fun Headline(line: Left, color: Color) {
-    Column(Modifier.fillMaxWidth().padding(bottom = 4.dp).semantics(mergeDescendants = true) {}) {
-        Text(line.text.replaceFirstChar(Char::uppercase), style = MaterialTheme.typography.headlineMedium)
-        LabHint(line.eatenText!!, Modifier.padding(bottom = 6.dp))
-        LabBar(line.share, color)
+private fun Ring(line: Left, color: Color, modifier: Modifier = Modifier) {
+    LabRing(line.share, modifier.clearAndSetSemantics { text = AnnotatedString(line.text.replaceFirstChar(Char::uppercase)) }, color) {
+        val style = MaterialTheme.typography.displaySmall
+        Text(line.short, style = style, autoSize = TextAutoSize.StepBased(16.sp, style.fontSize), maxLines = 1)
+        Text(
+            line.meaning, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            autoSize = TextAutoSize.StepBased(10.sp, MaterialTheme.typography.bodyMedium.fontSize), maxLines = 1,
+        )
     }
 }
 
@@ -105,8 +140,10 @@ private fun Headline(line: Left, color: Color) {
 private fun Line(line: Left, color: Color) {
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(6.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(line.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-            Text(line.text, style = MaterialTheme.typography.titleMedium)
+            Text(line.label, style = MaterialTheme.typography.bodyLarge)
+            // Shrinks a little for longer words, such as "up to 182.3 g left".
+            val style = MaterialTheme.typography.titleMedium.copy(textAlign = TextAlign.End)
+            Text(line.text, Modifier.weight(1f), style = style, autoSize = TextAutoSize.StepBased(12.sp, style.fontSize), maxLines = 1)
         }
         if (line.left != null) LabBar(line.share, color)
     }

@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Graph paper, as behind every page -->
+    <path
+        android:fillColor="@color/launcher_background"
+        android:pathData="M0,0 H108 V108 H0 Z" />
+    <path
+        android:pathData="M18,0 V108 M0,18 H108 M30,0 V108 M0,30 H108 M42,0 V108 M0,42 H108 M54,0 V108 M0,54 H108 M66,0 V108 M0,66 H108 M78,0 V108 M0,78 H108 M90,0 V108 M0,90 H108 M102,0 V108 M0,102 H108"
+        android:strokeWidth="0.8"
+        android:strokeColor="@color/launcher_grid" />
+</vector>

@@ -5,10 +5,21 @@ How habits are saved, scored and ticked. Read this before any habit work. The co
 ## What is saved
 - `HABIT` is a `VersionedKind`: name, schedule, what ticks it, and whether it is paused. A change adds a version from today with the same `habit_id`, so past days keep the schedule they had. Save through `saveHabit`. Nothing is planned ahead: a version with a later date comes from a clock that was wrong, and applies at once.
 - `HABIT_CHECK` is one tick by the owner, for one habit on one day. Save through `setHabitDone`, from any screen, widget or notification. It is safe to repeat.
+- `HABIT_COUNT` is how much of a habit with a goal was done on one day. Save through `addToHabit` for a tap, which counts every one however fast they come, or `setHabitAmount` for a typed number. A day with nothing has no record.
 - `HABIT_REMINDER` is the time to remind of one habit. Save through `setHabitReminder`. It isn't history, so it has no versions.
 - Nothing else. The strength score, the missed days and automatic ticks are worked out each time by `habits(today)`, or `habit(id, today)` for one with its whole history. So correcting a food entry also corrects the tick.
 - Habits can't be deleted, only paused, because they are history.
 - The sync sends what came of each habit, never these records. See Habits in `docs/SYNC_FORMAT.md`.
+
+## Amounts
+A habit the owner ticks can have a `goal`: an amount a day, a unit such as "glasses", and what one tap adds. Without one, a single tick makes a day done.
+
+- A day is done once its amount reaches the goal the habit had that day. A part of it is not done, for the schedule and the strength score alike, but it is saved and shown.
+- Tapping adds past the goal too. Only the minus button and typing lower it.
+- Old ticks keep their meaning: a tick makes its day done, whatever the habit became later. On the day a goal is dropped, an amount that was enough still counts as done.
+- Ask `goalOn(day)` and `amountOn(day)`. In a new place that ticks habits, use `addToHabit` when `goalOn` gives a goal, and `setHabitDone` only when it doesn't.
+- The Amounts switch in Settings hides the choice for habits without a goal. Those with one keep counting.
+- `HabitWeek.amounts` has each day of a week, in the unit the habit had at the end of it.
 
 ## Schedules
 - **Weekdays**, all seven for every day. Each planned day that passes without a tick is missed.
@@ -44,6 +55,7 @@ One page from the Today screen: `WeeklyReview.kt` in `core/data` collects a week
 - A reminder comes at its time on days when the habit is on today's list and not done. A habit that waits for a missing target or is paused stays quiet. It goes away once the habit is done anywhere.
 - One exact alarm waits for the next time. What is due is worked out from the time that alarm was set for, so a phone that was off catches up, and nothing comes twice.
 - "Done" on a reminder and a tap on the widget carry their day and whether to tick or untick. So a tap just after midnight counts for the day on screen, and a double tap can't undo itself. A reminder leaves at 3 AM.
+- For a habit with an amount, the reminder's button and the widget add one step, and each tap counts. The reminder stays, silently updated, until the amount is reached. A button from before the habit began or stopped counting does nothing.
 - Habits that tick themselves have no "Done" button and can't be ticked on the widget.
 - On a locked screen that hides private notifications, a reminder doesn't say which habit it is for.
 

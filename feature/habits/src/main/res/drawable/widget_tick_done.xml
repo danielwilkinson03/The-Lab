@@ -3,8 +3,9 @@
         android:width="28dp"
         android:height="28dp"
         android:gravity="center">
-        <shape android:shape="oval">
+        <shape>
             <solid android:color="@color/widget_primary" />
+            <corners android:radius="4dp" />
         </shape>
     </item>
     <item

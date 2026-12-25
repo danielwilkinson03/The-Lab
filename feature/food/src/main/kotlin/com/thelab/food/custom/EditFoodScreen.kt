@@ -21,6 +21,7 @@ import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.NumberEntry
+import com.thelab.core.ui.labChipColors
 import com.thelab.core.ui.rememberNumberEntry
 import com.thelab.food.looksWrong
 import java.math.BigDecimal
@@ -113,8 +114,8 @@ private fun FoodForm(saved: CustomFood?, start: CustomFood?, scanned: String?, e
         LabHint("Numbers for one serving. Leave one empty if you don't know it.")
         NumberRow(numbers, size, calories)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            FilterChip(selected = !inMilliliters, onClick = { inMilliliters = false }, label = { Text("Grams") })
-            FilterChip(selected = inMilliliters, onClick = { inMilliliters = true }, label = { Text("Milliliters") })
+            FilterChip(selected = !inMilliliters, onClick = { inMilliliters = false }, label = { Text("Grams") }, colors = labChipColors())
+            FilterChip(selected = inMilliliters, onClick = { inMilliliters = true }, label = { Text("Milliliters") }, colors = labChipColors())
         }
         NumberRow(numbers, fat, carbs)
         NumberRow(numbers, fiber, protein)
