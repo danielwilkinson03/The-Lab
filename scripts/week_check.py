@@ -66,6 +66,7 @@ def history():
                  "rest_s": 60, "note": None, "progression": None} for key in EXERCISES], "weekdays": [], "week": None, "note": None}],
             "cycle_weeks": 1, "cycle_start": None, "archived": False}),
         ("active_program", "made-up-active", {"effective_from": str(first), "program_id": "made-up-program"}),
+        ("set_goals", "made-up-goals", {"effective_from": str(first), "goals": [{"muscles": ["chest"], "sets": 3}], "workouts_a_week": None}),
         # Only an approved suggestion from Claude makes one, and there is no relay here.
         ("planned_workout", "made-up-once", {
             "day": str(THURSDAY + datetime.timedelta(days=20)), "name": "Made-up hotel gym", "program_id": None, "routine_id": None,
@@ -93,7 +94,7 @@ def history():
             done = []
             for key, (*_, start) in EXERCISES.items():
                 sets = [{"id": f"set-{n}-{key}-{i}", "type": "working", "plan": planned_set(), "done_at": moment(day, 17, 5 * i),
-                         "weight_g": start + n // 28 * 1250, "reps": 8 + n // 7 % 4, "rir_tenths": None, "seconds": None,
+                         "weight_g": start + n // 28 * 1250, "reps": 8 + (n // 2 + 3) % 4, "rir_tenths": None, "seconds": None,
                          "distance_cm": None} for i in range(3)]
                 done.append({"id": f"done-{n}-{key}", "plan_id": f"plan-{key}", "exercise_id": key, "exercise": exercise(key),
                              "superset": None, "rest_s": 60, "note": None, "sets": sets})
@@ -109,7 +110,7 @@ def write_backup(path, records, saved_at):
         return json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n"
 
     saved_ms = int(saved_at.timestamp() * 1000)
-    text = line({"format": "the-lab-backup", "data_version": 12, "saved_at": saved_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    text = line({"format": "the-lab-backup", "data_version": 13, "saved_at": saved_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
                  "rev": len(records), "records": len(records)})
     for rev, (kind, record_id, data) in enumerate(records, 1):
         text += line({"kind": kind, "id": record_id, "rev": rev, "saved_at": saved_ms, "data": data})
@@ -273,6 +274,14 @@ def main(apk, folder):
     picture("weight")
     open_tab("Workouts", has("Next: Full body"))
     picture("workouts")
+    # Last week's sets were all done and went up, so the chest can have one more. Undone again, because the rest counts on 9 sets.
+    wait_for("a set more is suggested for the chest", has("4 sets, up 1"))
+    tap(wait_for("the suggestion can be used", lowest("Use")))
+    wait_for("the chest has a set more", has("Chest from 3 to 4 sets a week"))
+    picture("sets-adjusted")
+    tap(wait_for("it can be undone", lowest("Undo")))
+    wait_for("nothing is left of it", lambda found: not has("Your sets changed")(found) and highest_is("Workouts")(found))
+    print("OK: weekly sets adjust from past workouts, and that can be undone")
     open_tab("Habits", has("strength"))
     picture("habits")
     open_tab("Food", lowest("About this day"))

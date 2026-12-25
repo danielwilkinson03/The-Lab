@@ -12,6 +12,7 @@ import com.thelab.core.data.blocks
 import com.thelab.core.data.isLighter
 import com.thelab.core.data.newId
 import com.thelab.core.data.programs
+import com.thelab.workouts.setgoals.withExtraSets
 import java.time.LocalDate
 
 /** One thing that was different from the program, which the owner can keep from now on. */
@@ -24,7 +25,9 @@ internal fun Reader.programChanges(workout: Workout, today: LocalDate): List<Pro
     // A workout for one day can take the place of a routine. It was meant to be different, so there is nothing to keep.
     val plans = workout.exercises.mapNotNull { it.planId }
     if (plans.isNotEmpty() && routine.exercises.none { it.id in plans }) return emptyList()
-    return changesFrom(workout, routine, lighter = isLighter(workout.day))
+    val lighter = isLighter(workout.day)
+    // Sets that the app added or took away were already in the workout when it started.
+    return changesFrom(workout, if (lighter) routine else withExtraSets(program.programId, routine, workout.at), lighter)
 }
 
 internal fun Program.with(changes: List<ProgramChange>, routineId: String?): Program = copy(

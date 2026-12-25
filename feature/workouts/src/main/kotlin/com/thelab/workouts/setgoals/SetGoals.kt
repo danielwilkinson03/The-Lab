@@ -4,6 +4,7 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.thelab.core.FeaturePart
 import com.thelab.core.Navigator
+import com.thelab.core.data.ExtraSets
 import com.thelab.core.data.Muscle
 import com.thelab.core.data.Program
 import com.thelab.core.data.SetGoal
@@ -74,32 +75,39 @@ fun List<SetProgress>.summary(going: Boolean): String? {
  *
  * @property basis how a week was counted, in words.
  */
-internal class PlannedWeek(private val sets: Map<Muscle, Int>, private val times: Int, private val per: Int, val basis: String) {
+internal class PlannedWeek(
+    private val sets: Map<Muscle, Int>, private val extra: Map<Muscle, Int>, private val times: Int, private val per: Int, val basis: String,
+) {
     /** To the nearest whole set. Muscles are added up first, so that rounding can't add up. */
-    fun of(muscles: Collection<Muscle>): Int = (2 * muscles.sumOf { sets[it] ?: 0 } * times + per) / (2 * per)
+    fun of(muscles: Collection<Muscle>): Int = maxOf((2 * muscles.sumOf { sets[it] ?: 0 } * times + per) / (2 * per) + extra(muscles), 0)
+
+    /** How many of them the app added, beside what the program says. Negative when it took some away. */
+    fun extra(muscles: Collection<Muscle>): Int = muscles.sumOf { extra[it] ?: 0 }
 
     val muscles: List<Muscle> get() = MuscleGroup.entries.flatMap { it.muscles.toList() }.filter { of(listOf(it)) > 0 }
 }
 
 /**
  * Week [week] of the program. One that is next in line has no days, so there [workoutsAWeek] says how fast it goes. A
- * block that is written out week by week is counted as written.
+ * block that is written out week by week is counted as written. [extraSets] are what the app changed beside the program.
  */
-internal fun Program.plannedWeek(week: Int, workoutsAWeek: Int?): PlannedWeek {
+internal fun Program.plannedWeek(week: Int, workoutsAWeek: Int?, extraSets: List<ExtraSets> = emptyList()): PlannedWeek {
     val fixedDays = order == Program.Order.WEEKDAYS
     val inWeek = routines.filter { if (fixedDays) it.week == null || it.week == week else it.weekOfBlock() == week }
     val sets = mutableMapOf<Muscle, Int>()
+    val extra = mutableMapOf<Muscle, Int>()
     for (routine in inWeek) {
         val times = if (fixedDays) routine.weekdays.size else 1
         for (planned in routine.exercises) {
             if (planned.exercise.tracking == Tracking.DISTANCE_TIME) continue
             sets.merge(planned.exercise.mainMuscle, planned.sets.count { it.type == SetType.WORKING } * times, Int::plus)
+            if (times > 0) extra.merge(planned.exercise.mainMuscle, extraSets.of(planned), Int::plus)
         }
     }
     return when {
-        fixedDays -> PlannedWeek(sets, 1, 1, "Counted from the days you picked for each workout.")
-        weeks > 1 -> PlannedWeek(sets, 1, 1, "Counted as doing one week of the block each week.")
-        workoutsAWeek == null || inWeek.isEmpty() -> PlannedWeek(sets, 1, 1, "Counted as doing each workout once a week.")
-        else -> PlannedWeek(sets, workoutsAWeek, inWeek.size, "Counted as ${if (workoutsAWeek == 1) "1 workout" else "$workoutsAWeek workouts"} a week, to the nearest set.")
+        fixedDays -> PlannedWeek(sets, extra, 1, 1, "Counted from the days you picked for each workout.")
+        weeks > 1 -> PlannedWeek(sets, extra, 1, 1, "Counted as doing one week of the block each week.")
+        workoutsAWeek == null || inWeek.isEmpty() -> PlannedWeek(sets, extra, 1, 1, "Counted as doing each workout once a week.")
+        else -> PlannedWeek(sets, extra, workoutsAWeek, inWeek.size, "Counted as ${if (workoutsAWeek == 1) "1 workout" else "$workoutsAWeek workouts"} a week, to the nearest set.")
     }
 }

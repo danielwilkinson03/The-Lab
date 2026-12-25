@@ -41,6 +41,7 @@ import com.thelab.core.ui.rememberToday
 import com.thelab.workouts.DoWorkout
 import com.thelab.workouts.R
 import com.thelab.workouts.WorkoutsHome
+import com.thelab.workouts.adjust.rememberSetNews
 import com.thelab.workouts.library.ExerciseLibrary
 import com.thelab.workouts.library.ExercisePicker
 import com.thelab.workouts.library.FirstChoices
@@ -205,6 +206,8 @@ internal fun WorkoutTodayCard(navigator: Navigator) {
     val saved = rememberSaved(today) { dayOf(today) }
     val day = saved.value
     val goingOn = day?.goingOn
+    // With "Do it", this is what makes the week's change before a workout is started.
+    rememberSetNews()
     LabCard(title = "Workouts", icon = R.drawable.ic_workouts, onClick = {
         navigator.open(WorkoutsHome)
         if (goingOn != null) navigator.openFresh(DoWorkout(goingOn.id))

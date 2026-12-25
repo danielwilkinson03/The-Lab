@@ -50,10 +50,10 @@ internal fun rememberLighterNews(): Saved<LighterNews> {
 }
 
 /** Saves right away, and has a sentence to show when that didn't work. */
-private class Saver(val problem: String?, val save: (Editor.() -> Unit) -> Unit)
+internal class Saver(val problem: String?, val save: (Editor.() -> Unit) -> Unit)
 
 @Composable
-private fun rememberSaver(): Saver {
+internal fun rememberSaver(): Saver {
     val store = LabStore.of(LocalContext.current)
     val scope = rememberCoroutineScope()
     var problem by remember { mutableStateOf<String?>(null) }
@@ -63,7 +63,7 @@ private fun rememberSaver(): Saver {
 }
 
 @Composable
-private fun Problem(text: String?) {
+internal fun Problem(text: String?) {
     if (text != null) Text(text, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
 }
 

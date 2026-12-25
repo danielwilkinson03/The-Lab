@@ -416,10 +416,14 @@ data class SetGoals(
     val goals: List<SetGoal>,
     /** For a program without fixed days, which doesn't say itself. `null` counts each of its workouts once a week. */
     @SerialName("workouts_a_week") val workoutsAWeek: Int? = null,
+    /** What the app changed about the number of sets, beside the program. The program itself stays as the owner wrote it. */
+    @SerialName("extra_sets") val extraSets: List<ExtraSets> = emptyList(),
 ) {
     internal fun check() {
         checkDay(effectiveFrom)
         goals.forEach(SetGoal::check)
+        extraSets.forEach(ExtraSets::check)
+        require(extraSets.distinctBy { it.planId }.size == extraSets.size) { "an exercise has extra sets twice" }
         require(goals.distinctBy { it.muscles.toSet() }.size == goals.size) { "a muscle has two goals" }
         require(workoutsAWeek == null || workoutsAWeek in 1..14) { "number of workouts is out of range" }
     }
@@ -431,6 +435,28 @@ data class SetGoal(val muscles: List<Muscle>, val sets: Int) {
     internal fun check() {
         require(muscles.isNotEmpty() && muscles.distinct() == muscles) { "a goal needs a muscle, and each only once" }
         require(sets in 1..100) { "number of sets is out of range" }
+    }
+}
+
+/**
+ * Working sets a week that one [PlannedExercise] gets beside what the program says.
+ *
+ * @property sets how many more, or fewer when negative.
+ * @property plannedSets how many working sets the program had for it in one workout. Once that number or the exercise
+ * is changed in the program, this no longer counts: what the owner writes goes first.
+ */
+@Serializable
+data class ExtraSets(
+    @SerialName("plan_id") val planId: String,
+    @SerialName("exercise_id") val exerciseId: String,
+    val sets: Int,
+    @SerialName("planned_sets") val plannedSets: Int,
+) {
+    internal fun check() {
+        checkId(planId)
+        checkId(exerciseId)
+        require(sets != 0 && sets in -100..100) { "number of extra sets is out of range" }
+        require(plannedSets in 1..100) { "number of sets is out of range" }
     }
 }
 

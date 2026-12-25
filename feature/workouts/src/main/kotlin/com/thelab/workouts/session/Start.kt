@@ -15,6 +15,7 @@ import com.thelab.core.data.newId
 import com.thelab.core.data.usualGym
 import com.thelab.workouts.library.ExerciseLibrary
 import com.thelab.workouts.lighter.half
+import com.thelab.workouts.setgoals.withExtraSets
 import java.time.Duration
 import java.time.OffsetDateTime
 import java.time.temporal.ChronoUnit
@@ -30,10 +31,17 @@ internal fun endOf(workout: Workout, now: OffsetDateTime): OffsetDateTime {
     return if (last != null && Duration.between(last, now) >= Duration.ofHours(1)) last else now
 }
 
-/** A workout with its own copy of everything in [routine], and the numbers filled in. In a lighter week it has half the sets. */
+/**
+ * A workout with its own copy of everything in [routine], and the numbers filled in. In a lighter week it has half the sets,
+ * and otherwise those that the app added or took away.
+ */
 internal fun Reader.newWorkout(programId: String?, routine: Routine?, now: OffsetDateTime, library: ExerciseLibrary): Workout {
     val plan = routine?.exercises.orEmpty()
-    val today = if (isLighter(now.toLocalDate())) plan.map { planned -> planned.copy(sets = planned.sets.half { it.type }) } else plan
+    val today = when {
+        routine == null || programId == null -> plan
+        isLighter(now.toLocalDate()) -> plan.map { planned -> planned.copy(sets = planned.sets.half { it.type }) }
+        else -> withExtraSets(programId, routine, now).exercises
+    }
     return newWorkout(routine?.name ?: UNPLANNED_NAME, programId.takeIf { routine != null }, routine?.id, routine?.note, today, now, library)
 }
 

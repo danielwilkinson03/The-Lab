@@ -27,6 +27,7 @@ import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -80,8 +81,9 @@ class AutomaticScreenTest {
         open()
         waitFor("Nothing yet.")
         // The weekly update is the first one on the page.
-        app.onAllNodesWithText("Ask me first").onFirst().assertIsSelected()
-        app.onNodeWithText("Do it").assertDoesNotExist()
+        val asks = app.onAllNodesWithText("Ask me first")
+        asks.onFirst().assertIsSelected()
+        assertTrue("the weekly update can't happen by itself", app.onAllNodesWithText("Do it").fetchSemanticsNodes().size < asks.fetchSemanticsNodes().size)
         picture("automatic-empty")
         app.onAllNodesWithText("Off").onFirst().performClick()
         app.waitUntil(10_000) { runBlocking { store.read { modeOf(WEEKLY_TARGETS) } } == AutoMode.OFF }
