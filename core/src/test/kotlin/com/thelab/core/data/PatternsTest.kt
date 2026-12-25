@@ -97,6 +97,25 @@ class PatternsTest {
     }
 
     @Check
+    fun workoutsThatWereLightOnPurposeAreNotJudgedButAreNoRest() = runBlocking {
+        fill(40, 0.0) { it % 2 == 0 }
+        assertEquals(38, lifting().compared)
+        store.edit {
+            // One made easier with one tap, and one in a lighter week.
+            add(WORKOUT, workout(today.minusDays(21), 92.0, 3).copy(easier = true))
+            add(WORKOUT, workout(today.minusDays(41), 92.0, 3))
+            add(LIGHTER_WEEK, LighterWeek(today.minusDays(41), today.minusDays(41)))
+        }
+        assertEquals("neither gets a score", 38, lifting().compared)
+        val tests = store.read {
+            val all = finishedWorkouts(100).map { it.data }
+            liftingTests(all, all(LIGHTER_WEEK).map { it.data }, emptyList(), emptyList())
+        }
+        val rest = tests.single { it.factor == Factor.AfterRest }
+        assertEquals("the days after them weren't after a rest day", 2, rest.sides.count { it == false })
+    }
+
+    @Check
     fun daysThatAreNotFullyLoggedAreNotCompared() = runBlocking {
         val random = Random(1)
         fill(60, 0.04) { random.nextBoolean() }

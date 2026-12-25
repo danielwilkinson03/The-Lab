@@ -43,6 +43,7 @@ class TodayFeature(private val features: List<LabFeature>) : LabFeature {
         }
         entry<Proposals> { ProposalsScreen(onBack = navigator::back) }
         entry<WeeklyReview> { WeeklyReviewScreen(it, navigator) }
+        entry<Patterns> { PatternsScreen(navigator) }
         entry<Settings> { SettingsScreen(features, navigator) }
         entry<Automatic> { AutomaticScreen(features, onBack = navigator::back) }
         entry<ClaudeConnection> { ClaudeConnectionScreen(onOpenSuggestions = { navigator.open(Proposals) }, onBack = navigator::back) }

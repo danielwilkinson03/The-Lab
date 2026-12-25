@@ -92,7 +92,7 @@ fun Reader.patterns(today: LocalDate, parts: PatternParts = PatternParts()): Map
     val from = today.minusDays(DAYS_BACK)
     val workouts = between(WORKOUT, from.minusDays(1), today).map { it.data }.filter { it.endedAt != null && it.doneSets.isNotEmpty() }
     val days = if (parts.food) foodDays(from.minusDays(1), today) else emptyList()
-    val lifting = if (parts.workouts) liftingTests(workouts, days, if (parts.habits) habits(today) else emptyList()) else emptyList()
+    val lifting = if (parts.workouts) liftingTests(workouts, lighterWeeks(), days, if (parts.habits) habits(today) else emptyList()) else emptyList()
     val eating = if (parts.food && parts.targets) eatingTests(days.filter { it.day in from..<today }, workouts, from, today) else emptyList()
     return judge(lifting + eating.filter { (parts.workouts || it.factor != Factor.WorkoutDay) && (parts.weight || it.factor != Factor.WeighedIn) })
 }
@@ -105,8 +105,9 @@ internal class Test(val outcome: Outcome, val factor: Factor, val scores: List<S
 
 private fun <T> List<Scored<T>>.test(outcome: Outcome, factor: Factor, side: (T) -> Boolean?) = Test(outcome, factor, this, map { side(it.item) })
 
-private fun liftingTests(workouts: List<Workout>, days: List<FoodDay>, habits: List<HabitNow>): List<Test> {
-    val scores = workoutScores(workouts)
+internal fun liftingTests(workouts: List<Workout>, lighter: List<LighterWeek>, days: List<FoodDay>, habits: List<HabitNow>): List<Test> {
+    // Workouts that were light on purpose say nothing about how the owner did, but they are still no rest.
+    val scores = workoutScores(workouts.filterNot { it.easier }.withoutLighter(lighter))
     val trained = workouts.map { it.day }.toSet()
     val eaten = days.associateBy { it.day }
     val tests = mutableListOf(scores.test(Outcome.LIFTING, Factor.AfterRest) { it.day.minusDays(1) !in trained })

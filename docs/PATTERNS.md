@@ -8,6 +8,7 @@ A page that looks for what the owner's better workouts and on-target days have i
 - Both sides are needed because the owner gets stronger. Looking only back would make everything that is different lately look good. So the newest workout has no score until its lifts are done again.
 - A lift is the same only in the same routine, for the same planned reps and percentage. Otherwise a light day would count as a bad one.
 - More than 10% less weight than around it was light on purpose, and is left out. So is anything more than a quarter off, or further than 6 weeks away.
+- Workouts from a lighter week, and those made easier with "Not feeling it", are left out too. They still count as a workout the day before.
 - Bodyweight exercises count by reps, when nothing was added. Timed and distance ones don't count.
 - Compared by: carbs, protein and calories the day before, a rest day before, the time it started, and each habit the owner ticks, the day before.
 
