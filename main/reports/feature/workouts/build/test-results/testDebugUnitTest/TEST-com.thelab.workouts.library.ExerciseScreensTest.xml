@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.library.ExerciseScreensTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-25T03:58:32.921Z" hostname="runnervmdxvd2" time="32.433">
+<testsuite name="com.thelab.workouts.library.ExerciseScreensTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-25T04:56:43.380Z" hostname="runnervmdxvd2" time="18.789">
   <properties/>
-  <testcase name="aNoteIsKept" classname="com.thelab.workouts.library.ExerciseScreensTest" time="1.128"/>
-  <testcase name="anExerciseThatIsMissingCanBeMadeAndIsThenFound" classname="com.thelab.workouts.library.ExerciseScreensTest" time="8.765"/>
-  <testcase name="theClearButtonAndFiltersWork" classname="com.thelab.workouts.library.ExerciseScreensTest" time="3.082"/>
-  <testcase name="anExerciseOfTheAppCanBeChangedAndPutBack" classname="com.thelab.workouts.library.ExerciseScreensTest" time="3.928"/>
-  <testcase name="dark" classname="com.thelab.workouts.library.ExerciseScreensTest" time="2.774"/>
-  <testcase name="light" classname="com.thelab.workouts.library.ExerciseScreensTest" time="2.943"/>
-  <testcase name="aNameCannotBeUsedTwice" classname="com.thelab.workouts.library.ExerciseScreensTest" time="3.23"/>
-  <testcase name="largeText" classname="com.thelab.workouts.library.ExerciseScreensTest" time="3.842"/>
-  <testcase name="puttingOneBackNeverMakesTwoWithTheSameName" classname="com.thelab.workouts.library.ExerciseScreensTest" time="0.9"/>
-  <testcase name="savingWithoutAChangeKeepsTheAppsVersion" classname="com.thelab.workouts.library.ExerciseScreensTest" time="1.836"/>
+  <testcase name="aNoteIsKept" classname="com.thelab.workouts.library.ExerciseScreensTest" time="0.665"/>
+  <testcase name="anExerciseThatIsMissingCanBeMadeAndIsThenFound" classname="com.thelab.workouts.library.ExerciseScreensTest" time="5.039"/>
+  <testcase name="theClearButtonAndFiltersWork" classname="com.thelab.workouts.library.ExerciseScreensTest" time="1.838"/>
+  <testcase name="anExerciseOfTheAppCanBeChangedAndPutBack" classname="com.thelab.workouts.library.ExerciseScreensTest" time="2.034"/>
+  <testcase name="dark" classname="com.thelab.workouts.library.ExerciseScreensTest" time="1.809"/>
+  <testcase name="light" classname="com.thelab.workouts.library.ExerciseScreensTest" time="1.838"/>
+  <testcase name="aNameCannotBeUsedTwice" classname="com.thelab.workouts.library.ExerciseScreensTest" time="1.592"/>
+  <testcase name="largeText" classname="com.thelab.workouts.library.ExerciseScreensTest" time="2.417"/>
+  <testcase name="puttingOneBackNeverMakesTwoWithTheSameName" classname="com.thelab.workouts.library.ExerciseScreensTest" time="0.566"/>
+  <testcase name="savingWithoutAChangeKeepsTheAppsVersion" classname="com.thelab.workouts.library.ExerciseScreensTest" time="0.978"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
@@ -19,18 +19,14 @@ System.logW: A resource failed to call close.
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 

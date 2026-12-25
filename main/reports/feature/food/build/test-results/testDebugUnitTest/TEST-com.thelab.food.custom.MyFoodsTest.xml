@@ -1,34 +1,44 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.custom.MyFoodsTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-25T03:53:04.129Z" hostname="runnervmdxvd2" time="83.58">
+<testsuite name="com.thelab.food.custom.MyFoodsTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-25T04:53:02.668Z" hostname="runnervmdxvd2" time="55.808">
   <properties/>
-  <testcase name="listInLight" classname="com.thelab.food.custom.MyFoodsTest" time="0.453"/>
-  <testcase name="largeTextStillFits" classname="com.thelab.food.custom.MyFoodsTest" time="2.699"/>
-  <testcase name="leavingAsksOnlyWhenSomethingWasTyped" classname="com.thelab.food.custom.MyFoodsTest" time="2.002"/>
-  <testcase name="anUnknownBarcodeBecomesAFoodThatIsFoundNextTime" classname="com.thelab.food.custom.MyFoodsTest" time="21.337"/>
-  <testcase name="aDeletedFoodCanBeBroughtBack" classname="com.thelab.food.custom.MyFoodsTest" time="3.175"/>
-  <testcase name="leavingStillAsksAfterAddingAnIngredient" classname="com.thelab.food.custom.MyFoodsTest" time="2.397"/>
-  <testcase name="listInDark" classname="com.thelab.food.custom.MyFoodsTest" time="0.481"/>
-  <testcase name="aNumberThatIsFarTooLargeIsNotSavedAndSaysSo" classname="com.thelab.food.custom.MyFoodsTest" time="2.845"/>
-  <testcase name="editingARecipeLeavesPastEntriesUnchanged" classname="com.thelab.food.custom.MyFoodsTest" time="7.743"/>
-  <testcase name="aRecipeCanMixDatabaseFoodsWithOneTypedInOnTheSpot" classname="com.thelab.food.custom.MyFoodsTest" time="34.154"/>
-  <testcase name="aDoubleTapSavesOnce" classname="com.thelab.food.custom.MyFoodsTest" time="4.047"/>
-  <testcase name="whatWasFoundOnlineIsOnlySavedAfterACheck" classname="com.thelab.food.custom.MyFoodsTest" time="2.225"/>
+  <testcase name="listInLight" classname="com.thelab.food.custom.MyFoodsTest" time="0.533"/>
+  <testcase name="largeTextStillFits" classname="com.thelab.food.custom.MyFoodsTest" time="2.166"/>
+  <testcase name="leavingAsksOnlyWhenSomethingWasTyped" classname="com.thelab.food.custom.MyFoodsTest" time="1.536"/>
+  <testcase name="anUnknownBarcodeBecomesAFoodThatIsFoundNextTime" classname="com.thelab.food.custom.MyFoodsTest" time="14.819"/>
+  <testcase name="aDeletedFoodCanBeBroughtBack" classname="com.thelab.food.custom.MyFoodsTest" time="1.604"/>
+  <testcase name="leavingStillAsksAfterAddingAnIngredient" classname="com.thelab.food.custom.MyFoodsTest" time="1.435"/>
+  <testcase name="listInDark" classname="com.thelab.food.custom.MyFoodsTest" time="0.42"/>
+  <testcase name="aNumberThatIsFarTooLargeIsNotSavedAndSaysSo" classname="com.thelab.food.custom.MyFoodsTest" time="1.837"/>
+  <testcase name="editingARecipeLeavesPastEntriesUnchanged" classname="com.thelab.food.custom.MyFoodsTest" time="5.508"/>
+  <testcase name="aRecipeCanMixDatabaseFoodsWithOneTypedInOnTheSpot" classname="com.thelab.food.custom.MyFoodsTest" time="22.227"/>
+  <testcase name="aDoubleTapSavesOnce" classname="com.thelab.food.custom.MyFoodsTest" time="2.591"/>
+  <testcase name="whatWasFoundOnlineIsOnlySavedAfterACheck" classname="com.thelab.food.custom.MyFoodsTest" time="1.101"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
 ]]></system-err>
 </testsuite>

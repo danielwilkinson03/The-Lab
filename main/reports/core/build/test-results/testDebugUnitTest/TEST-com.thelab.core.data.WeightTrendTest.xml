@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.core.data.WeightTrendTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-25T03:51:17.955Z" hostname="runnervmdxvd2" time="1.478">
+<testsuite name="com.thelab.core.data.WeightTrendTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-25T04:51:54.804Z" hostname="runnervmdxvd2" time="0.632">
   <properties/>
-  <testcase name="olderWeighInsCountLess" classname="com.thelab.core.data.WeightTrendTest" time="0.037"/>
-  <testcase name="skippedDaysAreFilledInButLongGapsAreNot" classname="com.thelab.core.data.WeightTrendTest" time="0.04"/>
-  <testcase name="theFirstWeighInOfTheDayCounts" classname="com.thelab.core.data.WeightTrendTest" time="0.035"/>
-  <testcase name="loggingTodaySavesOnlyTodaysTrend" classname="com.thelab.core.data.WeightTrendTest" time="0.145"/>
-  <testcase name="trendNowSaysWhenThereIsNothingToCompareWith" classname="com.thelab.core.data.WeightTrendTest" time="0.092"/>
-  <testcase name="unitsStartFromThePhonesRegion" classname="com.thelab.core.data.WeightTrendTest" time="0.072"/>
-  <testcase name="oneOddDayBarelyMovesIt" classname="com.thelab.core.data.WeightTrendTest" time="0.036"/>
-  <testcase name="aNewWeighInNeverChangesEarlierDays" classname="com.thelab.core.data.WeightTrendTest" time="0.033"/>
-  <testcase name="aSteadyGainShowsItsRealPace" classname="com.thelab.core.data.WeightTrendTest" time="0.048"/>
-  <testcase name="restoringABackupWorksOutTheTrendFromBothSides" classname="com.thelab.core.data.WeightTrendTest" time="0.26"/>
-  <testcase name="everyChangeToAWeighInKeepsTheTrendRight" classname="com.thelab.core.data.WeightTrendTest" time="0.354"/>
-  <testcase name="aTypedWeightShowsTheSameAgain" classname="com.thelab.core.data.WeightTrendTest" time="0.306"/>
+  <testcase name="olderWeighInsCountLess" classname="com.thelab.core.data.WeightTrendTest" time="0.025"/>
+  <testcase name="skippedDaysAreFilledInButLongGapsAreNot" classname="com.thelab.core.data.WeightTrendTest" time="0.023"/>
+  <testcase name="theFirstWeighInOfTheDayCounts" classname="com.thelab.core.data.WeightTrendTest" time="0.023"/>
+  <testcase name="loggingTodaySavesOnlyTodaysTrend" classname="com.thelab.core.data.WeightTrendTest" time="0.078"/>
+  <testcase name="trendNowSaysWhenThereIsNothingToCompareWith" classname="com.thelab.core.data.WeightTrendTest" time="0.047"/>
+  <testcase name="unitsStartFromThePhonesRegion" classname="com.thelab.core.data.WeightTrendTest" time="0.054"/>
+  <testcase name="oneOddDayBarelyMovesIt" classname="com.thelab.core.data.WeightTrendTest" time="0.017"/>
+  <testcase name="aNewWeighInNeverChangesEarlierDays" classname="com.thelab.core.data.WeightTrendTest" time="0.011"/>
+  <testcase name="aSteadyGainShowsItsRealPace" classname="com.thelab.core.data.WeightTrendTest" time="0.024"/>
+  <testcase name="restoringABackupWorksOutTheTrendFromBothSides" classname="com.thelab.core.data.WeightTrendTest" time="0.141"/>
+  <testcase name="everyChangeToAWeighInKeepsTheTrendRight" classname="com.thelab.core.data.WeightTrendTest" time="0.099"/>
+  <testcase name="aTypedWeightShowsTheSameAgain" classname="com.thelab.core.data.WeightTrendTest" time="0.062"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

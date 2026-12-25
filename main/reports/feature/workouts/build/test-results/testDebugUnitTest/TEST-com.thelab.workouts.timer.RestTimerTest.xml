@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.timer.RestTimerTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-25T03:59:05.777Z" hostname="runnervmdxvd2" time="3.871">
+<testsuite name="com.thelab.workouts.timer.RestTimerTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-25T04:57:02.527Z" hostname="runnervmdxvd2" time="3.08">
   <properties/>
-  <testcase name="aSetTickedAnywhereStartsTheTimer" classname="com.thelab.workouts.timer.RestTimerTest" time="0.169"/>
-  <testcase name="aWholeExerciseCanBeDoneFromTheLockScreen" classname="com.thelab.workouts.timer.RestTimerTest" time="0.102"/>
-  <testcase name="aSetWithoutNumbersCannotBeTickedFromTheLockScreen" classname="com.thelab.workouts.timer.RestTimerTest" time="0.102"/>
-  <testcase name="timeCanBeAddedAndTheRestSkipped" classname="com.thelab.workouts.timer.RestTimerTest" time="0.109"/>
-  <testcase name="aRestFromTheProgramChangesOnlyInThisWorkout" classname="com.thelab.workouts.timer.RestTimerTest" time="0.914"/>
-  <testcase name="theHiddenVersionNamesNoExercise" classname="com.thelab.workouts.timer.RestTimerTest" time="0.05"/>
-  <testcase name="aRestFitsTheKindOfSet" classname="com.thelab.workouts.timer.RestTimerTest" time="0.037"/>
-  <testcase name="dark" classname="com.thelab.workouts.timer.RestTimerTest" time="0.12"/>
-  <testcase name="light" classname="com.thelab.workouts.timer.RestTimerTest" time="0.107"/>
-  <testcase name="aSupersetRestsOnlyAfterEachRound" classname="com.thelab.workouts.timer.RestTimerTest" time="0.061"/>
-  <testcase name="theCountdownInTheWorkoutFollowsEveryTap" classname="com.thelab.workouts.timer.RestTimerTest" time="1.877"/>
-  <testcase name="endingTheWorkoutOrHidingTheTimerStopsIt" classname="com.thelab.workouts.timer.RestTimerTest" time="0.051"/>
-  <testcase name="countsDownAndSoundsOnceWhenTheRestIsOver" classname="com.thelab.workouts.timer.RestTimerTest" time="0.068"/>
-  <testcase name="nothingToTimeBeforeTheFirstSetAndAfterTheLast" classname="com.thelab.workouts.timer.RestTimerTest" time="0.05"/>
+  <testcase name="aSetTickedAnywhereStartsTheTimer" classname="com.thelab.workouts.timer.RestTimerTest" time="0.159"/>
+  <testcase name="aWholeExerciseCanBeDoneFromTheLockScreen" classname="com.thelab.workouts.timer.RestTimerTest" time="0.116"/>
+  <testcase name="aSetWithoutNumbersCannotBeTickedFromTheLockScreen" classname="com.thelab.workouts.timer.RestTimerTest" time="0.078"/>
+  <testcase name="timeCanBeAddedAndTheRestSkipped" classname="com.thelab.workouts.timer.RestTimerTest" time="0.117"/>
+  <testcase name="aRestFromTheProgramChangesOnlyInThisWorkout" classname="com.thelab.workouts.timer.RestTimerTest" time="0.661"/>
+  <testcase name="theHiddenVersionNamesNoExercise" classname="com.thelab.workouts.timer.RestTimerTest" time="0.056"/>
+  <testcase name="aRestFitsTheKindOfSet" classname="com.thelab.workouts.timer.RestTimerTest" time="0.05"/>
+  <testcase name="dark" classname="com.thelab.workouts.timer.RestTimerTest" time="0.132"/>
+  <testcase name="light" classname="com.thelab.workouts.timer.RestTimerTest" time="0.118"/>
+  <testcase name="aSupersetRestsOnlyAfterEachRound" classname="com.thelab.workouts.timer.RestTimerTest" time="0.069"/>
+  <testcase name="theCountdownInTheWorkoutFollowsEveryTap" classname="com.thelab.workouts.timer.RestTimerTest" time="1.258"/>
+  <testcase name="endingTheWorkoutOrHidingTheTimerStopsIt" classname="com.thelab.workouts.timer.RestTimerTest" time="0.085"/>
+  <testcase name="countsDownAndSoundsOnceWhenTheRestIsOver" classname="com.thelab.workouts.timer.RestTimerTest" time="0.065"/>
+  <testcase name="nothingToTimeBeforeTheFirstSetAndAfterTheLast" classname="com.thelab.workouts.timer.RestTimerTest" time="0.058"/>
   <testcase name="theProgramThenTheExerciseThenTheAppDecidesHowLong" classname="com.thelab.workouts.timer.RestTimerTest" time="0.049"/>
   <system-out><![CDATA[Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
 ]]></system-out>
