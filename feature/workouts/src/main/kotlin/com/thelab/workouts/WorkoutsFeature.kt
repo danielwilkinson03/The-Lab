@@ -8,7 +8,11 @@ import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
 import com.thelab.core.data.LIGHTER_WEEKS
 import com.thelab.core.ui.LabScreen
+import com.thelab.workouts.adjust.ADJUST_SETS
+import com.thelab.workouts.adjust.AdjustSetsCard
 import com.thelab.workouts.adjust.SETS_LEFT
+import com.thelab.workouts.adjust.adjustScreens
+import com.thelab.workouts.adjust.rememberSetNews
 import com.thelab.workouts.advice.ADVICE_PART
 import com.thelab.workouts.advice.adviceScreens
 import com.thelab.workouts.easier.NOT_FEELING_IT_PART
@@ -57,7 +61,7 @@ object WorkoutsFeature : LabFeature {
     override val parts = listOf(REST_TIMER_PART, REPS_IN_RESERVE, PLATES_PART, TAKEN_PART, ESTIMATED_MAX_PART, GOALS_PART, WEEKLY_SETS_PART, SET_GOALS_PART, ADVICE_PART, SHORT_ON_TIME_PART, NOT_FEELING_IT_PART)
     override val shortcuts = listOf(AppShortcut("workouts.start", "Start workout", R.drawable.ic_workouts, START_LINK))
 
-    override val automations = listOf(MISSED_WORKOUTS, SETS_LEFT, LIGHTER_WEEKS, GYM_SWAPS, REST_TIMES)
+    override val automations = listOf(MISSED_WORKOUTS, SETS_LEFT, LIGHTER_WEEKS, ADJUST_SETS, GYM_SWAPS, REST_TIMES)
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
         entry<WorkoutsHome> { WorkoutsHomeScreen(navigator) }
@@ -67,6 +71,7 @@ object WorkoutsFeature : LabFeature {
         historyScreens(navigator)
         goalScreens(navigator)
         setGoalScreens(navigator)
+        adjustScreens(navigator)
         gymScreens(navigator)
         adviceScreens(navigator)
         lighterScreens(navigator)
@@ -92,14 +97,16 @@ object WorkoutsFeature : LabFeature {
 internal fun WorkoutsHomeScreen(navigator: Navigator) {
     val missed = rememberMissedNews()
     val lighter = rememberLighterNews()
+    val sets = rememberSetNews()
     LabScreen(title = WorkoutsFeature.label) {
         // The cards below wait for this one, so that it can't push them away from under a tap.
         if (missed.value == null && !missed.unreadable) return@LabScreen
         missed.value?.let { MissedCard(it) }
         SessionCard(navigator)
-        // The cards below wait for this one, so that it can't push them away from under a tap.
-        if (lighter.value == null && !lighter.unreadable) return@LabScreen
+        // The cards below wait for these, so that they can't push them away from under a tap.
+        if (lighter.value == null && !lighter.unreadable || sets.value == null && !sets.unreadable) return@LabScreen
         lighter.value?.let { LighterWeekCard(it, navigator) }
+        sets.value?.let { AdjustSetsCard(it, navigator) }
         ProgramCard(navigator)
         HistoryCard(navigator)
         GymCard(navigator)

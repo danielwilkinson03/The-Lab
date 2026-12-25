@@ -11,6 +11,7 @@ import com.thelab.core.data.PlannedWorkout
 import com.thelab.core.data.Program
 import com.thelab.core.data.Reader
 import com.thelab.core.data.Record
+import com.thelab.core.data.SetGoals
 import com.thelab.core.data.SetType
 import com.thelab.core.data.TimeOff
 import com.thelab.core.data.WORKOUT
@@ -26,10 +27,14 @@ import com.thelab.core.data.newId
 import com.thelab.core.data.plannedOn
 import com.thelab.core.data.preferences
 import com.thelab.core.data.routinesFor
+import com.thelab.core.data.setGoals
 import com.thelab.core.data.timeOff
 import com.thelab.core.data.wasStarted
 import com.thelab.core.data.weekStart
 import com.thelab.core.data.workoutInProgress
+import com.thelab.workouts.setgoals.extraSetsAt
+import com.thelab.workouts.setgoals.withMoreSets
+import com.thelab.workouts.setgoals.workingSets
 import com.thelab.workouts.timebox.LARGE
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -58,11 +63,19 @@ private const val MOST_SETS_ADDED = 3
 /** Training this many days in a row is fine, also when the program itself never does. */
 private const val DAYS_IN_A_ROW = 3
 
-/** A workout of the program and the day it is on now. [planned] is there when it was moved or replaced before. */
+/**
+ * A workout of the program and the day it is on now.
+ *
+ * @property planned is there when it was moved or replaced before.
+ * @property extraSets what the app adds or takes away once it starts, by the id in the program. It is counted here, but
+ *     never saved with a workout that moves, because it would be added twice.
+ */
 internal data class Due(
     val day: LocalDate, val programId: String, val routineId: String, val name: String, val note: String?,
-    val exercises: List<PlannedExercise>, val planned: Record<PlannedWorkout>?,
-)
+    val exercises: List<PlannedExercise>, val planned: Record<PlannedWorkout>?, val extraSets: Map<String, Int> = emptyMap(),
+) {
+    val asStarted get() = exercises.withMoreSets(extraSets)
+}
 
 /** Sets of one exercise from a missed workout. */
 internal data class Extra(val from: Due, val exercise: PlannedExercise, val sets: Int)
@@ -102,7 +115,9 @@ internal fun Reader.rearranged(today: LocalDate, declinedOn: LocalDate? = null):
     val trained = between(WORKOUT, first.minusDays(7), today).map { it.data }.filter { it.doneSets.isNotEmpty() }
     val thisWeek = trained.filter { it.day >= first }
     val oneTime = between(PLANNED_WORKOUT, first, last)
+    val goals = setGoals(today)
     val open = first.daysThrough(last).flatMap { dueOn(it, program, oneTime, startsOn, off) }.withoutDone(thisWeek)
+        .withExtraSets(program, goals, thisWeek)
     val missed = open.filter { it.day < today && (answeredOn == null || it.day >= answeredOn) }
     if (missed.isEmpty()) return null
 
@@ -111,13 +126,14 @@ internal fun Reader.rearranged(today: LocalDate, declinedOn: LocalDate? = null):
     val week = Week(today, last, program, startsOn, off, trained, open.filter { it.day >= today }, busy)
     val moved = week.move(missed)
     val left = missed - moved.map { it.due }.toSet()
-    val target = followed.flatMap { program.plannedOn(it, startsOn, off) }.flatMap { it.exercises }.setsByMuscle()
+    val target = followed.flatMap { program.plannedOn(it, startsOn, off) }.groupBy { it.id }.values
+        .flatMap { same -> same.flatMapIndexed { place, routine -> routine.exercises.withMoreSets(program.extraSetsAt(place, routine, goals)) } }.setsByMuscle()
     val done = thisWeek.flatMap { it.doneSets }.filter { (_, set) -> set.type == SetType.WORKING }.groupingBy { (exercise, _) -> exercise.exercise.mainMuscle }.eachCount()
     val placed = moved.withExtras(left, target, done, trained)
 
     val changed = placed.filter { it.day != it.due.day || it.extras.isNotEmpty() }
     if (changed.isEmpty()) return null
-    val gets = placed.flatMap { it.due.exercises }.setsByMuscle()
+    val gets = placed.flatMap { it.due.asStarted }.setsByMuscle()
     val extra = placed.flatMap { it.extras }.groupBy { it.exercise.exercise.mainMuscle }.mapValues { (_, extras) -> extras.sumOf { it.sets } }
     val muscles = missed.flatMap { it.exercises }.setsByMuscle().keys.mapNotNull { muscle ->
         val planned = target[muscle] ?: return@mapNotNull null
@@ -148,10 +164,19 @@ private fun List<Due>.withoutDone(workouts: List<Workout>): List<Due> {
         .unless { due, workout -> workout.day == due.day }
 }
 
-private val PlannedExercise.workingSets get() = sets.count { it.type == SetType.WORKING }
-
 private fun List<PlannedExercise>.setsByMuscle(): Map<Muscle, Int> =
     groupBy { it.exercise.mainMuscle }.mapValues { (_, exercises) -> exercises.sumOf { it.workingSets } }.filterValues { it > 0 }
+
+/** Like [Program.extraSetsAt] for each of them, after those [done] this week. */
+private fun List<Due>.withExtraSets(program: Program, goals: SetGoals?, done: List<Workout>): List<Due> {
+    val places = done.filter { it.programId == program.programId }.groupingBy { it.routineId }.eachCount().toMutableMap()
+    return map { due ->
+        val routine = program.routines.firstOrNull { it.id == due.routineId } ?: return@map due
+        val place = places[due.routineId] ?: 0
+        places[due.routineId] = place + 1
+        due.copy(extraSets = program.extraSetsAt(place, routine, goals))
+    }
+}
 
 /** The muscles that need a day of rest before they are trained again. */
 private fun List<PlannedExercise>.largeMuscles() = setsByMuscle().keys.filter { it in LARGE }.toSet()
@@ -233,7 +258,7 @@ private class Week(
 private fun List<Placed>.withExtras(left: List<Due>, target: Map<Muscle, Int>, done: Map<Muscle, Int>, trained: List<Workout>): List<Placed> {
     val placed = toMutableList()
     val has = done.toMutableMap()
-    for ((muscle, sets) in flatMap { it.due.exercises }.setsByMuscle()) has.merge(muscle, sets, Int::plus)
+    for ((muscle, sets) in flatMap { it.due.asStarted }.setsByMuscle()) has.merge(muscle, sets, Int::plus)
     fun Placed.muscles() = (due.exercises + extras.map { it.exercise }).map { it.exercise.mainMuscle }
     fun trains(day: LocalDate, muscle: Muscle) = placed.any { it.day == day && muscle in it.muscles() } ||
         trained.any { workout -> workout.day == day && workout.doneSets.any { (exercise, _) -> exercise.exercise.mainMuscle == muscle } }

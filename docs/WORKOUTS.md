@@ -23,6 +23,7 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 | L7 History and records (built) | `history` | Past workouts, records, weekly sets, and `ExerciseHistory` on an exercise's page |
 | Strength goals (built) | `goals` | The goal of an exercise, its card and the Strength goals page |
 | Lighter weeks (built) | `lighter` | Every change to `LIGHTER_WEEK`, and the suggestion to take one |
+| Weekly sets that adjust (built) | `adjust` | Which muscles get a set more or fewer each week, and `extraSets` in `SET_GOALS` |
 | Weekly set goals (built) | `setgoals` | Every change to `SET_GOALS`, and the program editor's card that compares with them |
 
 Where pieces meet:
@@ -44,7 +45,7 @@ Where pieces meet:
 - **Show a finished workout** with the `PastWorkout` key. `newRecords` says which of its sets are records, for a workout that is still going on too.
 - Screens that more than one piece opens have their key in `WorkoutScreens.kt`.
 
-Version 4 of the saved data already has nearly every kind and field these pieces should need. Version 6 added `one_end` (L6), and version 7 the owner's rule for the next weight, `progression` (L5), version 14 the strength `goal`, version 15 `LIGHTER_WEEK`, version 16 what a gym doesn't have, and version 17 `easier` on a workout. Whoever needs another follows the steps in `docs/SAVED_DATA.md`.
+Version 4 of the saved data already has nearly every kind and field these pieces should need. Version 6 added `one_end` (L6), and version 7 the owner's rule for the next weight, `progression` (L5), version 14 the strength `goal`, version 15 `LIGHTER_WEEK`, version 16 what a gym doesn't have, version 17 `easier` on a workout, and version 20 `extra_sets` in `SET_GOALS`. Whoever needs another follows the steps in `docs/SAVED_DATA.md`.
 
 **Before merging a piece that saves something**, log a made-up one in `exercise_steps` of `scripts/phone_check.py`, or in new steps beside it. Every build updates the last release on a simulated phone and compares every saved record, but only of the kinds that script logged. So far those are a note, a rule for the next weight and a strength goal (`EXERCISE_SETTINGS`), a changed exercise (`EXERCISE`), a gym with a machine (`GYM`), a program that is followed (`PROGRAM`, `ACTIVE_PROGRAM`), a goal for weekly sets (`SET_GOALS`), workouts (`WORKOUT`), one of them made easier, and a planned lighter week (`LIGHTER_WEEK`).
 
@@ -188,6 +189,19 @@ In `LiftGoals.kt`. Only the goal and the day it was set are saved. `progress` wo
 - `plannedWeek` counts a program's sets in a week. Fixed days count by their days, and a block by its written weeks. Any other program that is next in line has no week, so each workout counts once, or at the "Workouts a week" the owner set with the goals.
 - Going over a goal is only said, never warned about. A week that isn't over yet says "to go", not "short".
 - Goals stay on the phone. Claude sees them only in what the owner shares with Ask Claude.
+
+## Weekly sets that adjust themselves
+`checkSets` in `adjust/AdjustSets.kt` decides, and `adjustSets` saves it. It is the automation `weekly-sets`, and starts on Ask me first. Only muscles with a goal change, once a week at most.
+
+- **The program never changes.** What the app adds or leaves out is saved as `extraSets` with the goals, for each planned exercise, and `extraSetsAt` puts it in a workout when it starts, also one that was moved after a missed one. Anything new that starts a routine, or counts what a program has in a week, has to do the same. Once the owner changes the exercise or its number of sets in the program, its extra sets no longer count.
+- **Extra sets are per week.** For a routine that comes up more often, the first workouts of the week get them.
+- **It looks at the weeks before this one,** so the answer is the same all week. `liftTrends` says how each lift is going, and `Effort` how hard last week's sets were, from reps in reserve and missed reps.
+- **One set more:** a lift for the muscle goes up, none is stuck, and the sets weren't too hard. At most 3 muscles in one week, first those furthest from their goal. Up to the goal, or to 20 sets once the goal is reached: then the goal goes along.
+- **One set fewer:** a lift is stuck and none goes up, unless the sets were easy. Never below 4 sets a week.
+- **No change:** when last week wasn't done as planned, and for two weeks after a change of that muscle, an undo included.
+- **It stays out of the way** of a program with several weeks that differ, a program followed for less than a whole week, a lighter week or the suggestion to take one, and a workout that is going on.
+- **Which exercise:** first one where the app did the opposite before, then the one with the fewest sets for more, and the stuck one for fewer. Between 2 and 6 sets in a workout, and only where the last two sets are the same, so a top set stays the only one.
+- A goal for a larger area follows the goals for its parts.
 
 ## Short on time
 `shortened` in `timebox/Shorten.kt` makes a workout fit in a number of seconds. It works before the start and on what is left of one that is going on. It saves nothing itself, never touches a set that was done, and never changes a program.
