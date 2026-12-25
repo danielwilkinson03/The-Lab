@@ -131,6 +131,19 @@ class TrainingProposalsTest {
     }
 
     @Test
+    fun aMovedWorkoutThatClaudeReplacesKeepsItsOldDayFree() = runBlocking {
+        val trip = read { get(PLANNED_WORKOUT, "made-up-once-trip") }!!
+        val moved = trip.data.copy(movedFrom = today, note = "Made-up note")
+        store.edit { change(PLANNED_WORKOUT, trip.id, moved) }
+        val rev = read { get(PLANNED_WORKOUT, trip.id) }!!.rev
+        receive(changed("workout", "once-0001", "\"planned_workout_id\":null" to "\"planned_workout_id\":\"${trip.id}\"", "\"base_rev\":null" to "\"base_rev\":$rev"))
+        assertTrue(approve("once-0001"))
+        val now = read { get(PLANNED_WORKOUT, trip.id) }!!.data
+        assertEquals(today to "Made-up note", now.movedFrom to now.note)
+        assertEquals(2, now.exercises.size)
+    }
+
+    @Test
     fun aWorkoutWhoseRoutineIsGoneIsStillAWorkout() {
         receive(changed("workout", "once-0001", "\"made-up-lower\"" to "\"made-up-gone\""))
         val change = change("once-0001") as ProposedChange.PlanWorkout

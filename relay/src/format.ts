@@ -163,7 +163,15 @@ const data = {
   }),
   active_program: z.strictObject({ effective_from: day, program_id: id.nullable() }),
   lighter_week: z.strictObject({ day, last_day: day }),
-  planned_workout: z.strictObject({ day, name: z.string(), program_id: id.nullable(), routine_id: id.nullable(), exercises: z.array(plannedExercise) }),
+  planned_workout: z.strictObject({
+    day,
+    name: z.string(),
+    program_id: id.nullable(),
+    routine_id: id.nullable(),
+    exercises: z.array(plannedExercise),
+    /** Older apps leave this out, and planned_id below too. */
+    moved_from: day.nullable().default(null),
+  }),
   workout: z.strictObject({
     day,
     at: time,
@@ -197,6 +205,7 @@ const data = {
         ),
       }),
     ),
+    planned_id: id.nullable().default(null),
   }),
 };
 export type Kind = keyof typeof data;

@@ -250,7 +250,8 @@ class SameAnswersAsClaudeTest {
     }
 
     private fun JsonElement.withoutNotes(): JsonElement = when (this) {
-        is JsonObject -> JsonObject((this - "note").mapValues { it.value.withoutNotes() })
+        // An exercise of a planned workout also knows which one of the program it is a copy of. Only the app needs that.
+        is JsonObject -> JsonObject((this - "note" - (if ("progression" in this) setOf("plan_id") else emptySet())).mapValues { it.value.withoutNotes() })
         is JsonArray -> JsonArray(map { it.withoutNotes() })
         else -> this
     }
