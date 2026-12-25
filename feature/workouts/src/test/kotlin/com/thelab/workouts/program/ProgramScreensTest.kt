@@ -360,6 +360,25 @@ class ProgramScreensTest {
         assertEquals("Mine", saved().single().name)
     }
 
+    /** A button that keeps an old copy of the form would save a program without the latest changes. */
+    @Test
+    fun saveAlwaysTakesTheLastChange() {
+        log(example())
+        show(EditProgram("example-program"))
+        waitFor("Change program")
+        rename("First")
+        rename("Second")
+        tap("Change the order")
+        compose.onNodeWithContentDescription("Move Lower up").performScrollTo().performClick()
+        rename("Third")
+        tap("Fixed days")
+        tapBottom("Save")
+        compose.waitUntil(10_000) { screens.size == 1 }
+        val program = saved().single()
+        assertEquals("Third" to Program.Order.WEEKDAYS, program.name to program.order)
+        assertEquals(listOf("Lower", "Upper"), program.routines.map { it.name })
+    }
+
     @Test
     fun aNameIsNeeded() {
         log(example())
