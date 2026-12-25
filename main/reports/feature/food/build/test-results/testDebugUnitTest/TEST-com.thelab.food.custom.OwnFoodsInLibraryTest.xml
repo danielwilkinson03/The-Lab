@@ -1,15 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.custom.OwnFoodsInLibraryTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-25T17:40:15.483Z" hostname="runnervmdxvd2" time="5.569">
+<testsuite name="com.thelab.food.custom.OwnFoodsInLibraryTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-25T20:17:17.831Z" hostname="runnervmdxvd2" time="3.371">
   <properties/>
-  <testcase name="aCorrectedFoodReplacesThePackagedOneEverywhere" classname="com.thelab.food.custom.OwnFoodsInLibraryTest" time="1.211"/>
-  <testcase name="foodsCanStillBeSearchedWhenOneOfMineIsUnreadable" classname="com.thelab.food.custom.OwnFoodsInLibraryTest" time="1.411"/>
-  <testcase name="aShortBarcodeIsFoundToo" classname="com.thelab.food.custom.OwnFoodsInLibraryTest" time="1.429"/>
-  <testcase name="aRecipeCanBeSearchedAndFoundAgain" classname="com.thelab.food.custom.OwnFoodsInLibraryTest" time="1.503"/>
+  <testcase name="aCorrectedFoodReplacesThePackagedOneEverywhere" classname="com.thelab.food.custom.OwnFoodsInLibraryTest" time="0.854"/>
+  <testcase name="foodsCanStillBeSearchedWhenOneOfMineIsUnreadable" classname="com.thelab.food.custom.OwnFoodsInLibraryTest" time="0.883"/>
+  <testcase name="aShortBarcodeIsFoundToo" classname="com.thelab.food.custom.OwnFoodsInLibraryTest" time="0.615"/>
+  <testcase name="aRecipeCanBeSearchedAndFoundAgain" classname="com.thelab.food.custom.OwnFoodsInLibraryTest" time="1.014"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 ]]></system-err>

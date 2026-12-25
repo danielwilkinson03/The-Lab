@@ -49,6 +49,9 @@
    Identifier: androidx.compose.runtime
    Feedback: https://issuetracker.google.com/issues/new?component=612128
 
+/home/runner/work/The-Lab/The-Lab/feature/workouts/src/main/kotlin/com/thelab/workouts/adjust/Adjustments.kt:51: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        saved.edit().putString("latest", FORMAT.encodeToString(Adjusted.serializer(), new)).apply()
+        ~~~~~~~~~~~~
 /home/runner/work/The-Lab/The-Lab/feature/workouts/src/main/kotlin/com/thelab/workouts/easier/Befores.kt:23: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
         saved.edit().putString("before", Json.encodeToString(Before.serializer(), before)).apply()
         ~~~~~~~~~~~~
@@ -58,6 +61,9 @@
 /home/runner/work/The-Lab/The-Lab/feature/workouts/src/main/kotlin/com/thelab/workouts/lighter/LighterWeek.kt:93: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
     fun say(today: LocalDate) = saved.edit().putLong(QUIET_UNTIL, today.plusDays(QUIET_DAYS).toEpochDay()).apply()
                                 ~~~~~~~~~~~~
+/home/runner/work/The-Lab/The-Lab/feature/workouts/src/main/kotlin/com/thelab/workouts/missed/MissedCard.kt:68: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        saved.edit().putLong("declined_on", today.toEpochDay()).apply()
+        ~~~~~~~~~~~~
 /home/runner/work/The-Lab/The-Lab/feature/workouts/src/main/kotlin/com/thelab/workouts/timer/RestTimer.kt:72: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
         saved.edit().putString("rest", change.restId).putLong("ends_at", change.endsAt?.toEpochMilli() ?: 0).apply()
         ~~~~~~~~~~~~
@@ -133,4 +139,4 @@
    </lint>
    ```
 
-0 errors, 14 warnings, 2 hints
+0 errors, 16 warnings, 2 hints
