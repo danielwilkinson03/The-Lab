@@ -13,6 +13,7 @@ import hashlib
 import json
 import pathlib
 import re
+import sqlite3
 import sys
 import tempfile
 import time
@@ -210,14 +211,35 @@ def copies():
     return sorted((name for name in names if name.startswith("copy-")), key=lambda name: int(name.split("-")[1]))
 
 
+def all_backed_up():
+    """Asks the app's own database, the way AutoBackup does, whether anything was logged after the newest automatic backup."""
+    with tempfile.TemporaryDirectory() as folder:
+        for name in adb("shell", f"ls {DATA}/databases").split():
+            if name.startswith("the-lab.db"):
+                adb("pull", f"{DATA}/databases/{name}", f"{folder}/{name}", check=False)
+        connection = sqlite3.connect(f"{folder}/the-lab.db")
+        try:
+            newest = connection.execute("SELECT CAST(value AS INTEGER) FROM state WHERE name = 'auto_backup_rev'").fetchone()
+            # The list of automatic changes doesn't make the app save a backup either.
+            left_out = ", ".join(f"'{kind}'" for kind in (*ESTIMATES, "automatic_change"))
+            changed = connection.execute(f"SELECT COUNT(*) FROM records WHERE rev > ? AND kind NOT IN ({left_out})", newest or (0,))
+            return changed.fetchone() == (0,)
+        except sqlite3.DatabaseError:
+            return False  # Copied in the middle of a save. The next look gets a whole one.
+        finally:
+            connection.close()
+
+
 def back_up():
-    """Has Android run the automatic backup now, and waits until everything logged so far is in it."""
-    before = copies()
+    """
+    Has Android run the automatic backup now, and waits until everything logged so far is in it. The app may have saved a
+    copy by itself moments ago, because it does when the last one is a day old. Then there is nothing left to save.
+    """
     adb("shell", "cmd", "jobscheduler", "run", "-f", PACKAGE, "4201")
     deadline = time.time() + 60
-    while copies() == before:
+    while not all_backed_up():
         if time.time() > deadline:
-            raise SystemExit(f"FAILED: the automatic backup didn't run. On the phone: {before}")
+            raise SystemExit(f"FAILED: the automatic backup didn't run. On the phone: {copies()}")
         time.sleep(0.5)
 
 

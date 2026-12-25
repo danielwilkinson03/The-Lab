@@ -12,6 +12,7 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 | L1 Exercise library (built) | `library` | Finding, making and changing exercises, and their notes |
 | L2 Workout screen (built) | `session` | Every change to a `WORKOUT`, and the Workouts card on Today |
 | L3 Lock screen timer (built) | `timer` | The notification, the countdown in the workout screen, and how long to rest |
+| Rest times that learn (built) | `timer` | A longer or shorter rest, based on how the last workouts went |
 | L4 Programs (built) | `program` | Every change to `PROGRAM` and `ACTIVE_PROGRAM`, except a switch planned with a bulk or cut |
 | L5 Next-weight advice (built) | `advice` | Suggested weight and reps, with the reason |
 | L6 Plates and warm-ups (built) | `gym` | Every change to a `GYM`, plates per side, warm-up sets |
@@ -180,6 +181,17 @@ In `LiftGoals.kt`. Only the goal and the day it was set are saved. `progress` wo
 - No rest before a drop set or between the exercises of a superset round, 15 seconds before a rest-pause set, and at most a minute after a warm-up.
 - "+30 s" and "Skip" count for one rest, so they are kept in the app's settings and not in the history.
 - Never rename the two notification channels: that would undo the sound the owner chose.
+
+## Rest times that learn
+`timer/RestTimes.kt`. After a workout, the finish page offers a longer or shorter rest for an exercise, one step in the lengths the owner can pick. With Do it, the switches start on. It changes `rest_s` in `EXERCISE_SETTINGS`, and needs no saved field of its own.
+
+- **What it goes by:** the most sets in a row with the same weight and plan, and the time that really passed between them: `done_at` to `done_at`, less the time a set takes. So a rest that was skipped or stretched counts for what it was.
+- **Longer:** in 2 workouts in a row, each rest cost at least 15% of the first set's reps, although the whole rest was taken. Reps in reserve that went up explain a drop, and so does a set that got all its reps.
+- **Shorter:** in 3 workouts in a row no rep was lost, either with 2 or more left in the last set, or with every set started well before the rest was over. Never under 1 minute, or 2 minutes for sets of 5 reps or fewer, and never back to a length that was too short in the last 8 workouts.
+- **Left out:** easier days, lighter weeks, supersets, sets around a drop set, sets written down afterwards, and imported ones, whose times aren't real.
+- **What the owner set stays** until there are enough new workouts: only those saved after the exercise's settings count.
+- **A rest the program sets** never changes without a yes, also with Do it. After a yes the program gets a new version.
+- What was left off isn't offered again for 4 weeks, and what was undone is never offered again.
 
 ## Claude
 While the owner has Workouts switched on under Claude connection, everything here is copied to the relay except the notes. `docs/SYNC_FORMAT.md` lists the fields.
