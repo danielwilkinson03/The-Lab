@@ -30,6 +30,7 @@ import com.thelab.core.data.preferences
 import com.thelab.core.data.programs
 import com.thelab.core.data.routinesFor
 import com.thelab.core.data.weekOn
+import com.thelab.core.data.workoutInProgress
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
@@ -38,10 +39,13 @@ import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
+import com.thelab.workouts.DoWorkout
 import com.thelab.workouts.ExerciseInfo
 import com.thelab.workouts.ProgramInfo
 import com.thelab.workouts.Programs
 import com.thelab.workouts.library.ExerciseLibrary
+import com.thelab.workouts.session.ProblemLine
+import com.thelab.workouts.session.rememberWorkoutLog
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
@@ -149,7 +153,10 @@ private fun ProgramLink(program: Program, active: Boolean, navigator: Navigator)
     }
 }
 
-/** [week] is which week of a cycle it is now, and [noMax] the exercises with percentages of a max that isn't known. */
+/**
+ * [week] is which week of a cycle it is now, and [noMax] the exercises with percentages of a max that isn't known.
+ * [canStart] is false while a workout is going on.
+ */
 private data class Info(
     val program: Program?,
     val active: Boolean,
@@ -157,6 +164,7 @@ private data class Info(
     val week: Int,
     val noMax: List<Pair<String, Exercise>>,
     val unit: WeightUnit,
+    val canStart: Boolean,
 )
 
 private fun Reader.info(library: ExerciseLibrary, programId: String, today: LocalDate): Info {
@@ -170,6 +178,7 @@ private fun Reader.info(library: ExerciseLibrary, programId: String, today: Loca
         week = program?.weekOn(today, preferences().weekStartsOn) ?: 1,
         noMax = byPercent.map { it.exerciseId to it.exercise }.distinctBy { it.first }.filter { (id, _) -> get(EXERCISE_SETTINGS, id)?.data?.maxG == null },
         unit = preferences().weightUnit,
+        canStart = active && workoutInProgress() == null,
     )
 }
 
@@ -179,6 +188,7 @@ private fun ProgramInfoScreen(key: ProgramInfo, navigator: Navigator) {
     val today = rememberToday()
     val saved = rememberSaved(key, today) { info(library, key.programId, today) }
     val saver = rememberSaver()
+    val log = rememberWorkoutLog()
     val info = saved.value
     val program = info?.program
     LabScreen(
@@ -186,6 +196,7 @@ private fun ProgramInfoScreen(key: ProgramInfo, navigator: Navigator) {
         onBack = navigator::back,
         bottom = {
             Problem(saver.problem)
+            ProblemLine()
             if (program == null) return@LabScreen
             when {
                 program.archived -> LabButton("Bring it back", onClick = { saver.save { saveProgram(program.copy(archived = false), today) } })
@@ -203,7 +214,10 @@ private fun ProgramInfoScreen(key: ProgramInfo, navigator: Navigator) {
                 LabHint("The percentages below can't become weights until it has one.")
             }
         }
-        for (routine in program.routines) RoutineCard(routine, program, routine.id in info.nextIds, info.unit)
+        for (routine in program.routines) {
+            val start = { log.start(program.programId, routine) { id -> navigator.open(DoWorkout(id)) } }
+            RoutineCard(routine, program, routine.id in info.nextIds, info.unit, start.takeIf { info.canStart })
+        }
         if (!info.active && !program.archived) LabSecondaryButton("Change it", onClick = { navigator.open(EditProgram(program.programId)) })
         LabSecondaryButton("Make a copy", onClick = { navigator.open(EditProgram(program.programId, asCopy = true)) })
         LabSecondaryButton("All programs", onClick = { navigator.openFresh(Programs) })
@@ -226,7 +240,7 @@ private fun aboutText(program: Program, info: Info): String {
 }
 
 @Composable
-private fun RoutineCard(routine: Routine, program: Program, next: Boolean, unit: WeightUnit) {
+private fun RoutineCard(routine: Routine, program: Program, next: Boolean, unit: WeightUnit, onStart: (() -> Unit)?) {
     LabCard(title = routine.name) {
         if (next) Text(if (program.order == Program.Order.NEXT_IN_LINE) "Next" else "Today", color = MaterialTheme.colorScheme.primary)
         if (program.order == Program.Order.WEEKDAYS) LabHint(routine.whenText())
@@ -236,5 +250,6 @@ private fun RoutineCard(routine: Routine, program: Program, next: Boolean, unit:
             Text(exercise.exercise.name, style = MaterialTheme.typography.bodyLarge)
             LabHint(listOfNotNull(exercise.setsText(unit), exercise.restS?.let { "Rest ${timeText(it)}" }, routine.supersetText(exercise), exercise.note).joinToString("\n"))
         }
+        if (onStart != null) LabSecondaryButton("Start ${routine.name}", onClick = onStart)
     }
 }

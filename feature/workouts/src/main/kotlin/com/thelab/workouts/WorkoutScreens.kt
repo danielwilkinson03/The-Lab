@@ -27,6 +27,23 @@ data class ExerciseInfo(val exerciseId: String) : NavKey
 @Serializable
 data class EditExercise(val exerciseId: String? = null, val name: String = "") : NavKey
 
+/** The owner's gyms, to change or add one. */
+@Serializable
+data object Gyms : NavKey
+
+/**
+ * Works out plates and warm-ups for any weight. It only shows them, and changes nothing.
+ *
+ * @property gymId the usual gym when left out.
+ * @property exerciseId a bar can be chosen instead when left out.
+ */
+@Serializable
+data class Plates(val gymId: String? = null, val exerciseId: String? = null, val weightG: Long? = null) : NavKey
+
+/** Does the workout with [workoutId], or corrects it once it is finished. */
+@Serializable
+data class DoWorkout(val workoutId: String) : NavKey
+
 /** Every program, to switch between them or start a new one. */
 @Serializable
 data object Programs : NavKey

@@ -12,6 +12,7 @@ import com.thelab.core.data.Reader
 import com.thelab.core.data.Routine
 import com.thelab.core.data.SetType
 import com.thelab.core.data.Tracking
+import com.thelab.core.data.goesOn
 import com.thelab.core.data.newId
 import com.thelab.core.data.programs
 import com.thelab.workouts.library.ExerciseLibrary
@@ -202,8 +203,6 @@ internal data class SetBlock(val count: Int, val sets: List<PlannedSet>, val pla
     val size get() = count * sets.size
     val all get() = List(count) { sets }.flatten()
 }
-
-internal val SetType.goesOn get() = this == SetType.DROP || this == SetType.REST_PAUSE
 
 internal fun List<PlannedSet>.blocks(): List<SetBlock> {
     val whole = mutableListOf<MutableList<PlannedSet>>()
