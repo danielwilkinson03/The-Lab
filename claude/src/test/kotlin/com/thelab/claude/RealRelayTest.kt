@@ -9,6 +9,7 @@ import com.thelab.core.data.Muscle
 import com.thelab.core.data.PlannedExercise
 import com.thelab.core.data.PlannedSet
 import com.thelab.core.data.Program
+import com.thelab.core.data.RECIPE
 import com.thelab.core.data.Routine
 import com.thelab.core.data.SetType
 import com.thelab.core.data.Tracking
@@ -17,8 +18,12 @@ import com.thelab.core.data.activeProgram
 import com.thelab.core.data.approve
 import com.thelab.core.data.follow
 import com.thelab.core.data.habit
+import com.thelab.core.data.openBackup
+import com.thelab.core.data.replaceUnreadable
+import com.thelab.core.data.saveBackup
 import com.thelab.core.data.saveProgram
 import com.thelab.core.data.setHabitDone
+import com.thelab.core.data.total
 import com.thelab.core.data.waitingProposals
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
@@ -42,6 +47,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.net.URI
 import java.net.HttpURLConnection
@@ -159,6 +165,26 @@ class RealRelayTest {
         sent.clear()
         assertTrue(sync.run())
         assertFalse("nothing changed, so no records are sent", "POST records" in sent)
+        assertSameAsPhone()
+    }
+
+    /** The relay's copy then has records that the phone doesn't, under change numbers that the phone uses again. */
+    @Test
+    fun afterDamagedDataWasReplacedTheCopyIsMadeAgain() = runBlocking {
+        val file = ByteArrayOutputStream()
+        store.saveBackup(clock, { file }, { file.toByteArray().inputStream() })
+        repeat(3) { store.logWeight(80_000L + it) }
+        connect()
+        assertTrue(sync.run())
+        RuntimeEnvironment.getApplication().getDatabasePath("the-lab.db").writeBytes(ByteArray(8192) { 7 })
+        store.replaceUnreadable(openBackup { file.toByteArray().inputStream() })
+        repeat(5) { store.logWeight(70_000L + it) }
+        sync.startOver()
+        assertTrue(sync.run())
+        assertSameAsPhone()
+        assertFalse(now().startOver)
+        store.logWeight(75_000)
+        assertTrue(sync.run())
         assertSameAsPhone()
     }
 
@@ -535,6 +561,32 @@ class RealRelayTest {
         assertEquals("approved", lastProposal().text("status"))
         assertTrue(sync.run())
         assertEquals("only once", before.size + 1, store.read { all(FOOD_ENTRY) }.size)
+    }
+
+    @Test
+    fun aRecipeClaudeSuggestsIsAddedOnceAndStaysOnThePhone() = runBlocking {
+        clock = OffsetDateTime.now()
+        connect()
+        sync.run()
+        val (before, logged) = store.read { all(RECIPE) to all(FOOD_ENTRY) }
+        val input = """{"change":{"type":"recipe","name":"Made-up curry","servings":3,"ingredients":[
+            {"name":"Chicken","amount":1.5,"unit":"1 lb","weight_g":680.4,"energy_kcal":816,"protein_g":153,"carbs_g":0,"fat_g":18,"fiber_g":0},
+            {"name":"Coconut milk","amount":1,"unit":"can","weight_g":null,"energy_kcal":720,"protein_g":7,"carbs_g":11,"fat_g":72,"fiber_g":null}]},
+            "reason":"Made-up reason"}""".replace("\n", "")
+        val proposed = claude("propose_change", input).getValue("proposal").jsonObject.getValue("change").jsonObject
+        assertTrue(sync.run())
+        assertEquals("nothing changes by itself", before, store.read { all(RECIPE) })
+        assertTrue(store.approve(store.read { waitingProposals(clock) }.single().id, clock))
+        val added = (store.read { all(RECIPE) } - before.toSet()).single().data
+        assertEquals("1 can", added.ingredients[1].unit)
+        assertEquals(1_536_000L, added.total.energyCal)
+        assertEquals("Claude sees the same serving", "512", proposed.getValue("one_serving").jsonObject.text("energy_kcal"))
+        assertTrue(sync.run())
+        assertSameAsPhone()
+        assertEquals("approved", lastProposal().text("status"))
+        assertTrue(sync.run())
+        assertEquals("only once", before.size + 1, store.read { all(RECIPE) }.size)
+        assertEquals("nothing was logged as eaten", logged, store.read { all(FOOD_ENTRY) })
     }
 
     @Test

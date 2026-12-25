@@ -75,6 +75,27 @@ fun usualMeals(history: List<FoodEntry>, today: LocalDate, time: LocalTime, limi
     }
 }
 
+/**
+ * The meals of an ordinary day in the order they are eaten, for planning one ahead. At most one for each time of day,
+ * and none that is rare next to the others: a dinner that is always different is left open.
+ */
+fun usualDay(history: List<FoodEntry>, today: LocalDate): List<Meal> {
+    val meals = mealsIn(history.filter { it.isNamed && it.day <= today })
+    val ranked = meals
+        .mapNotNull { meal ->
+            val time = meal.entries.first().at.toLocalTime()
+            val similar = meals.filter { it.entries.first().isAround(time) && meal.alike(it) >= ALIKE }
+            if (similar.size < 2) null else meal to similar.sumOf { meal.alike(it) * it.day.weight(today) }
+        }
+        .sortedWith(compareByDescending<Pair<Meal, Double>> { it.second }.thenByDescending { it.first.entries.first().at })
+    val chosen = buildList<Meal> {
+        for ((meal, score) in ranked) {
+            if (score >= ranked.first().second * RARE && none { it.entries.first().isAround(meal.entries.first().at.toLocalTime()) }) add(meal)
+        }
+    }
+    return chosen.sortedBy { meal -> meal.entries.first().at.toLocalDateTime().minusDays(meal.day.toEpochDay()) }
+}
+
 fun FoodEntry.isAround(time: LocalTime): Boolean {
     val apart = abs(ChronoUnit.MINUTES.between(at.toLocalTime(), time))
     return minOf(apart, 24 * 60 - apart) <= AROUND_MINUTES
@@ -87,3 +108,4 @@ private const val AROUND_MINUTES = 90
 private const val HALF_AS_MUCH_DAYS = 21.0
 private const val OTHER_TIMES = 0.15
 private const val ALIKE = 0.5
+private const val RARE = 0.25

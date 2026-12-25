@@ -24,6 +24,7 @@ import com.thelab.core.data.PROGRAM
 import com.thelab.core.data.PlannedExercise
 import com.thelab.core.data.PlannedSet
 import com.thelab.core.data.Program
+import com.thelab.core.data.RECIPE
 import com.thelab.core.data.Routine
 import com.thelab.core.data.SetType
 import com.thelab.core.data.TARGETS
@@ -171,6 +172,57 @@ class ProposalsScreenTest {
         compose.onNodeWithText("Remove").performClick()
         waitFor("Removed. Nothing was changed.")
         assertEquals(mine, targetsToday())
+    }
+
+    private fun ingredient(name: String, amount: Double, unit: String, grams: Double?, kcal: Int, protein: Int, carbs: Int, fat: Int, brand: String? = null) =
+        """{"name":"$name","brand":${brand?.let { "\"$it\"" }},"source":"claude","amount":$amount,"unit":"$unit","measure":"${if (grams == null) "serving" else "g"}",
+        "unit_size":${if (grams == null) 1.0 else grams / amount},"per":${grams ?: amount},
+        "nutrients":{"energy_cal":${kcal * 1000},"protein_mg":${protein * 1000},"carbs_mg":${carbs * 1000},"fat_mg":${fat * 1000},"fiber_mg":${if (grams == null) null else 2000}}}"""
+
+    private val chili = """{"id":"dish-0001","type":"recipe","base_rev":null,"at":"2031-04-05T09:00:00-05:00",
+        "reason":"From the link you sent. It doesn't say how much oil, so I assumed one tablespoon.",
+        "change":{"name":"Made-up turkey chili","servings":4,"cooked_weight_mg":null,"ingredients":[
+        ${ingredient("Ground turkey, 93% lean, raw", 1.0, "1 lb", 453.6, 680, 85, 0, 36, "Example Farm")},
+        ${ingredient("Olive oil", 1.0, "1 tbsp", 13.5, 119, 0, 0, 13)},
+        ${ingredient("Garlic", 3.0, "1 clove", 10.0, 15, 1, 3, 0)},
+        ${ingredient("Kidney beans", 400.0, "g", 400.0, 508, 35, 91, 2)},
+        ${ingredient("Spice mix", 1.0, "1 packet", null, 90, 3, 15, 2)}]}}"""
+
+    private fun recipes() = runBlocking { store.read { all(RECIPE) } }.map { it.data.name }
+
+    private fun aRecipeIsShownWhole(name: String) {
+        receive(chili)
+        show()
+        waitFor("Made-up turkey chili")
+        compose.onNodeWithText("5 ingredients, makes 4 servings").assertExists()
+        compose.onNodeWithText("353 kcal", substring = true).assertExists()
+        compose.onNodeWithText("3 × 1 clove (10 g) · 15 kcal", substring = true).assertExists()
+        compose.onNodeWithText("Unknown: fiber. Not listed for Spice mix.").assertExists()
+        compose.onNode(isRoot()).saveScreenshot("suggestions-recipe-$name")
+        compose.onNodeWithText("Approve").performScrollTo()
+        compose.onNode(isRoot()).saveScreenshot("suggestions-recipe-$name-more")
+        assertEquals("nothing happens before yes", emptyList<String>(), recipes())
+    }
+
+    @Test
+    fun anApprovedRecipeIsSavedAndNotLogged() {
+        aRecipeIsShownWhole("light")
+        tapFirst("Approve")
+        waitFor("Added to your recipes.")
+        assertEquals(listOf("Made-up turkey chili"), recipes())
+        assertEquals("a recipe isn't something eaten", listOf("Rolled oats"), foods())
+        receive(chili.replace("dish-0001", "dish-0002"))
+        waitFor("You already have a recipe with this name.")
+        tapFirst("Reject")
+        waitFor("Rejected. Nothing was changed.")
+        assertEquals(1, recipes().size)
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun aRecipeFitsWithLargeText() {
+        RuntimeEnvironment.setFontScale(1.5f)
+        aRecipeIsShownWhole("dark-large-text")
     }
 
     @Test

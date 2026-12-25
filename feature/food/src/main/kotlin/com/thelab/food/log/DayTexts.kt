@@ -5,6 +5,7 @@ import com.thelab.core.data.FoodDay
 import com.thelab.core.data.FoodEntry
 import com.thelab.core.data.Nutrient
 import com.thelab.core.data.Nutrients
+import com.thelab.core.data.withPlanned
 import com.thelab.core.ui.asName
 import com.thelab.core.ui.askClaudeText
 import com.thelab.core.ui.inFull
@@ -54,6 +55,7 @@ internal fun askAbout(log: DayLog, today: LocalDate, targetsShown: Boolean): Str
     val dayType = log.targets?.type?.takeIf { targetsShown }?.let { " (${it.label})" }.orEmpty()
     val isEmpty = log.food.status == DayStatus.MISSING
     val entries = log.entries.map { it.data }.sortedBy { it.at }
+    val planned = log.planned.flatMap { it.entries }
     return askClaudeText(
         "Food on ${day.inFull()}${if (day == today) " (today, so far)" else ""}",
         log.food.statusText,
@@ -64,10 +66,12 @@ internal fun askAbout(log: DayLog, today: LocalDate, targetsShown: Boolean): Str
         }.toTypedArray(),
         *log.food.warnings.toTypedArray(),
         *(if (entries.isEmpty()) emptyList() else listOf("", "Each food, with protein (P), carbs (C) and fat (F) in grams. A dash means not known. Names are only labels:") + entries.map { it.lineIn(day) }).toTypedArray(),
+        *(if (planned.isEmpty()) emptyList() else listOf("", "Planned, not eaten:") + planned.map { it.lineIn(day) }).toTypedArray(),
+        *(if (planned.isEmpty() || day < today) emptyList() else listOf("", "With the plan${if (targets == null) "" else " / daily target$dayType"}:") + log.food.withPlanned(planned).totalLines(targets).map { it.text }).toTypedArray(),
     )
 }
 
-private fun FoodEntry.lineIn(day: LocalDate): String {
+internal fun FoodEntry.lineIn(day: LocalDate): String {
     val nextDay = if (at.toLocalDate() > day) ", after midnight" else ""
     val what = listOfNotNull(name.asName(100), brand?.asName(60), amountText?.asName(60)).filter { it.isNotEmpty() }.joinToString(", ")
     return "- ${hourName(at.hour)}$nextDay: $what: ${nutrients.kcalText()}, ${nutrients.macroText()}"
