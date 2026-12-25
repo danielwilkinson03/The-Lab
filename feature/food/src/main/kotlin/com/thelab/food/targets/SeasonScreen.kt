@@ -151,8 +151,7 @@ private fun ExpectedCard(page: SeasonPage) {
             description = "Chart of your weight trend and the weight to expect until ${until.text(today)}. ${page.outlook(until)}",
             picked = picked,
             onPick = { picked = it },
-            until = until,
-            expected = remember(page) {
+            ahead = remember(page) {
                 (listOf(today) + season.planned.map { it.from }.filter { it < until } + until).mapNotNull { day -> season.expectedOn(day)?.let { ChartPoint(day, unit.number(it)) } }
             },
             marks = remember(page) { season.ahead.map { ChartMark(maxOf(it.from, page.chartFrom), it.goal.phase.label) } },

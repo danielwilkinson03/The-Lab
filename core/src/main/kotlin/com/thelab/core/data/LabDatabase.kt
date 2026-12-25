@@ -6,7 +6,7 @@ import android.database.sqlite.SQLiteDatabaseCorruptException
 import android.database.sqlite.SQLiteOpenHelper
 
 /** Goes up whenever saved data changes shape, tables or records. docs/SAVED_DATA.md has the steps. */
-internal const val DATA_VERSION = 13
+internal const val DATA_VERSION = 14
 
 /** The file on the phone. Its name must never change. */
 private const val FILE = "the-lab.db"
@@ -68,7 +68,8 @@ internal class LabDatabase(private val context: Context) : SQLiteOpenHelper(cont
         // 10 added habit counts, and goal to habits. An older one reads as done with one tick.
         // 11 added the choices for what the app does by itself, and the changes it made.
         // 12 added workouts planned for one day. New kinds need no steps.
-        // 13 added goals for weekly sets. New kinds need no steps.
+        // 13 added goals for weekly sets.
+        // 14 added goal to exercise settings. An older one reads as having no goal.
         check(oldVersion in 1..<newVersion) { "No steps to bring saved data from version $oldVersion to $newVersion" }
     }
 

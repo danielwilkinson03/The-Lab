@@ -118,12 +118,24 @@ data class ExerciseSettings(
     val suggest: Boolean = true,
     /** When to add weight, where the program doesn't have a rule of its own. */
     val progression: Progression? = null,
+    /** What the owner wants to lift once. */
+    val goal: LiftGoal? = null,
 ) {
     internal fun check() {
         require(note == null || note.isNotBlank()) { "an empty note is no note" }
         checkSeconds(restS)
         maxG?.let(::checkWeight)
         progression?.check()
+        goal?.check()
+    }
+}
+
+/** @property since the day it was set. Lifting the weight counts from then on, so that a goal can also be to get back to it. */
+@Serializable
+data class LiftGoal(@SerialName("weight_g") val weightG: Long, val since: Day) {
+    internal fun check() {
+        checkWeight(weightG)
+        checkDay(since)
     }
 }
 
