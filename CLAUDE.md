@@ -19,6 +19,7 @@ Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 ## Layout
 - `app/`: the frame around everything: the tab bar, the Today and Settings screens, the weekly review of all tabs, the inbox for Claude's suggestions, and the list of features in `MainActivity.kt`.
 - `core/`: what features share. `LabFeature` is the contract for a tab; `data/` holds everything the owner logs, and the sums shared by screens and Claude; `ui/` has the theme and the shared page, card, buttons, switch row, choice row, chips, progress bar, chart and number pad, plus `rememberSaved` for reading saved data in a screen, `rememberNotificationPermission` for asking to show notifications, and `confirmLeaving` for forms. Build screens from these; `SampleScreensTest` shows them in use. Macro colors come from `LabTheme.macros`.
+- The look is black graph paper with chalk white, big narrow numbers and gym-plate colors. It lives in `LabTheme.kt` and the shared pieces, so a screen built from those gets it by itself. Never set a color, font or corner size in a feature: use `MaterialTheme` and `LabTheme.macros`, `MaterialTheme.shapes.small` for a Material button that isn't one of ours, and `labChipColors()` for a loose chip. Progress is a `LabBar`, or a `LabRing` for the one number a page is about. The fonts are Barlow and Barlow Condensed, with their license in `core/licenses/`.
 - `AskClaudeButton` (in `core/`) shares a page's numbers with Claude. Give every new main screen one, and build its text from the same functions as the page.
 - `claude/`: the sync to the owner's relay and the Claude connection screen. `ClaudeSync` does the work, `Outgoing.kt` lists every field that may leave the phone, and `SyncJob` runs it in the background.
 - `core-testing/`: test helpers, including `saveScreenshot` and the Pixel 9 Pro screen size.
@@ -42,7 +43,7 @@ Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 ## Widgets
 - Use Android's own `RemoteViews`, not Glance: Glance brings in packages and permissions the app doesn't need.
 - Never rename or move a released widget class. Android would remove the widget from the owner's Home Screen.
-- Colors and the background for every widget are in `core/src/main/res`. Put the button that adds it in Settings with `AddWidgetCard`.
+- Colors and the background for every widget are in `core/src/main/res`. Keep them the same as in `LabTheme.kt`. Widgets can't use the app's fonts, so their numbers and titles use Android's own `sans-serif-condensed`. Put the button that adds it in Settings with `AddWidgetCard`.
 - To open a screen from a widget, use `openAppAt` and answer its link in the feature's `screenAt`.
 
 ## Merging

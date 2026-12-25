@@ -31,6 +31,7 @@ import com.thelab.core.ui.LabNumberField
 import com.thelab.core.ui.LabNumberPad
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabTheme
+import com.thelab.core.ui.labChipColors
 import com.thelab.core.ui.rememberNumberEntry
 import com.thelab.food.library.Food
 import com.thelab.food.library.Portion
@@ -97,6 +98,7 @@ fun FoodAmountScreen(
             choices.forEach { choice ->
                 FilterChip(
                     selected = choice === serving,
+                    colors = labChipColors(),
                     onClick = {
                         if (choice !== serving) {
                             // Grams start from the same amount of food. Anything else is counted from one.

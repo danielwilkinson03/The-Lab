@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -109,7 +108,7 @@ private fun HistoryCard(now: HabitNow, weekStartsOn: WeekStart, saver: Saver) {
                 }
             }
         }
-        if (now.missed.isNotEmpty()) LabHint("A ring is a planned day that was missed.", Modifier.padding(top = 4.dp))
+        if (now.missed.isNotEmpty()) LabHint("An empty box is a planned day that was missed.", Modifier.padding(top = 4.dp))
         LabSecondaryButton("Show earlier weeks", onClick = { weeks += 8 }, Modifier.padding(top = 8.dp))
     }
 }
@@ -132,7 +131,7 @@ private fun DayCell(day: LocalDate, isFirst: Boolean, now: HabitNow, modifier: M
     ) {
         Surface(
             modifier = Modifier.fillMaxWidth().height(40.dp),
-            shape = CircleShape,
+            shape = MaterialTheme.shapes.small,
             color = if (done) colors.primary else Color.Transparent,
             contentColor = if (done) colors.onPrimary else colors.onSurface,
             border = if (missed) BorderStroke(2.dp, colors.outlineVariant) else null,
