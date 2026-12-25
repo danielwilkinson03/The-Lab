@@ -2,6 +2,7 @@ package com.thelab.workouts.session
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -229,7 +230,6 @@ private fun NextUp(record: Record<Workout>, unit: WeightUnit, onEdit: (WorkoutSe
         return
     }
     val (exercise, set) = next
-    PlatesLine(exercise, set.weightG, workout.gymId)
     // A double tap must not log the set after this one too, or go around two exercises.
     var justLogged by remember { mutableStateOf(false) }
     var goingAround by remember { mutableStateOf(false) }
@@ -240,7 +240,11 @@ private fun NextUp(record: Record<Workout>, unit: WeightUnit, onEdit: (WorkoutSe
         }
     }
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-        LabHint("${exercise.exercise.name}, ${exercise.nameOf(set)}", Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite })
+        // Both lines share the button's height, because during a rest there is little room left to scroll in.
+        Column(Modifier.weight(1f), Arrangement.spacedBy(8.dp)) {
+            PlatesLine(exercise, set.weightG, workout.gymId)
+            LabHint("${exercise.exercise.name}, ${exercise.nameOf(set)}", Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        }
         if (isShown(TAKEN_PART)) {
             TextButton(
                 onClick = {
