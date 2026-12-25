@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -27,6 +26,7 @@ import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.WorkoutSet
 import com.thelab.core.data.modeOf
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
 import com.thelab.workouts.gym.equipmentAt
@@ -228,7 +228,7 @@ internal fun GymSwapLine(record: Record<Workout>) {
         Text("Better for ${fit.gym}")
         fit.texts.forEach { LabHint(it) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilledTonalButton({ log.swapForGym(record.id) }, Modifier.weight(1f).heightIn(min = 52.dp)) { Text(if (fit.texts.size == 1) "Swap it" else "Swap all ${fit.texts.size}") }
+            LabSecondaryButton(if (fit.texts.size == 1) "Swap it" else "Swap all ${fit.texts.size}", onClick = { log.swapForGym(record.id) }, Modifier.weight(1f))
             TextButton({ log.keepAtThisGym(record.data) }, Modifier.heightIn(min = 52.dp)) { Text("Keep as is") }
         }
     }
