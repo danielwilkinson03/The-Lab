@@ -5,29 +5,36 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.thelab.core.Navigator
 import com.thelab.core.isShown
+import com.thelab.core.data.AutoMode
 import com.thelab.core.data.DayStatus
 import com.thelab.core.data.DayTargets
 import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.FoodDay
 import com.thelab.core.data.FoodEntry
+import com.thelab.core.data.LabStore
 import com.thelab.core.data.Nutrients
 import com.thelab.core.data.NutritionDay
 import com.thelab.core.data.Reader
 import com.thelab.core.data.Record
 import com.thelab.core.data.dayTargets
 import com.thelab.core.data.foodDays
+import com.thelab.core.data.modeOf
+import com.thelab.core.data.setMode
 import com.thelab.core.data.withPlanned
 import com.thelab.core.ui.AskClaudeButton
 import com.thelab.core.ui.LabButton
@@ -40,6 +47,8 @@ import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabSwitchRow
 import com.thelab.core.ui.LabTheme
 import com.thelab.core.ui.LabUnreadable
+import com.thelab.core.ui.rememberNotificationPermission
+import com.thelab.core.ui.rememberSaved
 import com.thelab.food.AddFood
 import com.thelab.food.ChangeEntry
 import com.thelab.food.FinishDay
@@ -55,11 +64,15 @@ import com.thelab.food.plan.openHour
 import com.thelab.food.plan.plannedMeals
 import com.thelab.food.plan.rememberUsualDay
 import com.thelab.food.plan.upToDate
+import com.thelab.food.targets.BIG_DAY_PART
+import com.thelab.food.targets.PlanBigDay
 import com.thelab.food.targets.TARGETS_PART
 import com.thelab.food.targets.TargetsCard
-import com.thelab.food.targets.explained
+import com.thelab.food.targets.notes
 import com.thelab.food.today.DayFood
 import com.thelab.food.today.canFinish
+import com.thelab.food.usual.USUAL_MEALS
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZonedDateTime
 
@@ -127,9 +140,9 @@ fun FoodHomeScreen(navigator: Navigator, start: LocalDate? = null, onBack: (() -
         if (failed) LabUnreadable()
         if (shown == null) return@LabScreen
         val targets = shown.targets.takeIf { targetsShown }
-        val withPlan = DayFood(shown.food.withPlanned(shown.planned.flatMap { it.entries }), targets?.nutrients, targets?.type)
+        val withPlan = DayFood(shown.food.withPlanned(shown.planned.flatMap { it.entries }), targets?.nutrients, targets?.type, targets?.shiftCal ?: 0)
         LabCard(title = if (isAhead) "Planned" else "Eaten") {
-            targets?.type?.let { LabHint(it.explained(isToday = day == today)) }
+            targets?.notes(isToday = day == today)?.forEach { LabHint(it) }
             if (isAhead && withPlan.food.status == DayStatus.MISSING) LabHint("Nothing planned yet.")
             DayTotals(if (isAhead) withPlan.food else shown.food, targets?.nutrients, sayWhyEmpty = !isAhead)
             if (isAhead && withPlan.food.entries > 0 && targets != null) OpenText(withPlan)
@@ -141,6 +154,9 @@ fun FoodHomeScreen(navigator: Navigator, start: LocalDate? = null, onBack: (() -
         if (isAhead) UsualMealsToPlan(day, shown.planned, usual.orEmpty())
         shown.entries.hours().forEach { (hour, entries) -> HourCard(hour, entries, day, today, navigator) }
         DayOptions(shown, day, today, isAhead)
+        if (targets != null && day > today && day <= today.plusDays(7) && isShown(BIG_DAY_PART)) {
+            LabSecondaryButton(if (targets.shiftCal > 0) "Change this big day" else "Save calories for this day", { navigator.open(PlanBigDay(day.toString())) })
+        }
         if (day == today && planShown) PlanAheadCard(shown.planned, today, navigator)
         if (day == today && targetsShown) TargetsCard(navigator)
     }
@@ -168,6 +184,22 @@ private fun UsualMealCard(entries: List<FoodEntry>, planned: List<PlannedMeal>, 
     LabCard(title = "Usual around now") {
         MealSummary(meal)
         LabSecondaryButton("Log this meal", onClick = { log.addNow(meal.entries, Slot().at(now())) }, Modifier.padding(top = 8.dp))
+        AskAtItsTime()
+    }
+}
+
+/** Offers the notification for usual meals until Android may show it, or the owner turns it down. */
+@Composable
+private fun AskAtItsTime() {
+    val permission = rememberNotificationPermission()
+    if (permission.allowed || rememberSaved { modeOf(USUAL_MEALS) }.value != AutoMode.ASK) return
+    val store = LabStore.of(LocalContext.current)
+    val scope = rememberCoroutineScope()
+    LabHint("A notification can bring up your usual meals at their time, to log with one tap.", Modifier.padding(top = 8.dp))
+    Row {
+        TextButton(onClick = permission.ask) { Text("Allow notifications") }
+        // A choice that didn't save leaves the question here.
+        TextButton(onClick = { scope.launch { runCatching { store.edit { setMode(USUAL_MEALS, AutoMode.OFF) } } } }) { Text("No thanks") }
     }
 }
 

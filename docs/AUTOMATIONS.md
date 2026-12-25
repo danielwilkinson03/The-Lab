@@ -35,7 +35,7 @@ Undo needs no code: every record saved in the block is remembered as it was befo
 
 ## Never
 - Touch a set that is done, food already logged, or the saved program, unless the owner agreed to exactly that.
-- Log food without a tap.
+- Log food without a tap. That is why usual meals (`usual/` in `feature/food`) have no Do it: they come up in a notification, and `doWhenAsked` logs them.
 
 ## Saved
 `automation_choice` holds one choice per automation, `automatic_change` one line per change. Both are in backups and neither leaves the phone. A change holds copies of other records: when a new data version rewrites the saved JSON of a kind, rewrite the copies in `touched` too.

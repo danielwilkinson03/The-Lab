@@ -31,7 +31,7 @@ data class Meal(val entries: List<FoodEntry>) {
 val FoodEntry.foodKey get() = foodId ?: "$source|${name.trim().lowercase()}|${brand?.trim()?.lowercase().orEmpty()}"
 
 /** Numbers typed in without a name say nothing about what was eaten. */
-private val FoodEntry.isNamed get() = source != QUICK_ADD || name != QUICK_ADD_NAME
+internal val FoodEntry.isNamed get() = source != QUICK_ADD || name != QUICK_ADD_NAME
 
 fun mealsIn(entries: List<FoodEntry>): List<Meal> = entries.groupBy { it.day }.values.flatMap { day ->
     val meals = mutableListOf<MutableList<FoodEntry>>()
@@ -111,16 +111,18 @@ fun usualDay(history: List<FoodEntry>, today: LocalDate): List<Meal> {
     return chosen.sortedBy { meal -> meal.entries.first().at.toLocalDateTime().minusDays(meal.day.toEpochDay()) }
 }
 
-fun FoodEntry.isAround(time: LocalTime): Boolean {
-    val apart = abs(ChronoUnit.MINUTES.between(at.toLocalTime(), time))
+fun FoodEntry.isAround(time: LocalTime) = at.toLocalTime().isAround(time)
+
+internal fun LocalTime.isAround(time: LocalTime): Boolean {
+    val apart = abs(ChronoUnit.MINUTES.between(this, time))
     return minOf(apart, 24 * 60 - apart) <= AROUND_MINUTES
 }
 
-private fun LocalDate.weight(today: LocalDate) = 0.5.pow(abs(ChronoUnit.DAYS.between(this, today)) / HALF_AS_MUCH_DAYS)
+internal fun LocalDate.weight(today: LocalDate) = 0.5.pow(abs(ChronoUnit.DAYS.between(this, today)) / HALF_AS_MUCH_DAYS)
 
-private val SAME_MEAL: Duration = Duration.ofMinutes(45)
+internal val SAME_MEAL: Duration = Duration.ofMinutes(45)
 private const val AROUND_MINUTES = 90
 private const val HALF_AS_MUCH_DAYS = 21.0
 private const val OTHER_TIMES = 0.15
-private const val ALIKE = 0.5
+internal const val ALIKE = 0.5
 private const val RARE = 0.25
