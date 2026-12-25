@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.workouts.advice.AdviceScreensTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-25T03:35:06.540Z" hostname="runnervmdxvd2" time="47.922">
+  <properties/>
+  <testcase name="theWorkoutSaysWhyUntilTheWeightIsChanged" classname="com.thelab.workouts.advice.AdviceScreensTest" time="14.326"/>
+  <testcase name="turningItOffKeepsTheRule" classname="com.thelab.workouts.advice.AdviceScreensTest" time="3.409"/>
+  <testcase name="aTypedMaxIsNotLostByMistake" classname="com.thelab.workouts.advice.AdviceScreensTest" time="7.606"/>
+  <testcase name="dark" classname="com.thelab.workouts.advice.AdviceScreensTest" time="2.131"/>
+  <testcase name="aMaxAddedDuringTheWorkoutCanBeUsedRightAway" classname="com.thelab.workouts.advice.AdviceScreensTest" time="1.633"/>
+  <testcase name="light" classname="com.thelab.workouts.advice.AdviceScreensTest" time="1.775"/>
+  <testcase name="theMaxCanBeTypedAndTakenAway" classname="com.thelab.workouts.advice.AdviceScreensTest" time="9.715"/>
+  <testcase name="largeText" classname="com.thelab.workouts.advice.AdviceScreensTest" time="1.975"/>
+  <testcase name="aRuleIsSavedAsItIsTappedAndKeepsTheNote" classname="com.thelab.workouts.advice.AdviceScreensTest" time="4.16"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

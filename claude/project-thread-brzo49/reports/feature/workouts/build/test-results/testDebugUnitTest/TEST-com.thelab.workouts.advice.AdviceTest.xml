@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.workouts.advice.AdviceTest" tests="31" skipped="0" failures="0" errors="0" timestamp="2026-12-25T03:34:43.109Z" hostname="runnervmdxvd2" time="13.688">
+  <properties/>
+  <testcase name="setsWithoutAPlanCountWhenTheRepsAreAboutTheSame" classname="com.thelab.workouts.advice.AdviceTest" time="7.808"/>
+  <testcase name="repsNeverGoBelowThePlan" classname="com.thelab.workouts.advice.AdviceTest" time="0.168"/>
+  <testcase name="badWorkoutsInARowGoDown" classname="com.thelab.workouts.advice.AdviceTest" time="0.203"/>
+  <testcase name="weightEachTimeNeedsOnlyTheLeastReps" classname="com.thelab.workouts.advice.AdviceTest" time="0.172"/>
+  <testcase name="aNewNumberOfRepsStartsFromAnEstimate" classname="com.thelab.workouts.advice.AdviceTest" time="0.198"/>
+  <testcase name="nothingIsSuggestedWhereItWouldNotHelp" classname="com.thelab.workouts.advice.AdviceTest" time="0.178"/>
+  <testcase name="severalGoodWorkoutsCanBeAskedFor" classname="com.thelab.workouts.advice.AdviceTest" time="0.207"/>
+  <testcase name="weightGoesUpOnceEverySetIsAtTheTop" classname="com.thelab.workouts.advice.AdviceTest" time="0.07"/>
+  <testcase name="upToSoManyRepsCannotBeMissed" classname="com.thelab.workouts.advice.AdviceTest" time="0.217"/>
+  <testcase name="aLightExerciseNeverReachesZero" classname="com.thelab.workouts.advice.AdviceTest" time="0.242"/>
+  <testcase name="onlyWeightsTheGymHasAreSuggested" classname="com.thelab.workouts.advice.AdviceTest" time="0.31"/>
+  <testcase name="theTopWithTooLittleInReserveIsDoneOnceMore" classname="com.thelab.workouts.advice.AdviceTest" time="0.095"/>
+  <testcase name="bodyweightAddsWeightOnlyWhenAsked" classname="com.thelab.workouts.advice.AdviceTest" time="0.151"/>
+  <testcase name="repsGoUpFirstAndEachSetOnItsOwn" classname="com.thelab.workouts.advice.AdviceTest" time="0.1"/>
+  <testcase name="anExerciseSwappedInForTodayKeepsItsOwnRule" classname="com.thelab.workouts.advice.AdviceTest" time="0.15"/>
+  <testcase name="aLongBreakStartsWhereItStopped" classname="com.thelab.workouts.advice.AdviceTest" time="0.106"/>
+  <testcase name="repsInReserveCount" classname="com.thelab.workouts.advice.AdviceTest" time="0.063"/>
+  <testcase name="poundsStayWholePounds" classname="com.thelab.workouts.advice.AdviceTest" time="0.071"/>
+  <testcase name="aLightWorkoutIsLookedPastOnce" classname="com.thelab.workouts.advice.AdviceTest" time="0.071"/>
+  <testcase name="theProgramsOwnWeightWins" classname="com.thelab.workouts.advice.AdviceTest" time="0.124"/>
+  <testcase name="comingBackLighterAfterALongBreakIsTheNewNormal" classname="com.thelab.workouts.advice.AdviceTest" time="0.097"/>
+  <testcase name="theFirstTimeOnlyTheRepsAreKnown" classname="com.thelab.workouts.advice.AdviceTest" time="0.109"/>
+  <testcase name="anExerciseTwiceInOneWorkoutIsStillOneWorkout" classname="com.thelab.workouts.advice.AdviceTest" time="0.134"/>
+  <testcase name="smallStepsInPoundsDontDrift" classname="com.thelab.workouts.advice.AdviceTest" time="0.288"/>
+  <testcase name="aSkippedSetIsNotAGoodWorkout" classname="com.thelab.workouts.advice.AdviceTest" time="0.1"/>
+  <testcase name="anEasierWeekAsksForFewerReps" classname="com.thelab.workouts.advice.AdviceTest" time="0.124"/>
+  <testcase name="theProgramsRuleGoesBeforeTheExercises" classname="com.thelab.workouts.advice.AdviceTest" time="0.082"/>
+  <testcase name="goingDownIsNotTakenForALightWorkout" classname="com.thelab.workouts.advice.AdviceTest" time="0.158"/>
+  <testcase name="aLaterWorkoutNeverCounts" classname="com.thelab.workouts.advice.AdviceTest" time="0.227"/>
+  <testcase name="eachGoalHasItsOwnHistory" classname="com.thelab.workouts.advice.AdviceTest" time="0.124"/>
+  <testcase name="aHeavyAndALightDayStayApartButOtherwiseGoUpTogether" classname="com.thelab.workouts.advice.AdviceTest" time="0.149"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
