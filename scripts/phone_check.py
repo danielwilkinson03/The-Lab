@@ -271,7 +271,8 @@ def main(apk, folder):
         print("OK: an exercise can have a note and be changed")
 
     def habit_steps():
-        """Makes a habit, ticks it off, and looks for the tick on the Today screen. The update check relies on both being saved."""
+        """Makes a habit, ticks it off, and looks for the tick on the Today screen. Makes another with a reminder.
+        The update check relies on all of it being saved."""
         tap(wait_for("the Habits tab is visible", lowest("Habits")))
         tap(wait_for("a habit can be added", lowest("Add a habit")))
         tap_box(wait_for("the habit's name can be typed", lowest("Name")))
@@ -283,12 +284,25 @@ def main(apk, folder):
         tap(wait_for("the habit's tick is visible", described("Stretch")))
         wait_for("the tick raises the strength", has("strength 5%"))
         save_picture(pictures / "phone-habit-ticked.png")
+        tap(wait_for("another habit can be added", described("New habit")))
+        tap_box(wait_for("the second habit's name can be typed", lowest("Name")))
+        adb("shell", "input", "text", "Read")
+        wait_for("the second habit's name is typed", lowest("Read"))
+        hide_keyboard()
+        tap(scroll_down_to("a reminder can be added", lowest("Remind me")))
+        tap(wait_for("a time can be picked", lowest("OK")))
+        # A no must not stop the habit from being saved. habit_outside_steps says yes later.
+        tap(wait_for("Android asks about notifications", lambda found: next((i for i in found if i[0].startswith("Don") and "allow" in i[0]), None)))
+        wait_for("the form says that notifications are off", lowest("Allow notifications"))
+        save_picture(pictures / "phone-habit-reminder.png")
+        tap(wait_for("the second habit can be saved", lowest("Save")))
+        wait_for("the Habits page says that reminders can't show", has("Your reminders can't show"))
         tap(lowest("Today")(screen()))
         scroll_to("bottom")
-        wait_for("Today shows the tick", has("1 of 1 done"))
+        wait_for("Today shows the tick", has("1 of 2 done"))
         save_picture(pictures / "phone-today-habits.png")
         scroll_to("top")
-        print("OK: a habit can be made and ticked")
+        print("OK: a habit can be made, ticked and given a reminder")
 
     def program_steps():
         """Writes a small program and follows it."""
@@ -332,7 +346,7 @@ def main(apk, folder):
 
     def widget_steps():
         """Puts the widget on the real Home Screen, compares its number with the food log, and uses its button."""
-        tap(wait_for("the widget can be added", lowest("Add the widget")))
+        tap(wait_for("the widget can be added", lowest("Add the food widget")))
         tap(wait_for("Android asks before adding it", lambda found: next((i for i in found if i[0].lower() in ("add to home screen", "add automatically")), None)))
         time.sleep(2)
         adb("shell", "input", "keyevent", "KEYCODE_HOME")
@@ -347,6 +361,102 @@ def main(apk, folder):
         print("OK: the widget matches the food log, and its button opens Add food")
         tap(lowest("Today")(screen()))
         wait_for("Today opens again", lowest("Today"))
+
+    def close_in_background():
+        """Ends the app the way Android does when it needs room. Its alarms, widgets and notifications stay."""
+        adb("shell", "input", "keyevent", "KEYCODE_HOME")
+        deadline = time.time() + 60
+        while adb("shell", "pidof", PACKAGE, check=False).strip():
+            if time.time() > deadline:
+                raise SystemExit("FAILED: Android didn't close the app in the background")
+            adb("shell", "am", "kill", PACKAGE)  # Does nothing while Android still counts the app as in use.
+            time.sleep(0.5)
+
+    def habit_outside_steps():
+        """Ticks a habit on the Home Screen and another from its reminder, each time with the app closed.
+        Keep this last: it changes the phone's clock."""
+        def on_home_screen(words):
+            """The launcher puts a new widget on the next page when the first is full."""
+            def look(_):
+                found = described(words)(None)
+                if not found:
+                    adb("shell", "input", "swipe", "1100", "900", "200", "900", "200")
+                    time.sleep(1)
+                return found
+            return look
+
+        def reminders():
+            records = re.split(r"(?=NotificationRecord\()", adb("shell", "dumpsys", "notification", "--noredact"))
+            return [record for record in records if record.startswith("NotificationRecord(") and "channel=habit_reminders" in record]
+
+        adb("shell", "am", "force-stop", PACKAGE)
+        adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
+        tap(wait_for("the settings button is visible", described("Settings")))
+        wait_for("Settings opens", highest_is("Settings"))
+        tap(wait_for("the Habits switch is visible", highest("Habits")))
+        wait_for("the Habits tab is back", lambda _: habits_count() > 1)
+        scroll_to("bottom")
+        tap(wait_for("the habits widget can be added", lowest("Add the habits widget")))
+        tap(wait_for("Android asks before adding it", lambda found: next((i for i in found if i[0].lower() in ("add to home screen", "add automatically")), None)))
+        time.sleep(2)
+        tap(wait_for("the Habits tab is visible", lowest("Habits")))
+        wait_for("the Habits tab opens", highest_is("Habits"))
+        wait_for("the habits are listed", lowest("Stretch"))
+        if lowest("Allow notifications")(screen()):
+            tap(lowest("Allow notifications")(screen()))
+            tap(wait_for("Android asks about notifications", lowest("Allow")))
+            wait_for("reminders can show now", lambda found: lowest("Stretch")(found) and not has("Your reminders can't show")(found))
+
+        close_in_background()
+        wait_for("the widget shows today's ticks", on_home_screen("Stretch, done"))
+        for before, after in [("not done yet", "done"), ("done", "not done yet")]:
+            started = time.time()
+            tap(wait_for(f"the widget shows Read as {before}", described(f"Read, {before}")))
+            wait_for(f"a tap makes it {after}", described(f"Read, {after}"))
+            print(f"OK: with the app closed, a tap on the widget made a habit \"{after}\" within {time.time() - started:.0f} seconds")
+        save_picture(pictures / "phone-habits-widget.png")
+
+        # The reminder is at 8 PM, so it is made almost 8 PM. The app gets the news, is closed again, and the phone falls asleep.
+        ScreenReader.running = None  # Becoming the phone's administrator ends it.
+        adb("root")
+        adb("wait-for-device")
+        adb("shell", "settings", "put", "global", "auto_time", "0")
+        day = adb("shell", "date", "+%m%d").strip()
+        year = adb("shell", "date", "+%Y").strip()
+        adb("shell", "date", f"{day}1959{year}.15")
+        time.sleep(5)
+        close_in_background()
+        if reminders():
+            raise SystemExit("FAILED: the reminder came too early")
+        adb("shell", "input", "keyevent", "KEYCODE_SLEEP")
+        adb("shell", "dumpsys", "battery", "unplug")
+        print(adb("shell", "dumpsys", "deviceidle", "force-idle").strip())
+        if adb("shell", "date", "+%H%M").strip() != "1959":
+            raise SystemExit("FAILED: this check took too long to see the reminder come with the screen off")
+        while adb("shell", "date", "+%H%M%S").strip() < "200005":
+            time.sleep(1)
+        shown = reminders()
+        adb("shell", "dumpsys", "deviceidle", "unforce")
+        adb("shell", "dumpsys", "battery", "reset")
+        if len(shown) != 1:
+            raise SystemExit(f"FAILED: expected one reminder at 8 PM, for the habit that isn't done: {shown}")
+        print("OK: with the phone asleep and the app closed, the reminder came on time")
+        close_in_background()
+        adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
+        adb("shell", "wm", "dismiss-keyguard")
+        adb("shell", "cmd", "statusbar", "expand-notifications")
+        wait_for("the reminder is in the list of notifications", lowest("Read"))
+        save_picture(pictures / "phone-habit-notification.png")
+        tap(wait_for("it has a button", lowest("Done")))
+        deadline = time.time() + 20
+        while reminders():
+            if time.time() > deadline:
+                raise SystemExit(f"FAILED: the reminder stays after the habit is done: {reminders()}")
+            time.sleep(1)
+        adb("shell", "cmd", "statusbar", "collapse")
+        adb("shell", "input", "keyevent", "KEYCODE_HOME")
+        wait_for("the widget shows the tick from the reminder", on_home_screen("Read, done"))
+        print("OK: a habit can be ticked from its reminder without opening the app")
 
     def described(label):
         return lambda _: lowest(label)(screen("content-desc"))
@@ -438,6 +548,7 @@ def main(apk, folder):
     adb("shell", "am", "start", "-W", "-f", "0x10200000", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-n", f"{PACKAGE}/.MainActivity")
     wait_for("the app's icon goes back to the same page", lowest("Quick add"))
     print("OK: the widget and the icon open the same copy of the app")
+    habit_outside_steps()
     if adb("logcat", "-d", "-b", "crash").strip():
         raise SystemExit("FAILED: the app crashed.\n" + adb("logcat", "-d", "-b", "crash"))
 

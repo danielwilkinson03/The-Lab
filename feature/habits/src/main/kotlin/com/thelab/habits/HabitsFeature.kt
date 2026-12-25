@@ -26,13 +26,16 @@ object HabitsFeature : LabFeature {
     override val icon = R.drawable.ic_habits
 
     internal val STRENGTH = FeaturePart("habits.strength", "Strength score", "How steady each habit is, from 0 to 100%.")
-    override val parts = listOf(STRENGTH)
+    internal val REMINDERS = FeaturePart("habits.reminders", "Reminders", "A notification at a time you set, if a habit isn't done by then.")
+    override val parts = listOf(STRENGTH, REMINDERS)
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
         entry<HabitsHome> { HabitsScreen(navigator) }
         entry<HabitInfo> { HabitInfoScreen(it, navigator) }
         entry<EditHabit> { EditHabitScreen(it, navigator) }
     }
+
+    override fun screenAt(link: String): NavKey? = if (link == HABITS_LINK) HabitsHome else null
 
     @Composable
     override fun TodayCard(navigator: Navigator) = HabitsTodayCard(navigator)

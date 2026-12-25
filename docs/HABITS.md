@@ -5,9 +5,10 @@ How habits are saved, scored and ticked. Read this before any habit work. The co
 ## What is saved
 - `HABIT` is a `VersionedKind`: name, schedule, what ticks it, and whether it is paused. A change adds a version from today with the same `habit_id`, so past days keep the schedule they had. Save through `saveHabit`. Nothing is planned ahead: a version with a later date comes from a clock that was wrong, and applies at once.
 - `HABIT_CHECK` is one tick by the owner, for one habit on one day. Save through `setHabitDone`, from any screen, widget or notification. It is safe to repeat.
+- `HABIT_REMINDER` is the time to remind of one habit. Save through `setHabitReminder`. It isn't history, so it has no versions.
 - Nothing else. The strength score, the missed days and automatic ticks are worked out each time by `habits(today)`, or `habit(id, today)` for one with its whole history. So correcting a food entry also corrects the tick.
 - Habits can't be deleted, only paused, because they are history.
-- They stay on the phone. The sync doesn't send them until piece H3 adds them to `docs/SYNC_FORMAT.md` and the relay.
+- Habits stay on the phone. The sync doesn't send them until piece H3 adds them to `docs/SYNC_FORMAT.md` and the relay.
 
 ## Schedules
 - **Weekdays**, all seven for every day. Each planned day that passes without a tick is missed.
@@ -26,6 +27,15 @@ How habits are saved, scored and ticked. Read this before any habit work. The co
 - Protein and calories use the target the food screens show for that day, which is `every_day`. When training day targets reach those screens, change `Habits.kt` in the same pull request.
 - A day without the target it needs is never missed.
 - Days from before the habit was made don't count. The owner's earlier ticks stay when a habit becomes automatic.
+
+## Reminders and the widget
+`HabitsOutside.kt` keeps both up to date after every save, and its `HabitReceiver` gets every tick, alarm and restart. Neither needs the app to be open.
+
+- A reminder comes at its time on days when the habit is on today's list and not done. A habit that waits for a missing target or is paused stays quiet. It goes away once the habit is done anywhere.
+- One exact alarm waits for the next time. What is due is worked out from the time that alarm was set for, so a phone that was off catches up, and nothing comes twice.
+- "Done" on a reminder and a tap on the widget carry their day and whether to tick or untick. So a tap just after midnight counts for the day on screen, and a double tap can't undo itself. A reminder leaves at 3 AM.
+- Habits that tick themselves have no "Done" button and can't be ticked on the widget.
+- On a locked screen that hides private notifications, a reminder doesn't say which habit it is for.
 
 ## The strength score
 From 0 to 100%, and never reset by a miss.

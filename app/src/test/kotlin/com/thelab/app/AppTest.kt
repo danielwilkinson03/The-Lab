@@ -370,6 +370,8 @@ class AppTest {
         )
         // It also looks up unknown barcodes, with the internet permission above.
         val barcodeScanner = "android.permission.CAMERA"
-        assertEquals(syncToTheOwnersRelay + barcodeScanner, requested - addedByAndroidX)
+        // They also set the reminders again after the phone restarts. None of these give access to any data.
+        val habitReminders = setOf("android.permission.POST_NOTIFICATIONS", "android.permission.USE_EXACT_ALARM")
+        assertEquals(syncToTheOwnersRelay + barcodeScanner + habitReminders, requested - addedByAndroidX)
     }
 }
