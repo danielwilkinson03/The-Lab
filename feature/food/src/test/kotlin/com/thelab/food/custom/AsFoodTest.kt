@@ -6,6 +6,7 @@ import com.thelab.core.data.Nutrients
 import com.thelab.core.data.Recipe
 import com.thelab.core.data.Record
 import com.thelab.core.data.used
+import com.thelab.food.library.FoodOrigin
 import com.thelab.food.library.Measure
 import com.thelab.food.library.Portion
 import com.thelab.food.library.Serving
@@ -63,6 +64,15 @@ class AsFoodTest {
             assertEquals(Nutrients(750_000, 60_000, 69_000, 27_000, null), again.nutrients)
             assertEquals(again.nutrients, again.asIngredient().used)
         }
+    }
+
+    @Test
+    fun anIngredientFromClaudeStaysMarkedAsClaudes() {
+        val garlic = Ingredient("Garlic", null, "claude", 3.0, "1 clove", Ingredient.Measure.GRAMS, 10.0 / 3, 10.0, Nutrients(14_900, 640, 3_300, 50, 210))
+        val portion = garlic.asPortion()
+        assertEquals(FoodOrigin.CLAUDE, portion.food.origin)
+        assertEquals("3 × 1 clove (10 g)", portion.describe())
+        assertEquals("changing nothing keeps every number", garlic, portion.asIngredient())
     }
 
     @Test

@@ -34,6 +34,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.thelab.core.Navigator
 import com.thelab.core.data.Equipment
+import com.thelab.core.data.Reader
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabChips
 import com.thelab.core.ui.LabHint
@@ -52,6 +53,7 @@ import com.thelab.workouts.R
  *
  * @param bottom stays in view below the results, like the one of [LabScreen].
  * @param several empties the search box after each pick, ready for the next one.
+ * @param first picks the best choices out of all exercises, which come before the others until the owner searches.
  */
 @Composable
 fun ExercisePicker(
@@ -61,11 +63,12 @@ fun ExercisePicker(
     onPick: (LibraryExercise) -> Unit,
     bottom: (@Composable ColumnScope.() -> Unit)? = null,
     several: Boolean = false,
+    first: (Reader.(List<LibraryExercise>) -> FirstChoices?)? = null,
 ) {
     val library = ExerciseLibrary.of(LocalContext.current)
     val today = rememberToday()
     val focus = LocalFocusManager.current
-    val saved = rememberSaved(today) { library.all(this, today) }
+    val saved = rememberSaved(today) { library.all(this, today).let { all -> all to first?.invoke(this, all) } }
     var query by rememberSaveable { mutableStateOf("") }
     var group by rememberSaveable { mutableStateOf<MuscleGroup?>(null) }
     var equipment by rememberSaveable { mutableStateOf<Equipment?>(null) }
@@ -75,19 +78,31 @@ fun ExercisePicker(
         LabChips(MuscleGroup.entries, setOfNotNull(group), { it.label }, { group = it.takeIf { it != group } }, inOneRow = true)
         LabChips(Equipment.entries, setOfNotNull(equipment), { it.label }, { equipment = it.takeIf { it != equipment } }, inOneRow = true)
         if (saved.unreadable) LabUnreadable()
-        val all = saved.value ?: return@LabScreen
+        val (all, best) = saved.value ?: return@LabScreen
         val matches = remember(all, query, group, equipment) { all.matching(query, group, equipment) }
-        Results(matches, query, group, equipment) {
+        val pick = { exercise: LibraryExercise ->
             focus.clearFocus()
             if (several) query = ""
-            onPick(it)
+            onPick(exercise)
         }
+        if (best != null && best.exercises.isNotEmpty() && query.isBlank() && group == null && equipment == null) {
+            LabCard(title = best.title) {
+                best.exercises.forEachIndexed { i, exercise ->
+                    if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    ExerciseRow(exercise, onClick = { pick(exercise) }, showUses = true)
+                }
+            }
+        }
+        Results(matches, query, group, equipment, pick)
         LabSecondaryButton("Make your own exercise", onClick = {
             focus.clearFocus()
             navigator.open(EditExercise(name = query.trim()))
         })
     }
 }
+
+/** What [ExercisePicker] shows before everything else, best first. */
+class FirstChoices(val title: String, val exercises: List<LibraryExercise>)
 
 @Composable
 private fun Results(matches: Matches, query: String, group: MuscleGroup?, equipment: Equipment?, onPick: (LibraryExercise) -> Unit) {
@@ -116,7 +131,7 @@ private const val PAGE = 40
 
 /** An exercise in a list. */
 @Composable
-fun ExerciseRow(item: LibraryExercise, onClick: () -> Unit) {
+fun ExerciseRow(item: LibraryExercise, onClick: () -> Unit, showUses: Boolean = false) {
     Column(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 60.dp).padding(vertical = 8.dp)) {
         Text(item.exercise.name, style = MaterialTheme.typography.bodyLarge)
         val origin = when (item.origin) {
@@ -124,7 +139,8 @@ fun ExerciseRow(item: LibraryExercise, onClick: () -> Unit) {
             LibraryExercise.Origin.CHANGED -> "changed by you"
             LibraryExercise.Origin.OWN -> "yours"
         }
-        LabHint(listOfNotNull(item.exercise.mainMuscle.label, item.exercise.equipment.label.lowercase(), origin).joinToString(" · "))
+        val uses = if (!showUses || item.uses == 0) null else if (item.uses == 1) "done once lately" else "done ${item.uses} times lately"
+        LabHint(listOfNotNull(item.exercise.mainMuscle.label, item.exercise.equipment.label.lowercase(), origin, uses).joinToString(" · "))
     }
 }
 

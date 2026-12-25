@@ -215,8 +215,8 @@ def main(apk, folder):
         def button_named(description):
             return lambda _: next((item for item in screen("content-desc") if item[0] == description), None)
 
-        def type_and_log(number):
-            for key in [*number, "Log"]:
+        def type_and_log(number, action="Log"):
+            for key in [*number, action]:
                 tap(wait_for(f"the {key} key is visible", button_named(key)))
 
         tap(wait_for("the Food tab is visible", lowest("Food")))
@@ -240,6 +240,18 @@ def main(apk, folder):
         wait_for("the log shows both", lambda found: has("540 kcal")(found) and has("Chicken breast")(found))
         save_picture(pictures / "phone-food-logged.png")
         print("OK: a food can be searched for and logged")
+
+        tap(wait_for("the next day can be opened", button_named("Day after")))
+        wait_for("tomorrow is empty", has("Nothing planned yet"))
+        tap(wait_for("food can be planned", lowest("Plan food")))
+        tap(wait_for("quick add is offered for the plan", lowest("Quick add")))
+        type_and_log("321", "Plan")
+        tap(wait_for("planning goes back", lowest("Done")))
+        wait_for("the plan shows it", lambda found: has(", planned")(found) and has("321 kcal")(found))
+        save_picture(pictures / "phone-food-planned.png")
+        tap(wait_for("today can be opened again", button_named("Day before")))
+        wait_for("today's log is unchanged", lambda found: has("540 kcal")(found) and not has("321 kcal")(found))
+        print("OK: food can be planned for tomorrow without counting as eaten")
 
         tap(wait_for("Claude can be asked", button_named("Ask Claude")))
         wait_for("the text to share shows first", has("This is everything that gets shared"))
@@ -557,15 +569,21 @@ def main(apk, folder):
         wait_for("Today opens again", highest_is("Today"))
 
     def backup_steps():
-        """Saves a backup and brings it back, through Android's own file screens."""
+        """Lets Android run the automatic backup, then saves one to a file and brings it back, through Android's own file screens."""
         def button(label):
             return lambda found: next((item for item in found if item[0].lower() == label.lower()), None)
 
-        tap(scroll_down_to("the backup button is visible", button("Save a backup")))
+        adb("shell", "cmd", "jobscheduler", "run", "-f", PACKAGE, "4201")
+        scroll_down_to("the automatic backup was saved", has("Last backup: Today"))
+        scroll_down_to("it is one copy", has("Copies kept: 1"))
+        save_picture(pictures / "phone-backup-automatic.png")
+        print("OK: the app saves a backup by itself")
+        tap(scroll_down_to("the backup button is visible", button("Save to a file")))
         tap(wait_for("Android asks where to save", button("Save")))
         scroll_down_to("the backup is saved", button("Backup saved and checked."))
         save_picture(pictures / "phone-backup.png")
         tap(scroll_down_to("the restore button is visible", button("Restore a backup")))
+        tap(wait_for("the app asks which backup", button("Choose a file")))
         tap(wait_for("the backup file is listed", has("the-lab-backup-")))
         tap(wait_for("the app asks before restoring", button("Restore")))
         scroll_down_to("the restore finishes", has("nothing to restore"))

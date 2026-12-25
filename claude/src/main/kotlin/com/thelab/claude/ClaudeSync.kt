@@ -136,6 +136,12 @@ class ClaudeSync(
         schedule.stop()
     }
 
+    /** Call after damaged data was replaced from a backup. Its change numbers start over, so the copy can't be carried on with. */
+    fun startOver() {
+        val now = saved.update { it?.copy(startOver = true, running = null, syncedRev = null) }
+        if (now?.phase == Phase.CONNECTED) schedule.soon()
+    }
+
     suspend fun newSignInCode(): SignInCode = oneAtATime.withLock {
         val now = connection.value ?: throw IOException("Not connected")
         try {
@@ -224,7 +230,7 @@ class ClaudeSync(
         fetchProposals(connection)
         // This also deletes whatever was switched off, before anything else is sent.
         val status = connection.call("PUT", "sections", connection.sections.toJson(), RelayStatus.serializer())
-        val sync = connection.running?.takeIf { it.id == status.runningSync?.syncId } ?: newSync(status.syncedRev)
+        val sync = connection.running?.takeIf { it.id == status.runningSync?.syncId && (it.full || !connection.startOver) } ?: newSync(status.syncedRev.takeIf { !connection.startOver })
         // Saved first, so that a sync that is cut off can be carried on with.
         // A full sync empties the copy first, so from here on it holds nothing until this one has finished.
         updateSame(connection) {
@@ -259,7 +265,11 @@ class ClaudeSync(
         checkUnchanged(connection)
         val finish = buildJsonObject { put("sync_id", sync.id); put("parts", parts); put("current_rev", store.read { rev }) }
         val done = connection.call("POST", "finish", finish, Finished.serializer())
-        updateSame(connection) { it.copy(running = null, syncedRev = done.syncedRev, copiedAt = done.dataAsOf, problem = null) }
+        updateSame(connection) {
+            // Not if the data was replaced during this sync: what it sent is no longer what the phone has.
+            if (it.running?.id != sync.id) it
+            else it.copy(running = null, syncedRev = done.syncedRev, copiedAt = done.dataAsOf, problem = null, startOver = it.startOver && !sync.full)
+        }
         return done.complete
     }
 
