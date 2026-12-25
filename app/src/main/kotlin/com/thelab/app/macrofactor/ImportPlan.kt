@@ -60,8 +60,13 @@ class ImportPlan(val foods: Part<FoodEntry>, val weights: Part<WeighIn>, val wor
     val parts = listOf(foods, weights, workouts)
 }
 
-/** @param exercises which of the app's exercises each of MacroFactor's is. Workouts with one that is missing are left out of the plan. */
-fun Reader.planImport(past: PastHistory, exercises: Map<String, LibraryExercise>, zone: ZoneId): ImportPlan {
+/**
+ * @param exercises which of the app's exercises each of MacroFactor's is. Workouts with one that is missing are left out of the plan.
+ * @param halved MacroFactor's names of the exercises whose weights are for both hands together. See [isForBothHands].
+ */
+fun Reader.planImport(
+    past: PastHistory, exercises: Map<String, LibraryExercise>, zone: ZoneId, halved: Set<String> = exercises.keys.filter { isForBothHands(it) == true }.toSet(),
+): ImportPlan {
     val days = past.foods.map { it.day }.toSet()
     val totals = past.days.filter { it.day !in days }.map { WHOLE_DAY + it.day to it.toEntry(zone) }
     val workouts = past.workouts.filter { workout -> workout.exercises.all { it.name in exercises } }
@@ -71,7 +76,7 @@ fun Reader.planImport(past: PastHistory, exercises: Map<String, LibraryExercise>
             id.startsWith(WHOLE_DAY) && day in used
         },
         weights = part(WEIGH_IN, past.weights.map { "${IMPORTED}weight-${it.day}" to WeighIn(it.day, it.day.at(it.time ?: MORNING, zone), it.weightG) }, { it.day }),
-        workouts = part(WORKOUT, workouts.withIds("workout", { listOf(it.day, it.name) }) { it.toWorkout(exercises, zone) }, { it.day }),
+        workouts = part(WORKOUT, workouts.withIds("workout", { listOf(it.day, it.name) }) { it.toWorkout(exercises, halved, zone) }, { it.day }),
         partialDays = past.partialDays,
     )
 }
@@ -160,7 +165,7 @@ private val MORNING = LocalTime.of(7, 0)
 
 private fun PastFood.toEntry(zone: ZoneId) = FoodEntry(
     day, day.at(time ?: LocalTime.NOON, zone), name, null, MACROFACTOR,
-    // Without a serving, the amount says nothing. The export's weight isn't used: it doesn't say if it is for one serving or for all.
+    // Without a serving, the amount says nothing. The export's weight isn't used: for many foods it is made up, such as 100 g for a pill.
     amount.takeIf { serving != null }?.toDouble(), serving.takeIf { amount != null }, null, nutrients,
 )
 
@@ -168,10 +173,13 @@ private fun PastDay.toEntry(zone: ZoneId) = FoodEntry(
     day, day.at(LocalTime.NOON, zone), "Whole day in MacroFactor", null, MACROFACTOR, null, null, null, nutrients,
 )
 
-/** MacroFactor gives no time for a set, so they are spread evenly over the workout. Without a length, it ends when it starts. */
-private fun PastWorkout.toWorkout(library: Map<String, LibraryExercise>, zone: ZoneId): Workout {
+/**
+ * MacroFactor gives no time for a set, so they are spread evenly over the workout. Without a length, it ends when it
+ * starts. One written down afterwards has a length of a few seconds, but took at least as long as its timed sets.
+ */
+private fun PastWorkout.toWorkout(library: Map<String, LibraryExercise>, halved: Set<String>, zone: ZoneId): Workout {
     val start = day.at(time ?: LocalTime.NOON, zone)
-    val length = (lengthS ?: 0).coerceIn(0, 86_400)
+    val length = (lengthS?.let { maxOf(it, exercises.sumOf { exercise -> exercise.sets.sumOf { set -> set.seconds ?: 0 } }) } ?: 0).coerceIn(0, 86_400)
     val count = exercises.sumOf { it.sets.size }
     var done = 0
     return Workout(
@@ -184,7 +192,7 @@ private fun PastWorkout.toWorkout(library: Map<String, LibraryExercise>, zone: Z
                 superset = null, restS = null,
                 note = "In MacroFactor: ${exercise.name}".takeIf { !exercise.name.equals(item.exercise.name, ignoreCase = true) },
                 sets = exercise.sets.mapIndexed { n, set ->
-                    WorkoutSet("${IMPORTED}set-$i-$n", set.type, null, start.plusSeconds(length * ++done / count), set.weightG, set.reps, set.rirTenths, set.seconds, set.distanceCm)
+                    WorkoutSet("${IMPORTED}set-$i-$n", set.type, null, start.plusSeconds(length * ++done / count), if (exercise.name in halved) set.halfG else set.weightG, set.reps, set.rirTenths, set.seconds, set.distanceCm)
                 },
             )
         },

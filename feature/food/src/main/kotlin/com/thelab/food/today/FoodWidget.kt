@@ -11,6 +11,7 @@ import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
+import com.thelab.core.Background
 import com.thelab.core.FeatureVisibility
 import com.thelab.core.data.DayStatus
 import com.thelab.core.data.LabStore
@@ -21,10 +22,6 @@ import com.thelab.food.FoodFeature
 import com.thelab.food.R
 import com.thelab.food.targets.TARGETS_PART
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
@@ -36,8 +33,6 @@ internal const val FOOD_LINK = "the-lab:food"
 internal const val ADD_FOOD_LINK = "the-lab:food/add"
 
 private const val NEW_DAY = "com.thelab.food.NEW_DAY"
-private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-
 /**
  * What is left to eat today, on the Home Screen. Never rename or move this class: Android would remove the widget
  * from the owner's Home Screen.
@@ -48,7 +43,7 @@ class FoodWidget : AppWidgetProvider() {
         when (intent.action) {
             AppWidgetManager.ACTION_APPWIDGET_UPDATE, NEW_DAY, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> {
                 val pending: PendingResult? = goAsync()
-                scope.launch {
+                Background.of(context).launch {
                     try {
                         FoodWidgets.draw(context.applicationContext)
                     } finally {
@@ -64,8 +59,9 @@ object FoodWidgets {
     private val oneAtATime = Mutex()
 
     /** Call when the app starts. Draws every widget now, after each save and when something is hidden or shown. */
-    fun keepUpToDate(app: Context): Job =
-        scope.launch { merge(LabStore.of(app).everySave, FeatureVisibility.changes(app)).conflate().collect { draw(app) } }
+    fun keepUpToDate(app: Context) {
+        Background.of(app).launch { merge(LabStore.of(app).everySave, FeatureVisibility.changes(app)).conflate().collect { draw(app) } }
+    }
 
     /** One at a time, so that an older number never lands on top of a newer one. */
     internal suspend fun draw(app: Context, now: ZonedDateTime = ZonedDateTime.now()) = oneAtATime.withLock {

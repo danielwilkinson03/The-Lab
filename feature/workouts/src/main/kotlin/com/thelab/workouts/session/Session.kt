@@ -3,9 +3,11 @@ package com.thelab.workouts.session
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -15,6 +17,8 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.thelab.core.Navigator
+import com.thelab.core.data.PlannedExercise
+import com.thelab.core.data.PlannedWorkout
 import com.thelab.core.data.Program
 import com.thelab.core.data.Reader
 import com.thelab.core.data.Record
@@ -23,8 +27,11 @@ import com.thelab.core.data.WORKOUT
 import com.thelab.core.data.Workout
 import com.thelab.core.data.activeProgram
 import com.thelab.core.data.doneSets
+import com.thelab.core.data.isLighter
+import com.thelab.core.data.oneTimeWorkouts
 import com.thelab.core.data.routinesFor
 import com.thelab.core.data.workoutInProgress
+import com.thelab.core.ui.BuildWithClaudeButton
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
@@ -38,6 +45,9 @@ import com.thelab.workouts.R
 import com.thelab.workouts.WorkoutsHome
 import com.thelab.workouts.library.ExerciseLibrary
 import com.thelab.workouts.library.ExercisePicker
+import com.thelab.workouts.library.FirstChoices
+import com.thelab.workouts.library.LibraryExercise
+import com.thelab.workouts.timebox.ShortOnTimeButton
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
 
@@ -53,21 +63,35 @@ internal data class PickExercise(val workoutId: String, val swapId: String? = nu
 @Serializable
 internal data object StartWorkout : NavKey
 
+internal const val START_LINK = "the-lab:workouts/start"
+
+/**
+ * Goes straight into the workout that is going on, or starts today's. Offers the choices of [StartWorkout] instead when
+ * there is no obvious one: nothing is planned, or a workout was already done today.
+ *
+ * @property opened tells one visit from another, so that a page left open doesn't come back instead of starting.
+ */
+@Serializable
+internal data class StartNow(val opened: Long) : NavKey
+
 /** L2: doing a workout. See docs/WORKOUTS.md. */
 internal fun EntryProviderScope<NavKey>.sessionScreens(navigator: Navigator) {
     entry<DoWorkout> { WorkoutScreen(it, navigator) }
     entry<FinishWorkout> { FinishScreen(it, navigator) }
     entry<PickExercise> { PickExerciseScreen(it, navigator) }
-    entry<StartWorkout> { StartScreen(navigator) }
+    entry<StartWorkout> { StartScreen(it, navigator) }
+    entry<StartNow> { StartScreen(it, navigator) }
 }
 
 @Composable
 private fun PickExerciseScreen(key: PickExercise, navigator: Navigator) {
     val log = rememberWorkoutLog()
     val library = ExerciseLibrary.of(LocalContext.current)
+    val today = rememberToday()
+    val taken = TakenToday(LocalContext.current)
     // The page still takes taps while it closes.
     var picked by remember { mutableStateOf(false) }
-    ExercisePicker(if (key.swapId == null) "Add exercise" else "Swap exercise", navigator, onBack = navigator::back, onPick = pick@{ choice ->
+    ExercisePicker(if (key.swapId == null) "Add exercise" else "Swap exercise", navigator, onBack = navigator::back, first = { all -> insteadOf(key, all, today, taken) }, onPick = pick@{ choice ->
         if (picked) return@pick
         picked = true
         val name = choice.exercise.name
@@ -75,14 +99,30 @@ private fun PickExerciseScreen(key: PickExercise, navigator: Navigator) {
             // As it is now, in case it was just changed on another page.
             val exercise = library.find(this, choice.id)?.exercise ?: choice.exercise
             if (key.swapId == null) workout.addExercise(newExercise(choice.id, exercise, workout))
-            else workout.swap(key.swapId, choice.id, exercise) { filled(it, workout) }
+            else swappedFor(workout, key.swapId, choice.id, exercise)
         }
         navigator.close(key)
     })
 }
 
-/** What there is to do on a day, and what was done already. */
-private data class Day(val goingOn: Record<Workout>?, val program: Program?, val toDo: List<Routine>, val done: List<Workout>)
+/** The best swaps for the exercise that makes room, or `null` when one is added. */
+private fun Reader.insteadOf(key: PickExercise, all: List<LibraryExercise>, today: LocalDate, taken: TakenToday): FirstChoices? {
+    val workout = get(WORKOUT, key.workoutId)?.data ?: return null
+    val old = workout.exercises.firstOrNull { it.id == key.swapId } ?: return null
+    return FirstChoices("Instead of ${old.exercise.name}", swapsFor(old, workout, all, today, taken.of(key.workoutId)).take(6))
+}
+
+/**
+ * What there is to do on a day, and what was done already. [oneTime] has every workout planned for one day that wasn't
+ * started yet, also for other days.
+ */
+private data class Day(
+    val today: LocalDate, val goingOn: Record<Workout>?, val program: Program?, val toDo: List<Routine>, val done: List<Workout>, val oneTime: List<Record<PlannedWorkout>>,
+    val lighter: Boolean,
+) {
+    /** These go before the program. */
+    val oneTimeToday = oneTime.filter { it.data.day == today }
+}
 
 private fun Reader.dayOf(today: LocalDate): Day {
     val program = activeProgram(today)?.data
@@ -90,7 +130,9 @@ private fun Reader.dayOf(today: LocalDate): Day {
     val planned = routinesFor(today)
     // On fixed weekdays a routine stays planned all day, so it is taken off once it was done.
     val toDo = if (program?.order == Program.Order.WEEKDAYS) planned.filter { routine -> done.none { it.routineId == routine.id } } else planned
-    return Day(workoutInProgress(), program, toDo, done)
+    val oneTime = oneTimeWorkouts(today)
+    val replaced = oneTime.filter { it.data.day == today }.map { it.data.routineId }
+    return Day(today, workoutInProgress(), program, toDo.filter { it.id !in replaced }, done, oneTime, isLighter(today))
 }
 
 private fun Workout.summary() = "$name done today: ${doneText()}" + lengthText()?.let { " in $it" }.orEmpty()
@@ -118,41 +160,74 @@ internal fun SessionCard(navigator: Navigator) {
             LabButton("Continue workout", onClick = { open(goingOn.id) }, Modifier.padding(top = 8.dp))
         }
     }
+    val oneTime = day.oneTimeToday.firstOrNull()
     val next = day.toDo.firstOrNull()
-    LabCard(title = next?.name ?: "Workout") {
+    LabCard(title = oneTime?.data?.name ?: next?.name ?: "Workout") {
         day.done.forEach { LabHint(it.summary()) }
-        if (next != null) {
+        if (oneTime != null) {
+            LabHint(oneTime.data.exercises.contents())
+            LabButton("Start ${oneTime.data.name}", onClick = { log.startPlanned(oneTime.id, open) }, Modifier.padding(top = 8.dp))
+        } else if (next != null) {
             LabHint(next.contents())
-            LabButton("Start ${next.name}", onClick = { log.start(day.program?.programId, next, open) }, Modifier.padding(top = 8.dp))
+            LabButton("Start ${next.name}", onClick = { log.start(day.program?.programId, next, then = open) }, Modifier.padding(top = 8.dp))
+            ShortOnTimeButton(day.program?.programId, next, navigator)
         } else if (day.program != null && day.done.isEmpty()) {
             LabHint("Nothing is planned for today.")
         }
-        if (day.program != null) LabSecondaryButton("Do something else", onClick = { navigator.open(StartWorkout) })
-        else LabButton("Start a workout", onClick = { log.start(null, null, open) }, Modifier.padding(top = 8.dp))
+        if (day.program != null || day.oneTime.isNotEmpty()) LabSecondaryButton("Do something else", onClick = { navigator.open(StartWorkout) })
+        else LabButton("Start a workout", onClick = { log.start(null, null, then = open) }, Modifier.padding(top = 8.dp))
     }
 }
 
 @Composable
-private fun StartScreen(navigator: Navigator) {
+private fun StartScreen(key: NavKey, navigator: Navigator) {
     val log = rememberWorkoutLog()
     val today = rememberToday()
     val saved = rememberSaved(today) { dayOf(today) }
     val open = { id: String ->
-        navigator.close(StartWorkout)
+        navigator.close(key)
         navigator.open(DoWorkout(id))
     }
-    LabScreen("Start a workout", onBack = navigator::back) {
-        ProblemLine()
-        if (saved.unreadable) LabUnreadable()
-        val program = saved.value?.program
-        for (routine in program?.routines.orEmpty()) {
-            LabCard(title = routine.name, onClick = { log.start(program!!.programId, routine, open) }) { LabHint(routine.contents()) }
+    val day = saved.value
+    // Decided once: a workout finished later must not start another one here.
+    var choosing by rememberSaveable { mutableStateOf(key !is StartNow) }
+    LaunchedEffect(day != null) {
+        if (day == null || choosing) return@LaunchedEffect
+        val oneTime = day.oneTimeToday.firstOrNull()
+        val next = day.toDo.firstOrNull()
+        when {
+            // Starting any workout opens the one that is still going on instead.
+            day.goingOn == null && day.done.isNotEmpty() -> choosing = true
+            oneTime != null -> log.startPlanned(oneTime.id, open)
+            day.goingOn != null || next != null || day.program == null -> log.start(day.program?.programId, next, then = open)
+            else -> choosing = true
         }
-        if (saved.value != null) LabSecondaryButton("Start without a plan", onClick = { log.start(null, null, open) })
+    }
+    LabScreen("Start a workout", onBack = navigator::back) {
+        DeletedLine()
+        if (saved.unreadable) LabUnreadable()
+        // If starting it fails, the choices are the way to try again.
+        if (!choosing && log.failure == null) return@LabScreen
+        val program = saved.value?.program
+        for ((id, _, planned) in saved.value?.oneTime.orEmpty()) {
+            LabCard(title = planned.name) {
+                LabHint("Planned for ${planned.day.asPlanned(today)}, just this once")
+                LabHint(planned.exercises.contents())
+                LabButton("Start ${planned.name}", onClick = { log.startPlanned(id, open) }, Modifier.padding(top = 8.dp))
+                LabSecondaryButton("Remove it", onClick = { log.removePlanned(id) })
+            }
+        }
+        for (routine in program?.routines.orEmpty()) {
+            LabCard(title = routine.name, onClick = { log.start(program!!.programId, routine, then = open) }) { LabHint(routine.contents()) }
+        }
+        if (saved.value != null) LabSecondaryButton("Start without a plan", onClick = { log.start(null, null, then = open) })
+        BuildWithClaudeButton("Plan a workout with Claude", saved.value?.let { askForWorkout(it.program, it.toDo, today) })
     }
 }
 
-private fun Routine.contents() = exercises.joinToString { it.exercise.name }.ifEmpty { "No exercises yet" }
+private fun Routine.contents() = exercises.contents()
+
+private fun List<PlannedExercise>.contents() = joinToString { it.exercise.name }.ifEmpty { "No exercises yet" }
 
 /** The workout of the day, on the Today screen. */
 @Composable
@@ -171,7 +246,7 @@ internal fun WorkoutTodayCard(navigator: Navigator) {
             day == null -> Text("")
             goingOn != null -> Text("${goingOn.data.name} is going on: ${goingOn.data.progressText().replaceFirstChar(Char::lowercase)}")
             day.done.isNotEmpty() -> day.done.forEach { Text(it.summary()) }
-            day.toDo.isNotEmpty() -> Text("Next: ${day.toDo.joinToString { it.name }}")
+            day.toDo.isNotEmpty() || day.oneTimeToday.isNotEmpty() -> Text("Next: ${(day.oneTimeToday.map { it.data.name } + day.toDo.map { it.name }).joinToString()}" + if (day.lighter && day.oneTimeToday.isEmpty()) ", with half the sets" else "")
             day.program != null -> Text("Nothing is planned for today.")
             else -> Text("No workout yet today.")
         }

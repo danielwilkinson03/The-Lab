@@ -152,7 +152,7 @@ private const val SHORT_LIST = 6
 
 private val FoodOrigin.section
     get() = when (this) {
-        FoodOrigin.CUSTOM, FoodOrigin.RECIPE, FoodOrigin.PAST_ENTRY -> "Your foods"
+        FoodOrigin.CUSTOM, FoodOrigin.RECIPE, FoodOrigin.CLAUDE, FoodOrigin.CLAUDE_ESTIMATE, FoodOrigin.PAST_ENTRY -> "Your foods"
         FoodOrigin.LABEL -> "Packaged foods"
         FoodOrigin.LAB, FoodOrigin.REFERENCE, FoodOrigin.ESTIMATE -> "Common foods"
     }

@@ -28,7 +28,10 @@ data class PastWorkout(val day: LocalDate, val time: LocalTime?, val name: Strin
 /** @property name as MacroFactor calls it. */
 data class PastExercise(val name: String, val sets: List<PastSet>)
 
-data class PastSet(val type: SetType, val weightG: Long?, val reps: Long?, val rirTenths: Long?, val seconds: Long?, val distanceCm: Long?)
+/** @property halfG half of [weightG], rounded from the number in the file so that it equals the same weight logged by hand. */
+data class PastSet(
+    val type: SetType, val weightG: Long?, val reps: Long?, val rirTenths: Long?, val seconds: Long?, val distanceCm: Long?, val halfG: Long? = null,
+)
 
 /** A row that can't be used, and why. */
 data class Problem(val table: String, val row: Int, val why: String)
@@ -71,7 +74,7 @@ private class HistoryReader(private val today: LocalDate, private val unit: Weig
     private val unused = mutableListOf<String>()
     private var needsUnit = false
 
-    private class SetRow(val day: LocalDate, val time: LocalTime?, val workout: String, val lengthS: Long?, val exercise: String, val set: PastSet)
+    private class SetRow(val day: LocalDate, val time: LocalTime?, val workout: String, val lengthS: Long?, val exercise: String, val set: PastSet, val side: Char?)
 
     private inner class Sheet(val table: Table) {
         val headers = table.header.map { headerOf(it)!! }
@@ -225,7 +228,7 @@ private class HistoryReader(private val today: LocalDate, private val unit: Weig
                 moment.day, if (goesOn) moment.time else time(row, moment),
                 row.text(Column.WORKOUT).ifEmpty { if (goesOn) last!!.workout else "Workout" },
                 if (lengthText.isEmpty()) (if (goesOn) last!!.lengthS else null) else seconds(lengthText, unitOf(Column.WORKOUT_LENGTH)),
-                exercise, set,
+                exercise, set, SIDE.find(row.text(Column.SET_TYPE))?.groupValues?.get(1)?.single()?.uppercaseChar(),
             )
             sets += last
         }
@@ -242,16 +245,18 @@ private class HistoryReader(private val today: LocalDate, private val unit: Weig
             val value = row.cells[i].ifEmpty { "0" }.let { number(it) ?: throw BadCell("The distance \"$it\" can't be read.") }
             if (value.signum() == 0) null else centimeters(value, headers[i].unit) ?: throw BadCell("The distance \"${row.cells[i]}\" has no unit.")
         }
+        fun weight(share: BigDecimal) = cell(Column.WEIGHT) { text -> number(text)?.let { if (it.signum() == 0) 0 else unit?.toGrams(it * share) } }?.takeIf { it != 0L }
         PastSet(
             type = typeOf(row.text(Column.SET_TYPE)),
-            weightG = cell(Column.WEIGHT) { text -> number(text)?.let { if (it.signum() == 0) 0 else unit?.toGrams(it) } }?.takeIf { it != 0L },
+            weightG = weight(BigDecimal.ONE),
             reps = cell(Column.REPS) { text -> number(text)?.let { value -> runCatching { value.longValueExact() }.getOrNull() }?.takeIf { it >= 0 } },
             rirTenths = cell(Column.RIR) { text -> number(text.removeSuffix("+").trim())?.takeIf { it.signum() >= 0 }?.let { (it * BigDecimal.TEN).toLong() } },
             seconds = cell(Column.LENGTH) { text ->
                 val unit = unitOf(Column.LENGTH)
-                if (number(text)?.signum() == 0) 0 else seconds(text, unit) ?: if (unit.isEmpty()) number(text)?.toLong() else null
+                if (number(text)?.signum() == 0) 0 else seconds(text, unit)
             }?.takeIf { it != 0L },
             distanceCm = distance,
+            halfG = weight(HALF),
         )
     }
 
@@ -268,10 +273,25 @@ private class HistoryReader(private val today: LocalDate, private val unit: Weig
     fun result(): PastHistory {
         val workouts = sets.groupBy { Triple(it.day, it.workout, it.lengthS) }.map { (key, rows) ->
             // By name, so that the turns of a superset come together again.
-            val exercises = rows.groupBy { it.exercise }.map { (name, sets) -> PastExercise(name, sets.map { it.set }.startingWithASet()) }
+            val exercises = rows.groupBy { it.exercise }.map { (name, sets) -> PastExercise(name, sets.withoutSecondSides().startingWithASet()) }
             PastWorkout(key.first, rows.firstNotNullOfOrNull { it.time }, key.second, key.third, exercises)
         }
         return PastHistory(foods, days.values.toList(), weights.values.toList(), workouts, partialDays, ownExercises, problems, unused, needsUnit)
+    }
+
+    /**
+     * MacroFactor can log a set for each side, one below the other, and counts the two as one set. So does this when
+     * both sides did the same. Otherwise both stay, because one line can't hold them.
+     */
+    private fun List<SetRow>.withoutSecondSides(): List<PastSet> {
+        val kept = mutableListOf<PastSet>()
+        var left: PastSet? = null
+        for (row in this) {
+            val isSecondSide = row.side == 'R' && row.set == left
+            if (!isSecondSide) kept += row.set
+            left = row.set.takeIf { row.side == 'L' }
+        }
+        return kept
     }
 
     /** A drop set goes on from the set before, so the first one can't be one. */
@@ -284,6 +304,8 @@ private class HistoryReader(private val today: LocalDate, private val unit: Weig
     }
 
     private companion object {
+        val HALF = BigDecimal("0.5")
+        val SIDE = Regex("\\(([lr])\\)", RegexOption.IGNORE_CASE)
         val PLANS = Regex("target|program|goal|setting|expenditure|recipe|favou?rite|custom")
     }
 }

@@ -15,6 +15,13 @@ import java.util.Locale
  */
 
 val FOOD_ENTRY = EntryKind("food_entry", FoodEntry.serializer(), FoodEntry::check)
+
+/**
+ * Food the owner plans to eat, saved as the entry it becomes once eaten. It has a kind of its own, so that nothing
+ * which adds up what was eaten can count it. Logging it adds a [FOOD_ENTRY] and deletes this. Stays on the phone.
+ */
+val PLANNED_FOOD = EntryKind("planned_food", FoodEntry.serializer(), FoodEntry::check)
+
 val NUTRITION_DAY = DayKind("nutrition_day", NutritionDay.serializer()) { checkDay(it.day) }
 val EXPENDITURE_DAY = DayKind("expenditure_day", ExpenditureDay.serializer(), ExpenditureDay::check)
 val WEIGH_IN = EntryKind("weigh_in", WeighIn.serializer(), WeighIn::check)
@@ -26,8 +33,8 @@ val PROPOSAL = EntryKind("proposal", Proposal.serializer(), Proposal::check)
 val CUSTOM_FOOD = EntryKind("custom_food", CustomFood.serializer(), CustomFood::check)
 val RECIPE = EntryKind("recipe", Recipe.serializer(), Recipe::check)
 
-/** Worked out by the app. They are backed up, but not counted when telling the owner how much was logged. */
-internal val ESTIMATES = setOf(WEIGHT_TREND_DAY.name, EXPENDITURE_DAY.name)
+/** Written by the app itself. They are backed up, but not counted when telling the owner how much was logged. */
+internal val ESTIMATES = setOf(WEIGHT_TREND_DAY.name, EXPENDITURE_DAY.name, AUTOMATIC_CHANGE.name)
 
 /** Amounts in small whole units: calories (1 kcal is 1,000) and milligrams. `null` means unknown, never zero. */
 @Serializable

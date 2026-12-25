@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.thelab.core.Navigator
 import com.thelab.core.data.Best
@@ -36,6 +37,7 @@ import com.thelab.workouts.DoWorkout
 import com.thelab.workouts.history.ESTIMATED_MAX_PART
 import com.thelab.workouts.history.Line
 import com.thelab.workouts.history.recordText
+import com.thelab.workouts.timebox.TimeLimits
 
 private class Ending(val workout: Record<Workout>?, val changes: List<ProgramChange>, val records: Map<String, List<Best>>, val unit: WeightUnit)
 
@@ -45,9 +47,12 @@ internal fun FinishScreen(key: FinishWorkout, navigator: Navigator) {
     val log = rememberWorkoutLog()
     val today = rememberToday()
     val id = key.workoutId
+    // What was left out only to save time says nothing about the program.
+    val onlyForTime = TimeLimits.of(LocalContext.current).of(id)?.differences.orEmpty()
+    val gymSwaps = GymSwapMemory.of(LocalContext.current)
     val saved = rememberSaved(id, today) {
         val workout = get(WORKOUT, id)
-        Ending(workout, workout?.let { programChanges(it.data, today) }.orEmpty(), workout?.let { newRecords(id, it.data) }.orEmpty(), preferences().weightUnit)
+        Ending(workout, workout?.let { programChanges(it.data, today, gymSwaps.now.value.swaps) }.orEmpty().filter { it.text !in onlyForTime }, workout?.let { newRecords(id, it.data) }.orEmpty(), preferences().weightUnit)
     }
 
     fun leave() {

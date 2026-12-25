@@ -10,6 +10,7 @@ import com.thelab.core.data.WorkoutSet
 import com.thelab.core.data.doneSets
 import com.thelab.core.data.goesOn
 import com.thelab.core.data.shownLoad
+import com.thelab.core.ui.textWithin
 import com.thelab.workouts.program.targetText
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -116,3 +117,6 @@ internal fun lengthText(from: OffsetDateTime, to: OffsetDateTime): String {
 
 /** How long a finished workout took. `null` when nobody knows, as for one brought over from another app. */
 internal fun Workout.lengthText(): String? = endedAt?.takeIf { !it.isEqual(at) }?.let { lengthText(at, it) }
+
+/** A day that a workout is planned for, in the middle of a sentence: "tomorrow", "Tue, Apr 8". */
+internal fun LocalDate.asPlanned(today: LocalDate) = if (this == today.plusDays(1)) "tomorrow" else textWithin(today)

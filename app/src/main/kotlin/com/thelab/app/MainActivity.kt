@@ -9,6 +9,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.thelab.claude.ClaudeSync
 import com.thelab.core.FeatureVisibility
 import com.thelab.core.LocalFeatureVisibility
 import com.thelab.core.link
@@ -22,7 +23,7 @@ import com.thelab.workouts.WorkoutsFeature
 private val features = listOf(FoodFeature, WeightFeature, WorkoutsFeature, HabitsFeature)
 
 class MainActivity : ComponentActivity() {
-    /** Where a widget asked to go, until the app has gone there. */
+    /** Where a widget or shortcut asked to go, until the app has gone there. */
     private var link by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -33,9 +34,16 @@ class MainActivity : ComponentActivity() {
         val visibility = FeatureVisibility.load(this)
         setContent {
             CompositionLocalProvider(LocalFeatureVisibility provides visibility) {
+                KeepShortcuts(features)
                 LabTheme { LabShell(features, link, onLinkOpened = { link = null }) }
             }
         }
+    }
+
+    /** Also when coming back from a chat with Claude, where something may just have been suggested. */
+    override fun onStart() {
+        super.onStart()
+        ClaudeSync.of(this).checkSuggestions()
     }
 
     override fun onNewIntent(intent: Intent) {

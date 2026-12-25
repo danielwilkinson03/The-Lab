@@ -43,11 +43,14 @@ class ExerciseNames(library: List<LibraryExercise>, private val own: Map<String,
         // The equipment counts as part of a name that leaves it out.
         val described = name + (equipment intersect wanted)
         val shared = (wanted intersect described).size.toDouble() / (wanted union described).size
-        val different = OPPOSITES.count { group -> (described intersect group).let { it.isNotEmpty() && (it intersect wanted).isEmpty() } }
+        // Half as much when the other name just doesn't say, except for one arm, which it would.
+        val different = OPPOSITES.filter { group -> (described intersect group).let { it.isNotEmpty() && (it intersect wanted).isEmpty() } }
+            .sumOf { if (it.size > 1 && (wanted intersect it).isEmpty()) 0.5 else 1.0 }
         val otherEquipment = (wanted intersect EQUIPMENT).let { it.isNotEmpty() && (it intersect described).isEmpty() }
         // A wrist curl shares most of its words with a curl, but it is for another muscle.
         val otherPart = ((described union wanted) - (described intersect wanted)).count { it in PARTS }
-        return shared - 0.2 * different - 0.2 * otherPart - (if (otherEquipment) 0.1 else 0.0) + if (exercise.common) 0.02 else 0.0
+        val otherMove = listOf(described, wanted).map { it intersect MOVES }.let { (a, b) -> a.isNotEmpty() && b.isNotEmpty() && (a intersect b).isEmpty() }
+        return shared - 0.2 * different - 0.2 * otherPart - (if (otherMove) 0.3 else 0.0) - (if (otherEquipment) 0.1 else 0.0) + if (exercise.common) 0.02 else 0.0
     }
 
     private companion object {
@@ -57,6 +60,7 @@ class ExerciseNames(library: List<LibraryExercise>, private val own: Map<String,
             setOf("internal", "external"), setOf("seated", "standing", "lying", "kneeling"), setOf("one"),
         )
         val PARTS = setOf("wrist", "calf", "hip", "rear", "neck", "upright")
+        val MOVES = setOf("row", "pulldown", "pullup", "press", "curl", "fly", "raise", "extension", "squat", "deadlift", "shrug", "rotation", "pushdown", "pullover")
         val EQUIPMENT = setOf("barbell", "dumbbell", "cable", "machine", "smith", "kettlebell", "band")
         val SAME = mapOf(
             "pin loaded machine" to "machine", "pin loaded" to "machine", "plate loaded" to "plate loaded", "iso lateral" to "plate loaded",
@@ -110,3 +114,21 @@ private val EQUIPMENT_WORDS = listOf(
     "barbell" to Equipment.BARBELL, "dumbbell" to Equipment.DUMBBELL, "kettlebell" to Equipment.KETTLEBELL, "band" to Equipment.BAND,
     "plate" to Equipment.PLATE_LOADED, "machine" to Equipment.MACHINE, "pin-loaded" to Equipment.MACHINE, "bodyweight" to Equipment.BODYWEIGHT,
 )
+
+/**
+ * MacroFactor adds up what both hands hold: two 50 lb dumbbells are 100. The Lab saves the number on one dumbbell or
+ * stack. True when [name] is such an exercise, false when it could be but usually isn't, and `null` for all others.
+ */
+fun isForBothHands(name: String): Boolean? {
+    val lower = name.lowercase().replace('-', ' ')
+    return when {
+        ONE_SIDE.containsMatchIn(lower) -> null
+        "dumbbell" in lower -> !ONE_DUMBBELL.containsMatchIn(lower)
+        TWO_CABLES.containsMatchIn(lower) -> true
+        else -> null
+    }
+}
+
+private val ONE_SIDE = Regex("\\b(single|one) (arm|hand)\\b")
+private val ONE_DUMBBELL = Regex("\\b(goblet|concentration|pullover|overhead (triceps )?extension|sit up|crunch|twist|kickback|side bend)")
+private val TWO_CABLES = Regex("\\bdual cable\\b|\\bcable (chest )?(fly|flye|crossover)")

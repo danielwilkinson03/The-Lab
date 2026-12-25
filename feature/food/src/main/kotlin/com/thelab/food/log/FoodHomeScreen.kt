@@ -7,6 +7,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -27,6 +28,7 @@ import com.thelab.core.data.Reader
 import com.thelab.core.data.Record
 import com.thelab.core.data.dayTargets
 import com.thelab.core.data.foodDays
+import com.thelab.core.data.withPlanned
 import com.thelab.core.ui.AskClaudeButton
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
@@ -40,42 +42,82 @@ import com.thelab.core.ui.LabTheme
 import com.thelab.core.ui.LabUnreadable
 import com.thelab.food.AddFood
 import com.thelab.food.ChangeEntry
+import com.thelab.food.FinishDay
 import com.thelab.food.R
+import com.thelab.food.plan.CopyPlanDialog
+import com.thelab.food.plan.OpenText
+import com.thelab.food.plan.PLAN_PART
+import com.thelab.food.plan.PlanAheadCard
+import com.thelab.food.plan.PlannedMeal
+import com.thelab.food.plan.PlannedMealCard
+import com.thelab.food.plan.UsualMealsToPlan
+import com.thelab.food.plan.isAround
+import com.thelab.food.plan.openHour
+import com.thelab.food.plan.plannedMeals
+import com.thelab.food.plan.rememberUsualDay
+import com.thelab.food.plan.upToDate
 import com.thelab.food.targets.TARGETS_PART
 import com.thelab.food.targets.TargetsCard
 import com.thelab.food.targets.explained
+import com.thelab.food.today.DayFood
+import com.thelab.food.today.canFinish
 import java.time.LocalDate
 import java.time.ZonedDateTime
 
 /** What a day's page shows, all read at the same moment. */
-data class DayLog(val food: FoodDay, val entries: List<Record<FoodEntry>>, val before: List<FoodEntry>, val targets: DayTargets?)
+data class DayLog(
+    val food: FoodDay,
+    val entries: List<Record<FoodEntry>>,
+    val before: List<FoodEntry>,
+    val targets: DayTargets?,
+    /** Never part of [food]: it wasn't eaten. */
+    val planned: List<PlannedMeal>,
+    val plannedBefore: List<PlannedMeal>,
+)
 
 fun Reader.dayLog(day: LocalDate) = DayLog(
     food = foodDays(day, day).single(),
     entries = between(FOOD_ENTRY, day, day),
     before = day.minusDays(1).let { between(FOOD_ENTRY, it, it) }.map { it.data },
     targets = dayTargets(day),
+    planned = plannedMeals(day),
+    plannedBefore = plannedMeals(day.minusDays(1)),
 )
 
-/** The day's log, hour by hour. */
+/**
+ * The day's log, hour by hour, and what is planned for it.
+ *
+ * @param start the day to begin with instead of today, with [onBack] to the page that opened it.
+ */
 @Composable
-fun FoodHomeScreen(navigator: Navigator) {
+fun FoodHomeScreen(navigator: Navigator, start: LocalDate? = null, onBack: (() -> Unit)? = null) {
     val today = rememberNow().toLocalDate()
     // Saved as text, and null for today, so that a page left open overnight moves on to the new day.
-    var chosen by rememberSaveable { mutableStateOf<String?>(null) }
+    var chosen by rememberSaveable { mutableStateOf(start?.toString()) }
     val day = chosen?.let(LocalDate::parse) ?: today
     fun show(other: LocalDate) {
         chosen = other.takeIf { it != today }?.toString()
     }
-    val (shown, failed) = watch("day-$day", { dayLog(day) })
+    val log = rememberFoodLog()
+    val planShown = isShown(PLAN_PART)
+    // The number of the last save makes a changed recipe count in the plan at once.
+    val (shown, failed) = watch("day-$day-$planShown", { rev to dayLog(day) }) { (_, read) ->
+        if (planShown) read.copy(planned = log.upToDate(read.planned), plannedBefore = log.upToDate(read.plannedBefore))
+        else read.copy(planned = emptyList(), plannedBefore = emptyList())
+    }
+    val isAhead = planShown && day > today
+    val usual = if (isAhead) rememberUsualDay(today).value else null
+    val now = LocalNow.current
 
     val targetsShown = isShown(TARGETS_PART)
     LabScreen(
         title = "Food",
+        onBack = onBack,
         actions = { AskClaudeButton(shown?.let { askAbout(it, today, targetsShown) }) },
         bottom = {
             UndoLine()
-            LabButton("Add food", onClick = { navigator.open(AddFood(Slot(day.takeIf { it != today }))) })
+            if (isAhead) LabButton("Plan food", onClick = { navigator.open(AddFood(Slot(day, openHour(day, shown?.planned.orEmpty(), usual.orEmpty(), now()), plan = true))) })
+            else LabButton("Add food", onClick = { navigator.open(AddFood(Slot(day.takeIf { it != today }))) })
         },
     ) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -85,22 +127,30 @@ fun FoodHomeScreen(navigator: Navigator) {
         }
         if (failed) LabUnreadable()
         if (shown == null) return@LabScreen
-        LabCard(title = "Eaten") {
-            val targets = shown.targets.takeIf { targetsShown }
+        val targets = shown.targets.takeIf { targetsShown }
+        val withPlan = DayFood(shown.food.withPlanned(shown.planned.flatMap { it.entries }), targets?.nutrients, targets?.type)
+        LabCard(title = if (isAhead) "Planned" else "Eaten") {
             targets?.type?.let { LabHint(it.explained(isToday = day == today)) }
-            DayTotals(shown.food, targets?.nutrients)
+            if (isAhead && withPlan.food.status == DayStatus.MISSING) LabHint("Nothing planned yet.")
+            DayTotals(if (isAhead) withPlan.food else shown.food, targets?.nutrients, sayWhyEmpty = !isAhead)
+            if (isAhead && withPlan.food.entries > 0 && targets != null) OpenText(withPlan)
         }
-        if (day == today) UsualMealCard(shown.entries.map { it.data }, today)
+        if (day == today && canFinish(withPlan)) LabSecondaryButton("Finish my day", { navigator.openFresh(FinishDay.now()) })
+        if (day == today && shown.planned.isNotEmpty()) LabCard(title = "After the rest of your plan") { OpenText(withPlan) }
+        shown.planned.forEach { meal -> key("${meal.day} ${meal.afterMidnight} ${meal.hour}") { PlannedMealCard(meal, navigator) } }
+        if (day == today) UsualMealCard(shown.entries.map { it.data }, shown.planned, today)
+        if (isAhead) UsualMealsToPlan(day, shown.planned, usual.orEmpty())
         shown.entries.hours().forEach { (hour, entries) -> HourCard(hour, entries, day, today, navigator) }
-        DayOptions(shown, day, today)
+        DayOptions(shown, day, today, isAhead)
+        if (day == today && planShown) PlanAheadCard(shown.planned, today, navigator)
         if (day == today && targetsShown) TargetsCard(navigator)
     }
 }
 
 /** Calories and macros against the targets. Totals that miss something say so. */
 @Composable
-fun DayTotals(day: FoodDay, targets: Nutrients?) {
-    day.statusText?.let { LabHint(it) }
+fun DayTotals(day: FoodDay, targets: Nutrients?, sayWhyEmpty: Boolean = true) {
+    if (sayWhyEmpty) day.statusText?.let { LabHint(it) }
     val macros = LabTheme.macros
     for ((total, color) in day.totalLines(targets).zip(listOf(macros.calories, macros.protein, macros.carbs, macros.fat))) {
         if (total.amount == null) LabHint(total.text)
@@ -109,15 +159,15 @@ fun DayTotals(day: FoodDay, targets: Nutrients?) {
     day.warnings.forEach { LabHint(it) }
 }
 
-/** The meal usually eaten around now, logged with one tap. Gone once any of it is logged. */
+/** The meal usually eaten around now, logged with one tap. Gone once any of it is logged, or when something else is planned. */
 @Composable
-private fun UsualMealCard(entries: List<FoodEntry>, today: LocalDate) {
+private fun UsualMealCard(entries: List<FoodEntry>, planned: List<PlannedMeal>, today: LocalDate) {
     val now = LocalNow.current
     val meal = rememberUsuals(Slot(), rememberNow()).value?.meals?.firstOrNull() ?: return
     // Eaten a little early still counts, so look around the meal's usual time as well as around now.
     val times = listOf(now().toLocalTime(), meal.entries.first().at.toLocalTime())
     val eaten = entries.filter { entry -> times.any(entry::isAround) }.map { it.foodKey }
-    if (meal.foods.any { it in eaten }) return
+    if (meal.foods.any { it in eaten } || planned.any { plan -> times.any(plan::isAround) }) return
     val log = rememberFoodLog()
     LabCard(title = "Usual around now") {
         MealSummary(meal)
@@ -131,13 +181,13 @@ fun MealSummary(meal: Meal) {
     LabHint(meal.entries.map { it.nutrients }.total().let { "${it.kcalText()}  ·  ${it.macroText()}" })
 }
 
-/** Logs copies of [entries] together at [time]. */
-fun FoodLog.addNow(entries: List<FoodEntry>, time: LogTime, then: (List<String>) -> Unit = {}) =
-    add(entries.map { it.copy(day = time.day, at = time.at) }, then = then)
+/** Logs or plans copies of [entries] together at [time]. */
+fun FoodLog.addNow(entries: List<FoodEntry>, time: LogTime, plan: Boolean = false, then: (List<String>) -> Unit = {}) =
+    add(entries.map { it.copy(day = time.day, at = time.at) }, plan, then = then)
 
-/** Logs copies of [entries] on another day, at the same times. */
-private fun FoodLog.copyDay(entries: List<FoodEntry>, from: LocalDate, to: LocalDate, now: ZonedDateTime) =
-    add(entries.map { it.copy(day = to, at = it.at.moved(from, to, now)) }, "Copied ${if (entries.size == 1) entries.single().name else "${entries.size} foods"} to ${to.shortName(now.toLocalDate()).inSentence()}")
+/** Logs or plans copies of [entries] on another day, at the same times. */
+private fun FoodLog.copyDay(entries: List<FoodEntry>, from: LocalDate, to: LocalDate, now: ZonedDateTime, plan: Boolean = false) =
+    add(entries.map { it.copy(day = to, at = it.at.moved(from, to, now)) }, plan, "Copied ${entries.summary()} to ${to.shortName(now.toLocalDate()).inSentence()}")
 
 /** Entries by the hour on the clock, in the order they were eaten. */
 private fun List<Record<FoodEntry>>.hours() =
@@ -164,12 +214,19 @@ private fun HourCard(hour: Int, records: List<Record<FoodEntry>>, day: LocalDate
 }
 
 @Composable
-private fun DayOptions(shown: DayLog, day: LocalDate, today: LocalDate) {
+private fun DayOptions(shown: DayLog, day: LocalDate, today: LocalDate, isAhead: Boolean) {
     val log = rememberFoodLog()
     val now = LocalNow.current
-    if (shown.entries.isEmpty() && shown.before.isNotEmpty()) {
-        val before = day.minusDays(1)
-        LabSecondaryButton("Copy everything from ${before.shortName(today).inSentence()}", { log.copyDay(shown.before, before, day, now()) })
+    // A day ahead can also take what is only planned the day before. A day in the log takes only what was eaten.
+    val before = if (isAhead) shown.before + shown.plannedBefore.flatMap { it.entries } else shown.before
+    if (shown.entries.isEmpty() && (!isAhead || shown.planned.isEmpty()) && before.isNotEmpty()) {
+        val from = day.minusDays(1)
+        LabSecondaryButton("Copy everything from ${from.shortName(today).inSentence()}", { log.copyDay(before, from, day, now(), plan = isAhead) })
+    }
+    if (isAhead && shown.planned.isNotEmpty()) {
+        var copying by rememberSaveable { mutableStateOf(false) }
+        LabSecondaryButton("Copy this plan to other days", { copying = true })
+        if (copying) CopyPlanDialog(day, shown.planned.flatMap { it.entries }) { copying = false }
     }
     if (shown.entries.isNotEmpty() && day != today) {
         LabSecondaryButton("Copy this day to today", { log.copyDay(shown.entries.map { it.data }, day, today, now()) })
@@ -191,5 +248,3 @@ private fun DayOptions(shown: DayLog, day: LocalDate, today: LocalDate) {
         }
     }
 }
-
-private fun String.inSentence() = if (this == "Today" || this == "Yesterday" || this == "Tomorrow") lowercase() else this

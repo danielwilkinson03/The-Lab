@@ -32,7 +32,7 @@ enum class Column(vararg val names: String) {
     REPS("reps", "repetitions"),
     RIR("rir", "reps in reserve"),
     LENGTH("duration", "set duration"),
-    DISTANCE("distance"),
+    DISTANCE("distance", "distance short", "distance long"),
     PARTIAL("partial logging"),
     NAME("name"),
     MUSCLES("primary muscle groups"),
@@ -112,7 +112,8 @@ fun seconds(text: String, unit: String): Long? {
                 value == null -> written?.takeIf { parts -> parts.any { it.isNotEmpty() } }?.map { it.toLongOrNull() ?: 0 }?.let { (h, m, s) -> h * 3600 + m * 60 + s }
                 // A spreadsheet stores a time as part of a day.
                 ':' in unit && value < BigDecimal.ONE -> value.scaled(BigDecimal(86_400))
-                unit in setOf("s", "sec", "secs", "seconds") -> value.scaled(BigDecimal.ONE)
+                // MacroFactor writes whole seconds and leaves the unit out.
+                unit.isEmpty() && value.stripTrailingZeros().scale() <= 0 || unit in setOf("s", "sec", "secs", "seconds") -> value.scaled(BigDecimal.ONE)
                 unit in setOf("min", "mins", "minutes") -> value.scaled(BigDecimal(60))
                 unit in setOf("h", "hr", "hrs", "hours") -> value.scaled(BigDecimal(3600))
                 else -> null

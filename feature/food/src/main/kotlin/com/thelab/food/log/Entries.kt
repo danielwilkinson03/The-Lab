@@ -27,9 +27,10 @@ fun Portion.toEntry(time: LogTime) = FoodEntry(
 /** The same amount and serving as [entry], or `null` when this food no longer has that serving. */
 fun Food.portionLike(entry: FoodEntry): Portion? {
     val amount = entry.amount?.takeIf { it > 0 } ?: return null
-    val serving = choices.find { it.label == entry.unit } ?: return null
-    return Portion(this, amount.exact(), serving)
+    return portionLike(amount.exact(), entry.unit)
 }
+
+fun Food.portionLike(amount: BigDecimal, unit: String?): Portion? = choices.find { it.label == unit }?.let { Portion(this, amount, it) }
 
 /** Whether there is an amount to change. A quick add has only numbers. */
 val FoodEntry.hasAmount get() = amount != null && amount!! > 0 && unit != null
@@ -63,6 +64,9 @@ fun FoodEntry.with(portion: Portion): FoodEntry {
         energyCal = n.energyCal, proteinMg = n.proteinMg, carbsMg = n.carbsMg, fatMg = n.fatMg, fiberMg = n.fiberMg,
     )
 }
+
+/** Claude guessed the numbers, such as from a photo. Every list of food says so. */
+val FoodEntry.isClaudesEstimate get() = source == FoodOrigin.CLAUDE_ESTIMATE.code
 
 /** How much, such as "60 g", "1 cup, chopped" or "1.5 × 1 cup, chopped". `null` when only numbers were logged. */
 val FoodEntry.amountText: String?

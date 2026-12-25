@@ -1,6 +1,7 @@
 // Changes Claude suggests. They wait here until the phone picks them up; only the app can apply one.
 import { type Habit, type RecordData, type Section, answersBody, check } from './format';
 import type { PlannedExercise, Routine } from './lifting';
+import type { ProposedRecipe } from './recipes';
 import type { Env, State } from './state';
 
 /** The app uses the same number, in Proposals.kt. */
@@ -11,7 +12,7 @@ const MAX_SENT = 100;
 
 export type Targets = Omit<RecordData['targets'], 'effective_from'>;
 /** `habit_id` is null for a new habit. */
-export type ProposedHabit = { habit_id: string | null } & Pick<Habit, 'name' | 'weekdays' | 'times_a_week' | 'auto' | 'paused'>;
+export type ProposedHabit = { habit_id: string | null } & Pick<Habit, 'name' | 'weekdays' | 'times_a_week' | 'auto' | 'paused' | 'goal'>;
 /** The whole program as it should be. An id is null for a routine or planned exercise that is new. */
 export type ProposedProgram = Pick<RecordData['program'], 'name' | 'order' | 'cycle_weeks'> & {
   /** null for a new program. */
@@ -20,19 +21,43 @@ export type ProposedProgram = Pick<RecordData['program'], 'name' | 'order' | 'cy
   week_now: number | null;
   /** Also makes it the program the owner follows. */
   follow: boolean;
-  routines: (Omit<Routine, 'id' | 'exercises'> & { id: string | null; exercises: (Omit<PlannedExercise, 'id'> & { id: string | null })[] })[];
+  routines: (Omit<Routine, 'id' | 'exercises'> & { id: string | null; exercises: (NewExercise & { id: string | null; progression: PlannedExercise['progression'] })[] })[];
 };
+/** `exercise_id` is null for one that isn't in the owner's list yet. The app adds it, and gives it an id. */
+type NewExercise = Omit<PlannedExercise, 'id' | 'exercise_id' | 'progression'> & { exercise_id: string | null };
+/** One workout for one day, outside the program. */
+export type ProposedWorkout = Pick<RecordData['planned_workout'], 'day' | 'name' | 'program_id' | 'routine_id'> & {
+  /** null for a new one, or the one that this replaces. */
+  planned_workout_id: string | null;
+  exercises: NewExercise[];
+};
+/** `was` is what the change is based on. There can be several exercises, so one `base_rev` isn't enough. */
+export type ProposedSettings = {
+  exercises: ({ exercise_id: string; exercise: RecordData['exercise'] } & Record<'was' | 'now', RecordData['exercise_settings']>)[];
+};
+/** A phase and the targets that go with it, both from the day of approval on. */
+export type ProposedGoal = Omit<RecordData['goal'], 'effective_from'> & { targets: Targets };
 /** What each type of proposal changes. The types are named after the kind of record they add. */
 export type Change =
   | { type: 'food_entry'; data: RecordData['food_entry'] }
+  | { type: 'recipe'; data: ProposedRecipe }
   | { type: 'targets'; data: Targets }
   | { type: 'habit'; data: ProposedHabit }
-  | { type: 'program'; data: ProposedProgram };
+  | { type: 'program'; data: ProposedProgram }
+  | { type: 'active_program'; data: { program_id: string | null } }
+  | { type: 'planned_workout'; data: ProposedWorkout }
+  | { type: 'exercise_settings'; data: ProposedSettings }
+  | { type: 'goal'; data: ProposedGoal };
 export const SECTION_OF_CHANGE: Record<Change['type'], Section> = {
   food_entry: 'nutrition',
+  recipe: 'nutrition',
   targets: 'goals',
   habit: 'habits',
   program: 'workouts',
+  active_program: 'workouts',
+  planned_workout: 'workouts',
+  exercise_settings: 'workouts',
+  goal: 'goals',
 };
 
 export type ProposalRow = {
@@ -62,11 +87,13 @@ export function localTime(at: number, offsetMinutes: number): string {
 export async function addProposal(env: Env, state: State, change: Change, reason: string, baseRev: number | null) {
   const now = Date.now();
   // An approved food that is no longer in the log was deleted, so it may be proposed again. Until a whole copy from
-  // after the approval has arrived, it may just not be here yet.
+  // after the approval has arrived, it may just not be here yet. Recipes never come back here, so one that was deleted
+  // looks like one that is still there. After that sync it may be proposed again, and the app says if it has one by that name.
+  // Settings of an exercise can have been set back by hand. A change that has a base_rev can't repeat, because that moved on.
   const same = `type = ?1 AND change = ?2 AND base_rev IS ?3 AND (
     (status = 'waiting' AND expires_at > ?4)
-    OR (status = 'approved' AND (type <> 'food_entry'
-      OR EXISTS (SELECT 1 FROM records WHERE kind = 'food_entry' AND id = 'proposal-' || proposals.id)
+    OR (status = 'approved' AND (type NOT IN ('food_entry', 'recipe', 'planned_workout', 'exercise_settings')
+      OR EXISTS (SELECT 1 FROM records WHERE kind IN ('food_entry', 'planned_workout') AND kind = type AND id = 'proposal-' || proposals.id)
       OR (SELECT complete = 0 OR unixepoch(data_as_of) <= unixepoch(proposals.decided_at) FROM state))))`;
   const what = [change.type, JSON.stringify(change.data), baseRev, now];
   const [added, found] = await env.DB.batch([

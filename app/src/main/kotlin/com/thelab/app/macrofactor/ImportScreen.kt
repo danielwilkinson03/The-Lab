@@ -102,6 +102,7 @@ fun ImportScreen(navigator: Navigator) {
             }
             Parts(found, model)
             Exercises(found, onPick = { picking = it })
+            BothHands(found, model)
             LeftOut(found)
             LabSecondaryButton("Choose other files", onClick = { open.launch(arrayOf("*/*")) }, enabled = !model.busy)
         }
@@ -112,8 +113,8 @@ fun ImportScreen(navigator: Navigator) {
 private fun HowToExport() {
     LabCard("Get your files") {
         Text("1. In MacroFactor, tap More, Data Export, then Granular Export.")
-        Text("2. Choose the food log and your weight, for all time, and export them.")
-        Text("3. In MacroFactor Workouts, do the same for the workout log.")
+        Text("2. Export only the Food Log, for all time. Then do the same with only the Workout Log.")
+        Text("3. Export once more with everything on. That file has your weigh-ins.")
         Text("4. Save the files on this phone, then choose them all here.")
         LabHint("You'll see what was found before anything is saved. The files are read on this phone and aren't sent anywhere.", Modifier.padding(top = 8.dp))
     }
@@ -226,6 +227,15 @@ private fun ExerciseLine(name: String, match: NameMatch, onPick: (String) -> Uni
 }
 
 @Composable
+private fun BothHands(found: Found, model: ImportModel) {
+    val names = found.weighted.filter { isForBothHands(it) != null }.sortedBy { it.lowercase() }
+    if (names.isNotEmpty()) LabCard("Two dumbbells or handles") {
+        LabHint("MacroFactor adds up both hands. The Lab saves one hand, the number on the dumbbell. The weights of these are cut in half. Switch one off if you logged one hand.")
+        names.forEach { name -> LabSwitchRow(name, name in found.halved, { model.halve(name, it) }) }
+    }
+}
+
+@Composable
 private fun LeftOut(found: Found) {
     val problems = found.past.problems
     if (problems.isNotEmpty()) LabCard("Couldn't be read") {
@@ -250,7 +260,10 @@ private const val IMPORT_WEIGHT = "weight"
 private const val IMPORT_WORKOUTS = "workouts"
 
 /** What is in the chosen files, and what importing it would do. */
-private class Found(val tables: List<Table>, val past: PastHistory, val names: Map<String, NameMatch>, val plan: ImportPlan)
+private class Found(val tables: List<Table>, val past: PastHistory, val names: Map<String, NameMatch>, val halved: Set<String>, val plan: ImportPlan) {
+    /** Exercises that were done with a weight. */
+    val weighted = past.workouts.flatMap { it.exercises }.filter { exercise -> exercise.sets.any { it.weightG != null } }.map { it.name }.toSet()
+}
 
 private class ImportModel(private val store: LabStore, private val library: ExerciseLibrary, private val files: ContentResolver, private val temporary: File) : ViewModel() {
     var found by mutableStateOf<Found?>(null)
@@ -266,6 +279,9 @@ private class ImportModel(private val store: LabStore, private val library: Exer
     var bringBackDeleted by mutableStateOf(false)
 
     private val picks = mutableMapOf<String, LibraryExercise>()
+
+    /** Where the owner says something else than [isForBothHands]. */
+    private val halves = mutableMapOf<String, Boolean>()
 
     /** The parts of [plan] that the owner wants. */
     private fun chosenOf(plan: ImportPlan): List<Part<*>> =
@@ -288,6 +304,7 @@ private class ImportModel(private val store: LabStore, private val library: Exer
     fun open(chosen: List<Uri>) = run("Those files couldn't be opened. Nothing was changed.") {
         val tables = withContext(Dispatchers.IO) { chosen.flatMap(::read) }
         picks.clear()
+        halves.clear()
         leftOut = emptySet()
         unit = null
         val new = look(tables)
@@ -306,6 +323,8 @@ private class ImportModel(private val store: LabStore, private val library: Exer
 
     fun pick(name: String, exercise: LibraryExercise) = again { picks[name] = exercise }
 
+    fun halve(name: String, yes: Boolean) = again { halves[name] = yes }
+
     fun include(part: String, yes: Boolean) {
         leftOut = if (yes) leftOut - part else leftOut + part
     }
@@ -317,7 +336,7 @@ private class ImportModel(private val store: LabStore, private val library: Exer
             message = "Importing. This can take a minute."
             val exercises = now.exercises()
             // Worked out again, because something may have been logged since the owner looked.
-            val added = store.edit { planImport(now.past, exercises, ZoneId.systemDefault()).let { runImport(it, bringBackDeleted, chosenOf(it)) } }
+            val added = store.edit { planImport(now.past, exercises, ZoneId.systemDefault(), now.halved).let { runImport(it, bringBackDeleted, chosenOf(it)) } }
             found = null
             "Imported ${counted(added, "record")}. Save a new backup in Settings to keep them safe."
         }
@@ -342,7 +361,8 @@ private class ImportModel(private val store: LabStore, private val library: Exer
         val past = readHistory(tables, today, unit)
         val names = ExerciseNames(store.read { library.all(this, today) }, past.ownExercises)
         val matches = past.workouts.flatMap { it.exercises }.map { it.name }.distinct().associateWith { name -> picks[name]?.let { NameMatch(it, false) } ?: names.match(name) }
-        Found(tables, past, matches, store.read { planImport(past, matches.found(), ZoneId.systemDefault()) })
+        val halved = matches.keys.filter { halves[it] ?: isForBothHands(it) == true }.toSet()
+        Found(tables, past, matches, halved, store.read { planImport(past, matches.found(), ZoneId.systemDefault(), halved) })
     }
 
     private fun Found.exercises() = names.found()

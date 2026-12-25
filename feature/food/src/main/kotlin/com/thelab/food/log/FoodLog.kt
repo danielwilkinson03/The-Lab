@@ -1,16 +1,17 @@
 package com.thelab.food.log
 
-import android.annotation.SuppressLint
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.thelab.core.OnePerApp
 import com.thelab.core.data.Editor
 import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.FoodEntry
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.NUTRITION_DAY
 import com.thelab.core.data.NutritionDay
+import com.thelab.core.data.PLANNED_FOOD
 import com.thelab.core.data.Record
 import com.thelab.food.library.Food
 import com.thelab.food.library.FoodLibrary
@@ -26,7 +27,7 @@ import java.time.LocalDate
 class LastChange(val text: String, val revert: Editor.() -> Unit)
 
 /**
- * Every change to the food log goes through here, so that each one can be undone from whichever screen comes
+ * Every change to the food log and the meal plan goes through here, so that each one can be undone from whichever screen comes
  * next. It belongs to the app instead of a screen, because a save must not stop when its screen closes.
  */
 class FoodLog(private val store: LabStore, private val lookUp: suspend (String) -> Food?) {
@@ -43,29 +44,59 @@ class FoodLog(private val store: LabStore, private val lookUp: suspend (String) 
     private val finished = mutableMapOf<String, Long>()
 
     /** [then] gets the new ids. It isn't called when the save failed. */
-    fun add(entries: List<FoodEntry>, text: String = "Added ${entries.summary()}", then: (List<String>) -> Unit = {}) = save("food ${entries.map { it.foodKey }}", then) {
-        val ids = entries.map { add(FOOD_ENTRY, it) }
-        ids to LastChange(text) { ids.forEach { delete(FOOD_ENTRY, it) } }
+    fun add(
+        entries: List<FoodEntry>,
+        plan: Boolean = false,
+        text: String = "${if (plan) "Planned" else "Added"} ${entries.summary()}",
+        then: (List<String>) -> Unit = {},
+    ) = save("food $plan ${entries.map { it.foodKey }}", then) {
+        val kind = kind(plan)
+        val ids = entries.map { add(kind, it) }
+        ids to LastChange(text) { ids.forEach { delete(kind, it) } }
     }
 
-    fun change(old: Record<FoodEntry>, new: FoodEntry, then: () -> Unit) = save<Unit>("entry ${old.id}", { then() }) {
-        change(FOOD_ENTRY, old.id, new)
-        Unit to LastChange("Changed ${new.name}") { if (get(FOOD_ENTRY, old.id) != null) change(FOOD_ENTRY, old.id, old.data) }
+    /** Lets the owner take back a suggestion of Claude's that was just approved. Approving saves the [entry] itself. */
+    fun approved(proposalId: String, entry: FoodEntry) {
+        // The id that docs/SYNC_FORMAT.md gives it.
+        val id = "proposal-$proposalId"
+        lastChange = LastChange("Added ${entry.name}") { if (get(FOOD_ENTRY, id) != null) delete(FOOD_ENTRY, id) }
     }
 
-    fun delete(records: List<Record<FoodEntry>>, then: () -> Unit = {}) = save<Unit>("entry ${records.map { it.id }}", { then() }) {
-        records.forEach { delete(FOOD_ENTRY, it.id) }
-        Unit to LastChange("Deleted ${records.map { it.data }.summary()}") {
-            records.forEach { if (get(FOOD_ENTRY, it.id) == null) undoDelete(FOOD_ENTRY, it) }
+    /** Turns [planned] food into what was eaten, all in one save. Each keeps its planned time, or gets the time [at]. */
+    fun logPlanned(planned: List<Record<FoodEntry>>, at: LogTime?) = save<Unit>("plan ${planned.map { it.id }}", {}) {
+        // Another screen may have logged or removed some of it a moment ago.
+        val before = planned.mapNotNull { get(PLANNED_FOOD, it.id) }
+        val left = before.map { it.id }.toSet()
+        val eaten = planned.filter { it.id in left }.map { it.data }
+        val ids = eaten.map { add(FOOD_ENTRY, if (at == null) it else it.copy(day = at.day, at = at.at)) }
+        before.forEach { delete(PLANNED_FOOD, it.id) }
+        Unit to if (before.isEmpty()) null else LastChange("Logged ${eaten.summary()}") {
+            ids.forEach { delete(FOOD_ENTRY, it) }
+            before.forEach { if (get(PLANNED_FOOD, it.id) == null) undoDelete(PLANNED_FOOD, it) }
+        }
+    }
+
+    fun change(old: Record<FoodEntry>, new: FoodEntry, plan: Boolean = false, then: () -> Unit) = save<Unit>("entry ${old.id}", { then() }) {
+        val kind = kind(plan)
+        change(kind, old.id, new)
+        Unit to LastChange("Changed ${new.name}") { if (get(kind, old.id) != null) change(kind, old.id, old.data) }
+    }
+
+    fun delete(records: List<Record<FoodEntry>>, plan: Boolean = false, then: () -> Unit = {}) = save<Unit>("entry ${records.map { it.id }}", { then() }) {
+        val kind = kind(plan)
+        records.forEach { delete(kind, it.id) }
+        Unit to LastChange("${if (plan) "Removed" else "Deleted"} ${records.map { it.data }.summary()}") {
+            records.forEach { if (get(kind, it.id) == null) undoDelete(kind, it) }
         }
     }
 
     /** Deletes what [add] just saved. [foods] are the same as for [add], so a double tap can't add and take back at once. */
-    fun takeBack(ids: List<String>, foods: List<FoodEntry>) = save<Unit>("food ${foods.map { it.foodKey }}", {}) {
-        val records = ids.mapNotNull { get(FOOD_ENTRY, it) }
-        records.forEach { delete(FOOD_ENTRY, it.id) }
+    fun takeBack(ids: List<String>, foods: List<FoodEntry>, plan: Boolean = false) = save<Unit>("food $plan ${foods.map { it.foodKey }}", {}) {
+        val kind = kind(plan)
+        val records = ids.mapNotNull { get(kind, it) }
+        records.forEach { delete(kind, it.id) }
         Unit to LastChange("Took back ${records.map { it.data }.summary()}") {
-            records.forEach { if (get(FOOD_ENTRY, it.id) == null) undoDelete(FOOD_ENTRY, it) }
+            records.forEach { if (get(kind, it.id) == null) undoDelete(kind, it) }
         }
     }
 
@@ -131,21 +162,17 @@ class FoodLog(private val store: LabStore, private val lookUp: suspend (String) 
     }
 
     companion object {
-        @SuppressLint("StaticFieldLeak") // Only ever holds the app itself.
-        private var current: Pair<Context, FoodLog>? = null
+        private val one = OnePerApp { app -> FoodLog(LabStore.of(app)) { FoodLibrary.of(app).find(it) } }
 
         /** The app's one food log. */
-        @Synchronized
-        fun of(context: Context): FoodLog {
-            val app = context.applicationContext
-            current?.let { (owner, log) -> if (owner === app) return log }
-            return FoodLog(LabStore.of(app)) { FoodLibrary.of(app).find(it) }.also { current = app to it }
-        }
+        fun of(context: Context): FoodLog = one.of(context)
     }
 }
+
+private fun kind(plan: Boolean) = if (plan) PLANNED_FOOD else FOOD_ENTRY
 
 private const val DOUBLE_TAP = 600L
 
 private fun millis() = System.nanoTime() / 1_000_000
 
-private fun List<FoodEntry>.summary() = singleOrNull()?.name ?: "$size foods"
+internal fun List<FoodEntry>.summary() = singleOrNull()?.name ?: "$size foods"

@@ -83,6 +83,7 @@ internal fun ClaudeConnectionScreen(model: ClaudeConnectionModel, onOpenSuggesti
                 SectionsCard(now.sections, now.confirmed, model::setSections)
                 LabCard(title = "Claude's suggestions", onClick = onOpenSuggestions) {
                     LabHint("Claude can suggest a food entry, new targets, a habit or a change to your program. Nothing changes until you approve it.")
+                    LabHint("It can also add a recipe: give it a link, a photo of a cookbook page or a pasted list.")
                 }
                 SignInCard(model, now)
                 DisconnectCard(model)
@@ -110,11 +111,11 @@ private fun SectionsCard(sections: Sections, confirmed: Sections?, onChange: (Se
         LabSwitchRow("Goals", sections.goals, { onChange(sections.copy(goals = it)) }, description = "Bulk or cut phases and daily targets")
         LabSwitchRow(
             "Habits", sections.habits, { onChange(sections.copy(habits = it)) },
-            description = "Check-offs, schedules and strength, also of habits that tick themselves",
+            description = "Check-offs, amounts, schedules and strength, also of habits that tick themselves",
         )
         LabSwitchRow(
             "Workouts", sections.workouts, { onChange(sections.copy(workouts = it)) },
-            description = "Workouts, programs, your exercises and gyms",
+            description = "Workouts, programs, lighter weeks, your exercises and gyms",
         )
         val leaving = confirmed != null &&
             (confirmed.nutrition && !sections.nutrition || confirmed.weight && !sections.weight || confirmed.goals && !sections.goals ||

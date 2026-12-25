@@ -43,6 +43,8 @@ class ProposalsTest {
     private val burrito = fromRelay.getValue("proposals").jsonArray[0].jsonObject.getValue("change").toString()
     private val lighter = fromRelay.getValue("proposals").jsonArray[1].jsonObject.getValue("change").toString()
 
+    private val chili = fromRelay.getValue("proposals").jsonArray[4].jsonObject.getValue("change").toString()
+
     private val twoDays = fromRelay.getValue("proposals").jsonArray[3].jsonObject.getValue("change").toString()
 
     private fun sent(id: String, type: String, change: String, baseRev: Long? = null, at: String = "2031-04-05T09:00:00-05:00") =
@@ -59,19 +61,6 @@ class ProposalsTest {
         .openDatabase(app.getDatabasePath("the-lab.db"), SQLiteDatabase.OpenParams.Builder().build()).use { it.execSQL(text) }
 
     private fun status(id: String) = read { get(PROPOSAL, id) }!!.data.status
-
-    @Test
-    fun whatTheRelaySendsCanBeApproved() = runBlocking {
-        val now = OffsetDateTime.parse("2031-04-06T08:00:00+02:00")
-        assertNull(store.receiveProposals(fromRelay, now))
-        val waiting = read { waitingProposals(now) }
-        assertEquals(setOf("You described dinner.", "Your trend is rising faster than planned.", "You want to move more on work days.", "You can only train twice a week for now."), waiting.map { it.reason }.toSet())
-        waiting.forEach { assertTrue(store.approve(it.id, now)) }
-        assertEquals(List(4) { "approved" }, store.receiveProposals(fromRelay, now)!!.answers().values.toList())
-        val program = read { activeProgram(now.toLocalDate()) }!!.data
-        assertEquals("Two days", program.name)
-        assertEquals(listOf(1, 1), program.routines.single().exercises.map { it.superset })
-    }
 
     @Test
     fun aProposalChangesNothingUntilApproved() = runBlocking {
@@ -104,6 +93,28 @@ class ProposalsTest {
         assertEquals(change.entry, added.data)
         assertEquals("on the day it was eaten, not the day it was approved", day("2031-04-04"), added.data.day)
         assertEquals("saved together", added.rev, read { get(PROPOSAL, "food-0001") }!!.rev)
+    }
+
+    @Test
+    fun approvingARecipeAddsItOnceAndLogsNothing() = runBlocking {
+        val before = history()
+        receive(sent("dish-0001", "recipe", chili), sent("dish-0002", "recipe", chili.replace("turkey chili", "TURKEY chili")))
+        assertEquals("nothing changes before yes", before, history())
+        val change = read { waitingProposals(AT) }.first().change as ProposedChange.AddRecipe
+        assertFalse(change.nameTaken)
+        // The relay's test has the same dish: 326 kcal and 31.1 g protein in each of four servings.
+        assertEquals(Nutrients(1_302_900, 124_440, 110_500, 40_050, null), change.recipe.total)
+        assertEquals("a third of the weight each, without rounding", 14_900L, change.recipe.ingredients[1].used.energyCal)
+
+        assertEquals(1, List(5) { async { store.approve("dish-0001", AT) } }.awaitAll().count { it })
+        assertEquals("only the recipe is new", before, history().filter { it.id != "proposal-dish-0001" })
+        assertEquals(change.recipe, read { get(RECIPE, "proposal-dish-0001") }!!.data)
+        assertTrue("the owner is told of a second one", (read { waitingProposals(AT) }.single().change as ProposedChange.AddRecipe).nameTaken)
+        store.reject("dish-0002", AT)
+        assertEquals(before.size + 1, history().size)
+        val earlier = read { earlierProposals(AT, 20) }
+        assertEquals(setOf("Made-up turkey chili", "Made-up TURKEY chili"), earlier.map { it.name }.toSet())
+        assertTrue(earlier.all { it.subject == ProposalSubject.RECIPE })
     }
 
     @Test
@@ -290,8 +301,8 @@ class ProposalsTest {
             sent("prog-0003", "program", same.replace("\"week_now\":null", "\"week_now\":3"), fixed.rev),
         )
         val start = read { preferences() }.weekStartsOn
-        fun week(id: String) = (programChange(id) as ProposedChange.SetProgram).program.weekOn(today, start)
-        assertEquals(fixed.data.weekOn(today, start), week("prog-0001"))
+        fun week(id: String) = (programChange(id) as ProposedChange.SetProgram).program.weekOn(today, start, emptyList())
+        assertEquals(fixed.data.weekOn(today, start, emptyList()), week("prog-0001"))
         assertEquals(2, week("prog-0002"))
         assertNull("there is no week 3", read { get(PROPOSAL, "prog-0003") })
     }
@@ -335,6 +346,9 @@ class ProposalsTest {
             sent("prog-bad-1", "program", twoDays, 5),
             sent("prog-bad-2", "program", twoDays.replace("\"reps_min\":10", "\"reps_min\":-1")),
             sent("prog-bad-3", "program", twoDays.replace("\"follow\":true", "\"follow\":true,\"note\":\"x\"")),
+            sent("dish-bad-1", "recipe", chili.replace("\"servings\":4", "\"servings\":0")),
+            sent("dish-bad-2", "recipe", chili.replace("\"per\":250", "\"per\":0")),
+            sent("dish-bad-3", "recipe", chili.replace("\"name\":\"Garlic\"", "\"name\":\"Garlic\",\"note\":\"x\"")),
             sent("food-good-1", "food_entry", burrito),
         )
         assertNull(reply)

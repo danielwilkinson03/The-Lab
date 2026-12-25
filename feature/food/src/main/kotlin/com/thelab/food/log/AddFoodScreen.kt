@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import com.thelab.core.Navigator
 import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.FoodEntry
+import com.thelab.core.data.PLANNED_FOOD
 import com.thelab.core.data.Record
 import com.thelab.core.isShown
 import com.thelab.core.ui.LabButton
@@ -29,6 +30,8 @@ import com.thelab.food.LogFood
 import com.thelab.food.MyFoods
 import com.thelab.food.QuickAdd
 import com.thelab.food.ScanBarcode
+import com.thelab.food.photo.PHOTO_PART
+import com.thelab.food.photo.PhotoMeal
 import java.time.ZonedDateTime
 
 /** What is usually eaten around a slot's time. The numbers are the foods' current ones, ready to log. */
@@ -52,23 +55,24 @@ fun rememberUsuals(slot: Slot, now: ZonedDateTime): Watched<Usuals> {
     }
 }
 
-/** Finds food to log: usual foods first, and search as soon as something is typed. */
+/** Finds food to log or plan: usual foods first, and search as soon as something is typed. */
 @Composable
 fun AddFoodScreen(start: Slot, navigator: Navigator) {
     val now = LocalNow.current
     val log = rememberFoodLog()
     var slot by rememberSaveable(stateSaver = Slot.Saver) { mutableStateOf(start) }
+    val plan = slot.isPlan()
     // What was logged with one tap on this page, to show a tick and allow taking it back.
     var added by rememberSaveable { mutableStateOf(hashMapOf<String, ArrayList<String>>()) }
     val day = slot.at(rememberNow()).day
     // The time this page opened, so that the list never moves under a thumb.
     val opened = remember(slot, day) { now() }
-    val saved = watch("ids-$day", { between(FOOD_ENTRY, day, day).map { it.id }.toSet() }).value.orEmpty()
+    val saved = watch("ids-$day-$plan", { between(if (plan) PLANNED_FOOD else FOOD_ENTRY, day, day).map { it.id }.toSet() }).value.orEmpty()
 
     fun isAdded(key: String) = added[key].orEmpty().any { it in saved }
     fun toggle(key: String, entries: List<FoodEntry>) {
-        if (isAdded(key)) log.takeBack(added.getValue(key), entries)
-        else log.addNow(entries, slot.at(now())) { added = HashMap(added).apply { put(key, ArrayList(it)) } }
+        if (isAdded(key)) log.takeBack(added.getValue(key), entries, plan)
+        else log.addNow(entries, slot.at(now()), plan) { added = HashMap(added).apply { put(key, ArrayList(it)) } }
     }
 
     FoodSearchScreen(
@@ -78,10 +82,17 @@ fun AddFoodScreen(start: Slot, navigator: Navigator) {
                 slot = it
                 added = hashMapOf()
             }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (isShown(BarcodeScan)) LabSecondaryButton("Scan", { navigator.open(ScanBarcode(slot)) }, Modifier.weight(1f))
-                LabSecondaryButton("My foods", { navigator.open(MyFoods(slot)) }, Modifier.weight(1f))
-                LabSecondaryButton("Quick add", { navigator.open(QuickAdd(slot)) }, Modifier.weight(1f))
+            val ways = listOfNotNull(
+                ("Scan" to ScanBarcode(slot)).takeIf { isShown(BarcodeScan) },
+                // Claude can only suggest food that was eaten.
+                ("Photo" to PhotoMeal(slot)).takeIf { isShown(PHOTO_PART) && !plan },
+                "My foods" to MyFoods(slot),
+                "Quick add" to QuickAdd(slot),
+            )
+            for (row in ways.chunked(if (ways.size == 4) 2 else 3)) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { (label, screen) -> LabSecondaryButton(label, { navigator.open(screen) }, Modifier.weight(1f)) }
+                }
             }
             val (usuals, failed) = rememberUsuals(slot, opened)
             if (failed) LabUnreadable()

@@ -26,6 +26,7 @@ import com.thelab.core.Navigator
 import com.thelab.core.data.ACTIVE_PROGRAM
 import com.thelab.core.data.Equipment
 import com.thelab.core.data.Exercise
+import com.thelab.core.data.Goal
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.Muscle
 import com.thelab.core.data.PREFERENCES
@@ -37,6 +38,7 @@ import com.thelab.core.data.Program
 import com.thelab.core.data.Progression
 import com.thelab.core.data.Routine
 import com.thelab.core.data.SetType
+import com.thelab.core.data.Targets
 import com.thelab.core.data.Tracking
 import com.thelab.core.data.WORKOUT
 import com.thelab.core.data.WeekStart
@@ -44,9 +46,12 @@ import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.Workout
 import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.WorkoutSet
+import com.thelab.core.data.activeProgram
 import com.thelab.core.data.follow
+import com.thelab.core.data.nutrientsFor
 import com.thelab.core.data.programs
 import com.thelab.core.data.saveProgram
+import com.thelab.core.data.startPhase
 import com.thelab.core.ui.LabTheme
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
@@ -57,6 +62,8 @@ import com.thelab.workouts.WorkoutsHome
 import com.thelab.workouts.library.LibraryExercise
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -462,5 +469,49 @@ class ProgramScreensTest {
         tap("3 × 8–12 · 2 in reserve")
         waitFor("Each set")
         picture("program-sets-large-text")
+    }
+
+    @Test
+    fun aSwitchPlannedWithABlockIsExplainedAndStaysPlanned() {
+        val june = LocalDate.of(today.year + 1, 6, 1)
+        runBlocking {
+            store.edit {
+                for (name in listOf("bulk", "cut", "other")) saveProgram(Program(today, "example-$name", "Example $name", Program.Order.NEXT_IN_LINE, emptyList()), today)
+                follow("example-bulk", today)
+                startPhase(Goal(june, Goal.Phase.CUT, -400, null), Targets(june, nutrientsFor(2_100_000, 160, 70), null, null), today, "example-cut")
+            }
+        }
+        show(ProgramInfo("example-bulk"))
+        waitFor("On Jun 1, ${june.year}, when your cut starts, you'll switch to Example cut.")
+        compose.onNode(isRoot()).saveScreenshot("program-planned-switch")
+        compose.runOnIdle { screens = listOf(WorkoutsHome, ProgramInfo("example-cut")) }
+        waitFor("when your cut starts, you'll follow this one.")
+        compose.runOnIdle { screens = listOf(WorkoutsHome, ProgramInfo("example-other")) }
+        waitFor("Follow this program")
+        compose.onNodeWithText("Follow this program").performClick()
+        waitFor("You're following this one.")
+        assertEquals("example-other", runBlocking { store.read { activeProgram(today) } }!!.data.programId)
+        assertEquals("example-cut", runBlocking { store.read { activeProgram(june) } }!!.data.programId)
+    }
+
+    @Test
+    fun claudeCanBeAskedToBuildOne() {
+        val request = askForProgram(example(), WeightUnit.LB)
+        assertTrue(request, "suggest it with the connector of The Lab" in request)
+        assertFalse("notes stay on the phone", "note" in request.lowercase())
+        assertTrue("I don't follow a program now." in askForProgram(null, WeightUnit.LB))
+        log(example())
+        show(Programs)
+        tap("Build one with Claude")
+        waitFor("nothing changes until you approve it")
+        waitFor("Build a training program with me.")
+        picture("programs-build-with-claude")
+    }
+
+    @Test
+    fun theFirstProgramCanBeBuiltWithClaude() {
+        show(EditProgram())
+        waitFor("Build it with Claude")
+        picture("program-first")
     }
 }

@@ -63,9 +63,29 @@ class ReadHistoryTest {
         assertEquals(3_900L, upper.lengthS)
         assertEquals(null, lower.lengthS)
         assertEquals(listOf("Barbell Bench Press", "Bayesian Cable Curl", "Plank"), upper.exercises.map { it.name })
-        assertEquals(PastSet(SetType.WARM_UP, 43_091, 8, null, null, null), upper.exercises[0].sets[0])
-        assertEquals(PastSet(SetType.WORKING, 83_915, 7, 15, null, null), upper.exercises[0].sets[2])
+        assertEquals(PastSet(SetType.WARM_UP, 43_091, 8, null, null, null, 21_546), upper.exercises[0].sets[0])
+        assertEquals(PastSet(SetType.WORKING, 83_915, 7, 15, null, null, 41_957), upper.exercises[0].sets[2])
         assertEquals(PastSet(SetType.WORKING, null, null, null, 90, null), upper.exercises[2].sets[0])
+    }
+
+    /** The columns and the way of writing of a real workout log, exported as CSV. The rows are made up. */
+    private val realLayout = "\uFEFFDate,Workout Duration,Workout,Exercise,Exercise Base Weight (lb),Set Type,Weight (lb),Reps,RIR,Duration,Distance short (Yd),Distance long (Mi)\r\n"
+
+    @Test
+    fun readsTheLayoutOfARealWorkoutLog() {
+        val past = csv(realLayout + "2025-03-10,3600,Push,Hack Squat,75.0,Standard Set,200.0,12.0,2,,,\r\n2025-03-10,3600,Push,Wall Sit,,Standard Set,,,,45,,\r\n2025-03-10,3600,Push,Sprint,,Standard Set,,,,,100,\r\n")
+        assertEquals(emptyList<Problem>(), past.problems)
+        val workout = past.workouts.single()
+        assertEquals("lengths are seconds", 3_600L, workout.lengthS)
+        assertEquals("without the machine's own weight", PastSet(SetType.WORKING, 90_718, 12, 20, null, null, 45_359), workout.exercises[0].sets.single())
+        assertEquals(45L, workout.exercises[1].sets.single().seconds)
+        assertEquals(9_144L, workout.exercises[2].sets.single().distanceCm)
+    }
+
+    @Test
+    fun twoSidesThatDidTheSameAreOneSet() {
+        val sides = listOf("L" to 10, "R" to 10, "L" to 9, "R" to 8, "L" to 8, "R" to 8).joinToString("") { (side, reps) -> "2025-03-10,3600,Pull,Curl,,Standard Set ($side),20.0,$reps.0,,,,\r\n" }
+        assertEquals(listOf(10L, 9L, 8L, 8L), csv(realLayout + sides).workouts.single().exercises.single().sets.map { it.reps })
     }
 
     @Test
@@ -168,6 +188,6 @@ class ReadHistoryTest {
     @Test
     fun readsLengths() {
         assertEquals(listOf(90L, 5_400L, 3_665L, null), listOf("1:30" to "m:ss", "1:30" to "h:mm", "1:01:05" to "", "1:30" to "").map { (text, unit) -> seconds(text, unit) })
-        assertEquals(listOf(3_900L, 1_800L, 45L, null), listOf("1h 5m" to "", "30" to "min", "45 sec" to "", "45" to "").map { (text, unit) -> seconds(text, unit) })
+        assertEquals(listOf(3_900L, 1_800L, 45L, 45L, null), listOf("1h 5m" to "", "30" to "min", "45 sec" to "", "45" to "", "0.5" to "").map { (text, unit) -> seconds(text, unit) })
     }
 }

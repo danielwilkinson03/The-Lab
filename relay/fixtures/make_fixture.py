@@ -442,6 +442,21 @@ for turn, days_ago in enumerate((26, 23, 20, 18, 16, 6, 4, 2)):  # with more tha
     workout(TODAY - timedelta(days=days_ago), [upper(3 if days_ago > 13 else 4), LOWER][turn % 2], "made-up-program")
 workout(TODAY - timedelta(days=1), upper(4), "made-up-program", skip=1, name="Opened by mistake")  # finished with nothing done
 workout(TODAY, upper(4), "made-up-program", finished=False, skip=0.5)
+# A whole lighter week, which the cycle of a program stands still for, and one that was ended a day early.
+LIGHTER = [("2031-03-10", "2031-03-16"), ("2031-03-31", "2031-04-05")]
+for first_day, last_day in LIGHTER:
+    save_lifting("lighter_week", f"made-up-lighter-{first_day}", {"day": first_day, "last_day": last_day})
+
+
+def plan_once(record_id, day, name, exercises, program_id=None, routine_id=None):
+    data = {"day": str(day), "name": name, "program_id": program_id, "routine_id": routine_id, "exercises": exercises}
+    return save_lifting("planned_workout", record_id, data)
+
+
+plan_once("made-up-once-old", TODAY - timedelta(days=8), "Never done", [planned("made-up-once-old-1", PLANK, [aim(secs=60)])])
+plan_once("made-up-once-trip", TODAY + timedelta(days=1), "Hotel gym", [
+    planned("made-up-once-trip-1", PULL_UP, [aim(5, 8)] * 3, superset=1, rest=60), planned("made-up-once-trip-2", PLANK, [aim(secs=45)] * 3, superset=1),
+], "made-up-program", "made-up-lower")
 workouts.sort(key=lambda w: (w[1]["day"], instant(w[1])), reverse=True)
 finished_workouts = [w for w in workouts if w[1]["ended_at"]]
 
@@ -477,8 +492,14 @@ def shown_set(s):
         seconds=s["seconds"], distance_m=s["distance_cm"] and s["distance_cm"] / 100)}
 
 
+def in_lighter_week(key):
+    return any(first_day <= key <= last_day for first_day, last_day in LIGHTER)
+
+
 def shown_workout(workout_id, w):
     result = {"id": workout_id, "date": w["day"], "name": w["name"], "started_at": w["at"], "program_id": w["program_id"], "routine_id": w["routine_id"], "exercises": []}
+    if in_lighter_week(w["day"]):
+        result["in_lighter_week"] = True
     result.update({"ended_at": w["ended_at"]} if w["ended_at"] else {"still_going_on": True})
     for e in w["exercises"]:
         left = sum(s["done_at"] is None for s in e["sets"])
@@ -559,7 +580,8 @@ def shown_program(version, p, **cycle):
             for e in r["exercises"]]} for r in p["routines"]]}
 
 
-last_done = next(w for _, w in finished_workouts if w["program_id"] == "made-up-program" and any(s["done_at"] for e in w["exercises"] for s in e["sets"]))
+# Both lighter weeks are over, so the program goes on after the last workout outside of them.
+last_done = next(w for _, w in finished_workouts if not in_lighter_week(w["day"]) and w["program_id"] == "made-up-program" and any(s["done_at"] for e in w["exercises"] for s in e["sets"]))
 next_up = {"made-up-upper": LOWER, "made-up-lower": LINE["routines"][0]}[last_done["routine_id"]]
 expected["last_rev"] = rev
 expected["answers"]["get_overview"]["lifting"] = {
@@ -571,6 +593,9 @@ expected["answers"]["get_exercise_history"] = {e: history(e) for e in EXERCISES}
 expected["answers"]["get_weekly_sets"] = {"weeks": lifting_weeks("2031-02-20", str(TODAY))}
 expected["answers"]["get_programs"] = {
     "unit": "lb", "following": {"program_id": "made-up-program", "name": "Upper lower"}, "next_up": [{"id": next_up["id"], "name": next_up["name"]}],
+    "one_time_workouts": [{"id": "made-up-once-trip", "day": str(TODAY + timedelta(days=1)), "name": "Hotel gym", "instead_of_routine": "made-up-lower", "exercises": [
+        {"exercise_id": PULL_UP, "name": "Pull-up", "superset": 1, "rest_seconds": 60, "sets": [{"count": 3, "reps_min": 5, "reps_max": 8}]},
+        {"exercise_id": PLANK, "name": "Long plank", "superset": 1, "sets": [{"count": 3, "seconds": 45}]}]}],
     "program": shown_program(line_version, LINE),
     "other_programs": [{"program_id": "made-up-program-fixed", "version": fixed_version, "name": "Two-week block"},
                        {"program_id": "made-up-program-away", "version": away_version, "name": "Old plan", "put_away": True}],
@@ -579,8 +604,9 @@ expected["answers"]["get_programs"] = {
     "gyms": [{"id": "made-up-gym", "name": "Made-up gym", "unit": "lb", "bars": [{"name": "Bar", "equipment": "barbell", "weight": 45}],
               "plates": [{"weight": 45}, {"weight": 25, "pairs": 2}, {"weight": 5, "pairs": 1}], "dumbbells": [25, 50],
               "machines": [{"exercise_id": FLY, "name": "Made-up ring fly", "empty_weight": 0, "plates_on": "one end"}]}]}
-# The Monday that starts the cycle is in the week of Sunday 23 February, six weeks before today's.
-expected["answers"]["get_programs_fixed"] = {"program": shown_program(fixed_version, FIXED, cycle_weeks=2, week_now=1)}
+# The Monday that starts the cycle is in the week of Sunday 23 February, six weeks before today's. It stood still for
+# the whole lighter week, so five weeks count.
+expected["answers"]["get_programs_fixed"] = {"program": shown_program(fixed_version, FIXED, cycle_weeks=2, week_now=2)}
 
 
 
@@ -589,7 +615,7 @@ expected["answers"]["get_programs_fixed"] = {"program": shown_program(fixed_vers
 EVERY_DAY = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 WEEKS_SENT = 26
 dice = random.Random(20310407)  # its own, so that the data above stays the same
-saved_habits, habits, ticks = [], {}, {}
+saved_habits, habits, ticks, counts = [], {}, {}, {}
 
 
 def save_habit(kind, record_id, data):
@@ -597,8 +623,8 @@ def save_habit(kind, record_id, data):
     return saved_habits[-1]
 
 
-def habit(habit_id, name, start, weekdays=None, times=None, auto=None, paused=False):
-    data = {"effective_from": start, "habit_id": habit_id, "name": name, "weekdays": weekdays, "times_a_week": times, "auto": auto, "paused": paused}
+def habit(habit_id, name, start, weekdays=None, times=None, auto=None, paused=False, goal=None):
+    data = {"effective_from": start, "habit_id": habit_id, "name": name, "weekdays": weekdays, "times_a_week": times, "auto": auto, "paused": paused, "goal": goal}
     habits.setdefault(habit_id, []).append(save_habit("habit", f"made-up-version-{len(saved_habits):03d}", data))
 
 
@@ -607,14 +633,23 @@ def tick(habit_id, key):
     save_habit("habit_check", f"{habit_id}-{key}", {"day": key, "habit_id": habit_id})
 
 
+def count(habit_id, key, amount):
+    counts.setdefault(habit_id, {})[key] = amount
+    save_habit("habit_count", f"{habit_id}-{key}", {"day": key, "habit_id": habit_id, "amount": amount})
+
+
 habit("made-up-weigh-in", "Weigh in", "2031-02-24", ["monday", "thursday", "friday"], auto="weigh_in")
 habit("made-up-stretch", "Stretch", "2031-03-01", EVERY_DAY)
 habit("made-up-read", "Read 10 pages", "2031-03-03", times=4)
 habit("made-up-shower", "Cold shower", "2031-03-05", EVERY_DAY)
 habit("made-up-protein", "Hit protein", "2031-03-10", EVERY_DAY, auto="protein")
 habit("made-up-log", "Log food", "2031-03-13", times=6, auto="food_logged")
+# One that began with a single tick, then counted glasses, then asked for more of them.
+habit("made-up-water", "Drink water", "2031-03-17", EVERY_DAY)
 habit("made-up-shower", "Cold shower", "2031-03-20", EVERY_DAY, paused=True)
+habit("made-up-water", "Drink water", "2031-03-20", EVERY_DAY, goal={"amount": 6, "unit": "glasses", "step": 1})
 habit("made-up-read", "Read 10 pages", "2031-03-26", times=3)
+habit("made-up-water", "Drink water", "2031-03-31", EVERY_DAY, goal={"amount": 8, "unit": "glasses", "step": 1})
 habit("made-up-prep", "Meal prep", "2031-04-03", ["sunday"])
 for key in days_in("2031-03-01", str(TODAY)):
     if dice.random() < 0.8:
@@ -625,6 +660,10 @@ for key in days_in("2031-03-01", str(TODAY)):
         tick("made-up-shower", key)
 tick("made-up-shower", "2031-03-29")  # once during the pause
 tick("made-up-prep", "2031-04-01")  # from before it was made
+tick("made-up-water", "2031-03-18")
+for n, key in enumerate(days_in("2031-03-20", str(TODAY))):
+    if n % 5 != 4:
+        count("made-up-water", key, 5 + n % 5)
 
 
 # None of the made-up days reach the protein target by themselves. Only the app has these shakes, not records.json.
@@ -666,6 +705,8 @@ def add_days(key, n):
 def habit_weeks(versions):
     habit_id, since = versions[0]["data"]["habit_id"], versions[0]["data"]["effective_from"]
     own = ticks.get(habit_id, set())
+    counted = counts.get(habit_id, {})
+    own = own | {k for k, amount in counted.items() if (goal := version_on(versions, k)["goal"]) and amount >= goal["amount"]}
     done = own | {k for k in days_in(since, str(TODAY)) if (rule := version_on(versions, k)["auto"]) and ticks_itself(rule, k)}
     first = min([since, *done])
     going = lambda k: k >= since and not version_on(versions, k)["paused"]
@@ -691,22 +732,36 @@ def habit_weeks(versions):
                 strength *= keep ** max(0, min(goals_then) - sum(k in done for k in week))
         strengths[key] = math.floor(strength * 100 + 0.5)
 
+    def amount(key, unit):
+        """What was counted that day, or None if it wasn't counted in this unit."""
+        v = version_on(versions, key)
+        if not v["goal"] or v["goal"]["unit"] != unit:
+            return None
+        return counted.get(key, 0 if going(key) else None)
+
     result = []
     for start in [k for k in letters if weekday(k) == "sunday"][-WEEKS_SENT:]:
         week = [k for k in days_in(start, add_days(start, 6)) if k in letters]
         text = "".join(letters[k] for k in week)
-        times = version_on(versions, week[-1])["times_a_week"]
-        counted = text.count("d") + (text.count("e") if times else 0)
-        result.append({"from": start, "days": text, "done": counted, "planned": times or text.count("d") + text.count("m"),
-                       "extra": 0 if times else text.count("e"), "strength": strengths[week[-1]]})
+        rule = version_on(versions, week[-1])
+        times = rule["times_a_week"]
+        toward = text.count("d") + (text.count("e") if times else 0)
+        result.append({"from": start, "days": text, "done": toward, "planned": times or text.count("d") + text.count("m"),
+                       "extra": 0 if times else text.count("e"), "strength": strengths[week[-1]],
+                       "amounts": [amount(k, rule["goal"]["unit"]) for k in week] if rule["goal"] else None})
     return result
 
 
 sent_habits = [{
     "id": habit_id, "version": versions[-1]["rev"], "name": versions[-1]["data"]["name"], "since": versions[0]["data"]["effective_from"],
-    **{field: versions[-1]["data"][field] for field in ("effective_from", "weekdays", "times_a_week", "auto", "paused")},
+    **{field: versions[-1]["data"][field] for field in ("effective_from", "weekdays", "times_a_week", "auto", "paused", "goal")},
     "needs_target": False, "weeks": habit_weeks(versions),
 } for habit_id, versions in habits.items()]
+
+
+def shown_goal(h):
+    goal = h["goal"]
+    return {"daily_goal": {"amount": goal["amount"], "unit": goal["unit"], "each_tap_adds": goal["step"]}} if goal else {}
 
 
 def shown_habit(h, count):
@@ -715,15 +770,16 @@ def shown_habit(h, count):
     earliest = add_days(sunday_before(str(TODAY)), -7 * (count - 1))
     return {
         "id": h["id"], "version": h["version"], "name": h["name"], "schedule": {"weekdays": h["weekdays"], "times_a_week": h["times_a_week"]},
-        "ticks_itself_by": h["auto"], "paused": h["paused"], "since": h["since"], "schedule_since": h["effective_from"], "strength": h["weeks"][-1]["strength"],
+        "ticks_itself_by": h["auto"], **shown_goal(h), "paused": h["paused"], "since": h["since"], "schedule_since": h["effective_from"], "strength": h["weeks"][-1]["strength"],
         "weeks": [{"week_of": w["from"], "done": w["done"], "planned": w["planned"], "extra": w["extra"], "strength": w["strength"],
-                   "done_on": dates(w, "de"), "missed_on": dates(w, "m")} for w in h["weeks"] if w["from"] >= earliest]}
+                   "done_on": dates(w, "de"), "missed_on": dates(w, "m"),
+                   **({"amounts_by_day": w["amounts"]} if w["amounts"] else {})} for w in h["weeks"] if w["from"] >= earliest]}
 
 
 expected["last_habit_rev"] = rev + len(saved_habits)
 expected["answers"]["get_habits"] = {"as_of": str(TODAY), "habits": [shown_habit(h, 4) for h in sent_habits]}
 expected["answers"]["get_overview"]["habits"] = {"as_of": str(TODAY), "active": [
-    {"name": h["name"], "schedule": {"weekdays": h["weekdays"], "times_a_week": h["times_a_week"]}, "strength": h["weeks"][-1]["strength"],
+    {"name": h["name"], **shown_goal(h), **({"amount_that_day": h["weeks"][-1]["amounts"][-1]} if h["goal"] else {}), "schedule": {"weekdays": h["weekdays"], "times_a_week": h["times_a_week"]}, "strength": h["weeks"][-1]["strength"],
      "done_that_day": h["weeks"][-1]["days"][-1] in "de", "done_that_week": h["weeks"][-1]["done"]} for h in sent_habits if not h["paused"]]}
 (HERE / "habits.json").write_text(json.dumps({"saved": saved_habits, "sent": {"day": str(TODAY), "habits": sent_habits}}, indent=1) + "\n")
 (HERE / "workouts.json").write_text(json.dumps({"saved": saved_lifting, "sent": sent_lifting}, indent=1) + "\n")

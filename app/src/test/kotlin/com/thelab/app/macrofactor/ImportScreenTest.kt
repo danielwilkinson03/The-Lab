@@ -11,6 +11,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -89,6 +91,25 @@ class ImportScreenTest {
             writeSheets(folder.newFile("weight.xlsx"), "Scale Weight" to weightRows(), "Expenditure" to listOf(listOf("Date", "Expenditure"), listOf(DAY.serial(), 2900))),
             writeSheets(folder.newFile("workouts.xlsx"), "Workout Log" to workoutRows() + listOf(odd)),
         )
+    }
+
+    @Test
+    fun theOwnerDecidesWhichWeightsAreCutInHalf() {
+        show()
+        waitFor("Get your files")
+        val lifts = listOf("Dumbbell Shrug", "Dumbbell Lateral Raise").map { listOf(DAY.serial(), "1:00:00", "Upper", it, "Standard Set", 60, 10) }
+        files = listOf(writeSheets(folder.newFile("workouts.xlsx"), "Workout Log" to listOf(WORKOUT_HEADER) + lifts))
+        tap("Choose export files")
+        waitFor("Two dumbbells or handles")
+        val switch = compose.onNode(hasText("Dumbbell Shrug") and isToggleable())
+        switch.performScrollTo().assertIsOn().performClick()
+        compose.waitUntil(20_000) { runCatching { switch.assertIsOff() }.isSuccess }
+        compose.onNode(isRoot()).saveScreenshot("import-both-hands")
+        compose.waitUntil(20_000) { runCatching { compose.onNodeWithText("Import 1 record").assertIsEnabled() }.isSuccess }
+        tap("Import 1 record")
+        waitFor("Imported 1 record.")
+        val weights = runBlocking { store.read { all(WORKOUT) } }.single().data.exercises.map { it.sets.single().weightG }
+        assertEquals("60 lb as in the file, and 30 lb", listOf(27_216L, 13_608L), weights)
     }
 
     @Test

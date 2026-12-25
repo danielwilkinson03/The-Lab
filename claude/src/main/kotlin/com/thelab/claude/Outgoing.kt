@@ -83,6 +83,8 @@ private val KINDS = mapOf(
         Fields("effective_from", "program_id", "name", "order", "routines", "cycle_weeks", "cycle_start", "archived", inside = mapOf("routines" to ROUTINE)),
     ),
     "active_program" to Outgoing(WORKOUTS, "effective_from", "program_id"),
+    "lighter_week" to Outgoing(WORKOUTS, "day", "last_day"),
+    "planned_workout" to Outgoing(WORKOUTS, Fields("day", "name", "program_id", "routine_id", "exercises", inside = mapOf("exercises" to PLANNED_EXERCISE))),
     "exercise" to Outgoing(WORKOUTS, EXERCISE),
     "exercise_settings" to Outgoing(WORKOUTS, Fields("rest_s", "max_g", "suggest", "progression", inside = mapOf("progression" to RULE))),
     "gym" to Outgoing(WORKOUTS, GYM),
@@ -142,6 +144,7 @@ internal fun Reader.outgoingHabits(syncId: String, today: LocalDate): JsonObject
             put("name", now.habit.name.take(MAX_TEXT))
             put("since", now.versions.first().effectiveFrom.toString())
             for (field in listOf("effective_from", "weekdays", "times_a_week", "auto", "paused")) put(field, saved.getValue(field))
+            put("goal", now.habit.goal?.let { WholeJson.encodeToJsonElement(it.copy(unit = it.unit?.take(MAX_TEXT))) } ?: JsonNull)
             put("needs_target", now.needsTarget)
             putJsonArray("weeks") {
                 for (week in weeks) addJsonObject {
@@ -151,6 +154,7 @@ internal fun Reader.outgoingHabits(syncId: String, today: LocalDate): JsonObject
                     put("planned", week.planned)
                     put("extra", week.extra)
                     put("strength", week.strength)
+                    put("amounts", WholeJson.encodeToJsonElement(week.amounts))
                 }
             }
         }

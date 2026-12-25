@@ -190,12 +190,28 @@ class ImportPlanTest {
     }
 
     @Test
+    fun weightsForBothHandsAreCutInHalf() {
+        val yes = listOf("Flat Dumbbell Bench Press", "Dumbbell Lateral Raise", "Seated Cable Fly", "Dual Cable Rear Delt Fly", "Dumbbell Shrug")
+        val no = listOf("Single-Arm Dumbbell Row", "Barbell Bench Press", "Machine Chest Fly", "Cable Crunch", "Cable Lateral Raise")
+        assertEquals(yes.map { true } + no.map { null } + false, (yes + no + "Dumbbell Goblet Squat").map(::isForBothHands))
+
+        import(past("Workout Log" to listOf(WORKOUT_HEADER) + listOf(yes[0], no[0]).map { listOf(DAY.serial(), "1:00:00", "Push", it, "Standard Set", 55, 10) }))
+        assertEquals("27.5 and 55 lb, as if logged by hand", listOf(12_474L, 24_948L), workouts().single().data.exercises.map { it.sets.single().weightG })
+    }
+
+    @Test
+    fun aWorkoutIsNeverShorterThanItsTimedSets() {
+        import(past("Workout Log" to listOf(WORKOUT_HEADER, listOf(DAY.serial(), 15, "Cardio", "Plank", "Standard Set", null, null, null, "1:30:00"))))
+        assertEquals(OffsetDateTime.parse("2025-03-10T13:30:00-05:00"), workouts().single().data.endedAt)
+    }
+
+    @Test
     fun theOppositeIsNotAGuess() {
         fun guess(name: String) = names.match(name).exercise?.exercise?.name
         assertEquals("One-arm lat pulldown", guess("Single Arm Cable Lat Pulldown"))
         assertFalse(guess("Overhand Grip Pull-Up")!!.startsWith("Neutral"))
         assertFalse(guess("Overhand Grip Cable Lat Pulldown")!!.startsWith("Close"))
-        assertFalse(guess("Neutral Grip Cable Row")!!.startsWith("Wide"))
+        assertEquals("a row is not a pulldown", "Seated cable row", guess("Neutral Grip Cable Row"))
         assertEquals("Seated leg curl" to true, names.match("Seated Hamstring Curl").let { it.exercise?.exercise?.name to it.isSure })
         assertEquals("Machine chest fly" to true, names.match("Pec Deck Fly").let { it.exercise?.exercise?.name to it.isSure })
     }
