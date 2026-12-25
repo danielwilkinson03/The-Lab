@@ -127,11 +127,13 @@ internal fun TargetsScreen(navigator: Navigator) {
             }
         } else {
             PhaseCard(page.goal, page.weightG, page.preferences, today)
+            if (isShown(SEASON_PART)) SeasonCard(navigator)
         }
         CheckCard(page, today, save)
         if (page.targets != null) TodaysTargetsCard(page.targets, page.now, today, save, navigator)
         BurnedCard(page.burned, page.preferences, today)
-        for ((goal, targets) in page.planned) {
+        // The planner shows these too, with more about each.
+        if (page.goal == null || !isShown(SEASON_PART)) for ((goal, targets) in page.planned) {
             LabCard(title = "${goal.phase.label} from ${goal.effectiveFrom.text(today)}") {
                 LabHint("Planned: ${goal.paceText(page.preferences.weightUnit)}")
                 if (targets != null) {
