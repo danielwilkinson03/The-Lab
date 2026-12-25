@@ -3,6 +3,7 @@ package com.thelab.food
 import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.thelab.core.AppShortcut
 import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
 import com.thelab.core.data.WEEKLY_TARGETS
@@ -31,6 +32,7 @@ object FoodFeature : LabFeature {
     override val icon = R.drawable.ic_food
     override val parts = listOf(BarcodeScan, LabelReading, RECIPE_ONCE_PART, TARGETS_PART, DAY_TARGETS_PART, SEASON_PART, FILL_PART, PLAN_PART)
     override val automations = listOf(WEEKLY_TARGETS)
+    override val shortcuts = listOf(AppShortcut("food.scan", "Scan food", R.drawable.ic_scan, SCAN_LINK, BarcodeScan))
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
         entry<FoodHome> { FoodHomeScreen(navigator) }
@@ -48,6 +50,7 @@ object FoodFeature : LabFeature {
     override fun screenAt(link: String): NavKey? = when (link) {
         FOOD_LINK -> FoodHome
         ADD_FOOD_LINK -> AddFood.now()
+        SCAN_LINK -> ScanBarcode.now()
         else -> null
     }
 
