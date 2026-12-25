@@ -362,11 +362,12 @@ def main(apk, folder):
         if phone_time() > ends - 2:
             raise SystemExit("FAILED: this check took too long to see the rest end with the screen off")
         time.sleep(max(0, ends + 5 - phone_time()))
-        alerts = [line for line in adb("logcat", "-d", "-b", "events", "-v", "epoch", "-s", "notification_alert").splitlines() if PACKAGE in line]
+        alerts = [line for line in adb("logcat", "-d", "-b", "events", "-v", "epoch", "-s", "notification_alert").splitlines()
+                  if PACKAGE in line and re.search(r",(1,\d|\d,1),\d", line)]  # Buzzed or beeped. Quiet ones are listed too.
         adb("shell", "dumpsys", "deviceidle", "unforce")
         adb("shell", "dumpsys", "battery", "reset")
         print("\n".join(alerts))
-        if len(alerts) != 1 or not re.search(r",(1,\d|\d,1),\d", alerts[0]):
+        if len(alerts) != 1:
             raise SystemExit(f"FAILED: the end of the rest must sound or buzz exactly once. Notifications: {notifications()}")
         late = float(alerts[0].split()[0]) - ends
         if not -0.1 <= late <= 2:
