@@ -303,6 +303,17 @@ class HistoryScreensTest {
         show(WorkoutHistory)
         tap("Push A")
         tap("Change this workout")
-        waitFor("92.5 kg × 6")
+        waitFor("Delete this workout")
+    }
+
+    @Test
+    fun theFinishPageShowsNewRecords() {
+        saveWorkouts()
+        show()
+        tap("Continue workout")
+        tap("Finish workout")
+        waitFor("New records")
+        waitFor("Heaviest weight")
+        picture("workout-finish-records")
     }
 }

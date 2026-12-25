@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import com.thelab.core.data.Editor
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.Reader
+import com.thelab.core.data.Record
 import com.thelab.core.data.Routine
 import com.thelab.core.data.WORKOUT
 import com.thelab.core.data.Workout

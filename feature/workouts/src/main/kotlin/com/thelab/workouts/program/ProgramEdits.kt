@@ -10,6 +10,7 @@ import com.thelab.core.data.PlannedSet
 import com.thelab.core.data.Program
 import com.thelab.core.data.Reader
 import com.thelab.core.data.Routine
+import com.thelab.core.data.SetType
 import com.thelab.core.data.Tracking
 import com.thelab.core.data.goesOn
 import com.thelab.core.data.newId
