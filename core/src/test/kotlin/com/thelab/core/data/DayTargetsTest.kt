@@ -100,6 +100,39 @@ class DayTargetsTest {
     }
 
     @Test
+    fun theAverageDayFollowsFromBothKindsOfDay() {
+        val old = Targets(today.minusDays(9), nutrientsFor(2_800_000, 175, 80, fiberMg = 30_000), null, null)
+        val new = old.withDays(training, rest, 4, today)
+        // 3,000 on four days and 2,500 on three.
+        assertEquals(Targets(today, nutrientsFor(2_786_000, 176, 80, fiberMg = 30_000), training, rest), new)
+        for (days in 1..7) assertEquals(days, old.withDays(training, rest, days, today).trainingDaysAWeek())
+        assertEquals("training every day", training.energyCal, old.withDays(training, rest, 7, today).everyDay.energyCal)
+        assertEquals("a weekly update keeps it", 4, new.movedTo(2_900_000, today).trainingDaysAWeek())
+        assertEquals("nothing to keep apart", Targets(today, rest, null, null), old.withDays(rest, rest, 4, today))
+        assertNull(old.trainingDaysAWeek())
+        assertNull("the average is not between the two", Targets(today, nutrientsFor(4_000_000, 175, 80), training, rest).trainingDaysAWeek())
+    }
+
+    @Test
+    fun trainingDaysAWeekComeFromTheProgramOrTheLastWeeks() {
+        assertNull(read { plannedTrainingDaysAWeek(today) })
+        assertNull(read { recentTrainingDaysAWeek(today) })
+        for (n in 1L..5L) workout(today.minusDays(n * 2))
+        assertNull("ten days are too few to go by", read { recentTrainingDaysAWeek(today) })
+        for (n in 6L..14L) workout(today.minusDays(n * 2))
+        workout(today.minusDays(1), done = false)
+        assertEquals("every other day, rounded", 4, read { recentTrainingDaysAWeek(today) })
+        program(Program.Order.NEXT_IN_LINE, DayOfWeek.FRIDAY)
+        assertNull("no fixed days", read { plannedTrainingDaysAWeek(today) })
+    }
+
+    @Test
+    fun aProgramWithFixedDaysHasItsOwnNumberOfTrainingDays() {
+        program(Program.Order.WEEKDAYS, DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY)
+        assertEquals(3, read { plannedTrainingDaysAWeek(today) })
+    }
+
+    @Test
     fun aProgramInAnyOrderWaitsForTheWorkout() {
         setTargets()
         program(Program.Order.NEXT_IN_LINE)

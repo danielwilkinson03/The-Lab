@@ -95,6 +95,8 @@ const progression = z
   .nullable();
 const superset = z.int().nullable();
 
+const plannedExercise = z.strictObject({ id, exercise_id: id, exercise, sets: z.array(plannedSet), superset, rest_s: seconds, progression });
+
 const data = {
   food_entry: z.strictObject({
     day,
@@ -150,9 +152,7 @@ const data = {
         name: z.string(),
         weekdays: z.array(z.enum(WEEKDAYS)),
         week: z.int().min(1).max(52).nullable(),
-        exercises: z.array(
-          z.strictObject({ id, exercise_id: id, exercise, sets: z.array(plannedSet), superset, rest_s: seconds, progression }),
-        ),
+        exercises: z.array(plannedExercise),
       }),
     ),
     cycle_weeks: z.int().min(1).max(52),
@@ -160,6 +160,7 @@ const data = {
     archived: z.boolean(),
   }),
   active_program: z.strictObject({ effective_from: day, program_id: id.nullable() }),
+  planned_workout: z.strictObject({ day, name: z.string(), program_id: id.nullable(), routine_id: id.nullable(), exercises: z.array(plannedExercise) }),
   workout: z.strictObject({
     day,
     at: time,
@@ -205,7 +206,7 @@ export const KINDS: Record<Section, StoredKind[]> = {
   weight: ['weigh_in', 'weight_trend_day'],
   goals: ['goal', 'targets'],
   habits: ['habit'],
-  workouts: ['workout', 'program', 'active_program', 'exercise', 'exercise_settings', 'gym'],
+  workouts: ['workout', 'program', 'active_program', 'planned_workout', 'exercise', 'exercise_settings', 'gym'],
 };
 const SECTION_OF = Object.fromEntries(SECTIONS.flatMap((s) => KINDS[s].map((k) => [k, s]))) as Partial<
   Record<StoredKind, Section>
@@ -251,6 +252,9 @@ export const schedule = {
   weekdays: z.array(z.enum(WEEKDAYS)).min(1).max(7).nullable(),
   times_a_week: timesAWeek.nullable(),
 };
+/** What makes a day done for a habit the owner counts. `step` is what one tap adds. */
+const countable = z.int().min(1).max(99_999);
+export const habitGoal = z.strictObject({ amount: countable, unit: z.string().nullable(), step: countable });
 const habit = z.strictObject({
   id,
   version: rev,
@@ -260,6 +264,8 @@ const habit = z.strictObject({
   ...schedule,
   auto: z.enum(AUTO_TICKS).nullable(),
   paused: z.boolean(),
+  /** Left out by an app from before habits could count. */
+  goal: habitGoal.nullable().default(null),
   needs_target: z.boolean(),
   weeks: z
     .array(
@@ -270,6 +276,8 @@ const habit = z.strictObject({
         planned: z.int().min(0).max(7),
         extra: z.int().min(0).max(7),
         strength: percent,
+        /** One for each of the days, or null for a day that wasn't counted in this unit. */
+        amounts: z.array(z.int().min(0).nullable()).max(7).nullable().default(null),
       }),
     )
     .max(MAX_HABIT_WEEKS),

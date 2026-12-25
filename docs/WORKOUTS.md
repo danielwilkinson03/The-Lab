@@ -15,6 +15,7 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 | L4 Programs (built) | `program` | Every change to `PROGRAM` and `ACTIVE_PROGRAM` |
 | L5 Next-weight advice (built) | `advice` | Suggested weight and reps, with the reason |
 | L6 Plates and warm-ups (built) | `gym` | Every change to a `GYM`, plates per side, warm-up sets |
+| Short on time (built) | `timebox` | How long a workout takes, and making it fit in less |
 | L7 History and records (built) | `history` | Past workouts, records, weekly sets, and `ExerciseHistory` on an exercise's page |
 
 Where pieces meet:
@@ -48,6 +49,7 @@ The classes and their comments are in `WorkoutKinds.kt`.
 - **A workout never looks anything up to show what happened.** It has its own copy of each exercise (name and muscles) and of each set's plan. Changing a program or an exercise, or deleting one, can't change history.
 - **`PROGRAM`** is one version of one program. A change adds a version with the same `program_id`, so save once when the owner is done, not on every tap. `programs(day)` gives the current ones. Ids of routines and planned exercises stay the same between versions, because workouts point to them. To delete a program, set `archived`.
 - **`ACTIVE_PROGRAM`** says which program is followed from a day on, so switching for a bulk or a cut is one tap and leaves the programs alone.
+- **`PLANNED_WORKOUT`** is one workout for one day, beside the program. So far only an approved suggestion from Claude makes one. `oneTimeWorkouts(day)` gives those still to do, up to a week late. `WorkoutLog.startPlanned` makes a normal workout of it. If it takes the place of a routine, the workout has that routine's id, so the program goes on after it, and the finish page offers no changes to keep.
 - **`EXERCISE`** has the owner's own exercises, and changed ones of the app under their usual id. Clearing one of those brings the original back.
 - **`EXERCISE_SETTINGS`** is what holds for an exercise everywhere: note, rest, the max that percentages are taken of, whether to suggest weights, and the rule for them. Read it again and use `copy` when changing one of them.
 - **`GYM`** lists bars, plates, dumbbells and what each machine can be set to. A machine goes before the gym's bars, so it is also how one exercise gets a bar of its own. Until the owner gives a plate-loaded machine a weight, only its plates count. A workout remembers its gym.
@@ -103,6 +105,17 @@ All in `LiftRecords.kt`. Nothing is saved: records are worked out from finished 
 - The first time an exercise is done sets no new record, and neither does doing the same again.
 - **Weekly sets**: each working set counts once, for the main muscle, so the muscles add up to the sets that were logged. Sets that also work a muscle are shown apart as "more as a helper". Failed sets count. Exercises tracked by distance don't.
 
+## Short on time
+`shortened` in `timebox/Shorten.kt` makes a workout fit in a number of seconds. It works before the start and on what is left of one that is going on. It saves nothing itself, never touches a set that was done, and never changes a program.
+
+- **What goes first:** small exercises that share no muscle take turns, then they lose sets down to 2, then they are left out, and only then the main lifts lose sets, down to 1. What turns out not to be needed comes back. A main lift is never left out.
+- **Main lifts** are the first exercise for each large muscle that works others too. Without any, it is the first exercise.
+- **Which sets go:** the lightest, or else the last, together with their drop sets. So the top set of 5/3/1 stays.
+- **How long it takes** is worked out in `Pace.kt` from the sets, reps and rests, with `secondsBetween` of the rest timer. That is corrected by the owner's last 5 finished workouts, once there are 3.
+- **The time limit** is in the app's settings and not in the history (`TimeLimit.kt`), with what the owner turned down. When a workout runs 3 minutes or more behind, its screen offers to shorten the rest with one tap.
+- **The finish page** leaves out differences that only saved time, so that nobody makes a rushed day the plan by accident.
+- The next weight goes by the sets that were in the workout, so a shortened one can still lead to more weight.
+
 ## Rest timer
 - It follows every save, so nothing has to start or stop it. `Rest.kt` works out the rest, and `RestTimer` makes the notification and the alarm fit it.
 - Android draws the countdown and an exact alarm ends it, so no part of the app runs in between. Never replace that with a timer in code: it stops when the screen goes off.
@@ -116,7 +129,7 @@ While the owner has Workouts switched on under Claude connection, everything her
 
 - A new field in `WorkoutKinds.kt` stays on the phone until it is added to `Outgoing.kt`, `relay/src/format.ts` and the made-up data, relay first.
 - Changing a rule for records, estimated maxes, weekly sets or what is next means changing `relay/src/records.ts` or `lifting.ts` and `make_fixture.py` too. `SameAnswersAsClaudeTest` fails until they agree.
-- Claude can suggest a new or changed program. `ProgramPreview.kt` shows what would change, and must show every field of a program, because it is all the owner sees before approving. Approving goes through `saveProgram`, like the editor.
+- Claude can suggest a new or changed program, one workout for one day, which program to follow, and settings of exercises. `ProgramPreview.kt` and `SuggestionPreviews.kt` show what would change, and must show every field, because it is all the owner sees before approving. Approving goes through `saveProgram`, like the editor.
 
 ## The exercise list
 `feature/workouts/src/main/assets/exercises.txt` has one exercise per line; its first lines name the columns. It was written for this app. The free public set in the build plan (free-exercise-db) was used to look for gaps, but not copied: it has one "shoulders" for all three parts, many near-duplicates, and lacks common machines.

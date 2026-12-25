@@ -66,6 +66,11 @@ def history():
                  "rest_s": 60, "note": None, "progression": None} for key in EXERCISES], "weekdays": [], "week": None, "note": None}],
             "cycle_weeks": 1, "cycle_start": None, "archived": False}),
         ("active_program", "made-up-active", {"effective_from": str(first), "program_id": "made-up-program"}),
+        # Only an approved suggestion from Claude makes one, and there is no relay here.
+        ("planned_workout", "made-up-once", {
+            "day": str(THURSDAY + datetime.timedelta(days=20)), "name": "Made-up hotel gym", "program_id": None, "routine_id": None,
+            "exercises": [{"id": "made-up-once-0", "exercise_id": "std-lat-pulldown", "exercise": exercise("std-lat-pulldown"),
+                           "sets": [planned_set()] * 2, "superset": None, "rest_s": 60, "note": None, "progression": None}]}),
     ]
     for habit_id, name, auto in [("made-up-stretch", "Stretch", None), ("made-up-calories", "Hit my calories", "calories"),
                                  ("made-up-weighing", "Weigh in", "weigh_in")]:
@@ -104,7 +109,7 @@ def write_backup(path, records, saved_at):
         return json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n"
 
     saved_ms = int(saved_at.timestamp() * 1000)
-    text = line({"format": "the-lab-backup", "data_version": 8, "saved_at": saved_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    text = line({"format": "the-lab-backup", "data_version": 12, "saved_at": saved_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
                  "rev": len(records), "records": len(records)})
     for rev, (kind, record_id, data) in enumerate(records, 1):
         text += line({"kind": kind, "id": record_id, "rev": rev, "saved_at": saved_ms, "data": data})
@@ -298,6 +303,11 @@ def main(apk, folder):
     # A whole workout: three exercises with three sets each.
     set_clock(THURSDAY, "17:00")
     open_tab("Workouts", has("Next: Full body"))
+    # Only a look at the shorter one, which knows the pace from the made-up history.
+    tap(wait_for("the workout can be made shorter", lowest("Short on time")))
+    wait_for("the length comes from past workouts", has("going by your last 5 workouts"))
+    picture("short-on-time")
+    tap(wait_for("the back button is visible", described("Back")))
     tap(wait_for("the workout can be started", lowest("Start Full body")))
     ScreenReader.never_still = True
     names = [name for name, *_ in EXERCISES.values()]
@@ -327,12 +337,27 @@ def main(apk, folder):
     picture("after-midnight")
     print("OK: a page left open overnight moves on to the new day")
 
-    # Friday: training and rest days get their own targets, the way an approved suggestion from Claude saves them.
+    # Friday: training and rest days get their own targets, typed by hand.
     set_clock(friday, "09:00")
-    by_day = [("targets", "made-up-targets", {
-        "effective_from": str(friday), "every_day": nutrients(2800, 170, 340, 84), "training_day": nutrients(3000, 170, 390, 84),
-        "rest_day": nutrients(2600, 170, 290, 84)})]
-    restore("training-days-made-up.gz", by_day, datetime.datetime(2031, 4, 4, 9, tzinfo=datetime.timezone.utc))
+    tap(scroll_down_to("the targets card is visible", has("Bulk")))
+    wait_for("the targets open", highest_is("Targets"))
+    tap(scroll_down_to("separate days are offered", lowest("Set training and rest days")))
+    wait_for("the page for both kinds of day opens", highest_is("Training and rest days"))
+    type_keys("3000")
+    tap(scroll_down_to("the rest day's calories are visible", lambda found: lowest("Rest day")(found) and lowest("Calories")(found)))
+    type_keys("2600")
+    picture("training-and-rest-days")
+    # Four training days and three rest days: the history has a workout every other day.
+    scroll_down_to("the average day is worked out", has("2,829 kcal"))
+    picture("training-and-rest-days-average")
+    type_keys(["Save"])
+    wait_for("the targets are saved", highest_is("Targets"))
+    # The food log is still scrolled down to its targets card, which hides its title.
+    tap(lowest("Food")(screen()))
+    wait_for("the food log is back", has("Rest day targets"))
+    scroll_to("top")
+    open_tab("Food", has("2,600"))
+    tap(lowest("Today")(screen()))
     wait_for("Friday starts as a rest day", has("2,600 kcal left"))
     picture("rest-day")
     set_clock(friday, "17:00")
@@ -404,12 +429,12 @@ def main(apk, folder):
     # Everything that was restored must still be there, exactly as it was.
     saved, _ = saved_on_phone(with_settings=False)
     problems = []
-    for kind, record_id, data in past + by_day:
+    for kind, record_id, data in past:
         now = saved.get((kind, record_id))
         problems += compare({(kind, record_id): {"json": data}}, {(kind, record_id): now} if now else {})
     if problems:
         raise SystemExit(f"FAILED: {len(problems)} records were lost or changed:\n" + "\n".join(problems[:20]))
-    print(f"OK: all {len(past) + len(by_day):,} restored records are unchanged")
+    print(f"OK: all {len(past):,} restored records are unchanged")
     check_copies(saved)
 
 

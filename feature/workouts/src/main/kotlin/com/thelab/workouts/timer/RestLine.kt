@@ -90,9 +90,9 @@ internal fun RestLine(workout: Record<Workout>) {
                     LabHint("Last set ${timeText(ago)} ago")
                 }
             }
-            FilledTonalButton({ scope.launch { timer.addTime(rest, clock()) } }, Modifier.heightIn(min = 52.dp)) { Text("+${RestTimer.MORE_S} s") }
+            FilledTonalButton({ scope.launch { timer.addTime(rest, clock()) } }, Modifier.heightIn(min = 52.dp), shape = MaterialTheme.shapes.small) { Text("+${RestTimer.MORE_S} s") }
             if (left > 0) {
-                FilledTonalButton({ scope.launch { timer.skip(rest, clock()) } }, Modifier.heightIn(min = 52.dp)) { Text("Skip") }
+                FilledTonalButton({ scope.launch { timer.skip(rest, clock()) } }, Modifier.heightIn(min = 52.dp), shape = MaterialTheme.shapes.small) { Text("Skip") }
             }
         }
         if (left > 0) LabBar(left.toFloat() / rest.secondsLeft(rest.startedAt))

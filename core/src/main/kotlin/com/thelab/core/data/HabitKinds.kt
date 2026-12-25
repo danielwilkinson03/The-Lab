@@ -14,6 +14,12 @@ val HABIT = VersionedKind("habit", Habit.serializer(), Habit::check)
 /** Saved with [setHabitDone]. A day without one wasn't ticked by the owner. */
 val HABIT_CHECK = KeyedKind("habit_check", HabitCheck.serializer(), HabitCheck::check)
 
+/**
+ * How much of a habit with a [HabitGoal] was done on a day. Saved with [setHabitAmount] or [addToHabit], under the same
+ * ids as [HABIT_CHECK]. A day without one has nothing counted.
+ */
+val HABIT_COUNT = KeyedKind("habit_count", HabitCount.serializer(), HabitCount::check)
+
 /** When to remind the owner of a habit, saved under the habit's id with [setHabitReminder]. Not part of its history, so it has no versions. */
 val HABIT_REMINDER = KeyedKind("habit_reminder", HabitReminder.serializer(), HabitReminder::check)
 
@@ -31,6 +37,8 @@ data class Habit(
     val auto: AutoTick? = null,
     /** Nothing is planned until a later version goes on. Its history stays. */
     val paused: Boolean = false,
+    /** How much makes a day done. `null` when one tick does. Only for a habit the owner ticks. */
+    val goal: HabitGoal? = null,
 ) {
     /** How often it is planned in a full week. */
     val perWeek: Int get() = timesAWeek ?: weekdays!!.size
@@ -42,6 +50,30 @@ data class Habit(
         require((weekdays == null) != (timesAWeek == null)) { "a habit has weekdays or a number of times a week" }
         require(weekdays == null || weekdays.isNotEmpty() && weekdays.distinct() == weekdays) { "weekdays are missing or listed twice" }
         require(timesAWeek == null || timesAWeek in 1..7) { "times a week is out of range" }
+        require(goal == null || auto == null) { "a habit that ticks itself has nothing to count" }
+        goal?.check()
+    }
+}
+
+/** Such as 8 glasses a day. */
+@Serializable
+data class HabitGoal(
+    /** What makes a day done. */
+    val amount: Int,
+    /** Such as "glasses", or `null` for a bare number. */
+    val unit: String?,
+    /** What one tap adds. */
+    val step: Int = 1,
+) {
+    internal fun check() {
+        require(amount in 1..MOST) { "the daily amount is out of range" }
+        require(step in 1..MOST) { "the step is out of range" }
+        unit?.let(::checkName)
+    }
+
+    companion object {
+        /** For [amount] and [step]. */
+        const val MOST = 99_999
     }
 }
 
@@ -65,6 +97,20 @@ data class HabitCheck(val day: Day, @SerialName("habit_id") val habitId: String)
     internal fun check() {
         checkDay(day)
         checkId(habitId)
+    }
+}
+
+/** Never zero: a day with nothing has no record. */
+@Serializable
+data class HabitCount(val day: Day, @SerialName("habit_id") val habitId: String, val amount: Int) {
+    internal fun check() {
+        checkDay(day)
+        checkId(habitId)
+        require(amount in 1..MOST_A_DAY) { "the amount is out of range" }
+    }
+
+    internal companion object {
+        const val MOST_A_DAY = 999_999
     }
 }
 
