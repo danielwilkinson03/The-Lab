@@ -38,6 +38,7 @@ import com.thelab.core.data.dayTargets
 import com.thelab.core.data.differByDay
 import com.thelab.core.data.preferences
 import com.thelab.core.data.trendWeight
+import com.thelab.core.isShown
 import com.thelab.core.ui.AskClaudeButton
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
@@ -125,7 +126,7 @@ internal fun TargetsScreen(navigator: Navigator) {
             PhaseCard(page.goal, page.weightG, page.preferences, today)
         }
         CheckCard(page, today, save)
-        if (page.targets != null) TodaysTargetsCard(page.targets, page.now, today, save, onEdit = { navigator.open(EditTargets()) })
+        if (page.targets != null) TodaysTargetsCard(page.targets, page.now, today, save, navigator)
         BurnedCard(page.burned, page.preferences, today)
         for ((goal, targets) in page.planned) {
             LabCard(title = "${goal.phase.label} from ${goal.effectiveFrom.text(today)}") {
@@ -186,13 +187,19 @@ private fun CheckCard(page: TargetsPage, today: LocalDate, save: Save) {
 }
 
 @Composable
-private fun TodaysTargetsCard(targets: Targets, now: DayTargets?, today: LocalDate, save: Save, onEdit: () -> Unit) {
+private fun TodaysTargetsCard(targets: Targets, now: DayTargets?, today: LocalDate, save: Save, navigator: Navigator) {
     LabCard(title = "Daily targets") {
         now?.type?.let { LabHint(it.explained(isToday = true)) }
         TargetNumbers(now?.nutrients ?: targets.everyDay)
         targets.extras().forEach { LabHint(it) }
         LabHint("Since ${targets.effectiveFrom.text(today)}")
-        LabSecondaryButton("Change by hand", onClick = onEdit, modifier = Modifier.padding(top = 8.dp))
+        val daysShown = isShown(DAY_TARGETS_PART)
+        LabSecondaryButton(
+            "Change by hand",
+            onClick = { navigator.open(if (targets.differByDay && daysShown) EditDayTargets else EditTargets()) },
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        if (!targets.differByDay && daysShown) LabSecondaryButton("Set training and rest days", onClick = { navigator.open(EditDayTargets) })
         if (targets.differByDay) {
             LabSecondaryButton(
                 "Use ${targets.everyDay.energyCal?.let(::kcal) ?: "the same"} every day",
