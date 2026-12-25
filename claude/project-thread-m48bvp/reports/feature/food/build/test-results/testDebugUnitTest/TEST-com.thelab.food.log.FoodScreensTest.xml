@@ -1,32 +1,68 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.log.FoodScreensTest" tests="23" skipped="0" failures="0" errors="0" timestamp="2026-12-25T02:27:26.132Z" hostname="runnervmdxvd2" time="80.563">
+<testsuite name="com.thelab.food.log.FoodScreensTest" tests="23" skipped="0" failures="0" errors="0" timestamp="2026-12-25T02:46:21.816Z" hostname="runnervmdxvd2" time="99.172">
   <properties/>
-  <testcase name="aVeryLongNameLeavesRoomForItsButton" classname="com.thelab.food.log.FoodScreensTest" time="9.764"/>
-  <testcase name="breakfastEatenEarlyIsNotOfferedAgain" classname="com.thelab.food.log.FoodScreensTest" time="0.783"/>
-  <testcase name="emptyDaySaysNotLoggedUntilFasted" classname="com.thelab.food.log.FoodScreensTest" time="2.181"/>
-  <testcase name="doubleTapsLogOnceAndQuickTapsOnTwoFoodsLogBoth" classname="com.thelab.food.log.FoodScreensTest" time="1.729"/>
-  <testcase name="askClaudeNeverCallsAnEmptyDayZero" classname="com.thelab.food.log.FoodScreensTest" time="0.825"/>
-  <testcase name="aFoodThatIsNotListedIsTypedInAndLogged" classname="com.thelab.food.log.FoodScreensTest" time="6.883"/>
-  <testcase name="zeroIsNotAnAmount" classname="com.thelab.food.log.FoodScreensTest" time="3.016"/>
-  <testcase name="dark" classname="com.thelab.food.log.FoodScreensTest" time="1.441"/>
-  <testcase name="aPageLeftOpenOvernightMovesToTheNewDay" classname="com.thelab.food.log.FoodScreensTest" time="0.365"/>
-  <testcase name="light" classname="com.thelab.food.log.FoodScreensTest" time="1.908"/>
-  <testcase name="damagedDataIsExplained" classname="com.thelab.food.log.FoodScreensTest" time="0.209"/>
-  <testcase name="quickAddWorksOutCaloriesAndCanBeChanged" classname="com.thelab.food.log.FoodScreensTest" time="17.938"/>
-  <testcase name="aSearchedFoodIsLoggedAndRemembersItsServing" classname="com.thelab.food.log.FoodScreensTest" time="8.257"/>
-  <testcase name="aUsualMealTakesOneTapAndUndoTakesItBack" classname="com.thelab.food.log.FoodScreensTest" time="1.387"/>
-  <testcase name="largeText" classname="com.thelab.food.log.FoodScreensTest" time="2.177"/>
-  <testcase name="aChangedRecipeCountsTheNextTimeButNotForWhatWasLogged" classname="com.thelab.food.log.FoodScreensTest" time="1.279"/>
-  <testcase name="severalUsualFoodsInARowEachWithOneTap" classname="com.thelab.food.log.FoodScreensTest" time="2.713"/>
-  <testcase name="aNamedQuickAddCanBeLoggedAgainWithOtherNumbers" classname="com.thelab.food.log.FoodScreensTest" time="4.982"/>
-  <testcase name="correctingAPackagedFoodWhileLoggingItUsesTheNewNumbers" classname="com.thelab.food.log.FoodScreensTest" time="5.707"/>
-  <testcase name="aUsualFoodWithAnotherAmount" classname="com.thelab.food.log.FoodScreensTest" time="3.852"/>
-  <testcase name="anEarlierDayCanBeReadMarkedAndCopiedFrom" classname="com.thelab.food.log.FoodScreensTest" time="1.452"/>
-  <testcase name="askClaudeSharesTheNumbersOnThePage" classname="com.thelab.food.log.FoodScreensTest" time="0.692"/>
-  <testcase name="copyingYesterdayKeepsTheTimes" classname="com.thelab.food.log.FoodScreensTest" time="0.994"/>
+  <testcase name="aVeryLongNameLeavesRoomForItsButton" classname="com.thelab.food.log.FoodScreensTest" time="10.194"/>
+  <testcase name="breakfastEatenEarlyIsNotOfferedAgain" classname="com.thelab.food.log.FoodScreensTest" time="0.768"/>
+  <testcase name="emptyDaySaysNotLoggedUntilFasted" classname="com.thelab.food.log.FoodScreensTest" time="2.141"/>
+  <testcase name="doubleTapsLogOnceAndQuickTapsOnTwoFoodsLogBoth" classname="com.thelab.food.log.FoodScreensTest" time="1.781"/>
+  <testcase name="askClaudeNeverCallsAnEmptyDayZero" classname="com.thelab.food.log.FoodScreensTest" time="1.24"/>
+  <testcase name="aFoodThatIsNotListedIsTypedInAndLogged" classname="com.thelab.food.log.FoodScreensTest" time="8.227"/>
+  <testcase name="zeroIsNotAnAmount" classname="com.thelab.food.log.FoodScreensTest" time="2.71"/>
+  <testcase name="dark" classname="com.thelab.food.log.FoodScreensTest" time="1.585"/>
+  <testcase name="aPageLeftOpenOvernightMovesToTheNewDay" classname="com.thelab.food.log.FoodScreensTest" time="0.338"/>
+  <testcase name="light" classname="com.thelab.food.log.FoodScreensTest" time="1.948"/>
+  <testcase name="damagedDataIsExplained" classname="com.thelab.food.log.FoodScreensTest" time="0.193"/>
+  <testcase name="quickAddWorksOutCaloriesAndCanBeChanged" classname="com.thelab.food.log.FoodScreensTest" time="22.158"/>
+  <testcase name="aSearchedFoodIsLoggedAndRemembersItsServing" classname="com.thelab.food.log.FoodScreensTest" time="11.608"/>
+  <testcase name="aUsualMealTakesOneTapAndUndoTakesItBack" classname="com.thelab.food.log.FoodScreensTest" time="1.967"/>
+  <testcase name="largeText" classname="com.thelab.food.log.FoodScreensTest" time="2.289"/>
+  <testcase name="aChangedRecipeCountsTheNextTimeButNotForWhatWasLogged" classname="com.thelab.food.log.FoodScreensTest" time="1.704"/>
+  <testcase name="severalUsualFoodsInARowEachWithOneTap" classname="com.thelab.food.log.FoodScreensTest" time="4.366"/>
+  <testcase name="aNamedQuickAddCanBeLoggedAgainWithOtherNumbers" classname="com.thelab.food.log.FoodScreensTest" time="5.747"/>
+  <testcase name="correctingAPackagedFoodWhileLoggingItUsesTheNewNumbers" classname="com.thelab.food.log.FoodScreensTest" time="7.675"/>
+  <testcase name="aUsualFoodWithAnotherAmount" classname="com.thelab.food.log.FoodScreensTest" time="5.53"/>
+  <testcase name="anEarlierDayCanBeReadMarkedAndCopiedFrom" classname="com.thelab.food.log.FoodScreensTest" time="2.208"/>
+  <testcase name="askClaudeSharesTheNumbersOnThePage" classname="com.thelab.food.log.FoodScreensTest" time="1.25"/>
+  <testcase name="copyingYesterdayKeepsTheTimes" classname="com.thelab.food.log.FoodScreensTest" time="1.493"/>
   <system-out><![CDATA[Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
 ]]></system-out>
   <system-err><![CDATA[System.logW: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+dalvik.system.CloseGuard$CloseGuardException: Explicit termination method 'SQLiteConnectionPool.close' not called
+	at dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$openWithCallSite(CloseGuard.java:287)
+	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java)
+	at dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$open(CloseGuard.java:257)
+	at dalvik.system.CloseGuard.open(CloseGuard.java)
+	at android.database.sqlite.SQLiteConnectionPool.$$robo$$android_database_sqlite_SQLiteConnectionPool$open(SQLiteConnectionPool.java:235)
+	at android.database.sqlite.SQLiteConnectionPool.open(SQLiteConnectionPool.java)
+	at android.database.sqlite.SQLiteConnectionPool.$$robo$$android_database_sqlite_SQLiteConnectionPool$open(SQLiteConnectionPool.java:216)
+	at android.database.sqlite.SQLiteConnectionPool.open(SQLiteConnectionPool.java)
+	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openInner(SQLiteDatabase.java:1189)
+	at android.database.sqlite.SQLiteDatabase.openInner(SQLiteDatabase.java)
+	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$open(SQLiteDatabase.java:1169)
+	at android.database.sqlite.SQLiteDatabase.open(SQLiteDatabase.java)
+	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:1033)
+	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)
+	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:1022)
+	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)
+	at com.thelab.food.library.UsdaFoods.open(UsdaFoods.kt:91)
+	at com.thelab.food.library.UsdaFoods.getDatabase(UsdaFoods.kt:22)
+	at com.thelab.food.library.UsdaFoods.read(UsdaFoods.kt:51)
+	at com.thelab.food.library.UsdaFoods.select(UsdaFoods.kt:38)
+	at com.thelab.food.library.UsdaFoods.search(UsdaFoods.kt:30)
+	at com.thelab.food.library.FoodLibrary.started(FoodLibrary.kt:95)
+	at com.thelab.food.library.FoodLibrary.withAll(FoodLibrary.kt:76)
+	at com.thelab.food.library.FoodLibrary.access$withAll(FoodLibrary.kt:22)
+	at com.thelab.food.library.FoodLibrary$lookUp$2.invokeSuspend(FoodLibrary.kt:59)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)
+	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:113)
+	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:589)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:823)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:720)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:707)
+
+System.logW: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
 dalvik.system.CloseGuard$CloseGuardException: Explicit termination method 'SQLiteConnection.close' not called
 	at dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$openWithCallSite(CloseGuard.java:287)
 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java)
@@ -68,42 +104,15 @@ dalvik.system.CloseGuard$CloseGuardException: Explicit termination method 'SQLit
 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:720)
 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:707)
 
-System.logW: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
-dalvik.system.CloseGuard$CloseGuardException: Explicit termination method 'SQLiteConnectionPool.close' not called
-	at dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$openWithCallSite(CloseGuard.java:287)
-	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java)
-	at dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$open(CloseGuard.java:257)
-	at dalvik.system.CloseGuard.open(CloseGuard.java)
-	at android.database.sqlite.SQLiteConnectionPool.$$robo$$android_database_sqlite_SQLiteConnectionPool$open(SQLiteConnectionPool.java:235)
-	at android.database.sqlite.SQLiteConnectionPool.open(SQLiteConnectionPool.java)
-	at android.database.sqlite.SQLiteConnectionPool.$$robo$$android_database_sqlite_SQLiteConnectionPool$open(SQLiteConnectionPool.java:216)
-	at android.database.sqlite.SQLiteConnectionPool.open(SQLiteConnectionPool.java)
-	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openInner(SQLiteDatabase.java:1189)
-	at android.database.sqlite.SQLiteDatabase.openInner(SQLiteDatabase.java)
-	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$open(SQLiteDatabase.java:1169)
-	at android.database.sqlite.SQLiteDatabase.open(SQLiteDatabase.java)
-	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:1033)
-	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)
-	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:1022)
-	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)
-	at com.thelab.food.library.UsdaFoods.open(UsdaFoods.kt:91)
-	at com.thelab.food.library.UsdaFoods.getDatabase(UsdaFoods.kt:22)
-	at com.thelab.food.library.UsdaFoods.read(UsdaFoods.kt:51)
-	at com.thelab.food.library.UsdaFoods.select(UsdaFoods.kt:38)
-	at com.thelab.food.library.UsdaFoods.search(UsdaFoods.kt:30)
-	at com.thelab.food.library.FoodLibrary.started(FoodLibrary.kt:95)
-	at com.thelab.food.library.FoodLibrary.withAll(FoodLibrary.kt:76)
-	at com.thelab.food.library.FoodLibrary.access$withAll(FoodLibrary.kt:22)
-	at com.thelab.food.library.FoodLibrary$lookUp$2.invokeSuspend(FoodLibrary.kt:59)
-	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
-	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)
-	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:113)
-	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
-	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:589)
-	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:823)
-	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:720)
-	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:707)
-
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
@@ -115,8 +124,6 @@ System.logW: A resource failed to call close.
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 ]]></system-err>

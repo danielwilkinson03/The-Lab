@@ -1,10 +1,10 @@
 /home/runner/work/The-Lab/The-Lab/feature/workouts/src/main/kotlin/com/thelab/workouts/library/EditExerciseScreen.kt:59: Warning: Creating a MutableState object with a mutable collection type [MutableCollectionMutableState from androidx.compose.runtime]
     var otherMuscles by rememberSaveable { mutableStateOf(ArrayList(old?.otherMuscles.orEmpty())) }
                                            ~~~~~~~~~~~~~~
-/home/runner/work/The-Lab/The-Lab/feature/workouts/src/main/kotlin/com/thelab/workouts/program/EditProgramExercise.kt:142: Warning: Creating a MutableState object with a mutable collection type [MutableCollectionMutableState from androidx.compose.runtime]
+/home/runner/work/The-Lab/The-Lab/feature/workouts/src/main/kotlin/com/thelab/workouts/program/EditProgramExercise.kt:165: Warning: Creating a MutableState object with a mutable collection type [MutableCollectionMutableState from androidx.compose.runtime]
     var repsKinds by rememberSaveable(block.sets.size) { mutableStateOf(ArrayList(block.sets.map(Reps::of))) }
                                                          ~~~~~~~~~~~~~~
-/home/runner/work/The-Lab/The-Lab/feature/workouts/src/main/kotlin/com/thelab/workouts/program/EditProgramExercise.kt:143: Warning: Creating a MutableState object with a mutable collection type [MutableCollectionMutableState from androidx.compose.runtime]
+/home/runner/work/The-Lab/The-Lab/feature/workouts/src/main/kotlin/com/thelab/workouts/program/EditProgramExercise.kt:166: Warning: Creating a MutableState object with a mutable collection type [MutableCollectionMutableState from androidx.compose.runtime]
     var loadKinds by rememberSaveable(block.sets.size) { mutableStateOf(ArrayList(block.sets.map(Load::of))) }
                                                          ~~~~~~~~~~~~~~
 /home/runner/work/The-Lab/The-Lab/feature/workouts/src/main/kotlin/com/thelab/workouts/program/EditProgramRoutine.kt:74: Warning: Creating a MutableState object with a mutable collection type [MutableCollectionMutableState from androidx.compose.runtime]

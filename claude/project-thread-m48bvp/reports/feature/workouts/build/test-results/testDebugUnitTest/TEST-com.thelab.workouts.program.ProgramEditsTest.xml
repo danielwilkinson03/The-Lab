@@ -1,24 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.program.ProgramEditsTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-25T02:31:00.087Z" hostname="runnervmdxvd2" time="0.681">
+<testsuite name="com.thelab.workouts.program.ProgramEditsTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-25T02:49:19.213Z" hostname="runnervmdxvd2" time="0.779">
   <properties/>
-  <testcase name="setsThatAreTheSameShareALine" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.043"/>
-  <testcase name="onlyWhatFitsTheOrderIsSaved" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.074"/>
-  <testcase name="supersetsStayTogetherWhileTheOrderChanges" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.039"/>
-  <testcase name="weeksOfABlockInLineAreWrittenOut" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.054"/>
-  <testcase name="anExerciseStartsWithTheSetsItHasElsewhere" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.035"/>
-  <testcase name="everyWayOfWritingASetCanBeRead" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.038"/>
-  <testcase name="aCopyGetsTheNextLetterAndItsOwnIds" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.088"/>
-  <testcase name="aChangeAddsAVersionAndKeepsTheOldOne" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.09"/>
-  <testcase name="followingTheSameProgramAgainAddsNothing" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.065"/>
-  <testcase name="onePlannedExerciseCanBeChangedFromAWorkout" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.099"/>
-  <testcase name="weeksOnFixedDaysTakeTurnsAndKeepTheirPlace" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.039"/>
+  <testcase name="setsThatAreTheSameShareALine" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.095"/>
+  <testcase name="onlyWhatFitsTheOrderIsSaved" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.107"/>
+  <testcase name="supersetsStayTogetherWhileTheOrderChanges" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.045"/>
+  <testcase name="weeksOfABlockInLineAreWrittenOut" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.055"/>
+  <testcase name="anExerciseStartsWithTheSetsItHasElsewhere" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.041"/>
+  <testcase name="everyWayOfWritingASetCanBeRead" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.055"/>
+  <testcase name="aCopyGetsTheNextLetterAndItsOwnIds" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.062"/>
+  <testcase name="aChangeAddsAVersionAndKeepsTheOldOne" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.099"/>
+  <testcase name="followingTheSameProgramAgainAddsNothing" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.079"/>
+  <testcase name="onePlannedExerciseCanBeChangedFromAWorkout" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.09"/>
+  <testcase name="weeksOnFixedDaysTakeTurnsAndKeepTheirPlace" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.037"/>
   <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-]]></system-err>
+  <system-err><![CDATA[]]></system-err>
 </testsuite>
