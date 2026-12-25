@@ -17,7 +17,7 @@ REPO = "repos/danielwilkinson03/the-lab"
 # and `paths-ignore` in .github/workflows/. Both workflows try the app and the relay together, hence the third.
 CHECKS = {
     "the app's checks": (["android.yml"], [":/", ":(top,exclude)relay", ":(top,exclude)docs", ":(top,exclude,glob)*.md", ":(top,exclude).github/workflows/relay.yml"]),
-    "the relay's checks": (["relay.yml"], [":/relay", ":/.github/workflows/relay.yml"]),
+    "the relay's checks": (["relay.yml"], [":/relay", ":/feature/workouts/src/main/assets/exercises.txt", ":/.github/workflows/relay.yml"]),
     "the app and the relay together": (["android.yml", "relay.yml"], [":/relay", ":/claude", ":/core", ":/scripts/test_sync.sh"]),
 }
 # `join` leaves this line in its merges, to remember which version of which pull request came in.
