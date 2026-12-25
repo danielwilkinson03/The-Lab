@@ -23,6 +23,7 @@ import com.thelab.core.data.Editor
 import com.thelab.core.data.ExerciseSettings
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.Progression
+import com.thelab.core.data.Reader
 import com.thelab.core.data.Record
 import com.thelab.core.data.Tracking
 import com.thelab.core.data.WeightUnit
@@ -42,12 +43,13 @@ import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabSwitchRow
 import com.thelab.core.ui.LabUnreadable
+import com.thelab.core.ui.confirmLeaving
 import com.thelab.core.ui.rememberNumberEntry
 import com.thelab.core.ui.rememberSaved
+import com.thelab.workouts.gym.text
 import com.thelab.workouts.library.changeSettings
-import com.thelab.workouts.loadText
-import com.thelab.workouts.session.filled
 import com.thelab.workouts.session.rememberWorkoutLog
+import com.thelab.workouts.session.withRestPausesLikeTheirSet
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import java.math.BigDecimal
@@ -71,7 +73,7 @@ internal fun AdviceCard(exerciseId: String, tracking: Tracking, settings: Exerci
     LabCard(title = "Next weight") {
         LabSwitchRow("Suggest weight and reps", settings.suggest, { on -> onSave { changeSettings(exerciseId) { copy(suggest = on) } } })
         LabHint(if (settings.suggest) (settings.progression ?: Progression()).text(unit) else "Sets start from what you did last time.")
-        settings.maxG?.let { LabHint("Your max: ${unit.loadText(it)}") }
+        settings.maxG?.let { LabHint("Your max: ${unit.text(it)}") }
         LabSecondaryButton(if (settings.suggest) "Change the rule or your max" else "Change your max", onClick = { navigator.open(WeightRule(exerciseId)) })
     }
 }
@@ -94,14 +96,22 @@ internal fun AdviceLine(exercise: WorkoutExercise, workout: Record<Workout>) {
     if (weight == null || weight == set.weightG || isNew) Text(suggestion.reason)
     if (isNew) {
         val log = rememberWorkoutLog()
-        val text = unit.loadText(weight)
+        val text = unit.text(weight)
         LabSecondaryButton("Use $text", onClick = {
             log.change(workout.id, "Changed ${exercise.exercise.name} to $text") { now ->
-                now.copy(exercises = now.exercises.map { if (it.id == exercise.id) filled(it, now) else it })
+                now.copy(exercises = now.exercises.map { if (it.id == exercise.id) withNewWeights(it, now) else it })
             }
         })
     }
 }
+
+/** Fills in weights that came to light during [workout], in the sets the program names a percentage for or that have none. */
+private fun Reader.withNewWeights(exercise: WorkoutExercise, workout: Workout) = exercise.copy(
+    sets = exercise.sets.zip(suggestions(exercise, workout)) { set, suggestion ->
+        val isOpen = set.doneAt == null && (set.weightG == null || set.plan?.percentTenths != null)
+        if (isOpen && suggestion?.weightG != null) set.copy(weightG = suggestion.weightG, reps = set.reps ?: suggestion.reps) else set
+    }.withRestPausesLikeTheirSet { _, i -> exercise.sets[i].weightG == null },
+)
 
 @Composable
 private fun WeightRuleScreen(key: WeightRule, navigator: Navigator) {
@@ -130,9 +140,11 @@ private fun WeightRuleScreen(key: WeightRule, navigator: Navigator) {
         }
     }
 
+    val savedMax = settings.maxG?.let(unit::shownLoad)
+    val leave = confirmLeaving(changed = (max.value ?: BigDecimal.ZERO).compareTo(savedMax ?: BigDecimal.ZERO) != 0, onLeave = navigator::back)
     LabScreen(
         title = "Next weight",
-        onBack = navigator::back,
+        onBack = leave,
         bottom = if (typing) ({ LabNumberPad(max, action = "Save", onAction = ::saveMax) }) else null,
     ) {
         problem?.let { Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
@@ -144,7 +156,7 @@ private fun WeightRuleScreen(key: WeightRule, navigator: Navigator) {
             ProgressionEditor(settings.progression ?: Progression(), unit) { change ->
                 save { settings -> settings.copy(progression = change(settings.progression ?: Progression()).takeIf { it != Progression() }) }
             }
-            LabHint("Every change is saved right away. This only decides what the app suggests. It never changes your program.")
+            LabHint("Changes to the rule are saved right away. This only decides what the app suggests. It never changes your program.")
         }
     }
 }
@@ -168,9 +180,9 @@ fun ProgressionEditor(rule: Progression, unit: WeightUnit, onChange: ((Progressi
         Text("How much to add")
         val steps = (if (unit == WeightUnit.LB) listOf("1", "2.5", "5", "10", "20") else listOf("0.5", "1", "1.25", "2.5", "5", "10")).map { unit.toGrams(BigDecimal(it)) }
         val step = rule.stepG
-        LabChips(listOf(null) + (steps + listOfNotNull(step)).distinct().sorted(), listOf(step), { it?.let(unit::loadText) ?: "Usual" }, { onChange { rule -> rule.copy(stepG = it) } })
+        LabChips(listOf(null) + (steps + listOfNotNull(step)).distinct().sorted(), listOf(step), { it?.let(unit::text) ?: "Usual" }, { onChange { rule -> rule.copy(stepG = it) } })
         LabHint(
-            if (step == null) "Usual is ${unit.loadText(unit.usualStepG)}. When your gym doesn't have that weight, you get the closest one it has."
+            if (step == null) "Usual is ${unit.text(unit.usualStepG)}. When your gym doesn't have that weight, you get the closest one it has."
             else "When your gym doesn't have that weight, you get the closest one it has.",
         )
     }
@@ -200,5 +212,5 @@ fun Progression.text(unit: WeightUnit): String {
     val reps = if (method == Progression.Method.REPS_THEN_WEIGHT) "the most reps" else "the least reps"
     val times = if (goodWorkouts == 1) "" else " $goodWorkouts workouts in a row"
     val down = badWorkouts?.let { " Goes down ${percent(backOffTenths)} after $it bad ${if (it == 1) "workout" else "workouts in a row"}." }.orEmpty()
-    return "Adds ${unit.loadText(stepG ?: unit.usualStepG)} once every set has $reps your program asks for$times.$down"
+    return "Adds ${unit.text(stepG ?: unit.usualStepG)} once every set has $reps your program asks for$times.$down"
 }

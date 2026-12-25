@@ -85,6 +85,15 @@ class FillTest {
     }
 
     @Test
+    fun aRestPauseSetKeepsTheWeightOfItsSet() {
+        runBlocking { store.edit { clear(EXERCISE_SETTINGS, "made-up-bench-press") } }
+        val done = aSet("b1", 80_000, 12, AT, plan = EIGHT_TO_TWELVE)
+        save(29, anExercise("bench", BENCH, done, aSet("b2", 80_000, 4, AT, SetType.REST_PAUSE), aSet("b3", 60_000, 9, AT, SetType.DROP)))
+        val today = anExercise("bench", BENCH, aSet("n1", plan = EIGHT_TO_TWELVE), aSet("n2", type = SetType.REST_PAUSE), aSet("n3", type = SetType.DROP))
+        assertEquals(listOf(82_500L to 11L, 82_500L to 4L, 60_000L to 9L), fill(today))
+    }
+
+    @Test
     fun anotherGymSuggestsOnlyWhatItHas() {
         save(29, anExercise("bench", BENCH, aSet("b1", 80_000, 12, AT, plan = EIGHT_TO_TWELVE), aSet("b2", 80_000, 12, AT, plan = EIGHT_TO_TWELVE)))
         val weights = runBlocking {

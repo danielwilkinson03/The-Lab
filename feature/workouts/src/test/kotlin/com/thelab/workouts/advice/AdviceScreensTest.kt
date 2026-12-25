@@ -43,6 +43,7 @@ import com.thelab.testing.saveScreenshot
 import com.thelab.workouts.DoWorkout
 import com.thelab.workouts.ExerciseInfo
 import com.thelab.workouts.WorkoutsFeature
+import com.thelab.workouts.library.changeSettings
 import com.thelab.workouts.session.filled
 import com.thelab.workouts.session.now
 import kotlinx.coroutines.runBlocking
@@ -196,7 +197,9 @@ class AdviceScreensTest {
         show(WeightUnit.KG)
         val plan = PlannedSet(repsMin = 5, percentTenths = 850)
         val deadlift = Exercise("Deadlift", Muscle.GLUTES, emptyList(), Equipment.BARBELL, Tracking.WEIGHT_REPS)
-        val sets = List(2) { WorkoutSet(newId(), SetType.WORKING, plan, null, null, 5, null, null, null) }
+        val sets = List(2) { WorkoutSet(newId(), SetType.WORKING, plan, null, null, 5, null, null, null) } +
+            WorkoutSet(newId(), SetType.REST_PAUSE, null, null, null, 2, null, null, null) +
+            WorkoutSet(newId(), SetType.WORKING, null, null, 60_000, 12, null, null, null)
         val workout = Workout(
             now().toLocalDate(), now(), null, "Made-up day", null, null, null, null,
             listOf(WorkoutExercise(newId(), null, "std-deadlift", deadlift, null, null, null, sets)),
@@ -209,7 +212,22 @@ class AdviceScreensTest {
         picture("next-weight-new-max")
         tap("Use 120 kg")
         waitFor("Log 120 kg × 5")
-        assertEquals(listOf(120_000L, 120_000L), runBlocking { store.read { get(WORKOUT, id) } }!!.data.exercises.single().sets.map { it.weightG })
+        val after = runBlocking { store.read { get(WORKOUT, id) } }!!.data.exercises.single().sets
+        assertEquals(listOf(120_000L to 5L, 120_000L to 5L, 120_000L to 2L), after.dropLast(1).map { it.weightG to it.reps })
+        assertEquals("a set of the owner's own stays", 60_000L to 12L, after.last().let { it.weightG to it.reps })
+    }
+
+    @Test
+    fun aTypedMaxIsNotLostByMistake() {
+        show(WeightUnit.KG)
+        tap("Change the rule or your max")
+        tap("For programs that use a percentage")
+        compose.onNodeWithContentDescription("9").performClick()
+        compose.onNodeWithContentDescription("Back").performClick()
+        waitFor("Leave without saving?")
+        compose.onNodeWithText("Keep editing").performClick()
+        compose.onNodeWithContentDescription("Save").performClick()
+        waitUntilSaved(ExerciseSettings("Made-up note", maxG = 9_000))
     }
 
     @Test

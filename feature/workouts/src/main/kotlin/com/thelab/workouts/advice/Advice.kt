@@ -20,7 +20,7 @@ import com.thelab.core.data.workoutsWith
 import com.thelab.workouts.gym.Loads
 import com.thelab.workouts.gym.loadsIn
 import com.thelab.workouts.gym.percentOf
-import com.thelab.workouts.loadText
+import com.thelab.workouts.gym.text
 import java.math.BigDecimal
 import java.time.temporal.ChronoUnit
 
@@ -146,7 +146,7 @@ private class Advisor(
 ) {
     private val stepG = rule.stepG ?: unit.usualStepG
 
-    private fun text(grams: Long) = unit.loadText(grams)
+    private fun text(grams: Long) = unit.text(grams)
 
     /** The program names the weight, so the rule doesn't matter. */
     fun fixed(plan: PlannedSet): Suggestion {

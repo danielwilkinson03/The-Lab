@@ -26,7 +26,7 @@ import com.thelab.core.data.Workout
 import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.WorkoutSet
 import com.thelab.core.data.toGrams
-import com.thelab.workouts.loadText
+import com.thelab.workouts.gym.text
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -336,7 +336,7 @@ class AdviceTest {
         fun lb(n: Int) = WeightUnit.LB.toGrams(BigDecimal(n))
         runBlocking { store.edit { add(WORKOUT, workout(today.minusDays(2), listOf(set(0, fives, null, 5).copy(weightG = lb(135))))) } }
         val set = next(fives)[0]!!
-        assertEquals("${set.reason} ${WeightUnit.LB.loadText(set.weightG!!)}", "You did 5 reps on every set, so this is 5 lb heavier. 140 lb")
+        assertEquals("${set.reason} ${WeightUnit.LB.text(set.weightG!!)}", "You did 5 reps on every set, so this is 5 lb heavier. 140 lb")
     }
 
     @Test

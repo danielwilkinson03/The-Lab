@@ -37,11 +37,21 @@ internal fun Reader.lastTime(exercise: WorkoutExercise, workout: Workout): LastT
  */
 internal fun Reader.filled(exercise: WorkoutExercise, workout: Workout): WorkoutExercise {
     val filled = likeLastTime(exercise, workout)
-    return filled.copy(
-        sets = filled.sets.zip(suggestions(filled, workout)) { set, suggestion ->
-            if (set.doneAt != null || suggestion == null) set else set.copy(weightG = suggestion.weightG ?: set.weightG, reps = suggestion.reps ?: set.reps)
-        },
-    )
+    val suggested = suggestions(filled, workout)
+    val sets = filled.sets.zip(suggested) { set, suggestion ->
+        if (set.doneAt != null || suggestion == null) set else set.copy(weightG = suggestion.weightG ?: set.weightG, reps = suggestion.reps ?: set.reps)
+    }
+    return filled.copy(sets = sets.withRestPausesLikeTheirSet { main, _ -> suggested[main]?.weightG != null })
+}
+
+/** A rest-pause set goes on with the same weight as the set before it, where [follows] says so for the places of both. */
+internal fun List<WorkoutSet>.withRestPausesLikeTheirSet(follows: (main: Int, restPause: Int) -> Boolean): List<WorkoutSet> {
+    var main = -1
+    return mapIndexed { i, set ->
+        if (set.type != SetType.REST_PAUSE) main = i
+        val isFixed = set.plan?.weightG != null || set.plan?.percentTenths != null
+        if (set.type != SetType.REST_PAUSE || set.doneAt != null || isFixed || main < 0 || !follows(main, i)) set else set.copy(weightG = this[main].weightG)
+    }
 }
 
 /** What the program says, and last time's numbers for the rest. */

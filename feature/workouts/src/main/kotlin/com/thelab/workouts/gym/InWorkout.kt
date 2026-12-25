@@ -35,6 +35,7 @@ import com.thelab.core.ui.rememberSaved
 import com.thelab.workouts.Gyms
 import com.thelab.workouts.advice.suggestions
 import com.thelab.workouts.session.WorkoutLog
+import com.thelab.workouts.session.withRestPausesLikeTheirSet
 import java.math.BigDecimal
 
 /* What gyms, plates and warm-ups add to the workout screen. */
@@ -66,7 +67,7 @@ internal fun Reader.movedTo(workout: Workout, gymId: String): Workout = workout.
                     max != null && percent != null && set.weightG == old.percentOf(max, percent) -> set.copy(weightG = new.percentOf(max, percent))
                     else -> set
                 }
-            },
+            }.withRestPausesLikeTheirSet { main, i -> exercise.sets[i].weightG == exercise.sets[main].weightG },
         )
     },
 )
