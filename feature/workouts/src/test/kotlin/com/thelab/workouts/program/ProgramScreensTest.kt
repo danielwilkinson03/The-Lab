@@ -121,7 +121,12 @@ class ProgramScreensTest {
 
     private fun keys(vararg keys: String) = keys.forEach { compose.onNodeWithContentDescription(it).performClick() }
 
-    private fun rename(name: String) = compose.onNode(hasText("Name") and hasSetTextAction()).performTextReplacement(name)
+    /** The page's title can show a moment before its form does. */
+    private fun rename(name: String) {
+        val box = hasText("Name") and hasSetTextAction()
+        compose.waitUntil(10_000) { compose.onAllNodes(box).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(box).performTextReplacement(name)
+    }
 
     private fun picture(name: String) = compose.onNode(isRoot()).saveScreenshot(name)
 
@@ -353,6 +358,25 @@ class ProgramScreensTest {
         tapBottom("Save")
         compose.waitUntil(10_000) { screens.size == 1 }
         assertEquals("Mine", saved().single().name)
+    }
+
+    /** A button that keeps an old copy of the form would save a program without the latest changes. */
+    @Test
+    fun saveAlwaysTakesTheLastChange() {
+        log(example())
+        show(EditProgram("example-program"))
+        waitFor("Change program")
+        rename("First")
+        rename("Second")
+        tap("Change the order")
+        compose.onNodeWithContentDescription("Move Lower up").performScrollTo().performClick()
+        rename("Third")
+        tap("Fixed days")
+        tapBottom("Save")
+        compose.waitUntil(10_000) { screens.size == 1 }
+        val program = saved().single()
+        assertEquals("Third" to Program.Order.WEEKDAYS, program.name to program.order)
+        assertEquals(listOf("Lower", "Upper"), program.routines.map { it.name })
     }
 
     @Test

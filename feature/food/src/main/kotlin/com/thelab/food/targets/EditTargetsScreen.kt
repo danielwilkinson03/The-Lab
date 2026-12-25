@@ -104,7 +104,7 @@ private fun EditTargetsForm(phase: NewPhase?, before: Before, today: LocalDate, 
             LabNumberPad(
                 entry = typing,
                 action = if (phase == null) "Save" else if (from == null) "Start" else "Plan",
-                onAction = ::onSave,
+                onAction = { onSave() },
                 step = BigDecimal(if (part == Part.ENERGY) 50 else 5),
             )
         },

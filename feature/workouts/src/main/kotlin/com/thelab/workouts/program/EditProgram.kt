@@ -262,7 +262,7 @@ private fun WholePage(key: EditProgram, draft: Draft, onLeave: () -> Unit, navig
         onBack = onLeave,
         bottom = {
             Problem(problem)
-            LabButton("Save", onClick = ::save, enabled = !saving)
+            LabButton("Save", onClick = { save() }, enabled = !saving)
         },
     ) {
         PlanTextField("Name", program.name, {
