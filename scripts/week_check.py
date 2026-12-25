@@ -130,13 +130,16 @@ def set_clock(day, clock):
 
 
 def open_app():
-    print(re.search(r"TotalTime: \d+", adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")).group())
+    took = re.search(r"TotalTime: (\d+)", adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity"))
+    print(f"The app opened in {took.group(1)} ms" if took else "The app opened")
 
 
 def open_tab(name, ready):
     """Goes to a tab's first page and says how long it took until [ready] was on it."""
     started = time.time()
     tap(wait_for(f"the {name} tab is visible", lowest(name)))
+    if not highest_is(name)(screen()):  # Another of the tab's pages was open. A second tap goes to its first.
+        tap(wait_for(f"the {name} tab is visible", lowest(name)))
     wait_for(f"the {name} tab opens", highest_is(name))
     wait_for(f"{name} shows its numbers", ready)
     took = time.time() - started
@@ -156,6 +159,8 @@ def restore(name, records, saved_at):
         path = pathlib.Path(folder) / name
         write_backup(path, records, saved_at)
         adb("push", str(path), f"/sdcard/Download/{name}")
+    # Android's file screen starts with recent files, and this phone thinks it is another year.
+    adb("shell", "touch", f"/sdcard/Download/{name}")
     adb("shell", "content", "call", "--uri", "content://media/", "--method", "scan_file", "--arg", f"/sdcard/Download/{name}")
     tap(wait_for("the Today tab is visible", lowest("Today")))
     wait_for("Today opens", highest_is("Today"))
@@ -163,6 +168,10 @@ def restore(name, records, saved_at):
     tap(wait_for("the settings button is visible", described("Settings")))
     wait_for("Settings opens", highest_is("Settings"))
     tap(scroll_down_to("the restore button is visible", lowest("Restore a backup")))
+    wait_for("Android's file screen opens", lowest("Recent files"))
+    if not has(name)(screen()):
+        tap(wait_for("its list of places can be opened", described("Show roots")))
+        tap(wait_for("the downloads folder is listed", lowest("Downloads")))
     tap(wait_for("the backup file is listed", has(name)))
     wait_for("the app says what is in it", has(f"{len(records):,} record"))
     started = time.time()
@@ -213,11 +222,11 @@ def main(apk, folder):
     picture("workouts")
     open_tab("Habits", has("strength"))
     picture("habits")
-    open_tab("Food", lowest("Targets"))
+    open_tab("Food", lowest("About this day"))
 
     # The history is enough to know the calories burned, so choosing a phase takes no typing.
     tap(scroll_down_to("the targets card is visible", lowest("Targets")))
-    wait_for("the calories burned are known", starts("About "))
+    wait_for("the calories burned are known", has("kcal a day"))
     picture("targets-before")
     tap(wait_for("a phase can be chosen", lowest("Choose a phase")))
     wait_for("the estimate is used", has("You burn about"))
@@ -226,7 +235,7 @@ def main(apk, folder):
     wait_for("the targets are worked out", highest_is("Daily targets"))
     picture("phase-targets")
     type_keys(["Start"])
-    wait_for("the bulk has started", lowest("Bulk"))
+    wait_for("the bulk has started", has("Since today"))
     picture("targets")
     tap(wait_for("the back button is visible", described("Back")))
     wait_for("the Food tab is back", highest_is("Food"))
@@ -245,7 +254,7 @@ def main(apk, folder):
     ScreenReader.never_still = True
     started = time.time()
     for done in range(1, 10):
-        tap(scroll_down_to(f"set {done} can be logged with one tap", starts("Log ")))
+        tap(wait_for(f"set {done} can be logged with one tap", starts("Log ")))
         wait_for(f"set {done} is logged", lowest(f"{done} of 9 sets done"))
         if done == 4:
             picture("workout")
@@ -343,4 +352,8 @@ def main(apk, folder):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    try:
+        main(*sys.argv[1:])
+    except BaseException:
+        save_picture(pathlib.Path(sys.argv[2]) / "days-failed.png")
+        raise
