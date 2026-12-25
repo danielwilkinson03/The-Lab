@@ -138,7 +138,12 @@ fun LabChart(
             drawLine(grid, Offset(place, 0f), Offset(place, bottom), 1.dp.toPx())
             val room = (marks.getOrNull(i + 1)?.let { x(it.day) } ?: size.width) - place - 4.dp.toPx()
             val name = measurer.measure(mark.label, labels)
-            if (name.size.width <= room) drawText(name, topLeft = Offset(place + 4.dp.toPx(), 0f))
+            if (name.size.width <= room) {
+                val corner = Offset(place + 4.dp.toPx(), 0f)
+                // Hides the line of the scale that can run behind it.
+                drawRect(surface, corner, Size(name.size.width.toFloat(), textHeight.toFloat()))
+                drawText(name, topLeft = corner)
+            }
         }
 
         val dashes = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 6.dp.toPx()))

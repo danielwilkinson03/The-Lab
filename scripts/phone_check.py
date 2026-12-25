@@ -129,9 +129,17 @@ def tap_box(item):
 def scroll_to(end):
     """Goes to the "top" or "bottom" of a page, however long it gets as features are added."""
     start, stop = ("700", "2100") if end == "top" else ("2100", "700")
-    for _ in range(4):
-        adb("shell", "input", "swipe", "500", start, "500", stop, "300")
-    time.sleep(1)
+    before = None
+    for _ in range(10):
+        for _ in range(4):
+            adb("shell", "input", "swipe", "500", start, "500", stop, "300")
+        time.sleep(1)
+        now = screen()
+        # Swiping changes nothing once the end is reached.
+        if now and now == before:
+            return
+        before = now
+    raise SystemExit(f"FAILED: the {end} of the page is reached. On screen: {[text for text, _, _ in before]}")
 
 
 def scroll_down_to(description, condition):
@@ -479,8 +487,8 @@ def main(apk, folder):
         wait_for("the targets are worked out", highest_is("Daily targets"))
         tap(wait_for("the bulk can be started", described("Start")))
         wait_for("the bulk has started", has("Since today"))
-        tap(wait_for("the planner is visible", lowest("Bulk and cut plan")))
-        tap(wait_for("the next block can be planned", lowest("Plan next block")))
+        tap(scroll_down_to("the planner is visible", lowest("Bulk and cut plan")))
+        tap(scroll_down_to("the next block can be planned", lowest("Plan next block")))
         wait_for("the form opens on a later day", has("You'd weigh about"))
         tap(scroll_down_to("a program can be picked", highest("My program")))
         for key in ["Next", "Next", "Next"]:
