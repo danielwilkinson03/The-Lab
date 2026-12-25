@@ -204,7 +204,7 @@ class AdviceScreensTest {
         val id = runBlocking { store.edit { add(WORKOUT, workout) } }
         screens = screens + DoWorkout(id)
         waitFor("Add your max on this exercise's page.")
-        runBlocking { store.edit { changeSettings("std-deadlift") { it.copy(maxG = 142_500) } } }
+        runBlocking { store.edit { changeSettings("std-deadlift") { copy(maxG = 142_500) } } }
         waitFor("85% of your max of 142.5 kg")
         picture("next-weight-new-max")
         tap("Use 120 kg")
