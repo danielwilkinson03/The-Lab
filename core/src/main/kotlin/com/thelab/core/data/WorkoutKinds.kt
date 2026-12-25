@@ -25,6 +25,9 @@ val GYM = EntryKind("gym", Gym.serializer(), Gym::check)
 val PROGRAM = VersionedKind("program", Program.serializer(), Program::check)
 val ACTIVE_PROGRAM = VersionedKind("active_program", ActiveProgram.serializer(), ActiveProgram::check)
 
+/** Workouts for one day, beside the program. [Reader.oneTimeWorkouts] gives those still to do. */
+val PLANNED_WORKOUT = EntryKind("planned_workout", PlannedWorkout.serializer(), PlannedWorkout::check)
+
 /** Holds its sets, so that a workout is always saved, changed and undone as a whole. */
 val WORKOUT = EntryKind("workout", Workout.serializer(), Workout::check)
 
@@ -289,6 +292,31 @@ data class PlannedExercise(
         sets.forEach(PlannedSet::check)
         checkSeconds(restS)
         progression?.check()
+    }
+}
+
+/**
+ * One workout for one day, such as at a hotel. Doing it makes a normal [Workout], whose exercises remember where they
+ * came from as `plan_id`. That is how the app knows that this one was started, so nothing has to change here.
+ */
+@Serializable
+data class PlannedWorkout(
+    val day: Day,
+    val name: String,
+    /** The routine it takes the place of, so that the program goes on after it. Both are `null` for an extra workout. */
+    @SerialName("program_id") val programId: String?,
+    @SerialName("routine_id") val routineId: String?,
+    val exercises: List<PlannedExercise>,
+) {
+    internal fun check() {
+        checkDay(day)
+        checkName(name)
+        require((programId == null) == (routineId == null)) { "a routine belongs to a program" }
+        programId?.let(::checkId)
+        routineId?.let(::checkId)
+        require(exercises.isNotEmpty()) { "a workout needs an exercise" }
+        exercises.forEach(PlannedExercise::check)
+        checkDifferent(exercises.map { it.id })
     }
 }
 

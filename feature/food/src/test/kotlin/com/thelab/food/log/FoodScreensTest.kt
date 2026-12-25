@@ -9,7 +9,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isRoot
@@ -98,8 +100,9 @@ class FoodScreensTest {
         }
     }
 
-    private fun waitFor(text: String) =
-        compose.waitUntil(10_000) { compose.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty() }
+    private fun waitFor(text: String, inDescription: Boolean = false) = compose.waitUntil(10_000) {
+        compose.onAllNodes(if (inDescription) hasContentDescription(text, substring = true) else hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
+    }
 
     private fun entries(day: LocalDate = TODAY) = runBlocking { store.read { between(FOOD_ENTRY, day, day) } }.map { it.data }
     private fun waitForEntries(count: Int, day: LocalDate = TODAY) = compose.waitUntil(10_000) { entries(day).size == count }
@@ -375,6 +378,134 @@ class FoodScreensTest {
         waitForEntries(1)
         assertEquals(300_000L, entries().single().energyCal)
         assertEquals(eaten, entries(TODAY.minusDays(1)).single())
+    }
+
+    private val stock = Ingredient("Made-up stock", null, "custom", 500.0, "g", Ingredient.Measure.GRAMS, 1.0, 100.0, Nutrients(20_000, 1_000, 2_000, 500, 0))
+    private val noodles = Ingredient("Noodles, dry", null, "usda_lab", 200.0, "g", Ingredient.Measure.GRAMS, 1.0, 100.0, Nutrients(350_000, 12_000, 70_000, 2_000, 3_000))
+    private val cheese = Ingredient("Cheese, hard", null, "usda_lab", 50.0, "g", Ingredient.Measure.GRAMS, 1.0, 100.0, Nutrients(400_000, 25_000, 2_000, 33_000, 0))
+    private val noodleSoup = Recipe("Noodle soup", listOf(stock, noodles, cheese), 800_000, 2.0)
+
+    private fun openRecipe(recipe: Recipe = noodleSoup): String {
+        val id = runBlocking { store.edit { add(RECIPE, recipe) } }
+        show()
+        compose.runOnUiThread { Screens.open(LogFood("recipe-$id")) }
+        waitFor("Change it just this once")
+        return id
+    }
+
+    private fun changeARecipeOnce(suffix: String) {
+        val id = openRecipe()
+        type("1.5")
+        picture("food-recipe-log-$suffix")
+        compose.onNodeWithText("Change it just this once").performScrollTo().performClick()
+        waitFor("Your saved recipe stays the same.")
+        picture("recipe-once-start-$suffix")
+        compose.onNodeWithContentDescription("Leave out Cheese, hard").performScrollTo().performClick()
+        waitFor("Left out")
+        compose.onNodeWithContentDescription("Swap Noodles, dry").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Search foods").performTextInput("banana")
+        compose.waitUntil(20_000) { compose.onAllNodesWithText("Banana, raw").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Banana, raw").performClick()
+        waitFor("How much?")
+        // Starts from the weight of what it replaces.
+        compose.onNodeWithText("200").assertExists()
+        compose.onNodeWithContentDescription("Save").performClick()
+        waitFor("Instead of Noodles, dry, 200 g")
+        compose.onNodeWithText("Made-up stock").performScrollTo().performClick()
+        waitFor("How much?")
+        type("600")
+        compose.onNodeWithContentDescription("Save").performClick()
+        waitFor("Usually 500 g")
+        picture("recipe-once-changed-$suffix")
+        compose.onNodeWithText("Use this time").performClick()
+        waitFor("Change it again")
+        waitFor("Noodle soup (more Made-up stock, Banana instead of Noodles, no Cheese)")
+        compose.onNodeWithText("1.5").assertExists()
+        picture("food-recipe-once-log-$suffix")
+        compose.onNodeWithContentDescription("Log").performClick()
+        waitForEntries(1)
+
+        val saved = entries().single()
+        assertEquals("Noodle soup (more Made-up stock, Banana instead of Noodles, no Cheese)", saved.name)
+        assertEquals(listOf<Any?>(1.5, "1 serving", "recipe", null), listOf(saved.amount, saved.unit, saved.source, saved.foodId))
+        val banana = runBlocking { FoodLibrary.of(RuntimeEnvironment.getApplication()).search("banana").first { it.name == "Banana, raw" } }
+        val whole = 120_000 + banana.nutrients(200.toBigDecimal()).energyCal!!
+        assertEquals("1.5 of 2 servings", whole * 0.75, saved.energyCal!!.toDouble(), 1.0)
+        assertEquals("the saved recipe is untouched", noodleSoup, runBlocking { store.read { get(RECIPE, id) } }!!.data)
+        waitFor("Added Noodle soup")
+        picture("food-recipe-once-logged-$suffix")
+    }
+
+    @Test
+    fun aRecipeChangedJustOnceKeepsTheSavedOne() = changeARecipeOnce("light")
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun aRecipeChangedJustOnceInDark() = changeARecipeOnce("dark")
+
+    @Test
+    fun aRecipeChangedJustOnceInLargeText() {
+        RuntimeEnvironment.setFontScale(1.5f)
+        changeARecipeOnce("large-text")
+    }
+
+    /** Leftovers: the change is what was eaten, so a copy must not fall back to the saved recipe's numbers. */
+    @Test
+    fun loggingAChangedRecipeAgainKeepsItsOwnNumbers() {
+        val id = runBlocking { store.edit { add(RECIPE, noodleSoup) } }
+        val eaten = oats(1, "08:00").copy(name = "Noodle soup (no Cheese)", brand = null, source = "recipe", amount = 1.0, unit = "1 serving", weightMg = 400_000, energyCal = 400_000, foodId = null)
+        val normal = oats(2, "08:00").copy(name = "Noodle soup", brand = null, source = "recipe", amount = 1.0, unit = "1 serving", weightMg = 400_000, energyCal = 500_000, foodId = "recipe-$id")
+        show(eaten, normal)
+        compose.onNodeWithText("Add food").performClick()
+        waitFor("Noodle soup (no Cheese)")
+        compose.onNodeWithContentDescription("Add Noodle soup (no Cheese)").performScrollTo().performClick()
+        waitForEntries(1)
+        assertEquals(eaten.copy(day = TODAY, at = now.toOffsetDateTime()), entries().single())
+    }
+
+    @Test
+    fun startingOverOrGoingBackLogsTheUsualRecipe() {
+        val id = openRecipe()
+        compose.onNodeWithText("Change it just this once").performScrollTo().performClick()
+        waitFor("Leave out", inDescription = true)
+        for (name in listOf("Made-up stock", "Noodles, dry", "Cheese, hard")) {
+            compose.onNodeWithContentDescription("Leave out $name").performScrollTo().performClick()
+        }
+        waitFor("Everything is left out.")
+        compose.onNodeWithText("Use this time").assertIsNotEnabled()
+        compose.onNodeWithContentDescription("Put back Cheese, hard").performScrollTo().performClick()
+        compose.onNodeWithText("Cooked weight").performScrollTo().performClick()
+        type("300")
+        // Typing leaves less room, and Back must not throw the changes away without asking.
+        picture("recipe-once-typing")
+        compose.onNodeWithContentDescription("Back").performClick()
+        waitFor("Leave without saving?")
+        compose.onNodeWithText("Keep editing").performClick()
+        compose.onNodeWithText("Start over").performScrollTo().performClick()
+        compose.onNodeWithText("800").assertExists()
+        compose.onNodeWithText("Start over").assertDoesNotExist()
+        compose.onNodeWithText("Use this time").performClick()
+        waitFor("Change it just this once")
+        compose.onNodeWithContentDescription("Log").performClick()
+        waitForEntries(1)
+        assertEquals("Noodle soup" to "recipe-$id", entries().single().let { it.name to it.foodId })
+    }
+
+    @Test
+    fun aChangedRecipeIsNotLostByGoingBack() {
+        openRecipe(noodleSoup.copy(cookedWeightMg = null))
+        compose.onNodeWithText("Change it just this once").performScrollTo().performClick()
+        waitFor("Your saved recipe stays the same.")
+        compose.onNodeWithText("Cooked weight").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Leave out Cheese, hard").performScrollTo().performClick()
+        compose.onNodeWithText("Use this time").performClick()
+        waitFor("Change it again")
+        compose.onNodeWithContentDescription("Back").performClick()
+        waitFor("Leave without saving?")
+        compose.onNodeWithText("Keep editing").performClick()
+        compose.onNodeWithText("Change it again").performScrollTo().performClick()
+        waitFor("Left out")
+        assertEquals(0, entries().size)
     }
 
     @Test
