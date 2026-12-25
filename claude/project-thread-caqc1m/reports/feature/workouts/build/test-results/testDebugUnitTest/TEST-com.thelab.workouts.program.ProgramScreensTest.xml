@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.workouts.program.ProgramScreensTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-25T07:36:31.135Z" hostname="runnervmdxvd2" time="64.103">
+  <properties/>
+  <testcase name="saveAlwaysTakesTheLastChange" classname="com.thelab.workouts.program.ProgramScreensTest" time="2.469"/>
+  <testcase name="aNameIsNeeded" classname="com.thelab.workouts.program.ProgramScreensTest" time="0.907"/>
+  <testcase name="switchingPuttingAwayAndCopying" classname="com.thelab.workouts.program.ProgramScreensTest" time="6.186"/>
+  <testcase name="anExerciseCanHaveItsOwnRuleInAProgram" classname="com.thelab.workouts.program.ProgramScreensTest" time="5.198"/>
+  <testcase name="dark" classname="com.thelab.workouts.program.ProgramScreensTest" time="0.238"/>
+  <testcase name="percentagesAndTopSetsFit" classname="com.thelab.workouts.program.ProgramScreensTest" time="7.955"/>
+  <testcase name="whatWasTakenOutComesBackWithUndo" classname="com.thelab.workouts.program.ProgramScreensTest" time="6.865"/>
+  <testcase name="largeText" classname="com.thelab.workouts.program.ProgramScreensTest" time="4.155"/>
+  <testcase name="changingAProgramLeavesPastWorkoutsAlone" classname="com.thelab.workouts.program.ProgramScreensTest" time="4.098"/>
+  <testcase name="leavingAsksFirstOnlyWhenSomethingChanged" classname="com.thelab.workouts.program.ProgramScreensTest" time="0.496"/>
+  <testcase name="aChangeMadeElsewhereIsNotOverwrittenByMistake" classname="com.thelab.workouts.program.ProgramScreensTest" time="1.815"/>
+  <testcase name="fixedDaysCanTakeTurnsByWeek" classname="com.thelab.workouts.program.ProgramScreensTest" time="4.517"/>
+  <testcase name="aProgramCanBeWrittenFromNothing" classname="com.thelab.workouts.program.ProgramScreensTest" time="19.197"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>
