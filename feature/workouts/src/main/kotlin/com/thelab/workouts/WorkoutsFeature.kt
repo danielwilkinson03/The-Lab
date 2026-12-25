@@ -7,6 +7,7 @@ import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
 import com.thelab.core.ui.LabScreen
 import com.thelab.workouts.gym.GymCard
+import com.thelab.workouts.gym.PLATES_PART
 import com.thelab.workouts.gym.gymScreens
 import com.thelab.workouts.history.ESTIMATED_MAX_PART
 import com.thelab.workouts.history.HistoryCard
@@ -26,7 +27,7 @@ object WorkoutsFeature : LabFeature {
     override val home = WorkoutsHome
     override val label = "Workouts"
     override val icon = R.drawable.ic_workouts
-    override val parts = listOf(REPS_IN_RESERVE, ESTIMATED_MAX_PART, WEEKLY_SETS_PART)
+    override val parts = listOf(REPS_IN_RESERVE, PLATES_PART, ESTIMATED_MAX_PART, WEEKLY_SETS_PART)
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
         entry<WorkoutsHome> { WorkoutsHomeScreen(navigator) }

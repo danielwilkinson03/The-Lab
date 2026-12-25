@@ -2,11 +2,16 @@ package com.thelab.workouts.session
 
 import com.thelab.core.data.EXERCISE_SETTINGS
 import com.thelab.core.data.ExerciseSettings
+import com.thelab.core.data.GYM
+import com.thelab.core.data.Gym
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.PlannedSet
 import com.thelab.core.data.WORKOUT
+import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.Workout
 import com.thelab.core.data.WorkoutExercise
+import com.thelab.workouts.gym.movedTo
+import com.thelab.workouts.gym.usualEquipment
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -60,6 +65,26 @@ class FillTest {
         runBlocking { store.edit { set(EXERCISE_SETTINGS, "made-up-bench-press", ExerciseSettings(maxG = 101_000)) } }
         assertEquals("85.85 kg can't be loaded, 85 can", listOf(85_000L to 5L), fill(plannedBench(plan)))
         assertEquals(listOf(60_000L to 8L), fill(plannedBench(PlannedSet(repsMin = 8, repsMax = 8, weightG = 60_000))))
+    }
+
+    @Test
+    fun anotherGymWorksOutPercentagesAgain() {
+        val plan = PlannedSet(repsMin = 5, percentTenths = 850)
+        val weights = runBlocking {
+            store.edit {
+                set(EXERCISE_SETTINGS, "made-up-bench-press", ExerciseSettings(maxG = 100_000))
+                val usual = usualEquipment("Example", WeightUnit.KG)
+                val home = add(GYM, usual.copy(plates = listOf(20_000L, 10_000L, 5_000L).map { Gym.Plate(it, null) }))
+                val other = add(GYM, usual)
+                val workout = now.copy(gymId = home)
+                val bench = filled(plannedBench(plan, plan, plan), workout)
+                val (first, second, third) = bench.sets
+                val going = workout.copy(exercises = listOf(bench.copy(sets = listOf(first.copy(doneAt = AT), second.copy(weightG = 70_000), third))))
+                listOf(bench, movedTo(going, other).exercises[0]).map { exercise -> exercise.sets.map { it.weightG } }
+            }
+        }
+        assertEquals(listOf(80_000L, 80_000L, 80_000L), weights[0])
+        assertEquals("only a set that is still as planned", listOf(80_000L, 70_000L, 85_000L), weights[1])
     }
 
     @Test

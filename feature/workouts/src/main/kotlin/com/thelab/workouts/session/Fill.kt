@@ -6,8 +6,9 @@ import com.thelab.core.data.SetType
 import com.thelab.core.data.Workout
 import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.WorkoutSet
-import com.thelab.core.data.preferences
 import com.thelab.core.data.workoutsWith
+import com.thelab.workouts.gym.loadsIn
+import com.thelab.workouts.gym.percentOf
 import java.time.LocalDate
 
 /** What was done the last time an exercise came up. */
@@ -36,14 +37,14 @@ internal fun Reader.lastTime(exercise: WorkoutExercise, workout: Workout): LastT
 internal fun Reader.filled(exercise: WorkoutExercise, workout: Workout): WorkoutExercise {
     val last = lastTime(exercise, workout)
     val max = get(EXERCISE_SETTINGS, exercise.exerciseId)?.data?.maxG
-    val unit = preferences().weightUnit
+    val loads = loadsIn(exercise, workout.gymId)
     val sets = exercise.sets.ifEmpty { last?.sets?.map { newSet(it.type) } ?: listOf(newSet()) }
     return exercise.copy(
         sets = sets.mapIndexed { i, set ->
             if (set.doneAt != null) return@mapIndexed set
             val plan = set.plan
             val before = last?.like(set.type, sets.take(i).count { it.type == set.type })
-            val planned = plan?.weightG ?: plan?.percentTenths?.let { percent -> max?.let { unit.nearestStep(it * percent / 1000) } }
+            val planned = plan?.weightG ?: plan?.percentTenths?.let { percent -> max?.let { loads.percentOf(it, percent) } }
             // Reps done with another weight say nothing about this one.
             val repsBefore = before?.reps?.takeIf { planned == null || planned == before.weightG }
             set.copy(
