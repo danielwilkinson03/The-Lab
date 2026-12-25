@@ -1,10 +1,10 @@
 package com.thelab.workouts.session
 
-import android.annotation.SuppressLint
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.thelab.core.OnePerApp
 import com.thelab.core.data.Editor
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.Reader
@@ -154,15 +154,9 @@ class WorkoutLog internal constructor(private val store: LabStore, private val l
     }
 
     companion object {
-        @SuppressLint("StaticFieldLeak") // Only ever holds the app itself.
-        private var current: Pair<Context, WorkoutLog>? = null
+        private val one = OnePerApp { app -> WorkoutLog(LabStore.of(app), ExerciseLibrary.of(app), TakenToday(app)) }
 
         /** The app's one workout log. */
-        @Synchronized
-        fun of(context: Context): WorkoutLog {
-            val app = context.applicationContext
-            current?.let { (owner, log) -> if (owner === app) return log }
-            return WorkoutLog(LabStore.of(app), ExerciseLibrary.of(app), TakenToday(app)).also { current = app to it }
-        }
+        fun of(context: Context): WorkoutLog = one.of(context)
     }
 }

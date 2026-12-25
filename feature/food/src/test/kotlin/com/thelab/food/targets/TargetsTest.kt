@@ -340,8 +340,9 @@ class TargetsTest {
         compose.onNodeWithText("Training days: 2,950 kcal", substring = true).assertExists()
         compose.onNode(isRoot()).saveScreenshot("targets-training-and-rest")
         compose.onNodeWithText("Use 2,750 kcal every day").performScrollTo().performClick()
-        waitFor("2,750 kcal")
         compose.waitUntil(10_000) { targets().last() == bulkTargets.copy(effectiveFrom = today) }
-        compose.onNodeWithText("Rest day targets", substring = true).assertDoesNotExist()
+        // The screen follows a moment after the save.
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText("Rest day targets", substring = true)).fetchSemanticsNodes().isEmpty() }
+        waitFor("2,750 kcal")
     }
 }
