@@ -39,6 +39,7 @@ import com.thelab.core.ui.LabNumberPad
 import com.thelab.core.ui.NumberEntry
 import com.thelab.core.ui.rememberNumberEntry
 import com.thelab.workouts.gym.PlatesLine
+import com.thelab.workouts.gym.rememberWeightSteps
 import com.thelab.workouts.program.label
 import java.math.BigDecimal
 
@@ -191,16 +192,19 @@ internal fun SetEditor(
         }
     }
     if (isShown(REPS_IN_RESERVE) && field == SetField.REPS) RirChips(typing.rir) { typing.rir = it }
+    // Less help is more weight, which the other way around would only confuse.
+    val steps = if (typing.helped) null else rememberWeightSteps(exercise, typing.weight, typing.unit, gymId)
     LabNumberPad(
         entry = typing.entries.getValue(field),
         action = if (typing.set.doneAt == null) "Log" else "Save",
         onAction = { typing.missing?.let(onField) ?: onDone() },
         step = when (field) {
-            SetField.WEIGHT -> typing.unit.step
+            SetField.WEIGHT -> steps?.up ?: typing.unit.step
             SetField.REPS, SetField.MINUTES -> BigDecimal.ONE
             SetField.SECONDS -> BigDecimal(5)
             SetField.DISTANCE -> null
         },
+        stepDown = steps?.down.takeIf { field == SetField.WEIGHT },
     )
 }
 

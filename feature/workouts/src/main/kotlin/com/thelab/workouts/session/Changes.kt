@@ -92,11 +92,12 @@ internal fun Workout.addWarmUp(exerciseId: String) = changeExercise(exerciseId) 
     exercise.copy(sets = exercise.sets.take(place) + newSet(SetType.WARM_UP) + exercise.sets.drop(place))
 }
 
-/** Goes on from the set done last, or else from the last one planned, with a fifth less weight. */
-internal fun Workout.addDrop(exerciseId: String, unit: WeightUnit) = changeExercise(exerciseId) { exercise ->
+/** Goes on from the set done last, or else from the last one planned, with a fifth less weight.
+ * [closest] finds a weight that the gym has. */
+internal fun Workout.addDrop(exerciseId: String, unit: WeightUnit, closest: (Long) -> Long = unit::nearestStep) = changeExercise(exerciseId) { exercise ->
     val after = exercise.sets.indexOfLast { it.doneAt != null }.takeIf { it >= 0 } ?: exercise.sets.lastIndex
     val from = exercise.sets.getOrNull(after)
-    val weight = from?.weightG?.takeIf { it > 0 }?.let { unit.nearestStep(it * 8 / 10) }
+    val weight = from?.weightG?.takeIf { it > 0 }?.let { closest(it * 8 / 10) }
     exercise.copy(sets = exercise.sets.take(after + 1) + newSet(SetType.DROP).copy(weightG = weight, reps = from?.reps) + exercise.sets.drop(after + 1))
 }
 

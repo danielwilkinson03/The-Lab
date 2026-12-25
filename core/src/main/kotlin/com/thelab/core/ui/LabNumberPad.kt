@@ -36,6 +36,7 @@ import java.math.BigDecimal
  * numbers on a page, pass the one that is selected. Put it in the `bottom` of a [LabScreen].
  *
  * @param step adds keys that raise and lower the number by this much, such as 2.5.
+ * @param stepDown when lowering goes by another amount than raising, such as on a rack with uneven gaps.
  * @param action the large key's label, such as "Next" or "Log set".
  */
 @Composable
@@ -45,6 +46,7 @@ fun LabNumberPad(
     onAction: () -> Unit,
     modifier: Modifier = Modifier,
     step: BigDecimal? = null,
+    stepDown: BigDecimal? = null,
 ) {
     Row(modifier = modifier.fillMaxWidth().height(264.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Column(modifier = Modifier.weight(3f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -65,10 +67,12 @@ fun LabNumberPad(
                 Icon(painterResource(R.drawable.ic_backspace), contentDescription = null)
             }
             if (step != null) {
-                val amount = step.plain()
+                val up = step.plain()
+                val lower = stepDown ?: step
+                val down = lower.plain()
                 val small = MaterialTheme.typography.titleMedium
-                TextKey("+$amount", Modifier.weight(1f), "Add $amount", small) { entry.step(step) }
-                TextKey("−$amount", Modifier.weight(1f), "Take off $amount", small) { entry.step(-step) }
+                TextKey("+$up", Modifier.weight(1f), "Add $up", small) { entry.step(step) }
+                TextKey("−$down", Modifier.weight(1f), "Take off $down", small) { entry.step(-lower) }
             }
             TextKey(
                 text = action,

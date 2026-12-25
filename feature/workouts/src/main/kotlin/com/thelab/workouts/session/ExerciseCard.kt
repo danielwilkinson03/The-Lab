@@ -46,13 +46,19 @@ import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.Workout
 import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.WorkoutSet
+import com.thelab.core.isShown
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabIconButton
 import com.thelab.core.ui.rememberToday
 import com.thelab.workouts.ExerciseInfo
+import com.thelab.workouts.Plates
 import com.thelab.workouts.R
 import com.thelab.workouts.advice.AdviceLine
+import com.thelab.workouts.gym.PLATES_PART
+import com.thelab.workouts.gym.loadsIn
+import com.thelab.workouts.gym.rememberWarmUps
+import com.thelab.workouts.gym.withWarmUps
 
 /** One exercise of a workout with all its sets, and everything that can be changed about it. */
 @Composable
@@ -206,8 +212,18 @@ private fun ExerciseMenu(exercise: WorkoutExercise, record: Record<Workout>, uni
                 onClick()
             })
             item("Swap for another exercise") { navigator.open(PickExercise(record.id, exercise.id)) }
+            val warmUps = rememberWarmUps(exercise, record)
+            if (warmUps != null) {
+                item("Add warm-ups: $warmUps") { log.change(record.id, "Added warm-ups to $name") { withWarmUps(it, exercise.id) } }
+            }
+            if (isShown(PLATES_PART)) {
+                item("Plates and warm-ups") {
+                    val weight = (exercise.sets.firstOrNull { it.doneAt == null && it.type == SetType.WORKING } ?: exercise.sets.lastOrNull())?.weightG
+                    navigator.open(Plates(workout.gymId, exercise.exerciseId, weight?.takeIf { it > 0 }))
+                }
+            }
             item("Add a warm-up set") { change("Added a warm-up to $name") { it.addWarmUp(exercise.id) } }
-            item("Add a drop set") { change("Added a drop set to $name") { it.addDrop(exercise.id, unit) } }
+            item("Add a drop set") { log.change(record.id, "Added a drop set to $name") { it.addDrop(exercise.id, unit, loadsIn(exercise, it.gymId)::nearest) } }
             item(if (exercise.note == null) "Add a note" else "Change the note") { writing = true }
             if (exercise.superset != null) {
                 item("Take out of the superset") { change("$name is no longer in a superset") { it.leaveSuperset(exercise.id) } }

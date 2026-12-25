@@ -34,13 +34,11 @@ import com.thelab.core.data.Muscle
 import com.thelab.core.data.Record
 import com.thelab.core.data.Tracking
 import com.thelab.core.data.WeightUnit
-import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.gyms
 import com.thelab.core.data.preferences
 import com.thelab.core.data.shownLoad
 import com.thelab.core.data.toGrams
 import com.thelab.core.data.usualGym
-import com.thelab.core.isShown
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabChips
@@ -185,18 +183,4 @@ private fun PlatePicture(setup: PlateSetup) {
         }
         Box(Modifier.width(16.dp).height(10.dp).background(metal, MaterialTheme.shapes.extraSmall))
     }
-}
-
-/** What to put on for a set of a workout, on one line. Shows nothing for an exercise without plates. */
-@Composable
-internal fun PlatesLine(exercise: WorkoutExercise, weightG: Long?, gymId: String?) {
-    if (weightG == null || !isShown(PLATES_PART)) return
-    val read = rememberSaved(gymId) { listOfNotNull(gymId?.let { get(GYM, it)?.data }) to preferences().weightUnit }.value ?: return
-    val (gyms, own) = read
-    val setup = remember(read, exercise.exerciseId, exercise.exercise, weightG) {
-        val loads = loadsFor(gyms.firstOrNull(), exercise.exerciseId, exercise.exercise, own)
-        loads.plates(weightG)?.let { it to loads.has(weightG) }
-    } ?: return
-    val (plates, exact) = setup
-    LabHint(if (exact) plates.text else "${plates.text}, for ${plates.unit.text(plates.weightG)}")
 }

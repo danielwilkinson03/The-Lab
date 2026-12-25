@@ -20,16 +20,20 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import com.thelab.core.Navigator
 import com.thelab.core.data.EXERCISE_SETTINGS
+import com.thelab.core.data.GYM
+import com.thelab.core.data.Gym
 import com.thelab.core.data.ExerciseSettings
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.PlannedSet
 import com.thelab.core.data.WORKOUT
+import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.Workout
 import com.thelab.core.data.doneSets
 import com.thelab.core.data.programs
 import com.thelab.core.data.workoutInProgress
 import com.thelab.core.ui.LabTheme
 import com.thelab.testing.PIXEL_9_PRO
+import com.thelab.workouts.gym.usualEquipment
 import com.thelab.testing.saveScreenshot
 import com.thelab.workouts.ProgramInfo
 import com.thelab.workouts.WorkoutsFeature
@@ -341,6 +345,37 @@ class WorkoutScreensTest {
         compose.runOnIdle { screens = screens.dropLast(1) }
         waitFor("You're following this one")
         assertEquals(false, shows("Start ${routine.name}"))
+    }
+
+    @Test
+    fun theGymShowsPlatesWarmUpsAndOnlyWeightsItHas() {
+        history()
+        val plates = listOf(20_000L, 10_000L, 5_000L).map { Gym.Plate(it, null) }
+        val (home, other) = runBlocking {
+            store.edit { listOf("A gym", "Garage").map { add(GYM, usualEquipment(it, WeightUnit.KG).copy(plates = plates)) } }
+        }
+        show()
+        tap("Start Upper A")
+        waitFor("20 + 10 per side")
+        waitFor("Gym: A gym")
+        assertEquals(home, current().gymId)
+        press("Change Bench press")
+        waitFor("Add warm-ups: 20, 40, 60 kg")
+        picture("workout-menu-gym")
+        tap("Add warm-ups: 20, 40, 60 kg")
+        waitFor("Just the bar")
+        assertEquals(listOf(20_000L, 40_000L, 60_000L, 80_000L), current().exercises[0].sets.take(4).map { it.weightG })
+        picture("workout-gym")
+        press("Weight of set 1: 80 kg")
+        press("Add 10")
+        waitFor("20 + 10 + 5 per side")
+        press("Take off 10")
+        press("8", "3")
+        waitFor("Closest here: 80 kg, 20 + 10 per side")
+        picture("workout-gym-typing")
+        tap("Gym: A gym")
+        tap("Garage")
+        compose.waitUntil(10_000) { current().gymId == other }
     }
 
     @Test
