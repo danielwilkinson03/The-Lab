@@ -83,6 +83,7 @@ internal fun ClaudeConnectionScreen(model: ClaudeConnectionModel, onOpenSuggesti
                 SectionsCard(now.sections, now.confirmed, model::setSections)
                 LabCard(title = "Claude's suggestions", onClick = onOpenSuggestions) {
                     LabHint("Claude can suggest a food entry, new targets, a habit or a change to your program. Nothing changes until you approve it.")
+                    LabHint("It can also add a recipe: give it a link, a photo of a cookbook page or a pasted list.")
                 }
                 SignInCard(model, now)
                 DisconnectCard(model)
