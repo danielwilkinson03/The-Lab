@@ -321,7 +321,8 @@ def main(apk, folder):
     tap(scroll_down_to("a better time for the reminder is offered", lowest("Change to 7:10 AM")))
     wait_for("the offer is gone", lambda found: not has("instead of 9:00 PM")(found))
     scroll_to("top")
-    open_tab("Food", lowest("About this day"))
+    # The usual breakfast is offered above it, so the rest of the day's options are further down.
+    open_tab("Food", lowest("Copy everything from yesterday"))
 
     # The history is enough to know the calories burned, so choosing a phase takes no typing.
     tap(scroll_down_to("the targets card is visible", lowest("Targets")))
