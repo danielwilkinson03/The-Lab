@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.thelab.core.OnePerApp
 import com.thelab.core.data.AutoMode
+import com.thelab.core.data.EASE_BACK_IN
 import com.thelab.core.data.Editor
 import com.thelab.core.data.GYM
 import com.thelab.core.data.LabStore
@@ -18,9 +19,14 @@ import com.thelab.core.data.Workout
 import com.thelab.core.data.automaticChanges
 import com.thelab.core.data.doItself
 import com.thelab.core.data.doWhenAsked
+import com.thelab.core.data.easeBackByItself
+import com.thelab.core.data.keepUsualWeights
 import com.thelab.core.data.modeOf
 import com.thelab.core.data.programs
 import com.thelab.core.data.saveProgram
+import com.thelab.core.data.startEasingBack
+import com.thelab.core.data.stopEasingBack
+import com.thelab.core.data.timeOff
 import com.thelab.core.data.undoAutomatic
 import com.thelab.core.data.workoutInProgress
 import com.thelab.workouts.adjust.Adjusted
@@ -31,6 +37,8 @@ import com.thelab.workouts.adjust.adjustment
 import com.thelab.workouts.adjust.isRefused
 import com.thelab.workouts.adjust.lastDone
 import com.thelab.workouts.adjust.load
+import com.thelab.workouts.easeback.describe
+import com.thelab.workouts.easeback.refilled
 import com.thelab.workouts.gym.movedTo
 import com.thelab.workouts.gym.withAgain
 import com.thelab.workouts.gym.without
@@ -79,11 +87,14 @@ class WorkoutLog internal constructor(
      * @param shape changes the workout before it is saved, such as to make it shorter.
      */
     fun start(programId: String?, routine: Routine?, shape: Reader.(Workout) -> Workout = { it }, then: (String) -> Unit) {
-        save(then) { undo -> workoutInProgress()?.id ?: startNew(newWorkout(programId, routine, now(), library), shape, undo) }
+        save(then) { undo -> workoutInProgress()?.id ?: startNew(shape, undo) { newWorkout(programId, routine, now(), library) } }
     }
 
-    /** Also swaps what the gym can't do, if that happens by itself. */
-    private fun Editor.startNew(planned: Workout, shape: Reader.(Workout) -> Workout, undo: Undo): String {
+    /** After time off, the weights may start lighter by themselves. Also swaps what the gym can't do, if that happens by itself. */
+    private fun Editor.startNew(shape: Reader.(Workout) -> Workout, undo: Undo, make: Reader.() -> Workout): String {
+        // Before the workout is made, because its weights go by it.
+        easeBackByItself(now()) { it.describe() }
+        val planned = make()
         val before = shape(planned)
         val id = add(WORKOUT, before)
         val fit = fittedAtStart(planned, library, planned.day) ?: return id
@@ -156,7 +167,31 @@ class WorkoutLog internal constructor(
 
     /** Starts the workout that was planned for one day under [plannedId]. */
     internal fun startPlanned(plannedId: String, then: (String) -> Unit) = save<String?>({ if (it != null) then(it) }) { undo ->
-        workoutInProgress()?.id ?: get(PLANNED_WORKOUT, plannedId)?.let { startNew(newWorkout(it.id, it.data, now(), library), { workout -> workout }, undo) }
+        workoutInProgress()?.id ?: get(PLANNED_WORKOUT, plannedId)?.let { startNew({ workout -> workout }, undo) { newWorkout(it.id, it.data, now(), library) } }
+    }
+
+    /** A yes to starting lighter after time off, also for a workout that was started but has no set done yet. */
+    internal fun easeBackIn() = save<Unit>({}) {
+        val now = now()
+        val off = timeOff(now.toLocalDate()) ?: return@save
+        val (title, why) = off.describe()
+        refillGoingOn { doWhenAsked(EASE_BACK_IN, title, why, now) { startEasingBack(off, now.toLocalDate()) } }
+        // The way back is the button for the usual weights, which takes the place of this one.
+        it.set(null)
+    }
+
+    /** No lighter weights after time off, or no more of them. */
+    internal fun useUsualWeights() = save<Unit>({}) {
+        val today = now().toLocalDate()
+        val off = timeOff(today)
+        refillGoingOn { if (off != null) keepUsualWeights(off, today) else stopEasingBack(today) }
+        it.set(null)
+    }
+
+    private fun Editor.refillGoingOn(change: Editor.() -> Unit) {
+        val goingOn = workoutInProgress() ?: return change()
+        val new = refilled(goingOn.data, change)
+        if (new != goingOn.data) change(WORKOUT, goingOn.id, new)
     }
 
     /** Takes away a workout that was planned for one day. */

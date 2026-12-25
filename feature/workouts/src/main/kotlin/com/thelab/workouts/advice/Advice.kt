@@ -2,6 +2,7 @@ package com.thelab.workouts.advice
 
 import com.thelab.core.data.EXERCISE_SETTINGS
 import com.thelab.core.data.ExerciseSettings
+import com.thelab.core.data.PlannedExercise
 import com.thelab.core.data.PlannedSet
 import com.thelab.core.data.Progression
 import com.thelab.core.data.Reader
@@ -23,6 +24,10 @@ import com.thelab.core.data.withoutLighter
 import com.thelab.core.data.workoutsWith
 import com.thelab.workouts.adjust.isWellOver
 import com.thelab.workouts.adjust.isWellUnder
+import com.thelab.workouts.easeback.Easing
+import com.thelab.workouts.easeback.lengthText
+import com.thelab.workouts.easeback.numbers
+import com.thelab.workouts.easeback.wayBack
 import com.thelab.workouts.easier.REPS_FEWER
 import com.thelab.workouts.easier.easier
 import com.thelab.workouts.gym.Loads
@@ -30,6 +35,7 @@ import com.thelab.workouts.gym.loadsIn
 import com.thelab.workouts.gym.percentOf
 import com.thelab.workouts.gym.text
 import java.math.BigDecimal
+import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
 /*
@@ -53,6 +59,11 @@ private const val REPS_TO_SPARE = 2L
 /** How many past workouts to look through for one that had the same goal. */
 private const val LOOK_BACK = 30
 
+/** What a program has for [exercise], or `null` when it was added by hand or planned for one day. */
+internal fun Reader.inProgram(exercise: WorkoutExercise, day: LocalDate): PlannedExercise? = exercise.planId?.let { id ->
+    programs(day).firstNotNullOfOrNull { program -> program.data.routines.firstNotNullOfOrNull { it.exercises.firstOrNull { planned -> planned.id == id } } }
+}
+
 /**
  * One entry for each set of [exercise] in [workout], in the same order. An entry is `null` where there is nothing to
  * suggest: warm-ups, drop sets, timed sets, sets without a rep goal, and everything when the owner turned it off.
@@ -63,13 +74,12 @@ fun Reader.suggestions(exercise: WorkoutExercise, workout: Workout): List<Sugges
     val tracking = exercise.exercise.tracking
     if (!settings.suggest || tracking == Tracking.TIME || tracking == Tracking.DISTANCE_TIME) return none
     val unit = preferences().weightUnit
-    val planned = exercise.planId?.let { id ->
-        programs(workout.day).firstNotNullOfOrNull { program -> program.data.routines.firstNotNullOfOrNull { it.exercises.firstOrNull { planned -> planned.id == id } } }
-    }
+    val planned = inProgram(exercise, workout.day)
     // A day that was made easier says nothing about what the owner can lift.
     val everyTime = workoutsWith(exercise.exerciseId, LOOK_BACK).map { it.data }.filter { it.at < workout.at }.withoutEasier()
-    // The time before a lighter week is where the program goes on.
-    val history = everyTime.withoutLighter(lighterWeeks())
+    // The time before a lighter week, or before easing back in, is where the program goes on.
+    val wayBack = wayBack(exercise, workout, everyTime.withoutLighter(lighterWeeks()))
+    val easing = wayBack.easing
     val loads = loadsIn(exercise, workout.gymId)
     val advisor = Advisor(
         // An exercise swapped in for today keeps the plan's id, but not a rule that was made for the other one.
@@ -79,10 +89,11 @@ fun Reader.suggestions(exercise: WorkoutExercise, workout: Workout): List<Sugges
         loads = loads,
         unit = unit,
         planId = exercise.planId,
-        history = history.flatMap { past -> past.exercises.filter { it.exerciseId == exercise.exerciseId }.asReversed().map { past to it } },
+        history = wayBack.usual.flatMap { past -> past.exercises.filter { it.exerciseId == exercise.exerciseId }.asReversed().map { past to it } },
         longBreak = everyTime.firstOrNull { past -> past.exercises.any { it.exerciseId == exercise.exerciseId && it.sets.any(WorkoutSet::counts) } }
             ?.let { ChronoUnit.DAYS.between(it.day, workout.day) > LONG_BREAK_DAYS } == true,
         lighter = isLighter(workout.day),
+        easingBack = easing != null,
     )
     // Sets with the same goal belong together, such as three back-off sets after one top set.
     val places = mutableMapOf<Goal, Int>()
@@ -98,7 +109,19 @@ fun Reader.suggestions(exercise: WorkoutExercise, workout: Workout): List<Sugges
                 val place = places.getOrDefault(goal, 0).also { places[goal] = it + 1 }
                 advisor.next(goal, place, today.getValue(goal).map { it.plan?.rirTenths })
             }
-        }?.let { if (workout.easier) it.madeEasier(loads, tracking, unit) else it }
+            // A weight that was chosen for this one day stays.
+        }?.let { if (easing == null || planned == null && plan?.isFixed == true) it else it.eased(easing, loads, tracking, unit, workout.day) }
+            ?.let { if (workout.easier) it.madeEasier(loads, tracking, unit) else it }
+    }
+}
+
+private fun Suggestion.eased(easing: Easing, loads: Loads, tracking: Tracking, unit: WeightUnit, today: LocalDate): Suggestion {
+    val (weight, fewer) = easing.numbers(weightG, reps, loads, tracking)
+    val start = "Easing back in after ${easing.lengthText(today)} off"
+    return when {
+        weight != weightG -> Suggestion(weight, fewer, "$start: ${unit.text(weight!!)} instead of ${unit.text(weightG!!)}.")
+        fewer != reps -> Suggestion(weight, fewer, "$start: $fewer reps instead of $reps.")
+        else -> this
     }
 }
 
@@ -172,6 +195,13 @@ private fun WorkoutSet.repsWith(rirTenths: Long?): Long {
     return reps!! * 10 + if (left == null || rirTenths == null) 0 else left - rirTenths
 }
 
+/** With the reps in reserve that were planned, where the owner didn't write any down, as in [repsWith]. */
+private fun WorkoutSet.maxNow(): Long? {
+    val weight = weightG?.takeIf { it > 0 } ?: return null
+    val done = reps ?: return null
+    return estimatedMaxG(weight, done, rirTenths ?: plan?.rirTenths) ?: estimatedMaxG(weight, done, rirTenths)
+}
+
 private class Advisor(
     private val rule: Progression,
     private val maxG: Long?,
@@ -184,6 +214,8 @@ private class Advisor(
     private val longBreak: Boolean,
     /** True in a lighter week. */
     private val lighter: Boolean,
+    /** True until the first workout at the usual weight after time off. */
+    private val easingBack: Boolean,
 ) {
     private val stepG = rule.stepG ?: unit.usualStepG
 
@@ -223,7 +255,7 @@ private class Advisor(
         val wasLight = attempts.size > 1 && attempts[0].muchLighterThan(attempts[1]) && !attempts[1].missed(goal) && !attempts[0].longAfter(attempts[1])
         val recent = if (wasLight) attempts.drop(1) else attempts
         val suggestion = goOn(goal, place, rirToday, recent)
-        return if (wasLight && !lighter) suggestion.copy(reason = "Last time was lighter than usual, so this looks at the time before. ${suggestion.reason}") else suggestion
+        return if (wasLight && !lighter && !easingBack) suggestion.copy(reason = "Last time was lighter than usual, so this looks at the time before. ${suggestion.reason}") else suggestion
     }
 
     private fun goOn(goal: Goal, place: Int, rirToday: List<Long?>, attempts: List<Attempt>): Suggestion {
@@ -243,6 +275,7 @@ private class Advisor(
 
         return when {
             lighter -> stay(set, minOf(goal.enough, set.reps!! - REPS_TO_SPARE).coerceAtLeast(1), "Lighter week: your usual weight with reps to spare.")
+            easingBack -> stay(set, goal.within(set.reps!!), "Back at your usual weight after easing in.")
             longBreak -> stay(set, goal.within(set.reps!!), "It's been more than ${LONG_BREAK_DAYS / 7} weeks, so this starts where you stopped.")
             good >= rule.goodWorkouts -> up(goal, set, rirToday[place], oneMore, counted)
             good > 0 -> stay(set, target, "$counted. Do that ${times(rule.goodWorkouts - good)} more before adding weight.")
@@ -310,7 +343,7 @@ private class Advisor(
     private fun withoutHistory(goal: Goal, rirToday: Long?): Suggestion {
         val last = history.map { (_, past) -> past.sets.filter { it.counts } }.firstOrNull { it.isNotEmpty() }
             ?: return Suggestion(null, goal.enough, "First time. Pick a weight you can do for ${goal.text}.")
-        val known = if (bodyweight) null else last.mapNotNull { set -> set.weightG?.takeIf { it > 0 }?.let { estimatedMaxG(it, set.reps!!, set.rirTenths) }?.let { it to set } }.maxByOrNull { it.first }
+        val known = if (bodyweight) null else last.mapNotNull { set -> set.maxNow()?.let { it to set } }.maxByOrNull { it.first }
         if (known == null) return Suggestion(last.first().weightG?.let(::again), goal.enough, "The number of reps is new, so this starts from the weight you used last.")
         val (max, best) = known
         val reps = (goal.enough + goal.most + 1) / 2

@@ -113,7 +113,8 @@ internal fun WeekReview.setGoals(shown: Shown): String? =
 internal fun HabitWeek.fact(): Fact = Fact(
     habit.name,
     when {
-        habit.timesAWeek != null -> "$done of ${if (planned == 1) "1 time" else "$planned times"}"
+        planned == 0 && done + extra == 0 && daysOnHold > 0 -> "On hold"
+        habit.timesAWeek != null && planned > 0 -> "$done of ${if (planned == 1) "1 time" else "$planned times"}"
         planned > 0 -> "$done of ${days(planned)}"
         extra > 0 -> days(extra)
         else -> "Nothing planned yet"
@@ -125,6 +126,7 @@ internal fun HabitWeek.note(strengthShown: Boolean): String? = listOfNotNull(
     if (strengthShown) "strength $strength%" else null,
     if (planned > 0 && extra > 0) "${days(extra)} more without a plan" else null,
     if (habit.paused) "paused" else null,
+    if (daysOnHold > 0) "on hold for ${days(daysOnHold)}" else null,
 ).joinToString(" · ").ifEmpty { null }
 
 /** Such as "Last week · Mar 30 to Apr 5". */

@@ -93,7 +93,7 @@ internal fun Reader.swapsFor(
 }
 
 /** Large muscles that help in a press, a row or a squat, but not in a fly, a pulldown with straight arms or a leg extension. */
-private val HELPERS = setOf(Muscle.CHEST, Muscle.LATS, Muscle.BICEPS, Muscle.TRICEPS, Muscle.QUADS, Muscle.HAMSTRINGS, Muscle.GLUTES)
+internal val HELPERS = setOf(Muscle.CHEST, Muscle.LATS, Muscle.BICEPS, Muscle.TRICEPS, Muscle.QUADS, Muscle.HAMSTRINGS, Muscle.GLUTES)
 
 private fun Exercise.movesLike(other: Exercise) = otherMuscles.filter { it in HELPERS }.toSet() == other.otherMuscles.filter { it in HELPERS }.toSet()
 

@@ -53,7 +53,9 @@ fun Editor.endLighterWeek(today: LocalDate) {
  * was ended early doesn't move the cycle. [since] is the first day of the cycle.
  */
 internal fun List<LighterWeek>.weeksBefore(day: LocalDate, since: LocalDate): Int =
-    count { it.day >= since && it.lastDay < day && it.lastDay == it.day.plusDays(6) }
+    count { it.day >= since && it.lastDay < day && it.isWhole }
+
+internal val LighterWeek.isWhole get() = lastDay == day.plusDays(6)
 
 /** Without the workouts of lighter weeks, which say nothing about how strong the owner is. All of them if there are no others. */
 fun List<Workout>.withoutLighter(weeks: List<LighterWeek>): List<Workout> =
@@ -73,9 +75,10 @@ private const val LEAST_STUCK = 3
  * @property dropped true when it went down, false when it only stood still.
  * @property workouts how many workouts in a row, the one with [before] included.
  * @property before the sets of the last time it was better or as good.
+ * @property planId its place in the program, or `null` when it was added on the spot.
  */
 data class StuckLift(
-    val exerciseId: String, val name: String, val tracking: Tracking, val dropped: Boolean, val workouts: Int,
+    val exerciseId: String, val planId: String?, val name: String, val tracking: Tracking, val dropped: Boolean, val workouts: Int,
     val now: List<WorkoutSet>, val nowOn: LocalDate, val before: List<WorkoutSet>, val beforeOn: LocalDate,
 )
 
@@ -85,22 +88,45 @@ data class LiftCheck(val stuck: List<StuckLift>, val compared: Int) {
     val suggestsLighterWeek get() = stuck.size >= LEAST_STUCK && stuck.size * 2 >= compared
 }
 
-/**
- * Looks at every lift of the last weeks for ones that are stuck: down over 3 workouts in a row, or no better over 4.
- * It starts again after each lighter week.
- */
+/** Looks at every lift of the last weeks for ones that are stuck. */
 fun Reader.checkLifts(today: LocalDate): LiftCheck {
+    val lifts = liftTrends(today)
+    return LiftCheck(lifts.mapNotNull { it.stuck }.sortedBy { !it.dropped }, lifts.size)
+}
+
+/**
+ * How one lift is going.
+ *
+ * @property goesUp it was better the last time, or holds on to all the reps the program asks for.
+ * @property stuck set when it went down over 3 workouts in a row, or got no better over 4. Never together with [goesUp].
+ */
+data class LiftTrend(val exerciseId: String, val exercise: Exercise, val goesUp: Boolean, val stuck: StuckLift?)
+
+/** Every lift that was done often enough in the weeks up to [today] to tell. It starts again after each lighter week. */
+fun Reader.liftTrends(today: LocalDate): List<LiftTrend> {
+    val pauses = lifePauses()
+    return liftPlaces(today).mapNotNull { all ->
+        val places = all.mapNotNull { trend(it, today, pauses) }.ifEmpty { return@mapNotNull null }
+        // Going up in one place is enough to not be stuck.
+        val goesUp = places.any(Trend::goesUp)
+        val (id, exercise) = all.first().first().exercise.let { it.exerciseId to it.exercise }
+        LiftTrend(id, exercise, goesUp, places.firstNotNullOfOrNull { it.stuck }.takeIf { !goesUp })
+    }
+}
+
+/**
+ * Every lift done since the last lighter week, by its places in the program, each with its times from new to old. A heavy
+ * and a light day of one exercise are different places, and never compared with each other.
+ */
+private fun Reader.liftPlaces(today: LocalDate): List<List<List<LiftTime>>> {
     val lighter = lighterWeeks()
     val from = (lighter.filter { it.day <= today }.maxOfOrNull { it.lastDay.plusDays(1) } ?: LocalDate.MIN).coerceAtLeast(today.minusDays(LOOK_BACK_DAYS))
-    if (from > today) return LiftCheck(emptyList(), 0)
-    // A day that was made easier is lighter on purpose, not a drop.
-    val workouts = between(WORKOUT, from, today).map { it.data }.filter { it.endedAt != null && !it.easier }.asReversed()
+    if (from > today) return emptyList()
+    val easeBacks = easeBacks()
+    // A day that was made easier, or on the way back after time off, is lighter on purpose, not a drop.
+    val workouts = between(WORKOUT, from, today).map { it.data }.filter { it.endedAt != null && !it.easier && easeBacks.none { back -> it.day in back } }.asReversed()
     val times = workouts.flatMap { workout -> workout.exercises.mapNotNull { timeOf(it, workout) } }
-    // A heavy and a light day of one exercise are different places in the program, and never compared with each other.
-    val lifts = times.groupBy { it.exercise.exerciseId }.values.map { all -> all.groupBy { it.exercise.planId }.values.mapNotNull { trend(it, today) } }.filter { it.isNotEmpty() }
-    // Going up in one place is enough to not be stuck.
-    val stuck = lifts.mapNotNull { places -> places.firstNotNullOfOrNull { it.stuck }.takeIf { places.none(Trend::goesUp) } }
-    return LiftCheck(stuck.sortedBy { !it.dropped }, lifts.size)
+    return times.groupBy { it.exercise.exerciseId }.values.map { all -> all.groupBy { it.exercise.planId }.values.toList() }
 }
 
 /** One exercise in one workout, with the working sets that were done. */
@@ -141,30 +167,74 @@ private fun timeOf(exercise: WorkoutExercise, workout: Workout): LiftTime? {
 /** [goesUp] is also true where the owner holds on to the most reps. */
 private class Trend(val goesUp: Boolean, val stuck: StuckLift?)
 
-/** How a lift went in one place of the program, from its [times], newest first. `null` when there are too few to tell. */
-private fun trend(times: List<LiftTime>, today: LocalDate): Trend? {
+/** The latest [times] that can be compared with each other, newest first. `null` when there are too few to tell. */
+private fun comparable(times: List<LiftTime>, today: LocalDate, pauses: List<LifePause>): List<LiftTime>? {
     val now = times.first()
     if (ChronoUnit.DAYS.between(now.workout.day, today) > PAUSE_DAYS) return null
     val here = times.filter { it.sameGymAs(now) }
     val inARow = here.filterIndexed { i, time ->
         // Everything before the first change of goal or the first pause is another story.
-        here.take(i + 1).zipWithNext().all { (newer, older) -> ChronoUnit.DAYS.between(older.workout.day, newer.workout.day) <= PAUSE_DAYS } &&
-            here.take(i + 1).all { it.sameGoalsAs(now) }
+        here.take(i + 1).zipWithNext().all { (newer, older) ->
+            ChronoUnit.DAYS.between(older.workout.day, newer.workout.day) <= PAUSE_DAYS && pauses.none { it.day <= newer.workout.day && (it.lastDay ?: today) >= older.workout.day }
+        } && here.take(i + 1).all { it.sameGoalsAs(now) }
     }
     if (inARow.size < 3) return null
     // Much lighter all of a sudden is done on purpose.
     if (now.top() > 0 && now.top() * 10 < inARow[1].top() * 9) return null
+    return inARow
+}
+
+/** How a lift went in one place of the program, from its [times], newest first. `null` when there are too few to tell. */
+private fun trend(times: List<LiftTime>, today: LocalDate, pauses: List<LifePause>): Trend? {
+    val inARow = comparable(times, today, pauses) ?: return null
+    val now = inARow.first()
     val steps = inARow.zipWithNext { newer, older -> newer.compareTo(older) }
     val flat = steps.takeWhile { it <= 0 }
     if (now.reachedAll || flat.isEmpty()) return Trend(goesUp = true, stuck = null)
     val dropped = flat.any { it < 0 }
     if (flat.size < 2 || flat.size == 2 && !dropped) return Trend(goesUp = false, stuck = null)
-    val before = inARow[flat.size]
     return Trend(
         goesUp = false,
-        stuck = StuckLift(
-            now.exercise.exerciseId, now.exercise.exercise.name, now.exercise.exercise.tracking, dropped, flat.size + 1,
-            now.sets, now.workout.day, before.sets, before.workout.day,
-        ),
+        stuck = stuck(now, inARow[flat.size], dropped, workouts = flat.size + 1),
     )
 }
+
+/** This many workouts without a better one, over this many days, is more than a few bad ones. */
+private const val STALLED_WORKOUTS = 3
+private const val STALLED_DAYS = 14L
+
+/** A step down of at least 5% is done to build up again, which deserves a chance. */
+private const val BACK_OFF_PERCENT = 95
+
+/**
+ * Lifts that haven't been better than some weeks ago, one entry for each place in the program. [checkLifts] looks at the
+ * last few steps, because it is about being tired now. This compares with the best time instead, so it also finds a lift
+ * that goes a little up and down, or fails again at the weight it was built back up to.
+ */
+fun Reader.stalledLifts(today: LocalDate): List<StuckLift> {
+    val pauses = lifePauses()
+    return liftPlaces(today).map { places -> places.mapNotNull { progress(it, today, pauses) } }
+        .filter { places -> places.none(Progress::moves) }
+        .flatMap { places -> places.mapNotNull { it.stalled } }
+}
+
+private class Progress(val moves: Boolean, val stalled: StuckLift?)
+
+/** Like [trend], but against the best of the [times]. */
+private fun progress(times: List<LiftTime>, today: LocalDate, pauses: List<LifePause>): Progress? {
+    val inARow = comparable(times, today, pauses) ?: return null
+    val now = inARow.first()
+    val previous = inARow[1]
+    val best = inARow.asReversed().reduce { best, time -> if (time.compareTo(best) > 0) time else best }
+    val since = inARow.indexOf(best)
+    if (now.reachedAll || since == 0) return Progress(moves = true, stalled = null)
+    val builtUp = now.compareTo(previous) > 0 || now.top() * 100 <= previous.top() * BACK_OFF_PERCENT
+    if (now.top() < best.top() && builtUp) return Progress(moves = false, stalled = null)
+    if (since < STALLED_WORKOUTS || ChronoUnit.DAYS.between(best.workout.day, now.workout.day) < STALLED_DAYS) return Progress(moves = false, stalled = null)
+    return Progress(moves = false, stalled = stuck(now, best, dropped = now.compareTo(best) < 0, workouts = since + 1))
+}
+
+private fun stuck(now: LiftTime, before: LiftTime, dropped: Boolean, workouts: Int) = StuckLift(
+    now.exercise.exerciseId, now.exercise.planId, now.exercise.exercise.name, now.exercise.exercise.tracking, dropped, workouts,
+    now.sets, now.workout.day, before.sets, before.workout.day,
+)

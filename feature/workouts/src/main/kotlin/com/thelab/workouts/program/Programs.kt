@@ -19,6 +19,7 @@ import com.thelab.core.Navigator
 import com.thelab.core.data.EXERCISE_SETTINGS
 import com.thelab.core.data.Editor
 import com.thelab.core.data.Exercise
+import com.thelab.core.data.ExtraSets
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.PlannedSwitch
 import com.thelab.core.data.Program
@@ -27,7 +28,7 @@ import com.thelab.core.data.Routine
 import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.activeProgram
 import com.thelab.core.data.follow
-import com.thelab.core.data.lighterWeeks
+import com.thelab.core.data.lifePause
 import com.thelab.core.data.nextPlannedDay
 import com.thelab.core.data.plannedSwitches
 import com.thelab.core.data.preferences
@@ -35,6 +36,8 @@ import com.thelab.core.data.programs
 import com.thelab.core.data.routinesFor
 import com.thelab.core.data.routinesOn
 import com.thelab.core.data.saveProgram
+import com.thelab.core.data.setGoals
+import com.thelab.core.data.standstill
 import com.thelab.core.data.weekOn
 import com.thelab.core.data.workoutInProgress
 import com.thelab.core.ui.BuildWithClaudeButton
@@ -55,6 +58,8 @@ import com.thelab.workouts.library.ExerciseLibrary
 import com.thelab.workouts.lighter.LighterWeekInfo
 import com.thelab.workouts.session.ProblemLine
 import com.thelab.workouts.session.rememberWorkoutLog
+import com.thelab.workouts.setgoals.moreOrFewer
+import com.thelab.workouts.setgoals.of
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
@@ -101,13 +106,14 @@ internal fun ProgramCard(navigator: Navigator) {
 
 /** What the followed program has today, also when it was moved here from another day. */
 private fun Reader.programDay(program: Program, today: LocalDate): List<Routine> =
-    if (program.order == Program.Order.WEEKDAYS) routinesOn(program, today, preferences().weekStartsOn, lighterWeeks()) else routinesFor(today)
+    if (program.order == Program.Order.WEEKDAYS) routinesOn(program, today, preferences().weekStartsOn, standstill()) else routinesFor(today)
 
 /** What the followed program has next, in words. */
 private fun Reader.nextText(today: LocalDate): String {
     val program = activeProgram(today)?.data ?: return ""
     val planned = programDay(program, today).joinToString { it.name }
     if (program.routines.isEmpty()) return "Nothing in it yet"
+    if (lifePause() != null) return if (planned.isEmpty()) "On hold until you're back" else "On hold until you're back. Next: $planned"
     if (program.order == Program.Order.NEXT_IN_LINE) return "Next: $planned"
     if (planned.isNotEmpty()) return "Today: $planned"
     val (day, routines) = nextPlannedDay(today) ?: return "No days picked yet"
@@ -183,6 +189,8 @@ private data class Info(
     val canStart: Boolean,
     /** The switches planned with a bulk or cut that are about this program. */
     val switches: List<PlannedSwitch>,
+    /** What the app changed about the sets, beside the program. */
+    val extraSets: List<ExtraSets>,
 )
 
 private fun Reader.info(library: ExerciseLibrary, programId: String, today: LocalDate): Info {
@@ -193,11 +201,12 @@ private fun Reader.info(library: ExerciseLibrary, programId: String, today: Loca
         program = program,
         active = active,
         nextIds = if (active) programDay(program!!, today).map { it.id }.toSet() else emptySet(),
-        week = program?.weekOn(today, preferences().weekStartsOn, lighterWeeks()) ?: 1,
+        week = program?.weekOn(today, preferences().weekStartsOn, standstill()) ?: 1,
         noMax = byPercent.map { it.exerciseId to it.exercise }.distinctBy { it.first }.filter { (id, _) -> get(EXERCISE_SETTINGS, id)?.data?.maxG == null },
         unit = preferences().weightUnit,
         canStart = active && workoutInProgress() == null,
         switches = plannedSwitches(today).filter { active || it.program.programId == programId },
+        extraSets = setGoals(today)?.extraSets.orEmpty(),
     )
 }
 
@@ -245,7 +254,7 @@ private fun ProgramInfoScreen(key: ProgramInfo, navigator: Navigator) {
         }
         for (routine in program.routines) {
             val start = { log.start(program.programId, routine) { id -> navigator.open(DoWorkout(id)) } }
-            RoutineCard(routine, program, routine.id in info.nextIds, info.unit, start.takeIf { info.canStart })
+            RoutineCard(routine, program, routine.id in info.nextIds, info.unit, info.extraSets, start.takeIf { info.canStart })
         }
         if (!info.active && !program.archived) LabSecondaryButton("Change it", onClick = { navigator.open(EditProgram(program.programId)) })
         LabSecondaryButton("Make a copy", onClick = { navigator.open(EditProgram(program.programId, asCopy = true)) })
@@ -269,8 +278,10 @@ private fun aboutText(program: Program, info: Info): String {
     }
 }
 
+private fun extraText(sets: Int) = if (sets == 0) null else "${sets.moreOrFewer()} a week for now, by the app"
+
 @Composable
-private fun RoutineCard(routine: Routine, program: Program, next: Boolean, unit: WeightUnit, onStart: (() -> Unit)?) {
+private fun RoutineCard(routine: Routine, program: Program, next: Boolean, unit: WeightUnit, extraSets: List<ExtraSets>, onStart: (() -> Unit)?) {
     LabCard(title = routine.name) {
         if (next) Text(if (program.order == Program.Order.NEXT_IN_LINE) "Next" else "Today", color = MaterialTheme.colorScheme.primary)
         if (program.order == Program.Order.WEEKDAYS) LabHint(routine.whenText())
@@ -278,7 +289,7 @@ private fun RoutineCard(routine: Routine, program: Program, next: Boolean, unit:
         if (routine.exercises.isEmpty()) LabHint("No exercises yet")
         for (exercise in routine.exercises) {
             Text(exercise.exercise.name, style = MaterialTheme.typography.bodyLarge)
-            LabHint(listOfNotNull(exercise.setsText(unit), exercise.restS?.let { "Rest ${timeText(it)}" }, routine.supersetText(exercise), exercise.note).joinToString("\n"))
+            LabHint(listOfNotNull(exercise.setsText(unit), extraText(extraSets.of(exercise)), exercise.restS?.let { "Rest ${timeText(it)}" }, routine.supersetText(exercise), exercise.note).joinToString("\n"))
         }
         if (onStart != null) LabSecondaryButton("Start ${routine.name}", onClick = onStart)
     }

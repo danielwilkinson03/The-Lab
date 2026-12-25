@@ -25,6 +25,16 @@ MUST_BE_LOGGED = {"weigh_in", "food_entry"}
 REPAIRS = {
     # v0.1.379 looked for a row that is just out of sight when the page was opened from a little higher up.
     'wait_for("Settings is underneath", lowest("Weight unit"))': 'wait_for("Settings is underneath", lowest("Automatic changes"))',
+    # v0.1.459 missed the scanner when it read the made-up barcode before the script had looked for its title.
+    'wait_for("the Scan button opens the scanner", highest_is("Scan barcode"))':
+        'wait_for("the Scan button opens the scanner", lambda found: highest_is("Scan barcode")(found) or has("9521234543213")(found))',
+    'wait_for(f"{label} opens the right page", highest_is(title))':
+        'wait_for(f"{label} opens the right page", lambda found: highest_is(title)(found) or label == "Scan food" and has("9521234543213")(found))',
+    # It also tapped only once on a question that was still sliding in, which does nothing.
+    'tap(wait_for("Android asks about notifications", lambda found: next((i for i in found if i[0].startswith("Don") and "allow" in i[0]), None)))':
+        'no_button = lambda found: next((i for i in found if i[0].startswith("Don") and "allow" in i[0]), None); '
+        'wait_for("Android asks about notifications", no_button); '
+        'wait_for("Android takes the no", lambda found: bool(found) and (not no_button(found) or bool(tap(no_button(found)) or time.sleep(1))))',
 }
 
 
@@ -98,6 +108,15 @@ def repaired(script):
     return script
 
 
+def start_over():
+    """Takes back what the published script did to the phone itself: it sets a PIN, and counts every alert in the log."""
+    adb("shell", "locksettings", "clear", "--old", "1234", check=False)
+    adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
+    adb("shell", "wm", "dismiss-keyguard")
+    adb("shell", "cmd", "statusbar", "collapse")
+    adb("logcat", "-b", "events", "-c")
+
+
 def main(old_apk, old_check, new_apk):
     script = Path(old_check)
     script.write_text(repaired(script.read_text()))
@@ -111,6 +130,7 @@ def main(old_apk, old_check, new_apk):
             if not tries_left:
                 raise SystemExit("FAILED: the last published version couldn't be filled with made-up data")
             print("The last published version didn't get through its own script. Trying again.", flush=True)
+            start_over()
     adb("root")
     adb("wait-for-device")
     old_version = version()
