@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.gym.LoadsTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-25T02:49:14.910Z" hostname="runnervmdxvd2" time="1.407">
+<testsuite name="com.thelab.workouts.gym.LoadsTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-25T03:04:26.135Z" hostname="runnervmdxvd2" time="1.012">
   <properties/>
-  <testcase name="aWeightThatCannotBeMadeBecomesTheClosestLighterOneFirst" classname="com.thelab.workouts.gym.LoadsTest" time="0.017"/>
+  <testcase name="aWeightThatCannotBeMadeBecomesTheClosestLighterOneFirst" classname="com.thelab.workouts.gym.LoadsTest" time="0.011"/>
   <testcase name="aGymInTheOtherUnitKeepsItsOwnPlates" classname="com.thelab.workouts.gym.LoadsTest" time="0.0"/>
-  <testcase name="commonWeights" classname="com.thelab.workouts.gym.LoadsTest" time="0.007"/>
-  <testcase name="warmUpsGetHeavierInStepsThatTheGymHas" classname="com.thelab.workouts.gym.LoadsTest" time="0.009"/>
-  <testcase name="warmUpsAreAlwaysLighterAndLoadable" classname="com.thelab.workouts.gym.LoadsTest" time="0.561"/>
-  <testcase name="eachKindOfEquipment" classname="com.thelab.workouts.gym.LoadsTest" time="0.011"/>
-  <testcase name="whatTheGymDoesNotSayGoesByRoundSteps" classname="com.thelab.workouts.gym.LoadsTest" time="0.001"/>
-  <testcase name="steppingUpAndBackDownGoesThroughTheSameWeights" classname="com.thelab.workouts.gym.LoadsTest" time="0.081"/>
-  <testcase name="weightsTypedInTheOtherUnitStillCount" classname="com.thelab.workouts.gym.LoadsTest" time="0.041"/>
-  <testcase name="everyAnswerMatchesTryingAllCombinations" classname="com.thelab.workouts.gym.LoadsTest" time="0.673"/>
-  <testcase name="aLimitedNumberOfPlatesIsRespected" classname="com.thelab.workouts.gym.LoadsTest" time="0.0"/>
-  <testcase name="platesOfOddSizesStayQuick" classname="com.thelab.workouts.gym.LoadsTest" time="0.002"/>
+  <testcase name="commonWeights" classname="com.thelab.workouts.gym.LoadsTest" time="0.003"/>
+  <testcase name="warmUpsGetHeavierInStepsThatTheGymHas" classname="com.thelab.workouts.gym.LoadsTest" time="0.006"/>
+  <testcase name="warmUpsAreAlwaysLighterAndLoadable" classname="com.thelab.workouts.gym.LoadsTest" time="0.315"/>
+  <testcase name="eachKindOfEquipment" classname="com.thelab.workouts.gym.LoadsTest" time="0.005"/>
+  <testcase name="whatTheGymDoesNotSayGoesByRoundSteps" classname="com.thelab.workouts.gym.LoadsTest" time="0.0"/>
+  <testcase name="steppingUpAndBackDownGoesThroughTheSameWeights" classname="com.thelab.workouts.gym.LoadsTest" time="0.039"/>
+  <testcase name="weightsTypedInTheOtherUnitStillCount" classname="com.thelab.workouts.gym.LoadsTest" time="0.019"/>
+  <testcase name="everyAnswerMatchesTryingAllCombinations" classname="com.thelab.workouts.gym.LoadsTest" time="0.59"/>
+  <testcase name="aLimitedNumberOfPlatesIsRespected" classname="com.thelab.workouts.gym.LoadsTest" time="0.005"/>
+  <testcase name="platesOfOddSizesStayQuick" classname="com.thelab.workouts.gym.LoadsTest" time="0.007"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
 dalvik.system.CloseGuard$CloseGuardException: Explicit termination method 'close' not called
