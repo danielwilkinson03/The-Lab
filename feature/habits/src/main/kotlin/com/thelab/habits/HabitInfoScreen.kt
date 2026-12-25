@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -35,6 +36,7 @@ import com.thelab.core.data.HabitNow
 import com.thelab.core.data.WeekStart
 import com.thelab.core.data.daysThrough
 import com.thelab.core.data.habit
+import com.thelab.core.data.habitReminders
 import com.thelab.core.data.preferences
 import com.thelab.core.data.saveHabit
 import com.thelab.core.data.weekStart
@@ -47,15 +49,16 @@ import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.format.TextStyle
 import java.util.Locale
 
-private class Loaded(val now: HabitNow?, val weekStartsOn: WeekStart)
+private class Loaded(val now: HabitNow?, val weekStartsOn: WeekStart, val remindAt: LocalTime?)
 
 @Composable
 internal fun HabitInfoScreen(key: HabitInfo, navigator: Navigator) {
     val today = rememberToday()
-    val saved = rememberSaved(key, today) { Loaded(habit(key.habitId, today), preferences().weekStartsOn) }
+    val saved = rememberSaved(key, today) { Loaded(habit(key.habitId, today), preferences().weekStartsOn, habitReminders()[key.habitId]) }
     val saver = rememberSaver()
     val now = saved.value?.now
     LabScreen(title = now?.habit?.name ?: "Habit", onBack = navigator::back) {
@@ -66,6 +69,9 @@ internal fun HabitInfoScreen(key: HabitInfo, navigator: Navigator) {
         LabCard(title = if (habit.paused) "Paused" else habit.scheduleText) {
             if (habit.timesAWeek != null && !habit.paused) LabHint("${now.doneThisWeek} of ${habit.timesAWeek} done this week")
             habit.auto?.let { LabHint(it.explanation) }
+            saved.value!!.remindAt?.let {
+                if (isShown(HabitsFeature.REMINDERS) && !habit.paused) LabHint("Reminds you at ${it.text(LocalContext.current)} if it isn't done yet.")
+            }
             if (now.needsTarget) Text("You have no ${if (habit.auto == AutoTick.PROTEIN) "protein" else "calorie"} target yet. Set one in the Food tab.")
         }
         if (isShown(HabitsFeature.STRENGTH)) {

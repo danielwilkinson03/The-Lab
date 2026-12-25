@@ -10,19 +10,13 @@ import android.content.Intent
 import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import com.thelab.core.FeatureVisibility
 import com.thelab.core.data.DayStatus
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.Nutrient
 import com.thelab.core.openAppAt
-import com.thelab.core.ui.LabCard
-import com.thelab.core.ui.LabHint
-import com.thelab.core.ui.LabSecondaryButton
+import com.thelab.core.ui.AddWidgetCard
 import com.thelab.food.FoodFeature
 import com.thelab.food.R
 import com.thelab.food.targets.TARGETS_PART
@@ -159,18 +153,6 @@ object FoodWidgets {
     private const val FULL = 1000
 }
 
-/** For Settings: adds the widget without searching for it in the phone's own list. */
+/** For Settings. */
 @Composable
-fun FoodWidgetCard() {
-    val context = LocalContext.current
-    val manager: AppWidgetManager = AppWidgetManager.getInstance(context) ?: return
-    if (!manager.isRequestPinAppWidgetSupported) return
-    LabCard(title = "Home Screen widget") {
-        LabHint("Shows what you have left to eat today, with a button to add food.")
-        LabSecondaryButton(
-            "Add the widget",
-            onClick = { manager.requestPinAppWidget(ComponentName(context, FoodWidget::class.java), null, null) },
-            modifier = Modifier.padding(top = 8.dp),
-        )
-    }
-}
+fun FoodWidgetCard() = AddWidgetCard("Food widget", "Shows what you have left to eat today, with a button to add food.", "Add the food widget", FoodWidget::class.java)

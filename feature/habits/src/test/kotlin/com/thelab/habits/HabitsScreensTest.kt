@@ -1,5 +1,6 @@
 package com.thelab.habits
 
+import android.app.NotificationManager
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -40,9 +41,11 @@ import com.thelab.core.data.WeekStart
 import com.thelab.core.data.WeighIn
 import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.daysThrough
+import com.thelab.core.data.habitReminders
 import com.thelab.core.data.habits
 import com.thelab.core.data.saveHabit
 import com.thelab.core.data.setHabitDone
+import com.thelab.core.data.setHabitReminder
 import com.thelab.core.ui.LabTheme
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
@@ -56,9 +59,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 
 /** Uses the real screens on made-up habits. */
@@ -332,6 +337,61 @@ class HabitsScreensTest {
         picture("habits-today-card")
         tap("Stretch")
         assertEquals(HabitInfo("habit-stretch"), opened)
+    }
+
+    @Test
+    fun aReminderIsSetWithTheHabitAndTakenAwayAgain() {
+        fun saved() = runBlocking { store.read { habitReminders() } }.values.toList()
+        val notifications = shadowOf(RuntimeEnvironment.getApplication().getSystemService(NotificationManager::class.java))
+        notifications.setNotificationsEnabled(false)
+        show()
+        tap("Add a habit")
+        waitFor("Who ticks it")
+        compose.onNode(hasSetTextAction()).performTextInput("Stretch")
+        compose.onNodeWithText("Remind me").performScrollTo().performClick()
+        waitFor("OK")
+        compose.onNode(isDialog()).saveScreenshot("habits-choose-time")
+        tap("Cancel")
+        compose.onNodeWithText("Remind me").assertIsOff().performClick()
+        tap("OK")
+        waitFor("At 8:00 PM")
+        compose.onNodeWithText("Remind me").assertIsOn()
+        compose.onNodeWithText("At 8:00 PM").performScrollTo()
+        picture("habits-reminder")
+        tap("Save")
+        waitFor("Your reminders can't show")
+        picture("habits-reminders-blocked")
+        assertEquals(listOf(LocalTime.of(20, 0)), saved())
+
+        tap("Stretch")
+        waitFor("Reminds you at 8:00 PM if it isn't done yet.")
+        compose.onNodeWithText("Change habit").performScrollTo().performClick()
+        waitFor("At 8:00 PM")
+        compose.onNodeWithText("Remind me").performScrollTo().performClick()
+        tap("Save")
+        waitFor("Pause habit")
+        assertTrue(saved().isEmpty())
+        assertEquals("a reminder isn't part of a habit's history", 1, versions().size)
+    }
+
+    @Test
+    fun remindersCanBeHidden() {
+        edit {
+            saveHabit(habit("Stretch"))
+            setHabitReminder("habit-stretch", LocalTime.of(20, 0))
+        }
+        show(FeatureVisibility(setOf("habits.reminders")))
+        waitFor("Stretch")
+        compose.onNodeWithText("Your reminders can't show").assertDoesNotExist()
+        tap("Stretch")
+        waitFor("History")
+        compose.onNode(hasText("Reminds you", substring = true)).assertDoesNotExist()
+        compose.onNodeWithText("Change habit").performScrollTo().performClick()
+        waitFor("Who ticks it")
+        compose.onNodeWithText("Remind me").assertDoesNotExist()
+        tap("Save")
+        waitFor("Pause habit")
+        assertEquals("hiding never deletes", 1, runBlocking { store.read { habitReminders() } }.size)
     }
 
     @Test

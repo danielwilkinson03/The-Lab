@@ -1,7 +1,7 @@
 # The Lab
 Wellness and self-improvement app for diet and macro tracking, weightlifting, and habit-building. Native Android app; the test device is a Pixel 9 Pro. No other platform for now.
 
-Five tabs so far. Food can be logged: search (USDA foods, kept on the phone), barcode scanning, usual foods and meals, custom foods, recipes, quick add, copying and undo. Today shows what's left to eat, and so does a Home Screen widget. Bulk, cut and maintain phases set weekly targets. Weight works: weigh-ins, trend and chart. The Workouts tab has the exercise library, programs (any split, order and set scheme), the workout screen, where one tap logs a set and the rest timer runs on the lock screen, next weights suggested by the owner's own rule, plates and warm-ups for the owner's gyms, and the history, records and weekly sets of finished workouts. Habits work: check-off, schedules, a strength score, and habits that tick themselves. Habit reminders and a habit widget are not built yet. Storage, backup, restore and the sync to Claude's relay are built, but the relay is not online.
+Five tabs so far. Food can be logged: search (USDA foods, kept on the phone), barcode scanning, usual foods and meals, custom foods, recipes, quick add, copying and undo. Today shows what's left to eat, and so does a Home Screen widget. Bulk, cut and maintain phases set weekly targets. Weight works: weigh-ins, trend and chart. The Workouts tab has the exercise library, programs (any split, order and set scheme), the workout screen, where one tap logs a set and the rest timer runs on the lock screen, next weights suggested by the owner's own rule, plates and warm-ups for the owner's gyms, and the history, records and weekly sets of finished workouts. Habits work: check-off, schedules, a strength score, and habits that tick themselves. They can remind you, and be ticked from the reminder or a Home Screen widget. Storage, backup, restore and the sync to Claude's relay are built, but the relay is not online.
 
 Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 
@@ -17,7 +17,7 @@ Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 
 ## Layout
 - `app/`: the frame around everything: the tab bar, the Today and Settings screens, the inbox for Claude's suggestions, and the list of features in `MainActivity.kt`.
-- `core/`: what features share. `LabFeature` is the contract for a tab; `data/` holds everything the owner logs, and the sums shared by screens and Claude; `ui/` has the theme and the shared page, card, buttons, switch row, choice row, chips, progress bar, chart and number pad, plus `rememberSaved` for reading saved data in a screen and `confirmLeaving` for forms. Build screens from these; `SampleScreensTest` shows them in use. Macro colors come from `LabTheme.macros`.
+- `core/`: what features share. `LabFeature` is the contract for a tab; `data/` holds everything the owner logs, and the sums shared by screens and Claude; `ui/` has the theme and the shared page, card, buttons, switch row, choice row, chips, progress bar, chart and number pad, plus `rememberSaved` for reading saved data in a screen, `rememberNotificationPermission` for asking to show notifications, and `confirmLeaving` for forms. Build screens from these; `SampleScreensTest` shows them in use. Macro colors come from `LabTheme.macros`.
 - `AskClaudeButton` (in `core/`) shares a page's numbers with Claude. Give every new main screen one, and build its text from the same functions as the page.
 - `claude/`: the sync to the owner's relay and the Claude connection screen. `ClaudeSync` does the work, `Outgoing.kt` lists every field that may leave the phone, and `SyncJob` runs it in the background.
 - `core-testing/`: test helpers, including `saveScreenshot` and the Pixel 9 Pro screen size.
@@ -41,6 +41,7 @@ Kotlin and Jetpack Compose. Needs JDK 21 and the Android SDK (platform 37.2).
 ## Widgets
 - Use Android's own `RemoteViews`, not Glance: Glance brings in packages and permissions the app doesn't need.
 - Never rename or move a released widget class. Android would remove the widget from the owner's Home Screen.
+- Colors and the background for every widget are in `core/src/main/res`. Put the button that adds it in Settings with `AddWidgetCard`.
 - To open a screen from a widget, use `openAppAt` and answer its link in the feature's `screenAt`.
 
 ## Merging

@@ -1,12 +1,5 @@
 package com.thelab.workouts.timer
 
-import android.Manifest
-import android.app.NotificationManager
-import android.content.Intent
-import android.os.SystemClock
-import android.provider.Settings
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -32,7 +25,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.Record
@@ -42,6 +34,7 @@ import com.thelab.core.ui.LabBar
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabChips
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.rememberNotificationPermission
 import com.thelab.core.ui.rememberSaved
 import com.thelab.workouts.library.changeSettings
 import com.thelab.workouts.session.WorkoutLog
@@ -151,30 +144,15 @@ private fun LengthChips(selected: Long, onPick: (Long) -> Unit) {
     LabChips(lengths, listOf(selected), { if (it == 0L) "No timer" else timeText(it) }, onPick)
 }
 
-/** Android shows notifications only after the owner says yes. After two times no, it stops asking, and only its settings help. */
 @Composable
 private fun AskForLockScreen() {
-    val context = LocalContext.current
-    val notifications = context.getSystemService(NotificationManager::class.java)
-    var allowed by remember { mutableStateOf(notifications.areNotificationsEnabled()) }
-    LifecycleResumeEffect(Unit) {
-        allowed = notifications.areNotificationsEnabled()
-        onPauseOrDispose {}
+    val permission = rememberNotificationPermission()
+    val timer = RestTimer.of(LocalContext.current)
+    // The rest that is already running shows up too, however the owner said yes.
+    LaunchedEffect(permission.allowed) {
+        if (permission.allowed) timer.update()
     }
-    val scope = rememberCoroutineScope()
-    var askedAt by remember { mutableLongStateOf(0) }
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { yes ->
-        allowed = yes
-        if (yes) {
-            scope.launch { RestTimer.of(context).update() }
-        } else if (SystemClock.elapsedRealtime() - askedAt < 500) { // Too quick for a person: Android didn't ask.
-            context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
-        }
-    }
-    if (!allowed) {
-        TextButton({
-            askedAt = SystemClock.elapsedRealtime()
-            ask.launch(Manifest.permission.POST_NOTIFICATIONS)
-        }, Modifier.fillMaxWidth()) { Text("Show the timer on the lock screen") }
+    if (!permission.allowed) {
+        TextButton(permission.ask, Modifier.fillMaxWidth()) { Text("Show the timer on the lock screen") }
     }
 }

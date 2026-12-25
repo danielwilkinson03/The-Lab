@@ -15,6 +15,8 @@ import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSwitchRow
 import com.thelab.food.FoodFeature
 import com.thelab.food.today.FoodWidgetCard
+import com.thelab.habits.HabitWidgetCard
+import com.thelab.habits.HabitsFeature
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -58,6 +60,7 @@ fun SettingsScreen(features: List<LabFeature>, navigator: Navigator) {
         }
         BackupCard()
         if (LocalFeatureVisibility.current.isShown(FoodFeature.id)) FoodWidgetCard()
+        if (LocalFeatureVisibility.current.isShown(HabitsFeature.id)) HabitWidgetCard()
         LabHint("Version ${BuildConfig.VERSION_NAME}")
     }
 }

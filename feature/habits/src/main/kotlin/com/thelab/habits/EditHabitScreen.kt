@@ -24,10 +24,12 @@ import com.thelab.core.data.AutoTick
 import com.thelab.core.data.Habit
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.WeekStart
+import com.thelab.core.data.habitReminders
 import com.thelab.core.data.habits
 import com.thelab.core.data.newId
 import com.thelab.core.data.preferences
 import com.thelab.core.data.saveHabit
+import com.thelab.core.data.setHabitReminder
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabChips
@@ -40,17 +42,18 @@ import com.thelab.core.ui.rememberToday
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.LocalTime
 
 private enum class Plan(val label: String) {
     EVERY_DAY("Every day"), CERTAIN_DAYS("Certain days"), TIMES_A_WEEK("Times a week")
 }
 
-private class Existing(val habits: List<Habit>, val weekStartsOn: WeekStart)
+private class Existing(val habits: List<Habit>, val weekStartsOn: WeekStart, val remindAt: LocalTime?)
 
 @Composable
 internal fun EditHabitScreen(key: EditHabit, navigator: Navigator) {
     val today = rememberToday()
-    val saved = rememberSaved(key) { Existing(habits(today).map { it.habit }, preferences().weekStartsOn) }
+    val saved = rememberSaved(key) { Existing(habits(today).map { it.habit }, preferences().weekStartsOn, key.habitId?.let { habitReminders()[it] }) }
     val existing = saved.value
     if (existing == null) LabScreen("Habit", onBack = navigator::back) { if (saved.unreadable) LabUnreadable() }
     else EditForm(key, existing, navigator)
@@ -70,6 +73,7 @@ private fun EditForm(key: EditHabit, existing: Existing, navigator: Navigator) {
     }
     var days by rememberSaveable { mutableStateOf(ArrayList(old?.weekdays?.takeIf { it.size < 7 }.orEmpty())) }
     var times by rememberSaveable { mutableIntStateOf(old?.timesAWeek ?: 3) }
+    var remindAt by rememberSaveable { mutableStateOf(existing.remindAt) }
     var message by rememberSaveable { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
 
@@ -91,7 +95,10 @@ private fun EditForm(key: EditHabit, existing: Existing, navigator: Navigator) {
         val habit = Habit(LocalDate.now(), id, typed, weekdays, times.takeIf { weekdays == null }, auto, old?.paused ?: false)
         scope.launch {
             try {
-                store.edit { saveHabit(habit) }
+                store.edit {
+                    saveHabit(habit)
+                    setHabitReminder(id, remindAt)
+                }
                 navigator.close(key)
             } catch (_: Exception) {
                 message = "That didn't save. Nothing was changed. Try again."
@@ -100,7 +107,7 @@ private fun EditForm(key: EditHabit, existing: Existing, navigator: Navigator) {
         }
     }
 
-    val filledIn = listOf(name, "$auto", "$plan", "$days", "$times")
+    val filledIn = listOf(name, "$auto", "$plan", "$days", "$times", "$remindAt")
     val atStart = rememberSaveable { ArrayList(filledIn) }
     val leave = confirmLeaving(changed = filledIn != atStart, onLeave = navigator::back)
     LabScreen(
@@ -148,6 +155,7 @@ private fun EditForm(key: EditHabit, existing: Existing, navigator: Navigator) {
             })
             LabHint(auto?.explanation ?: "You tick it with one tap, here or on the Today screen.")
         }
+        ReminderCard(remindAt) { remindAt = it }
         if (old != null) LabHint("A change counts from today. Past days stay as they were.")
     }
 }

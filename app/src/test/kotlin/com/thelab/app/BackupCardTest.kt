@@ -1,5 +1,6 @@
 package com.thelab.app
 
+import android.app.Application
 import android.net.Uri
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.result.ActivityResultRegistry
@@ -36,9 +37,12 @@ import java.io.File
 import java.time.LocalDate
 import java.time.OffsetDateTime
 
-/** Uses the real backup buttons. Only Android's own file screens are replaced: they always choose [file]. */
+/**
+ * Uses the real backup buttons. Only Android's own file screens are replaced: they always choose [file].
+ * Without [LabApp], whose background work could open the saved data just before a test damages it.
+ */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = PIXEL_9_PRO)
+@Config(qualifiers = PIXEL_9_PRO, application = Application::class)
 class BackupCardTest {
     @get:Rule
     val compose = createComposeRule()
