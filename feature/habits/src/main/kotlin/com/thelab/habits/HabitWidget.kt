@@ -89,7 +89,8 @@ internal object HabitWidgets {
         setTextViewText(R.id.name, now.habit.name)
         setTextViewText(R.id.summary, now.summary(withStrength = false))
         setContentDescription(R.id.row, "${now.habit.name}, ${if (done) "done" else "not done yet"}")
-        if (canTick) setOnClickFillInIntent(R.id.row, HabitReceiver.tickIntent(now.habit.habitId, now.today, !done))
+        // Android reuses rows while scrolling. An empty one does nothing, but without it a tap would tick the habit that was in this row before.
+        setOnClickFillInIntent(R.id.row, if (canTick) HabitReceiver.tickIntent(now.habit.habitId, now.today, !done) else Intent())
     }
 
     /** Doesn't wake the phone: if it's asleep at midnight, this happens as soon as it wakes up. */

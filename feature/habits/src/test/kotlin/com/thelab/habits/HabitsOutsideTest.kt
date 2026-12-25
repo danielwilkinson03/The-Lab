@@ -9,6 +9,7 @@ import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
+import android.database.sqlite.SQLiteDatabase
 import android.view.ContextThemeWrapper
 import android.view.View
 import android.view.ViewGroup
@@ -247,6 +248,20 @@ class HabitsOutsideTest {
         assertEquals("Your saved data can't be read right now. Nothing was deleted.", widget().text(R.id.message))
     }
 
+    @Test
+    fun aReminderComesLaterWhenTheDataCannotBeReadAtItsTime() {
+        edit { remind(stretch, "08:00") }
+        update(at("07:00"))
+        val database = SQLiteDatabase.openDatabase(app.getDatabasePath("the-lab.db").path, null, SQLiteDatabase.OPEN_READWRITE)
+        database.use { it.execSQL("ALTER TABLE records RENAME TO away") }
+        update(at("08:00"))
+        assertTrue(shown().isEmpty())
+        assertEquals(at("08:30").toInstant().toEpochMilli(), nextReminder()!!.triggerAtMs)
+        SQLiteDatabase.openDatabase(app.getDatabasePath("the-lab.db").path, null, SQLiteDatabase.OPEN_READWRITE).use { it.execSQL("ALTER TABLE away RENAME TO records") }
+        update(at("08:30"))
+        assertEquals(listOf("Stretch"), titles())
+    }
+
     /** Draws the widget the way a Home Screen would. */
     private fun widget(now: ZonedDateTime = at("12:00"), width: Int = 380, height: Int = 400): View {
         val views = runBlocking { HabitWidgets.views(app, now) }
@@ -318,7 +333,10 @@ class HabitsOutsideTest {
         val protein = habit("Protein", auto = AutoTick.PROTEIN)
         edit { saveHabit(protein) }
         tapFirstRow()
-        assertTrue(ticksSent().isEmpty())
+        // It must say "no habit". Without that, Android would repeat what this row held before the list was scrolled.
+        val sent = ticksSent().single()
+        assertTrue("$sent", sent.extras == null || sent.extras!!.isEmpty)
+        send(sent, at("12:00"))
         // Such as a tap on a list from before the habit was changed.
         send(HabitReceiver.tickIntent(protein.habitId, today, true).setAction(HabitReceiver.TICK), at("12:00"))
         assertTrue(checks().isEmpty())

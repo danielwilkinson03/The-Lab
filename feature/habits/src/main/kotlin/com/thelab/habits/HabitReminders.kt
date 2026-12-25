@@ -31,6 +31,9 @@ internal const val REMINDER_ID = 10
 /** How long into the night a reminder still counts for the day before. */
 private val NIGHT = Duration.ofHours(3)
 
+/** When to look again after the saved data couldn't be read. */
+private val RETRY = Duration.ofMinutes(30)
+
 private const val DAY = "day"
 
 /** Reminds the owner of habits that aren't done yet. One alarm waits for the next time, whichever habit it is for. */
@@ -57,6 +60,8 @@ internal object HabitReminders {
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) { // Unreadable data. The app says so, and nothing here is known to be out of date.
+            // The alarm that led here is used up. With "next" left as it was, the retry catches up.
+            if (waitingFor != null) setAlarm(app, maxOf(waitingFor, clock + RETRY), now)
             return@withLock
         }
 
