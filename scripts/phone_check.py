@@ -745,7 +745,17 @@ def main(apk, folder):
         """Points the simulated camera at a made-up barcode that no food has, and expects the page for adding it."""
         tap(wait_for("food can be added", lowest("Add food")))
         tap(wait_for("the scan button is visible", lowest("Scan")))
-        tap(wait_for("Android asks to use the camera", has("While using the app")))
+        wait_for("Android asks to use the camera", has("While using the app"))
+
+        def is_allowed(found):
+            """A tap while the question is still sliding in does nothing, so this taps until it is gone."""
+            button = has("While using the app")(found)
+            if button:
+                tap(button)
+                time.sleep(1)
+            return bool(found) and not button
+
+        wait_for("the camera is allowed", is_allowed)
         # Without an answer from Open Food Facts, the app says so and offers the same page.
         wait_for("the barcode is read", has("9521234543213"))
         save_picture(pictures / "phone-scan.png")
