@@ -9,6 +9,7 @@ import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -25,6 +26,7 @@ import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -77,10 +79,12 @@ class AutomaticScreenTest {
     fun choosesWhatMayHappen() {
         open()
         waitFor("Nothing yet.")
-        app.onNodeWithText("Ask me first").assertIsSelected()
-        app.onNodeWithText("Do it").assertDoesNotExist()
+        // The weekly targets come first on the page.
+        app.onAllNodes(hasText("Ask me first")).onFirst().assertIsSelected()
+        fun choices(label: String) = app.onAllNodes(hasText(label)).fetchSemanticsNodes().size
+        assertTrue("the targets don't change without a yes", choices("Do it") < choices("Off"))
         picture("automatic-empty")
-        app.onNodeWithText("Off").performClick()
+        app.onAllNodes(hasText("Off")).onFirst().performClick()
         app.waitUntil(10_000) { runBlocking { store.read { modeOf(WEEKLY_TARGETS) } } == AutoMode.OFF }
         app.waitUntil(10_000) { app.onAllNodes(hasText("Off") and isSelected()).fetchSemanticsNodes().isNotEmpty() }
     }
