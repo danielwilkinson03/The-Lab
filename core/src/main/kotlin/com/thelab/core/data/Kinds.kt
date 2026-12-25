@@ -28,6 +28,9 @@ val WEIGH_IN = EntryKind("weigh_in", WeighIn.serializer(), WeighIn::check)
 val WEIGHT_TREND_DAY = DayKind("weight_trend_day", WeightTrendDay.serializer(), WeightTrendDay::check)
 val GOAL = VersionedKind("goal", Goal.serializer(), Goal::check)
 val TARGETS = VersionedKind("targets", Targets.serializer(), Targets::check)
+
+/** What a day has more or less than its targets, to save for a big day. Kept apart, so that no target is edited. */
+val TARGET_SHIFT = DayKind("target_shift", TargetShift.serializer(), TargetShift::check)
 val PREFERENCES = SingleKind("preferences", Preferences.serializer())
 val PROPOSAL = EntryKind("proposal", Proposal.serializer(), Proposal::check)
 val CUSTOM_FOOD = EntryKind("custom_food", CustomFood.serializer(), CustomFood::check)
@@ -172,6 +175,23 @@ data class Targets(
     internal fun check() {
         checkDay(effectiveFrom)
         listOfNotNull(everyDay, trainingDay, restDay).forEach(Nutrients::check)
+    }
+}
+
+/** Read it with `dayTargets`, which adds it to the day's targets. Plan it with [withBigDay]. */
+@Serializable
+data class TargetShift(
+    val day: Day,
+    /** Negative on a day that saves. The macros aren't saved: they follow from the calories. */
+    @SerialName("energy_cal") val energyCal: Long,
+) {
+    internal fun check() {
+        checkDay(day)
+        require(energyCal != 0L && energyCal in -MOST_SHIFTED_CAL..MOST_SHIFTED_CAL) { "the shift is out of range" }
+    }
+
+    companion object {
+        const val MOST_SHIFTED_CAL = 10_000_000L
     }
 }
 

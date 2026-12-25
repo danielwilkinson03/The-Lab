@@ -154,6 +154,17 @@ function showTargets(version: Versioned) {
   return { effective_from: targets.effective_from, version: version.rev, ...showAmounts(targets) };
 }
 
+type Shift = { day: string; cal: number };
+const shiftsQuery = (db: D1Database, from: string, to: string) =>
+  db
+    .prepare(`SELECT day, data ->> 'energy_cal' AS cal FROM records WHERE kind = 'target_shift' AND day BETWEEN ?1 AND ?2 ORDER BY day, rev`)
+    .bind(from, to);
+const SHIFTS_EXPLAINED =
+  '"big_day_shifts" is what the owner planned to eat more or less than the targets on single days, to make room for a big day in that week. Add it to the target of that day. More on such a day is the plan, not a slip.';
+/** Left out when every day has its usual targets. */
+const showShifts = (shifts: Shift[]) =>
+  shifts.length ? { big_day_shifts: shifts.map(({ day, cal }) => ({ date: day, energy_kcal_added: kcal(cal) })) } : {};
+
 // ---- Weight ----
 
 const weightQueries = (db: D1Database, from: string, to: string) => [
@@ -213,16 +224,17 @@ async function getOverview(env: Env, _input: object, retries = 2): Promise<objec
        WHERE kind = 'weigh_in' ORDER BY day DESC, sort_at DESC, id DESC LIMIT 1`,
     ),
     habitsQuery(env.DB),
+    shiftsQuery(env.DB, today, '9999-99-99'),
     ...overviewQueries(env.DB, lastDay),
   ]);
   // A sync that finished in between moved the days along: read again, so dates and numbers belong together.
   if (retries > 0 && (todayFor(state) !== today || lastDayFor(state) !== lastDay)) {
     return getOverview(env, _input, retries - 1);
   }
-  const [sums, marks, , trend, burned, goals, targets, preferenceRows, lastWeighIn, habitRows, ...lifting] = rows as [
+  const [sums, marks, , trend, burned, goals, targets, preferenceRows, lastWeighIn, habitRows, shifts, ...lifting] = rows as [
     DaySums[], { day: string; status: string }[], unknown, { day: string; g: number }[],
     { day: string; cal: number }[], Versioned[], Versioned[], { data: string }[], { at: string; g: number }[],
-    { day: string; data: string }[], ...any[][],
+    { day: string; data: string }[], Shift[], ...any[][],
   ];
   const preferences = preferencesFrom(preferenceRows);
   const unit = preferences.weight_unit;
@@ -242,6 +254,7 @@ async function getOverview(env: Env, _input: object, retries = 2): Promise<objec
         }
       : null;
     answer.targets = targetVersion ? showTargets(targetVersion) : null;
+    Object.assign(answer, showShifts(shifts));
   }
   if (isOn(state, 'nutrition')) {
     const days = foodDays(from, lastDay, state, sums, marks);
@@ -301,10 +314,11 @@ async function getNutrition(env: Env, { from, to, by }: { from: string; to: stri
     ...foodQueries(env.DB, from, to),
     versionsQuery(env.DB, 'targets'),
     preferencesQuery(env.DB),
+    shiftsQuery(env.DB, from, to),
   ]);
   requireOn(state, 'nutrition');
-  const [sums, marks, targets, preferences] = rows as [
-    DaySums[], { day: string; status: string }[], Versioned[], { data: string }[],
+  const [sums, marks, targets, preferences, shifts] = rows as [
+    DaySums[], { day: string; status: string }[], Versioned[], { data: string }[], Shift[],
   ];
   const today = todayFor(state);
   const lastDay = lastDayFor(state);
@@ -330,6 +344,7 @@ async function getNutrition(env: Env, { from, to, by }: { from: string; to: stri
       (version) => version.day > from && version.day <= to && inForce(targets, version.day) === version,
     );
     answer.targets_in_force = [...(atStart ? [atStart] : []), ...during].map(showTargets);
+    Object.assign(answer, showShifts(shifts));
   }
   return answer;
 }
@@ -764,7 +779,8 @@ function buildServer(env: Env) {
     'get_overview',
     'Overview',
     'Goal, current targets, recent food averages, weight trend, estimated calories burned and preferences. Start here. ' +
-      '"on_hold_since" under "lifting" means the owner has everything on hold from that day: habits and the program wait, and the app shows calories that hold their weight instead of "targets". Nothing missed in that time is a setback.',
+      '"on_hold_since" under "lifting" means the owner has everything on hold from that day: habits and the program wait, and the app shows calories that hold their weight instead of "targets". Nothing missed in that time is a setback. ' +
+      SHIFTS_EXPLAINED,
     {},
     (env, input) => getOverview(env, input),
   );
@@ -772,7 +788,8 @@ function buildServer(env: Env) {
     'get_nutrition',
     'Calories and macros',
     'Calories, protein, carbs, fat and fiber for a date range, by day (up to 92 days) or by week (up to 371 days). ' +
-      'Days that were not logged are marked missing, never zero. Averages leave out missing days, partial days and the last day synced, which is still in progress.',
+      'Days that were not logged are marked missing, never zero. Averages leave out missing days, partial days and the last day synced, which is still in progress. ' +
+      SHIFTS_EXPLAINED,
     { ...range, by: z.enum(['day', 'week']).default('day') },
     getNutrition,
   );

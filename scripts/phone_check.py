@@ -713,6 +713,23 @@ def main(apk, folder):
         scroll_down_to("the restore finishes", has("nothing to restore"))
         print("OK: a backup can be saved and restored")
 
+    def big_day_steps():
+        """Saves calories for a big day, so that the next version is tested with that. The bulk was started before."""
+        tap(wait_for("the Food tab is visible", lowest("Food")))
+        # The first tap goes to the tab, which may still show another of its pages. The second goes to its first page,
+        # which can still be scrolled down.
+        tap(wait_for("the Food tab is visible", lowest("Food")))
+        wait_for("the Food tab opens", lowest("Add food"))
+        scroll_to("top")
+        tap(scroll_down_to("the targets card is visible", lowest("Bulk")))
+        wait_for("the targets open", highest_is("Targets"))
+        tap(scroll_down_to("a big day can be planned", lowest("Plan a big day")))
+        wait_for("the page for a big day opens", highest_is("Save for a big day"))
+        tap(wait_for("the big day can be saved", described("Save")))
+        scroll_down_to("the big day is planned", lowest("Change it"))
+        save_picture(pictures / "phone-big-day.png")
+        print("OK: calories can be saved for a big day")
+
     def automatic_steps():
         """Makes a choice on the page for everything automatic."""
         scroll_to("top")
@@ -1025,6 +1042,7 @@ def main(apk, folder):
     wait_for("the app's icon goes back to the same page", lowest("Quick add"))
     print("OK: the widget and the icon open the same copy of the app")
     shortcut_steps()
+    big_day_steps()
     habit_outside_steps()
     # Last, because it changes every tab. It stays on: ending it on its first day leaves nothing to compare.
     life_pause_steps()

@@ -13,18 +13,23 @@ import com.thelab.core.data.NUTRITION_DAY
 import com.thelab.core.data.NutritionDay
 import com.thelab.core.data.PLANNED_FOOD
 import com.thelab.core.data.Record
+import com.thelab.core.data.automaticChanges
+import com.thelab.core.data.doWhenAsked
+import com.thelab.core.data.undoAutomatic
 import com.thelab.food.library.Food
 import com.thelab.food.library.FoodLibrary
 import com.thelab.food.library.FoodOrigin
+import com.thelab.food.usual.USUAL_MEALS
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.OffsetDateTime
 
-/** What the last change to the log was, and how to take it back. */
-class LastChange(val text: String, val revert: Editor.() -> Unit)
+/** What the last change to the log was, and how to take it back. [automatic] is its id in the list of automatic changes, if it is there. */
+class LastChange(val text: String, val automatic: String? = null, val revert: Editor.() -> Unit)
 
 /**
  * Every change to the food log and the meal plan goes through here, so that each one can be undone from whichever screen comes
@@ -98,6 +103,30 @@ class FoodLog(private val store: LabStore, private val lookUp: suspend (String) 
         Unit to LastChange("Took back ${records.map { it.data }.summary()}") {
             records.forEach { if (get(kind, it.id) == null) undoDelete(kind, it) }
         }
+    }
+
+    /**
+     * Logs a usual meal after a tap on its notification, and lists it with the automatic changes. Returns the id of that
+     * change, or `null` when any of it was eaten around then already, such as after a second tap.
+     */
+    suspend fun logUsual(foods: List<FoodEntry>, time: LogTime, why: String, now: OffsetDateTime): String? {
+        val entries = foods.map { it.copy(day = time.day, at = time.at) }
+        val text = "Logged ${entries.summary()}"
+        val id = store.edit {
+            val eaten = between(FOOD_ENTRY, time.day, time.day).map { it.data }
+            val isLogged = Meal(entries).isStillOpen(time.at.toLocalTime(), eaten, emptyList()) &&
+                doWhenAsked(USUAL_MEALS, text, why, now) { entries.forEach { add(FOOD_ENTRY, it) } }
+            if (isLogged) automaticChanges(now.toLocalDate(), 1, USUAL_MEALS).first().id else null
+        } ?: return null
+        lastChange = LastChange(text, id) { undoAutomatic(id, OffsetDateTime.now()) }
+        return id
+    }
+
+    /** Takes back what [logUsual] logged. Returns false when it was changed or taken back since. */
+    suspend fun undoUsual(change: String, now: OffsetDateTime): Boolean {
+        val undone = store.edit { undoAutomatic(change, now) }
+        lastChange?.let { if (it.automatic == change) forget(it) }
+        return undone
     }
 
     /** A `null` [status] is an ordinary day. */

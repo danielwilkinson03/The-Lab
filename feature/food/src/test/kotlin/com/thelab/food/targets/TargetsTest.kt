@@ -1,5 +1,6 @@
 package com.thelab.food.targets
 
+import android.app.AlarmManager
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
@@ -9,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasText
@@ -36,7 +38,9 @@ import com.thelab.core.data.PREFERENCES
 import com.thelab.core.data.Preferences
 import com.thelab.core.data.Program
 import com.thelab.core.data.TARGETS
+import com.thelab.core.data.TARGET_SHIFT
 import com.thelab.core.data.TargetCheck
+import com.thelab.core.data.TargetShift
 import com.thelab.core.data.WEEKLY_TARGETS
 import com.thelab.core.data.automaticChanges
 import com.thelab.core.data.setMode
@@ -52,6 +56,7 @@ import com.thelab.core.data.nutrientsFor
 import com.thelab.core.data.saveProgram
 import com.thelab.core.data.season
 import com.thelab.core.data.startPhase
+import com.thelab.core.data.weekStart
 import com.thelab.core.ui.LabTheme
 import com.thelab.core.ui.inFull
 import com.thelab.testing.PIXEL_9_PRO
@@ -64,9 +69,15 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.time.DayOfWeek
+import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlin.math.sin
 
 /** Uses the real screens on made-up food and weights. */
@@ -83,11 +94,12 @@ class TargetsTest {
     private val bulkTargets = Targets(bulkDay, nutrientsFor(2_750_000, 160, 80), null, null)
 
     /** Five weeks of a bulk: about 2,850 kcal a day and a slow gain, with ups and downs on the scale. */
-    private fun fillWeeks(skipFood: (Int) -> Boolean = { false }) = runBlocking {
+    private fun fillWeeks(mode: AutoMode = AutoMode.ASK, targets: Targets = bulkTargets, skipFood: (Int) -> Boolean = { false }) = runBlocking {
         store.edit {
+            setMode(WEEKLY_TARGETS, mode)
             set(PREFERENCES, Preferences(WeightUnit.LB, WeekStart.MONDAY))
             addVersion(GOAL, bulk)
-            addVersion(TARGETS, bulkTargets)
+            addVersion(TARGETS, targets)
             for (n in 35 downTo 1) {
                 val day = today.minusDays(n.toLong())
                 val at = day.atTime(7, 0).atZone(ZoneId.systemDefault()).toOffsetDateTime()
@@ -119,6 +131,7 @@ class TargetsTest {
                     when (val screen = screens.last()) {
                         is EditTargets -> EditTargetsScreen(screen, navigator)
                         EditDayTargets -> EditDayTargetsScreen(navigator)
+                        is PlanBigDay -> BigDayScreen(screen, navigator)
                         ChoosePhase -> ChoosePhaseScreen(navigator)
                         SeasonHome -> SeasonScreen(navigator)
                         is PlanBlock -> ChoosePhaseScreen(navigator, screen)
@@ -192,6 +205,77 @@ class TargetsTest {
         assertTrue(change.canUndo && !change.data.byItself)
         compose.onNodeWithText("Calories burned").performScrollTo()
         picture("targets-burned-light")
+    }
+
+    /** What the app does at the start, after each save and when a week begins. */
+    private fun look() = runBlocking { WeeklyTargets.update(RuntimeEnvironment.getApplication()) }
+
+    private fun changes() = runBlocking { store.read { automaticChanges(today, 5, WEEKLY_TARGETS) } }
+
+    @Test
+    fun theWeeklyUpdateAppliesByItselfAndCanBeUndone() {
+        fillWeeks(AutoMode.DO_IT)
+        look()
+        look()
+        val (old, new) = targets()
+        assertEquals("looking twice changes it once", 2, targets().size)
+        assertEquals(bulkTargets to today, old to new.effectiveFrom)
+        val change = changes().single()
+        assertTrue(change.data.byItself)
+        show()
+        waitFor("Updated by itself today.")
+        waitFor(change.data.title)
+        waitFor(change.data.why)
+        picture("targets-updated-by-itself")
+        assertTrue(change.data.why in askAbout(runBlocking { store.read { targetsPage(today) } }, today)!!)
+        compose.onNodeWithText("Undo").performScrollTo().performClick()
+        waitFor("Your targets were set this week.")
+        assertEquals(bulkTargets.copy(effectiveFrom = today), targets().last())
+        look()
+        assertEquals("what was undone stays undone", 3, targets().size)
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun updatedByItselfInDark() {
+        fillWeeks(AutoMode.DO_IT)
+        look()
+        show()
+        waitFor("Updated by itself today.")
+        picture("targets-updated-by-itself-dark")
+    }
+
+    @Test
+    fun aBigChangeWaitsForAYes() {
+        val high = Targets(bulkDay, nutrientsFor(3_800_000, 160, 80), null, null)
+        fillWeeks(AutoMode.DO_IT, high)
+        look()
+        assertEquals(listOf(high), targets())
+        show()
+        waitFor("This is a big change, so it waits for your OK.")
+        picture("targets-update-big")
+        compose.onNodeWithText("Use from today").performScrollTo().performClick()
+        waitFor("Your targets were set this week.")
+        assertTrue(!changes().single().data.byItself)
+    }
+
+    @Test
+    fun askAndOffAreNeverAppliedByThemselves() {
+        for (mode in listOf(AutoMode.ASK, AutoMode.OFF)) {
+            if (mode == AutoMode.ASK) fillWeeks(mode) else runBlocking { store.edit { setMode(WEEKLY_TARGETS, mode) } }
+            look()
+            assertEquals(listOf(bulkTargets), targets())
+        }
+    }
+
+    @Test
+    fun looksAgainWhenTheNextWeekBegins() {
+        fillWeeks(AutoMode.DO_IT)
+        look()
+        val alarm = shadowOf(RuntimeEnvironment.getApplication().getSystemService(AlarmManager::class.java)).nextScheduledAlarm!!
+        val next = Instant.ofEpochMilli(alarm.triggerAtMs).atZone(ZoneId.systemDefault())
+        assertEquals(DayOfWeek.MONDAY to LocalTime.MIDNIGHT, next.dayOfWeek to next.toLocalTime())
+        assertTrue(next.toLocalDate() > today && next.toLocalDate() <= today.plusDays(7))
     }
 
     @Test
@@ -433,7 +517,7 @@ class TargetsTest {
 
     @Test
     fun weeksWithTooLittleDataAreFlagged() {
-        fillWeeks(skipFood = { it in 2..4 })
+        fillWeeks { it in 2..4 }
         show()
         waitFor("There's too little logged to judge your targets")
         waitFor("food on 4 of 7 days, 7 weigh-ins")
@@ -598,5 +682,91 @@ class TargetsTest {
         show(EditDayTargets)
         waitFor("Training days a week")
         picture("targets-days-large-text")
+    }
+
+    private val nextMonday = today.plusWeeks(1).weekStart(WeekStart.MONDAY)
+
+    private fun shifts() = runBlocking { store.read { all(TARGET_SHIFT) } }.map { it.data }
+
+    private fun LocalDate.chip() = format(DateTimeFormatter.ofPattern("EEE d", Locale.US))
+
+    @Test
+    fun aBigDayCanBePlannedChangedAndDropped() {
+        fillWeeks()
+        show()
+        waitFor("Plan a big day")
+        compose.onNodeWithText("Plan a big day").performScrollTo().performClick()
+        tap("Next week")
+        waitFor("Weekly total 19,250 kcal")
+        compose.onNodeWithText("3,500 kcal").assertExists()
+        compose.onAllNodesWithText("2,600 kcal").assertCountEquals(5)
+        picture("big-day-first")
+        type("900")
+        waitFor("3,650 kcal")
+        key("Save")
+        waitFor("Change it")
+        val saturday = nextMonday.plusDays(5)
+        assertEquals((0L..4L).map { TargetShift(nextMonday.plusDays(it), -180_000) } + TargetShift(saturday, 900_000), shifts())
+        waitFor("${saturday.chip()}: 3,650 kcal")
+        compose.onNodeWithText("Change it").performScrollTo()
+        picture("big-day-planned")
+        assertTrue("3,650 kcal. Big day: 900 kcal more than usual" in askAbout(runBlocking { store.read { targetsPage(today) } }, today)!!)
+
+        tap("Change it")
+        waitFor("Go back to your usual targets")
+        compose.onNodeWithText("Go back to your usual targets").performScrollTo()
+        picture("big-day-change")
+        compose.onNodeWithText("Go back to your usual targets").performClick()
+        waitFor("Plan a big day")
+        assertEquals(emptyList<TargetShift>(), shifts())
+        assertEquals("the targets themselves never changed", listOf(bulkTargets), targets())
+    }
+
+    @Test
+    fun aBigDaySaysWhatDoesNotFit() {
+        fillWeeks()
+        show(PlanBigDay(nextMonday.plusDays(1).toString()))
+        waitFor("Weekly total 19,250 kcal")
+        // Only Monday comes before Tuesday.
+        type("2000")
+        waitFor("${nextMonday.chip()} would go down to 750 kcal. The app doesn't go below 1,200 kcal.")
+        picture("big-day-refused")
+        key("Save")
+        assertEquals(emptyList<TargetShift>(), shifts())
+        key("Delete")
+        waitFor("Your week")
+        // The first is the chip for the day itself, and the last the line in the week.
+        compose.onAllNodesWithText(nextMonday.chip())[1].performScrollTo().performClick()
+        waitFor("Pick at least one day to eat less on.")
+    }
+
+    @Test
+    fun theBigDayPageCanBeHidden() {
+        fillWeeks()
+        runBlocking { store.edit { set(TARGET_SHIFT, TargetShift(today, 700_000)) } }
+        show(visibility = FeatureVisibility(setOf(BIG_DAY_PART.id)))
+        waitFor("Big day: 700 kcal more than usual")
+        waitFor("3,450 kcal")
+        compose.onNodeWithText("Save for a big day").assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun aBigDayInDark() {
+        fillWeeks()
+        show(PlanBigDay(nextMonday.plusDays(5).toString()))
+        waitFor("Weekly total")
+        picture("big-day-dark")
+        compose.onNodeWithText("Weekly total", substring = true).performScrollTo()
+        picture("big-day-dark-week")
+    }
+
+    @Test
+    fun aBigDayInLargeText() {
+        RuntimeEnvironment.setFontScale(1.5f)
+        fillWeeks()
+        show(PlanBigDay(nextMonday.plusDays(5).toString()))
+        waitFor("Weekly total")
+        picture("big-day-large-text")
     }
 }

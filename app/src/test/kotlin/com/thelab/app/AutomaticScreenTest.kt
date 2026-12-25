@@ -26,7 +26,6 @@ import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -80,9 +79,7 @@ class AutomaticScreenTest {
         open()
         waitFor("Nothing yet.")
         // The weekly targets come first on the page.
-        app.onAllNodes(hasText("Ask me first")).onFirst().assertIsSelected()
-        fun choices(label: String) = app.onAllNodes(hasText(label)).fetchSemanticsNodes().size
-        assertTrue("the targets don't change without a yes", choices("Do it") < choices("Off"))
+        app.onAllNodes(hasText("Do it")).onFirst().assertIsSelected()
         picture("automatic-empty")
         app.onAllNodes(hasText("Off")).onFirst().performClick()
         app.waitUntil(10_000) { runBlocking { store.read { modeOf(WEEKLY_TARGETS) } } == AutoMode.OFF }

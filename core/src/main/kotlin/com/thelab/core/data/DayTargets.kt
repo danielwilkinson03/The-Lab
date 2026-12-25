@@ -13,13 +13,29 @@ enum class DayType {
     ON_HOLD,
 }
 
-/** The targets that apply on one day. [type] is `null` when they are the same for every kind of day. */
-data class DayTargets(val nutrients: Nutrients, val type: DayType?)
+/**
+ * The targets that apply on one day.
+ *
+ * @property type `null` when they are the same for every kind of day.
+ * @property shiftCal how much more or less than usual [nutrients] has, to save for a big day. See [ShiftedWeek].
+ */
+data class DayTargets(val nutrients: Nutrients, val type: DayType?, val shiftCal: Long = 0)
 
 /** Looks up the targets of any day it was made for. See [Reader.dayTargets]. */
-class DayTargetsLookup internal constructor(private val versions: List<Targets>, private val trainingDays: Set<LocalDate>, private val pauses: List<LifePause>) {
+class DayTargetsLookup internal constructor(
+    private val versions: List<Targets>, private val trainingDays: Set<LocalDate>, private val shifts: Map<LocalDate, Long>,
+    private val pauses: List<LifePause>,
+) {
     /** `null` before the first targets. */
     fun on(day: LocalDate): DayTargets? {
+        val usual = usualOn(day) ?: return null
+        val old = usual.nutrients.energyCal ?: return usual
+        val new = old.shifted(shiftOn(day))
+        return if (new == old) usual else usual.copy(nutrients = usual.nutrients.withEnergy(new), shiftCal = new - old)
+    }
+
+    /** The same without what is saved for a big day. */
+    internal fun usualOn(day: LocalDate): DayTargets? {
         val targets = versionOn(day) ?: return null
         maintenanceOn(day)?.let { return DayTargets(it, DayType.ON_HOLD) }
         if (!targets.differByDay) return DayTargets(targets.everyDay, null)
@@ -33,6 +49,8 @@ class DayTargetsLookup internal constructor(private val versions: List<Targets>,
         return versionOn(day)?.takeIf { it.everyDay.energyCal != null }?.movedTo(energy, day)?.everyDay
     }
 
+    internal fun shiftOn(day: LocalDate): Long = shifts[day] ?: 0
+
     internal fun versionOn(day: LocalDate): Targets? = versions.lastOrNull { it.effectiveFrom <= day }
 }
 
@@ -43,7 +61,12 @@ val Targets.differByDay: Boolean get() = trainingDay != null || restDay != null
 fun Reader.dayTargets(from: LocalDate, to: LocalDate): DayTargetsLookup {
     val versions = all(TARGETS).map { it.data }
     // Most people eat the same every day, and then nobody needs to know when they trained.
-    return DayTargetsLookup(versions, if (versions.any { it.differByDay }) trainingDays(from, to) else emptySet(), lifePauses())
+    return DayTargetsLookup(
+        versions,
+        if (versions.any { it.differByDay }) trainingDays(from, to) else emptySet(),
+        between(TARGET_SHIFT, from, to).associate { it.data.day to it.data.energyCal },
+        lifePauses(),
+    )
 }
 
 fun Reader.dayTargets(day: LocalDate): DayTargets? = dayTargets(day, day).on(day)

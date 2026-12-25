@@ -25,8 +25,10 @@ import com.thelab.core.data.Goal
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.LoggedWeek
 import com.thelab.core.data.Nutrients
+import com.thelab.core.data.PastChange
 import com.thelab.core.data.Preferences
 import com.thelab.core.data.Reader
+import com.thelab.core.data.ShiftedWeek
 import com.thelab.core.data.TARGETS
 import com.thelab.core.data.TargetCheck
 import com.thelab.core.data.Targets
@@ -41,6 +43,8 @@ import com.thelab.core.data.differByDay
 import com.thelab.core.data.doWhenAsked
 import com.thelab.core.data.preferences
 import com.thelab.core.data.trendWeight
+import com.thelab.core.data.undoAutomatic
+import com.thelab.core.data.updatedByItself
 import com.thelab.core.isShown
 import com.thelab.core.ui.AskClaudeButton
 import com.thelab.core.ui.LabButton
@@ -67,7 +71,11 @@ internal data class TargetsPage(
     /** The last day that [weightG] rests on, which can be long ago. */
     val weightDay: LocalDate?,
     val check: TargetCheck,
+    /** This week's update, when the app applied it by itself. */
+    val updated: PastChange?,
     val burned: BurnedCheck,
+    /** This week and the next, with any big day in them. */
+    val weeks: List<ShiftedWeek>,
 )
 
 internal fun Reader.targetsPage(today: LocalDate): TargetsPage {
@@ -82,7 +90,9 @@ internal fun Reader.targetsPage(today: LocalDate): TargetsPage {
         weightG = trendWeight(today),
         weightDay = latest(WEIGHT_TREND_DAY, today)?.data?.day ?: latest(WEIGH_IN, today)?.data?.day,
         check = checkTargets(today, preferences.weekStartsOn),
+        updated = updatedByItself(today, preferences.weekStartsOn),
         burned = burned(today),
+        weeks = bigDayWeeks(today),
     )
 }
 
@@ -98,10 +108,10 @@ fun TargetsCard(navigator: Navigator) {
         if (page.now == null) {
             LabHint("Choose a bulk, a cut or neither, and get daily calories and macros.")
         } else {
-            page.now.type?.let { LabHint(it.explained(isToday = true)) }
+            page.now.notes(isToday = true).forEach { LabHint(it) }
             TargetNumbers(page.now.nutrients)
         }
-        if (page.check is TargetCheck.Update) Text("This week's update is ready.", style = MaterialTheme.typography.titleMedium)
+        if ((page.check as? TargetCheck.Update)?.waits != null) Text("This week's update is ready.", style = MaterialTheme.typography.titleMedium)
     }
 }
 
@@ -132,6 +142,7 @@ internal fun TargetsScreen(navigator: Navigator) {
         }
         CheckCard(page, today, save)
         if (page.targets != null) TodaysTargetsCard(page.targets, page.now, today, save, navigator)
+        if (page.now?.nutrients?.energyCal != null && isShown(BIG_DAY_PART)) BigDayCard(page.weeks, today, navigator)
         BurnedCard(page.burned, page.preferences, today)
         // The planner shows these too, with more about each.
         if (page.goal == null || !isShown(SEASON_PART)) for ((goal, targets) in page.planned) {
@@ -170,6 +181,7 @@ private fun CheckCard(page: TargetsPage, today: LocalDate, save: Save) {
             if (new.macros().isNotEmpty()) Text(new.macros(), style = MaterialTheme.typography.bodyLarge)
             if (check.new.differByDay) check.new.extras().forEach { LabHint(it) }
             LabHint(check.reason())
+            check.waits?.text()?.let { LabHint(it) }
             LabSecondaryButton(
                 "Use from today",
                 onClick = {
@@ -192,14 +204,24 @@ private fun CheckCard(page: TargetsPage, today: LocalDate, save: Save) {
         is TargetCheck.TooLittleData -> LabCard(title = "This week's update") {
             LabHint(TOO_LITTLE_DATA)
         }
-        is TargetCheck.Later -> LabCard(title = "Next update") { LabHint("Your targets were set this week. The next look is on ${check.next.text(today)}.") }
+        is TargetCheck.Later -> if (page.updated == null) {
+            LabCard(title = "Next update") { LabHint("Your targets were set this week. The next look is on ${check.next.text(today)}.") }
+        } else {
+            LabCard(title = "This week's update") {
+                val change = page.updated
+                Text(change.data.title, style = MaterialTheme.typography.titleMedium)
+                LabHint(change.data.why)
+                LabHint("Updated by itself ${if (change.data.day == today) "today" else "on ${change.data.day.text(today)}"}. The next look is on ${check.next.text(today)}.")
+                LabSecondaryButton("Undo", onClick = { save { undoAutomatic(change.id, OffsetDateTime.now()) } }, enabled = !save.busy, modifier = Modifier.padding(top = 8.dp))
+            }
+        }
     }
 }
 
 @Composable
 private fun TodaysTargetsCard(targets: Targets, now: DayTargets?, today: LocalDate, save: Save, navigator: Navigator) {
     LabCard(title = "Daily targets") {
-        now?.type?.let { LabHint(it.explained(isToday = true)) }
+        now?.notes(isToday = true)?.forEach { LabHint(it) }
         TargetNumbers(now?.nutrients ?: targets.everyDay)
         if (now?.type == DayType.ON_HOLD) LabHint("Once you're back: ${targets.everyDay.text()}")
         targets.extras().forEach { LabHint(it) }

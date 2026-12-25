@@ -25,7 +25,7 @@ data class WeekReview(
 /** @property average leaves out today, like every average in the app. */
 data class WeekFood(
     val average: FoodAverage,
-    /** What to compare [average] with. With separate targets for training and rest days, the average of the same days. */
+    /** What to compare [average] with. When they differ by day, for training or for a big day, the average of the same days. */
     val targets: Nutrients?,
     /** True when [targets] is an average like that. */
     val targetsDiffer: Boolean,
