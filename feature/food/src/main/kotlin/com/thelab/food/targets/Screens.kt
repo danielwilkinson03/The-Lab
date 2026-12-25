@@ -16,6 +16,9 @@ val SEASON_PART = FeaturePart("food.season", "Bulk and cut planner", "Every plan
 /** Hides only the page for typing them. Separate targets that are already set stay in use. */
 val DAY_TARGETS_PART = FeaturePart("food.day-targets", "Training and rest day targets", "Set different calories and macros for days you lift")
 
+/** Hides only the page for planning one. A big day that is already planned stays. */
+val BIG_DAY_PART = FeaturePart("food.big-day", "Save for a big day", "Eat a little less on some days to make room for a dinner out")
+
 @Serializable
 data object TargetsHome : NavKey
 
@@ -36,6 +39,10 @@ data class EditTargets(val phase: NewPhase? = null) : NavKey
 /** Types separate targets for training and rest days. */
 @Serializable
 data object EditDayTargets : NavKey
+
+/** Saves calories for a big day. [day] is the one to start with, such as 2031-04-05, or `null` for the next Saturday. */
+@Serializable
+data class PlanBigDay(val day: String? = null) : NavKey
 
 /**
  * A phase that isn't saved yet. [from] is a day such as 2031-04-05, or `null` for today.
@@ -63,5 +70,6 @@ fun EntryProviderScope<NavKey>.targetScreens(navigator: Navigator) {
     entry<SeasonHome> { SeasonScreen(navigator) }
     entry<PlanBlock> { ChoosePhaseScreen(navigator, it) }
     entry<EditTargets> { EditTargetsScreen(it, navigator) }
+    entry<PlanBigDay> { BigDayScreen(it, navigator) }
     entry<EditDayTargets> { EditDayTargetsScreen(navigator) }
 }

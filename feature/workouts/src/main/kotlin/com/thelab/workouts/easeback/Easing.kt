@@ -12,6 +12,7 @@ import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.WorkoutSet
 import com.thelab.core.data.easeBacks
 import com.thelab.core.data.lighterWeeks
+import com.thelab.core.data.withoutEasier
 import com.thelab.core.data.withoutLighter
 import com.thelab.core.data.workoutsWith
 import com.thelab.workouts.gym.Loads
@@ -56,10 +57,10 @@ internal fun Reader.wayBack(exercise: WorkoutExercise, workout: Workout, past: L
 /** How many past workouts to look through. More than a way back takes, so that the time before the break is in it. */
 private const val LOOK_BACK = 30
 
-/** The same for a [workout] of which nothing was read yet. Lighter weeks are left out. */
+/** The same for a [workout] of which nothing was read yet. Easier days and lighter weeks are left out. */
 internal fun Reader.wayBack(exercise: WorkoutExercise, workout: Workout): WayBack = wayBack(
     exercise, workout,
-    workoutsWith(exercise.exerciseId, LOOK_BACK).map { it.data }.filter { it.at.toInstant() < workout.at.toInstant() }.withoutLighter(lighterWeeks()),
+    workoutsWith(exercise.exerciseId, LOOK_BACK).map { it.data }.filter { it.at.toInstant() < workout.at.toInstant() }.withoutEasier().withoutLighter(lighterWeeks()),
 )
 
 /** Goes through the workouts with one exercise, oldest first. */

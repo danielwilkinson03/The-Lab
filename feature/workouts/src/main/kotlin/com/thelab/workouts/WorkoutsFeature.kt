@@ -3,15 +3,22 @@ package com.thelab.workouts
 import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.thelab.core.AppShortcut
 import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
 import com.thelab.core.data.EASE_BACK_IN
 import com.thelab.core.data.LIGHTER_WEEKS
 import com.thelab.core.ui.LabScreen
+import com.thelab.workouts.adjust.ADJUST_SETS
+import com.thelab.workouts.adjust.AdjustSetsCard
+import com.thelab.workouts.adjust.SETS_LEFT
+import com.thelab.workouts.adjust.adjustScreens
+import com.thelab.workouts.adjust.rememberSetNews
 import com.thelab.workouts.advice.ADVICE_PART
 import com.thelab.workouts.advice.adviceScreens
 import com.thelab.workouts.easeback.EaseBackCard
 import com.thelab.workouts.easeback.rememberEaseBackNews
+import com.thelab.workouts.easier.NOT_FEELING_IT_PART
 import com.thelab.workouts.goals.GOALS_PART
 import com.thelab.workouts.goals.goalScreens
 import com.thelab.workouts.gym.GymCard
@@ -26,27 +33,38 @@ import com.thelab.workouts.library.libraryScreens
 import com.thelab.workouts.lighter.LighterWeekCard
 import com.thelab.workouts.lighter.lighterScreens
 import com.thelab.workouts.lighter.rememberLighterNews
+import com.thelab.workouts.missed.MISSED_WORKOUTS
+import com.thelab.workouts.missed.MissedCard
+import com.thelab.workouts.missed.rememberMissedNews
 import com.thelab.workouts.program.ProgramCard
 import com.thelab.workouts.program.programScreens
+import com.thelab.workouts.session.GYM_SWAPS
 import com.thelab.workouts.session.REPS_IN_RESERVE
+import com.thelab.workouts.session.START_LINK
 import com.thelab.workouts.session.SessionCard
+import com.thelab.workouts.session.StartNow
 import com.thelab.workouts.session.TAKEN_PART
 import com.thelab.workouts.session.WorkoutTodayCard
 import com.thelab.workouts.session.sessionScreens
+import com.thelab.workouts.session.workoutNextSteps
 import com.thelab.workouts.setgoals.SET_GOALS_PART
 import com.thelab.workouts.setgoals.setGoalScreens
 import com.thelab.workouts.timebox.SHORT_ON_TIME_PART
 import com.thelab.workouts.timebox.timeboxScreens
 import com.thelab.workouts.timer.REST_TIMER_PART
+import com.thelab.workouts.timer.REST_TIMES
 import com.thelab.workouts.timer.WORKOUT_LINK
+import java.time.ZonedDateTime
 
 object WorkoutsFeature : LabFeature {
     override val id = "workouts"
     override val home = WorkoutsHome
     override val label = "Workouts"
     override val icon = R.drawable.ic_workouts
-    override val parts = listOf(REST_TIMER_PART, REPS_IN_RESERVE, PLATES_PART, TAKEN_PART, ESTIMATED_MAX_PART, GOALS_PART, WEEKLY_SETS_PART, SET_GOALS_PART, ADVICE_PART, SHORT_ON_TIME_PART)
-    override val automations = listOf(LIGHTER_WEEKS, EASE_BACK_IN)
+    override val parts = listOf(REST_TIMER_PART, REPS_IN_RESERVE, PLATES_PART, TAKEN_PART, ESTIMATED_MAX_PART, GOALS_PART, WEEKLY_SETS_PART, SET_GOALS_PART, ADVICE_PART, SHORT_ON_TIME_PART, NOT_FEELING_IT_PART)
+    override val shortcuts = listOf(AppShortcut("workouts.start", "Start workout", R.drawable.ic_workouts, START_LINK))
+
+    override val automations = listOf(MISSED_WORKOUTS, SETS_LEFT, LIGHTER_WEEKS, EASE_BACK_IN, ADJUST_SETS, GYM_SWAPS, REST_TIMES)
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
         entry<WorkoutsHome> { WorkoutsHomeScreen(navigator) }
@@ -56,30 +74,44 @@ object WorkoutsFeature : LabFeature {
         historyScreens(navigator)
         goalScreens(navigator)
         setGoalScreens(navigator)
+        adjustScreens(navigator)
         gymScreens(navigator)
         adviceScreens(navigator)
         lighterScreens(navigator)
         libraryScreens(navigator)
     }
 
-    override fun screenAt(link: String): NavKey? =
-        if (link.startsWith(WORKOUT_LINK)) DoWorkout(link.removePrefix(WORKOUT_LINK)) else null
+    override fun screenAt(link: String): NavKey? = when {
+        // Looks like a workout's link too, so it comes first.
+        link == START_LINK -> StartNow(opened = System.currentTimeMillis())
+        link.startsWith(WORKOUT_LINK) -> DoWorkout(link.removePrefix(WORKOUT_LINK))
+        else -> null
+    }
 
     @Composable
     override fun TodayCard(navigator: Navigator) = WorkoutTodayCard(navigator)
+
+    @Composable
+    override fun nextSteps(navigator: Navigator, now: ZonedDateTime) = workoutNextSteps(navigator, now)
 }
 
 /** One card for each piece, most needed first. A piece fills in its own card, so this rarely changes. */
 @Composable
 internal fun WorkoutsHomeScreen(navigator: Navigator) {
+    val missed = rememberMissedNews()
     val lighter = rememberLighterNews()
     val easeBack = rememberEaseBackNews()
+    val sets = rememberSetNews()
     LabScreen(title = WorkoutsFeature.label) {
+        // The cards below wait for this one, so that it can't push them away from under a tap.
+        if (missed.value == null && !missed.unreadable) return@LabScreen
+        missed.value?.let { MissedCard(it) }
         SessionCard(navigator)
-        // The cards below wait for these two, so that they can't push them away from under a tap.
-        if (lighter.value == null && !lighter.unreadable || easeBack.value == null && !easeBack.unreadable) return@LabScreen
+        // The cards below wait for these, so that they can't push them away from under a tap.
+        if (lighter.value == null && !lighter.unreadable || sets.value == null && !sets.unreadable || easeBack.value == null && !easeBack.unreadable) return@LabScreen
         easeBack.value?.let { EaseBackCard(it) }
         lighter.value?.let { LighterWeekCard(it, navigator) }
+        sets.value?.let { AdjustSetsCard(it, navigator) }
         ProgramCard(navigator)
         HistoryCard(navigator)
         GymCard(navigator)

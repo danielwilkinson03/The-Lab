@@ -63,6 +63,24 @@ class LighterWeeksTest {
     }
 
     @Test
+    fun daysMadeEasierAreNotDrops() {
+        fun day(reps: Long) = listOf("Bench", "Squat", "Row").map { lift(it, 80.0, reps, reps) }.toTypedArray()
+        fun check(easier: Boolean): LiftCheck {
+            edit {
+                all(WORKOUT).forEach { delete(WORKOUT, it.id) }
+                add(WORKOUT, workout(monday.minusDays(13), *day(9)))
+                add(WORKOUT, workout(monday.minusDays(10), *day(10)))
+                add(WORKOUT, workout(monday.minusDays(7), *day(11)))
+                add(WORKOUT, workout(monday.minusDays(4), *day(9)).copy(easier = easier))
+                add(WORKOUT, workout(monday.minusDays(1), *day(8)).copy(easier = easier))
+            }
+            return read { checkLifts(monday) }
+        }
+        assertTrue(check(easier = false).suggestsLighterWeek)
+        assertEquals(0 to 3, check(easier = true).let { it.stuck.size to it.compared })
+    }
+
+    @Test
     fun oneOrTwoStuckLiftsAreNotEnough() {
         val stuck = listOf(lift("Bench", 80.0, 9, 9), lift("Squat", 100.0, 9, 9))
         fun fine(reps: Long) = (1..5).map { lift("Lift $it".replace(' ', '-'), 20.0, reps, reps) }

@@ -185,6 +185,10 @@ data class Gym(
     /** Every weight on the rack, for one dumbbell. */
     @SerialName("dumbbells_g") val dumbbellsG: List<Long>,
     val machines: List<Machine>,
+    /** Kinds of equipment it doesn't have. Bars and dumbbells aren't in here: those are just not listed. */
+    val lacks: List<Equipment> = emptyList(),
+    /** Exercises that can't be done here although their kind of equipment is there, such as one machine that is missing. */
+    @SerialName("missing_exercises") val missingExercises: List<String> = emptyList(),
 ) {
     /** The first one that matches an exercise's [equipment] is its usual bar. */
     @Serializable
@@ -225,6 +229,7 @@ data class Gym(
             it.emptyG?.let(::checkLoad)
         }
         require(machines.distinctBy { it.exerciseId }.size == machines.size) { "an exercise has two machines" }
+        missingExercises.forEach(::checkId)
     }
 
     private fun checkLoad(grams: Long) = require(grams in 0..1_000_000) { "weight is out of range" }
@@ -306,9 +311,12 @@ data class PlannedExercise(
     val note: String? = null,
     /** When to add weight, or `null` for the rule in [ExerciseSettings]. */
     val progression: Progression? = null,
+    /** In a [PlannedWorkout]: the exercise of the program that this is a copy of. */
+    @SerialName("plan_id") val planId: String? = null,
 ) {
     internal fun check() {
         checkId(id)
+        planId?.let(::checkId)
         checkId(exerciseId)
         exercise.check()
         sets.forEach(PlannedSet::check)
@@ -318,8 +326,9 @@ data class PlannedExercise(
 }
 
 /**
- * One workout for one day, such as at a hotel. Doing it makes a normal [Workout], whose exercises remember where they
- * came from as `plan_id`. That is how the app knows that this one was started, so nothing has to change here.
+ * One workout for one day, such as at a hotel, or a workout of the program that was moved. Doing it makes a normal
+ * [Workout] that remembers it as `planned_id`. That is how the app knows that this one was started, so nothing has to
+ * change here.
  */
 @Serializable
 data class PlannedWorkout(
@@ -329,11 +338,20 @@ data class PlannedWorkout(
     @SerialName("program_id") val programId: String?,
     @SerialName("routine_id") val routineId: String?,
     val exercises: List<PlannedExercise>,
+    /**
+     * The day the program had this routine on, which is free now. `null` when nothing makes room, also for a workout
+     * that was missed before it was moved: that day is over.
+     */
+    @SerialName("moved_from") val movedFrom: Day? = null,
+    /** The note of the routine it is a copy of. */
+    val note: String? = null,
 ) {
     internal fun check() {
         checkDay(day)
         checkName(name)
         require((programId == null) == (routineId == null)) { "a routine belongs to a program" }
+        movedFrom?.let(::checkDay)
+        require(movedFrom == null || routineId != null) { "only a routine of a program can move" }
         programId?.let(::checkId)
         routineId?.let(::checkId)
         require(exercises.isNotEmpty()) { "a workout needs an exercise" }
@@ -445,10 +463,14 @@ data class SetGoals(
     val goals: List<SetGoal>,
     /** For a program without fixed days, which doesn't say itself. `null` counts each of its workouts once a week. */
     @SerialName("workouts_a_week") val workoutsAWeek: Int? = null,
+    /** What the app changed about the number of sets, beside the program. The program itself stays as the owner wrote it. */
+    @SerialName("extra_sets") val extraSets: List<ExtraSets> = emptyList(),
 ) {
     internal fun check() {
         checkDay(effectiveFrom)
         goals.forEach(SetGoal::check)
+        extraSets.forEach(ExtraSets::check)
+        require(extraSets.distinctBy { it.planId }.size == extraSets.size) { "an exercise has extra sets twice" }
         require(goals.distinctBy { it.muscles.toSet() }.size == goals.size) { "a muscle has two goals" }
         require(workoutsAWeek == null || workoutsAWeek in 1..14) { "number of workouts is out of range" }
     }
@@ -460,6 +482,28 @@ data class SetGoal(val muscles: List<Muscle>, val sets: Int) {
     internal fun check() {
         require(muscles.isNotEmpty() && muscles.distinct() == muscles) { "a goal needs a muscle, and each only once" }
         require(sets in 1..100) { "number of sets is out of range" }
+    }
+}
+
+/**
+ * Working sets a week that one [PlannedExercise] gets beside what the program says.
+ *
+ * @property sets how many more, or fewer when negative.
+ * @property plannedSets how many working sets the program had for it in one workout. Once that number or the exercise
+ * is changed in the program, this no longer counts: what the owner writes goes first.
+ */
+@Serializable
+data class ExtraSets(
+    @SerialName("plan_id") val planId: String,
+    @SerialName("exercise_id") val exerciseId: String,
+    val sets: Int,
+    @SerialName("planned_sets") val plannedSets: Int,
+) {
+    internal fun check() {
+        checkId(planId)
+        checkId(exerciseId)
+        require(sets != 0 && sets in -100..100) { "number of extra sets is out of range" }
+        require(plannedSets in 1..100) { "number of sets is out of range" }
     }
 }
 
@@ -478,13 +522,17 @@ data class Workout(
     @SerialName("gym_id") val gymId: String?,
     val note: String?,
     val exercises: List<WorkoutExercise>,
+    /** The owner didn't feel up to all of it, so it was made easier. It says nothing about how strong they are: see [withoutEasier]. */
+    val easier: Boolean = false,
+    /** The [PlannedWorkout] it was started from. */
+    @SerialName("planned_id") val plannedId: String? = null,
 ) {
     internal fun check() {
         checkDay(day)
         checkMoment(at)
         endedAt?.let(::checkMoment)
         checkName(name)
-        listOfNotNull(programId, routineId, gymId).forEach(::checkId)
+        listOfNotNull(programId, routineId, gymId, plannedId).forEach(::checkId)
         exercises.forEach(WorkoutExercise::check)
         checkDifferent(exercises.map { it.id } + exercises.flatMap { exercise -> exercise.sets.map { it.id } })
     }

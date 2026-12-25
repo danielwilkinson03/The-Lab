@@ -18,6 +18,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import com.thelab.core.Background
 import com.thelab.core.FeatureVisibility
 import com.thelab.core.data.EXERCISE_SETTINGS
 import com.thelab.core.data.Equipment
@@ -43,6 +44,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -117,6 +119,10 @@ class RestTimerTest {
     private fun alarm() = shadowOf(app.getSystemService(AlarmManager::class.java)).scheduledAlarms.singleOrNull()
 
     private fun soundAlarm(seconds: Long) = send(shadowOf(alarm()!!.operation).savedIntent, seconds)
+
+    /** A timer that goes on after its test would fail the next one, because its app is gone by then. */
+    @After
+    fun stopTimer() = Background.stop(app)
 
     @Test
     fun theProgramThenTheExerciseThenTheAppDecidesHowLong() {

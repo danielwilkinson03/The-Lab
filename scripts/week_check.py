@@ -3,7 +3,7 @@
 
 Usage: week_check.py <app.apk> <folder for pictures>
 phone_check.py looks at each feature on an empty phone. This looks at what only shows with time and a full history:
-restoring a big backup, how fast screens open, midnight, targets that differ by day, a whole workout, the weekly
+restoring a big backup, how fast screens open, midnight, targets that differ by day and update themselves, a whole workout, the weekly
 review, automatic backups, and the app being closed right after a tap. At the end it compares every restored record with the phone's.
 This erases The Lab from that phone first, so it refuses real ones.
 """
@@ -13,6 +13,7 @@ import hashlib
 import json
 import pathlib
 import re
+import sqlite3
 import sys
 import tempfile
 import time
@@ -38,6 +39,10 @@ FOODS = [(8, "Overnight oats with berries", 520, 32, 74, 11), (12, "Chicken, ric
 
 def moment(day, hour, minute=0):
     return f"{day}T{hour:02}:{minute:02}:00Z"
+
+
+def utc(day, hour, minute=0):
+    return datetime.datetime.combine(day, datetime.time(hour, minute), datetime.timezone.utc)
 
 
 def nutrients(kcal, protein, carbs, fat):
@@ -66,11 +71,19 @@ def history():
                  "rest_s": 60, "note": None, "progression": None} for key in EXERCISES], "weekdays": [], "week": None, "note": None}],
             "cycle_weeks": 1, "cycle_start": None, "archived": False}),
         ("active_program", "made-up-active", {"effective_from": str(first), "program_id": "made-up-program"}),
+        ("set_goals", "made-up-goals", {"effective_from": str(first), "goals": [{"muscles": ["chest"], "sets": 3}], "workouts_a_week": None}),
         # Only an approved suggestion from Claude makes one, and there is no relay here.
         ("planned_workout", "made-up-once", {
             "day": str(THURSDAY + datetime.timedelta(days=20)), "name": "Made-up hotel gym", "program_id": None, "routine_id": None,
             "exercises": [{"id": "made-up-once-0", "exercise_id": "std-lat-pulldown", "exercise": exercise("std-lat-pulldown"),
                            "sets": [planned_set()] * 2, "superset": None, "rest_s": 60, "note": None, "progression": None}]}),
+        # A workout that the app moved. Only programs with fixed days have those, and this one isn't followed.
+        ("planned_workout", "made-up-moved", {
+            "day": str(THURSDAY + datetime.timedelta(days=21)), "name": "Made-up moved workout", "program_id": "made-up-other",
+            "routine_id": "made-up-other-routine", "moved_from": str(THURSDAY + datetime.timedelta(days=20)), "note": "Made-up note",
+            "exercises": [{"id": "made-up-moved-0", "plan_id": "made-up-other-0", "exercise_id": "std-lat-pulldown",
+                           "exercise": exercise("std-lat-pulldown"), "sets": [planned_set()] * 2, "superset": None, "rest_s": 60,
+                           "note": None, "progression": None}]}),
     ]
     for habit_id, name, auto in [("made-up-stretch", "Stretch", None), ("made-up-calories", "Hit my calories", "calories"),
                                  ("made-up-weighing", "Weigh in", "weigh_in")]:
@@ -78,6 +91,7 @@ def history():
             "effective_from": str(first), "habit_id": habit_id, "name": name,
             "weekdays": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"], "times_a_week": None,
             "auto": auto, "paused": False}))
+    records.append(("habit_reminder", "made-up-stretch", {"habit_id": "made-up-stretch", "time": "21:00"}, utc(first, 12)))
     for n in range(HISTORY_DAYS):
         day = first + datetime.timedelta(days=n)
         # Slowly up, with the usual jumps from day to day.
@@ -88,12 +102,13 @@ def history():
                 "day": str(day), "at": moment(day, hour, n % 40), "name": name, "brand": None, "source": "custom", "amount": 1.0,
                 "unit": "1 serving", "weight_mg": None, **nutrients(*numbers), "food_id": None}))
         if n % 7 != 6:
-            records.append(("habit_check", f"made-up-stretch-{day}", {"day": str(day), "habit_id": "made-up-stretch"}))
+            # Ticked at ten past seven, which the app only knows from when it was saved.
+            records.append(("habit_check", f"made-up-stretch-{day}", {"day": str(day), "habit_id": "made-up-stretch"}, utc(day, 7, 10)))
         if n % 2 == 0:
             done = []
             for key, (*_, start) in EXERCISES.items():
                 sets = [{"id": f"set-{n}-{key}-{i}", "type": "working", "plan": planned_set(), "done_at": moment(day, 17, 5 * i),
-                         "weight_g": start + n // 28 * 1250, "reps": 8 + n // 7 % 4, "rir_tenths": None, "seconds": None,
+                         "weight_g": start + n // 28 * 1250, "reps": 8 + (n // 2 + 3) % 4, "rir_tenths": None, "seconds": None,
                          "distance_cm": None} for i in range(3)]
                 done.append({"id": f"done-{n}-{key}", "plan_id": f"plan-{key}", "exercise_id": key, "exercise": exercise(key),
                              "superset": None, "rest_s": 60, "note": None, "sets": sets})
@@ -104,15 +119,15 @@ def history():
 
 
 def write_backup(path, records, saved_at):
-    """The format is described in Backup.kt."""
+    """The format is described in Backup.kt. A record can end with the time it was saved, if that isn't [saved_at]."""
     def line(value):
         return json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n"
 
     saved_ms = int(saved_at.timestamp() * 1000)
-    text = line({"format": "the-lab-backup", "data_version": 12, "saved_at": saved_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    text = line({"format": "the-lab-backup", "data_version": 20, "saved_at": saved_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
                  "rev": len(records), "records": len(records)})
-    for rev, (kind, record_id, data) in enumerate(records, 1):
-        text += line({"kind": kind, "id": record_id, "rev": rev, "saved_at": saved_ms, "data": data})
+    for rev, (kind, record_id, data, *at) in enumerate(records, 1):
+        text += line({"kind": kind, "id": record_id, "rev": rev, "saved_at": int(at[0].timestamp() * 1000) if at else saved_ms, "data": data})
     text += line({"sha256": hashlib.sha256(text.encode()).hexdigest()})
     path.write_bytes(gzip.compress(text.encode()))
 
@@ -210,14 +225,35 @@ def copies():
     return sorted((name for name in names if name.startswith("copy-")), key=lambda name: int(name.split("-")[1]))
 
 
+def all_backed_up():
+    """Asks the app's own database, the way AutoBackup does, whether anything was logged after the newest automatic backup."""
+    with tempfile.TemporaryDirectory() as folder:
+        for name in adb("shell", f"ls {DATA}/databases").split():
+            if name.startswith("the-lab.db"):
+                adb("pull", f"{DATA}/databases/{name}", f"{folder}/{name}", check=False)
+        connection = sqlite3.connect(f"{folder}/the-lab.db")
+        try:
+            newest = connection.execute("SELECT CAST(value AS INTEGER) FROM state WHERE name = 'auto_backup_rev'").fetchone()
+            # The list of automatic changes doesn't make the app save a backup either.
+            left_out = ", ".join(f"'{kind}'" for kind in (*ESTIMATES, "automatic_change"))
+            changed = connection.execute(f"SELECT COUNT(*) FROM records WHERE rev > ? AND kind NOT IN ({left_out})", newest or (0,))
+            return changed.fetchone() == (0,)
+        except sqlite3.DatabaseError:
+            return False  # Copied in the middle of a save. The next look gets a whole one.
+        finally:
+            connection.close()
+
+
 def back_up():
-    """Has Android run the automatic backup now, and waits until everything logged so far is in it."""
-    before = copies()
+    """
+    Has Android run the automatic backup now, and waits until everything logged so far is in it. The app may have saved a
+    copy by itself moments ago, because it does when the last one is a day old. Then there is nothing left to save.
+    """
     adb("shell", "cmd", "jobscheduler", "run", "-f", PACKAGE, "4201")
     deadline = time.time() + 60
-    while copies() == before:
+    while not all_backed_up():
         if time.time() > deadline:
-            raise SystemExit(f"FAILED: the automatic backup didn't run. On the phone: {before}")
+            raise SystemExit(f"FAILED: the automatic backup didn't run. On the phone: {copies()}")
         time.sleep(0.5)
 
 
@@ -267,15 +303,36 @@ def main(apk, folder):
     restore("the-lab-backup-made-up.gz", past, datetime.datetime(2031, 4, 3, 6, tzinfo=datetime.timezone.utc))
     adb("shell", "am", "force-stop", PACKAGE)
     open_app()
-    wait_for("Today shows the workout that is next", has("Full body"))
+    # It is 7:30. The made-up history has a weigh-in at 7:10 and breakfast after 8 on every day.
+    wait_for("Today suggests to weigh in", has("Usually around 7:15 AM"))
     picture("today-after-restore")
+    time.sleep(1)  # A suggestion that just appeared ignores taps for a moment.
+    tap(wait_for("a suggestion can be put off", lowest("Not now")))
+    wait_for("the usual breakfast is next", has("Your usual breakfast"))
+    picture("today-next-breakfast")
+    print("OK: Today suggests what is usually done at this time")
+    scroll_down_to("Today shows the workout that is next", has("Full body"))
+    scroll_to("top")
     open_tab("Weight", has("Estimated from your weigh-ins"))
     picture("weight")
     open_tab("Workouts", has("Next: Full body"))
     picture("workouts")
+    # Last week's sets were all done and went up, so the chest can have one more. Undone again, because the rest counts on 9 sets.
+    scroll_down_to("a set more is suggested for the chest", has("4 sets, up 1"))
+    tap(scroll_down_to("the suggestion can be used", lowest("Use")))
+    wait_for("the chest has a set more", has("Chest from 3 to 4 sets a week"))
+    picture("sets-adjusted")
+    tap(scroll_down_to("it can be undone", lowest("Undo")))
+    scroll_to("top")
+    wait_for("nothing is left of it", lambda found: not has("Your sets changed")(found) and highest_is("Workouts")(found))
+    print("OK: weekly sets adjust from past workouts, and that can be undone")
     open_tab("Habits", has("strength"))
     picture("habits")
-    open_tab("Food", lowest("About this day"))
+    tap(scroll_down_to("a better time for the reminder is offered", lowest("Change to 7:10 AM")))
+    wait_for("the offer is gone", lambda found: not has("instead of 9:00 PM")(found))
+    scroll_to("top")
+    # The usual breakfast is offered above it, so the rest of the day's options are further down.
+    open_tab("Food", lowest("Copy everything from yesterday"))
 
     # The history is enough to know the calories burned, so choosing a phase takes no typing.
     tap(scroll_down_to("the targets card is visible", lowest("Targets")))
@@ -337,7 +394,27 @@ def main(apk, folder):
     picture("after-midnight")
     print("OK: a page left open overnight moves on to the new day")
 
-    # Friday: training and rest days get their own targets, typed by hand.
+    # Friday: breakfast comes up in a notification, and one tap logs it. The rest of the day needs an empty log, so it's undone.
+    adb("shell", "pm", "grant", PACKAGE, "android.permission.POST_NOTIFICATIONS")
+    set_clock(friday, "08:45")
+    adb("shell", "cmd", "statusbar", "expand-notifications")
+    wait_for("the usual breakfast comes up", lowest("Your usual breakfast"))
+    picture("usual-meal-notification")
+    if not lowest("Log it")(screen()):  # Folded.
+        tap(wait_for("the notification can be unfolded", described("Expand")))
+    tap(wait_for("it can be logged", lowest("Log it")))
+    wait_for("breakfast is logged from the notification", has("Logged Overnight oats"))
+    picture("usual-meal-logged")
+    adb("shell", "cmd", "statusbar", "collapse")
+    wait_for("the food log has it", has("Overnight oats"))
+    adb("shell", "cmd", "statusbar", "expand-notifications")
+    tap(wait_for("it can be undone", lowest("Undo")))
+    wait_for("the notification leaves", lambda found: not has("Logged Overnight oats")(found))
+    adb("shell", "cmd", "statusbar", "collapse")
+    wait_for("Friday is empty again", has("Copy everything from yesterday"))
+    print("OK: a usual meal can be logged and undone from its notification")
+
+    # Training and rest days get their own targets, typed by hand.
     set_clock(friday, "09:00")
     tap(scroll_down_to("the targets card is visible", has("Bulk")))
     wait_for("the targets open", highest_is("Targets"))
@@ -352,10 +429,11 @@ def main(apk, folder):
     picture("training-and-rest-days-average")
     type_keys(["Save"])
     wait_for("the targets are saved", highest_is("Targets"))
-    # The food log is still scrolled down to its targets card, which hides its title.
+    # The food log is still scrolled down to its targets card, which hides its title and the kind of day.
     tap(lowest("Food")(screen()))
-    wait_for("the food log is back", has("Rest day targets"))
+    wait_for("the food log is back", lowest("Add food"))
     scroll_to("top")
+    wait_for("the food log says it is a rest day", has("Rest day targets"))
     open_tab("Food", has("2,600"))
     tap(lowest("Today")(screen()))
     wait_for("Friday starts as a rest day", has("2,600 kcal left"))
@@ -381,6 +459,13 @@ def main(apk, folder):
     open_app()
     open_tab("Food", has("640"))
     print("OK: food stays logged when the app is stopped right after")
+    # Over a year of meals to choose from, and nothing may be saved by looking.
+    tap(wait_for("the day can be finished", lowest("Finish my day")))
+    wait_for("a dinner is suggested", has("kcal left after this"))
+    picture("finish-my-day")
+    tap(wait_for("the back button is visible", described("Back")))
+    wait_for("the Food tab is back", has("640"))
+    print("OK: a dinner that fits what's left is suggested")
     # And closed with a number half typed. Nothing may be logged.
     quick_add("99")
     stop_dead()
@@ -398,26 +483,76 @@ def main(apk, folder):
     adb("shell", "am", "force-stop", PACKAGE)
     open_app()
     wait_for("Today opens", highest_is("Today"))
+    # The first update after the phase started. Nobody taps anything for it.
+    scroll_down_to("the weekly update was applied by itself", has("Daily calories from 2,829 kcal to"))
     picture("monday-today")
+    scroll_to("top")
     open_tab("Workouts", has("Full body"))
     picture("monday-workouts")
-    tap(lowest("Today")(screen()))
-    tap(scroll_down_to("the weekly review is visible", lowest("Weekly review")))
+
+    # At nine the app says that the week is ready, even while it is closed. Its button goes straight to the request to Claude.
+    adb("shell", "pm", "grant", PACKAGE, "android.permission.POST_NOTIFICATIONS")
+    adb("shell", "input", "keyevent", "KEYCODE_HOME")
+    time.sleep(2)
+    adb("shell", "am", "kill", PACKAGE)
+    # Half an hour later than that, it's too late to bring up the usual breakfast, so the news is alone in the list.
+    set_clock(monday, "09:30")
+    adb("shell", "cmd", "statusbar", "expand-notifications")
+    wait_for("the week is ready", lowest("Your week is ready"))
+    picture("week-ready")
+    if not lowest("Review with Claude")(screen()):  # Folded.
+        tap(wait_for("the notification can be unfolded", described("Expand")))
+    tap(wait_for("Claude can review it", lowest("Review with Claude")))
+    wait_for("the request shows before anything is shared", has("like a coach"))
+    picture("review-with-claude")
+    tap(wait_for("it can be left", lowest("Cancel")))
+    if any("channel=week_ready" in line for line in adb("shell", "dumpsys", "notification", "--noredact").splitlines() if "NotificationRecord(" in line):
+        raise SystemExit("FAILED: the news stays after the review was opened")
+    print("OK: with the app closed, the news that the week is ready came and led to the review")
     wait_for("it shows last week", has("Last week"))
     wait_for("it has last week's numbers", has("Calories"))
     picture("review")
     scroll_to("bottom")
     picture("review-bottom")
     tap(wait_for("the Today tab is visible", lowest("Today")))
+    wait_for("Today opens", highest_is("Today"))
+    tap(scroll_down_to("the patterns card is visible", lowest("What works for me")))
+    wait_for("the patterns of a long history are worked out", has("Better workouts"))
+    picture("patterns")
+    tap(wait_for("the Today tab is visible", lowest("Today")))
     open_tab("Weight", has("Estimated from your weigh-ins"))
     picture("monday-weight")
     open_tab("Food", described("Day before"))
     tap(scroll_down_to("the targets card is visible", has("Bulk")))
     wait_for("the targets open", highest_is("Targets"))
+    scroll_down_to("the update can be undone", lowest("Undo"))
     picture("monday-targets")
-
+    tap(lowest("Undo")(screen()))
+    wait_for("the targets are back", has("Your targets were set this week."))
+    scroll_to("top")
+    print("OK: the targets update themselves once a week, and that can be undone")
+    # A dinner out on Saturday, which the five days before it save for.
+    tap(scroll_down_to("a big day can be planned", lowest("Plan a big day")))
+    wait_for("the page for a big day opens", highest_is("Save for a big day"))
+    picture("big-day")
+    scroll_down_to("the week keeps its total", has("No change"))
+    picture("big-day-week")
+    type_keys(["Save"])
+    scroll_down_to("the big day is planned", lowest("Change it"))
+    picture("big-day-planned")
+    scroll_to("top")
     tap(wait_for("the back button is visible", described("Back")))
     wait_for("the Food tab is back", lowest("Add food"))
+    # Back at its targets card. Left there, the tab would open without its title the next time.
+    scroll_to("top")
+    tap(lowest("Today")(screen()))
+    wait_for("Today opens", has("kcal left"))
+    scroll_to("top")
+    scroll_down_to("Today saves for the big day", has("150 kcal less than usual"))
+    scroll_down_to("Today has less to eat", has("2,450 kcal left"))
+    picture("big-day-today")
+    print("OK: a big day takes a little from the days before it")
+    open_tab("Food", lowest("Add food"))
     quick_add("310")
     type_keys(["Log"])
     wait_for("the food is logged", lowest("Done"))
@@ -426,12 +561,14 @@ def main(apk, folder):
     # Everything that was restored must still be there, exactly as it was.
     saved, _ = saved_on_phone(with_settings=False)
     problems = []
-    for kind, record_id, data in past:
+    for kind, record_id, data, *_ in past:
+        if kind == "habit_reminder":
+            data = data | {"time": "07:10"}  # the better time that was accepted
         now = saved.get((kind, record_id))
         problems += compare({(kind, record_id): {"json": data}}, {(kind, record_id): now} if now else {})
     if problems:
         raise SystemExit(f"FAILED: {len(problems)} records were lost or changed:\n" + "\n".join(problems[:20]))
-    print(f"OK: all {len(past):,} restored records are unchanged")
+    print(f"OK: all {len(past):,} restored records are as they were, but for the reminder that was moved")
     check_copies(saved)
 
     # Over two weeks later: Friday's workout is still open, and the next one can start lighter.

@@ -49,6 +49,13 @@ A habit the owner ticks can have a `goal`: an amount a day, a unit such as "glas
 ## The weekly review
 One page from the Today screen: `WeeklyReview.kt` in `core/data` collects a week, and `WeeklyReviewScreen.kt` in `app` shows it. It never works out a number itself. Each one comes from the function its own screen uses, so the two can't differ. A piece the owner hid elsewhere is hidden there too.
 
+`WeekReady.kt` tells the owner at 9 on the first morning of a week that the last one is ready, whether or not Claude is connected.
+- It comes once a week, up to three days late if the phone was off, and never for a week with nothing in it or one that was already looked at.
+- Which week was told is kept in the app's settings, not in the saved data, so it is not in backups.
+
+## What's next on Today
+`habitTimes` gives the time of day of each tick, from when its record was last saved. A day that was filled in later has no time. Until there are ticks to learn from, a habit is suggested around its reminder, or 8 PM without one. Missed days never make it less likely.
+
 ## Reminders and the widget
 `HabitsOutside.kt` keeps both up to date after every save, and its `HabitReceiver` gets every tick, alarm and restart. Neither needs the app to be open.
 
@@ -58,6 +65,17 @@ One page from the Today screen: `WeeklyReview.kt` in `core/data` collects a week
 - For a habit with an amount, the reminder's button and the widget add one step, and each tap counts. The reminder stays, silently updated, until the amount is reached. A button from before the habit began or stopped counting does nothing.
 - Habits that tick themselves have no "Done" button and can't be ticked on the widget.
 - On a locked screen that hides private notifications, a reminder doesn't say which habit it is for.
+
+## Reminders that find the right time
+`HabitTimes.kt` in `core/data` compares each reminder with the times the habit was really done, and `ReminderTimes.kt` in `feature/habits` offers a better time or, with Do it, moves the reminder. It starts on Ask me first. See `docs/AUTOMATIONS.md`.
+
+- **When it was done** is when the tick was saved, on the same day. Days filled in later don't count. A habit with an amount goes by the last thing counted, and a workout by its start. Weigh-ins and food go by the day's first one. Protein and calorie habits keep the time the owner set, because reaching a target is no moment of its own.
+- **The usual time** is the middle one of the last 10 times in 60 days, to 5 minutes. It takes at least 5 times, with 70% of them within 45 minutes of it. Without a clear pattern nothing happens.
+- **Close enough:** a reminder up to 14 minutes after the usual time, or up to 30 minutes before it, stays.
+- **What the owner set stays** until there is a new pattern: only days after the reminder got its time count. An undone time isn't offered again, nor one within 30 minutes of it, and "Keep" is remembered for 4 weeks on this phone.
+- **It never runs away.** After a move to a later time the next can only be to an earlier one, until the owner sets the time. Otherwise someone who acts an hour after each reminder would push it on and on.
+- **Today's reminder is safe.** With Do it, a move that would skip today's reminder or bring it twice waits until it can't.
+- After the phone changes time zone, earlier days don't count, because the time of a tick is saved without its zone.
 
 ## The strength score
 From 0 to 100%, and never reset by a miss.

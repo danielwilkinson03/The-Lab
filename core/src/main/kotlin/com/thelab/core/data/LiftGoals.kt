@@ -50,11 +50,13 @@ sealed interface Outlook {
     data class Away(val lastDone: LocalDate) : Outlook
 }
 
-/** How this exercise is doing against [goal]. The sessions are those of [liftSessions]. The [lighter] weeks and the days of [easeBacks] say nothing about the pace. */
+/** How this exercise is doing against [goal]. The sessions are those of [liftSessions]. The [lighter] weeks, easier days and the days of [easeBacks] say nothing about the pace. */
 fun List<LiftSession>.progress(goal: LiftGoal, today: LocalDate, lighter: List<LighterWeek> = emptyList(), easeBacks: List<EaseBack> = emptyList()): GoalProgress {
     // A workout can be dated ahead of a phone that changed time zone.
     val sessions = filter { it.workout.day <= today }
     val tops = sessions.mapNotNull { it.top(Best.ESTIMATED_MAX) }
+    // Days that were lighter on purpose say nothing about the pace.
+    val full = sessions.filterNot { session -> session.workout.easier || lighter.any { session.workout.day in it } || easeBacks.any { session.workout.day in it } }.mapNotNull { it.top(Best.ESTIMATED_MAX) }
     val recent = tops.filter { it.day > today.minusDays(RECENT_DAYS) }.maxByOrNull { it.value }
     // Newest first, so the first time is the last one.
     val lifted = sessions.filter { it.workout.day >= goal.since }.mapNotNull { it.top(Best.WEIGHT) }.lastOrNull { it.value >= goal.weightG }
@@ -63,7 +65,7 @@ fun List<LiftSession>.progress(goal: LiftGoal, today: LocalDate, lighter: List<L
         tops.isEmpty() -> Outlook.TooEarly(0)
         recent == null -> Outlook.Away(tops.first().day)
         recent.value >= goal.weightG -> Outlook.WithinReach
-        else -> tops.filterNot { top -> lighter.any { top.day in it } || easeBacks.any { top.day in it } }.ifEmpty { tops }.pace(goal.weightG, today)
+        else -> full.ifEmpty { tops }.pace(goal.weightG, today)
     }
     return GoalProgress(goal, recent, outlook)
 }

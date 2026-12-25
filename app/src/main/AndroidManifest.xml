@@ -1,8 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Lets the automatic backup carry on after the phone restarts. -->
+    <!-- Lets the automatic backup and the news that a week is ready carry on after the phone restarts. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- Warns when a backup fails. -->
+    <!-- Warns when a backup fails, and says when the weekly review is ready. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- hasFragileUserData: when the app is deleted, Android asks whether to keep its data. -->
@@ -33,6 +33,17 @@
             android:name=".BackupJob"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+        <receiver
+            android:name=".WeekReadyReceiver"
+            android:exported="false">
+            <intent-filter>
+                <!-- Android forgets every alarm when the phone restarts, and another clock can mean another week. -->
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

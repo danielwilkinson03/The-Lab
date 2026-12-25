@@ -28,6 +28,7 @@ import com.thelab.core.data.WORKOUT
 import com.thelab.core.data.Workout
 import com.thelab.core.data.automaticChanges
 import com.thelab.core.data.easeBacks
+import com.thelab.core.data.finishedWorkouts
 import com.thelab.core.data.setMode
 import com.thelab.core.data.workoutInProgress
 import com.thelab.core.ui.LabTheme
@@ -35,6 +36,7 @@ import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
 import com.thelab.workouts.WorkoutsFeature
 import com.thelab.workouts.WorkoutsHome
+import com.thelab.workouts.adjust.adjustment
 import com.thelab.workouts.advice.suggestions
 import com.thelab.workouts.library.ExerciseLibrary
 import com.thelab.workouts.session.BENCH
@@ -44,11 +46,13 @@ import com.thelab.workouts.session.ROW
 import com.thelab.workouts.session.aSet
 import com.thelab.workouts.session.aWorkout
 import com.thelab.workouts.session.anExercise
+import com.thelab.workouts.session.filled
 import com.thelab.workouts.session.followProgram
 import com.thelab.workouts.session.newExercise
 import com.thelab.workouts.session.newWorkout
 import com.thelab.workouts.session.now
 import com.thelab.workouts.session.planned
+import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -59,7 +63,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import java.time.LocalDate
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = PIXEL_9_PRO)
@@ -204,9 +207,39 @@ class EaseBackTest {
         trained(back = 50)
         easing(from = 0, steps = 3)
         val once = PlannedWorkout(today, "Hotel gym", null, null, listOf(planned("once", BENCH, listOf(PlannedSet(repsMin = 8, weightG = 90_000)))))
-        assertEquals(90_000L, store.read { newWorkout(once, now(), ExerciseLibrary.of(app)) }.exercises.single().sets.single().weightG)
+        assertEquals(90_000L, store.read { newWorkout("made-up-once", once, now(), ExerciseLibrary.of(app)) }.exercises.single().sets.single().weightG)
         val added = store.read { newExercise("made-up-bench-press", BENCH, aWorkout(at = now())) }
         assertEquals(listOf(50_000L, 85_000L, 85_000L, 60_000L), added.sets.map { it.weightG })
+    }
+
+    @Test
+    fun anEasierDayOnTheWayBackIsLighterStillAndNoStep() {
+        trained(back = 50)
+        easing(from = 20, steps = 3)
+        val now = next()
+        val easier = runBlocking { store.read { filled(now.exercises[0], now.copy(easier = true)) } }
+        assertEquals("15% off, and then 10% of that", listOf(77_500L, 77_500L), easier.sets.filter { it.type == SetType.WORKING }.map { it.weightG })
+        doNext(back = 20)
+        runBlocking { store.edit { val (id, _, last) = finishedWorkouts(1).single(); change(WORKOUT, id, last.copy(easier = true)) } }
+        assertEquals("as if it wasn't there", 85.0, next().bench(), 0.0)
+    }
+
+    @Test
+    fun lightSetsAreNoReasonForMoreWeightTheSameDay() {
+        trained(back = 50)
+        val at = now()
+        fun afterTheFirstSet(reps: Long): Workout {
+            val now = next()
+            return now.copy(exercises = now.exercises.map { exercise ->
+                val first = exercise.sets.first { it.type == SetType.WORKING }
+                exercise.copy(sets = exercise.sets.map { if (it.id == first.id) it.copy(reps = reps, doneAt = at) else it })
+            })
+        }
+        fun Workout.change(place: Int) = runBlocking { store.read { adjustment(this@change, exercises[place].id) } }
+        assertTrue("without a break it goes up", afterTheFirstSet(16).change(0) != null)
+        easing(from = 0, steps = 3)
+        assertEquals(null, afterTheFirstSet(16).change(0))
+        assertTrue("too heavy is still too heavy", afterTheFirstSet(4).change(0) != null)
     }
 
     // ---- On screen ----

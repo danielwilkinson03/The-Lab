@@ -19,12 +19,17 @@ import com.thelab.core.data.preferences
 import com.thelab.core.data.programs
 import com.thelab.core.data.shownLoad
 import com.thelab.core.data.toGrams
+import com.thelab.core.data.withoutEasier
 import com.thelab.core.data.withoutLighter
 import com.thelab.core.data.workoutsWith
+import com.thelab.workouts.adjust.isWellOver
+import com.thelab.workouts.adjust.isWellUnder
 import com.thelab.workouts.easeback.Easing
 import com.thelab.workouts.easeback.lengthText
 import com.thelab.workouts.easeback.numbers
 import com.thelab.workouts.easeback.wayBack
+import com.thelab.workouts.easier.REPS_FEWER
+import com.thelab.workouts.easier.easier
 import com.thelab.workouts.gym.Loads
 import com.thelab.workouts.gym.loadsIn
 import com.thelab.workouts.gym.percentOf
@@ -70,7 +75,8 @@ fun Reader.suggestions(exercise: WorkoutExercise, workout: Workout): List<Sugges
     if (!settings.suggest || tracking == Tracking.TIME || tracking == Tracking.DISTANCE_TIME) return none
     val unit = preferences().weightUnit
     val planned = inProgram(exercise, workout.day)
-    val everyTime = workoutsWith(exercise.exerciseId, LOOK_BACK).map { it.data }.filter { it.at < workout.at }
+    // A day that was made easier says nothing about what the owner can lift.
+    val everyTime = workoutsWith(exercise.exerciseId, LOOK_BACK).map { it.data }.filter { it.at < workout.at }.withoutEasier()
     // The time before a lighter week, or before easing back in, is where the program goes on.
     val wayBack = wayBack(exercise, workout, everyTime.withoutLighter(lighterWeeks()))
     val easing = wayBack.easing
@@ -105,6 +111,7 @@ fun Reader.suggestions(exercise: WorkoutExercise, workout: Workout): List<Sugges
             }
             // A weight that was chosen for this one day stays.
         }?.let { if (easing == null || planned == null && plan?.isFixed == true) it else it.eased(easing, loads, tracking, unit, workout.day) }
+            ?.let { if (workout.easier) it.madeEasier(loads, tracking, unit) else it }
     }
 }
 
@@ -114,6 +121,15 @@ private fun Suggestion.eased(easing: Easing, loads: Loads, tracking: Tracking, u
     return when {
         weight != weightG -> Suggestion(weight, fewer, "$start: ${unit.text(weight!!)} instead of ${unit.text(weightG!!)}.")
         fewer != reps -> Suggestion(weight, fewer, "$start: $fewer reps instead of $reps.")
+        else -> this
+    }
+}
+
+private fun Suggestion.madeEasier(loads: Loads, tracking: Tracking, unit: WeightUnit): Suggestion {
+    val (weight, fewer) = loads.easier(weightG, reps, tracking)
+    return when {
+        weight != weightG -> Suggestion(weight, fewer, "Easier today: ${unit.text(weight!!)} instead of ${unit.text(weightG!!)}.")
+        fewer != reps -> Suggestion(weight, fewer, "Easier today: stop $REPS_FEWER reps early.")
         else -> this
     }
 }
@@ -145,6 +161,20 @@ private class Attempt(val workout: Workout, val planId: String?, val sets: List<
 
     /** The set that says most about the one at [place]. */
     fun at(place: Int) = done.getOrElse(place) { done.last() }
+
+    /**
+     * The set to go on from at [place]. Where the weight was changed halfway to fit that day, all sets go on from one:
+     * the one that turned out too heavy, because one bad day is no reason to go down, or else the heaviest that went well.
+     */
+    fun goOnFrom(goal: Goal, place: Int): WorkoutSet {
+        done.forEachIndexed { i, set ->
+            val weight = set.weightG ?: return@forEachIndexed
+            val next = done.drop(i + 1).mapNotNull { it.weightG }
+            if (set.isWellUnder && next.any { it < weight }) return set
+            if (set.isWellOver && next.any { it > weight }) return done.filter { it.weightG != null && it.reps!! >= (goal.least ?: 1) }.maxBy { it.weightG!! }
+        }
+        return at(place)
+    }
 
     fun missed(goal: Goal) = goal.least != null && done.any { it.reps!! < goal.least }
 
@@ -223,7 +253,7 @@ private class Advisor(
 
     private fun goOn(goal: Goal, place: Int, rirToday: List<Long?>, attempts: List<Attempt>): Suggestion {
         val last = attempts.first()
-        val set = last.at(place)
+        val set = last.goOnFrom(goal, place)
         val byReps = rule.method == Progression.Method.REPS_THEN_WEIGHT
         val target = if (byReps) goal.most else goal.enough
         fun reached(attempt: Attempt) =

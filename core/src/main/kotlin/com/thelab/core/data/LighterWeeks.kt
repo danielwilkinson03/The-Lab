@@ -85,22 +85,36 @@ data class LiftCheck(val stuck: List<StuckLift>, val compared: Int) {
     val suggestsLighterWeek get() = stuck.size >= LEAST_STUCK && stuck.size * 2 >= compared
 }
 
-/**
- * Looks at every lift of the last weeks for ones that are stuck: down over 3 workouts in a row, or no better over 4.
- * It starts again after each lighter week.
- */
+/** Looks at every lift of the last weeks for ones that are stuck. */
 fun Reader.checkLifts(today: LocalDate): LiftCheck {
+    val lifts = liftTrends(today)
+    return LiftCheck(lifts.mapNotNull { it.stuck }.sortedBy { !it.dropped }, lifts.size)
+}
+
+/**
+ * How one lift is going.
+ *
+ * @property goesUp it was better the last time, or holds on to all the reps the program asks for.
+ * @property stuck set when it went down over 3 workouts in a row, or got no better over 4. Never together with [goesUp].
+ */
+data class LiftTrend(val exerciseId: String, val exercise: Exercise, val goesUp: Boolean, val stuck: StuckLift?)
+
+/** Every lift that was done often enough in the weeks up to [today] to tell. It starts again after each lighter week. */
+fun Reader.liftTrends(today: LocalDate): List<LiftTrend> {
     val lighter = lighterWeeks()
     val from = (lighter.filter { it.day <= today }.maxOfOrNull { it.lastDay.plusDays(1) } ?: LocalDate.MIN).coerceAtLeast(today.minusDays(LOOK_BACK_DAYS))
-    if (from > today) return LiftCheck(emptyList(), 0)
+    if (from > today) return emptyList()
     val easeBacks = easeBacks()
-    val workouts = between(WORKOUT, from, today).map { it.data }.filter { it.endedAt != null && easeBacks.none { back -> it.day in back } }.asReversed()
+    // A day that was made easier, or on the way back after time off, is lighter on purpose, not a drop.
+    val workouts = between(WORKOUT, from, today).map { it.data }.filter { it.endedAt != null && !it.easier && easeBacks.none { back -> it.day in back } }.asReversed()
     val times = workouts.flatMap { workout -> workout.exercises.mapNotNull { timeOf(it, workout) } }
     // A heavy and a light day of one exercise are different places in the program, and never compared with each other.
-    val lifts = times.groupBy { it.exercise.exerciseId }.values.map { all -> all.groupBy { it.exercise.planId }.values.mapNotNull { trend(it, today) } }.filter { it.isNotEmpty() }
-    // Going up in one place is enough to not be stuck.
-    val stuck = lifts.mapNotNull { places -> places.firstNotNullOfOrNull { it.stuck }.takeIf { places.none(Trend::goesUp) } }
-    return LiftCheck(stuck.sortedBy { !it.dropped }, lifts.size)
+    return times.groupBy { it.exercise.exerciseId }.mapNotNull { (id, all) ->
+        val places = all.groupBy { it.exercise.planId }.values.mapNotNull { trend(it, today) }.ifEmpty { return@mapNotNull null }
+        // Going up in one place is enough to not be stuck.
+        val goesUp = places.any(Trend::goesUp)
+        LiftTrend(id, all.first().exercise.exercise, goesUp, places.firstNotNullOfOrNull { it.stuck }.takeIf { !goesUp })
+    }
 }
 
 /** One exercise in one workout, with the working sets that were done. */

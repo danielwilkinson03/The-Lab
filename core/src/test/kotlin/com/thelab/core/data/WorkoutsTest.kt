@@ -85,6 +85,25 @@ class WorkoutsTest {
     }
 
     @Test
+    fun aMovedRoutineLeavesItsDayAndMakesAnotherOneATrainingDay() = runBlocking {
+        val upper = routine("upper-a-00", DayOfWeek.MONDAY).copy(exercises = listOf(PlannedExercise("planned-press", "example-press", press, listOf(PlannedSet(repsMin = 5)))))
+        follow(program(upper, order = Program.Order.WEEKDAYS))
+        store.edit { set(PREFERENCES, Preferences(WeightUnit.KG, WeekStart.MONDAY)) }
+        val (monday, tuesday) = day("2031-04-07") to day("2031-04-08")
+        val id = store.edit {
+            add(PLANNED_WORKOUT, PlannedWorkout(tuesday, "Upper", "program-1", upper.id, upper.exercises.map { it.copy(id = "moved-press", planId = it.id) }, movedFrom = monday))
+        }
+        assertEquals(emptyList<String>(), planned(monday))
+        assertEquals("the week after is as written", listOf(upper.id), planned(monday.plusWeeks(1)))
+        assertEquals(setOf(tuesday, monday.plusWeeks(1)), store.read { plannedDays(monday, monday.plusWeeks(1)) })
+        assertEquals(tuesday to listOf(upper), store.read { nextPlannedDay(monday) })
+        assertEquals(listOf(id), store.read { oneTimeWorkouts(monday) }.map { it.id })
+        store.edit { add(WORKOUT, workout(tuesday, upper.id).copy(plannedId = id)) }
+        assertEquals("it was started", emptyList<String>(), store.read { oneTimeWorkouts(tuesday) }.map { it.id })
+        assertEquals("and Monday stays free", emptyList<String>(), planned(monday))
+    }
+
+    @Test
     fun aRestDayKnowsWhatComesNext() = runBlocking {
         val second = routine("second-week", DayOfWeek.MONDAY, week = 2)
         store.edit { set(PREFERENCES, Preferences(WeightUnit.KG, WeekStart.MONDAY)) }

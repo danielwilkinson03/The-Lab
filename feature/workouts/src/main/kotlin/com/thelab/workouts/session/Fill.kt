@@ -13,6 +13,7 @@ import com.thelab.workouts.easeback.Easing
 import com.thelab.workouts.easeback.lighter
 import com.thelab.workouts.easeback.numbers
 import com.thelab.workouts.easeback.wayBack
+import com.thelab.workouts.easier.madeEasier
 import com.thelab.workouts.gym.Loads
 import com.thelab.workouts.gym.loadsIn
 import com.thelab.workouts.gym.percentOf
@@ -27,7 +28,7 @@ internal data class LastTime(val day: LocalDate, val sets: List<WorkoutSet>) {
 
 /**
  * The last time before [workout] that [exercise] was done. The same place in the program counts first, because a
- * heavy and a light day of one exercise have different numbers. Lighter weeks and the way back after time off are looked past.
+ * heavy and a light day of one exercise have different numbers. Easier days, lighter weeks and the way back after time off are looked past.
  */
 internal fun Reader.lastTime(exercise: WorkoutExercise, workout: Workout): LastTime? {
     val times = wayBack(exercise, workout).usual
@@ -44,24 +45,25 @@ internal fun Reader.lastTime(exercise: WorkoutExercise, workout: Workout): LastT
  * after time off, everything is lighter.
  */
 internal fun Reader.filled(exercise: WorkoutExercise, workout: Workout): WorkoutExercise {
-    val filled = likeLastTime(exercise, workout)
-    val suggested = suggestions(filled, workout)
-    val easing = wayBack(exercise, workout).easing
     val loads = loadsIn(exercise, workout.gymId)
+    val easing = wayBack(exercise, workout).easing
     // A weight that was chosen for this one day stays.
     val mayChangeNamed = easing != null && inProgram(exercise, workout.day) != null
+    val full = likeLastTime(exercise, workout)
+    val filled = full.copy(sets = full.sets.map { set ->
+        val isNamed = set.plan?.weightG != null || set.plan?.percentTenths != null
+        val back = if (easing == null || set.doneAt != null || isNamed && !mayChangeNamed) set else set.eased(easing, full, loads)
+        if (workout.easier) back.madeEasier(exercise, loads) else back
+    })
+    // These have the same steps in them already.
+    val suggested = suggestions(filled, workout)
     val sets = filled.sets.zip(suggested) { set, suggestion ->
-        when {
-            set.doneAt != null -> set
-            suggestion != null -> set.copy(weightG = suggestion.weightG ?: set.weightG, reps = suggestion.reps ?: set.reps)
-            easing == null || !mayChangeNamed && (set.plan?.weightG != null || set.plan?.percentTenths != null) -> set
-            else -> set.eased(easing, filled, loads)
-        }
+        if (suggestion == null || set.doneAt != null) set else set.copy(weightG = suggestion.weightG ?: set.weightG, reps = suggestion.reps ?: set.reps)
     }
     return filled.copy(sets = sets.withRestPausesLikeTheirSet { main, _ -> suggested[main]?.weightG != null })
 }
 
-/** For sets that get no suggestion: those without a plan, warm-ups and drop sets. */
+/** On the way back after time off. Warm-ups and drop sets only get lighter. */
 private fun WorkoutSet.eased(easing: Easing, exercise: WorkoutExercise, loads: Loads): WorkoutSet {
     if (type != SetType.WORKING) return copy(weightG = weightG?.let { easing.lighter(it, loads) } ?: weightG)
     val (weight, fewer) = easing.numbers(weightG, reps, loads, exercise.exercise.tracking)

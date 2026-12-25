@@ -10,7 +10,7 @@ import com.thelab.core.ui.asName
 import com.thelab.core.ui.askClaudeText
 import com.thelab.core.ui.inFull
 import com.thelab.core.ui.progressText
-import com.thelab.food.targets.label
+import com.thelab.food.targets.inBrackets
 import java.math.BigDecimal
 import java.time.LocalDate
 
@@ -52,7 +52,7 @@ internal val FoodDay.warnings: List<String>
 internal fun askAbout(log: DayLog, today: LocalDate, targetsShown: Boolean): String {
     val day = log.food.day
     val targets = log.targets?.nutrients.takeIf { targetsShown }
-    val dayType = log.targets?.type?.takeIf { targetsShown }?.let { " (${it.label})" }.orEmpty()
+    val dayType = log.targets?.takeIf { targetsShown }?.inBrackets().orEmpty()
     val isEmpty = log.food.status == DayStatus.MISSING
     val entries = log.entries.map { it.data }.sortedBy { it.at }
     val planned = log.planned.flatMap { it.entries }
@@ -74,5 +74,6 @@ internal fun askAbout(log: DayLog, today: LocalDate, targetsShown: Boolean): Str
 internal fun FoodEntry.lineIn(day: LocalDate): String {
     val nextDay = if (at.toLocalDate() > day) ", after midnight" else ""
     val what = listOfNotNull(name.asName(100), brand?.asName(60), amountText?.asName(60)).filter { it.isNotEmpty() }.joinToString(", ")
-    return "- ${hourName(at.hour)}$nextDay: $what: ${nutrients.kcalText()}, ${nutrients.macroText()}"
+    val estimate = if (isClaudesEstimate) " (your estimate)" else ""
+    return "- ${hourName(at.hour)}$nextDay: $what$estimate: ${nutrients.kcalText()}, ${nutrients.macroText()}"
 }

@@ -309,16 +309,17 @@ private fun Reader.whatItWouldDo(id: String, proposal: Proposal, today: LocalDat
     }
     is NewWorkout -> {
         val now = change.plannedId?.let { get(PLANNED_WORKOUT, it) }
-        if (now?.rev != proposal.baseRev || change.day < today || now != null && wasStarted(now.data)) ProposedChange.OutOfDate(proposal.subject)
+        if (now?.rev != proposal.baseRev || change.day < today || now != null && wasStarted(now)) ProposedChange.OutOfDate(proposal.subject)
         else {
             val made = MadeUpExercises(all(EXERCISE), newId(id))
-            val workout = change.from(newId(id), made)
+            // Claude doesn't see the note, and the day that a moved workout left stays free.
+            val workout = change.from(newId(id), made).let { if (now != null && it.routineId == now.data.routineId) it.copy(movedFrom = now.data.movedFrom, note = now.data.note) else it }
             val routine = programs(today).firstOrNull { it.data.programId == change.programId && !it.data.archived }
                 ?.data?.routines?.firstOrNull { it.id == change.routineId }
             ProposedChange.PlanWorkout(
                 id = now?.id,
                 // Without its routine there is nothing left to take the place of, but the workout itself still fits.
-                workout = if (routine == null) workout.copy(programId = null, routineId = null) else workout,
+                workout = if (routine == null) workout.copy(programId = null, routineId = null, movedFrom = null) else workout,
                 now = now?.data,
                 insteadOf = routine,
                 newExercises = made.new,
