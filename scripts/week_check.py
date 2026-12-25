@@ -303,6 +303,11 @@ def main(apk, folder):
     # A whole workout: three exercises with three sets each.
     set_clock(THURSDAY, "17:00")
     open_tab("Workouts", has("Next: Full body"))
+    # Only a look at the shorter one, which knows the pace from the made-up history.
+    tap(wait_for("the workout can be made shorter", lowest("Short on time")))
+    wait_for("the length comes from past workouts", has("going by your last 5 workouts"))
+    picture("short-on-time")
+    tap(wait_for("the back button is visible", described("Back")))
     tap(wait_for("the workout can be started", lowest("Start Full body")))
     ScreenReader.never_still = True
     names = [name for name, *_ in EXERCISES.values()]

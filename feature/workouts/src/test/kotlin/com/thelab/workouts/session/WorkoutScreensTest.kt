@@ -438,7 +438,7 @@ class WorkoutScreensTest {
         press("Delete", "Delete", "2", "0")
         waitFor("Just the bar")
         assertEquals(0, compose.onAllNodes(hasContentDescription("Take off", substring = true)).fetchSemanticsNodes().size)
-        tap("Gym: A gym")
+        scrollAndTap("Gym: A gym")
         tap("Garage")
         compose.waitUntil(10_000) { current().gymId == other }
         assertEquals("what was typed is kept", 20_000L, current().exercises[0].sets[3].weightG)
