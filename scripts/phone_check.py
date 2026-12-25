@@ -606,6 +606,17 @@ def main(apk, folder):
         scroll_down_to("the restore finishes", has("nothing to restore"))
         print("OK: a backup can be saved and restored")
 
+    def automatic_steps():
+        """Makes a choice on the page for everything automatic."""
+        scroll_to("top")
+        tap(scroll_down_to("the page for automatic changes can be opened", lowest("Automatic changes")))
+        wait_for("the page opens", has("Weekly calorie update"))
+        tap(wait_for("the weekly update can be turned off", lowest("Off")))
+        save_picture(pictures / "phone-automatic.png")
+        tap(wait_for("the back button is visible", described("Back")))
+        wait_for("Settings is underneath", highest_is("Settings"))
+        print("OK: an automatic change can be turned off")
+
     def widget_steps():
         """Puts the widget on the real Home Screen, compares its number with the food log, and uses its button."""
         tap(wait_for("the widget can be added", lowest("Add the food widget")))
@@ -777,6 +788,7 @@ def main(apk, folder):
     tap(wait_for("the settings button is visible", lambda _: lowest("Settings")(screen("content-desc"))))
     wait_for("Settings opens", highest_is("Settings"))
     claude_steps()
+    automatic_steps()
     backup_steps()
     scroll_to("top")
     # The switch is the highest "Habits" on screen; the tab is below it.
