@@ -11,6 +11,7 @@ import android.app.job.JobService
 import android.content.ComponentName
 import android.content.Context
 import android.util.Log
+import com.thelab.core.Background
 import com.thelab.core.OnePerApp
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.PhoneCopies
@@ -127,7 +128,7 @@ class AutoBackup(private val app: Context, val store: LabStore, val copies: Phon
     /** Call once when the app starts. */
     fun keepUpToDate() {
         BackupJob.schedule(app)
-        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
+        Background.of(app).launch {
             // After the first screen is up. This catches up when Android didn't run the job, such as after "Force stop".
             delay(5_000)
             val newest = copies.all().firstOrNull()

@@ -3,6 +3,7 @@ package com.thelab.claude
 import android.content.Context
 import android.util.Log
 import com.thelab.claude.Connection.Phase
+import com.thelab.core.Background
 import com.thelab.core.OnePerApp
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.PREFERENCES
@@ -63,9 +64,9 @@ class ClaudeSync(
     private val schedule: SyncSchedule,
     private val now: () -> OffsetDateTime = OffsetDateTime::now,
     private val relayAt: (String) -> Relay = ::HttpRelay,
-) {
     /** Outlives any screen, so that leaving one can't stop a sync or a disconnect halfway. */
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+) {
     private val oneAtATime = Mutex()
 
     val connection: StateFlow<Connection?> get() = saved.connection
@@ -333,7 +334,7 @@ class ClaudeSync(
         // Lower case xxx writes +00:00 where the usual format writes Z, which the relay refuses.
         private val PHONE_TIME = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ssxxx")
 
-        private val one = OnePerApp { app -> ClaudeSync(LabStore.of(app), ConnectionStore(app), PhoneKeyLock, SyncJobs(app)) }
+        private val one = OnePerApp { app -> ClaudeSync(LabStore.of(app), ConnectionStore(app), PhoneKeyLock, SyncJobs(app), scope = Background.of(app)) }
 
         /** The app's one sync. */
         fun of(context: Context): ClaudeSync = one.of(context)
