@@ -1,7 +1,9 @@
 package com.thelab.workouts.session
 
+import com.thelab.core.data.PLANNED_WORKOUT
 import com.thelab.core.data.PlannedExercise
 import com.thelab.core.data.PlannedSet
+import com.thelab.core.data.PlannedWorkout
 import com.thelab.core.data.Program
 import com.thelab.core.data.Reader
 import com.thelab.core.data.Routine
@@ -20,11 +22,15 @@ internal class ProgramChange(val text: String, val apply: (List<PlannedExercise>
 internal fun Reader.programChanges(workout: Workout, today: LocalDate): List<ProgramChange> {
     val program = programs(today).firstOrNull { it.data.programId == workout.programId }?.data?.takeIf { !it.archived }
     val routine = program?.routines?.firstOrNull { it.id == workout.routineId } ?: return emptyList()
-    // A workout for one day can take the place of a routine. It was meant to be different, so there is nothing to keep.
+    // A workout for one day can take the place of a routine. When it was meant to be different, there is nothing to keep.
     val plans = workout.exercises.mapNotNull { it.planId }
     if (plans.isNotEmpty() && routine.exercises.none { it.id in plans }) return emptyList()
+    if (workout.plannedId != null && get(PLANNED_WORKOUT, workout.plannedId!!)?.data?.isCopyOf(routine) != true) return emptyList()
     return changesFrom(workout, routine)
 }
+
+/** True when the whole routine only moved to another day. */
+private fun PlannedWorkout.isCopyOf(routine: Routine) = exercises.map { it.copy(id = it.planId ?: it.id, planId = null) } == routine.exercises
 
 internal fun Program.with(changes: List<ProgramChange>, routineId: String?): Program = copy(
     routines = routines.map { if (it.id == routineId) it.copy(exercises = changes.applyTo(it.exercises)) else it },

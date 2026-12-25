@@ -430,7 +430,7 @@ def workout(day, plan, program_id, finished=True, skip=0.08, name=None):
         exercises.append({"id": f"made-up-done-{len(workouts):03d}-{place}", "plan_id": wanted["id"], "exercise_id": wanted["exercise_id"],
                           "exercise": wanted["exercise"], "superset": wanted["superset"], "rest_s": wanted["rest_s"], "note": wanted["note"], "sets": sets})
     data = {"day": str(day), "at": at(day, 17, 0), "ended_at": at(day, 17, 59) if finished else None, "name": name or plan["name"],
-            "program_id": program_id, "routine_id": plan["id"], "gym_id": "made-up-gym" if len(workouts) % 2 else None, "note": "Made-up note: tired", "exercises": exercises}
+            "program_id": program_id, "routine_id": plan["id"], "gym_id": "made-up-gym" if len(workouts) % 2 else None, "note": "Made-up note: tired", "exercises": exercises, "planned_id": None}
     workout_id = f"made-up-workout-{len(workouts):03d}"
     save_lifting("workout", workout_id, data)
     workouts.append((workout_id, data))
@@ -445,7 +445,8 @@ workout(TODAY, upper(4), "made-up-program", finished=False, skip=0.5)
 
 
 def plan_once(record_id, day, name, exercises, program_id=None, routine_id=None):
-    data = {"day": str(day), "name": name, "program_id": program_id, "routine_id": routine_id, "exercises": exercises}
+    data = {"day": str(day), "name": name, "program_id": program_id, "routine_id": routine_id, "exercises": exercises,
+            "moved_from": None, "note": None}
     return save_lifting("planned_workout", record_id, data)
 
 

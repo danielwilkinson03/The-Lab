@@ -33,8 +33,8 @@ internal fun Reader.newWorkout(programId: String?, routine: Routine?, now: Offse
     newWorkout(routine?.name ?: UNPLANNED_NAME, programId.takeIf { routine != null }, routine?.id, routine?.note, routine?.exercises.orEmpty(), now, library)
 
 /** The same for a workout that was planned for one day. The program goes on after the routine it takes the place of. */
-internal fun Reader.newWorkout(planned: PlannedWorkout, now: OffsetDateTime, library: ExerciseLibrary): Workout =
-    newWorkout(planned.name, planned.programId, planned.routineId, null, planned.exercises, now, library)
+internal fun Reader.newWorkout(plannedId: String, planned: PlannedWorkout, now: OffsetDateTime, library: ExerciseLibrary): Workout =
+    newWorkout(planned.name, planned.programId, planned.routineId, planned.note, planned.exercises, now, library).copy(plannedId = plannedId)
 
 private fun Reader.newWorkout(
     name: String, programId: String?, routineId: String?, note: String?, plan: List<PlannedExercise>, now: OffsetDateTime, library: ExerciseLibrary,
@@ -51,7 +51,7 @@ private fun Reader.newWorkout(
         exercises = plan.map { planned ->
             WorkoutExercise(
                 id = newId(),
-                planId = planned.id,
+                planId = planned.planId ?: planned.id,
                 exerciseId = planned.exerciseId,
                 exercise = library.find(this, planned.exerciseId)?.exercise ?: planned.exercise,
                 superset = planned.superset,

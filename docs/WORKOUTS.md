@@ -16,11 +16,12 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 | L5 Next-weight advice (built) | `advice` | Suggested weight and reps, with the reason |
 | L6 Plates and warm-ups (built) | `gym` | Every change to a `GYM`, plates per side, warm-up sets |
 | Short on time (built) | `timebox` | How long a workout takes, and making it fit in less |
+| Missed workouts (built) | `missed` | Finding a new place in the week for a workout that was missed |
 | L7 History and records (built) | `history` | Past workouts, records, weekly sets, and `ExerciseHistory` on an exercise's page |
 
 Where pieces meet:
 - **Pick an exercise** with `ExercisePicker`, and read one with `ExerciseLibrary.find`. Open an exercise's page with the `ExerciseInfo` key.
-- **What to do today** comes from `routinesFor(day)`. Any other routine can be started too.
+- **What to do today** comes from `routinesFor(day)` and `oneTimeWorkouts(day)`, which has the workouts that were moved here. `routinesOn` has both for a program with fixed days, by routine. Any other routine can be started too.
 - **Change the program from a workout** ("from now on") with `changePlanned`, or with `saveProgram` for a bigger change. Both add a version from today. Never add one yourself: they keep supersets, weeks and dates right.
 - **Show a planned set** with `targetText`, so that it reads the same everywhere.
 - **The max that percentages are taken of** is set on the exercise's own page (L5). A program's page points there when one is missing.
@@ -49,7 +50,7 @@ The classes and their comments are in `WorkoutKinds.kt`.
 - **A workout never looks anything up to show what happened.** It has its own copy of each exercise (name and muscles) and of each set's plan. Changing a program or an exercise, or deleting one, can't change history.
 - **`PROGRAM`** is one version of one program. A change adds a version with the same `program_id`, so save once when the owner is done, not on every tap. `programs(day)` gives the current ones. Ids of routines and planned exercises stay the same between versions, because workouts point to them. To delete a program, set `archived`.
 - **`ACTIVE_PROGRAM`** says which program is followed from a day on, so switching for a bulk or a cut is one tap and leaves the programs alone.
-- **`PLANNED_WORKOUT`** is one workout for one day, beside the program. So far only an approved suggestion from Claude makes one. `oneTimeWorkouts(day)` gives those still to do, up to a week late. `WorkoutLog.startPlanned` makes a normal workout of it. If it takes the place of a routine, the workout has that routine's id, so the program goes on after it, and the finish page offers no changes to keep.
+- **`PLANNED_WORKOUT`** is one workout for one day, beside the program. An approved suggestion from Claude makes one, and so does moving a workout after a missed one. `moved_from` is the day it left, which `routinesFor` then leaves empty. `oneTimeWorkouts(day)` gives those still to do, up to a week late. `WorkoutLog.startPlanned` makes a normal workout of it, which remembers it as `planned_id`. If it takes the place of a routine, the workout has that routine's id, so the program goes on after it. The finish page offers changes to keep only when it is an exact copy of the routine. Its exercises have ids of their own, and `plan_id` says which ones of the program they are copies of, so that next weights go on as usual.
 - **`EXERCISE`** has the owner's own exercises, and changed ones of the app under their usual id. Clearing one of those brings the original back.
 - **`EXERCISE_SETTINGS`** is what holds for an exercise everywhere: note, rest, the max that percentages are taken of, whether to suggest weights, and the rule for them. Read it again and use `copy` when changing one of them.
 - **`GYM`** lists bars, plates, dumbbells and what each machine can be set to. A machine goes before the gym's bars, so it is also how one exercise gets a bar of its own. Until the owner gives a plate-loaded machine a weight, only its plates count. A workout remembers its gym.
@@ -95,6 +96,17 @@ The editor (`program/EditProgram.kt`) is one screen with pages inside, so that n
 - **What fits:** the same main muscle, the same large helping muscles (a fly is no press), and counted the same way. What the gym surely doesn't have is left out. Most machines aren't listed at a gym, so those count as possible, and as there once they were done there.
 - **Best first:** other equipment than what is taken, then what was done most in the last 90 days, then common ones.
 - What was taken is remembered for this workout in the app's settings, not in the history.
+
+## After a missed workout
+`rearranged` in `missed/Rearrange.kt` finds a new place in what is left of the week. Only for programs with fixed days, because one in line waits by itself. It is the automation `missed-workouts`, and starts on Ask me first. The program never changes, and nothing that was done does either.
+
+- **Missed** is a planned day that is over without that workout, unless it was done later in the week, or another workout was done that day. It has to be in the program still.
+- **First it moves:** every missed workout gets a free day. That is a good week only if no large muscle is trained on two days in a row more often than the program does itself, and no more days in a row are trained than in the program, or 3. If that takes moving the coming workouts too, they stay in order, and as few move as possible.
+- **Otherwise it adds sets:** what finds no day gives its sets to the workouts that are left, big lifts first, until each muscle has 80% of the sets the program has for the week. At most 6 sets more in a workout, and 3 of one exercise.
+- **The answer holds** for everything missed before that day: yes, "Leave it as it is" and Undo are not followed by the same question. "Leave it as it is" is kept in the app's settings.
+- With Do it, it happens when Today or the Workouts tab is opened, not at midnight.
+- Changing the program doesn't change workouts that were already moved. They can be removed under "Do something else".
+- A training day for the food targets moves along. The day that was missed stays one.
 
 ## Records
 All in `LiftRecords.kt`. Nothing is saved: records are worked out from finished workouts each time, so correcting an old set corrects them too.

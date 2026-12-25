@@ -29,7 +29,7 @@ internal data class Shortened(val workout: Workout, val shortcuts: List<Shortcut
 }
 
 /** Muscles that are trained by the lifts a workout is built around. Direct work for any other muscle is small. */
-private val LARGE = setOf(
+internal val LARGE = setOf(
     Muscle.CHEST, Muscle.FRONT_DELTS, Muscle.LATS, Muscle.UPPER_BACK, Muscle.LOWER_BACK, Muscle.QUADS, Muscle.HAMSTRINGS, Muscle.GLUTES,
 )
 

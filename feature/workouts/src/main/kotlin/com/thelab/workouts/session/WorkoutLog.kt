@@ -13,10 +13,19 @@ import com.thelab.core.data.Record
 import com.thelab.core.data.Routine
 import com.thelab.core.data.WORKOUT
 import com.thelab.core.data.Workout
+import com.thelab.core.data.doItself
+import com.thelab.core.data.doWhenAsked
 import com.thelab.core.data.programs
 import com.thelab.core.data.saveProgram
+import com.thelab.core.data.undoAutomatic
 import com.thelab.core.data.workoutInProgress
 import com.thelab.workouts.library.ExerciseLibrary
+import com.thelab.workouts.missed.MISSED_WORKOUTS
+import com.thelab.workouts.missed.Rearranged
+import com.thelab.workouts.missed.rearranged
+import com.thelab.workouts.missed.reason
+import com.thelab.workouts.missed.save
+import com.thelab.workouts.missed.title
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -24,6 +33,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.time.LocalDate
 
 /** The last thing that was changed in a workout, and how to take it back. */
 class WorkoutChange(val workoutId: String, val text: String, val deleted: Boolean = false, internal val revert: Editor.() -> Unit)
@@ -55,7 +65,7 @@ class WorkoutLog internal constructor(private val store: LabStore, private val l
 
     /** Starts the workout that was planned for one day under [plannedId]. */
     internal fun startPlanned(plannedId: String, then: (String) -> Unit) = save<String?>({ if (it != null) then(it) }) {
-        workoutInProgress()?.id ?: get(PLANNED_WORKOUT, plannedId)?.let { add(WORKOUT, newWorkout(it.data, now(), library)) }
+        workoutInProgress()?.id ?: get(PLANNED_WORKOUT, plannedId)?.let { add(WORKOUT, newWorkout(it.id, it.data, now(), library)) }
     }
 
     /** Takes away a workout that was planned for one day. */
@@ -66,6 +76,20 @@ class WorkoutLog internal constructor(private val store: LabStore, private val l
             if (get(PLANNED_WORKOUT, plannedId) == null) undoDelete(PLANNED_WORKOUT, planned)
         })
     }
+
+    /**
+     * Makes the week into [week], unless something changed since it was worked out. The page for everything automatic
+     * lists it, and can undo it.
+     *
+     * @param declinedOn what [week] was worked out with.
+     */
+    internal fun rearrange(week: Rearranged, today: LocalDate, declinedOn: LocalDate?, byItself: Boolean) = save<Unit>({}) {
+        if (rearranged(today, declinedOn) != week) return@save
+        val remember = if (byItself) Editor::doItself else Editor::doWhenAsked
+        remember(this, MISSED_WORKOUTS, week.title(), week.reason(), now()) { save(week, today) }
+    }
+
+    internal fun undoRearranged(changeId: String) = save<Unit>({}) { undoAutomatic(changeId, now()) }
 
     /** Saves what [change] makes of the workout as it is now. [text] says what was done, such as "Removed Squat". */
     fun change(workoutId: String, text: String, change: Reader.(Workout) -> Workout) = save<Unit>({}) { undo ->

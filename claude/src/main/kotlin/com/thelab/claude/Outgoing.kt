@@ -76,14 +76,14 @@ private val KINDS = mapOf(
     "preferences" to Outgoing({ true }, "weight_unit", "week_starts_on"),
     "workout" to Outgoing(
         WORKOUTS,
-        Fields("day", "at", "ended_at", "name", "program_id", "routine_id", "gym_id", "exercises", inside = mapOf("exercises" to DONE_EXERCISE)),
+        Fields("day", "at", "ended_at", "name", "program_id", "routine_id", "gym_id", "exercises", "planned_id", inside = mapOf("exercises" to DONE_EXERCISE)),
     ),
     "program" to Outgoing(
         WORKOUTS,
         Fields("effective_from", "program_id", "name", "order", "routines", "cycle_weeks", "cycle_start", "archived", inside = mapOf("routines" to ROUTINE)),
     ),
     "active_program" to Outgoing(WORKOUTS, "effective_from", "program_id"),
-    "planned_workout" to Outgoing(WORKOUTS, Fields("day", "name", "program_id", "routine_id", "exercises", inside = mapOf("exercises" to PLANNED_EXERCISE))),
+    "planned_workout" to Outgoing(WORKOUTS, Fields("day", "name", "program_id", "routine_id", "exercises", "moved_from", inside = mapOf("exercises" to PLANNED_EXERCISE))),
     "exercise" to Outgoing(WORKOUTS, EXERCISE),
     "exercise_settings" to Outgoing(WORKOUTS, Fields("rest_s", "max_g", "suggest", "progression", inside = mapOf("progression" to RULE))),
     "gym" to Outgoing(WORKOUTS, GYM),

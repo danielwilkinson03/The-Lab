@@ -30,6 +30,7 @@ import com.thelab.core.data.nextPlannedDay
 import com.thelab.core.data.preferences
 import com.thelab.core.data.programs
 import com.thelab.core.data.routinesFor
+import com.thelab.core.data.routinesOn
 import com.thelab.core.data.saveProgram
 import com.thelab.core.data.weekOn
 import com.thelab.core.data.workoutInProgress
@@ -93,10 +94,14 @@ internal fun ProgramCard(navigator: Navigator) {
     }
 }
 
+/** What the followed program has today, also when it was moved here from another day. */
+private fun Reader.programDay(program: Program, today: LocalDate): List<Routine> =
+    if (program.order == Program.Order.WEEKDAYS) routinesOn(program, today, preferences().weekStartsOn) else routinesFor(today)
+
 /** What the followed program has next, in words. */
 private fun Reader.nextText(today: LocalDate): String {
     val program = activeProgram(today)?.data ?: return ""
-    val planned = routinesFor(today).joinToString { it.name }
+    val planned = programDay(program, today).joinToString { it.name }
     if (program.routines.isEmpty()) return "Nothing in it yet"
     if (program.order == Program.Order.NEXT_IN_LINE) return "Next: $planned"
     if (planned.isNotEmpty()) return "Today: $planned"
@@ -180,7 +185,7 @@ private fun Reader.info(library: ExerciseLibrary, programId: String, today: Loca
     return Info(
         program = program,
         active = active,
-        nextIds = if (active) routinesFor(today).map { it.id }.toSet() else emptySet(),
+        nextIds = if (active) programDay(program!!, today).map { it.id }.toSet() else emptySet(),
         week = program?.weekOn(today, preferences().weekStartsOn) ?: 1,
         noMax = byPercent.map { it.exerciseId to it.exercise }.distinctBy { it.first }.filter { (id, _) -> get(EXERCISE_SETTINGS, id)?.data?.maxG == null },
         unit = preferences().weightUnit,

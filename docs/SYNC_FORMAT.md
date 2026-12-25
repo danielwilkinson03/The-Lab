@@ -32,10 +32,10 @@ Covers food, weight, goals, workouts and habits. Habits travel in a way of their
 | weight | `weight_trend_day` | `day`, `weight_g`: the app's trend for that day |
 | goals | `goal` | `effective_from`, `phase`: `bulk`, `cut` or `maintain`, `weekly_change_g`?, `goal_weight_g`? |
 | goals | `targets` | `effective_from`, `every_day`, `training_day`?, `rest_day`?: each holds the nutrients |
-| workouts | `workout` | `day`, `at`, `ended_at`?, `name`, `program_id`?, `routine_id`?, `gym_id`?, `exercises`. See Lifting |
+| workouts | `workout` | `day`, `at`, `ended_at`?, `name`, `program_id`?, `routine_id`?, `gym_id`?, `exercises`, `planned_id`?. See Lifting |
 | workouts | `program` | `effective_from`, `program_id`, `name`, `order`: `next_in_line` or `weekdays`, `routines`, `cycle_weeks`, `cycle_start`?, `archived` |
 | workouts | `active_program` | `effective_from`, `program_id`? |
-| workouts | `planned_workout` | `day`, `name`, `program_id`?, `routine_id`?, `exercises` (planned exercises, like in a program) |
+| workouts | `planned_workout` | `day`, `name`, `program_id`?, `routine_id`?, `exercises` (planned exercises, like in a program), `moved_from`? |
 | workouts | `exercise` | `name`, `main_muscle`, `other_muscles`, `equipment`, `tracking` |
 | workouts | `exercise_settings` | `rest_s`?, `max_g`?, `suggest`, `progression`? |
 | workouts | `gym` | `name`, `weight_unit`, `bars`, `plates`, `dumbbells_g`, `machines` |
@@ -62,7 +62,7 @@ The app's screens must follow the same rules, so Claude's answers match them.
 - A change in weight is the difference in grams, then rounded.
 - A day with no entries is **missing**, unless it is marked `fasted`, which is a real zero. A `complete` mark on an empty day still means missing.
 - Averages use finished days that were logged or fasted. They leave out missing days, `partial` days and today. If the phone hasn't synced today, the relay counts up to the day of the last sync instead and says so.
-- With separate targets, a day uses `training_day` when at least one set was done in a workout, or when the program followed that day has fixed weekdays and planned something for it. Any other day uses `rest_day`. Either one missing means `every_day`. `every_day` is the average day: the weekly update compares it with the calories burned and moves all three by the same amount. When the owner types both kinds of day, `withDays` works out `every_day` from how many of the seven are training days.
+- With separate targets, a day uses `training_day` when at least one set was done in a workout, or when the program followed that day has fixed weekdays and planned something for it, or a workout of that program was moved there or takes a routine's place. Any other day uses `rest_day`. Either one missing means `every_day`. `every_day` is the average day: the weekly update compares it with the calories burned and moves all three by the same amount. When the owner types both kinds of day, `withDays` works out `every_day` from how many of the seven are training days.
 - A nutrient's average uses only the days where at least one entry had a value for it.
 - The goal or targets in force on a day are the ones with the latest `effective_from` on or before it. If two share a date, the higher `rev` wins.
 
@@ -95,7 +95,7 @@ These are the app's own records from `WorkoutKinds.kt`, **without the owner's no
 - A workout and a program carry a copy of each exercise. The relay prefers the newest name: the owner's `exercise`, then the app's list, then the copy.
 - The relay reads the app's exercise list from `feature/workouts/src/main/assets/exercises.txt`, so the list isn't sent.
 - A program changes by adding a version. The newest one per `program_id` counts, and the newest `active_program` says which is followed.
-- A `planned_workout` is a workout for one day, beside the program. It counts as started once a workout has an exercise whose `plan_id` is one of its exercises' `id`s, and nothing about it changes then. One that wasn't started is offered until 7 days after its day.
+- A `planned_workout` is a workout for one day, beside the program. It counts as started once a workout has its id as `planned_id`, or an exercise whose `plan_id` is one of its exercises' `id`s, and nothing about it changes then. With `moved_from`, its routine isn't next up on that day: it was moved from there. The app also saves `plan_id` in its exercises, which stays on the phone. One that wasn't started is offered until 7 days after its day.
 - Records, estimated maxes and weekly sets are worked out on both sides (`LiftRecords.kt` and `records.ts`) by the rules in `docs/WORKOUTS.md`. `make_fixture.py` does the same sums separately, and tests compare all three.
 
 ## Habits

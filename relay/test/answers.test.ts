@@ -170,7 +170,18 @@ test('a program with fixed days says what is planned today, and one that was put
   vi.setSystemTime(new Date('2031-04-13T10:00:00Z'));
   ({ call } = await claude((await signIn()).access_token));
   expect(await call('get_programs')).toMatchObject({ next_up: [{ name: 'Light' }], program: { week_now: 2 } });
-  await sync([add('program', last + 2, { ...fixed, archived: true })], { mode: 'changes', from: last + 1, to: last + 2, time: '2031-04-13T12:00:00+02:00' });
+  // Moved to the day after: it isn't next today, and it is among the workouts for one day until it was started.
+  const light = fixed.routines.find((r: any) => r.name === 'Light');
+  const moved = { day: '2031-04-14', name: 'Light', program_id: fixed.program_id, routine_id: light.id, exercises: light.exercises.map((e: any) => ({ ...e, id: `moved-${e.id}` })), moved_from: '2031-04-13' };
+  await sync([add('planned_workout', last + 2, moved)], { mode: 'changes', from: last + 1, to: last + 2, time: '2031-04-13T11:00:00+02:00' });
+  expect(await call('get_programs')).toMatchObject({ next_up: [], program: { week_now: 2 } });
+  const movedOnes = async () => (await call('get_programs')).one_time_workouts.filter((w: any) => w.moved_from);
+  expect(await movedOnes()).toMatchObject([{ day: '2031-04-14', instead_of_routine: light.id, moved_from: '2031-04-13' }]);
+  expect((await call('get_overview')).lifting).toMatchObject({ next_up: [] });
+  const started = { ...records.find((r) => r.kind === 'workout')!.data, planned_id: `made-up-later-${last + 2}` };
+  await sync([add('workout', last + 3, started)], { mode: 'changes', from: last + 2, to: last + 3, time: '2031-04-13T11:30:00+02:00' });
+  expect(await movedOnes()).toEqual([]);
+  await sync([add('program', last + 4, { ...fixed, archived: true })], { mode: 'changes', from: last + 3, to: last + 4, time: '2031-04-13T12:00:00+02:00' });
   expect(await call('get_programs')).toMatchObject({ following: null, next_up: [], program: null });
   expect((await call('get_overview')).lifting).toMatchObject({ program: null, next_up: [] });
 });

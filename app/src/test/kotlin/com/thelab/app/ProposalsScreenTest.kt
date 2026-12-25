@@ -277,7 +277,7 @@ class ProposalsScreenTest {
         val old = Program(today.minusDays(20), "made-up-program", "Upper lower", Program.Order.NEXT_IN_LINE, listOf(upper, Routine("made-up-lower", "Lower", listOf(planned("squat", "Squat", 3)))))
         runBlocking { store.edit { saveProgram(old, old.effectiveFrom); follow(old.programId, old.effectiveFrom) } }
         val rev = runBlocking { store.read { all(PROGRAM).single().rev } }
-        val row = Json { encodeDefaults = true }.encodeToJsonElement(upper.exercises[1]).jsonObject.let { JsonObject(it - "note") }
+        val row = Json { encodeDefaults = true }.encodeToJsonElement(upper.exercises[1]).jsonObject.let { JsonObject(it - "note" - "plan_id") }
         val change = { id: String?, routine: String?, follow: Boolean ->
             """{"program_id":${id?.let { "\"$it\"" }},"name":"${if (id == null) "Short days" else "Upper lower"}","order":"next_in_line","cycle_weeks":1,"week_now":null,"follow":$follow,
             "routines":[{"id":${routine?.let { "\"$it\"" }},"name":"Upper","weekdays":[],"week":null,"exercises":[
