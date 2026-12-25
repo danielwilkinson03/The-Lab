@@ -39,8 +39,9 @@ private data class NewHabit(
     @SerialName("times_a_week") val timesAWeek: Int?,
     val auto: AutoTick?,
     val paused: Boolean,
+    val goal: HabitGoal? = null,
 ) {
-    fun from(day: LocalDate, newId: String) = Habit(day, habitId ?: newId, name, weekdays, timesAWeek, auto, paused)
+    fun from(day: LocalDate, newId: String) = Habit(day, habitId ?: newId, name, weekdays, timesAWeek, auto, paused, goal)
 }
 
 /**

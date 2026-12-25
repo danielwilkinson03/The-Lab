@@ -238,6 +238,14 @@ test('habits are replaced as a whole, and only by the sync that is running', asy
   expect((await phone('POST', 'records', { sync_id: id, part: 1, records: [record] })).body.error).toBe('unknown_kind');
 });
 
+test('a phone from before habits could count can still send them', async () => {
+  await syncAll();
+  const { id } = await begin({ mode: 'changes', from_rev: LAST, to_rev: LAST + 1 });
+  const { goal: _, ...older } = habits.sent.habits[0]!;
+  const weeks = older.weeks.map(({ amounts: _, ...week }) => week);
+  expect((await phone('PUT', 'habits', { sync_id: id, day: '2031-04-07', habits: [{ ...older, weeks }] })).body).toEqual({ habits: 1 });
+});
+
 test('a phone from before habits can still connect', async () => {
   const { habits: _, ...older } = ALL_ON;
   expect((await phone('PUT', 'sections', older)).body.sections).toEqual({ ...older, habits: false });

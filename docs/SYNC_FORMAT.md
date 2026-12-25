@@ -104,8 +104,9 @@ A missed day or a lower strength score comes from the calendar, not from a save,
 `day` is the phone's today. Each habit has:
 - `id`, and `version`: the `rev` of the newest version, for proposals.
 - `name`, `since` (the day it was made), `effective_from` (of the newest version), `weekdays`? or `times_a_week`?, `auto`?, `paused`.
+- `goal`?: `amount` a day, `unit`? and `step` (what one tap adds), for a habit the owner counts. Left out by older apps.
 - `needs_target`: true while it waits for a target the owner hasn't set.
-- `weeks`: up to 26, oldest first, ending with this one. Each has `from`, `days`, `done`, `planned`, `extra` and `strength` (0 to 100). `days` has one letter per day up to today: `d` done, `e` done without a plan, `m` missed, `-` nothing.
+- `weeks`: up to 26, oldest first, ending with this one. Each has `from`, `days`, `done`, `planned`, `extra` and `strength` (0 to 100). `days` has one letter per day up to today: `d` done, `e` done without a plan, `m` missed, `-` nothing. `amounts`? has one number per day for a habit with a goal, or null for a day that wasn't counted in its unit.
 
 The relay keeps one row per habit, of kind `habit`. That kind is refused in the records envelope.
 
@@ -153,7 +154,7 @@ Changes Claude suggested travel the other way, outside the sync. The code is `re
 - For `recipe`, `change` is the app's whole `Recipe` record from `Kinds.kt`, with source `claude` on every ingredient, and it needs the `nutrition` switch. `amount` times `unit_size` is the `per` that the nutrients are for, except for rounding. It is saved under the id `proposal-` plus the proposal's id, logs nothing as eaten, and never travels back to the relay. If the shape of a saved recipe changes, waiting proposals and `relay/src/recipes.ts` must change with it.
 - For `targets`, `change` has `every_day`, `training_day` and `rest_day`. The app adds `effective_from`, the day of approval. `base_rev` is the `rev` of the targets it was based on, and the app refuses it if others are in force by then.
 
-- For `habit`, `change` has `habit_id` (null for a new one), `name`, `weekdays`, `times_a_week`, `auto` and `paused`. It starts on the day of approval. `base_rev` is the habit's `version`, or null for a new one. The app refuses it if the habit changed since, or if another habit has the name by then.
+- For `habit`, `change` has `habit_id` (null for a new one), `name`, `weekdays`, `times_a_week`, `auto`, `paused` and `goal`. It starts on the day of approval. `base_rev` is the habit's `version`, or null for a new one. The app refuses it if the habit changed since, or if another habit has the name by then.
 
 - For `program`, `change` is the whole program as it should be: `program_id` (null for a new one), `name`, `order`, `cycle_weeks`, `week_now`, `follow` and `routines`. A routine or planned exercise with an `id` is one that was there, and keeps the owner's note. One without is new. An exercise that isn't in the list has `exercise_id` null and only its `exercise`: the app adds it to the owner's exercises when the change is approved, once per name. `week_now` is the week of the cycle on the day of approval, or null to go on counting. `follow` also makes it the program the owner follows. `base_rev` is the program's `version`, or null for a new one, and the app refuses it if the program changed since. Approving adds a version from that day on, and never touches a workout.
 - For `planned_workout`, `change` is one workout: `planned_workout_id` (null for a new one), `day`, `name`, `program_id` and `routine_id` of the routine it takes the place of (both null for an extra one), and `exercises` like in a program, without `id` and `progression`. A new one is saved under the id `proposal-` plus the proposal's id. `base_rev` is the `rev` of the one it replaces. The app refuses it once its day is over, or once the one it replaces was started.
