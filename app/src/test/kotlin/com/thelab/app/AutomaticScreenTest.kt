@@ -9,6 +9,7 @@ import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -21,6 +22,7 @@ import com.thelab.core.data.Targets
 import com.thelab.core.data.WEEKLY_TARGETS
 import com.thelab.core.data.doWhenAsked
 import com.thelab.core.data.modeOf
+import com.thelab.food.FoodFeature
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
 import kotlinx.coroutines.runBlocking
@@ -77,10 +79,12 @@ class AutomaticScreenTest {
     fun choosesWhatMayHappen() {
         open()
         waitFor("Nothing yet.")
-        app.onNodeWithText("Ask me first").assertIsSelected()
+        // The choices come in the order that the features list them.
+        val weekly = FoodFeature.automations.indexOf(WEEKLY_TARGETS)
+        app.onAllNodesWithText("Ask me first")[weekly].assertIsSelected()
         app.onNodeWithText("Do it").assertDoesNotExist()
         picture("automatic-empty")
-        app.onNodeWithText("Off").performClick()
+        app.onAllNodesWithText("Off")[weekly].performScrollTo().performClick()
         app.waitUntil(10_000) { runBlocking { store.read { modeOf(WEEKLY_TARGETS) } } == AutoMode.OFF }
         app.waitUntil(10_000) { app.onAllNodes(hasText("Off") and isSelected()).fetchSemanticsNodes().isNotEmpty() }
     }

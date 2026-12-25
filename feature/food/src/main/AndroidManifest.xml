@@ -4,6 +4,12 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- Only for looking up an unknown barcode on Open Food Facts. docs/SECURITY.md says what may use the internet. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Only for usual meals at their time. Android asks the owner first. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Brings up a usual meal at its time while the phone sleeps. Android grants it to reminders without asking. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- Android forgets every alarm when the phone restarts. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
 
     <application>
@@ -20,6 +26,17 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/food_widget" />
+        </receiver>
+        <receiver
+            android:name=".usual.UsualMealReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <!-- Another time or date can mean another meal. -->
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
         </receiver>
     </application>
 

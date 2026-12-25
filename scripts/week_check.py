@@ -345,7 +345,25 @@ def main(apk, folder):
     picture("after-midnight")
     print("OK: a page left open overnight moves on to the new day")
 
-    # Friday: training and rest days get their own targets, typed by hand.
+    # Friday: breakfast comes up in a notification, and one tap logs it. The rest of the day needs an empty log, so it's undone.
+    adb("shell", "pm", "grant", PACKAGE, "android.permission.POST_NOTIFICATIONS")
+    set_clock(friday, "08:45")
+    adb("shell", "cmd", "statusbar", "expand-notifications")
+    wait_for("the usual breakfast comes up", lowest("Your usual breakfast"))
+    picture("usual-meal-notification")
+    tap(wait_for("it can be logged", lowest("Log it")))
+    wait_for("breakfast is logged from the notification", has("Logged Overnight oats"))
+    picture("usual-meal-logged")
+    adb("shell", "cmd", "statusbar", "collapse")
+    wait_for("the food log has it", has("Overnight oats"))
+    adb("shell", "cmd", "statusbar", "expand-notifications")
+    tap(wait_for("it can be undone", lowest("Undo")))
+    wait_for("the notification leaves", lambda found: not has("Logged Overnight oats")(found))
+    adb("shell", "cmd", "statusbar", "collapse")
+    wait_for("Friday is empty again", has("Copy everything from yesterday"))
+    print("OK: a usual meal can be logged and undone from its notification")
+
+    # Training and rest days get their own targets, typed by hand.
     set_clock(friday, "09:00")
     tap(scroll_down_to("the targets card is visible", has("Bulk")))
     wait_for("the targets open", highest_is("Targets"))

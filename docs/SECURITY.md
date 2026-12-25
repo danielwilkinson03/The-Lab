@@ -21,6 +21,7 @@ One person, on their own Android phone.
 - **A web page with a recipe misleads Claude.** Claude opens the page in the chat, not the app or the relay. What comes of it is a suggestion that shows every ingredient and saves nothing until approved.
 - **Amounts of habits go to Claude's copy.** What was counted each day, the daily amount and its unit go along with the habits, only while Habits is switched on for Claude.
 - **A reminder shows too much on the lock screen.** It names the habit there only if the phone is set to show private notifications while locked. Its one button ticks that habit or adds to it, and nothing else.
+- **A usual meal shows too much on the lock screen.** Its notification says what the meal is there only if the phone is set to show private notifications while locked. Its button logs exactly the food it shows, or takes that back, and nothing else.
 - **The lock screen shows too much.** The rest timer names the next exercise there only if the phone is set to show private notifications while locked. Otherwise it shows just the time. Its buttons can add time, skip a rest, or tick the set it shows, and nothing else.
 - **The app's internet permission gets used for something else.** Two addresses may be contacted: the owner's own relay, by `claude/` and only after the owner connects it, and Open Food Facts, by `OpenFoodFacts.kt` in `feature/food`. A test lists every permission. Any other address needs the owner's OK, as above.
 - **A bad outside package gets in.** Pin versions with a lockfile, and add a package only when it's needed.

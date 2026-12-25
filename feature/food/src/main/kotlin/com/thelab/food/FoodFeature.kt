@@ -22,6 +22,7 @@ import com.thelab.food.today.FILL_PART
 import com.thelab.food.today.FOOD_LINK
 import com.thelab.food.today.FoodTodayCards
 import com.thelab.food.today.foodNextSteps
+import com.thelab.food.usual.USUAL_MEALS
 import java.time.ZonedDateTime
 
 object FoodFeature : LabFeature {
@@ -30,7 +31,7 @@ object FoodFeature : LabFeature {
     override val label = "Food"
     override val icon = R.drawable.ic_food
     override val parts = listOf(BarcodeScan, RECIPE_ONCE_PART, TARGETS_PART, DAY_TARGETS_PART, FILL_PART, PLAN_PART)
-    override val automations = listOf(WEEKLY_TARGETS)
+    override val automations = listOf(USUAL_MEALS, WEEKLY_TARGETS)
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
         entry<FoodHome> { FoodHomeScreen(navigator) }

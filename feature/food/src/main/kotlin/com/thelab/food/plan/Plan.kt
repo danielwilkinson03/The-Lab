@@ -105,4 +105,4 @@ internal fun openHour(day: LocalDate, planned: List<PlannedMeal>, usual: List<Me
 internal fun PlannedMeal.isAround(time: LocalTime) = entries.any { it.isAround(time) }
 
 /** After this many minutes, a meal was more likely eaten on time and not logged than eaten late. */
-private const val FORGOTTEN_AFTER = 90L
+internal const val FORGOTTEN_AFTER = 90L
