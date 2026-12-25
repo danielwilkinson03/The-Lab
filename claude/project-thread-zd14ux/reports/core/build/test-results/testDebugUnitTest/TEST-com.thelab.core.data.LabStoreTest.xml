@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.core.data.LabStoreTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-25T07:38:12.042Z" hostname="runnervmdxvd2" time="2.744">
+  <properties/>
+  <testcase name="aDeletedEntryCanBePutBack" classname="com.thelab.core.data.LabStoreTest" time="0.143"/>
+  <testcase name="importingTwiceAddsNoDuplicatesAndDoesNotBringBackDeletedEntries" classname="com.thelab.core.data.LabStoreTest" time="0.146"/>
+  <testcase name="savingTheSameThingAgainIsNotAChange" classname="com.thelab.core.data.LabStoreTest" time="0.114"/>
+  <testcase name="screensHearAboutEverySave" classname="com.thelab.core.data.LabStoreTest" time="0.137"/>
+  <testcase name="approvingAProposalAndItsChangeAreSavedTogether" classname="com.thelab.core.data.LabStoreTest" time="0.111"/>
+  <testcase name="eachSaveRaisesTheChangeNumberOnceAndDeletingLeavesAMarker" classname="com.thelab.core.data.LabStoreTest" time="0.143"/>
+  <testcase name="aDamagedFileIsNeverDeleted" classname="com.thelab.core.data.LabStoreTest" time="0.141"/>
+  <testcase name="aSaveFinishesEvenIfTheScreenCloses" classname="com.thelab.core.data.LabStoreTest" time="0.069"/>
+  <testcase name="switchingPhaseKeepsWhatAppliedBefore" classname="com.thelab.core.data.LabStoreTest" time="0.065"/>
+  <testcase name="onlyAPhaseThatHasNotStartedCanBeCancelled" classname="com.thelab.core.data.LabStoreTest" time="0.106"/>
+  <testcase name="manySavesAtOnceAllArrive" classname="com.thelab.core.data.LabStoreTest" time="1.004"/>
+  <testcase name="aFailedSaveChangesNothing" classname="com.thelab.core.data.LabStoreTest" time="0.12"/>
+  <testcase name="timesKeepTheirOffsetAndNeverUseZ" classname="com.thelab.core.data.LabStoreTest" time="0.136"/>
+  <testcase name="savedDataIsThereAfterTheAppRestarts" classname="com.thelab.core.data.LabStoreTest" time="0.158"/>
+  <testcase name="valuesTheRelayWouldRefuseAreNeverSaved" classname="com.thelab.core.data.LabStoreTest" time="0.134"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
