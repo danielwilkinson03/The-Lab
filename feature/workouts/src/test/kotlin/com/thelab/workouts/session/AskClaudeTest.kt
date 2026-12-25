@@ -19,7 +19,7 @@ class AskClaudeTest {
         val lastTimes = mapOf("exercise-bench" to LastTime(today.minusDays(3), listOf(aSet("5", 80_000, 8, AT), aSet("6", 80_000, 7, AT))))
         assertEquals(
             """
-            From The Lab, the app I track my food, weight and workouts in. These are the numbers for my question.
+            From The Lab, the app I track my food, weight, workouts and habits in. These are the numbers for my question.
 
             My workout Example on Sat, Apr 5, 2031, still going on: 2 of 4 sets done
 

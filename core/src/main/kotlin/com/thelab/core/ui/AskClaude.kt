@@ -73,7 +73,7 @@ private fun Context.share(text: String) =
 
 /** What goes to Claude: where the numbers come from, then [lines]. A `null` line is left out. */
 fun askClaudeText(vararg lines: String?): String =
-    (listOf("From The Lab, the app I track my food, weight and workouts in. These are the numbers for my question.", "") + lines.filterNotNull())
+    (listOf("From The Lab, the app I track my food, weight, workouts and habits in. These are the numbers for my question.", "") + lines.filterNotNull())
         .joinToString("\n")
 
 /** Such as "Sat, Apr 5, 2031". Claude may read it on another day, so "today" is not enough. */

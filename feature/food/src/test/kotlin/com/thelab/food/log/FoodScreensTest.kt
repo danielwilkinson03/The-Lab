@@ -140,7 +140,7 @@ class FoodScreensTest {
         waitFor("This is everything that gets shared.")
         compose.onNode(isDialog()).saveScreenshot("food-ask-claude")
         val text = """
-            From The Lab, the app I track my food, weight and workouts in. These are the numbers for my question.
+            From The Lab, the app I track my food, weight, workouts and habits in. These are the numbers for my question.
 
             Food on Sat, Apr 5, 2031 (today, so far)
             Eaten / daily target:
