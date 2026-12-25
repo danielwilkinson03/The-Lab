@@ -203,7 +203,7 @@ class WorkoutScreensTest {
             tap("Log $set")
             // On screen too, or the next tap could still fall inside the pause below.
             waitFor("${i + 1} of 7 sets done")
-            Thread.sleep(700) // The button ignores a double tap.
+            compose.mainClock.advanceTimeBy(1_000) // The button ignores a double tap.
             compose.mainClock.advanceTimeBy(700)
         }
         assertEquals(listOf(80_000L to 10L, 80_000L to 9L, 80_000L to 8L, 60_000L to 12L, 60_000L to 11L, null to 8L, null to 6L), done())
@@ -368,6 +368,59 @@ class WorkoutScreensTest {
         assertEquals(listOf("Dumbbell bench press", "Cable row", "Pull-up"), program.routines[0].exercises.map { it.exercise.name })
         assertEquals("the plan stays the same", List(3) { EIGHT_TO_TWELVE }, program.routines[0].exercises[0].sets)
         assertEquals("past workouts too", "Bench press", workouts().first().exercises[0].exercise.name)
+    }
+
+    @Test
+    fun whenSomethingIsTakenOneTapFindsAnotherWay() {
+        val at = now().minusDays(2)
+        runBlocking {
+            store.edit {
+                followProgram(today.minusDays(30))
+                add(GYM, usualEquipment("Example gym", WeightUnit.KG))
+                val sets = arrayOf(aSet("d1", 30_000, 10, at), aSet("d2", 30_000, 10, at))
+                add(WORKOUT, aWorkout(anExercise("d", BENCH, *sets).copy(exerciseId = "std-dumbbell-bench-press"), at = at, endedAt = at.plusHours(1)))
+            }
+        }
+        show()
+        tap("Start Upper A")
+        waitFor("Bench press, set 1")
+        picture("workout-taken-button")
+        press("Bench press is taken")
+        waitFor("Cable row first. Bench press comes after.")
+        assertEquals(listOf("Cable row", "Pull-up", "Bench press"), current().exercises.map { it.exercise.name })
+        tap("Undo")
+        compose.waitUntil(10_000) { current().exercises[0].exercise.name == "Bench press" }
+
+        compose.mainClock.advanceTimeBy(1_000)
+        press("Bench press is taken")
+        waitFor("Dumbbell bench press instead of Bench press")
+        val swapped = current().exercises[0]
+        assertEquals("plan-bench-00", swapped.planId)
+        assertEquals("ready to log", listOf(true, true, true), swapped.sets.map { it.weightG != null && it.reps != null })
+        picture("workout-taken-swapped")
+
+        press("Change Dumbbell bench press")
+        tap("Swap for another exercise")
+        waitFor("Instead of Dumbbell bench press")
+        picture("workout-swap-list")
+    }
+
+    @Test
+    fun theSwapListStartsWithWhatWasDoneBefore() {
+        val at = now().minusDays(2)
+        runBlocking {
+            store.edit {
+                followProgram(today.minusDays(30))
+                add(WORKOUT, aWorkout(anExercise("d", ROW, aSet("d1", 30_000, 10, at)).copy(exerciseId = "std-seal-row"), at = at, endedAt = at.plusHours(1)))
+            }
+        }
+        show()
+        tap("Start Upper A")
+        waitFor("Bench press, set 1")
+        press("Change Cable row")
+        tap("Swap for another exercise")
+        waitFor("Instead of Cable row")
+        waitFor("done once lately")
     }
 
     @Test

@@ -23,13 +23,14 @@ store.watch { inForce(TARGETS, today)?.data }                     // a Flow that
 - Never save `WEIGHT_TREND_DAY` yourself. Every `edit` that touches a weigh-in, a restore included, brings the trend up to date in the same save (`Editor.finish`).
 - The same goes for `EXPENDITURE_DAY`, the calories burned: every `edit` that touches food, day marks, weigh-ins or goals brings it up to date.
 - Start a phase with `startPhase`, which saves the goal and its targets together. `checkTargets` gives the weekly update and saves nothing: the owner accepts it first.
+- Food planned ahead is a `PLANNED_FOOD`: a `FoodEntry` under another kind, so nothing that adds up what was eaten can count it. Logging one adds a `FOOD_ENTRY` and deletes the plan in the same save. Never save a `FOOD_ENTRY` for something that wasn't eaten yet.
 - For what to eat on a day, ask `dayTargets` (`DayTargets.kt`), never the saved targets themselves. It picks the training or rest day targets when there are any.
 - `preferences()` gives the saved units, or the usual ones for the phone's region until the owner has chosen.
 
 ## The five types of kind
 | Type | For | What it allows |
 |---|---|---|
-| `EntryKind` | Food entries, weigh-ins, custom foods, recipes, workouts, gyms | Add, change, delete, undo |
+| `EntryKind` | Food entries, planned food, weigh-ins, custom foods, recipes, workouts, gyms | Add, change, delete, undo |
 | `DayKind` | One per day: trend, calories burned, a day marked partial or fasted | Set, clear |
 | `KeyedKind` | One per thing with an id of its own: exercises, settings per exercise, and habit check-offs (habit id plus day) | Set, clear |
 | `VersionedKind` | Goals, targets, programs, habits | Add a version from a date, or cancel one that hasn't started. Never change one |
@@ -42,7 +43,7 @@ store.watch { inForce(TARGETS, today)?.data }                     // a Flow that
 ## Adding a kind or changing a field
 1. Write the class and its `Kind` in `Kinds.kt`, `WorkoutKinds.kt` for lifting or `HabitKinds.kt` for habits. Everything Claude, Today or the weekly review reads belongs there, not in a feature.
 2. Raise `DATA_VERSION` in `LabDatabase.kt`, once per pull request. This also stops an older app from misreading a newer backup.
-3. In `onUpgrade`, bring old records to the new shape. A new kind, or a new field with a default, needs no steps, but the version must still be accepted. Anything else must change the saved JSON, both there and in `readBackup`, because old backups must keep working. A waiting `proposal` holds a `food_entry` in its `change`, so bring that along too.
+3. In `onUpgrade`, bring old records to the new shape. A new kind, or a new field with a default, needs no steps, but the version must still be accepted. Anything else must change the saved JSON, both there and in `readBackup`, because old backups must keep working. A waiting `proposal` holds a `food_entry` or a `recipe` in its `change`, so bring those along too.
 4. Add `core/src/test/resources/saved-data/version-N.sql` with made-up data that has every kind, and add the kind to `KINDS` in `TestData.kt`. Never edit an older file.
 5. Run `:core:testDebugUnitTest`. `OlderVersionsTest` fails if a step was missed.
 
@@ -56,9 +57,21 @@ If two branches raise `DATA_VERSION` to the same number, the second to merge tak
 ## Backup
 The counts it shows leave out the app's own estimates (`ESTIMATES` in `Kinds.kt`), because the owner never logged those.
 
-Settings has Save and Restore. A backup is one compressed text file with every record and a checksum, saved wherever the owner picks. It is not encrypted, and the screen says so.
+The app saves a backup by itself, and Settings has Save one now, Restore and Save to a file. A backup is one compressed text file with every record and a checksum. It is not encrypted, and the screen says so.
 
 - A save counts only after the file was read back and matched.
 - A restore checks the whole file first, then adds what is missing. Where both sides have a record, the one saved last stays. It never removes anything that was only on the phone, and asks before bringing back what was deleted since.
+- If the saved data can't be read at all, a restore offers to replace it (`replaceUnreadable`). The damaged file is renamed to `the-lab-damaged-….db`, never deleted, and comes back if the restore fails. Call `ClaudeSync.startOver` after it, because the change numbers go back too.
 - Hidden tabs and other display choices are not in the backup.
-- Android's cloud backup stays off for this app, so these files are the only copy outside the phone.
+- Android's cloud backup stays off for this app, so files the owner saves elsewhere are the only copy outside the phone. When the app is deleted, Android offers to keep its data (`hasFragileUserData`).
+
+### Automatic backups
+`AutoBackup.kt` in `app` decides when, and `PhoneCopies.kt` in `core/data` keeps the files, in the app's own storage where no other app can read them.
+
+- Android runs `BackupJob` every six hours, and it saves only if something changed. Opening the app catches up if the last copy is over a day old.
+- The last copy of each day is kept, for the 14 newest days with one. Old ones go only after the new one was read back and matched, and never if they hold more records than the new one.
+- Order comes from the number in a file's name, never its date: the clock can be wrong.
+- A failure shows on Today and in Settings until a save works. From the second in a row there is also a notification, once a day at most.
+- Copies on the phone don't count as saved elsewhere: `backupStatus(automatic = true)` and `backupStatus()` are separate.
+- There is no switch to turn it off, on purpose.
+- To add another place, such as the owner's cloud storage, give it what `PhoneCopies` has: list, open, add and remove old ones. Sending backups anywhere needs the owner's OK first (`docs/SECURITY.md`).
