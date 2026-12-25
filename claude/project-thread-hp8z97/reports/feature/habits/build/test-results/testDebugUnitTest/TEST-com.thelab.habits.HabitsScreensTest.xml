@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.habits.HabitsScreensTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-25T02:07:48.914Z" hostname="runnervmdxvd2" time="75.836">
+  <properties/>
+  <testcase name="fullLight" classname="com.thelab.habits.HabitsScreensTest" time="20.623"/>
+  <testcase name="theStrengthScoreCanBeHidden" classname="com.thelab.habits.HabitsScreensTest" time="2.374"/>
+  <testcase name="askClaudeLeavesOutWhatThePageHides" classname="com.thelab.habits.HabitsScreensTest" time="0.252"/>
+  <testcase name="theTodayCardTicksWithoutOpeningAnything" classname="com.thelab.habits.HabitsScreensTest" time="4.678"/>
+  <testcase name="aHalfFilledFormAsksBeforeItIsThrownAway" classname="com.thelab.habits.HabitsScreensTest" time="4.733"/>
+  <testcase name="aFirstHabitIsMadeAndTickedWithOneTap" classname="com.thelab.habits.HabitsScreensTest" time="9.1"/>
+  <testcase name="fullLargeText" classname="com.thelab.habits.HabitsScreensTest" time="5.913"/>
+  <testcase name="anAutomaticHabitTicksItselfAndCannotBeTapped" classname="com.thelab.habits.HabitsScreensTest" time="7.525"/>
+  <testcase name="damagedDataDoesNotCloseTheApp" classname="com.thelab.habits.HabitsScreensTest" time="0.253"/>
+  <testcase name="askClaudeSharesWhatIsOnThePage" classname="com.thelab.habits.HabitsScreensTest" time="1.857"/>
+  <testcase name="fullDark" classname="com.thelab.habits.HabitsScreensTest" time="4.71"/>
+  <testcase name="pausingAndRenamingKeepHistory" classname="com.thelab.habits.HabitsScreensTest" time="9.766"/>
+  <testcase name="aForgottenDayIsFixedFromTheHistory" classname="com.thelab.habits.HabitsScreensTest" time="3.063"/>
+  <system-out><![CDATA[Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
+]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>
