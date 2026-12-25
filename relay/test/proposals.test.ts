@@ -194,11 +194,27 @@ test('only the connected phone can fetch or answer', async () => {
   expect((await phone('POST', 'proposals', { answers: [{ id: 'made-up-1', status: 'waiting', decided_at: '2031-04-06T08:00:00+02:00' }] })).status).toBe(400);
 });
 
+test('a daily amount can be suggested, and stays unless it is changed', async () => {
+  const daily_goal = { amount: 20, unit: 'minutes', each_tap_adds: 5 };
+  await call('propose_change', habit({ daily_goal }));
+  expect((await waiting())[0]).toMatchObject({ change: { goal: { amount: 20, unit: 'minutes', step: 5 } } });
+  const refused = async (changes: object) => (await call('propose_change', habit(changes))).error as string;
+  expect(await refused({ name: 'Weigh myself', ticks_itself_by: 'weigh_in', daily_goal })).toContain('daily_goal');
+
+  const water = (await call('get_habits')).habits.find((h: any) => h.name === 'Drink water');
+  const change = { habit_id: water.id, based_on_version: water.version, name: 'Drink water', weekdays: water.schedule.weekdays };
+  expect(await refused(change)).toContain('nothing to change');
+  const kept = await call('propose_change', habit({ ...change, name: 'Water' }));
+  expect(kept.proposal.change.daily_goal).toEqual(water.daily_goal);
+  const dropped = await call('propose_change', habit({ ...change, daily_goal: null }));
+  expect(dropped.proposal.change.daily_goal).toBeNull();
+});
+
 test('a habit can be changed, but only from how it is now', async () => {
   const change = { habit_id: stretch.id, based_on_version: stretch.version, name: 'Stretch', weekdays: null, times_a_week: 5 };
   const { proposal } = await call('propose_change', habit(change));
-  expect(proposal.change).toEqual({ habit_id: stretch.id, name: 'Stretch', weekdays: null, times_a_week: 5, ticks_itself_by: null, paused: false });
-  expect((await waiting())[0]).toMatchObject({ type: 'habit', base_rev: stretch.version, change: { auto: null } });
+  expect(proposal.change).toEqual({ habit_id: stretch.id, name: 'Stretch', weekdays: null, times_a_week: 5, ticks_itself_by: null, paused: false, daily_goal: null });
+  expect((await waiting())[0]).toMatchObject({ type: 'habit', base_rev: stretch.version, change: { auto: null, goal: null } });
   const refused = async (changes: object) => (await call('propose_change', habit(changes))).error as string;
   expect(await refused({ ...change, based_on_version: stretch.version - 1 })).toContain('get_habits');
   expect(await refused({ ...change, habit_id: 'never-existed' })).toContain('no habit');

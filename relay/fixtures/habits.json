@@ -15,7 +15,8 @@
     ],
     "times_a_week": null,
     "auto": "weigh_in",
-    "paused": false
+    "paused": false,
+    "goal": null
    }
   },
   {
@@ -37,7 +38,8 @@
     ],
     "times_a_week": null,
     "auto": null,
-    "paused": false
+    "paused": false,
+    "goal": null
    }
   },
   {
@@ -51,7 +53,8 @@
     "weekdays": null,
     "times_a_week": 4,
     "auto": null,
-    "paused": false
+    "paused": false,
+    "goal": null
    }
   },
   {
@@ -73,7 +76,8 @@
     ],
     "times_a_week": null,
     "auto": null,
-    "paused": false
+    "paused": false,
+    "goal": null
    }
   },
   {
@@ -95,7 +99,8 @@
     ],
     "times_a_week": null,
     "auto": "protein",
-    "paused": false
+    "paused": false,
+    "goal": null
    }
   },
   {
@@ -109,7 +114,8 @@
     "weekdays": null,
     "times_a_week": 6,
     "auto": "food_logged",
-    "paused": false
+    "paused": false,
+    "goal": null
    }
   },
   {
@@ -131,7 +137,8 @@
     ],
     "times_a_week": null,
     "auto": null,
-    "paused": true
+    "paused": true,
+    "goal": null
    }
   },
   {
@@ -145,7 +152,8 @@
     "weekdays": null,
     "times_a_week": 3,
     "auto": null,
-    "paused": false
+    "paused": false,
+    "goal": null
    }
   },
   {
@@ -161,7 +169,8 @@
     ],
     "times_a_week": null,
     "auto": null,
-    "paused": false
+    "paused": false,
+    "goal": null
    }
   },
   {
@@ -750,9 +759,245 @@
    }
   },
   {
+   "kind": "habit",
+   "id": "made-up-version-074",
+   "rev": 395,
+   "data": {
+    "effective_from": "2031-03-17",
+    "habit_id": "made-up-water",
+    "name": "Drink water",
+    "weekdays": [
+     "monday",
+     "tuesday",
+     "wednesday",
+     "thursday",
+     "friday",
+     "saturday",
+     "sunday"
+    ],
+    "times_a_week": null,
+    "auto": null,
+    "paused": false,
+    "goal": null
+   }
+  },
+  {
+   "kind": "habit",
+   "id": "made-up-version-075",
+   "rev": 396,
+   "data": {
+    "effective_from": "2031-03-20",
+    "habit_id": "made-up-water",
+    "name": "Drink water",
+    "weekdays": [
+     "monday",
+     "tuesday",
+     "wednesday",
+     "thursday",
+     "friday",
+     "saturday",
+     "sunday"
+    ],
+    "times_a_week": null,
+    "auto": null,
+    "paused": false,
+    "goal": {
+     "amount": 6,
+     "unit": "glasses",
+     "step": 1
+    }
+   }
+  },
+  {
+   "kind": "habit",
+   "id": "made-up-version-076",
+   "rev": 397,
+   "data": {
+    "effective_from": "2031-03-31",
+    "habit_id": "made-up-water",
+    "name": "Drink water",
+    "weekdays": [
+     "monday",
+     "tuesday",
+     "wednesday",
+     "thursday",
+     "friday",
+     "saturday",
+     "sunday"
+    ],
+    "times_a_week": null,
+    "auto": null,
+    "paused": false,
+    "goal": {
+     "amount": 8,
+     "unit": "glasses",
+     "step": 1
+    }
+   }
+  },
+  {
+   "kind": "habit_check",
+   "id": "made-up-water-2031-03-18",
+   "rev": 398,
+   "data": {
+    "day": "2031-03-18",
+    "habit_id": "made-up-water"
+   }
+  },
+  {
+   "kind": "habit_count",
+   "id": "made-up-water-2031-03-20",
+   "rev": 399,
+   "data": {
+    "day": "2031-03-20",
+    "habit_id": "made-up-water",
+    "amount": 5
+   }
+  },
+  {
+   "kind": "habit_count",
+   "id": "made-up-water-2031-03-21",
+   "rev": 400,
+   "data": {
+    "day": "2031-03-21",
+    "habit_id": "made-up-water",
+    "amount": 6
+   }
+  },
+  {
+   "kind": "habit_count",
+   "id": "made-up-water-2031-03-22",
+   "rev": 401,
+   "data": {
+    "day": "2031-03-22",
+    "habit_id": "made-up-water",
+    "amount": 7
+   }
+  },
+  {
+   "kind": "habit_count",
+   "id": "made-up-water-2031-03-23",
+   "rev": 402,
+   "data": {
+    "day": "2031-03-23",
+    "habit_id": "made-up-water",
+    "amount": 8
+   }
+  },
+  {
+   "kind": "habit_count",
+   "id": "made-up-water-2031-03-25",
+   "rev": 403,
+   "data": {
+    "day": "2031-03-25",
+    "habit_id": "made-up-water",
+    "amount": 5
+   }
+  },
+  {
+   "kind": "habit_count",
+   "id": "made-up-water-2031-03-26",
+   "rev": 404,
+   "data": {
+    "day": "2031-03-26",
+    "habit_id": "made-up-water",
+    "amount": 6
+   }
+  },
+  {
+   "kind": "habit_count",
+   "id": "made-up-water-2031-03-27",
+   "rev": 405,
+   "data": {
+    "day": "2031-03-27",
+    "habit_id": "made-up-water",
+    "amount": 7
+   }
+  },
+  {
+   "kind": "habit_count",
+   "id": "made-up-water-2031-03-28",
+   "rev": 406,
+   "data": {
+    "day": "2031-03-28",
+    "habit_id": "made-up-water",
+    "amount": 8
+   }
+  },
+  {
+   "kind": "habit_count",
+   "id": "made-up-water-2031-03-30",
+   "rev": 407,
+   "data": {
+    "day": "2031-03-30",
+    "habit_id": "made-up-water",
+    "amount": 5
+   }
+  },
+  {
+   "kind": "habit_count",
+   "id": "made-up-water-2031-03-31",
+   "rev": 408,
+   "data": {
+    "day": "2031-03-31",
+    "habit_id": "made-up-water",
+    "amount": 6
+   }
+  },
+  {
+   "kind": "habit_count",
+   "id": "made-up-water-2031-04-01",
+   "rev": 409,
+   "data": {
+    "day": "2031-04-01",
+    "habit_id": "made-up-water",
+    "amount": 7
+   }
+  },
+  {
+   "kind": "habit_count",
+   "id": "made-up-water-2031-04-02",
+   "rev": 410,
+   "data": {
+    "day": "2031-04-02",
+    "habit_id": "made-up-water",
+    "amount": 8
+   }
+  },
+  {
+   "kind": "habit_count",
+   "id": "made-up-water-2031-04-04",
+   "rev": 411,
+   "data": {
+    "day": "2031-04-04",
+    "habit_id": "made-up-water",
+    "amount": 5
+   }
+  },
+  {
+   "kind": "habit_count",
+   "id": "made-up-water-2031-04-05",
+   "rev": 412,
+   "data": {
+    "day": "2031-04-05",
+    "habit_id": "made-up-water",
+    "amount": 6
+   }
+  },
+  {
+   "kind": "habit_count",
+   "id": "made-up-water-2031-04-06",
+   "rev": 413,
+   "data": {
+    "day": "2031-04-06",
+    "habit_id": "made-up-water",
+    "amount": 7
+   }
+  },
+  {
    "kind": "food_entry",
    "id": "made-up-shake-2031-03-12",
-   "rev": 395,
+   "rev": 414,
    "data": {
     "day": "2031-03-12",
     "at": "2031-03-12T21:00:00+01:00",
@@ -772,7 +1017,7 @@
   {
    "kind": "food_entry",
    "id": "made-up-shake-2031-03-16",
-   "rev": 396,
+   "rev": 415,
    "data": {
     "day": "2031-03-16",
     "at": "2031-03-16T21:00:00+01:00",
@@ -792,7 +1037,7 @@
   {
    "kind": "food_entry",
    "id": "made-up-shake-2031-03-24",
-   "rev": 397,
+   "rev": 416,
    "data": {
     "day": "2031-03-24",
     "at": "2031-03-24T21:00:00+01:00",
@@ -812,7 +1057,7 @@
   {
    "kind": "food_entry",
    "id": "made-up-shake-2031-03-29",
-   "rev": 398,
+   "rev": 417,
    "data": {
     "day": "2031-03-29",
     "at": "2031-03-29T21:00:00+01:00",
@@ -832,7 +1077,7 @@
   {
    "kind": "food_entry",
    "id": "made-up-shake-2031-03-31",
-   "rev": 399,
+   "rev": 418,
    "data": {
     "day": "2031-03-31",
     "at": "2031-03-31T21:00:00+02:00",
@@ -852,7 +1097,7 @@
   {
    "kind": "food_entry",
    "id": "made-up-shake-2031-04-05",
-   "rev": 400,
+   "rev": 419,
    "data": {
     "day": "2031-04-05",
     "at": "2031-04-05T21:00:00+02:00",
@@ -887,6 +1132,7 @@
     "times_a_week": null,
     "auto": "weigh_in",
     "paused": false,
+    "goal": null,
     "needs_target": false,
     "weeks": [
      {
@@ -895,7 +1141,8 @@
       "done": 3,
       "planned": 3,
       "extra": 1,
-      "strength": 28
+      "strength": 28,
+      "amounts": null
      },
      {
       "from": "2031-03-02",
@@ -903,7 +1150,8 @@
       "done": 3,
       "planned": 3,
       "extra": 2,
-      "strength": 52
+      "strength": 52,
+      "amounts": null
      },
      {
       "from": "2031-03-09",
@@ -911,7 +1159,8 @@
       "done": 3,
       "planned": 3,
       "extra": 2,
-      "strength": 68
+      "strength": 68,
+      "amounts": null
      },
      {
       "from": "2031-03-16",
@@ -919,7 +1168,8 @@
       "done": 3,
       "planned": 3,
       "extra": 2,
-      "strength": 79
+      "strength": 79,
+      "amounts": null
      },
      {
       "from": "2031-03-23",
@@ -927,7 +1177,8 @@
       "done": 3,
       "planned": 3,
       "extra": 3,
-      "strength": 87
+      "strength": 87,
+      "amounts": null
      },
      {
       "from": "2031-03-30",
@@ -935,7 +1186,8 @@
       "done": 3,
       "planned": 3,
       "extra": 2,
-      "strength": 91
+      "strength": 91,
+      "amounts": null
      },
      {
       "from": "2031-04-06",
@@ -943,7 +1195,8 @@
       "done": 0,
       "planned": 0,
       "extra": 0,
-      "strength": 91
+      "strength": 91,
+      "amounts": null
      }
     ]
    },
@@ -965,6 +1218,7 @@
     "times_a_week": null,
     "auto": null,
     "paused": false,
+    "goal": null,
     "needs_target": false,
     "weeks": [
      {
@@ -973,7 +1227,8 @@
       "done": 1,
       "planned": 1,
       "extra": 0,
-      "strength": 5
+      "strength": 5,
+      "amounts": null
      },
      {
       "from": "2031-03-02",
@@ -981,7 +1236,8 @@
       "done": 5,
       "planned": 7,
       "extra": 0,
-      "strength": 27
+      "strength": 27,
+      "amounts": null
      },
      {
       "from": "2031-03-09",
@@ -989,7 +1245,8 @@
       "done": 7,
       "planned": 7,
       "extra": 0,
-      "strength": 50
+      "strength": 50,
+      "amounts": null
      },
      {
       "from": "2031-03-16",
@@ -997,7 +1254,8 @@
       "done": 5,
       "planned": 7,
       "extra": 0,
-      "strength": 56
+      "strength": 56,
+      "amounts": null
      },
      {
       "from": "2031-03-23",
@@ -1005,7 +1263,8 @@
       "done": 7,
       "planned": 7,
       "extra": 0,
-      "strength": 70
+      "strength": 70,
+      "amounts": null
      },
      {
       "from": "2031-03-30",
@@ -1013,7 +1272,8 @@
       "done": 5,
       "planned": 7,
       "extra": 0,
-      "strength": 71
+      "strength": 71,
+      "amounts": null
      },
      {
       "from": "2031-04-06",
@@ -1021,7 +1281,8 @@
       "done": 1,
       "planned": 1,
       "extra": 0,
-      "strength": 73
+      "strength": 73,
+      "amounts": null
      }
     ]
    },
@@ -1035,6 +1296,7 @@
     "times_a_week": 3,
     "auto": null,
     "paused": false,
+    "goal": null,
     "needs_target": false,
     "weeks": [
      {
@@ -1043,7 +1305,8 @@
       "done": 5,
       "planned": 4,
       "extra": 0,
-      "strength": 30
+      "strength": 30,
+      "amounts": null
      },
      {
       "from": "2031-03-09",
@@ -1051,7 +1314,8 @@
       "done": 4,
       "planned": 4,
       "extra": 0,
-      "strength": 47
+      "strength": 47,
+      "amounts": null
      },
      {
       "from": "2031-03-16",
@@ -1059,7 +1323,8 @@
       "done": 3,
       "planned": 4,
       "extra": 0,
-      "strength": 53
+      "strength": 53,
+      "amounts": null
      },
      {
       "from": "2031-03-23",
@@ -1067,7 +1332,8 @@
       "done": 5,
       "planned": 3,
       "extra": 0,
-      "strength": 68
+      "strength": 68,
+      "amounts": null
      },
      {
       "from": "2031-03-30",
@@ -1075,7 +1341,8 @@
       "done": 4,
       "planned": 3,
       "extra": 0,
-      "strength": 77
+      "strength": 77,
+      "amounts": null
      },
      {
       "from": "2031-04-06",
@@ -1083,7 +1350,8 @@
       "done": 1,
       "planned": 3,
       "extra": 0,
-      "strength": 79
+      "strength": 79,
+      "amounts": null
      }
     ]
    },
@@ -1105,6 +1373,7 @@
     "times_a_week": null,
     "auto": null,
     "paused": true,
+    "goal": null,
     "needs_target": false,
     "weeks": [
      {
@@ -1113,7 +1382,8 @@
       "done": 3,
       "planned": 4,
       "extra": 0,
-      "strength": 14
+      "strength": 14,
+      "amounts": null
      },
      {
       "from": "2031-03-09",
@@ -1121,7 +1391,8 @@
       "done": 5,
       "planned": 7,
       "extra": 0,
-      "strength": 31
+      "strength": 31,
+      "amounts": null
      },
      {
       "from": "2031-03-16",
@@ -1129,7 +1400,8 @@
       "done": 2,
       "planned": 4,
       "extra": 0,
-      "strength": 35
+      "strength": 35,
+      "amounts": null
      },
      {
       "from": "2031-03-23",
@@ -1137,7 +1409,8 @@
       "done": 0,
       "planned": 0,
       "extra": 1,
-      "strength": 39
+      "strength": 39,
+      "amounts": null
      },
      {
       "from": "2031-03-30",
@@ -1145,7 +1418,8 @@
       "done": 0,
       "planned": 0,
       "extra": 0,
-      "strength": 39
+      "strength": 39,
+      "amounts": null
      },
      {
       "from": "2031-04-06",
@@ -1153,7 +1427,8 @@
       "done": 0,
       "planned": 0,
       "extra": 0,
-      "strength": 39
+      "strength": 39,
+      "amounts": null
      }
     ]
    },
@@ -1175,6 +1450,7 @@
     "times_a_week": null,
     "auto": "protein",
     "paused": false,
+    "goal": null,
     "needs_target": false,
     "weeks": [
      {
@@ -1183,7 +1459,8 @@
       "done": 1,
       "planned": 6,
       "extra": 0,
-      "strength": 4
+      "strength": 4,
+      "amounts": null
      },
      {
       "from": "2031-03-16",
@@ -1191,7 +1468,8 @@
       "done": 1,
       "planned": 7,
       "extra": 0,
-      "strength": 7
+      "strength": 7,
+      "amounts": null
      },
      {
       "from": "2031-03-23",
@@ -1199,7 +1477,8 @@
       "done": 1,
       "planned": 7,
       "extra": 0,
-      "strength": 9
+      "strength": 9,
+      "amounts": null
      },
      {
       "from": "2031-03-30",
@@ -1207,7 +1486,8 @@
       "done": 2,
       "planned": 7,
       "extra": 0,
-      "strength": 15
+      "strength": 15,
+      "amounts": null
      },
      {
       "from": "2031-04-06",
@@ -1215,7 +1495,8 @@
       "done": 0,
       "planned": 0,
       "extra": 0,
-      "strength": 15
+      "strength": 15,
+      "amounts": null
      }
     ]
    },
@@ -1229,6 +1510,7 @@
     "times_a_week": 6,
     "auto": "food_logged",
     "paused": false,
+    "goal": null,
     "needs_target": false,
     "weeks": [
      {
@@ -1237,7 +1519,8 @@
       "done": 2,
       "planned": 6,
       "extra": 0,
-      "strength": 11
+      "strength": 11,
+      "amounts": null
      },
      {
       "from": "2031-03-16",
@@ -1245,7 +1528,8 @@
       "done": 7,
       "planned": 6,
       "extra": 0,
-      "strength": 40
+      "strength": 40,
+      "amounts": null
      },
      {
       "from": "2031-03-23",
@@ -1253,7 +1537,8 @@
       "done": 5,
       "planned": 6,
       "extra": 0,
-      "strength": 52
+      "strength": 52,
+      "amounts": null
      },
      {
       "from": "2031-03-30",
@@ -1261,7 +1546,8 @@
       "done": 6,
       "planned": 6,
       "extra": 0,
-      "strength": 66
+      "strength": 66,
+      "amounts": null
      },
      {
       "from": "2031-04-06",
@@ -1269,7 +1555,8 @@
       "done": 1,
       "planned": 6,
       "extra": 0,
-      "strength": 68
+      "strength": 68,
+      "amounts": null
      }
     ]
    },
@@ -1285,6 +1572,7 @@
     "times_a_week": null,
     "auto": null,
     "paused": false,
+    "goal": null,
     "needs_target": false,
     "weeks": [
      {
@@ -1293,7 +1581,8 @@
       "done": 0,
       "planned": 0,
       "extra": 1,
-      "strength": 13
+      "strength": 13,
+      "amounts": null
      },
      {
       "from": "2031-04-06",
@@ -1301,7 +1590,97 @@
       "done": 0,
       "planned": 0,
       "extra": 0,
-      "strength": 13
+      "strength": 13,
+      "amounts": null
+     }
+    ]
+   },
+   {
+    "id": "made-up-water",
+    "version": 397,
+    "name": "Drink water",
+    "since": "2031-03-17",
+    "effective_from": "2031-03-31",
+    "weekdays": [
+     "monday",
+     "tuesday",
+     "wednesday",
+     "thursday",
+     "friday",
+     "saturday",
+     "sunday"
+    ],
+    "times_a_week": null,
+    "auto": null,
+    "paused": false,
+    "goal": {
+     "amount": 8,
+     "unit": "glasses",
+     "step": 1
+    },
+    "needs_target": false,
+    "weeks": [
+     {
+      "from": "2031-03-16",
+      "days": "-mdmmdd",
+      "done": 3,
+      "planned": 6,
+      "extra": 0,
+      "strength": 14,
+      "amounts": [
+       null,
+       null,
+       null,
+       null,
+       5,
+       6,
+       7
+      ]
+     },
+     {
+      "from": "2031-03-23",
+      "days": "dmmdddm",
+      "done": 4,
+      "planned": 7,
+      "extra": 0,
+      "strength": 28,
+      "amounts": [
+       8,
+       0,
+       5,
+       6,
+       7,
+       8,
+       0
+      ]
+     },
+     {
+      "from": "2031-03-30",
+      "days": "mmmdmmm",
+      "done": 1,
+      "planned": 7,
+      "extra": 0,
+      "strength": 23,
+      "amounts": [
+       5,
+       6,
+       7,
+       8,
+       0,
+       5,
+       6
+      ]
+     },
+     {
+      "from": "2031-04-06",
+      "days": "-",
+      "done": 0,
+      "planned": 0,
+      "extra": 0,
+      "strength": 23,
+      "amounts": [
+       7
+      ]
      }
     ]
    }

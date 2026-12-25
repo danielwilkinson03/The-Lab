@@ -181,7 +181,7 @@ class ProposalsScreenTest {
         fun habit(id: String, habitId: String?, base: Long?, change: String) = """{"id":"$id","type":"habit","base_rev":$base,
             "at":"2031-04-05T09:00:00-05:00","reason":"Every day turned out to be a lot.","change":{"habit_id":${habitId?.let { "\"$it\"" }},$change,"paused":false}}"""
         receive(
-            habit("habit-0001", "made-up-walk", rev, """"name":"Evening walk","weekdays":["monday","wednesday","friday"],"times_a_week":null,"auto":null"""),
+            habit("habit-0001", "made-up-walk", rev, """"name":"Evening walk","weekdays":["monday","wednesday","friday"],"times_a_week":null,"auto":null,"goal":{"amount":20,"unit":"minutes","step":5}"""),
             habit("habit-0002", null, null, """"name":"Train","weekdays":null,"times_a_week":4,"auto":"workout""""),
         )
         show()
@@ -189,6 +189,7 @@ class ProposalsScreenTest {
         compose.onNodeWithText("Every day → Mon, Wed, Fri").assertExists()
         compose.onNodeWithText("Walk → Evening walk").assertExists()
         compose.onNodeWithText("4 times a week").assertExists()
+        compose.onNodeWithText("one tick → 20 minutes a day, 5 for each tap").assertExists()
         compose.onNode(isRoot()).saveScreenshot("suggestions-habits")
         tapFirst("Approve")
         waitFor("Your habit was changed.")

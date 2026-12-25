@@ -11,7 +11,7 @@ const MAX_SENT = 100;
 
 export type Targets = Omit<RecordData['targets'], 'effective_from'>;
 /** `habit_id` is null for a new habit. */
-export type ProposedHabit = { habit_id: string | null } & Pick<Habit, 'name' | 'weekdays' | 'times_a_week' | 'auto' | 'paused'>;
+export type ProposedHabit = { habit_id: string | null } & Pick<Habit, 'name' | 'weekdays' | 'times_a_week' | 'auto' | 'paused' | 'goal'>;
 /** The whole program as it should be. An id is null for a routine or planned exercise that is new. */
 export type ProposedProgram = Pick<RecordData['program'], 'name' | 'order' | 'cycle_weeks'> & {
   /** null for a new program. */
