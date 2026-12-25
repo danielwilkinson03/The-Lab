@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.app.AppTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-12-25T07:55:59.912Z" hostname="runnervmdxvd2" time="118.137">
+  <properties/>
+  <testcase name="largeTextStillFits" classname="com.thelab.app.AppTest" time="26.037"/>
+  <testcase name="savingAHabitClosesTheFormOnScreen" classname="com.thelab.app.AppTest" time="10.801"/>
+  <testcase name="everyTabOpensInDarkMode" classname="com.thelab.app.AppTest" time="4.839"/>
+  <testcase name="theWidgetsButtonForgetsTheDayChosenOnAPageLeftOpen" classname="com.thelab.app.AppTest" time="2.42"/>
+  <testcase name="aHalfTypedFoodIsNotLostByTappingTabsAndDeletingCanBeUndoneLater" classname="com.thelab.app.AppTest" time="17.788"/>
+  <testcase name="aBarcodeLeadsToLoggingItsFood" classname="com.thelab.app.AppTest" time="9.004"/>
+  <testcase name="theWidgetsButtonOpensAddFoodAndKeepsWhatWasOpen" classname="com.thelab.app.AppTest" time="5.461"/>
+  <testcase name="todayCardOpensItsTabAndBackReturns" classname="com.thelab.app.AppTest" time="3.034"/>
+  <testcase name="todayShowsWhatClaudeSuggestedOnlyWhileItWaits" classname="com.thelab.app.AppTest" time="3.754"/>
+  <testcase name="aLinkIsFollowedOnlyOnce" classname="com.thelab.app.AppTest" time="0.737"/>
+  <testcase name="doubleTappingTheGearOpensSettingsOnce" classname="com.thelab.app.AppTest" time="0.653"/>
+  <testcase name="aFoodTypedInsideARecipeAndTheRecipeAreBothKept" classname="com.thelab.app.AppTest" time="9.657"/>
+  <testcase name="everyTabOpens" classname="com.thelab.app.AppTest" time="4.856"/>
+  <testcase name="claudeConnectionOpensFromSettings" classname="com.thelab.app.AppTest" time="3.105"/>
+  <testcase name="aUsualMealTakesTwoTapsFromOpeningTheApp" classname="com.thelab.app.AppTest" time="3.128"/>
+  <testcase name="hidingAFeatureIsRememberedAndCanBeUndone" classname="com.thelab.app.AppTest" time="6.544"/>
+  <testcase name="asksForNoUnexpectedPermissions" classname="com.thelab.app.AppTest" time="0.195"/>
+  <testcase name="tabIsRememberedWhenAndroidRestartsTheScreen" classname="com.thelab.app.AppTest" time="0.649"/>
+  <testcase name="theAskClaudeButtonCanBeHiddenInSettings" classname="com.thelab.app.AppTest" time="3.749"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>
