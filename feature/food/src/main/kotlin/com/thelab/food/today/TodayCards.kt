@@ -1,6 +1,7 @@
 package com.thelab.food.today
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +20,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.thelab.core.Navigator
@@ -96,19 +98,23 @@ private fun WhatsLeft(day: DayFood) {
     val others: @Composable () -> Unit = {
         lines.drop(1).zip(listOf(macros.protein, macros.carbs, macros.fat)).forEach { (line, color) -> Line(line, color) }
     }
-    when {
-        calories.left == null -> {
-            Line(calories, macros.calories)
-            others()
-        }
-        // Words like "up to", and large text, need the whole width.
-        lines.any { it.isLeast } || LocalDensity.current.fontScale > 1.1f -> {
-            Ring(calories, macros.calories, Modifier.fillMaxWidth().wrapContentWidth())
-            others()
-        }
-        else -> Row(Modifier.padding(top = 8.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
-            Ring(calories, macros.calories)
-            Column(Modifier.weight(1f)) { others() }
+    if (calories.left == null) {
+        Line(calories, macros.calories)
+        others()
+    } else {
+        // Decided by the room there is and never by the numbers, so that nothing moves once they have loaded.
+        BoxWithConstraints {
+            if (maxWidth < 300.dp || LocalDensity.current.fontScale > 1.1f) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Ring(calories, macros.calories, Modifier.fillMaxWidth().wrapContentWidth())
+                    others()
+                }
+            } else {
+                Row(Modifier.padding(top = 8.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
+                    Ring(calories, macros.calories)
+                    Column(Modifier.weight(1f)) { others() }
+                }
+            }
         }
     }
     calories.eatenText?.let { LabHint(it) }
@@ -134,8 +140,10 @@ private fun Ring(line: Left, color: Color, modifier: Modifier = Modifier) {
 private fun Line(line: Left, color: Color) {
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(6.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(line.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-            Text(line.text, style = MaterialTheme.typography.titleMedium)
+            Text(line.label, style = MaterialTheme.typography.bodyLarge)
+            // Shrinks a little for longer words, such as "up to 182.3 g left".
+            val style = MaterialTheme.typography.titleMedium.copy(textAlign = TextAlign.End)
+            Text(line.text, Modifier.weight(1f), style = style, autoSize = TextAutoSize.StepBased(12.sp, style.fontSize), maxLines = 1)
         }
         if (line.left != null) LabBar(line.share, color)
     }
