@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.BarcodeTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-25T03:16:32.652Z" hostname="runnervmdxvd2" time="0.186">
+<testsuite name="com.thelab.food.BarcodeTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-25T03:29:52.404Z" hostname="runnervmdxvd2" time="0.3">
   <properties/>
-  <testcase name="theLastOneWaitsUntilItHasBeenOutOfSight" classname="com.thelab.food.BarcodeTest" time="0.007"/>
-  <testcase name="typosAndMissingDigitsAreCaught" classname="com.thelab.food.BarcodeTest" time="0.063"/>
-  <testcase name="aBarcodeCountsWhenReadTwice" classname="com.thelab.food.BarcodeTest" time="0.001"/>
-  <testcase name="anAmbiguousShortNumberKeepsBothMeanings" classname="com.thelab.food.BarcodeTest" time="0.058"/>
+  <testcase name="theLastOneWaitsUntilItHasBeenOutOfSight" classname="com.thelab.food.BarcodeTest" time="0.008"/>
+  <testcase name="typosAndMissingDigitsAreCaught" classname="com.thelab.food.BarcodeTest" time="0.087"/>
+  <testcase name="aBarcodeCountsWhenReadTwice" classname="com.thelab.food.BarcodeTest" time="0.0"/>
+  <testcase name="anAmbiguousShortNumberKeepsBothMeanings" classname="com.thelab.food.BarcodeTest" time="0.144"/>
   <testcase name="aDifferentPackageScansRightAway" classname="com.thelab.food.BarcodeTest" time="0.0"/>
-  <testcase name="storeLabelsAreRecognized" classname="com.thelab.food.BarcodeTest" time="0.002"/>
-  <testcase name="aSecondScanOfTheSameOneAlsoCountsOnce" classname="com.thelab.food.BarcodeTest" time="0.001"/>
+  <testcase name="storeLabelsAreRecognized" classname="com.thelab.food.BarcodeTest" time="0.001"/>
+  <testcase name="aSecondScanOfTheSameOneAlsoCountsOnce" classname="com.thelab.food.BarcodeTest" time="0.0"/>
   <testcase name="everyFormBecomes13Digits" classname="com.thelab.food.BarcodeTest" time="0.002"/>
-  <testcase name="shortUpcIsWrittenOutInFull" classname="com.thelab.food.BarcodeTest" time="0.031"/>
+  <testcase name="shortUpcIsWrittenOutInFull" classname="com.thelab.food.BarcodeTest" time="0.032"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

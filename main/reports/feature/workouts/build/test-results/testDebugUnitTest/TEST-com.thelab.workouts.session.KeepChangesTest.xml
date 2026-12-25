@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.session.KeepChangesTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-25T03:24:10.316Z" hostname="runnervmdxvd2" time="0.01">
+<testsuite name="com.thelab.workouts.session.KeepChangesTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-25T03:38:11.425Z" hostname="runnervmdxvd2" time="0.008">
   <properties/>
-  <testcase name="aFixedWeightIsNotKeptForAnotherExercise" classname="com.thelab.workouts.session.KeepChangesTest" time="0.002"/>
+  <testcase name="aFixedWeightIsNotKeptForAnotherExercise" classname="com.thelab.workouts.session.KeepChangesTest" time="0.001"/>
   <testcase name="anotherOrderAndSupersetsAreKept" classname="com.thelab.workouts.session.KeepChangesTest" time="0.001"/>
-  <testcase name="aMissingPartnerStaysInItsSuperset" classname="com.thelab.workouts.session.KeepChangesTest" time="0.001"/>
+  <testcase name="aMissingPartnerStaysInItsSuperset" classname="com.thelab.workouts.session.KeepChangesTest" time="0.0"/>
   <testcase name="aSwapIsKeptWithItsPlan" classname="com.thelab.workouts.session.KeepChangesTest" time="0.0"/>
-  <testcase name="addedAndRemovedExercisesAreKept" classname="com.thelab.workouts.session.KeepChangesTest" time="0.003"/>
+  <testcase name="addedAndRemovedExercisesAreKept" classname="com.thelab.workouts.session.KeepChangesTest" time="0.002"/>
   <testcase name="moreSetsAreKeptLikeTheOnesBefore" classname="com.thelab.workouts.session.KeepChangesTest" time="0.001"/>
   <testcase name="onlyTheRoutineOfTheWorkoutChanges" classname="com.thelab.workouts.session.KeepChangesTest" time="0.001"/>
   <testcase name="nothingDifferentMeansNothingToKeep" classname="com.thelab.workouts.session.KeepChangesTest" time="0.0"/>

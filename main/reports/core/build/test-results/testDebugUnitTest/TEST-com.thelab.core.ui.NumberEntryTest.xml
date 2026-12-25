@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.core.ui.NumberEntryTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-25T03:16:30.606Z" hostname="runnervmdxvd2" time="0.023">
+<testsuite name="com.thelab.core.ui.NumberEntryTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-25T03:29:49.083Z" hostname="runnervmdxvd2" time="0.029">
   <properties/>
-  <testcase name="typesWholeAndDecimalNumbers" classname="com.thelab.core.ui.NumberEntryTest" time="0.016"/>
+  <testcase name="typesWholeAndDecimalNumbers" classname="com.thelab.core.ui.NumberEntryTest" time="0.022"/>
   <testcase name="deletesOneDigitAtATime" classname="com.thelab.core.ui.NumberEntryTest" time="0.001"/>
   <testcase name="stepsStayExactAndStopAtZero" classname="com.thelab.core.ui.NumberEntryTest" time="0.001"/>
-  <testcase name="firstKeyReplacesTheSuggestion" classname="com.thelab.core.ui.NumberEntryTest" time="0.001"/>
+  <testcase name="firstKeyReplacesTheSuggestion" classname="com.thelab.core.ui.NumberEntryTest" time="0.0"/>
   <testcase name="nothingTypedIsNotZero" classname="com.thelab.core.ui.NumberEntryTest" time="0.001"/>
-  <testcase name="typingAfterAStepStartsOver" classname="com.thelab.core.ui.NumberEntryTest" time="0.0"/>
-  <testcase name="ignoresDigitsThatDoNotFit" classname="com.thelab.core.ui.NumberEntryTest" time="0.001"/>
+  <testcase name="typingAfterAStepStartsOver" classname="com.thelab.core.ui.NumberEntryTest" time="0.001"/>
+  <testcase name="ignoresDigitsThatDoNotFit" classname="com.thelab.core.ui.NumberEntryTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
