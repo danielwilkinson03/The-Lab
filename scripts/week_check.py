@@ -40,6 +40,10 @@ def moment(day, hour, minute=0):
     return f"{day}T{hour:02}:{minute:02}:00Z"
 
 
+def utc(day, hour, minute=0):
+    return datetime.datetime.combine(day, datetime.time(hour, minute), datetime.timezone.utc)
+
+
 def nutrients(kcal, protein, carbs, fat):
     return {"energy_cal": kcal * 1000, "protein_mg": protein * 1000, "carbs_mg": carbs * 1000, "fat_mg": fat * 1000, "fiber_mg": None}
 
@@ -78,6 +82,7 @@ def history():
             "effective_from": str(first), "habit_id": habit_id, "name": name,
             "weekdays": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"], "times_a_week": None,
             "auto": auto, "paused": False}))
+    records.append(("habit_reminder", "made-up-stretch", {"habit_id": "made-up-stretch", "time": "21:00"}, utc(first, 12)))
     for n in range(HISTORY_DAYS):
         day = first + datetime.timedelta(days=n)
         # Slowly up, with the usual jumps from day to day.
@@ -88,7 +93,8 @@ def history():
                 "day": str(day), "at": moment(day, hour, n % 40), "name": name, "brand": None, "source": "custom", "amount": 1.0,
                 "unit": "1 serving", "weight_mg": None, **nutrients(*numbers), "food_id": None}))
         if n % 7 != 6:
-            records.append(("habit_check", f"made-up-stretch-{day}", {"day": str(day), "habit_id": "made-up-stretch"}))
+            # Ticked at ten past seven, which the app only knows from when it was saved.
+            records.append(("habit_check", f"made-up-stretch-{day}", {"day": str(day), "habit_id": "made-up-stretch"}, utc(day, 7, 10)))
         if n % 2 == 0:
             done = []
             for key, (*_, start) in EXERCISES.items():
@@ -104,15 +110,15 @@ def history():
 
 
 def write_backup(path, records, saved_at):
-    """The format is described in Backup.kt."""
+    """The format is described in Backup.kt. A record can end with the time it was saved, if that isn't [saved_at]."""
     def line(value):
         return json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n"
 
     saved_ms = int(saved_at.timestamp() * 1000)
     text = line({"format": "the-lab-backup", "data_version": 12, "saved_at": saved_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
                  "rev": len(records), "records": len(records)})
-    for rev, (kind, record_id, data) in enumerate(records, 1):
-        text += line({"kind": kind, "id": record_id, "rev": rev, "saved_at": saved_ms, "data": data})
+    for rev, (kind, record_id, data, *at) in enumerate(records, 1):
+        text += line({"kind": kind, "id": record_id, "rev": rev, "saved_at": int(at[0].timestamp() * 1000) if at else saved_ms, "data": data})
     text += line({"sha256": hashlib.sha256(text.encode()).hexdigest()})
     path.write_bytes(gzip.compress(text.encode()))
 
@@ -275,6 +281,9 @@ def main(apk, folder):
     picture("workouts")
     open_tab("Habits", has("strength"))
     picture("habits")
+    tap(scroll_down_to("a better time for the reminder is offered", lowest("Change to 7:10 AM")))
+    wait_for("the offer is gone", lambda found: not has("instead of 9:00 PM")(found))
+    scroll_to("top")
     open_tab("Food", lowest("About this day"))
 
     # The history is enough to know the calories burned, so choosing a phase takes no typing.
@@ -429,12 +438,14 @@ def main(apk, folder):
     # Everything that was restored must still be there, exactly as it was.
     saved, _ = saved_on_phone(with_settings=False)
     problems = []
-    for kind, record_id, data in past:
+    for kind, record_id, data, *_ in past:
+        if kind == "habit_reminder":
+            data = data | {"time": "07:10"}  # the better time that was accepted
         now = saved.get((kind, record_id))
         problems += compare({(kind, record_id): {"json": data}}, {(kind, record_id): now} if now else {})
     if problems:
         raise SystemExit(f"FAILED: {len(problems)} records were lost or changed:\n" + "\n".join(problems[:20]))
-    print(f"OK: all {len(past):,} restored records are unchanged")
+    print(f"OK: all {len(past):,} restored records are as they were, but for the reminder that was moved")
     check_copies(saved)
 
 

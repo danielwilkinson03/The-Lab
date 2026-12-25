@@ -32,6 +32,7 @@ object HabitsOutside {
 
     internal suspend fun update(app: Context, now: ZonedDateTime = ZonedDateTime.now()) {
         HabitReminders.update(app, now)
+        if (ReminderTimes.of(app).moveByItself(now)) HabitReminders.update(app, now)
         HabitWidgets.draw(app, now)
     }
 }
