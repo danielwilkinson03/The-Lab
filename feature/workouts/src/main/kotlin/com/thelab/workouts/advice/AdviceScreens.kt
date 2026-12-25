@@ -66,10 +66,9 @@ internal fun EntryProviderScope<NavKey>.adviceScreens(navigator: Navigator) {
 
 /** For an exercise's page: suggestions on or off, and the way to its rule. */
 @Composable
-internal fun AdviceCard(exerciseId: String, tracking: Tracking, settings: ExerciseSettings, navigator: Navigator, onSave: (Editor.() -> Unit) -> Unit) {
+internal fun AdviceCard(exerciseId: String, tracking: Tracking, settings: ExerciseSettings, unit: WeightUnit, navigator: Navigator, onSave: (Editor.() -> Unit) -> Unit) {
     // Nothing is suggested for a plank or a run.
     if (tracking == Tracking.TIME || tracking == Tracking.DISTANCE_TIME) return
-    val unit = rememberSaved { preferences().weightUnit }.value ?: return
     LabCard(title = "Next weight") {
         LabSwitchRow("Suggest weight and reps", settings.suggest, { on -> onSave { changeSettings(exerciseId) { copy(suggest = on) } } })
         LabHint(if (settings.suggest) (settings.progression ?: Progression()).text(unit) else "Sets start from what you did last time.")
