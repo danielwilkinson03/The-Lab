@@ -221,11 +221,14 @@ private fun ChoosePhaseForm(start: PhaseStart, planning: Boolean, today: LocalDa
                 LabNumberField("Goal (optional)", goalWeight, field == Field.GOAL_WEIGHT, { picked = Field.GOAL_WEIGHT }, Modifier.weight(1f), unit = unit.label)
             }
         }
-        LabHint(if (field == Field.BURNED) start.guessFrom else paceAdvice(phase, weeklyChangeG, weightG))
+        val advice = if (field == Field.BURNED) start.guessFrom else paceAdvice(phase, weeklyChangeG, weightG)
+        if (!planning) LabHint(advice)
         if (start.programs.isNotEmpty() && isShown(SEASON_PART) && LocalFeatureVisibility.current.isShown(WORKOUTS_ID)) {
             Text("Lifting program", style = MaterialTheme.typography.titleMedium)
             LabChips(listOf(null) + start.programs, listOf(start.programs.firstOrNull { it.programId == programId }), { it?.name ?: "Keep the same" }, { programId = it?.programId }, inOneRow = true)
         }
+        // The number pad leaves little room, and a program is easier to miss than advice when planning ahead.
+        if (planning) LabHint(advice)
     }
 
     if (pickingDay) {

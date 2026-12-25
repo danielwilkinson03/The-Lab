@@ -387,6 +387,22 @@ class TargetsTest {
     }
 
     @Test
+    fun theProgramsShowWithoutScrollingWhileCaloriesAreStillTyped() {
+        programs()
+        runBlocking {
+            store.edit {
+                addVersion(GOAL, bulk)
+                addVersion(TARGETS, bulkTargets)
+                add(WEIGH_IN, WeighIn(today, today.atTime(7, 0).atZone(ZoneId.systemDefault()).toOffsetDateTime(), 80_000))
+            }
+        }
+        show(PlanBlock())
+        waitFor("Calories you burn a day")
+        compose.onNodeWithText("Cut, 4 days").assertIsDisplayed()
+        picture("season-plan-block-no-estimate")
+    }
+
+    @Test
     fun withWorkoutsHiddenNothingMentionsPrograms() {
         fillCycle()
         show(SeasonHome, hidden = setOf(WORKOUTS_ID))
