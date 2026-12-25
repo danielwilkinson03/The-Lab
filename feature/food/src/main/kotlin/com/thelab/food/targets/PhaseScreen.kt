@@ -155,8 +155,8 @@ private fun ChoosePhaseForm(start: PhaseStart, today: LocalDate, navigator: Navi
         onBack = navigator::back,
         bottom = {
             val entry = field?.let(::entryOf)
-            if (entry == null) LabButton("Next", onClick = ::next)
-            else LabNumberPad(entry, action = "Next", onAction = ::next)
+            if (entry == null) LabButton("Next", onClick = { next() })
+            else LabNumberPad(entry, action = "Next", onAction = { next() })
         },
     ) {
         LabChoice(listOf(Goal.Phase.BULK, Goal.Phase.MAINTAIN, Goal.Phase.CUT), phase, { it.label }, {
