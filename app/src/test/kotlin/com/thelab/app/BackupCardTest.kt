@@ -74,6 +74,10 @@ class BackupCardTest {
                 LabTheme { Surface { Column(Modifier.verticalScroll(rememberScrollState())) { BackupCard() } } }
             }
         }
+        // The buttons move down once the saved data is read. A tap before that could land on another one.
+        compose.waitUntil(10_000) {
+            listOf("to back up yet.", "Not backed up yet.", "Last backup:", "can't be").any { compose.onAllNodes(hasText(it, substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        }
     }
 
     private fun waitFor(text: String) {
