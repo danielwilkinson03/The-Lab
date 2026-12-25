@@ -18,6 +18,7 @@ import com.thelab.food.photo.PhotoMealScreen
 import com.thelab.food.plan.PLAN_PART
 import com.thelab.food.plan.WeekPlanScreen
 import com.thelab.food.targets.DAY_TARGETS_PART
+import com.thelab.food.targets.SEASON_PART
 import com.thelab.food.targets.TARGETS_PART
 import com.thelab.food.targets.targetScreens
 import com.thelab.food.today.ADD_FOOD_LINK
@@ -30,7 +31,7 @@ object FoodFeature : LabFeature {
     override val home = FoodHome
     override val label = "Food"
     override val icon = R.drawable.ic_food
-    override val parts = listOf(BarcodeScan, PHOTO_PART, RECIPE_ONCE_PART, TARGETS_PART, DAY_TARGETS_PART, FILL_PART, PLAN_PART)
+    override val parts = listOf(BarcodeScan, PHOTO_PART, RECIPE_ONCE_PART, TARGETS_PART, DAY_TARGETS_PART, SEASON_PART, FILL_PART, PLAN_PART)
     override val automations = listOf(WEEKLY_TARGETS)
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {

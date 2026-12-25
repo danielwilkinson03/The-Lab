@@ -64,7 +64,7 @@ import java.time.temporal.ChronoUnit
 import java.util.UUID
 import kotlinx.serialization.json.Json
 
-private val LIFTING = setOf("exercise", "exercise_settings", "gym", "program", "active_program", "planned_workout", "workout")
+private val LIFTING = setOf("exercise", "exercise_settings", "gym", "program", "active_program", "planned_workout", "workout", "lighter_week")
 
 /** The app's sync against the real relay code. Run it with scripts/test_sync.sh; otherwise it is skipped. */
 @RunWith(RobolectricTestRunner::class)
