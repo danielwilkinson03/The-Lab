@@ -281,6 +281,8 @@ def main(apk, folder):
         wait_for("the form opens", highest_is("Change exercise"))
         tap(wait_for("the equipment can be changed", highest("Kettlebell")))
         tap(wait_for("the change can be saved", lowest("Save")))
+        wait_for("its page opens again", lambda found: not has("Change exercise")(found))
+        scroll_to("top")
         wait_for("its page shows the change", has("Kettlebell · "))
         save_picture(pictures / "phone-exercise-changed.png")
         print("OK: an exercise can have a note and be changed")
