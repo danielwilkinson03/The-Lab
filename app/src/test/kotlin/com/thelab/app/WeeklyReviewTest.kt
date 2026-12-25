@@ -161,9 +161,11 @@ class WeeklyReviewTest {
     fun hiddenTabsAreLeftOutAndSoIsTheReviewItself() {
         fill()
         fun flip(switch: String) = app.onNode(hasText(switch) and isToggleable()).performScrollTo().performClick()
+        // The switches are longer than the screen, so the arrow has scrolled away.
+        fun leaveSettings() = app.onNodeWithContentDescription("Back").performScrollTo().performClick()
         app.onNodeWithContentDescription("Settings").performClick()
         flip("Workouts")
-        app.onNodeWithContentDescription("Back").performClick()
+        leaveSettings()
         waitFor("Food on 5 days")
         app.onNode(hasText("workouts", substring = true)).assertDoesNotExist()
         app.onNode(hasText("Weekly review") and hasClickAction()).performScrollTo().performClick()
@@ -173,7 +175,7 @@ class WeeklyReviewTest {
 
         app.onNodeWithContentDescription("Settings").performClick()
         flip("Weekly review")
-        app.onNodeWithContentDescription("Back").performScrollTo().performClick()
+        leaveSettings()
         app.onNodeWithText("Weekly review").assertDoesNotExist()
     }
 

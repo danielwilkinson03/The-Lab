@@ -332,12 +332,23 @@ def main(apk, folder):
     picture("after-midnight")
     print("OK: a page left open overnight moves on to the new day")
 
-    # Friday: training and rest days get their own targets, the way an approved suggestion from Claude saves them.
+    # Friday: training and rest days get their own targets, typed by hand.
     set_clock(friday, "09:00")
-    by_day = [("targets", "made-up-targets", {
-        "effective_from": str(friday), "every_day": nutrients(2800, 170, 340, 84), "training_day": nutrients(3000, 170, 390, 84),
-        "rest_day": nutrients(2600, 170, 290, 84)})]
-    restore("training-days-made-up.gz", by_day, datetime.datetime(2031, 4, 4, 9, tzinfo=datetime.timezone.utc))
+    tap(scroll_down_to("the targets card is visible", has("Bulk")))
+    wait_for("the targets open", highest_is("Targets"))
+    tap(scroll_down_to("separate days are offered", lowest("Set training and rest days")))
+    wait_for("the page for both kinds of day opens", highest_is("Training and rest days"))
+    type_keys("3000")
+    tap(scroll_down_to("the rest day's calories are visible", lambda found: lowest("Rest day")(found) and lowest("Calories")(found)))
+    type_keys("2600")
+    picture("training-and-rest-days")
+    # Four training days and three rest days: the history has a workout every other day.
+    scroll_down_to("the average day is worked out", has("2,829 kcal"))
+    picture("training-and-rest-days-average")
+    type_keys(["Save"])
+    wait_for("the targets are saved", highest_is("Targets"))
+    open_tab("Food", has("2,600"))
+    tap(lowest("Today")(screen()))
     wait_for("Friday starts as a rest day", has("2,600 kcal left"))
     picture("rest-day")
     set_clock(friday, "17:00")
@@ -409,12 +420,12 @@ def main(apk, folder):
     # Everything that was restored must still be there, exactly as it was.
     saved, _ = saved_on_phone(with_settings=False)
     problems = []
-    for kind, record_id, data in past + by_day:
+    for kind, record_id, data in past:
         now = saved.get((kind, record_id))
         problems += compare({(kind, record_id): {"json": data}}, {(kind, record_id): now} if now else {})
     if problems:
         raise SystemExit(f"FAILED: {len(problems)} records were lost or changed:\n" + "\n".join(problems[:20]))
-    print(f"OK: all {len(past) + len(by_day):,} restored records are unchanged")
+    print(f"OK: all {len(past):,} restored records are unchanged")
     check_copies(saved)
 
 
