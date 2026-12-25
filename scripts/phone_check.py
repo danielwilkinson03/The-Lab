@@ -351,10 +351,20 @@ def main(apk, folder):
         if tuple(map(int, version.split("."))) >= (36, 1) and "PROMOTED_ONGOING" not in countdown:
             raise SystemExit("FAILED: the countdown isn't a Live Update.\n" + countdown)
         # From here on nothing of the app runs: only Android's own countdown and alarm are left.
+        # Otherwise Android waits a few seconds after the screen goes off before it locks.
+        adb("shell", "settings", "put", "secure", "lock_screen_lock_after_timeout", "0")
         adb("shell", "input", "keyevent", "KEYCODE_HOME")
         adb("shell", "input", "keyevent", "KEYCODE_SLEEP")
-        adb("shell", "am", "kill", PACKAGE)
+        while adb("shell", "pidof", PACKAGE, check=False).strip():
+            if phone_time() > ends - 10:
+                raise SystemExit("FAILED: Android didn't close the app in the background")
+            adb("shell", "am", "kill", PACKAGE)  # Does nothing while Android still counts the app as in use.
+            time.sleep(0.5)
         adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
+        wait_for("the countdown is on the lock screen", starts("Next: "), seconds=15)
+        policy = adb("shell", "dumpsys", "window", "policy")
+        if "showing=true" not in policy:
+            raise SystemExit("FAILED: the phone isn't locked.\n" + policy)
         save_picture(pictures / "phone-rest-lock-screen.png")
         adb("shell", "input", "keyevent", "KEYCODE_SLEEP")
         adb("shell", "dumpsys", "battery", "unplug")
