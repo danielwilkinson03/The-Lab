@@ -22,6 +22,24 @@ distributionUrl=https\://services.gradle.org/distributions/gradle-9.6.1-bin.zip
 
    https://developer.android.com/topic/arc/window-management
 
+/home/runner/work/The-Lab/The-Lab/gradle/libs.versions.toml:6: Warning: A newer version of org.jetbrains.kotlinx:kotlinx-coroutines-android than 1.9.0 is available: 1.11.0 [NewerVersionAvailable]
+coroutines = "1.9.0"
+             ~~~~~~~
+/home/runner/work/The-Lab/The-Lab/gradle/libs.versions.toml:9: Warning: A newer version of org.jetbrains.kotlinx:kotlinx-serialization-core than 1.11.0 is available: 1.13.0 [NewerVersionAvailable]
+kotlinx-serialization = "1.11.0"
+                        ~~~~~~~~
+/home/runner/work/The-Lab/The-Lab/gradle/libs.versions.toml:9: Warning: A newer version of org.jetbrains.kotlinx:kotlinx-serialization-json than 1.11.0 is available: 1.13.0 [NewerVersionAvailable]
+kotlinx-serialization = "1.11.0"
+                        ~~~~~~~~
+
+   Explanation for issues of type "NewerVersionAvailable":
+   This detector checks with a central repository to see if there are newer
+   versions available for the dependencies used by this project. This is
+   similar to the GradleDependency check, which checks for newer versions
+   available in the Android SDK tools and libraries, but this works with any
+   MavenCentral dependency, and connects to the library every time, which
+   makes it more flexible but also much slower.
+
 /home/runner/work/The-Lab/The-Lab/app/src/main/AndroidManifest.xml:17: Warning: Fixed screen orientations will be ignored in most cases, starting from Android 16. Android is moving toward a model where apps are expected to adapt to various orientations, display sizes, and aspect ratios. [DiscouragedApi]
             android:screenOrientation="portrait"
             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -30,4 +48,4 @@ distributionUrl=https\://services.gradle.org/distributions/gradle-9.6.1-bin.zip
    Discouraged APIs are allowed and are not deprecated, but they may be unfit
    for common use (e.g. due to slow performance or subtle behavior).
 
-0 errors, 3 warnings
+0 errors, 6 warnings
