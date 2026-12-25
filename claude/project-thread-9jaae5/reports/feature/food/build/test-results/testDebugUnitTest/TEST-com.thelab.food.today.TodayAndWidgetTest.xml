@@ -1,26 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.today.TodayAndWidgetTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-24T23:46:40.377Z" hostname="runnervmdxvd2" time="2.792">
+<testsuite name="com.thelab.food.today.TodayAndWidgetTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-25T00:06:19.432Z" hostname="ip-10-0-132-112" time="2.111">
   <properties/>
-  <testcase name="aPlacedWidgetFollowsEverySaveAndPlansForMidnight" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.296"/>
-  <testcase name="addFoodOpensOnTopOfTheLog" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.704"/>
-  <testcase name="missingNumbersAreNeverShownAsExact" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.115"/>
-  <testcase name="dark" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.41"/>
-  <testcase name="light" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.341"/>
-  <testcase name="aNewDayStartsWithTheWholeTarget" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.049"/>
-  <testcase name="theCardAndTheWidgetMatchTheFoodLog" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.107"/>
-  <testcase name="largeText" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.573"/>
-  <testcase name="withoutTargetsBothShowWhatWasEaten" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.123"/>
-  <testcase name="hidingTargetsOrFoodAlsoCountsForTheWidget" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.069"/>
+  <testcase name="aPlacedWidgetFollowsEverySaveAndPlansForMidnight" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.231"/>
+  <testcase name="addFoodOpensOnTopOfTheLog" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.318"/>
+  <testcase name="missingNumbersAreNeverShownAsExact" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.135"/>
+  <testcase name="dark" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.362"/>
+  <testcase name="light" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.308"/>
+  <testcase name="aNewDayStartsWithTheWholeTarget" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.066"/>
+  <testcase name="theCardAndTheWidgetMatchTheFoodLog" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.113"/>
+  <testcase name="largeText" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.397"/>
+  <testcase name="withoutTargetsBothShowWhatWasEaten" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.098"/>
+  <testcase name="hidingTargetsOrFoodAlsoCountsForTheWidget" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.08"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
