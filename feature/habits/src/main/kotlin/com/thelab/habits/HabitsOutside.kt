@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import com.thelab.core.Background
 import com.thelab.core.FeatureVisibility
 import com.thelab.core.data.Editor
 import com.thelab.core.data.HabitNow
@@ -13,9 +14,6 @@ import com.thelab.core.data.LabStore
 import com.thelab.core.data.habits
 import com.thelab.core.data.setHabitDone
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
@@ -25,13 +23,11 @@ import java.time.ZonedDateTime
 /** Opens the Habits tab from a reminder or the widget. */
 internal const val HABITS_LINK = "the-lab:habits"
 
-private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-
 /** What habits show outside the app: the reminders and the widget. Both follow what is saved, so a tick counts wherever it was made. */
 object HabitsOutside {
     /** Call when the app starts. Brings both up to date now, after each save and when something is hidden or shown. */
     fun keepUpToDate(app: Context) {
-        scope.launch { merge(LabStore.of(app).everySave, FeatureVisibility.changes(app)).conflate().collect { update(app) } }
+        Background.of(app).launch { merge(LabStore.of(app).everySave, FeatureVisibility.changes(app)).conflate().collect { update(app) } }
     }
 
     internal suspend fun update(app: Context, now: ZonedDateTime = ZonedDateTime.now()) {
@@ -44,7 +40,7 @@ object HabitsOutside {
 class HabitReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val pending: PendingResult? = goAsync()
-        scope.launch {
+        Background.of(context).launch {
             try {
                 handle(context.applicationContext, intent)
             } finally {

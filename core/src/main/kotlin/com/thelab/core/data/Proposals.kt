@@ -63,19 +63,8 @@ private data class NewProgram(
     @Serializable
     data class NewRoutine(val id: String?, val name: String, val weekdays: List<Weekday>, val week: Int?, val exercises: List<NewExercise>)
 
-    @Serializable
-    data class NewExercise(
-        val id: String?,
-        @SerialName("exercise_id") val exerciseId: String,
-        val exercise: Exercise,
-        val sets: List<PlannedSet>,
-        val superset: Int?,
-        @SerialName("rest_s") val restS: Long?,
-        val progression: Progression?,
-    )
-
     /** The whole program. What stays from [now] keeps its notes, and new parts get an id that starts with [newId]. */
-    fun from(day: LocalDate, now: Program?, newId: String): Program {
+    fun from(day: LocalDate, now: Program?, newId: String, made: MadeUpExercises): Program {
         val oldRoutines = now?.routines.orEmpty().associateBy { it.id }
         val oldExercises = now?.routines.orEmpty().flatMap { it.exercises }.associateBy { it.id }
         return Program(
@@ -95,21 +84,97 @@ private data class NewProgram(
                     note = oldRoutines[routine.id]?.note,
                     exercises = routine.exercises.mapIndexed { e, exercise ->
                         val old = oldExercises[exercise.id]
-                        PlannedExercise(
-                            id = exercise.id ?: "$newId-$r-$e",
-                            exerciseId = exercise.exerciseId,
-                            exercise = old?.exercise?.takeIf { old.exerciseId == exercise.exerciseId } ?: exercise.exercise,
-                            sets = exercise.sets,
-                            superset = exercise.superset,
-                            restS = exercise.restS,
-                            note = old?.note,
-                            progression = exercise.progression,
-                        )
+                        val plan = exercise.planned("$newId-$r-$e", made)
+                        plan.copy(exercise = old?.exercise?.takeIf { old.exerciseId == plan.exerciseId } ?: plan.exercise, note = old?.note)
                     },
                 )
             },
         ).tidy()
     }
+}
+
+/** A planned exercise in a program or a workout. Without an [exerciseId], [exercise] isn't in the owner's list yet. */
+@Serializable
+private data class NewExercise(
+    val id: String? = null,
+    @SerialName("exercise_id") val exerciseId: String?,
+    val exercise: Exercise,
+    val sets: List<PlannedSet>,
+    val superset: Int?,
+    @SerialName("rest_s") val restS: Long?,
+    val progression: Progression? = null,
+) {
+    fun planned(newId: String, made: MadeUpExercises): PlannedExercise {
+        val (exerciseId, exercise) = if (exerciseId == null) made.idFor(exercise) else exerciseId to exercise
+        return PlannedExercise(id ?: newId, exerciseId, exercise, sets, superset, restS, progression = progression)
+    }
+}
+
+/**
+ * Exercises that come with a proposal, because the list doesn't have them. Two mentions of one name are one exercise,
+ * and one that the owner made meanwhile is used instead of a second one, or its history would be split.
+ */
+private class MadeUpExercises(private val own: List<Record<Exercise>>, private val newId: String) {
+    /** What has to be saved, by its id. */
+    val new = linkedMapOf<String, Exercise>()
+
+    fun idFor(wanted: Exercise): Pair<String, Exercise> {
+        fun Exercise.isWanted() = name.equals(wanted.name, ignoreCase = true) && tracking == wanted.tracking
+        own.firstOrNull { it.data.isWanted() }?.let { return it.id to it.data }
+        new.entries.firstOrNull { it.value.isWanted() }?.let { return it.toPair() }
+        return ("$newId-x${new.size}" to wanted).also { (id, exercise) -> new[id] = exercise }
+    }
+}
+
+/** One workout for one day. It replaces the waiting one with [plannedId], if there is one. */
+@Serializable
+private data class NewWorkout(
+    @SerialName("planned_workout_id") val plannedId: String?,
+    val day: Day,
+    val name: String,
+    @SerialName("program_id") val programId: String?,
+    @SerialName("routine_id") val routineId: String?,
+    val exercises: List<NewExercise>,
+) {
+    fun from(newId: String, made: MadeUpExercises) = PlannedWorkout(
+        day, name, programId, routineId, exercises.mapIndexed { i, exercise -> exercise.planned("$newId-$i", made) }.withTidySupersets(),
+    )
+}
+
+@Serializable
+private data class NewFollow(@SerialName("program_id") val programId: String?)
+
+/** What is set for some exercises, before and after. The owner's note isn't in here, because Claude never sees it. */
+@Serializable
+private data class NewSettings(val exercises: List<One>) {
+    @Serializable
+    data class One(
+        @SerialName("exercise_id") val exerciseId: String,
+        val exercise: Exercise,
+        val was: ExerciseSettings,
+        val now: ExerciseSettings,
+    )
+
+    fun check() {
+        require(exercises.isNotEmpty() && exercises.distinctBy { it.exerciseId }.size == exercises.size) { "each exercise is in there once" }
+        exercises.forEach {
+            checkId(it.exerciseId)
+            it.exercise.check()
+            it.now.check()
+            require(it.was.note == null && it.now.note == null) { "a note is the owner's own" }
+        }
+    }
+}
+
+/** A bulk, a cut or maintaining, with its targets. Both start on the day it is approved. */
+@Serializable
+private data class NewPhase(
+    val phase: Goal.Phase,
+    @SerialName("weekly_change_g") val weeklyChangeG: Long?,
+    @SerialName("goal_weight_g") val goalWeightG: Long?,
+    val targets: NewTargets,
+) {
+    fun from(day: LocalDate) = Goal(day, phase, weeklyChangeG, goalWeightG)
 }
 
 /** What approving a proposal would do now, for showing before and after. */
@@ -128,16 +193,41 @@ sealed interface ProposedChange {
 
     /**
      * [now] is the program as it stands, or `null` for a new one. [follow] is true when it also becomes the program the
-     * owner follows, in place of [following].
+     * owner follows, in place of [following]. [newExercises] are added to the owner's list, by their id.
      */
-    data class SetProgram(val program: Program, val now: Program?, val follow: Boolean, val following: Program?) : ProposedChange
+    data class SetProgram(
+        val program: Program,
+        val now: Program?,
+        val follow: Boolean,
+        val following: Program?,
+        val newExercises: Map<String, Exercise> = emptyMap(),
+    ) : ProposedChange
+
+    /** [id] is that of the one it replaces, which is [now] as it stands. [insteadOf] is the routine it takes the place of. */
+    data class PlanWorkout(
+        val id: String?,
+        val workout: PlannedWorkout,
+        val now: PlannedWorkout?,
+        val insteadOf: Routine?,
+        val newExercises: Map<String, Exercise>,
+    ) : ProposedChange
+
+    /** Follows [program] instead of [following]. Either is `null` for none. */
+    data class Follow(val program: Program?, val following: Program?) : ProposedChange
+
+    data class SetExercises(val exercises: List<One>) : ProposedChange {
+        data class One(val id: String, val name: String, val now: ExerciseSettings, val new: ExerciseSettings)
+    }
+
+    /** [planned] is a phase the owner already planned for later. It still takes over then. */
+    data class StartPhase(val goal: Goal, val now: Goal?, val targets: SetTargets, val planned: Goal?) : ProposedChange
 
     /** It can't be applied any more, because what it was based on has changed. */
     data class OutOfDate(val what: ProposalSubject) : ProposedChange
 }
 
 /** What a proposal is about. */
-enum class ProposalSubject { FOOD, RECIPE, TARGETS, HABIT, PROGRAM }
+enum class ProposalSubject { FOOD, RECIPE, TARGETS, HABIT, PROGRAM, WORKOUT, FOLLOW, EXERCISES, PHASE }
 
 data class WaitingProposal(val id: String, val at: OffsetDateTime, val reason: String, val change: ProposedChange)
 
@@ -146,7 +236,7 @@ fun Reader.waitingProposals(now: OffsetDateTime): List<WaitingProposal> =
     all(PROPOSAL).filter { it.data.isWaiting(now) }
         .map { WaitingProposal(it.id, it.data.at, it.data.reason, whatItWouldDo(it.id, it.data, now.toLocalDate())) }
 
-/** One that was answered or expired. [name] is that of the food, recipe, habit or program, or `null` for new targets. */
+/** One that was answered or expired. [name] is that of what it was about, or `null` where there is only one of it, such as the targets. */
 data class EarlierProposal(val id: String, val subject: ProposalSubject, val name: String?, val status: Proposal.Status, val at: OffsetDateTime)
 
 /** Newest first, by when each was answered or ran out. */
@@ -158,6 +248,9 @@ fun Reader.earlierProposals(now: OffsetDateTime, limit: Int): List<EarlierPropos
             is Recipe -> change.name
             is NewHabit -> change.name
             is NewProgram -> change.name
+            is NewWorkout -> change.name
+            is NewFollow -> all(PROGRAM).lastOrNull { it.data.programId == change.programId }?.data?.name
+            is NewSettings -> change.exercises.joinToString { it.exercise.name }
             else -> null
         }
         EarlierProposal(id, data.subject, name, status, data.decidedAt ?: data.at.plusDays(DAYS_TO_ANSWER))
@@ -172,6 +265,10 @@ private val Proposal.subject
         RECIPE.name -> ProposalSubject.RECIPE
         HABIT.name -> ProposalSubject.HABIT
         PROGRAM.name -> ProposalSubject.PROGRAM
+        PLANNED_WORKOUT.name -> ProposalSubject.WORKOUT
+        ACTIVE_PROGRAM.name -> ProposalSubject.FOLLOW
+        EXERCISE_SETTINGS.name -> ProposalSubject.EXERCISES
+        GOAL.name -> ProposalSubject.PHASE
         else -> ProposalSubject.TARGETS
     }
 
@@ -184,11 +281,7 @@ private fun Reader.whatItWouldDo(id: String, proposal: Proposal, today: LocalDat
     is NewTargets -> {
         val now = inForce(TARGETS, today)
         if (now?.rev != proposal.baseRev) ProposedChange.OutOfDate(proposal.subject)
-        else ProposedChange.SetTargets(
-            targets = change.from(today),
-            now = now?.data,
-            planned = all(TARGETS).firstOrNull { it.data.effectiveFrom > today }?.data,
-        )
+        else newTargets(change, today)
     }
     is NewHabit -> {
         val new = change.from(today, newId(id))
@@ -202,15 +295,63 @@ private fun Reader.whatItWouldDo(id: String, proposal: Proposal, today: LocalDat
         val now = all(PROGRAM).lastOrNull { it.data.programId == change.programId }
         val following = activeProgram(today)?.data
         if (now?.rev != proposal.baseRev) ProposedChange.OutOfDate(proposal.subject)
-        else ProposedChange.SetProgram(
-            program = change.from(today, now?.data, newId(id)),
-            now = now?.data,
-            follow = change.follow && (now == null || following?.programId != change.programId),
-            following = following,
-        )
+        else {
+            val made = MadeUpExercises(all(EXERCISE), newId(id))
+            ProposedChange.SetProgram(
+                program = change.from(today, now?.data, newId(id), made),
+                now = now?.data,
+                follow = change.follow && (now == null || following?.programId != change.programId),
+                following = following,
+                newExercises = made.new,
+            )
+        }
+    }
+    is NewWorkout -> {
+        val now = change.plannedId?.let { get(PLANNED_WORKOUT, it) }
+        if (now?.rev != proposal.baseRev || change.day < today || now != null && wasStarted(now.data)) ProposedChange.OutOfDate(proposal.subject)
+        else {
+            val made = MadeUpExercises(all(EXERCISE), newId(id))
+            val workout = change.from(newId(id), made)
+            val routine = programs(today).firstOrNull { it.data.programId == change.programId && !it.data.archived }
+                ?.data?.routines?.firstOrNull { it.id == change.routineId }
+            ProposedChange.PlanWorkout(
+                id = now?.id,
+                // Without its routine there is nothing left to take the place of, but the workout itself still fits.
+                workout = if (routine == null) workout.copy(programId = null, routineId = null) else workout,
+                now = now?.data,
+                insteadOf = routine,
+                newExercises = made.new,
+            )
+        }
+    }
+    is NewFollow -> {
+        val following = activeProgram(today)?.data
+        val program = programs(today).firstOrNull { it.data.programId == change.programId }?.data?.takeIf { !it.archived }
+        val isGone = change.programId != null && program == null
+        if (inForce(ACTIVE_PROGRAM, today)?.rev != proposal.baseRev || isGone || program?.programId == following?.programId) ProposedChange.OutOfDate(proposal.subject)
+        else ProposedChange.Follow(program, following)
+    }
+    is NewSettings -> {
+        val exercises = change.exercises.map { one ->
+            val now = get(EXERCISE_SETTINGS, one.exerciseId)?.data ?: ExerciseSettings()
+            one to ProposedChange.SetExercises.One(one.exerciseId, get(EXERCISE, one.exerciseId)?.data?.name ?: one.exercise.name, now, one.now.copy(note = now.note))
+        }
+        if (exercises.any { (one, set) -> set.now.copy(note = null) != one.was }) ProposedChange.OutOfDate(proposal.subject)
+        else ProposedChange.SetExercises(exercises.map { it.second })
+    }
+    is NewPhase -> {
+        val now = inForce(GOAL, today)
+        if (now?.rev != proposal.baseRev) ProposedChange.OutOfDate(proposal.subject)
+        else ProposedChange.StartPhase(change.from(today), now?.data, newTargets(change.targets, today), all(GOAL).firstOrNull { it.data.effectiveFrom > today }?.data)
     }
     else -> ProposedChange.OutOfDate(proposal.subject)
 }
+
+private fun Reader.newTargets(new: NewTargets, today: LocalDate) = ProposedChange.SetTargets(
+    targets = new.from(today),
+    now = inForce(TARGETS, today)?.data,
+    planned = all(TARGETS).firstOrNull { it.data.effectiveFrom > today }?.data,
+)
 
 /** The change in its own type, or `null` if this version of the app can't read or save it. */
 private fun Proposal.read(): Any? = orNull {
@@ -225,7 +366,17 @@ private fun Proposal.read(): Any? = orNull {
         PROGRAM.name -> LabJson.decodeFromJsonElement<NewProgram>(change).also {
             require((it.programId == null) == (baseRev == null)) { "only a new program is based on nothing" }
             require(it.weekNow == null || it.weekNow in 1..it.cycleWeeks) { "that week isn't in the cycle" }
-            it.from(at.toLocalDate(), null, newId(PLACEHOLDER)).check()
+            it.from(at.toLocalDate(), null, newId(PLACEHOLDER), MadeUpExercises(emptyList(), newId(PLACEHOLDER))).check()
+        }
+        PLANNED_WORKOUT.name -> LabJson.decodeFromJsonElement<NewWorkout>(change).also {
+            require((it.plannedId == null) == (baseRev == null)) { "only a new workout is based on nothing" }
+            it.from(newId(PLACEHOLDER), MadeUpExercises(emptyList(), newId(PLACEHOLDER))).check()
+        }
+        ACTIVE_PROGRAM.name -> LabJson.decodeFromJsonElement<NewFollow>(change).also { it.programId?.let(::checkId) }
+        EXERCISE_SETTINGS.name -> LabJson.decodeFromJsonElement<NewSettings>(change).also(NewSettings::check)
+        GOAL.name -> LabJson.decodeFromJsonElement<NewPhase>(change).also {
+            it.from(at.toLocalDate()).check()
+            it.targets.from(at.toLocalDate()).check()
         }
         else -> null
     }
@@ -256,9 +407,17 @@ suspend fun LabStore.approve(id: String, now: OffsetDateTime): Boolean = edit {
         is ProposedChange.SetTargets -> addVersion(TARGETS, change.targets)
         is ProposedChange.SetHabit -> saveHabit(change.habit)
         is ProposedChange.SetProgram -> {
+            change.newExercises.forEach { (exerciseId, exercise) -> set(EXERCISE, exerciseId, exercise) }
             saveProgram(change.program, now.toLocalDate())
             if (change.follow) follow(change.program.programId, now.toLocalDate())
         }
+        is ProposedChange.PlanWorkout -> {
+            change.newExercises.forEach { (exerciseId, exercise) -> set(EXERCISE, exerciseId, exercise) }
+            if (change.id == null) addOnce(PLANNED_WORKOUT, newId(id), change.workout) else change(PLANNED_WORKOUT, change.id, change.workout)
+        }
+        is ProposedChange.Follow -> follow(change.program?.programId, now.toLocalDate())
+        is ProposedChange.SetExercises -> change.exercises.forEach { set(EXERCISE_SETTINGS, it.id, it.new) }
+        is ProposedChange.StartPhase -> startPhase(change.goal, change.targets.targets, now.toLocalDate())
         is ProposedChange.OutOfDate -> return@edit false
     }
     answer(id, proposal, Proposal.Status.APPROVED, now)

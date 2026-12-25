@@ -307,6 +307,198 @@
    "reason": "You sent a photo of the page.",
    "base_rev": null,
    "at": "2031-04-06T00:30:00+02:00"
+  },
+  {
+   "id": "made-up-proposal-follow",
+   "type": "active_program",
+   "change": {
+    "program_id": "made-up-program-fixed"
+   },
+   "reason": "You are away for a while.",
+   "base_rev": 305,
+   "at": "2031-04-06T00:30:00+02:00"
+  },
+  {
+   "id": "made-up-proposal-workout",
+   "type": "planned_workout",
+   "change": {
+    "planned_workout_id": null,
+    "day": "2031-04-08",
+    "name": "Hotel gym",
+    "program_id": "made-up-program",
+    "routine_id": "made-up-lower",
+    "exercises": [
+     {
+      "exercise_id": "std-pull-up",
+      "exercise": {
+       "name": "Pull-up",
+       "main_muscle": "lats",
+       "other_muscles": [
+        "upper_back",
+        "biceps",
+        "forearms"
+       ],
+       "equipment": "bodyweight",
+       "tracking": "bodyweight_reps"
+      },
+      "sets": [
+       {
+        "type": "working",
+        "reps_min": 5,
+        "reps_max": 8,
+        "weight_g": null,
+        "percent_tenths": null,
+        "rir_tenths": null,
+        "seconds": null,
+        "distance_cm": null
+       },
+       {
+        "type": "working",
+        "reps_min": 5,
+        "reps_max": 8,
+        "weight_g": null,
+        "percent_tenths": null,
+        "rir_tenths": null,
+        "seconds": null,
+        "distance_cm": null
+       }
+      ],
+      "superset": 1,
+      "rest_s": 60
+     },
+     {
+      "exercise_id": null,
+      "exercise": {
+       "name": "Suitcase squat",
+       "main_muscle": "quads",
+       "other_muscles": [
+        "glutes"
+       ],
+       "equipment": "other",
+       "tracking": "weight_reps"
+      },
+      "sets": [
+       {
+        "type": "working",
+        "reps_min": 12,
+        "reps_max": 15,
+        "weight_g": null,
+        "percent_tenths": null,
+        "rir_tenths": 20,
+        "seconds": null,
+        "distance_cm": null
+       },
+       {
+        "type": "working",
+        "reps_min": 12,
+        "reps_max": 15,
+        "weight_g": null,
+        "percent_tenths": null,
+        "rir_tenths": 20,
+        "seconds": null,
+        "distance_cm": null
+       }
+      ],
+      "superset": 1,
+      "rest_s": null
+     }
+    ]
+   },
+   "reason": "The hotel has no barbell.",
+   "base_rev": null,
+   "at": "2031-04-06T00:30:00+02:00"
+  },
+  {
+   "id": "made-up-proposal-settings",
+   "type": "exercise_settings",
+   "change": {
+    "exercises": [
+     {
+      "exercise_id": "std-barbell-squat",
+      "exercise": {
+       "name": "Barbell squat",
+       "main_muscle": "quads",
+       "other_muscles": [
+        "glutes",
+        "adductors",
+        "lower_back"
+       ],
+       "equipment": "barbell",
+       "tracking": "weight_reps"
+      },
+      "was": {
+       "rest_s": 180,
+       "max_g": 142882,
+       "suggest": true,
+       "progression": null
+      },
+      "now": {
+       "rest_s": 180,
+       "max_g": 147418,
+       "suggest": true,
+       "progression": null
+      }
+     },
+     {
+      "exercise_id": "std-pull-up",
+      "exercise": {
+       "name": "Pull-up",
+       "main_muscle": "lats",
+       "other_muscles": [
+        "upper_back",
+        "biceps",
+        "forearms"
+       ],
+       "equipment": "bodyweight",
+       "tracking": "bodyweight_reps"
+      },
+      "was": {
+       "rest_s": null,
+       "max_g": null,
+       "suggest": true,
+       "progression": null
+      },
+      "now": {
+       "rest_s": 90,
+       "max_g": null,
+       "suggest": true,
+       "progression": {
+        "method": "weight",
+        "step_g": null,
+        "good_workouts": 1,
+        "bad_workouts": 3,
+        "back_off_tenths": 100
+       }
+      }
+     }
+    ]
+   },
+   "reason": "Your bench has gone up.",
+   "base_rev": null,
+   "at": "2031-04-06T00:30:00+02:00"
+  },
+  {
+   "id": "made-up-proposal-goal",
+   "type": "goal",
+   "change": {
+    "phase": "cut",
+    "weekly_change_g": -454,
+    "goal_weight_g": 77111,
+    "targets": {
+     "every_day": {
+      "energy_cal": 2600000,
+      "protein_mg": 180000,
+      "carbs_mg": 290000,
+      "fat_mg": 80000,
+      "fiber_mg": 30000
+     },
+     "training_day": null,
+     "rest_day": null
+    }
+   },
+   "reason": "You want to be leaner by summer.",
+   "base_rev": 3,
+   "at": "2031-04-06T00:30:00+02:00"
   }
  ]
 }
