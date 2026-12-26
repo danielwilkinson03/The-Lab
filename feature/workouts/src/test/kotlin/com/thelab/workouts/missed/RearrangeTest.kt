@@ -130,6 +130,18 @@ class RearrangeTest {
     }
 
     @Test
+    fun aDayThatIsOverStaysATrainingDay() {
+        fun trainingDays(until: DayOfWeek) = runBlocking { store.read { plannedDays(on(MONDAY), on(until)).map { it.dayOfWeek }.sorted() } }
+        follow(routine("Full", MONDAY, WEDNESDAY, FRIDAY, exercises = listOf(BENCH, squat)))
+        accept(TUESDAY)
+        accept(WEDNESDAY)
+        assertEquals("Tuesday's was missed too, and moved on", listOf(MONDAY, TUESDAY), trainingDays(TUESDAY))
+        val before = trainingDays(THURSDAY)
+        edit { assertTrue(undoAutomatic(automaticChanges(on(FRIDAY), 1).single().id, on(FRIDAY).atTime(9, 0).atOffset(ZoneOffset.UTC))) }
+        assertEquals("an undo changes only what is still to come", before, trainingDays(THURSDAY))
+    }
+
+    @Test
     fun daysOnHoldAreNotMissed() {
         follow(*upperLower)
         edit { startLifePause(LifePause.Reason.SICK, on(TUESDAY)) }

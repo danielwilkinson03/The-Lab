@@ -21,5 +21,16 @@ printf '%s\n' '' 'poster package' 'size 1.2 1.2' 'position 0 0 -1.8' 'rotation 0
   >>"$ANDROID_HOME/emulator/resources/Toren1BD.posters"
 nohup emulator -avd pixel -camera-back virtualscene -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >emulator.log 2>&1 &
 timeout 300 adb wait-for-device shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done'
-# Its connection can drop once more in the first seconds after that. Go on when it has answered for 10 seconds in a row.
-timeout 120 bash -c 'steady=0; until [ "$steady" = 10 ]; do if adb shell true; then steady=$((steady + 1)); else steady=0; fi; sleep 1; done'
+# Its connection can drop once more in the first seconds after that, and each time its administrator comes or goes.
+# Go on when it has answered for 10 seconds in a row.
+wait_until_steady() {
+  timeout 120 bash -c 'steady=0; until [ "$steady" = 10 ]; do if adb shell true; then steady=$((steady + 1)); else steady=0; fi; sleep 1; done'
+}
+wait_until_steady
+# Always start at noon. A check that runs past midnight fails, because the new day has nothing logged yet.
+adb root
+wait_until_steady
+adb shell settings put global auto_time 0
+adb shell date "$(adb shell date +%m%d)1200$(adb shell date +%Y).00"
+adb unroot
+wait_until_steady
