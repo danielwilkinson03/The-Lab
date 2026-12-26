@@ -1,62 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.history.HistoryScreensTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-25T23:19:47.709Z" hostname="ip-10-0-130-2" time="23.063">
+<testsuite name="com.thelab.workouts.history.HistoryScreensTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-26T01:04:00.974Z" hostname="runnervmdxvd2" time="24.001">
   <properties/>
-  <testcase name="nothingLoggedYet" classname="com.thelab.workouts.history.HistoryScreensTest" time="3.279"/>
-  <testcase name="aDeletedWorkoutIsNotAnEmptyOne" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.2"/>
-  <testcase name="anExerciseWithoutHistorySaysSo" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.201"/>
-  <testcase name="earlierWorkoutsCanBeShown" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.849"/>
-  <testcase name="aPastWorkoutCanBeOpenedToCorrectIt" classname="com.thelab.workouts.history.HistoryScreensTest" time="1.117"/>
-  <testcase name="dark" classname="com.thelab.workouts.history.HistoryScreensTest" time="3.886"/>
-  <testcase name="light" classname="com.thelab.workouts.history.HistoryScreensTest" time="3.941"/>
-  <testcase name="claudeIsToldTheSameWeekAsThePage" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.039"/>
-  <testcase name="largeText" classname="com.thelab.workouts.history.HistoryScreensTest" time="4.88"/>
-  <testcase name="askClaudeSharesWhatIsOnThePage" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.33"/>
-  <testcase name="theFinishPageShowsNewRecords" classname="com.thelab.workouts.history.HistoryScreensTest" time="1.032"/>
-  <testcase name="weeksGoBackAndForth" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.694"/>
-  <testcase name="theHistoryCardKeepsItsHeightWhenItsDataArrives" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.043"/>
-  <testcase name="hiddenPartsAreGone" classname="com.thelab.workouts.history.HistoryScreensTest" time="2.56"/>
+  <testcase name="nothingLoggedYet" classname="com.thelab.workouts.history.HistoryScreensTest" time="1.446"/>
+  <testcase name="aDeletedWorkoutIsNotAnEmptyOne" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.092"/>
+  <testcase name="anExerciseWithoutHistorySaysSo" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.075"/>
+  <testcase name="earlierWorkoutsCanBeShown" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.494"/>
+  <testcase name="aPastWorkoutCanBeOpenedToCorrectIt" classname="com.thelab.workouts.history.HistoryScreensTest" time="1.266"/>
+  <testcase name="dark" classname="com.thelab.workouts.history.HistoryScreensTest" time="4.867"/>
+  <testcase name="light" classname="com.thelab.workouts.history.HistoryScreensTest" time="4.683"/>
+  <testcase name="claudeIsToldTheSameWeekAsThePage" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.033"/>
+  <testcase name="largeText" classname="com.thelab.workouts.history.HistoryScreensTest" time="5.639"/>
+  <testcase name="askClaudeSharesWhatIsOnThePage" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.369"/>
+  <testcase name="theFinishPageShowsNewRecords" classname="com.thelab.workouts.history.HistoryScreensTest" time="1.102"/>
+  <testcase name="weeksGoBackAndForth" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.808"/>
+  <testcase name="theHistoryCardKeepsItsHeightWhenItsDataArrives" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.046"/>
+  <testcase name="hiddenPartsAreGone" classname="com.thelab.workouts.history.HistoryScreensTest" time="3.074"/>
   <system-out><![CDATA[Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
 ]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
@@ -65,12 +40,9 @@ System.logW: A resource failed to call SQLiteConnectionPool.close.
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call close. 
 ]]></system-err>
 </testsuite>

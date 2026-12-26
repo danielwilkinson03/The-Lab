@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.today.TodayAndWidgetTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-25T23:17:18.034Z" hostname="ip-10-0-130-2" time="8.367">
+<testsuite name="com.thelab.food.today.TodayAndWidgetTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-26T01:00:35.485Z" hostname="runnervmdxvd2" time="10.019">
   <properties/>
-  <testcase name="theNewsOfAnUpdateIsGoneAfterTwoDays" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.259"/>
-  <testcase name="aPlacedWidgetFollowsEverySaveAndPlansForMidnight" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.502"/>
-  <testcase name="saysWhatTheWeeklyUpdateDidAndOpensThePageWithUndo" classname="com.thelab.food.today.TodayAndWidgetTest" time="2.491"/>
-  <testcase name="addFoodOpensOnTopOfTheLog" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.473"/>
-  <testcase name="aRestDayBecomesATrainingDayWithTheFirstSet" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.46"/>
-  <testcase name="missingNumbersAreNeverShownAsExact" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.315"/>
-  <testcase name="dark" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.862"/>
-  <testcase name="aNarrowScreenPutsTheMacrosBelowTheRing" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.364"/>
-  <testcase name="light" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.681"/>
-  <testcase name="aNewDayStartsWithTheWholeTarget" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.164"/>
-  <testcase name="theCardAndTheWidgetMatchTheFoodLog" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.233"/>
-  <testcase name="largeText" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.971"/>
-  <testcase name="withoutTargetsBothShowWhatWasEaten" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.403"/>
-  <testcase name="hidingTargetsOrFoodAlsoCountsForTheWidget" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.159"/>
+  <testcase name="theNewsOfAnUpdateIsGoneAfterTwoDays" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.366"/>
+  <testcase name="aPlacedWidgetFollowsEverySaveAndPlansForMidnight" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.571"/>
+  <testcase name="saysWhatTheWeeklyUpdateDidAndOpensThePageWithUndo" classname="com.thelab.food.today.TodayAndWidgetTest" time="3.08"/>
+  <testcase name="addFoodOpensOnTopOfTheLog" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.61"/>
+  <testcase name="aRestDayBecomesATrainingDayWithTheFirstSet" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.359"/>
+  <testcase name="missingNumbersAreNeverShownAsExact" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.56"/>
+  <testcase name="dark" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.809"/>
+  <testcase name="aNarrowScreenPutsTheMacrosBelowTheRing" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.357"/>
+  <testcase name="light" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.715"/>
+  <testcase name="aNewDayStartsWithTheWholeTarget" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.226"/>
+  <testcase name="theCardAndTheWidgetMatchTheFoodLog" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.382"/>
+  <testcase name="largeText" classname="com.thelab.food.today.TodayAndWidgetTest" time="1.353"/>
+  <testcase name="withoutTargetsBothShowWhatWasEaten" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.429"/>
+  <testcase name="hidingTargetsOrFoodAlsoCountsForTheWidget" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.176"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
@@ -23,6 +23,16 @@ System.logW: A resource failed to call close.
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
@@ -38,9 +48,18 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 

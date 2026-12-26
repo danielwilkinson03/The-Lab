@@ -1,32 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.restaurants.RestaurantScreensTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-25T23:17:04.603Z" hostname="ip-10-0-130-2" time="12.392">
+<testsuite name="com.thelab.food.restaurants.RestaurantScreensTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-26T01:00:17.646Z" hostname="runnervmdxvd2" time="16.327">
   <properties/>
-  <testcase name="anItemCanBeSearchedForAndRemovingTheMenuKeepsTheLog" classname="com.thelab.food.restaurants.RestaurantScreensTest" time="2.996"/>
-  <testcase name="aLongMenuIsShownInParts" classname="com.thelab.food.restaurants.RestaurantScreensTest" time="1.855"/>
-  <testcase name="foodForAnotherDayIsPlannedInsteadOfLogged" classname="com.thelab.food.restaurants.RestaurantScreensTest" time="0.277"/>
-  <testcase name="largeText" classname="com.thelab.food.restaurants.RestaurantScreensTest" time="0.69"/>
-  <testcase name="hidingRestaurantsHidesThemInSearchToo" classname="com.thelab.food.restaurants.RestaurantScreensTest" time="1.382"/>
-  <testcase name="menusAreAddedFromAFileAndABuiltMealIsLogged" classname="com.thelab.food.restaurants.RestaurantScreensTest" time="5.186"/>
+  <testcase name="anItemCanBeSearchedForAndRemovingTheMenuKeepsTheLog" classname="com.thelab.food.restaurants.RestaurantScreensTest" time="4.452"/>
+  <testcase name="aLongMenuIsShownInParts" classname="com.thelab.food.restaurants.RestaurantScreensTest" time="2.289"/>
+  <testcase name="foodForAnotherDayIsPlannedInsteadOfLogged" classname="com.thelab.food.restaurants.RestaurantScreensTest" time="0.447"/>
+  <testcase name="largeText" classname="com.thelab.food.restaurants.RestaurantScreensTest" time="0.982"/>
+  <testcase name="hidingRestaurantsHidesThemInSearchToo" classname="com.thelab.food.restaurants.RestaurantScreensTest" time="1.803"/>
+  <testcase name="menusAreAddedFromAFileAndABuiltMealIsLogged" classname="com.thelab.food.restaurants.RestaurantScreensTest" time="6.345"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
@@ -41,11 +29,6 @@ System.logW: A resource failed to call close.
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 ]]></system-err>
 </testsuite>

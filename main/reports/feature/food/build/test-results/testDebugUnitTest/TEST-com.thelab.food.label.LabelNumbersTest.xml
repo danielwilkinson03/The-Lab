@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.label.LabelNumbersTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-25T23:15:59.031Z" hostname="ip-10-0-130-2" time="0.054">
+<testsuite name="com.thelab.food.label.LabelNumbersTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-26T00:57:00.728Z" hostname="runnervmdxvd2" time="0.065">
   <properties/>
-  <testcase name="aSmallLabelThatRunsOnLikeASentence" classname="com.thelab.food.label.LabelNumbersTest" time="0.032"/>
+  <testcase name="aSmallLabelThatRunsOnLikeASentence" classname="com.thelab.food.label.LabelNumbersTest" time="0.036"/>
   <testcase name="aServingThatDoesNotFitItsOuncesIsLeftOut" classname="com.thelab.food.label.LabelNumbersTest" time="0.001"/>
-  <testcase name="aGramSignTakenForANineIsNoticed" classname="com.thelab.food.label.LabelNumbersTest" time="0.005"/>
-  <testcase name="aListOfIngredientsHasNoNumbers" classname="com.thelab.food.label.LabelNumbersTest" time="0.0"/>
-  <testcase name="twoColumnsGiveTheOneForAServing" classname="com.thelab.food.label.LabelNumbersTest" time="0.004"/>
+  <testcase name="aGramSignTakenForANineIsNoticed" classname="com.thelab.food.label.LabelNumbersTest" time="0.002"/>
+  <testcase name="aListOfIngredientsHasNoNumbers" classname="com.thelab.food.label.LabelNumbersTest" time="0.004"/>
+  <testcase name="twoColumnsGiveTheOneForAServing" classname="com.thelab.food.label.LabelNumbersTest" time="0.002"/>
   <testcase name="anOrdinaryLabel" classname="com.thelab.food.label.LabelNumbersTest" time="0.002"/>
-  <testcase name="caloriesWithAHiddenDigitAreLeftOut" classname="com.thelab.food.label.LabelNumbersTest" time="0.0"/>
-  <testcase name="aTiltedLabel" classname="com.thelab.food.label.LabelNumbersTest" time="0.004"/>
-  <testcase name="aNumberThatDoesNotFitItsPercentageIsLeftOut" classname="com.thelab.food.label.LabelNumbersTest" time="0.002"/>
-  <testcase name="anOlderLabelKeepsItsDailyAmountsApart" classname="com.thelab.food.label.LabelNumbersTest" time="0.003"/>
+  <testcase name="caloriesWithAHiddenDigitAreLeftOut" classname="com.thelab.food.label.LabelNumbersTest" time="0.004"/>
+  <testcase name="aTiltedLabel" classname="com.thelab.food.label.LabelNumbersTest" time="0.003"/>
+  <testcase name="aNumberThatDoesNotFitItsPercentageIsLeftOut" classname="com.thelab.food.label.LabelNumbersTest" time="0.001"/>
+  <testcase name="anOlderLabelKeepsItsDailyAmountsApart" classname="com.thelab.food.label.LabelNumbersTest" time="0.004"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

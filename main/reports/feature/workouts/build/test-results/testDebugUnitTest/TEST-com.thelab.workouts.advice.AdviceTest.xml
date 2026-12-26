@@ -1,86 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.advice.AdviceTest" tests="31" skipped="0" failures="0" errors="0" timestamp="2026-12-25T23:16:28.660Z" hostname="ip-10-0-130-2" time="2.753">
+<testsuite name="com.thelab.workouts.advice.AdviceTest" tests="31" skipped="0" failures="0" errors="0" timestamp="2026-12-26T01:00:15.165Z" hostname="runnervmdxvd2" time="2.675">
   <properties/>
-  <testcase name="setsWithoutAPlanCountWhenTheRepsAreAboutTheSame" classname="com.thelab.workouts.advice.AdviceTest" time="0.081"/>
-  <testcase name="repsNeverGoBelowThePlan" classname="com.thelab.workouts.advice.AdviceTest" time="0.078"/>
-  <testcase name="badWorkoutsInARowGoDown" classname="com.thelab.workouts.advice.AdviceTest" time="0.105"/>
-  <testcase name="weightEachTimeNeedsOnlyTheLeastReps" classname="com.thelab.workouts.advice.AdviceTest" time="0.072"/>
-  <testcase name="aNewNumberOfRepsStartsFromAnEstimate" classname="com.thelab.workouts.advice.AdviceTest" time="0.07"/>
-  <testcase name="nothingIsSuggestedWhereItWouldNotHelp" classname="com.thelab.workouts.advice.AdviceTest" time="0.073"/>
-  <testcase name="severalGoodWorkoutsCanBeAskedFor" classname="com.thelab.workouts.advice.AdviceTest" time="0.075"/>
-  <testcase name="weightGoesUpOnceEverySetIsAtTheTop" classname="com.thelab.workouts.advice.AdviceTest" time="0.057"/>
-  <testcase name="upToSoManyRepsCannotBeMissed" classname="com.thelab.workouts.advice.AdviceTest" time="0.055"/>
-  <testcase name="aLightExerciseNeverReachesZero" classname="com.thelab.workouts.advice.AdviceTest" time="0.081"/>
-  <testcase name="onlyWeightsTheGymHasAreSuggested" classname="com.thelab.workouts.advice.AdviceTest" time="0.076"/>
-  <testcase name="theTopWithTooLittleInReserveIsDoneOnceMore" classname="com.thelab.workouts.advice.AdviceTest" time="0.054"/>
-  <testcase name="bodyweightAddsWeightOnlyWhenAsked" classname="com.thelab.workouts.advice.AdviceTest" time="0.083"/>
-  <testcase name="repsGoUpFirstAndEachSetOnItsOwn" classname="com.thelab.workouts.advice.AdviceTest" time="0.079"/>
-  <testcase name="anExerciseSwappedInForTodayKeepsItsOwnRule" classname="com.thelab.workouts.advice.AdviceTest" time="0.128"/>
-  <testcase name="aLongBreakStartsWhereItStopped" classname="com.thelab.workouts.advice.AdviceTest" time="0.071"/>
-  <testcase name="repsInReserveCount" classname="com.thelab.workouts.advice.AdviceTest" time="0.092"/>
-  <testcase name="poundsStayWholePounds" classname="com.thelab.workouts.advice.AdviceTest" time="0.051"/>
-  <testcase name="aLightWorkoutIsLookedPastOnce" classname="com.thelab.workouts.advice.AdviceTest" time="0.158"/>
-  <testcase name="theProgramsOwnWeightWins" classname="com.thelab.workouts.advice.AdviceTest" time="0.115"/>
-  <testcase name="comingBackLighterAfterALongBreakIsTheNewNormal" classname="com.thelab.workouts.advice.AdviceTest" time="0.086"/>
-  <testcase name="theFirstTimeOnlyTheRepsAreKnown" classname="com.thelab.workouts.advice.AdviceTest" time="0.045"/>
-  <testcase name="anExerciseTwiceInOneWorkoutIsStillOneWorkout" classname="com.thelab.workouts.advice.AdviceTest" time="0.093"/>
-  <testcase name="smallStepsInPoundsDontDrift" classname="com.thelab.workouts.advice.AdviceTest" time="0.178"/>
-  <testcase name="aSkippedSetIsNotAGoodWorkout" classname="com.thelab.workouts.advice.AdviceTest" time="0.072"/>
-  <testcase name="anEasierWeekAsksForFewerReps" classname="com.thelab.workouts.advice.AdviceTest" time="0.062"/>
-  <testcase name="theProgramsRuleGoesBeforeTheExercises" classname="com.thelab.workouts.advice.AdviceTest" time="0.122"/>
-  <testcase name="goingDownIsNotTakenForALightWorkout" classname="com.thelab.workouts.advice.AdviceTest" time="0.104"/>
-  <testcase name="aLaterWorkoutNeverCounts" classname="com.thelab.workouts.advice.AdviceTest" time="0.142"/>
-  <testcase name="eachGoalHasItsOwnHistory" classname="com.thelab.workouts.advice.AdviceTest" time="0.075"/>
-  <testcase name="aHeavyAndALightDayStayApartButOtherwiseGoUpTogether" classname="com.thelab.workouts.advice.AdviceTest" time="0.089"/>
+  <testcase name="setsWithoutAPlanCountWhenTheRepsAreAboutTheSame" classname="com.thelab.workouts.advice.AdviceTest" time="0.101"/>
+  <testcase name="repsNeverGoBelowThePlan" classname="com.thelab.workouts.advice.AdviceTest" time="0.079"/>
+  <testcase name="badWorkoutsInARowGoDown" classname="com.thelab.workouts.advice.AdviceTest" time="0.093"/>
+  <testcase name="weightEachTimeNeedsOnlyTheLeastReps" classname="com.thelab.workouts.advice.AdviceTest" time="0.08"/>
+  <testcase name="aNewNumberOfRepsStartsFromAnEstimate" classname="com.thelab.workouts.advice.AdviceTest" time="0.067"/>
+  <testcase name="nothingIsSuggestedWhereItWouldNotHelp" classname="com.thelab.workouts.advice.AdviceTest" time="0.109"/>
+  <testcase name="severalGoodWorkoutsCanBeAskedFor" classname="com.thelab.workouts.advice.AdviceTest" time="0.08"/>
+  <testcase name="weightGoesUpOnceEverySetIsAtTheTop" classname="com.thelab.workouts.advice.AdviceTest" time="0.09"/>
+  <testcase name="upToSoManyRepsCannotBeMissed" classname="com.thelab.workouts.advice.AdviceTest" time="0.113"/>
+  <testcase name="aLightExerciseNeverReachesZero" classname="com.thelab.workouts.advice.AdviceTest" time="0.086"/>
+  <testcase name="onlyWeightsTheGymHasAreSuggested" classname="com.thelab.workouts.advice.AdviceTest" time="0.111"/>
+  <testcase name="theTopWithTooLittleInReserveIsDoneOnceMore" classname="com.thelab.workouts.advice.AdviceTest" time="0.069"/>
+  <testcase name="bodyweightAddsWeightOnlyWhenAsked" classname="com.thelab.workouts.advice.AdviceTest" time="0.071"/>
+  <testcase name="repsGoUpFirstAndEachSetOnItsOwn" classname="com.thelab.workouts.advice.AdviceTest" time="0.058"/>
+  <testcase name="anExerciseSwappedInForTodayKeepsItsOwnRule" classname="com.thelab.workouts.advice.AdviceTest" time="0.083"/>
+  <testcase name="aLongBreakStartsWhereItStopped" classname="com.thelab.workouts.advice.AdviceTest" time="0.063"/>
+  <testcase name="repsInReserveCount" classname="com.thelab.workouts.advice.AdviceTest" time="0.059"/>
+  <testcase name="poundsStayWholePounds" classname="com.thelab.workouts.advice.AdviceTest" time="0.08"/>
+  <testcase name="aLightWorkoutIsLookedPastOnce" classname="com.thelab.workouts.advice.AdviceTest" time="0.102"/>
+  <testcase name="theProgramsOwnWeightWins" classname="com.thelab.workouts.advice.AdviceTest" time="0.123"/>
+  <testcase name="comingBackLighterAfterALongBreakIsTheNewNormal" classname="com.thelab.workouts.advice.AdviceTest" time="0.108"/>
+  <testcase name="theFirstTimeOnlyTheRepsAreKnown" classname="com.thelab.workouts.advice.AdviceTest" time="0.054"/>
+  <testcase name="anExerciseTwiceInOneWorkoutIsStillOneWorkout" classname="com.thelab.workouts.advice.AdviceTest" time="0.119"/>
+  <testcase name="smallStepsInPoundsDontDrift" classname="com.thelab.workouts.advice.AdviceTest" time="0.158"/>
+  <testcase name="aSkippedSetIsNotAGoodWorkout" classname="com.thelab.workouts.advice.AdviceTest" time="0.077"/>
+  <testcase name="anEasierWeekAsksForFewerReps" classname="com.thelab.workouts.advice.AdviceTest" time="0.061"/>
+  <testcase name="theProgramsRuleGoesBeforeTheExercises" classname="com.thelab.workouts.advice.AdviceTest" time="0.068"/>
+  <testcase name="goingDownIsNotTakenForALightWorkout" classname="com.thelab.workouts.advice.AdviceTest" time="0.059"/>
+  <testcase name="aLaterWorkoutNeverCounts" classname="com.thelab.workouts.advice.AdviceTest" time="0.051"/>
+  <testcase name="eachGoalHasItsOwnHistory" classname="com.thelab.workouts.advice.AdviceTest" time="0.066"/>
+  <testcase name="aHeavyAndALightDayStayApartButOtherwiseGoUpTogether" classname="com.thelab.workouts.advice.AdviceTest" time="0.096"/>
   <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-]]></system-err>
+  <system-err><![CDATA[]]></system-err>
 </testsuite>

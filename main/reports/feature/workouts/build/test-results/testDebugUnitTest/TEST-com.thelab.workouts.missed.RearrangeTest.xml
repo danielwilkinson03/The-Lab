@@ -1,48 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.missed.RearrangeTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-12-25T23:17:42.450Z" hostname="ip-10-0-130-2" time="2.44">
+<testsuite name="com.thelab.workouts.missed.RearrangeTest" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-12-26T01:01:58.830Z" hostname="runnervmdxvd2" time="1.851">
   <properties/>
-  <testcase name="aLighterWeekIsForResting" classname="com.thelab.workouts.missed.RearrangeTest" time="0.261"/>
-  <testcase name="aProgramThatIsInLineWaitsByItself" classname="com.thelab.workouts.missed.RearrangeTest" time="0.063"/>
-  <testcase name="theEndOfTheWeekIsTheEnd" classname="com.thelab.workouts.missed.RearrangeTest" time="0.036"/>
-  <testcase name="undoPutsTheWeekBackAndItIsNotAskedAgain" classname="com.thelab.workouts.missed.RearrangeTest" time="0.111"/>
-  <testcase name="theDaysOfTheNextProgramAreLeftAlone" classname="com.thelab.workouts.missed.RearrangeTest" time="0.134"/>
-  <testcase name="daysOnHoldAreNotMissed" classname="com.thelab.workouts.missed.RearrangeTest" time="0.146"/>
-  <testcase name="oneThatWasOpenedAndLeftEmptyIsPlannedAnew" classname="com.thelab.workouts.missed.RearrangeTest" time="0.166"/>
-  <testcase name="doingItLaterOnYourOwnIsFine" classname="com.thelab.workouts.missed.RearrangeTest" time="0.083"/>
-  <testcase name="theOthersMoveUpWhenThatIsTheOnlyWay" classname="com.thelab.workouts.missed.RearrangeTest" time="0.089"/>
-  <testcase name="anExerciseThatIsAlreadyThereGetsMoreSets" classname="com.thelab.workouts.missed.RearrangeTest" time="0.104"/>
-  <testcase name="theMissedOneTakesAFreeDayThatRestsItsMuscles" classname="com.thelab.workouts.missed.RearrangeTest" time="0.143"/>
-  <testcase name="anotherWorkoutOnThatDayCountsToo" classname="com.thelab.workouts.missed.RearrangeTest" time="0.121"/>
-  <testcase name="aRoutineThatWasMovedInTheProgramWasNotMissed" classname="com.thelab.workouts.missed.RearrangeTest" time="0.08"/>
-  <testcase name="setsThatTheAppAddedMoveAlongOnce" classname="com.thelab.workouts.missed.RearrangeTest" time="0.13"/>
-  <testcase name="aNewExerciseComesWithItsWarmUpsAndPercentages" classname="com.thelab.workouts.missed.RearrangeTest" time="0.103"/>
-  <testcase name="setsAreAddedWhereNoDayIsFree" classname="com.thelab.workouts.missed.RearrangeTest" time="0.124"/>
-  <testcase name="aDayWithAWorkoutOfItsOwnIsLeftAlone" classname="com.thelab.workouts.missed.RearrangeTest" time="0.126"/>
-  <testcase name="aMovedWorkoutThatIsMissedCanMoveAgain" classname="com.thelab.workouts.missed.RearrangeTest" time="0.153"/>
-  <testcase name="noMeansNo" classname="com.thelab.workouts.missed.RearrangeTest" time="0.097"/>
-  <testcase name="aMovedWorkoutKeepsItsPlaceInTheProgram" classname="com.thelab.workouts.missed.RearrangeTest" time="0.092"/>
+  <testcase name="aLighterWeekIsForResting" classname="com.thelab.workouts.missed.RearrangeTest" time="0.129"/>
+  <testcase name="aProgramThatIsInLineWaitsByItself" classname="com.thelab.workouts.missed.RearrangeTest" time="0.07"/>
+  <testcase name="theEndOfTheWeekIsTheEnd" classname="com.thelab.workouts.missed.RearrangeTest" time="0.077"/>
+  <testcase name="undoPutsTheWeekBackAndItIsNotAskedAgain" classname="com.thelab.workouts.missed.RearrangeTest" time="0.077"/>
+  <testcase name="theDaysOfTheNextProgramAreLeftAlone" classname="com.thelab.workouts.missed.RearrangeTest" time="0.08"/>
+  <testcase name="daysOnHoldAreNotMissed" classname="com.thelab.workouts.missed.RearrangeTest" time="0.058"/>
+  <testcase name="oneThatWasOpenedAndLeftEmptyIsPlannedAnew" classname="com.thelab.workouts.missed.RearrangeTest" time="0.103"/>
+  <testcase name="doingItLaterOnYourOwnIsFine" classname="com.thelab.workouts.missed.RearrangeTest" time="0.049"/>
+  <testcase name="theOthersMoveUpWhenThatIsTheOnlyWay" classname="com.thelab.workouts.missed.RearrangeTest" time="0.112"/>
+  <testcase name="anExerciseThatIsAlreadyThereGetsMoreSets" classname="com.thelab.workouts.missed.RearrangeTest" time="0.105"/>
+  <testcase name="theMissedOneTakesAFreeDayThatRestsItsMuscles" classname="com.thelab.workouts.missed.RearrangeTest" time="0.094"/>
+  <testcase name="anotherWorkoutOnThatDayCountsToo" classname="com.thelab.workouts.missed.RearrangeTest" time="0.08"/>
+  <testcase name="aRoutineThatWasMovedInTheProgramWasNotMissed" classname="com.thelab.workouts.missed.RearrangeTest" time="0.071"/>
+  <testcase name="setsThatTheAppAddedMoveAlongOnce" classname="com.thelab.workouts.missed.RearrangeTest" time="0.09"/>
+  <testcase name="aNewExerciseComesWithItsWarmUpsAndPercentages" classname="com.thelab.workouts.missed.RearrangeTest" time="0.069"/>
+  <testcase name="setsAreAddedWhereNoDayIsFree" classname="com.thelab.workouts.missed.RearrangeTest" time="0.093"/>
+  <testcase name="aDayWithAWorkoutOfItsOwnIsLeftAlone" classname="com.thelab.workouts.missed.RearrangeTest" time="0.075"/>
+  <testcase name="aMovedWorkoutThatIsMissedCanMoveAgain" classname="com.thelab.workouts.missed.RearrangeTest" time="0.083"/>
+  <testcase name="noMeansNo" classname="com.thelab.workouts.missed.RearrangeTest" time="0.091"/>
+  <testcase name="aMovedWorkoutKeepsItsPlaceInTheProgram" classname="com.thelab.workouts.missed.RearrangeTest" time="0.097"/>
+  <testcase name="aDayThatIsOverStaysATrainingDay" classname="com.thelab.workouts.missed.RearrangeTest" time="0.122"/>
   <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-]]></system-err>
+  <system-err><![CDATA[]]></system-err>
 </testsuite>
