@@ -1,18 +1,71 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.ProposalsScreenTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-25T04:33:50.051Z" hostname="runnervmdxvd2" time="14.255">
+<testsuite name="com.thelab.app.ProposalsScreenTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-25T23:48:41.165Z" hostname="runnervmdxvd2" time="21.545">
   <properties/>
-  <testcase name="largeTextStillFits" classname="com.thelab.app.ProposalsScreenTest" time="1.516"/>
-  <testcase name="approvingAppliesOnlyThatSuggestion" classname="com.thelab.app.ProposalsScreenTest" time="2.007"/>
-  <testcase name="aVeryLongNameIsShownWhole" classname="com.thelab.app.ProposalsScreenTest" time="0.448"/>
-  <testcase name="aDoubleTapNeverAnswersTheNextSuggestion" classname="com.thelab.app.ProposalsScreenTest" time="0.977"/>
-  <testcase name="rejectingChangesNothing" classname="com.thelab.app.ProposalsScreenTest" time="2.232"/>
-  <testcase name="aHabitShowsWhatChanges" classname="com.thelab.app.ProposalsScreenTest" time="2.465"/>
-  <testcase name="aProgramShowsEverythingThatChanges" classname="com.thelab.app.ProposalsScreenTest" time="2.23"/>
-  <testcase name="approvingTooLateSaysSo" classname="com.thelab.app.ProposalsScreenTest" time="0.798"/>
-  <testcase name="anEmptyInboxSaysHowItFills" classname="com.thelab.app.ProposalsScreenTest" time="0.217"/>
-  <testcase name="aSuggestionThatNoLongerFitsCanOnlyBeRemoved" classname="com.thelab.app.ProposalsScreenTest" time="1.304"/>
+  <testcase name="largeTextStillFits" classname="com.thelab.app.ProposalsScreenTest" time="1.118"/>
+  <testcase name="aWorkoutForOneDayIsShownWholeAndPlanned" classname="com.thelab.app.ProposalsScreenTest" time="1.386"/>
+  <testcase name="approvingAppliesOnlyThatSuggestion" classname="com.thelab.app.ProposalsScreenTest" time="2.036"/>
+  <testcase name="aVeryLongNameIsShownWhole" classname="com.thelab.app.ProposalsScreenTest" time="0.385"/>
+  <testcase name="aDoubleTapNeverAnswersTheNextSuggestion" classname="com.thelab.app.ProposalsScreenTest" time="1.214"/>
+  <testcase name="rejectingChangesNothing" classname="com.thelab.app.ProposalsScreenTest" time="2.009"/>
+  <testcase name="aHabitShowsWhatChanges" classname="com.thelab.app.ProposalsScreenTest" time="1.674"/>
+  <testcase name="aProgramShowsEverythingThatChanges" classname="com.thelab.app.ProposalsScreenTest" time="1.717"/>
+  <testcase name="anEstimateSaysSoAndCanBeTakenBack" classname="com.thelab.app.ProposalsScreenTest" time="1.237"/>
+  <testcase name="aWorkoutForOneDayFitsWithLargeText" classname="com.thelab.app.ProposalsScreenTest" time="1.026"/>
+  <testcase name="aRecipeFitsWithLargeText" classname="com.thelab.app.ProposalsScreenTest" time="0.923"/>
+  <testcase name="approvingTooLateSaysSo" classname="com.thelab.app.ProposalsScreenTest" time="0.672"/>
+  <testcase name="anEmptyInboxSaysHowItFills" classname="com.thelab.app.ProposalsScreenTest" time="0.117"/>
+  <testcase name="aNewPhaseShowsItsPaceAndTargets" classname="com.thelab.app.ProposalsScreenTest" time="0.933"/>
+  <testcase name="anApprovedRecipeIsSavedAndNotLogged" classname="com.thelab.app.ProposalsScreenTest" time="2.041"/>
+  <testcase name="aSuggestionThatNoLongerFitsCanOnlyBeRemoved" classname="com.thelab.app.ProposalsScreenTest" time="1.419"/>
+  <testcase name="anotherProgramAndExerciseSettingsShowWhatChanges" classname="com.thelab.app.ProposalsScreenTest" time="1.618"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
@@ -21,9 +74,8 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 ]]></system-err>
 </testsuite>

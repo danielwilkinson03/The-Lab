@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.workouts.timebox.ShortOnTimeScreensTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-25T23:57:05.519Z" hostname="runnervmdxvd2" time="13.0">
+  <properties/>
+  <testcase name="aShortWorkoutLeavesTheProgramAlone" classname="com.thelab.workouts.timebox.ShortOnTimeScreensTest" time="2.739"/>
+  <testcase name="dark" classname="com.thelab.workouts.timebox.ShortOnTimeScreensTest" time="1.658"/>
+  <testcase name="aShortcutCanBeTurnedDown" classname="com.thelab.workouts.timebox.ShortOnTimeScreensTest" time="2.192"/>
+  <testcase name="light" classname="com.thelab.workouts.timebox.ShortOnTimeScreensTest" time="1.669"/>
+  <testcase name="fallingBehindOffersToCatchUpWithOneTapAndUndo" classname="com.thelab.workouts.timebox.ShortOnTimeScreensTest" time="2.797"/>
+  <testcase name="largeText" classname="com.thelab.workouts.timebox.ShortOnTimeScreensTest" time="1.943"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>
