@@ -1,6 +1,6 @@
 package com.thelab.app
 
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.thelab.app.macrofactor.ImportScreen
@@ -16,7 +16,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object TodayHome : NavKey
 
-/** The first tab: what is on hold, a failed backup, what's next, one card from each feature that isn't hidden, what Claude suggested, the weekly review, what works for the owner, the way to put things on hold, and the way into Settings. */
+/** The first tab: what needs an answer, then the cards that the owner put there in their own order, and the way into Settings. */
 class TodayFeature(private val features: List<LabFeature>) : LabFeature {
     override val id = "today"
     override val home = TodayHome
@@ -27,23 +27,23 @@ class TodayFeature(private val features: List<LabFeature>) : LabFeature {
         entry<TodayHome> {
             LabScreen(
                 title = label,
-                actions = { LabIconButton(R.drawable.ic_settings, "Settings") { navigator.open(Settings) } },
+                actions = {
+                    LabIconButton(R.drawable.ic_arrange, "Customize Today") { navigator.open(ArrangeToday) }
+                    LabIconButton(R.drawable.ic_settings, "Settings") { navigator.open(Settings) }
+                },
             ) {
                 OnHoldCard(navigator)
                 BackupProblemCard(onOpen = { navigator.open(Settings) })
-                val visibility = LocalFeatureVisibility.current
-                val shown = features.filter { visibility.isShown(it.id) }
-                NextCard(shown, navigator)
                 ProposalsCard(onOpen = { navigator.open(Proposals) })
-                shown.forEach { it.TodayCard(navigator) }
-                if (shown.isNotEmpty()) {
-                    WeeklyReviewCard(navigator)
-                    PatternsCard(navigator)
-                    PutOnHoldCard(navigator)
-                }
-                if (shown.isEmpty()) LabHint("Everything is hidden. Turn features back on in Settings, at the top right.")
+                val visibility = LocalFeatureVisibility.current
+                if (features.none { visibility.isShown(it.id) }) return@LabScreen LabHint("Everything is hidden. Turn features back on in Settings, at the top right.")
+                val cards = arrangedCards(features)
+                cards.off.forEach { key(it.id) { it.whenOff(navigator) } }
+                if (cards.on.isEmpty()) LabHint("Nothing is on this page. Choose what you want here with the first button at the top right.")
+                cards.on.forEach { key(it.id) { it.content(navigator) } }
             }
         }
+        entry<ArrangeToday> { ArrangeTodayScreen(features, onBack = navigator::back) }
         entry<Proposals> { ProposalsScreen(onBack = navigator::back) }
         entry<WeeklyReview> { WeeklyReviewScreen(it, navigator) }
         entry<Patterns> { PatternsScreen(navigator) }
@@ -61,7 +61,4 @@ class TodayFeature(private val features: List<LabFeature>) : LabFeature {
         COACHING_LINK -> WeeklyReview(withClaude = true)
         else -> null
     }
-
-    @Composable
-    override fun TodayCard(navigator: Navigator) = Unit
 }

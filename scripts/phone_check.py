@@ -983,6 +983,36 @@ def main(apk, folder):
         wait_for("the widget shows the tick from the reminder", on_home_screen("Read, done"))
         print("OK: a habit can be ticked from its reminder without opening the app")
 
+    def arrange_steps():
+        """Puts a chart on Today, drags it to the top with a finger, and looks for it after a restart."""
+        title = "Weight over time"
+        adb("shell", "am", "force-stop", PACKAGE)
+        adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
+        wait_for("Today opens", highest_is("Today"))
+        tap(wait_for("Today can be customized", described("Customize Today")))
+        wait_for("the page to customize Today opens", highest_is("Customize Today"))
+        tap(scroll_down_to("the chart can be chosen", lowest(title)))
+        scroll_to("top")
+        save_picture(pictures / "phone-customize-today.png")
+        tap(wait_for("the order can be changed", lowest("Order")))
+        _, _, last = wait_for("the chart is last", lambda found: lowest(title)(found) if lowest("What's next")(found) else None)
+        _, _, first = lowest("What's next")(screen())
+        # The handles are at the right edge of the card.
+        adb("shell", "input", "swipe", "1100", str(last), "1100", str(first - 30), "2500")
+        wait_for("the chart was dragged to the top", lambda found: lowest(title)(found) and lowest("What's next")(found) and lowest(title)(found)[2] < lowest("What's next")(found)[2])
+        save_picture(pictures / "phone-customize-today-order.png")
+        adb("shell", "am", "force-stop", PACKAGE)
+        adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
+        wait_for("the chart is first after a restart", lambda found: highest_is("Today")(found) and has("Dots are weigh-ins")(found))
+        save_picture(pictures / "phone-today-customized.png")
+        tap(wait_for("Today can be customized again", described("Customize Today")))
+        tap(scroll_down_to("the usual page can come back", lowest("Back to the usual cards and order")))
+        wait_for("that can be undone", has("Undo"))
+        scroll_to("top")
+        tap(wait_for("the back button is visible", described("Back")))
+        wait_for("Today opens again", highest_is("Today"))
+        print("OK: Today can be customized, and stays that way after a restart")
+
     def life_pause_steps():
         """Puts everything on hold, from Today."""
         adb("shell", "am", "force-stop", PACKAGE)
@@ -1156,6 +1186,7 @@ def main(apk, folder):
     shortcut_steps()
     big_day_steps()
     habit_outside_steps()
+    arrange_steps()
     # Last, because it changes every tab. It stays on: ending it on its first day leaves nothing to compare.
     life_pause_steps()
     if adb("logcat", "-d", "-b", "crash").strip():

@@ -56,7 +56,6 @@ import com.thelab.workouts.session.START_LINK
 import com.thelab.workouts.session.SessionCard
 import com.thelab.workouts.session.StartNow
 import com.thelab.workouts.session.TAKEN_PART
-import com.thelab.workouts.session.WorkoutTodayCard
 import com.thelab.workouts.session.sessionScreens
 import com.thelab.workouts.session.workoutNextSteps
 import com.thelab.workouts.setgoals.SET_GOALS_PART
@@ -108,8 +107,7 @@ object WorkoutsFeature : LabFeature {
         else -> null
     }
 
-    @Composable
-    override fun TodayCard(navigator: Navigator) = WorkoutTodayCard(navigator)
+    override val todayCards = WORKOUT_TODAY_CARDS
 
     @Composable
     override fun nextSteps(navigator: Navigator, now: ZonedDateTime) = workoutNextSteps(navigator, now)

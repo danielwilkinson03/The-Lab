@@ -303,7 +303,7 @@ class WeightTest {
             LabTheme {
                 Surface {
                     Column {
-                        WeightFeature.TodayCard(object : Navigator {
+                        WeightTodayCard(object : Navigator {
                             override fun open(screen: NavKey) {
                                 opened = screen
                             }

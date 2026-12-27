@@ -66,6 +66,8 @@ class RestTimer private constructor(private val app: Context) {
 
     /** Call when the app starts. */
     fun keepUpToDate() {
+        // Made before any screen, because the notification's button needs it on another thread. See UsualMealAsks.
+        WorkoutLog.of(app)
         Background.of(app).launch { merge(LabStore.of(app).everySave, FeatureVisibility.changes(app)).conflate().collect { update() } }
     }
 

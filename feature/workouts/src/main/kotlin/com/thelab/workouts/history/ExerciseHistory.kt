@@ -88,9 +88,13 @@ private enum class Range(val label: String, val days: Long?) {
     QUARTER("3M", 91), YEAR("1Y", 365), ALL("All", null)
 }
 
-/** The best set of each workout, by whatever this exercise is measured in first. */
+/**
+ * The best set of each workout, by whatever this exercise is measured in first.
+ *
+ * @param above what comes before the chart, when more than one exercise can be chosen.
+ */
 @Composable
-private fun ChartCard(record: BestSet, sessions: List<LiftSession>, unit: WeightUnit, today: LocalDate, goal: GoalProgress?) {
+internal fun ChartCard(record: BestSet, sessions: List<LiftSession>, unit: WeightUnit, today: LocalDate, goal: GoalProgress?, above: @Composable () -> Unit = {}) {
     val best = record.best
     // The best of each day, oldest first. A workout can be dated ahead of a phone that changed time zone.
     val tops = remember(sessions, best, today) {
@@ -102,6 +106,7 @@ private fun ChartCard(record: BestSet, sessions: List<LiftSession>, unit: Weight
     val from = range.days?.let { today.minusDays(it - 1) } ?: minOf(tops.first().day, today.minusDays(6))
     val inRange = tops.filter { it.day >= from }
     LabCard(title = "${record.label()} over time") {
+        above()
         val top = inRange.firstOrNull { it.day == picked }
         val easier = remember(sessions) { sessions.filter { it.workout.easier }.map { it.workoutId }.toSet() }
         val aside = if (inRange.any { it.workoutId in easier }) " Days you made easier are off the line." else ""

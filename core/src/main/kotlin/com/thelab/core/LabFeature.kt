@@ -47,9 +47,8 @@ interface LabFeature {
     /** The screen that a widget or shortcut opens with [link], made by [openAppAt]. `null` when the link isn't this feature's. */
     fun screenAt(link: String): NavKey? = null
 
-    /** What the feature shows on the shared Today screen. */
-    @Composable
-    fun TodayCard(navigator: Navigator)
+    /** What the owner can put on the shared Today screen. Those that start there come first, in their usual order. */
+    val todayCards: List<TodayCard> get() = emptyList()
 
     /**
      * What the owner could do [now] in this feature, for the one suggestion at the top of Today. Only things they planned

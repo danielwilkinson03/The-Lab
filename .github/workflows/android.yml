@@ -110,7 +110,7 @@ jobs:
           python3 -u scripts/phone_check.py test.apk pictures
       - name: Show the simulated phone's log
         if: failure()
-        run: tail -50 emulator.log; timeout 20 adb logcat -d -b crash | tail -100
+        run: tail -50 emulator.log; timeout 20 adb logcat -d -b crash | head -300
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -137,7 +137,7 @@ jobs:
           python3 -u scripts/week_check.py test.apk pictures
       - name: Show the simulated phone's log
         if: failure()
-        run: tail -50 emulator.log; timeout 20 adb logcat -d -b crash | tail -100
+        run: tail -50 emulator.log; timeout 20 adb logcat -d -b crash | head -300
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -175,7 +175,7 @@ jobs:
           python3 -u scripts/update_check.py old.apk old/scripts/phone_check.py new.apk
       - name: Show the simulated phone's log
         if: failure()
-        run: tail -50 emulator.log; timeout 20 adb logcat -d -b crash | tail -100
+        run: tail -50 emulator.log; timeout 20 adb logcat -d -b crash | head -300
 
   pictures:
     name: Save the pictures to the ci-screenshots branch

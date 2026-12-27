@@ -38,7 +38,7 @@ import com.thelab.food.today.FILL_PART
 import com.thelab.food.today.FINISH_PART
 import com.thelab.food.today.FOOD_LINK
 import com.thelab.food.today.FinishDayScreen
-import com.thelab.food.today.FoodTodayCards
+import com.thelab.food.today.FOOD_TODAY_CARDS
 import com.thelab.food.today.foodNextSteps
 import com.thelab.food.today.foodWeekTips
 import com.thelab.food.usual.USUAL_MEALS
@@ -79,8 +79,7 @@ object FoodFeature : LabFeature {
         else -> null
     }
 
-    @Composable
-    override fun TodayCard(navigator: Navigator) = FoodTodayCards(navigator)
+    override val todayCards = FOOD_TODAY_CARDS
 
     @Composable
     override fun nextSteps(navigator: Navigator, now: ZonedDateTime) = foodNextSteps(now)

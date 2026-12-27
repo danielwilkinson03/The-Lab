@@ -96,7 +96,7 @@ internal data class Week(val start: LocalDate, val sets: Map<Muscle, MuscleSets>
 internal const val WHAT_COUNTS =
     "Each working set counts once, for the exercise's main muscle. Warm-ups, runs, rides and carries don't count, and a drop set is part of the set before it."
 
-private fun Reader.week(today: LocalDate, weeksAgo: Long, withGoals: Boolean): Week {
+internal fun Reader.week(today: LocalDate, weeksAgo: Long, withGoals: Boolean): Week {
     val start = today.weekStart(preferences().weekStartsOn).minusWeeks(weeksAgo)
     val end = start.plusDays(6)
     return Week(start, muscleSets(start, end), muscleSets(start.minusWeeks(1), start.minusDays(1)), if (withGoals) setGoals(end)?.goals.orEmpty() else emptyList())

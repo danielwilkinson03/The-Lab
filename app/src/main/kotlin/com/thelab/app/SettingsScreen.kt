@@ -69,6 +69,9 @@ fun SettingsScreen(features: List<LabFeature>, navigator: Navigator) {
                 )
             }
         }
+        LabCard(title = "Customize Today", onClick = { navigator.open(ArrangeToday) }) {
+            LabHint("Choose the charts, trackers and tools on your Today page, and their order.")
+        }
         LabCard(title = "Automatic changes", onClick = { navigator.open(Automatic) }) {
             LabHint("Choose what the app may change by itself, and undo what it changed.")
         }

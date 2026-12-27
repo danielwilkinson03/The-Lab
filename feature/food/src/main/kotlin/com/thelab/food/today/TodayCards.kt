@@ -27,7 +27,6 @@ import androidx.navigation3.runtime.NavKey
 import com.thelab.core.Navigator
 import com.thelab.core.data.DayStatus
 import com.thelab.core.data.FoodDay
-import com.thelab.core.data.Nutrient
 import com.thelab.core.data.Nutrients
 import com.thelab.core.data.PastChange
 import com.thelab.core.data.TargetCheck
@@ -47,6 +46,7 @@ import com.thelab.food.FinishDay
 import com.thelab.food.FoodHome
 import com.thelab.food.R
 import com.thelab.food.log.DayTotals
+import com.thelab.food.log.Watched
 import com.thelab.food.log.rememberNow
 import com.thelab.food.log.watch
 import com.thelab.food.targets.TARGETS_PART
@@ -58,12 +58,10 @@ import java.time.LocalDate
 /** The weekly update, as far as the Today screen shows it: waiting for a yes, or just applied by itself. */
 private data class WeekUpdate(val waits: TargetCheck.Waits?, val done: PastChange?)
 
-/** What is left to eat today, and the weekly target update when there is one. */
+/** What [FoodTodayCards] reads. */
 @Composable
-fun FoodTodayCards(navigator: Navigator) {
-    val targetsShown = isShown(TARGETS_PART)
-    val today = rememberNow().toLocalDate()
-    val (shown, failed) = watch("today-$today", {
+private fun rememberTodaysFood(today: LocalDate): Watched<Pair<DayFood, WeekUpdate?>> =
+    watch("today-$today", {
         // Trouble with the estimates must not hide what was eaten.
         dayFood(today) to runCatching {
             val weekStartsOn = preferences().weekStartsOn
@@ -74,6 +72,13 @@ fun FoodTodayCards(navigator: Navigator) {
             )
         }.getOrNull()
     })
+
+/** What is left to eat today, and the weekly target update when there is one. */
+@Composable
+internal fun FoodTodayCards(navigator: Navigator) {
+    val targetsShown = isShown(TARGETS_PART)
+    val today = rememberNow().toLocalDate()
+    val (shown, failed) = rememberTodaysFood(today)
     LabCard(title = "Food", icon = R.drawable.ic_food, onClick = { navigator.open(FoodHome) }, wide = true) {
         if (failed) LabUnreadable()
         when {
@@ -92,7 +97,18 @@ fun FoodTodayCards(navigator: Navigator) {
             if (shown != null && canFinish(shown.first)) LabSecondaryButton("Finish my day", { openOnLog(FinishDay.now()) }, Modifier.weight(1f))
         }
     }
-    val update = shown?.second?.takeIf { targetsShown } ?: return
+    shown?.second?.let { UpdateCards(it, navigator) }
+}
+
+/** Only the weekly target update. It must not go unseen because the owner took the card above off Today. */
+@Composable
+internal fun FoodNews(navigator: Navigator) {
+    rememberTodaysFood(rememberNow().toLocalDate()).value?.second?.let { UpdateCards(it, navigator) }
+}
+
+@Composable
+private fun UpdateCards(update: WeekUpdate, navigator: Navigator) {
+    if (!isShown(TARGETS_PART)) return
     if (update.done != null) {
         LabCard(title = "Your targets were updated", onClick = { navigator.open(TargetsHome) }) {
             Text(update.done.data.title, style = MaterialTheme.typography.bodyLarge)

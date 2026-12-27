@@ -80,6 +80,8 @@ object UsualMealAsks {
 
     /** Call when the app starts. Follows every save, so food logged anywhere takes its notification away. */
     fun keepUpToDate(app: Context) {
+        // Made before any screen. A screen that is being drawn can't read what another thread makes meanwhile, and the app would close.
+        FoodLog.of(app)
         Background.of(app).launch { merge(LabStore.of(app).everySave, FeatureVisibility.changes(app)).conflate().collect { update(app) } }
     }
 

@@ -459,7 +459,7 @@ class HabitsScreensTest {
 
             override fun back() = Unit
         }
-        compose.setContent { LabTheme { Surface { Column { HabitsFeature.TodayCard(card) } } } }
+        compose.setContent { LabTheme { Surface { Column { HabitsTodayCard(card) } } } }
         tap("No habits yet. Tap to add one.")
         assertEquals(HabitsHome, opened)
         opened = null
