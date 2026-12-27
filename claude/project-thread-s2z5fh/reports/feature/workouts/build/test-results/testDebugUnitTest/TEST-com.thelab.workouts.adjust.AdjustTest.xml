@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.workouts.adjust.AdjustTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-27T04:39:38.259Z" hostname="runnervmdxvd2" time="2.419">
+  <properties/>
+  <testcase name="aGoodDayCarriesOver" classname="com.thelab.workouts.adjust.AdjustTest" time="0.068"/>
+  <testcase name="theProgramsOwnWeightOnlyGoesDown" classname="com.thelab.workouts.adjust.AdjustTest" time="0.122"/>
+  <testcase name="addedWeightAndHelpChangeByOneStep" classname="com.thelab.workouts.adjust.AdjustTest" time="0.065"/>
+  <testcase name="oddNumbersNeverMakeAnOddWeight" classname="com.thelab.workouts.adjust.AdjustTest" time="0.174"/>
+  <testcase name="onlySetsWithTheSamePlanChange" classname="com.thelab.workouts.adjust.AdjustTest" time="0.576"/>
+  <testcase name="aboutAsPlannedChangesNothing" classname="com.thelab.workouts.adjust.AdjustTest" time="0.061"/>
+  <testcase name="aSetWellOverThePlanMakesTheRestHeavier" classname="com.thelab.workouts.adjust.AdjustTest" time="0.085"/>
+  <testcase name="repsInReserveCount" classname="com.thelab.workouts.adjust.AdjustTest" time="0.051"/>
+  <testcase name="oneBadDayDoesNotLowerTheNextTime" classname="com.thelab.workouts.adjust.AdjustTest" time="0.07"/>
+  <testcase name="setsThatGoOnFromAnotherFollowIt" classname="com.thelab.workouts.adjust.AdjustTest" time="0.104"/>
+  <testcase name="aSetWellUnderThePlanMakesTheRestLighter" classname="com.thelab.workouts.adjust.AdjustTest" time="0.046"/>
+  <testcase name="nothingWhereTheOwnerWantsNoSuggestions" classname="com.thelab.workouts.adjust.AdjustTest" time="0.077"/>
+  <testcase name="onlyWeightsThatTheGymHas" classname="com.thelab.workouts.adjust.AdjustTest" time="0.181"/>
+  <testcase name="aLighterWeekOnlyGoesDown" classname="com.thelab.workouts.adjust.AdjustTest" time="0.313"/>
+  <testcase name="anEasierDayOnlyGoesDown" classname="com.thelab.workouts.adjust.AdjustTest" time="0.382"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

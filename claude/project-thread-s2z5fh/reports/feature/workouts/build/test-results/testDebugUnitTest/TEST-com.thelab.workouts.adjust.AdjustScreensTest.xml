@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.workouts.adjust.AdjustScreensTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-27T04:38:10.234Z" hostname="runnervmdxvd2" time="101.484">
+  <properties/>
+  <testcase name="repsInReserveAsPlannedChangeNothing" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="22.011"/>
+  <testcase name="takingBackTheSetTakesBackTheChange" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="10.369"/>
+  <testcase name="whatWasUndoneOnTheListIsNotDoneAgain" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="10.315"/>
+  <testcase name="asksFirstWhenTheOwnerWantsThat" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="9.172"/>
+  <testcase name="keepingTheWeightLastsForTheWholeExercise" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="8.991"/>
+  <testcase name="dark" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="5.42"/>
+  <testcase name="light" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="5.234"/>
+  <testcase name="largeText" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="5.722"/>
+  <testcase name="repsInReserveTypedAfterwardsCount" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="4.836"/>
+  <testcase name="theSetsLeftChangeByThemselvesAndTheProgramStays" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="5.827"/>
+  <testcase name="undoTakesBackTheSetAndWhatItChanged" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="7.299"/>
+  <testcase name="offLeavesEverythingAlone" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="5.159"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>
