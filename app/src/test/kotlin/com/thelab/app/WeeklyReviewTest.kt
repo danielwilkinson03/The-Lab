@@ -12,11 +12,13 @@ import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
+import com.thelab.core.data.AutoMode
 import com.thelab.core.data.Equipment
 import com.thelab.core.data.Exercise
 import com.thelab.core.data.FOOD_ENTRY
@@ -25,9 +27,13 @@ import com.thelab.core.data.GOAL
 import com.thelab.core.data.Goal
 import com.thelab.core.data.Habit
 import com.thelab.core.data.HabitGoal
+import com.thelab.core.data.LOW_DAYS
 import com.thelab.core.data.LabStore
+import com.thelab.core.data.LifePause
 import com.thelab.core.data.Muscle
+import com.thelab.core.data.NUTRITION_DAY
 import com.thelab.core.data.Nutrients
+import com.thelab.core.data.NutritionDay
 import com.thelab.core.data.PREFERENCES
 import com.thelab.core.data.Preferences
 import com.thelab.core.data.SetGoal
@@ -35,6 +41,7 @@ import com.thelab.core.data.SetType
 import com.thelab.core.data.TARGETS
 import com.thelab.core.data.Targets
 import com.thelab.core.data.Tracking
+import com.thelab.core.data.WEEKLY_TARGETS
 import com.thelab.core.data.WEIGH_IN
 import com.thelab.core.data.WORKOUT
 import com.thelab.core.data.WeekStart
@@ -43,15 +50,21 @@ import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.Workout
 import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.WorkoutSet
+import com.thelab.core.data.endLifePause
 import com.thelab.core.data.saveHabit
 import com.thelab.core.data.saveSetGoals
 import com.thelab.core.data.setHabitAmount
 import com.thelab.core.data.setHabitDone
+import com.thelab.core.data.setMode
+import com.thelab.core.data.startLifePause
 import com.thelab.core.data.weekStart
 import com.thelab.core.openAppAt
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -140,6 +153,111 @@ class WeeklyReviewTest {
         waitFor("Nothing logged.")
         app.onNodeWithText("Short of your goal", substring = true).assertDoesNotExist()
     }
+
+    /** Four more weeks of food, and two low days last week. */
+    private fun fillCheckIn() {
+        fill()
+        runBlocking {
+            LabStore.of(app.activity).edit {
+                setMode(WEEKLY_TARGETS, AutoMode.ASK)
+                for (n in 1L..28L) add(FOOD_ENTRY, FoodEntry(start.minusDays(n), start.minusDays(n).at(12), "Made-up day", null, "made_up", 1.0, "day", null, Nutrients(3_100_000, 170_000, 380_000, 90_000, null)))
+                for ((n, kcal) in listOf(5L to 620_000L, 6L to 900_000L)) add(FOOD_ENTRY, FoodEntry(start.plusDays(n), start.plusDays(n).at(9), "Made-up breakfast", null, "made_up", 1.0, "bowl", null, Nutrients(kcal, 30_000, 80_000, 12_000, null)))
+            }
+        }
+    }
+
+    private fun openCheckIn(name: String) {
+        fillCheckIn()
+        waitFor("2 days look low")
+        app.onNode(hasText("Weekly review") and hasClickAction()).performScrollTo()
+        app.onNode(isRoot()).saveScreenshot("check-in-$name-today")
+        app.onNode(hasText("Weekly review") and hasClickAction()).performClick()
+        waitFor("Did you log everything?")
+        app.onNode(isRoot()).saveScreenshot("check-in-$name")
+    }
+
+    private fun mark(day: LocalDate) = runBlocking { LabStore.of(app.activity).read { between(NUTRITION_DAY, day, day) } }.singleOrNull()?.data?.status
+
+    private fun calories() = runBlocking { LabStore.of(app.activity).read { inForce(TARGETS, LocalDate.now()) } }!!.data.everyDay.energyCal
+
+    @Test
+    fun asksAboutLowDaysAndUsesTheAnswers() {
+        openCheckIn("light")
+        val (saturday, sunday) = start.plusDays(5) to start.plusDays(6)
+        app.onAllNodesWithText("I missed some")[0].performScrollTo().performClick()
+        waitFor("Partially logged, so it's left out of your averages")
+        assertEquals(NutritionDay.Status.PARTIAL, mark(saturday))
+        assertNull("only the day that was asked about", mark(sunday))
+        app.waitUntil(5_000) { runCatching { app.onNodeWithText("That was all").assertIsEnabled() }.isSuccess }
+        app.onNodeWithText("That was all").performScrollTo().performClick()
+        waitFor("It counts as a full day.")
+        assertEquals(NutritionDay.Status.COMPLETE, mark(sunday))
+        app.onNode(isRoot()).saveScreenshot("check-in-answered")
+        waitFor("Daily average of the 6 days with a full food log")
+
+        app.waitUntil(5_000) { runCatching { app.onAllNodesWithText("Change my answer")[0].assertIsEnabled() }.isSuccess }
+        app.onAllNodesWithText("Change my answer")[0].performScrollTo().performClick()
+        waitFor("I missed some")
+        assertNull(mark(saturday))
+    }
+
+    @Test
+    fun oneTapTakesASuggestionAndUndoBringsItBack() {
+        fillCheckIn()
+        // Far from what the weeks before last week's end say, so it waits for a yes on any day of the week.
+        runBlocking {
+            LabStore.of(app.activity).edit {
+                setMode(LOW_DAYS, AutoMode.OFF)
+                addVersion(TARGETS, Targets(start.minusDays(28), Nutrients(1_900_000, 160_000, 145_000, 70_000, null), null, null))
+                setMode(WEEKLY_TARGETS, AutoMode.DO_IT)
+            }
+        }
+        waitFor("3 suggestions")
+        app.onNode(hasText("Weekly review") and hasClickAction()).performScrollTo().performClick()
+        waitFor("Use from today")
+        app.onNodeWithText("Use from today").performScrollTo()
+        app.onNode(isRoot()).saveScreenshot("check-in-suggestion")
+        app.onNodeWithText("Use from today").performClick()
+        waitFor("Done: Daily calories from 1,900 kcal")
+        assertNotEquals(1_900_000L, calories())
+        app.onNodeWithText("Undo").performScrollTo()
+        app.onNode(isRoot()).saveScreenshot("check-in-taken")
+        app.waitUntil(5_000) { runCatching { app.onNodeWithText("Undo").assertIsEnabled() }.isSuccess }
+        app.onNodeWithText("Undo").performClick()
+        app.waitUntil(5_000) { calories() == 1_900_000L }
+    }
+
+    @Test
+    fun claudeSeesWhatIsAskedAndSuggested() {
+        openCheckIn("claude")
+        app.onNodeWithText("Review with Claude").performScrollTo().performClick()
+        waitFor("like a coach")
+        for (part in listOf("Days that look low", "620 kcal. You usually eat about 3,100 kcal.", "What the app suggests for the week ahead", "Make Water easier to keep", "whether you agree")) {
+            app.onNode(hasText(part, substring = true) and hasText("My week from", substring = true)).assertExists()
+        }
+    }
+
+    @Test
+    fun suggestionsCanBeHiddenAndRestWhileOnHold() {
+        fillCheckIn()
+        waitFor("2 days look low")
+        app.onNode(hasText("suggestion", substring = true)).assertExists()
+        runBlocking { LabStore.of(app.activity).edit { startLifePause(LifePause.Reason.TRAVELING, LocalDate.now()) } }
+        app.waitUntil(10_000) { app.onAllNodes(hasText("suggestion", substring = true)).fetchSemanticsNodes().isEmpty() }
+        app.onNodeWithContentDescription("Settings").performClick()
+        app.onNode(hasText("Suggestions for the week ahead") and isToggleable()).performScrollTo()
+        app.onNode(isRoot()).saveScreenshot("settings-week-tips")
+        app.onNode(hasText("Suggestions for the week ahead") and isToggleable()).performClick()
+        app.onNodeWithContentDescription("Back").performScrollTo().performClick()
+        runBlocking { LabStore.of(app.activity).edit { endLifePause(LocalDate.now()) } }
+        waitFor("2 days look low")
+        app.waitForIdle()
+        app.onNode(hasText("suggestion", substring = true)).assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun checkInInDark() = openCheckIn("dark")
 
     @Test
     @Config(qualifiers = "+night")

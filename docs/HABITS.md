@@ -69,6 +69,15 @@ While the owner is sick, traveling or swamped (`LIFE_PAUSE`), every habit rests 
 ## The weekly review
 One page from the Today screen: `WeeklyReview.kt` in `core/data` collects a week, and `WeeklyReviewScreen.kt` in `app` shows it. It never works out a number itself. Each one comes from the function its own screen uses, so the two can't differ. A piece the owner hid elsewhere is hidden there too.
 
+### What it asks and suggests
+`WeekAhead.kt` in `app` puts two cards above the numbers. A week with nothing to say has one line instead.
+
+- **Days that look low** come from `lowDays` in `core/data/LowDays.kt`: a finished day with under 60% of a usual day (the middle one of the 4 weeks before it) and under 60% of that day's target. The owner says "I missed some", which marks the day partial, or "That was all", which marks it complete. Either way it isn't asked again. Days on hold, with unknown calories or older than 4 weeks are left alone.
+- **The weekly calorie update waits** up to three days for that answer (`Waits.LOW_DAYS`), and the Targets page asks the same question. The choice Off is `LOW_DAYS` on the page for automatic changes.
+- **For the week ahead** collects the `weekTips` of every feature that isn't hidden, only on the newest week and never while everything is on hold. What the app already offers elsewhere (weekly calories, a lighter week, stuck lifts, weekly sets, reminder times) can be accepted here with one tap and undone. The rest is advice from the week's own numbers: protein or calories well off target, a big day to save up for, a reached goal weight, too few logged days or weigh-ins, a habit or program that asked too much for three weeks.
+- A new suggestion belongs in its feature's `WeekTips.kt`, or in `weekTips` itself. Give the owner's numbers as the reason, use the same check as the feature's own card, and stay quiet about a week that says too little. Averages wait until low days are answered.
+- Claude gets the questions and suggestions along with the numbers.
+
 `WeekReady.kt` tells the owner at 9 on the first morning of a week that the last one is ready, whether or not Claude is connected.
 - It comes once a week, up to three days late if the phone was off, and never for a week with nothing in it or one that was already looked at.
 - Which week was told is kept in the app's settings, not in the saved data, so it is not in backups.

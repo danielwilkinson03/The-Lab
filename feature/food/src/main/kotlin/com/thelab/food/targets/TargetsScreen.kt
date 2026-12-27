@@ -24,6 +24,7 @@ import com.thelab.core.data.GOAL
 import com.thelab.core.data.Goal
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.LoggedWeek
+import com.thelab.core.data.LowDay
 import com.thelab.core.data.Nutrients
 import com.thelab.core.data.PastChange
 import com.thelab.core.data.Preferences
@@ -41,10 +42,12 @@ import com.thelab.core.data.checkTargets
 import com.thelab.core.data.dayTargets
 import com.thelab.core.data.differByDay
 import com.thelab.core.data.doWhenAsked
+import com.thelab.core.data.lowDays
 import com.thelab.core.data.preferences
 import com.thelab.core.data.trendWeight
 import com.thelab.core.data.undoAutomatic
 import com.thelab.core.data.updatedByItself
+import com.thelab.core.data.weekStart
 import com.thelab.core.isShown
 import com.thelab.core.ui.AskClaudeButton
 import com.thelab.core.ui.LabButton
@@ -73,6 +76,8 @@ internal data class TargetsPage(
     val check: TargetCheck,
     /** This week's update, when the app applied it by itself. */
     val updated: PastChange?,
+    /** Those that the update waits for. */
+    val lowDays: List<LowDay>,
     val burned: BurnedCheck,
     /** This week and the next, with any big day in them. */
     val weeks: List<ShiftedWeek>,
@@ -80,6 +85,8 @@ internal data class TargetsPage(
 
 internal fun Reader.targetsPage(today: LocalDate): TargetsPage {
     val preferences = preferences()
+    val week = today.weekStart(preferences.weekStartsOn)
+    val check = checkTargets(today, preferences.weekStartsOn)
     return TargetsPage(
         preferences = preferences,
         goal = inForce(GOAL, today)?.data,
@@ -89,7 +96,8 @@ internal fun Reader.targetsPage(today: LocalDate): TargetsPage {
             .map { goal -> goal to inForce(TARGETS, goal.effectiveFrom)?.data?.takeIf { it.effectiveFrom == goal.effectiveFrom } },
         weightG = trendWeight(today),
         weightDay = latest(WEIGHT_TREND_DAY, today)?.data?.day ?: latest(WEIGH_IN, today)?.data?.day,
-        check = checkTargets(today, preferences.weekStartsOn),
+        check = check,
+        lowDays = if ((check as? TargetCheck.Update)?.waits == TargetCheck.Waits.LOW_DAYS) lowDays(week.minusDays(7), week.minusDays(1), today) else emptyList(),
         updated = updatedByItself(today, preferences.weekStartsOn),
         burned = burned(today),
         weeks = bigDayWeeks(today),
@@ -111,7 +119,7 @@ fun TargetsCard(navigator: Navigator) {
             page.now.notes(isToday = true).forEach { LabHint(it) }
             TargetNumbers(page.now.nutrients)
         }
-        if ((page.check as? TargetCheck.Update)?.waits != null) Text("This week's update is ready.", style = MaterialTheme.typography.titleMedium)
+        (page.check as? TargetCheck.Update)?.waits?.let { Text(if (it == TargetCheck.Waits.LOW_DAYS) "This week's update has a question for you." else "This week's update is ready.", style = MaterialTheme.typography.titleMedium) }
     }
 }
 
@@ -140,6 +148,7 @@ internal fun TargetsScreen(navigator: Navigator) {
             PhaseCard(page.goal, page.weightG, page.preferences, today)
             if (isShown(SEASON_PART)) SeasonCard(navigator)
         }
+        LowDaysCard(page.lowDays, today, navigator)
         CheckCard(page, today, save)
         if (page.targets != null) TodaysTargetsCard(page.targets, page.now, today, save, navigator)
         if (page.now?.nutrients?.energyCal != null && isShown(BIG_DAY_PART)) BigDayCard(page.weeks, today, navigator)
@@ -168,6 +177,16 @@ private fun PhaseCard(goal: Goal, weightG: Long?, preferences: Preferences, toda
     }
 }
 
+/** Applies the weekly update after a yes. */
+internal fun Editor.use(check: TargetCheck.Update, now: OffsetDateTime) {
+    doWhenAsked(WEEKLY_TARGETS, check.title(), check.reason(), now) {
+        // A second tap, or a change made elsewhere since, must not save it again. And the day is asked again, in case
+        // midnight has passed since the screen opened.
+        val day = now.toLocalDate()
+        if (inForce(TARGETS, day)?.data == check.old) addVersion(TARGETS, check.new.copy(effectiveFrom = day))
+    }
+}
+
 /** The weekly look at whether the targets still fit. */
 @Composable
 private fun CheckCard(page: TargetsPage, today: LocalDate, save: Save) {
@@ -185,15 +204,7 @@ private fun CheckCard(page: TargetsPage, today: LocalDate, save: Save) {
             LabSecondaryButton(
                 "Use from today",
                 onClick = {
-                    save {
-                        // A second tap, or a change made elsewhere since, must not save it again.
-                        // And the day is asked again, in case midnight has passed since the screen opened.
-                        val now = OffsetDateTime.now()
-                        doWhenAsked(WEEKLY_TARGETS, check.title(), check.reason(), now) {
-                            val day = now.toLocalDate()
-                            if (inForce(TARGETS, day)?.data == check.old) addVersion(TARGETS, check.new.copy(effectiveFrom = day))
-                        }
-                    }
+                    save { use(check, OffsetDateTime.now()) }
                 },
                 enabled = !save.busy,
                 modifier = Modifier.padding(top = 8.dp),

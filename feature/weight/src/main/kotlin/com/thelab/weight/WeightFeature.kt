@@ -1,15 +1,21 @@
 package com.thelab.weight
 
+import android.content.Context
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.thelab.core.AppShortcut
+import com.thelab.core.FeatureVisibility
 import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
 import com.thelab.core.WEIGH_IN_ON
+import com.thelab.core.WeekTip
+import com.thelab.core.data.LoggedWeek
+import com.thelab.core.data.Reader
 import com.thelab.core.data.WEIGH_IN
+import com.thelab.core.data.WeekReview
 import com.thelab.core.data.preferences
 import com.thelab.core.data.trendNow
 import com.thelab.core.ui.LabCard
@@ -19,6 +25,7 @@ import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
+import java.time.OffsetDateTime
 import java.time.ZonedDateTime
 
 private const val WEIGH_IN_LINK = "the-lab:weight/log"
@@ -67,4 +74,22 @@ object WeightFeature : LabFeature {
 
     @Composable
     override fun nextSteps(navigator: Navigator, now: ZonedDateTime) = weightNextSteps(navigator, now)
+
+    /** Only for someone who weighs in already and has a phase, because its calories go by the trend. */
+    override fun Reader.weekTips(week: WeekReview, now: OffsetDateTime, context: Context, visibility: FeatureVisibility): List<WeekTip> {
+        val today = now.toLocalDate()
+        val done = week.weight.weighInDays
+        if (!week.isOver(today) || done >= LoggedWeek.WEIGH_IN_DAYS_NEEDED || week.weight.goal == null || latest(WEIGH_IN, week.from.minusDays(1)) == null) return emptyList()
+        val before = when (done) {
+            0 -> "There was no weigh-in"
+            1 -> "There was 1 weigh-in"
+            else -> "There were $done weigh-ins"
+        }
+        return listOf(
+            WeekTip(
+                "weight.weigh-ins", "Weigh in on at least ${LoggedWeek.WEIGH_IN_DAYS_NEEDED} days",
+                "$before last week. The app needs ${LoggedWeek.WEIGH_IN_DAYS_NEEDED} a week to work out what you burn and keep your calories right.", LogWeight(today.toString()),
+            ),
+        )
+    }
 }

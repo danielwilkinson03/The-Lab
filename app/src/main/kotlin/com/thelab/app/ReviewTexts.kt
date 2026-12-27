@@ -3,6 +3,7 @@ package com.thelab.app
 import com.thelab.core.FeatureVisibility
 import com.thelab.core.data.Best
 import com.thelab.core.data.HabitWeek
+import com.thelab.core.data.LowDay
 import com.thelab.core.data.Nutrient
 import com.thelab.core.data.WeekFood
 import com.thelab.core.data.WeekLifting
@@ -16,6 +17,7 @@ import com.thelab.core.ui.inFull
 import com.thelab.core.ui.progressText
 import com.thelab.food.FoodFeature
 import com.thelab.food.targets.TARGETS_PART
+import com.thelab.food.targets.comparison
 import com.thelab.food.targets.label
 import com.thelab.food.targets.paceText
 import com.thelab.food.targets.text
@@ -147,13 +149,19 @@ internal fun WeekReview.highlights(shown: Shown): String = listOfNotNull(
     habits.sumOf { it.done + it.extra }.takeIf { shown.habits && it > 0 }?.let { if (it == 1) "1 habit tick" else "$it habit ticks" },
 ).joinToString(" · ").replaceFirstChar(Char::uppercase)
 
+/** What waits for the owner in the review, such as "1 day looks low · 2 suggestions". `null` when nothing does. */
+internal fun CheckIn.summary(): String? = listOfNotNull(
+    lowDays.size.takeIf { it > 0 }?.let { if (it == 1) "1 day looks low" else "$it days look low" },
+    tips.size.takeIf { it > 0 }?.let { if (it == 1) "1 suggestion" else "$it suggestions" },
+).joinToString(" · ").ifEmpty { null }
+
 /** The review page for Claude, or `null` when the page has no numbers. */
-internal fun askAbout(review: WeekReview, today: LocalDate, shown: Shown): String? =
-    numbers(review, today, shown)?.let { askClaudeText(*it.toTypedArray()) }
+internal fun askAbout(review: WeekReview, today: LocalDate, shown: Shown, checkIn: CheckIn = CheckIn.NOTHING): String? =
+    numbers(review, today, shown, checkIn)?.let { askClaudeText(*it.toTypedArray()) }
 
 /** Asks Claude to go through the week like a coach, with the numbers of [askAbout]. */
-internal fun askForCoaching(review: WeekReview, today: LocalDate, shown: Shown): String? {
-    val numbers = numbers(review, today, shown) ?: return null
+internal fun askForCoaching(review: WeekReview, today: LocalDate, shown: Shown, checkIn: CheckIn = CheckIn.NOTHING): String? {
+    val numbers = numbers(review, today, shown, checkIn) ?: return null
     val changeable = listOfNotNull("my targets".takeIf { shown.targets }, "my program".takeIf { shown.workouts }, "my habits".takeIf { shown.habits })
     val to = when (changeable.size) {
         0 -> ""
@@ -166,11 +174,12 @@ internal fun askForCoaching(review: WeekReview, today: LocalDate, shown: Shown):
         "Then suggest at most three changes for the week ahead$to, and ask me about each one.",
         "One odd week is no reason to change anything, so tell me when it's best to carry on as I am.",
         "The app already suggests new calories when my weight trend calls for it, so leave that to the app.".takeIf { shown.targets },
+        "Tell me whether you agree with what the app suggests below, instead of suggesting the same.".takeIf { checkIn.tips.isNotEmpty() },
     ).joinToString(" ")
     return buildWithClaudeText(request, *numbers.toTypedArray())
 }
 
-private fun numbers(review: WeekReview, today: LocalDate, shown: Shown): List<String>? {
+private fun numbers(review: WeekReview, today: LocalDate, shown: Shown, checkIn: CheckIn): List<String>? {
     if (review.isEmpty) return null
     val so = if (review.through == today) ", so far" else ""
     val lines = mutableListOf("My week from ${review.from.inFull()} to ${review.through.inFull()}$so. The app wrote this, so \"you\" is me.")
@@ -197,8 +206,14 @@ private fun numbers(review: WeekReview, today: LocalDate, shown: Shown): List<St
     if (shown.habits && review.habits.isNotEmpty()) {
         section("Habits", *review.habits.map { week -> listOfNotNull(week.fact().run { "${label.asName(100)}: $value" }, week.note(shown.strength)).joinToString(" · ") }.toTypedArray())
     }
+    if (checkIn.lowDays.isNotEmpty()) {
+        section("Days that look low. I haven't said yet whether I logged everything", *checkIn.lowDays.map { it.forClaude() }.toTypedArray())
+    }
+    if (checkIn.tips.isNotEmpty()) section("What the app suggests for the week ahead", *checkIn.tips.map { "${it.title.asName(200)}. ${it.why.asName(600)}" }.toTypedArray())
     return lines
 }
+
+private fun LowDay.forClaude() = "${day.inFull()}: ${Nutrient.ENERGY.shown(energyCal).toLong()} kcal. ${comparison()}"
 
 private fun days(count: Int) = if (count == 1) "1 day" else "$count days"
 

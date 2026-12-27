@@ -88,7 +88,8 @@ internal object WeekReady {
                 ?: if (now < ready) week.minusWeeks(1) else week
             val isNew = ChronoUnit.DAYS.between(told, week) >= DAYS_APART
             if (now >= ready && isNew && today < week.plusDays(DAYS_SHOWN)) {
-                show(app, store.read { weekReview(today, 1) }, visibility, now, until = week.plusDays(DAYS_SHOWN).atStartOfDay(now.zone))
+                val (review, checkIn) = store.read { weekReview(today, 1).let { it to checkIn(it, now.toOffsetDateTime(), app, visibility) } }
+                show(app, review, checkIn, visibility, now, until = week.plusDays(DAYS_SHOWN).atStartOfDay(now.zone))
             }
             // Only now, so that a phone that dies in between tells it twice rather than never.
             saved.edit().putString(TOLD, (if (now >= ready && isNew) week else told).toString()).apply()
@@ -108,7 +109,7 @@ internal object WeekReady {
 
     // Does nothing until the owner allows notifications, which the weekly review asks for.
     @SuppressLint("MissingPermission")
-    private fun show(app: Context, review: WeekReview, visibility: FeatureVisibility, now: ZonedDateTime, until: ZonedDateTime) {
+    private fun show(app: Context, review: WeekReview, checkIn: CheckIn, visibility: FeatureVisibility, now: ZonedDateTime, until: ZonedDateTime) {
         val shown = Shown(visibility)
         val highlights = review.highlights(shown).ifEmpty { return } // Nothing to look back on.
         val weight = review.weight.trend?.change7DaysG?.takeIf { shown.weight }?.let { "Weight trend: ${review.unit.changeText(it)} over 7 days" }
@@ -124,8 +125,8 @@ internal object WeekReady {
             .setAutoCancel(true)
             .setContentIntent(openAppAt(app, REVIEW_LINK))
         val notification = base()
-            .setContentText(highlights)
-            .setStyle(Notification.BigTextStyle().bigText(listOfNotNull(highlights, weight).joinToString("\n")))
+            .setContentText(checkIn.summary() ?: highlights)
+            .setStyle(Notification.BigTextStyle().bigText(listOfNotNull(checkIn.summary(), highlights, weight).joinToString("\n")))
             // The numbers stay off a locked screen, unless the phone is set to show private notifications there.
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .setPublicVersion(base().build())

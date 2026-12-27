@@ -1,5 +1,6 @@
 package com.thelab.app
 
+import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,6 +12,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -20,6 +22,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import com.thelab.core.FeaturePart
+import com.thelab.core.FeatureVisibility
 import com.thelab.core.LocalFeatureVisibility
 import com.thelab.core.Navigator
 import com.thelab.core.data.HabitWeek
@@ -46,12 +49,16 @@ import com.thelab.core.ui.rememberNotificationPermission
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
 import com.thelab.food.FoodFeature
+import com.thelab.food.targets.LowDaysCard
 import com.thelab.food.targets.text
 import com.thelab.habits.HabitsFeature
 import com.thelab.weight.WeightFeature
 import com.thelab.workouts.WorkoutsFeature
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneId
 
 /** A week of food, weight, lifting and habits on one page. [withClaude] opens it with the request to Claude ready to share. */
 @Serializable
@@ -60,12 +67,19 @@ data class WeeklyReview(val withClaude: Boolean = false) : NavKey
 /** It covers every tab and belongs to none, so Settings lists it by itself. */
 val WEEKLY_REVIEW_PART = FeaturePart("review.weekly", "Weekly review", "Your week of food, weight, lifting and habits on one page")
 
-private class Loaded(val weeksAgo: Long, val review: WeekReview)
+private class Loaded(val weeksAgo: Long, val review: WeekReview, val checkIn: CheckIn)
 
 /** The week that is worth looking back on: the last full one, or this one when nothing was logged before it. */
-private fun Reader.newestReview(today: LocalDate): Loaded {
+private fun Reader.newestReview(today: LocalDate, app: Context, visibility: FeatureVisibility): Loaded {
     val last = weekReview(today, 1)
-    return if (last.isEmpty) Loaded(0, weekReview(today, 0)) else Loaded(1, last)
+    val (weeksAgo, review) = if (last.isEmpty) 0L to weekReview(today, 0) else 1L to last
+    return Loaded(weeksAgo, review, checkIn(review, LocalDateTime.of(today, LocalTime.now()).atZone(ZoneId.systemDefault()).toOffsetDateTime(), app, visibility))
+}
+
+/** Any other week only looks back. What to do next is on the newest one, but a low day can still be answered. */
+private fun Reader.olderReview(weeksAgo: Long, today: LocalDate, visibility: FeatureVisibility): Loaded {
+    val review = weekReview(today, weeksAgo)
+    return Loaded(weeksAgo, review, CheckIn(lowDays(review, today, visibility), emptyList(), isAsked = false))
 }
 
 /** On Today, below the cards of the tabs. */
@@ -73,11 +87,14 @@ private fun Reader.newestReview(today: LocalDate): Loaded {
 fun WeeklyReviewCard(navigator: Navigator) {
     if (!isShown(WEEKLY_REVIEW_PART)) return
     val today = rememberToday()
-    val saved = rememberSaved(today) { newestReview(today) }
+    val app = LocalContext.current.applicationContext
+    val visibility = LocalFeatureVisibility.current
+    val saved = rememberSaved(today, visibility.isShown(WEEK_TIPS_PART.id)) { newestReview(today, app, visibility) }
     LabCard(title = "Weekly review", icon = R.drawable.ic_review, onClick = { navigator.open(WeeklyReview()) }) {
         if (saved.unreadable) LabUnreadable()
         val loaded = saved.value ?: return@LabCard
         Text(loaded.review.title(loaded.weeksAgo, today))
+        loaded.checkIn.summary()?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
         LabHint(loaded.review.highlights(Shown(LocalFeatureVisibility.current)).ifEmpty { "Nothing to look back on yet." })
     }
 }
@@ -87,15 +104,19 @@ internal fun WeeklyReviewScreen(key: WeeklyReview, navigator: Navigator) {
     val today = rememberToday()
     // Null until the owner picks another week.
     var chosen by rememberSaveable { mutableStateOf<Long?>(null) }
-    val saved = rememberSaved(today, chosen) { chosen?.let { Loaded(it, weekReview(today, it)) } ?: newestReview(today) }
-    val loaded = saved.value
-    val shown = Shown(LocalFeatureVisibility.current)
     val app = LocalContext.current.applicationContext
+    val visibility = LocalFeatureVisibility.current
+    val saved = rememberSaved(today, chosen) {
+        val newest = newestReview(today, app, visibility)
+        chosen?.takeIf { it != newest.weeksAgo }?.let { olderReview(it, today, visibility) } ?: newest
+    }
+    val loaded = saved.value
+    val shown = Shown(visibility)
     LaunchedEffect(loaded) { if (loaded?.weeksAgo == 1L) WeekReady.seen(app, loaded.review) }
     LabScreen(
         title = "Weekly review",
         onBack = navigator::back,
-        actions = { AskClaudeButton(loaded?.let { askAbout(it.review, today, shown) }) },
+        actions = { AskClaudeButton(loaded?.let { askAbout(it.review, today, shown, it.checkIn) }) },
         bottom = {
             // What was picked last, so that two quick taps go two weeks even while the first is still loading.
             val weeksAgo = chosen ?: loaded?.weeksAgo ?: 0
@@ -108,8 +129,13 @@ internal fun WeeklyReviewScreen(key: WeeklyReview, navigator: Navigator) {
         if (saved.unreadable) LabUnreadable()
         val review = loaded?.review ?: return@LabScreen
         Text(review.title(loaded.weeksAgo, today), style = MaterialTheme.typography.titleLarge)
+        // Answers and what was just changed belong to the week they were given in.
+        key(review.from) {
+            LowDaysCard(loaded.checkIn.lowDays, today, navigator)
+            WeekAheadCard(loaded.checkIn, review, navigator)
+        }
         // Only for the week it was asked for, not again for every other week that is looked at.
-        BuildWithClaudeButton("Review with Claude", askForCoaching(review, today, shown), startOpen = key.withClaude && chosen == null)
+        BuildWithClaudeButton("Review with Claude", askForCoaching(review, today, shown, loaded.checkIn), startOpen = key.withClaude && chosen == null)
         if (shown.food) FoodCard(review.food, shown, onClick = { navigator.open(FoodFeature.home) })
         if (shown.weight) WeightCard(review.weight, review.unit, today, shown, onClick = { navigator.open(WeightFeature.home) })
         if (shown.workouts) LiftingCard(review.lifting, review.setGoals(shown), shown, onClick = { navigator.open(WorkoutsFeature.home) })

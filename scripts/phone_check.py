@@ -783,7 +783,14 @@ def main(apk, folder):
             adb("push", str(export), "/sdcard/Download/made-up-export.csv")
         tap(scroll_down_to("the import is in Settings", lowest("MacroFactor history")))
         tap(wait_for("files can be chosen", lowest("Choose export files")))
-        tap(wait_for("the export is listed", has("made-up-export")))
+        # Android's list can still be settling when the file is first tapped, and then it ignores the tap.
+        imports, listed = lowest("Import 1 record"), has("made-up-export")
+        for _ in range(3):
+            found = wait_for("the export is listed", lambda now: imports(now) or listed(now))
+            if "made-up-export" not in found[0]:
+                break
+            tap(found)
+            time.sleep(3)
         tap(wait_for("the import shows what it found", lowest("Import 1 record")))
         wait_for("the import is saved", has("Imported 1 record."))
         save_picture(pictures / "phone-import.png")

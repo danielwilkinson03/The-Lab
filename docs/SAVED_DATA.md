@@ -30,6 +30,8 @@ store.watch { inForce(TARGETS, today)?.data }                     // a Flow that
 - Anything the app changes by itself goes through `doItself` or `doWhenAsked`, never a plain `edit`. See `docs/AUTOMATIONS.md`.
 - `preferences()` gives the saved units, or the usual ones for the phone's region until the owner has chosen.
 
+- A `NUTRITION_DAY` marked `complete` counts like a day without a mark. It says that the owner was asked about a low day and that everything is logged.
+
 ## The five types of kind
 | Type | For | What it allows |
 |---|---|---|

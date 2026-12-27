@@ -1,15 +1,19 @@
 package com.thelab.workouts
 
+import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.thelab.core.AppShortcut
+import com.thelab.core.FeatureVisibility
 import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
 import com.thelab.core.PAST_WORKOUT
 import com.thelab.core.data.EASE_BACK_IN
 import com.thelab.core.data.LIGHTER_WEEKS
+import com.thelab.core.data.Reader
+import com.thelab.core.data.WeekReview
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.rememberToday
 import com.thelab.workouts.adjust.ADJUST_SETS
@@ -66,6 +70,7 @@ import com.thelab.workouts.timebox.timeboxScreens
 import com.thelab.workouts.timer.REST_TIMER_PART
 import com.thelab.workouts.timer.REST_TIMES
 import com.thelab.workouts.timer.WORKOUT_LINK
+import java.time.OffsetDateTime
 import java.time.ZonedDateTime
 
 object WorkoutsFeature : LabFeature {
@@ -108,6 +113,8 @@ object WorkoutsFeature : LabFeature {
 
     @Composable
     override fun nextSteps(navigator: Navigator, now: ZonedDateTime) = workoutNextSteps(navigator, now)
+
+    override fun Reader.weekTips(week: WeekReview, now: OffsetDateTime, context: Context, visibility: FeatureVisibility) = workoutWeekTips(week, now, context, visibility)
 }
 
 /** One card for each piece, most needed first. A piece fills in its own card, so this rarely changes. */

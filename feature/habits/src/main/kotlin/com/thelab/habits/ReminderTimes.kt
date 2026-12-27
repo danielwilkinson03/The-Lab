@@ -105,9 +105,9 @@ internal class ReminderTimes private constructor(private val app: Context) {
 
 internal val ReminderMove.habitId get() = now.habit.habitId
 
-private fun ReminderMove.title(context: Context) = "${now.habit.name} reminder from ${from.text(context)} to ${to.text(context)}"
+internal fun ReminderMove.title(context: Context) = "${now.habit.name} reminder from ${from.text(context)} to ${to.text(context)}"
 
-private fun ReminderMove.why(context: Context): String {
+internal fun ReminderMove.why(context: Context): String {
     val what = when (now.habit.auto) {
         AutoTick.WORKOUT -> "start your workout"
         AutoTick.WEIGH_IN -> "log your weight"
