@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.workouts.adjust.AdjustSetsTest" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-12-27T04:46:26.917Z" hostname="ip-10-0-134-114" time="2.145">
+  <properties/>
+  <testcase name="nothingChangesAroundALighterWeekOrInAProgramWithItsOwnWeeks" classname="com.thelab.workouts.adjust.AdjustSetsTest" time="0.12"/>
+  <testcase name="onlyOneOfSeveralEqualSetsIsAddedOrTakenAway" classname="com.thelab.workouts.adjust.AdjustSetsTest" time="0.043"/>
+  <testcase name="undoBringsBackTheSetsAndIsNotAskedAgainForTwoWeeks" classname="com.thelab.workouts.adjust.AdjustSetsTest" time="0.21"/>
+  <testcase name="nothingChangesOnTheWayBackAfterTimeOff" classname="com.thelab.workouts.adjust.AdjustSetsTest" time="0.056"/>
+  <testcase name="nothingChangesAroundDaysOnHold" classname="com.thelab.workouts.adjust.AdjustSetsTest" time="0.082"/>
+  <testcase name="repsInReserveAsPlannedAreNamedInTheReason" classname="com.thelab.workouts.adjust.AdjustSetsTest" time="0.088"/>
+  <testcase name="itFollowsTheOwnersChoice" classname="com.thelab.workouts.adjust.AdjustSetsTest" time="0.128"/>
+  <testcase name="whatTheOwnerWritesInTheProgramGoesFirst" classname="com.thelab.workouts.adjust.AdjustSetsTest" time="0.174"/>
+  <testcase name="changingTheGoalsByHandKeepsTheExtraSets" classname="com.thelab.workouts.adjust.AdjustSetsTest" time="0.098"/>
+  <testcase name="aLargerAreaGoesAlongWithItsParts" classname="com.thelab.workouts.adjust.AdjustSetsTest" time="0.083"/>
+  <testcase name="missedRepsAreHardSets" classname="com.thelab.workouts.adjust.AdjustSetsTest" time="0.062"/>
+  <testcase name="aRisingMuscleGetsASetAndAStuckOneLosesOne" classname="com.thelab.workouts.adjust.AdjustSetsTest" time="0.222"/>
+  <testcase name="aWeekThatWasNotDoneSaysTooLittle" classname="com.thelab.workouts.adjust.AdjustSetsTest" time="0.117"/>
+  <testcase name="withoutGoalsItDoesNothing" classname="com.thelab.workouts.adjust.AdjustSetsTest" time="0.079"/>
+  <testcase name="setsAreSharedOverTheWeek" classname="com.thelab.workouts.adjust.AdjustSetsTest" time="0.041"/>
+  <testcase name="aSetMoreAWeekIsOneSetAlsoWhenTheRoutineComesUpTwice" classname="com.thelab.workouts.adjust.AdjustSetsTest" time="0.091"/>
+  <testcase name="onlyThreeMusclesGoUpInOneWeek" classname="com.thelab.workouts.adjust.AdjustSetsTest" time="0.094"/>
+  <testcase name="severalStuckLiftsLeaveItToTheLighterWeek" classname="com.thelab.workouts.adjust.AdjustSetsTest" time="0.062"/>
+  <testcase name="anEasierDayIsNoSetback" classname="com.thelab.workouts.adjust.AdjustSetsTest" time="0.076"/>
+  <testcase name="hardSetsHoldBackMoreAndEasySetsHoldBackFewer" classname="com.thelab.workouts.adjust.AdjustSetsTest" time="0.096"/>
+  <testcase name="theGoalSaysHowFarItGoes" classname="com.thelab.workouts.adjust.AdjustSetsTest" time="0.071"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>
