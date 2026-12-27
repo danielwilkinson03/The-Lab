@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.workouts.library.ExerciseListTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-27T04:15:54.290Z" hostname="runnervmdxvd2" time="1.125">
+  <properties/>
+  <testcase name="theOwnersVersionReplacesTheAppsUntilItIsRemoved" classname="com.thelab.workouts.library.ExerciseListTest" time="0.094"/>
+  <testcase name="everyExerciseIsCompleteAndCanBeSaved" classname="com.thelab.workouts.library.ExerciseListTest" time="0.117"/>
+  <testcase name="filtersNarrowTheList" classname="com.thelab.workouts.library.ExerciseListTest" time="0.042"/>
+  <testcase name="oneWordTooManyGivesTheClosest" classname="com.thelab.workouts.library.ExerciseListTest" time="0.117"/>
+  <testcase name="whatTheOwnerDoesComesFirst" classname="com.thelab.workouts.library.ExerciseListTest" time="0.065"/>
+  <testcase name="whatPeopleTypeFindsTheUsualExerciseFirst" classname="com.thelab.workouts.library.ExerciseListTest" time="0.541"/>
+  <testcase name="anOwnExerciseIsFoundByItsExactName" classname="com.thelab.workouts.library.ExerciseListTest" time="0.135"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>
