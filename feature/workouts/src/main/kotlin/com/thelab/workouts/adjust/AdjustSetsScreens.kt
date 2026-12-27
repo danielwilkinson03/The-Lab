@@ -74,7 +74,7 @@ internal data class SetNews(
     val doesIt get() = open && mode == AutoMode.DO_IT && check?.changes.orEmpty().isNotEmpty()
 }
 
-private fun Reader.setNews(today: LocalDate, library: ExerciseLibrary, declinedOn: LocalDate?): SetNews {
+internal fun Reader.setNews(today: LocalDate, library: ExerciseLibrary, declinedOn: LocalDate?): SetNews {
     val mode = modeOf(ADJUST_SETS)
     val declined = declinedOn != null && declinedOn <= today && declinedOn >= today.weekStart(preferences().weekStartsOn)
     val open = !declined && !changedThisWeek(today)

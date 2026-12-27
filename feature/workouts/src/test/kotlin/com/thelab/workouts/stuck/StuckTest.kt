@@ -56,6 +56,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.time.DayOfWeek
+import com.thelab.workouts.workoutWeekTips
+import com.thelab.core.data.weekStart
+import com.thelab.core.data.weekReview
+import com.thelab.core.data.preferences
+import com.thelab.core.data.ACTIVE_PROGRAM
+import com.thelab.core.data.ActiveProgram
+import com.thelab.core.data.PROGRAM
+import com.thelab.core.data.Program
+import com.thelab.core.FeatureVisibility
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
@@ -342,5 +352,44 @@ class StuckTest {
         compose.runOnIdle { screens = listOf(WorkoutsHome) }
         waitFor("Barbell bench press is stuck")
         waitFor("2 more are stuck too.")
+    }
+
+    private fun tips() = runBlocking { store.read { workoutWeekTips(weekReview(today, 1), now(), app, FeatureVisibility()) } }
+
+    @Test
+    fun theWeeklyReviewSuggestsTheSameFix() {
+        stuckBench()
+        val tip = tips().single { it.id == "workouts.stuck.$bench" }
+        assertTrue(tip.button!!, tip.button!!.startsWith("Change to"))
+        runBlocking { store.edit { tip.take!!(now()) } }
+        assertEquals(1, runBlocking { store.read { automaticChanges(today, 5, STUCK_LIFTS) } }.size)
+        assertTrue(tips().none { it.id == tip.id })
+    }
+
+    @Test
+    fun theWeeklyReviewLeavesOutWhatWasTurnedDown() {
+        stuckBench()
+        NotNow(app, "stuck_lifts", bench).say(today)
+        assertTrue(tips().none { it.id == "workouts.stuck.$bench" })
+    }
+
+    @Test
+    fun aProgramThatAsksTooMuchForThreeWeeksShouldFitTheWeek() {
+        val everyOtherDay = listOf(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY, DayOfWeek.SATURDAY)
+        val days = everyOtherDay.map { upper.copy(id = "routine-$it", exercises = listOf(plan(squat, place = "$it")), weekdays = listOf(it)) }
+        val thisWeek = runBlocking { store.read { today.weekStart(preferences().weekStartsOn) } }
+        runBlocking {
+            store.edit {
+                addVersion(PROGRAM, Program(today.minusDays(60), "made-up-fixed", "Made-up fixed", Program.Order.WEEKDAYS, days))
+                addVersion(ACTIVE_PROGRAM, ActiveProgram(today.minusDays(60), "made-up-fixed"))
+                for ((week, workouts) in listOf(3L to 2, 2L to 1, 1L to 2)) for (n in 0 until workouts) {
+                    val at = now().with(thisWeek.minusWeeks(week).plusDays(2L * n)).withHour(12)
+                    add(WORKOUT, aWorkout(WorkoutExercise("exercise-$n", null, squat, library.original(squat)!!, null, null, null, listOf(aSet("set-$n", 80_000, 8, at))), at = at, endedAt = at.plusHours(1)))
+                }
+            }
+        }
+        val tip = tips().single { it.id == "workouts.fewer-days" }
+        assertEquals("Fit your program to 2 days a week", tip.title)
+        assertEquals("You trained 2, 1 and 2 times in the last 3 weeks, and it asks for 4. With fewer days, every muscle still gets its turn.", tip.why)
     }
 }

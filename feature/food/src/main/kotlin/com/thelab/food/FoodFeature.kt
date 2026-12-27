@@ -1,13 +1,18 @@
 package com.thelab.food
 
+import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.thelab.core.AppShortcut
 import com.thelab.core.FOOD_ON
+import com.thelab.core.FeatureVisibility
 import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
+import com.thelab.core.data.LOW_DAYS
+import com.thelab.core.data.Reader
 import com.thelab.core.data.WEEKLY_TARGETS
+import com.thelab.core.data.WeekReview
 import com.thelab.food.custom.RECIPE_ONCE_PART
 import com.thelab.food.label.LabelReading
 import com.thelab.food.log.AddFoodScreen
@@ -35,8 +40,10 @@ import com.thelab.food.today.FOOD_LINK
 import com.thelab.food.today.FinishDayScreen
 import com.thelab.food.today.FoodTodayCards
 import com.thelab.food.today.foodNextSteps
+import com.thelab.food.today.foodWeekTips
 import com.thelab.food.usual.USUAL_MEALS
 import java.time.LocalDate
+import java.time.OffsetDateTime
 import java.time.ZonedDateTime
 
 object FoodFeature : LabFeature {
@@ -45,7 +52,7 @@ object FoodFeature : LabFeature {
     override val label = "Food"
     override val icon = R.drawable.ic_food
     override val parts = listOf(BarcodeScan, PHOTO_PART, LabelReading, Restaurants, RECIPE_ONCE_PART, TARGETS_PART, DAY_TARGETS_PART, BIG_DAY_PART, SEASON_PART, FILL_PART, FINISH_PART, PLAN_PART, EMPTY_HOURS_PART)
-    override val automations = listOf(WEEKLY_TARGETS, USUAL_MEALS)
+    override val automations = listOf(WEEKLY_TARGETS, LOW_DAYS, USUAL_MEALS)
     override val shortcuts = listOf(AppShortcut("food.scan", "Scan food", R.drawable.ic_scan, SCAN_LINK, BarcodeScan))
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
@@ -77,4 +84,6 @@ object FoodFeature : LabFeature {
 
     @Composable
     override fun nextSteps(navigator: Navigator, now: ZonedDateTime) = foodNextSteps(now)
+
+    override fun Reader.weekTips(week: WeekReview, now: OffsetDateTime, context: Context, visibility: FeatureVisibility) = foodWeekTips(week, now.toLocalDate(), visibility)
 }

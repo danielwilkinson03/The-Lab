@@ -108,6 +108,7 @@ data class FoodEntry(
 data class NutritionDay(val day: Day, val status: Status) {
     @Serializable
     enum class Status {
+        /** Counts like a day without a mark. The owner said that everything is logged, however little it looks. */
         @SerialName("complete") COMPLETE,
         @SerialName("partial") PARTIAL,
         /** Nothing was eaten: a real zero, unlike a day nobody logged. */

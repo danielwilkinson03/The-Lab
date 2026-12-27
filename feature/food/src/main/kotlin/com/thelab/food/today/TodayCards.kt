@@ -56,7 +56,7 @@ import com.thelab.food.targets.shiftText
 import java.time.LocalDate
 
 /** The weekly update, as far as the Today screen shows it: waiting for a yes, or just applied by itself. */
-private data class WeekUpdate(val waits: Boolean, val done: PastChange?)
+private data class WeekUpdate(val waits: TargetCheck.Waits?, val done: PastChange?)
 
 /** What is left to eat today, and the weekly target update when there is one. */
 @Composable
@@ -68,7 +68,7 @@ fun FoodTodayCards(navigator: Navigator) {
         dayFood(today) to runCatching {
             val weekStartsOn = preferences().weekStartsOn
             WeekUpdate(
-                waits = (checkTargets(today, weekStartsOn) as? TargetCheck.Update)?.waits != null,
+                waits = (checkTargets(today, weekStartsOn) as? TargetCheck.Update)?.waits,
                 // For two days. After that it is on the Targets page.
                 done = updatedByItself(today, weekStartsOn)?.takeIf { it.data.day >= today.minusDays(1) },
             )
@@ -100,9 +100,10 @@ fun FoodTodayCards(navigator: Navigator) {
             LabHint("Tap to see them, or to undo it.")
         }
     }
-    if (update.waits) {
-        LabCard(title = "This week's update is ready", onClick = { navigator.open(TargetsHome) }) {
-            LabHint("See the new daily targets, and decide whether to use them.")
+    if (update.waits != null) {
+        val asks = update.waits == TargetCheck.Waits.LOW_DAYS
+        LabCard(title = if (asks) "A question about last week" else "This week's update is ready", onClick = { navigator.open(TargetsHome) }) {
+            LabHint(if (asks) "Some of it looks low. Say whether you logged everything, so that your new calories are right." else "See the new daily targets, and decide whether to use them.")
         }
     }
 }

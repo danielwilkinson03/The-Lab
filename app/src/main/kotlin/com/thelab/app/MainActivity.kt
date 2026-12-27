@@ -21,7 +21,7 @@ import com.thelab.weight.WeightFeature
 import com.thelab.workouts.WorkoutsFeature
 
 /** Every feature in the app, hidden or not, in the order of the tabs. */
-private val features = listOf(FoodFeature, WeightFeature, WorkoutsFeature, HabitsFeature)
+internal val FEATURES = listOf(FoodFeature, WeightFeature, WorkoutsFeature, HabitsFeature)
 
 class MainActivity : ComponentActivity() {
     /** Where a widget or shortcut asked to go, until the app has gone there. */
@@ -35,8 +35,8 @@ class MainActivity : ComponentActivity() {
         val visibility = FeatureVisibility.load(this)
         setContent {
             CompositionLocalProvider(LocalFeatureVisibility provides visibility) {
-                KeepShortcuts(features)
-                LabTheme { LabShell(features, link, onLinkOpened = { link = null }) }
+                KeepShortcuts(FEATURES)
+                LabTheme { LabShell(FEATURES, link, onLinkOpened = { link = null }) }
             }
         }
     }

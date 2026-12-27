@@ -86,7 +86,7 @@ private fun StepContent(step: NextStep, modifier: Modifier = Modifier, onTap: ()
     LabButton(step.action, onTap, modifier.padding(top = 8.dp))
 }
 
-private const val DOUBLE_TAP = 500L
+internal const val DOUBLE_TAP = 500L
 
 /** What the owner said "Not now" to, until the day is over. Kept in the app's settings, and no part of the history. */
 private class NotNow(app: Context) {

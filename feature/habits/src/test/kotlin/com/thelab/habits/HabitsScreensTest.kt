@@ -52,6 +52,7 @@ import com.thelab.core.data.setHabitReminder
 import com.thelab.core.ui.LabTheme
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
+import com.thelab.core.data.weekReview
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -566,6 +567,36 @@ class HabitsScreensTest {
         screens = listOf(HabitsHome)
         waitFor("Read 10 pages")
         compose.onNodeWithText("A better time to remind you").assertDoesNotExist()
+    }
+
+    private fun tips(day: LocalDate = today) = runBlocking { store.read { habitWeekTips(weekReview(day, 1), day, RuntimeEnvironment.getApplication(), FeatureVisibility()) } }
+
+    @Test
+    fun theWeeklyReviewOffersTheSameTime() {
+        withABetterTime()
+        val tip = tips().single { it.id == "habits.reminder.habit-stretch" }
+        assertEquals("Change to 7:10 AM", tip.button)
+        runBlocking { store.edit { tip.take!!(java.time.OffsetDateTime.now()) } }
+        assertEquals(LocalTime.of(7, 10), reminder())
+        assertTrue(tips().none { it.id == tip.id })
+    }
+
+    @Test
+    fun aHabitThatIsMostlyMissedForThreeWeeksCouldBeEasier() {
+        val monday = LocalDate.of(2031, 4, 7)
+        val every = java.time.DayOfWeek.entries.toList()
+        runBlocking {
+            store.edit {
+                set(PREFERENCES, Preferences(WeightUnit.KG, WeekStart.MONDAY))
+                for (id in listOf("made-up-floss", "made-up-walk")) saveHabit(Habit(monday.minusDays(28), id, if (id == "made-up-walk") "Walk" else "Floss", every, null))
+                for (back in listOf(20L, 18L, 13L, 6L, 5L, 4L)) setHabitDone("made-up-floss", monday.minusDays(back), true)
+                // Once in the three weeks this one went well.
+                for (back in listOf(20L, 13L, 7L, 6L, 5L, 4L, 3L, 2L)) setHabitDone("made-up-walk", monday.minusDays(back), true)
+            }
+        }
+        val tip = tips(monday).single()
+        assertEquals("Make Floss easier to keep" to EditHabit("made-up-floss"), tip.title to tip.open)
+        assertEquals("The last 3 weeks had 2 of 7, 1 of 7 and 3 of 7. Try fewer days, and add more once it sticks.", tip.why)
     }
 
     @Test
