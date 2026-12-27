@@ -1,25 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.adjust.AdjustScreensTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-27T04:45:14.388Z" hostname="ip-10-0-134-114" time="72.489">
+<testsuite name="com.thelab.workouts.adjust.AdjustScreensTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:47:29.263Z" hostname="ip-10-0-132-144" time="75.056">
   <properties/>
-  <testcase name="repsInReserveAsPlannedChangeNothing" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="14.996"/>
-  <testcase name="takingBackTheSetTakesBackTheChange" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="7.759"/>
-  <testcase name="whatWasUndoneOnTheListIsNotDoneAgain" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="6.28"/>
-  <testcase name="asksFirstWhenTheOwnerWantsThat" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="7.264"/>
-  <testcase name="keepingTheWeightLastsForTheWholeExercise" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="6.509"/>
-  <testcase name="dark" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="3.917"/>
-  <testcase name="light" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="3.899"/>
-  <testcase name="largeText" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="4.073"/>
-  <testcase name="repsInReserveTypedAfterwardsCount" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="3.538"/>
-  <testcase name="theSetsLeftChangeByThemselvesAndTheProgramStays" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="5.116"/>
-  <testcase name="undoTakesBackTheSetAndWhatItChanged" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="5.139"/>
-  <testcase name="offLeavesEverythingAlone" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="3.165"/>
+  <testcase name="repsInReserveAsPlannedChangeNothing" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="17.583"/>
+  <testcase name="takingBackTheSetTakesBackTheChange" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="7.468"/>
+  <testcase name="whatWasUndoneOnTheListIsNotDoneAgain" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="5.815"/>
+  <testcase name="asksFirstWhenTheOwnerWantsThat" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="6.783"/>
+  <testcase name="keepingTheWeightLastsForTheWholeExercise" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="7.289"/>
+  <testcase name="dark" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="3.696"/>
+  <testcase name="light" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="3.466"/>
+  <testcase name="largeText" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="4.692"/>
+  <testcase name="repsInReserveTypedAfterwardsCount" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="4.413"/>
+  <testcase name="theSetsLeftChangeByThemselvesAndTheProgramStays" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="4.492"/>
+  <testcase name="undoTakesBackTheSetAndWhatItChanged" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="5.125"/>
+  <testcase name="offLeavesEverythingAlone" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="3.426"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 ]]></system-err>
 </testsuite>

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.core.data.EaseBackTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-27T04:41:16.214Z" hostname="ip-10-0-134-114" time="1.122">
+<testsuite name="com.thelab.core.data.EaseBackTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:43:35.263Z" hostname="ip-10-0-132-144" time="0.856">
   <properties/>
-  <testcase name="twoWeeksOffAreABreakAndLongerOnesStartLighter" classname="com.thelab.core.data.EaseBackTest" time="0.113"/>
-  <testcase name="aRunDoesNotEndTimeOffFromLifting" classname="com.thelab.core.data.EaseBackTest" time="0.176"/>
-  <testcase name="aBreakOnTheWayBackCountsTogetherWithTheOneBefore" classname="com.thelab.core.data.EaseBackTest" time="0.145"/>
-  <testcase name="stoppingKeepsTheDaysThatWereLighter" classname="com.thelab.core.data.EaseBackTest" time="0.21"/>
-  <testcase name="undoWorksUntilItWasUsedAndIsNotAskedAgain" classname="com.thelab.core.data.EaseBackTest" time="0.182"/>
-  <testcase name="itHappensByItselfOnlyWhenTheOwnerChoseThat" classname="com.thelab.core.data.EaseBackTest" time="0.14"/>
-  <testcase name="itIsAnsweredOnceForEachBreak" classname="com.thelab.core.data.EaseBackTest" time="0.141"/>
+  <testcase name="twoWeeksOffAreABreakAndLongerOnesStartLighter" classname="com.thelab.core.data.EaseBackTest" time="0.101"/>
+  <testcase name="aRunDoesNotEndTimeOffFromLifting" classname="com.thelab.core.data.EaseBackTest" time="0.183"/>
+  <testcase name="aBreakOnTheWayBackCountsTogetherWithTheOneBefore" classname="com.thelab.core.data.EaseBackTest" time="0.138"/>
+  <testcase name="stoppingKeepsTheDaysThatWereLighter" classname="com.thelab.core.data.EaseBackTest" time="0.1"/>
+  <testcase name="undoWorksUntilItWasUsedAndIsNotAskedAgain" classname="com.thelab.core.data.EaseBackTest" time="0.106"/>
+  <testcase name="itHappensByItselfOnlyWhenTheOwnerChoseThat" classname="com.thelab.core.data.EaseBackTest" time="0.087"/>
+  <testcase name="itIsAnsweredOnceForEachBreak" classname="com.thelab.core.data.EaseBackTest" time="0.115"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

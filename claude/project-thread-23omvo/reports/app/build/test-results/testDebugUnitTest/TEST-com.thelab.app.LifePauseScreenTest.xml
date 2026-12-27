@@ -1,17 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.LifePauseScreenTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-27T04:42:38.291Z" hostname="ip-10-0-134-114" time="16.378">
+<testsuite name="com.thelab.app.LifePauseScreenTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:44:55.258Z" hostname="ip-10-0-132-144" time="16.041">
   <properties/>
-  <testcase name="largeTextStillFits" classname="com.thelab.app.LifePauseScreenTest" time="3.7"/>
-  <testcase name="theSwitchCanBeHiddenButNotWhileItIsOn" classname="com.thelab.app.LifePauseScreenTest" time="2.442"/>
-  <testcase name="everyTabSaysSo" classname="com.thelab.app.LifePauseScreenTest" time="3.178"/>
-  <testcase name="comingBackKeepsTheDaysThatWereOnHold" classname="com.thelab.app.LifePauseScreenTest" time="1.261"/>
-  <testcase name="claudeGetsWhatThePageSays" classname="com.thelab.app.LifePauseScreenTest" time="2.538"/>
-  <testcase name="oneTapPutsEverythingOnHoldAndOneBringsItBack" classname="com.thelab.app.LifePauseScreenTest" time="3.25"/>
+  <testcase name="largeTextStillFits" classname="com.thelab.app.LifePauseScreenTest" time="3.369"/>
+  <testcase name="theSwitchCanBeHiddenButNotWhileItIsOn" classname="com.thelab.app.LifePauseScreenTest" time="2.745"/>
+  <testcase name="everyTabSaysSo" classname="com.thelab.app.LifePauseScreenTest" time="3.108"/>
+  <testcase name="comingBackKeepsTheDaysThatWereOnHold" classname="com.thelab.app.LifePauseScreenTest" time="1.359"/>
+  <testcase name="claudeGetsWhatThePageSays" classname="com.thelab.app.LifePauseScreenTest" time="2.53"/>
+  <testcase name="oneTapPutsEverythingOnHoldAndOneBringsItBack" classname="com.thelab.app.LifePauseScreenTest" time="2.921"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 ]]></system-err>
 </testsuite>

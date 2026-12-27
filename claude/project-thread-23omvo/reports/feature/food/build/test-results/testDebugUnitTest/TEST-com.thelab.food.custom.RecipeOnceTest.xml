@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.custom.RecipeOnceTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-27T04:43:04.071Z" hostname="ip-10-0-134-114" time="0.009">
+<testsuite name="com.thelab.food.custom.RecipeOnceTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:45:17.348Z" hostname="ip-10-0-132-144" time="0.026">
   <properties/>
-  <testcase name="anotherCookedWeightChangesAGramButNotAServing" classname="com.thelab.food.custom.RecipeOnceTest" time="0.007"/>
+  <testcase name="anotherCookedWeightChangesAGramButNotAServing" classname="com.thelab.food.custom.RecipeOnceTest" time="0.024"/>
   <testcase name="nothingLeftIsNotARecipe" classname="com.thelab.food.custom.RecipeOnceTest" time="0.0"/>
   <testcase name="onlyARealDifferenceInAmountCounts" classname="com.thelab.food.custom.RecipeOnceTest" time="0.0"/>
   <testcase name="manyChangesAreCounted" classname="com.thelab.food.custom.RecipeOnceTest" time="0.001"/>
   <testcase name="withoutChangesItIsTheSavedRecipe" classname="com.thelab.food.custom.RecipeOnceTest" time="0.0"/>
-  <testcase name="aSwapAndSomethingLeftOutChangeTheNumbersAndTheName" classname="com.thelab.food.custom.RecipeOnceTest" time="0.001"/>
+  <testcase name="aSwapAndSomethingLeftOutChangeTheNumbersAndTheName" classname="com.thelab.food.custom.RecipeOnceTest" time="0.0"/>
   <testcase name="namesThatStartTheSameAreWrittenOut" classname="com.thelab.food.custom.RecipeOnceTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>

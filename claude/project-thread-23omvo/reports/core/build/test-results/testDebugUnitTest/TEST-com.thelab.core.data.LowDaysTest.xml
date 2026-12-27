@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.core.data.LowDaysTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-27T04:41:29.441Z" hostname="ip-10-0-134-114" time="0.548">
+<testsuite name="com.thelab.core.data.LowDaysTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:43:45.799Z" hostname="ip-10-0-132-144" time="0.527">
   <properties/>
-  <testcase name="findsDaysFarBelowTheUsualOnes" classname="com.thelab.core.data.LowDaysTest" time="0.093"/>
-  <testcase name="daysTooOldToMatterAreLeftAlone" classname="com.thelab.core.data.LowDaysTest" time="0.107"/>
-  <testcase name="lessThanUsualIsFineWhenItWasThePlan" classname="com.thelab.core.data.LowDaysTest" time="0.085"/>
-  <testcase name="neverAsksTwiceNorAboutDaysThatSayEnough" classname="com.thelab.core.data.LowDaysTest" time="0.133"/>
-  <testcase name="aNewOwnerIsComparedWithTheTarget" classname="com.thelab.core.data.LowDaysTest" time="0.114"/>
+  <testcase name="findsDaysFarBelowTheUsualOnes" classname="com.thelab.core.data.LowDaysTest" time="0.084"/>
+  <testcase name="daysTooOldToMatterAreLeftAlone" classname="com.thelab.core.data.LowDaysTest" time="0.103"/>
+  <testcase name="lessThanUsualIsFineWhenItWasThePlan" classname="com.thelab.core.data.LowDaysTest" time="0.102"/>
+  <testcase name="neverAsksTwiceNorAboutDaysThatSayEnough" classname="com.thelab.core.data.LowDaysTest" time="0.091"/>
+  <testcase name="aNewOwnerIsComparedWithTheTarget" classname="com.thelab.core.data.LowDaysTest" time="0.118"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

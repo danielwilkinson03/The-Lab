@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.gym.LoadsTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-27T04:47:11.997Z" hostname="ip-10-0-134-114" time="0.971">
+<testsuite name="com.thelab.workouts.gym.LoadsTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:49:27.440Z" hostname="ip-10-0-132-144" time="1.225">
   <properties/>
   <testcase name="aWeightThatCannotBeMadeBecomesTheClosestLighterOneFirst" classname="com.thelab.workouts.gym.LoadsTest" time="0.016"/>
-  <testcase name="aGymInTheOtherUnitKeepsItsOwnPlates" classname="com.thelab.workouts.gym.LoadsTest" time="0.001"/>
-  <testcase name="commonWeights" classname="com.thelab.workouts.gym.LoadsTest" time="0.005"/>
-  <testcase name="warmUpsGetHeavierInStepsThatTheGymHas" classname="com.thelab.workouts.gym.LoadsTest" time="0.007"/>
-  <testcase name="warmUpsAreAlwaysLighterAndLoadable" classname="com.thelab.workouts.gym.LoadsTest" time="0.221"/>
-  <testcase name="eachKindOfEquipment" classname="com.thelab.workouts.gym.LoadsTest" time="0.007"/>
+  <testcase name="aGymInTheOtherUnitKeepsItsOwnPlates" classname="com.thelab.workouts.gym.LoadsTest" time="0.003"/>
+  <testcase name="commonWeights" classname="com.thelab.workouts.gym.LoadsTest" time="0.001"/>
+  <testcase name="warmUpsGetHeavierInStepsThatTheGymHas" classname="com.thelab.workouts.gym.LoadsTest" time="0.004"/>
+  <testcase name="warmUpsAreAlwaysLighterAndLoadable" classname="com.thelab.workouts.gym.LoadsTest" time="0.168"/>
+  <testcase name="eachKindOfEquipment" classname="com.thelab.workouts.gym.LoadsTest" time="0.006"/>
   <testcase name="whatTheGymDoesNotSayGoesByRoundSteps" classname="com.thelab.workouts.gym.LoadsTest" time="0.0"/>
-  <testcase name="steppingUpAndBackDownGoesThroughTheSameWeights" classname="com.thelab.workouts.gym.LoadsTest" time="0.032"/>
-  <testcase name="weightsTypedInTheOtherUnitStillCount" classname="com.thelab.workouts.gym.LoadsTest" time="0.032"/>
-  <testcase name="everyAnswerMatchesTryingAllCombinations" classname="com.thelab.workouts.gym.LoadsTest" time="0.635"/>
-  <testcase name="aLimitedNumberOfPlatesIsRespected" classname="com.thelab.workouts.gym.LoadsTest" time="0.0"/>
-  <testcase name="platesOfOddSizesStayQuick" classname="com.thelab.workouts.gym.LoadsTest" time="0.007"/>
+  <testcase name="steppingUpAndBackDownGoesThroughTheSameWeights" classname="com.thelab.workouts.gym.LoadsTest" time="0.031"/>
+  <testcase name="weightsTypedInTheOtherUnitStillCount" classname="com.thelab.workouts.gym.LoadsTest" time="0.016"/>
+  <testcase name="everyAnswerMatchesTryingAllCombinations" classname="com.thelab.workouts.gym.LoadsTest" time="0.961"/>
+  <testcase name="aLimitedNumberOfPlatesIsRespected" classname="com.thelab.workouts.gym.LoadsTest" time="0.001"/>
+  <testcase name="platesOfOddSizesStayQuick" classname="com.thelab.workouts.gym.LoadsTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

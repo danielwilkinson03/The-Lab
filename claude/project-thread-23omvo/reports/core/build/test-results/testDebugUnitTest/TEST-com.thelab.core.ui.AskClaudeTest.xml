@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.core.ui.AskClaudeTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-27T04:41:34.795Z" hostname="ip-10-0-134-114" time="8.402">
+<testsuite name="com.thelab.core.ui.AskClaudeTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:43:54.566Z" hostname="ip-10-0-132-144" time="7.597">
   <properties/>
-  <testcase name="namesBecomeOneShortVisibleLine" classname="com.thelab.core.ui.AskClaudeTest" time="3.023"/>
-  <testcase name="isGoneWhenSwitchedOff" classname="com.thelab.core.ui.AskClaudeTest" time="1.243"/>
-  <testcase name="isGoneWithNothingToShare" classname="com.thelab.core.ui.AskClaudeTest" time="0.304"/>
-  <testcase name="cancelSharesNothing" classname="com.thelab.core.ui.AskClaudeTest" time="2.703"/>
-  <testcase name="sharesExactlyWhatItShowsAndOnlyAfterShare" classname="com.thelab.core.ui.AskClaudeTest" time="1.107"/>
+  <testcase name="namesBecomeOneShortVisibleLine" classname="com.thelab.core.ui.AskClaudeTest" time="3.3"/>
+  <testcase name="isGoneWhenSwitchedOff" classname="com.thelab.core.ui.AskClaudeTest" time="0.891"/>
+  <testcase name="isGoneWithNothingToShare" classname="com.thelab.core.ui.AskClaudeTest" time="0.127"/>
+  <testcase name="cancelSharesNothing" classname="com.thelab.core.ui.AskClaudeTest" time="2.562"/>
+  <testcase name="sharesExactlyWhatItShowsAndOnlyAfterShare" classname="com.thelab.core.ui.AskClaudeTest" time="0.695"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
 dalvik.system.CloseGuard$CloseGuardException: Explicit termination method 'SQLiteConnectionPool.close' not called
