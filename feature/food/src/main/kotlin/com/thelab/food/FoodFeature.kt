@@ -11,6 +11,7 @@ import com.thelab.food.custom.RECIPE_ONCE_PART
 import com.thelab.food.label.LabelReading
 import com.thelab.food.log.AddFoodScreen
 import com.thelab.food.log.ChangeEntryScreen
+import com.thelab.food.log.EMPTY_HOURS_PART
 import com.thelab.food.log.FoodHomeScreen
 import com.thelab.food.log.LogFoodScreen
 import com.thelab.food.log.NumbersScreen
@@ -41,7 +42,7 @@ object FoodFeature : LabFeature {
     override val home = FoodHome
     override val label = "Food"
     override val icon = R.drawable.ic_food
-    override val parts = listOf(BarcodeScan, PHOTO_PART, LabelReading, Restaurants, RECIPE_ONCE_PART, TARGETS_PART, DAY_TARGETS_PART, BIG_DAY_PART, SEASON_PART, FILL_PART, FINISH_PART, PLAN_PART)
+    override val parts = listOf(BarcodeScan, PHOTO_PART, LabelReading, Restaurants, RECIPE_ONCE_PART, TARGETS_PART, DAY_TARGETS_PART, BIG_DAY_PART, SEASON_PART, FILL_PART, FINISH_PART, PLAN_PART, EMPTY_HOURS_PART)
     override val automations = listOf(WEEKLY_TARGETS, USUAL_MEALS)
     override val shortcuts = listOf(AppShortcut("food.scan", "Scan food", R.drawable.ic_scan, SCAN_LINK, BarcodeScan))
 

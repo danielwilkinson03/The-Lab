@@ -215,7 +215,7 @@ class PlanScreensTest {
         compose.onNodeWithContentDescription("Save").performClick()
         waitUntil { planned(TODAY.plusDays(2)).size == 1 }
         waitFor("Nothing planned yet.")
-        compose.onNodeWithContentDescription("Day after").performClick()
+        compose.onNodeWithContentDescription("Day after").performScrollTo().performClick()
         waitFor("7 AM, planned")
         tapIcon("Remove 7 AM from the plan")
         waitUntil { planned(TODAY.plusDays(2)).isEmpty() }

@@ -27,6 +27,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.OffsetDateTime
+import java.time.ZonedDateTime
 
 /** What the last change to the log was, and how to take it back. [automatic] is its id in the list of automatic changes, if it is there. */
 class LastChange(val text: String, val automatic: String? = null, val revert: Editor.() -> Unit)
@@ -85,6 +86,15 @@ class FoodLog(private val store: LabStore, private val lookUp: suspend (String) 
         val kind = kind(plan)
         change(kind, old.id, new)
         Unit to LastChange("Changed ${new.name}") { if (get(kind, old.id) != null) change(kind, old.id, old.data) }
+    }
+
+    /** Moves food that was eaten to another [hour] of its day, all in one save. */
+    fun move(records: List<Record<FoodEntry>>, hour: Int, now: ZonedDateTime, then: () -> Unit) = save<Unit>("move $hour ${records.map { it.id }}", { then() }) {
+        val before = records.mapNotNull { get(FOOD_ENTRY, it.id) }
+        before.forEach { change(FOOD_ENTRY, it.id, it.data.movedTo(Slot(it.data.day, hour), now)) }
+        Unit to if (before.isEmpty()) null else LastChange("Moved ${before.map { it.data }.summary()} to ${hourName(hour)}") {
+            before.forEach { if (get(FOOD_ENTRY, it.id) != null) change(FOOD_ENTRY, it.id, it.data) }
+        }
     }
 
     fun delete(records: List<Record<FoodEntry>>, plan: Boolean = false, then: () -> Unit = {}) = save<Unit>("entry ${records.map { it.id }}", { then() }) {

@@ -266,8 +266,11 @@ def main(apk, folder):
         save_picture(pictures / "phone-food-amount.png")
         type_and_log("2")
         tap(wait_for("the food is logged", lowest("Done")))
-        wait_for("the log shows both", lambda found: has("540 kcal")(found) and has("Chicken breast")(found))
+        wait_for("the log is back", has("Timeline"))
+        # Both are at the same hour of the timeline, below the empty hours before it.
+        scroll_down_to("the log shows both", lambda found: has("540 kcal")(found) and has("Chicken breast")(found))
         save_picture(pictures / "phone-food-logged.png")
+        scroll_to("top")
         print("OK: a food can be searched for and logged")
 
         tap(wait_for("the next day can be opened", button_named("Day after")))

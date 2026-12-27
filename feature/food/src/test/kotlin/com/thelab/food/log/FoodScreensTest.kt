@@ -17,6 +17,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -24,6 +25,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import com.thelab.core.FeatureVisibility
@@ -36,6 +38,7 @@ import com.thelab.core.data.FoodEntry
 import com.thelab.core.data.Ingredient
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.Nutrients
+import com.thelab.core.data.PLANNED_FOOD
 import com.thelab.core.data.RECIPE
 import com.thelab.core.data.Recipe
 import com.thelab.core.data.TARGETS
@@ -43,6 +46,7 @@ import com.thelab.core.data.Targets
 import com.thelab.core.data.foodDays
 import com.thelab.core.data.modeOf
 import com.thelab.core.ui.LabTheme
+import com.thelab.food.AddFood
 import com.thelab.food.FoodFeature
 import com.thelab.food.FoodHome
 import com.thelab.food.LogFood
@@ -142,6 +146,101 @@ class FoodScreensTest {
     fun largeText() {
         RuntimeEnvironment.setFontScale(1.5f)
         saveDay("large-text")
+    }
+
+    private fun hold(food: String) = compose.onNodeWithText(food).performScrollTo().performTouchInput { longClick() }
+
+    private fun saveTimeline(suffix: String) {
+        now = time("16:05")
+        val planned = rice(0, "19:00")
+        runBlocking { store.edit { add(PLANNED_FOOD, planned) } }
+        show(oats(0, "07:50"), milk(0, "07:52"), chicken(0, "12:30"), rice(0, "12:31"))
+        waitFor("Timeline")
+        waitFor("White rice, cooked")
+        compose.onNodeWithContentDescription("Add food at 2 PM").performScrollTo()
+        picture("food-timeline-$suffix")
+        compose.onNodeWithText("Hold a food to pick it", substring = true).performScrollTo()
+        picture("food-timeline-end-$suffix")
+        hold("Chicken breast, grilled")
+        waitFor("1 food picked")
+        picture("food-timeline-picked-$suffix")
+    }
+
+    @Test
+    fun timelineLight() = saveTimeline("light")
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun timelineDark() = saveTimeline("dark")
+
+    @Test
+    fun timelineLargeText() {
+        RuntimeEnvironment.setFontScale(1.5f)
+        saveTimeline("large-text")
+    }
+
+    @Test
+    fun anEmptyHourAddsFoodThereAndLaterTodayPlansIt() {
+        now = time("16:05")
+        show(oats(0, "07:50"))
+        waitFor("Rolled oats")
+        for ((button, slot) in listOf("Add food at 2 PM" to Slot(hour = 14), "Add food at 4 PM" to Slot(), "Plan food at 7 PM" to Slot(hour = 19, plan = true))) {
+            compose.onNodeWithContentDescription(button).performScrollTo().performClick()
+            compose.waitForIdle()
+            assertEquals(AddFood(slot), Screens.stack.last())
+            compose.runOnUiThread { Screens.back() }
+            waitFor("Timeline")
+        }
+        compose.onNodeWithText("Hide empty hours").performScrollTo().performClick()
+        waitFor("Show empty hours")
+        compose.onNodeWithContentDescription("Add food at 2 PM").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Add food at 7 AM").assertExists()
+        assertEquals(false, visibility.isShown("food.empty_hours"))
+    }
+
+    @Test
+    fun pickedFoodsMoveTogetherAndUndoPutsThemBack() {
+        now = time("16:05")
+        val before = listOf(oats(0, "07:50"), chicken(0, "12:30"), rice(0, "12:31"))
+        show(*before.toTypedArray())
+        waitFor("White rice, cooked")
+        hold("Chicken breast, grilled")
+        waitFor("1 food picked")
+        compose.onNodeWithText("White rice, cooked").performScrollTo().performClick()
+        waitFor("2 foods picked")
+        compose.onNodeWithContentDescription("Move to 2 PM").performScrollTo().performClick()
+        waitFor("Moved 2 foods to 2 PM")
+        assertEquals(setOf(before[0], chicken(0, "14:00"), rice(0, "14:00")), entries().toSet())
+        compose.onNodeWithText("Add food").assertExists()
+        compose.onNodeWithText("Undo").performClick()
+        compose.waitUntil(10_000) { entries().toSet() == before.toSet() }
+
+        // An hour that isn't in view can be chosen from the list.
+        hold("Rolled oats")
+        waitFor("1 food picked")
+        compose.onNodeWithText("Move to").performClick()
+        compose.onNode(hasText("5 AM") and hasClickAction()).performScrollTo().performClick()
+        waitFor("Moved Rolled oats to 5 AM")
+        assertEquals(oats(0, "05:00"), entries().minBy { it.at })
+    }
+
+    @Test
+    fun aWholeHourCanBePickedAndDeleted() {
+        now = time("16:05")
+        show(oats(0, "07:50"), chicken(0, "12:30"), rice(0, "12:31"))
+        waitFor("White rice, cooked")
+        hold("Rolled oats")
+        waitFor("1 food picked")
+        compose.onNodeWithText("12 PM").performScrollTo().performClick()
+        waitFor("3 foods picked")
+        compose.onNodeWithText("Rolled oats").performScrollTo().performClick()
+        waitFor("2 foods picked")
+        compose.onNodeWithText("Delete").performClick()
+        waitForEntries(1)
+        waitFor("Deleted 2 foods")
+        assertEquals(oats(0, "07:50"), entries().single())
+        compose.onNodeWithText("Undo").performClick()
+        waitForEntries(3)
     }
 
     private fun fill(suffix: String) {
@@ -664,7 +763,7 @@ class FoodScreensTest {
         show()
         waitFor("Nothing logged yet.")
         picture("food-empty")
-        compose.onNode(hasText("I fasted", substring = true)).performClick()
+        compose.onNode(hasText("I fasted", substring = true)).performScrollTo().performClick()
         waitFor("Fasted")
         assertEquals(DayStatus.FASTED, runBlocking { store.read { foodDays(TODAY, TODAY) } }.single().status)
     }
