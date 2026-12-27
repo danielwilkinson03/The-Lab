@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.food.label.ReadLabelScreenTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-27T00:48:32.186Z" hostname="ip-10-0-130-142" time="18.161">
+  <properties/>
+  <testcase name="aLabelThatIsHardToReadGetsAdvice" classname="com.thelab.food.label.ReadLabelScreenTest" time="0.362"/>
+  <testcase name="withoutTheCameraTypingStillWorks" classname="com.thelab.food.label.ReadLabelScreenTest" time="1.636"/>
+  <testcase name="goingBackChangesNothing" classname="com.thelab.food.label.ReadLabelScreenTest" time="1.236"/>
+  <testcase name="readingASecondTimeReplacesTheFirst" classname="com.thelab.food.label.ReadLabelScreenTest" time="2.385"/>
+  <testcase name="whatCouldNotBeReadKeepsWhatWasThere" classname="com.thelab.food.label.ReadLabelScreenTest" time="2.915"/>
+  <testcase name="readingTheSameLabelAgainUndoesATypo" classname="com.thelab.food.label.ReadLabelScreenTest" time="7.341"/>
+  <testcase name="aReadLabelFillsInTheFormAndIsOnlySavedAfterAskingToSave" classname="com.thelab.food.label.ReadLabelScreenTest" time="2.269"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

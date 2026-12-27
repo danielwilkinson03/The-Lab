@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.workouts.missed.MissedCardTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-27T00:54:38.747Z" hostname="ip-10-0-130-142" time="2.811">
+  <properties/>
+  <testcase name="byItselfItIsDoneOnceAndCanBeStarted" classname="com.thelab.workouts.missed.MissedCardTest" time="0.46"/>
+  <testcase name="leavingItIsRemembered" classname="com.thelab.workouts.missed.MissedCardTest" time="0.359"/>
+  <testcase name="dark" classname="com.thelab.workouts.missed.MissedCardTest" time="0.938"/>
+  <testcase name="light" classname="com.thelab.workouts.missed.MissedCardTest" time="0.927"/>
+  <testcase name="todaySaysSo" classname="com.thelab.workouts.missed.MissedCardTest" time="0.07"/>
+  <testcase name="offSaysNothing" classname="com.thelab.workouts.missed.MissedCardTest" time="0.054"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

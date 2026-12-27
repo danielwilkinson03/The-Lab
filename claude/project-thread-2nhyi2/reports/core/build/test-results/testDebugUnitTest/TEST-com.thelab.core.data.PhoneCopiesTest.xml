@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.core.data.PhoneCopiesTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-27T00:47:14.618Z" hostname="ip-10-0-130-142" time="1.962">
+  <properties/>
+  <testcase name="readableDataIsNeverReplaced" classname="com.thelab.core.data.PhoneCopiesTest" time="0.106"/>
+  <testcase name="aReplacementThatFailsPutsTheDamagedFileBack" classname="com.thelab.core.data.PhoneCopiesTest" time="0.094"/>
+  <testcase name="aCopyThatFailsLeavesTheOthersAlone" classname="com.thelab.core.data.PhoneCopiesTest" time="0.065"/>
+  <testcase name="keepsTheLastCopyOfEachOfTheLastDays" classname="com.thelab.core.data.PhoneCopiesTest" time="0.919"/>
+  <testcase name="aWrongClockDoesNotHideNewCopies" classname="com.thelab.core.data.PhoneCopiesTest" time="0.29"/>
+  <testcase name="anOlderCopyWithMoreInItIsNeverRemoved" classname="com.thelab.core.data.PhoneCopiesTest" time="0.261"/>
+  <testcase name="damagedDataIsReplacedFromACopyAndKept" classname="com.thelab.core.data.PhoneCopiesTest" time="0.208"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
