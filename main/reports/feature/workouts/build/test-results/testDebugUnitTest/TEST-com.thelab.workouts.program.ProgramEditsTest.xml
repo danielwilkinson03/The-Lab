@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.program.ProgramEditsTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:02:56.809Z" hostname="runnervmdxvd2" time="0.126">
+<testsuite name="com.thelab.workouts.program.ProgramEditsTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-27T18:21:26.058Z" hostname="runnervmdxvd2" time="0.128">
   <properties/>
-  <testcase name="setsThatAreTheSameShareALine" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.011"/>
-  <testcase name="onlyWhatFitsTheOrderIsSaved" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.016"/>
-  <testcase name="supersetsStayTogetherWhileTheOrderChanges" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.009"/>
+  <testcase name="setsThatAreTheSameShareALine" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.008"/>
+  <testcase name="onlyWhatFitsTheOrderIsSaved" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.015"/>
+  <testcase name="supersetsStayTogetherWhileTheOrderChanges" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.008"/>
   <testcase name="weeksOfABlockInLineAreWrittenOut" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.007"/>
-  <testcase name="anExerciseStartsWithTheSetsItHasElsewhere" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.009"/>
-  <testcase name="everyWayOfWritingASetCanBeRead" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.007"/>
-  <testcase name="aCopyGetsTheNextLetterAndItsOwnIds" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.008"/>
-  <testcase name="aChangeAddsAVersionAndKeepsTheOldOne" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.018"/>
-  <testcase name="followingTheSameProgramAgainAddsNothing" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.012"/>
-  <testcase name="onePlannedExerciseCanBeChangedFromAWorkout" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.017"/>
+  <testcase name="anExerciseStartsWithTheSetsItHasElsewhere" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.008"/>
+  <testcase name="everyWayOfWritingASetCanBeRead" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.006"/>
+  <testcase name="aCopyGetsTheNextLetterAndItsOwnIds" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.009"/>
+  <testcase name="aChangeAddsAVersionAndKeepsTheOldOne" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.019"/>
+  <testcase name="followingTheSameProgramAgainAddsNothing" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.018"/>
+  <testcase name="onePlannedExerciseCanBeChangedFromAWorkout" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.018"/>
   <testcase name="weeksOnFixedDaysTakeTurnsAndKeepTheirPlace" classname="com.thelab.workouts.program.ProgramEditsTest" time="0.008"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>

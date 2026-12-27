@@ -120,6 +120,9 @@ private class BackupModel(private val app: Context) : ViewModel() {
 /home/runner/work/The-Lab/The-Lab/app/src/main/kotlin/com/thelab/app/NextCard.kt:101: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
         saved.edit().putString("day", all.first).putStringSet("steps", all.second).apply()
         ~~~~~~~~~~~~
+/home/runner/work/The-Lab/The-Lab/app/src/main/kotlin/com/thelab/app/TodayLayout.kt:75: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+                settings.edit().putString("order", it.order.joinToString(" ")).putStringSet("off", it.off).apply()
+                ~~~~~~~~~~~~~~~
 /home/runner/work/The-Lab/The-Lab/app/src/main/kotlin/com/thelab/app/WeekReady.kt:78: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
             saved.edit().clear().apply()
             ~~~~~~~~~~~~
@@ -186,4 +189,4 @@ private class BackupModel(private val app: Context) : ViewModel() {
    </lint>
    ```
 
-0 errors, 19 warnings
+0 errors, 20 warnings
