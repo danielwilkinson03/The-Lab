@@ -1,5 +1,7 @@
 package com.thelab.habits
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -10,7 +12,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import com.thelab.core.Navigator
 import com.thelab.core.data.HabitNow
 import com.thelab.core.data.ReminderMove
@@ -24,6 +28,7 @@ import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabIconButton
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabUnreadable
+import com.thelab.core.ui.comesIn
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
 
@@ -73,8 +78,10 @@ internal fun HabitsScreen(navigator: Navigator) {
             var open by rememberSaveable { mutableStateOf(false) }
             TextButton(onClick = { open = !open }) { Text(if (open) "Hide paused habits" else "Show paused habits (${paused.size})") }
             if (open) {
-                for (habit in paused) {
-                    LabCard(title = habit.habit.name, onClick = { navigator.open(HabitInfo(habit.habit.habitId)) }) { LabHint(habit.summary(withStrength = false)) }
+                Column(Modifier.comesIn(), Arrangement.spacedBy(12.dp)) {
+                    for (habit in paused) {
+                        LabCard(title = habit.habit.name, onClick = { navigator.open(HabitInfo(habit.habit.habitId)) }) { LabHint(habit.summary(withStrength = false)) }
+                    }
                 }
             }
         }

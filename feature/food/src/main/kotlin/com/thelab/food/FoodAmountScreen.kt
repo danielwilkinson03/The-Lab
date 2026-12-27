@@ -105,7 +105,7 @@ internal fun FoodAmountScreen(
             choices.forEach { choice ->
                 FilterChip(
                     selected = choice === serving,
-                    colors = labChipColors(),
+                    colors = labChipColors(choice === serving),
                     onClick = {
                         if (choice !== serving) {
                             // Grams start from the same amount of food. Anything else is counted from one.

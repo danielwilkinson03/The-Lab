@@ -18,7 +18,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.thelab.core.Navigator
-import com.thelab.core.isShown
 import com.thelab.core.data.AutoMode
 import com.thelab.core.data.DayStatus
 import com.thelab.core.data.DayTargets
@@ -35,6 +34,7 @@ import com.thelab.core.data.foodDays
 import com.thelab.core.data.modeOf
 import com.thelab.core.data.setMode
 import com.thelab.core.data.withPlanned
+import com.thelab.core.isShown
 import com.thelab.core.ui.AskClaudeButton
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
@@ -45,6 +45,7 @@ import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabSwitchRow
 import com.thelab.core.ui.LabTheme
+import com.thelab.core.ui.LabTurn
 import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberNotificationPermission
 import com.thelab.core.ui.rememberSaved
@@ -134,7 +135,9 @@ fun FoodHomeScreen(navigator: Navigator, start: LocalDate? = null, onBack: (() -
     ) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             LabIconButton(R.drawable.ic_earlier, "Day before") { show(day.minusDays(1)) }
-            Text(day.shortName(today), Modifier.weight(1f), textAlign = TextAlign.Center, style = MaterialTheme.typography.titleLarge)
+            LabTurn(day.toEpochDay(), Modifier.weight(1f)) {
+                Text(LocalDate.ofEpochDay(it).shortName(today), Modifier.fillMaxWidth(), textAlign = TextAlign.Center, style = MaterialTheme.typography.titleLarge)
+            }
             LabIconButton(R.drawable.ic_later, "Day after") { show(day.plusDays(1)) }
         }
         if (failed) LabUnreadable()

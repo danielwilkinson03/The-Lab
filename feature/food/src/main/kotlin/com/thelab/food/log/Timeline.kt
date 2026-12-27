@@ -44,6 +44,7 @@ import com.thelab.core.isShown
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabIconButton
+import com.thelab.core.ui.rememberNewRows
 import com.thelab.food.AddFood
 import com.thelab.food.ChangeEntry
 import com.thelab.food.R
@@ -111,20 +112,21 @@ internal fun Timeline(shown: DayLog, day: LocalDate, today: LocalDate, picked: P
     val now = rememberNow().toLocalDateTime()
     val visibility = LocalFeatureVisibility.current
     val emptyHours = isShown(EMPTY_HOURS_PART)
+    val newRow = rememberNewRows(shown.entries.map { it.id })
     Column(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Timeline", Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
             TextButton(onClick = { visibility.setShown(EMPTY_HOURS_PART.id, !emptyHours) }) { Text(if (emptyHours) "Hide empty hours" else "Show empty hours") }
         }
         for (hour in timeline(day, shown.entries, shown.planned, now, emptyHours)) key(hour.start.toString()) {
-            HourRow(hour, day, today, isNow = hour.start == now.truncatedTo(ChronoUnit.HOURS), picked, navigator)
+            HourRow(hour, day, today, isNow = hour.start == now.truncatedTo(ChronoUnit.HOURS), picked, newRow, navigator)
         }
         if (shown.entries.isNotEmpty() && !picked.isPicking) LabHint("Hold a food to pick it, then move, copy or delete several at once.", Modifier.padding(top = 8.dp))
     }
 }
 
 @Composable
-private fun HourRow(hour: TimelineHour, day: LocalDate, today: LocalDate, isNow: Boolean, picked: PickedFoods, navigator: Navigator) {
+private fun HourRow(hour: TimelineHour, day: LocalDate, today: LocalDate, isNow: Boolean, picked: PickedFoods, newRow: @Composable (String) -> Modifier, navigator: Navigator) {
     val log = rememberFoodLog()
     val clock = LocalNow.current
     val name = hourName(hour.start.hour)
@@ -167,7 +169,7 @@ private fun HourRow(hour: TimelineHour, day: LocalDate, today: LocalDate, isNow:
             }
         } else {
             Column(Modifier.weight(1f).padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (hour.eaten.isNotEmpty()) EatenCard(hour, name, day, today, picked, navigator) {
+                if (hour.eaten.isNotEmpty()) EatenCard(hour, name, day, today, picked, newRow, navigator) {
                     if (!afterMidnight) LabIconButton(icon, action, act)
                 }
                 hour.planned.forEach { PlannedMealCard(it, navigator) }
@@ -191,7 +193,10 @@ private fun HourLabel(name: String, isNow: Boolean, afterMidnight: Boolean, modi
 
 /** What was eaten in one hour. [add] is the button that adds to it, or moves the picked food here. */
 @Composable
-private fun EatenCard(hour: TimelineHour, name: String, day: LocalDate, today: LocalDate, picked: PickedFoods, navigator: Navigator, add: @Composable () -> Unit) {
+private fun EatenCard(
+    hour: TimelineHour, name: String, day: LocalDate, today: LocalDate, picked: PickedFoods, newRow: @Composable (String) -> Modifier, navigator: Navigator,
+    add: @Composable () -> Unit,
+) {
     val log = rememberFoodLog()
     val now = LocalNow.current
     val entries = hour.eaten.map { it.data }
@@ -209,6 +214,7 @@ private fun EatenCard(hour: TimelineHour, name: String, day: LocalDate, today: L
         hour.eaten.forEach { record ->
             EntryRow(
                 record.data,
+                modifier = newRow(record.id),
                 onClick = { if (picked.isPicking) picked.toggle(record.id) else navigator.open(ChangeEntry(record.id)) },
                 onHold = { picked.toggle(record.id) },
                 isPicked = if (picked.isPicking) record.id in picked else null,

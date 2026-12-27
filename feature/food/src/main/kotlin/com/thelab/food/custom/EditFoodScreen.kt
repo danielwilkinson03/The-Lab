@@ -166,8 +166,8 @@ private fun FoodForm(saved: CustomFood?, start: CustomFood?, scanned: String?, e
         LabHint("Numbers for one serving. Leave one empty if you don't know it.")
         NumberRow(numbers, size, calories)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            FilterChip(selected = !inMilliliters, onClick = { inMilliliters = false }, label = { Text("Grams") }, colors = labChipColors())
-            FilterChip(selected = inMilliliters, onClick = { inMilliliters = true }, label = { Text("Milliliters") }, colors = labChipColors())
+            FilterChip(selected = !inMilliliters, onClick = { inMilliliters = false }, label = { Text("Grams") }, colors = labChipColors(!inMilliliters))
+            FilterChip(selected = inMilliliters, onClick = { inMilliliters = true }, label = { Text("Milliliters") }, colors = labChipColors(inMilliliters))
         }
         NumberRow(numbers, fat, carbs)
         NumberRow(numbers, fiber, protein)

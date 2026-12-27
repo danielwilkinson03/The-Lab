@@ -45,6 +45,7 @@ import com.thelab.core.LocalUnsavedWork
 import com.thelab.core.Navigator
 import com.thelab.core.UnsavedWork
 import com.thelab.core.ui.LabPaper
+import com.thelab.core.ui.changing
 
 /**
  * The frame around every screen: the tab bar, and which screens are open in each tab.
@@ -135,10 +136,10 @@ fun LabShell(features: List<LabFeature>, link: String? = null, onLinkOpened: () 
 private fun TabIcon(@DrawableRes icon: Int, isSelected: Boolean) {
     val colors = MaterialTheme.colorScheme
     Box(
-        Modifier.size(56.dp, 32.dp).background(if (isSelected) colors.primary else Color.Transparent, MaterialTheme.shapes.small),
+        Modifier.size(56.dp, 32.dp).background(changing(if (isSelected) colors.primary else colors.primary.copy(alpha = 0f)), MaterialTheme.shapes.small),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painterResource(icon), contentDescription = null, tint = if (isSelected) colors.onPrimary else colors.onSurfaceVariant)
+        Icon(painterResource(icon), contentDescription = null, tint = changing(if (isSelected) colors.onPrimary else colors.onSurfaceVariant))
     }
 }
 
