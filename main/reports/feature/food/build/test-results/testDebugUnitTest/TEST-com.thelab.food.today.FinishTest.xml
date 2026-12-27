@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.today.FinishTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-27T04:55:08.751Z" hostname="ip-10-0-142-36" time="0.572">
+<testsuite name="com.thelab.food.today.FinishTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:19:18.520Z" hostname="runnervmdxvd2" time="0.54">
   <properties/>
-  <testcase name="aLongHistoryIsQuick" classname="com.thelab.food.today.FinishTest" time="0.321"/>
-  <testcase name="ownFoodsUseTheirNumbersOfTodayAndDeletedOnesAreGone" classname="com.thelab.food.today.FinishTest" time="0.002"/>
+  <testcase name="aLongHistoryIsQuick" classname="com.thelab.food.today.FinishTest" time="0.277"/>
+  <testcase name="ownFoodsUseTheirNumbersOfTodayAndDeletedOnesAreGone" classname="com.thelab.food.today.FinishTest" time="0.0"/>
   <testcase name="aRecipeCanBeSuggestedBeforeItWasEverLogged" classname="com.thelab.food.today.FinishTest" time="0.001"/>
-  <testcase name="countedFoodStaysWholeAndNothingGoesOverTheCalories" classname="com.thelab.food.today.FinishTest" time="0.242"/>
+  <testcase name="countedFoodStaysWholeAndNothingGoesOverTheCalories" classname="com.thelab.food.today.FinishTest" time="0.258"/>
   <testcase name="suggestsNothingWithoutRoomOrTargetsOrFood" classname="com.thelab.food.today.FinishTest" time="0.001"/>
-  <testcase name="leavesOutWhatTheOwnerDoesNotWant" classname="com.thelab.food.today.FinishTest" time="0.002"/>
-  <testcase name="suggestsWhatIsEatenAtThisTimeOfDay" classname="com.thelab.food.today.FinishTest" time="0.002"/>
+  <testcase name="leavesOutWhatTheOwnerDoesNotWant" classname="com.thelab.food.today.FinishTest" time="0.0"/>
+  <testcase name="suggestsWhatIsEatenAtThisTimeOfDay" classname="com.thelab.food.today.FinishTest" time="0.001"/>
   <testcase name="foodWithMissingOrRoughNumbersIsNotSuggested" classname="com.thelab.food.today.FinishTest" time="0.0"/>
   <testcase name="aUsualDinnerIsSizedToWhatIsLeft" classname="com.thelab.food.today.FinishTest" time="0.001"/>
   <testcase name="aSmallRestIsASnackAndNeverOnlyOil" classname="com.thelab.food.today.FinishTest" time="0.0"/>
-  <system-out><![CDATA[Ideas took 0.302494091 s
+  <system-out><![CDATA[Ideas took 0.261008032 s
 ]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

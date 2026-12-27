@@ -1,46 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.session.GymSwapScreensTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:01:00.709Z" hostname="ip-10-0-142-36" time="9.902">
+<testsuite name="com.thelab.workouts.session.GymSwapScreensTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:25:04.362Z" hostname="runnervmdxvd2" time="9.648">
   <properties/>
-  <testcase name="oneMachineCanBeMissing" classname="com.thelab.workouts.session.GymSwapScreensTest" time="1.918"/>
-  <testcase name="asksFirstWhenTheOwnerWantsThat" classname="com.thelab.workouts.session.GymSwapScreensTest" time="1.267"/>
-  <testcase name="undoGoesBackAndTheFinishPageAsksNothing" classname="com.thelab.workouts.session.GymSwapScreensTest" time="2.592"/>
-  <testcase name="keepingAllAsItIsEndsTheOffer" classname="com.thelab.workouts.session.GymSwapScreensTest" time="1.316"/>
-  <testcase name="dark" classname="com.thelab.workouts.session.GymSwapScreensTest" time="0.983"/>
-  <testcase name="light" classname="com.thelab.workouts.session.GymSwapScreensTest" time="0.97"/>
-  <testcase name="aHotelGymTakesTwoTapsAndAName" classname="com.thelab.workouts.session.GymSwapScreensTest" time="0.852"/>
+  <testcase name="oneMachineCanBeMissing" classname="com.thelab.workouts.session.GymSwapScreensTest" time="1.748"/>
+  <testcase name="asksFirstWhenTheOwnerWantsThat" classname="com.thelab.workouts.session.GymSwapScreensTest" time="1.274"/>
+  <testcase name="undoGoesBackAndTheFinishPageAsksNothing" classname="com.thelab.workouts.session.GymSwapScreensTest" time="2.628"/>
+  <testcase name="keepingAllAsItIsEndsTheOffer" classname="com.thelab.workouts.session.GymSwapScreensTest" time="1.382"/>
+  <testcase name="dark" classname="com.thelab.workouts.session.GymSwapScreensTest" time="0.939"/>
+  <testcase name="light" classname="com.thelab.workouts.session.GymSwapScreensTest" time="0.91"/>
+  <testcase name="aHotelGymTakesTwoTapsAndAName" classname="com.thelab.workouts.session.GymSwapScreensTest" time="0.765"/>
   <system-out><![CDATA[Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
 Roborazzi: View.captureToImage Could not find window for view. Falling back to View#draw instead of PixelCopy(If you are using Material3 dialogs, this is expected).
 ]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
@@ -51,6 +25,44 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 ]]></system-err>
 </testsuite>

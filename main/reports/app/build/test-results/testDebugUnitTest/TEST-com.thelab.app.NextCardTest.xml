@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.NextCardTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-27T04:55:09.196Z" hostname="ip-10-0-142-36" time="12.216">
+<testsuite name="com.thelab.app.NextCardTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:21:21.746Z" hostname="runnervmdxvd2" time="12.934">
   <properties/>
-  <testcase name="aWorkoutInLineIsNotOfferedInTheMorning" classname="com.thelab.app.NextCardTest" time="0.259"/>
-  <testcase name="itCanBeTurnedOffAndFollowsHiddenTabs" classname="com.thelab.app.NextCardTest" time="0.453"/>
-  <testcase name="aWorkoutStartsWithOneTapAndGoesFirstWhileItIsGoingOn" classname="com.thelab.app.NextCardTest" time="1.845"/>
-  <testcase name="onHoldTheProgramAndHabitsAreNotBroughtUp" classname="com.thelab.app.NextCardTest" time="0.251"/>
-  <testcase name="nothingToEatIsSuggestedOnAFastOrWithoutThePlan" classname="com.thelab.app.NextCardTest" time="0.529"/>
-  <testcase name="aPlannedMealTakesThePlaceOfTheUsualOneAndIsLoggedOnce" classname="com.thelab.app.NextCardTest" time="0.283"/>
-  <testcase name="theEarliestOfTheLikelyStepsComesFirst" classname="com.thelab.app.NextCardTest" time="0.09"/>
-  <testcase name="aWorkoutPlannedForTodayIsOfferedAllDayAndOneInLineOnlyAroundItsTime" classname="com.thelab.app.NextCardTest" time="0.225"/>
-  <testcase name="itFitsTheDarkLook" classname="com.thelab.app.NextCardTest" time="0.765"/>
-  <testcase name="habitsAreCheckedOffOneByOneAndCanBeUndone" classname="com.thelab.app.NextCardTest" time="3.131"/>
-  <testcase name="inTheMorningItIsWeighingInAndThenBreakfast" classname="com.thelab.app.NextCardTest" time="2.175"/>
-  <testcase name="aWorkoutPlannedForThisDayGoesBeforeTheProgram" classname="com.thelab.app.NextCardTest" time="1.087"/>
-  <testcase name="weighingInOpensTheNumberPad" classname="com.thelab.app.NextCardTest" time="1.103"/>
+  <testcase name="aWorkoutInLineIsNotOfferedInTheMorning" classname="com.thelab.app.NextCardTest" time="0.264"/>
+  <testcase name="itCanBeTurnedOffAndFollowsHiddenTabs" classname="com.thelab.app.NextCardTest" time="0.227"/>
+  <testcase name="aWorkoutStartsWithOneTapAndGoesFirstWhileItIsGoingOn" classname="com.thelab.app.NextCardTest" time="1.766"/>
+  <testcase name="onHoldTheProgramAndHabitsAreNotBroughtUp" classname="com.thelab.app.NextCardTest" time="0.311"/>
+  <testcase name="nothingToEatIsSuggestedOnAFastOrWithoutThePlan" classname="com.thelab.app.NextCardTest" time="0.517"/>
+  <testcase name="aPlannedMealTakesThePlaceOfTheUsualOneAndIsLoggedOnce" classname="com.thelab.app.NextCardTest" time="0.348"/>
+  <testcase name="theEarliestOfTheLikelyStepsComesFirst" classname="com.thelab.app.NextCardTest" time="0.14"/>
+  <testcase name="aWorkoutPlannedForTodayIsOfferedAllDayAndOneInLineOnlyAroundItsTime" classname="com.thelab.app.NextCardTest" time="0.223"/>
+  <testcase name="itFitsTheDarkLook" classname="com.thelab.app.NextCardTest" time="0.819"/>
+  <testcase name="habitsAreCheckedOffOneByOneAndCanBeUndone" classname="com.thelab.app.NextCardTest" time="3.35"/>
+  <testcase name="inTheMorningItIsWeighingInAndThenBreakfast" classname="com.thelab.app.NextCardTest" time="2.432"/>
+  <testcase name="aWorkoutPlannedForThisDayGoesBeforeTheProgram" classname="com.thelab.app.NextCardTest" time="0.87"/>
+  <testcase name="weighingInOpensTheNumberPad" classname="com.thelab.app.NextCardTest" time="1.657"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
@@ -22,30 +22,12 @@ System.logW: A resource failed to call close.
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.setgoals.SetGoalsScreensTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:01:56.237Z" hostname="ip-10-0-142-36" time="19.711">
+<testsuite name="com.thelab.workouts.setgoals.SetGoalsScreensTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:25:58.861Z" hostname="runnervmdxvd2" time="19.724">
   <properties/>
-  <testcase name="hiddenGoalsAreGoneEverywhereButStaySaved" classname="com.thelab.workouts.setgoals.SetGoalsScreensTest" time="0.077"/>
-  <testcase name="leavingAsksFirstAndSavesNothing" classname="com.thelab.workouts.setgoals.SetGoalsScreensTest" time="1.666"/>
-  <testcase name="theFirstGoalsCanBeSetAndTakenAwayAgain" classname="com.thelab.workouts.setgoals.SetGoalsScreensTest" time="5.22"/>
-  <testcase name="askClaudeSharesTheGoalsOnThePage" classname="com.thelab.workouts.setgoals.SetGoalsScreensTest" time="0.15"/>
-  <testcase name="dark" classname="com.thelab.workouts.setgoals.SetGoalsScreensTest" time="4.094"/>
-  <testcase name="light" classname="com.thelab.workouts.setgoals.SetGoalsScreensTest" time="4.175"/>
-  <testcase name="largeText" classname="com.thelab.workouts.setgoals.SetGoalsScreensTest" time="4.327"/>
+  <testcase name="hiddenGoalsAreGoneEverywhereButStaySaved" classname="com.thelab.workouts.setgoals.SetGoalsScreensTest" time="0.091"/>
+  <testcase name="leavingAsksFirstAndSavesNothing" classname="com.thelab.workouts.setgoals.SetGoalsScreensTest" time="1.687"/>
+  <testcase name="theFirstGoalsCanBeSetAndTakenAwayAgain" classname="com.thelab.workouts.setgoals.SetGoalsScreensTest" time="5.314"/>
+  <testcase name="askClaudeSharesTheGoalsOnThePage" classname="com.thelab.workouts.setgoals.SetGoalsScreensTest" time="0.106"/>
+  <testcase name="dark" classname="com.thelab.workouts.setgoals.SetGoalsScreensTest" time="4.156"/>
+  <testcase name="light" classname="com.thelab.workouts.setgoals.SetGoalsScreensTest" time="4.01"/>
+  <testcase name="largeText" classname="com.thelab.workouts.setgoals.SetGoalsScreensTest" time="4.358"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
@@ -16,10 +16,10 @@ System.logW: A resource failed to call close.
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
@@ -37,13 +37,19 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 ]]></system-err>
 </testsuite>
