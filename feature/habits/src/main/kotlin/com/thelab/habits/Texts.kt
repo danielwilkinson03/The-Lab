@@ -1,9 +1,11 @@
 package com.thelab.habits
 
 import com.thelab.core.data.AutoTick
+import com.thelab.core.data.DayCalendar
 import com.thelab.core.data.Habit
 import com.thelab.core.data.HabitGoal
 import com.thelab.core.data.HabitNow
+import com.thelab.core.data.Streak
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -37,6 +39,17 @@ internal fun HabitNow.summary(withStrength: Boolean): String = listOfNotNull(
     if (habit.auto == null) null else "ticks itself",
     if (withStrength) "strength $strength%" else null,
 ).joinToString(" · ")
+
+internal fun days(count: Int) = if (count == 1) "1 day" else "${"%,d".format(Locale.US, count)} days"
+
+/** Such as "12 days" or "1 week". */
+internal fun Streak.text(count: Int) = if (!inWeeks) days(count) else if (count == 1) "1 week" else "$count weeks"
+
+/** Such as "18 of 26 days", or "12 days" for what doesn't belong to every day. */
+internal fun DayCalendar.countText(from: LocalDate, to: LocalDate, everyDay: Boolean): String {
+    val possible = possible(from, to)
+    return if (everyDay && possible > 0) "${done(from, to)} of ${days(possible)}" else days(done(from, to))
+}
 
 /** In place of today's list. */
 internal val List<HabitNow>.nothingToday get() = if (any { it.isOnHold }) "Your habits are on hold until you're back." else "Nothing is planned for today."

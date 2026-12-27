@@ -7,6 +7,7 @@ import androidx.navigation3.runtime.NavKey
 import com.thelab.core.AppShortcut
 import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
+import com.thelab.core.PAST_WORKOUT
 import com.thelab.core.data.EASE_BACK_IN
 import com.thelab.core.data.LIGHTER_WEEKS
 import com.thelab.core.ui.LabScreen
@@ -91,8 +92,9 @@ object WorkoutsFeature : LabFeature {
     }
 
     override fun screenAt(link: String): NavKey? = when {
-        // Looks like a workout's link too, so it comes first.
+        // These two look like the link of the workout that is going on, so they come first.
         link == START_LINK -> StartNow(opened = System.currentTimeMillis())
+        link.startsWith(PAST_WORKOUT) -> PastWorkout(link.removePrefix(PAST_WORKOUT))
         link.startsWith(WORKOUT_LINK) -> DoWorkout(link.removePrefix(WORKOUT_LINK))
         else -> null
     }

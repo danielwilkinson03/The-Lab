@@ -143,6 +143,20 @@ class LabShellTest {
     }
 
     @Test
+    fun aLinkFromAnotherFeatureOpensOnTopAndBackReturns() {
+        val visibility = FeatureVisibility()
+        showWith(visibility)
+        tapTab("Second")
+        compose.onNodeWithText("Open the first one's details").performClick()
+        compose.onNode(hasSetTextAction()).assertIsDisplayed()
+        compose.runOnIdle { SecondFeature.goBack() }
+        compose.onNodeWithText("Second home").assertIsDisplayed()
+        visibility.setShown("first", false)
+        compose.onNodeWithText("Open the first one's details").performClick()
+        compose.onNodeWithText("Second home").assertIsDisplayed()
+    }
+
+    @Test
     fun aPartOfAFeatureCanBeHidden() {
         var saved = emptySet<String>()
         showWith(FeatureVisibility { saved = it })
@@ -192,6 +206,7 @@ private object FirstFeature : LabFeature {
 }
 
 private object SecondFeature : LabFeature {
+    var goBack = {}
     private val extra = FeaturePart("second.extra", "Extras", "A made-up optional piece")
 
     override val id = "second"
@@ -201,8 +216,10 @@ private object SecondFeature : LabFeature {
     override val icon = R.drawable.ic_today
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
+        goBack = navigator::back
         entry<SecondHome> {
             LabScreen("Second") {
+                Button(onClick = { navigator.openLink("made-up:details") }) { Text("Open the first one's details") }
                 Text("Second home")
                 if (isShown(extra)) Text("Extra piece")
             }
