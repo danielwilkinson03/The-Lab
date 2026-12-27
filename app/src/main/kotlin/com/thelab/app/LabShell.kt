@@ -122,6 +122,9 @@ fun LabShell(features: List<LabFeature>, link: String? = null, onLinkOpened: () 
                 entries = if (navigator.tab == 0) entries[0] else entries[0] + entries[navigator.tab],
                 onBack = navigator::back,
                 modifier = Modifier.padding(padding).consumeWindowInsets(padding).imePadding(),
+                transitionSpec = { if (entries.isTabSwitch(initialState, targetState)) ScreenMotion.switchTab else ScreenMotion.open },
+                popTransitionSpec = { if (entries.isTabSwitch(initialState, targetState)) ScreenMotion.switchTab else ScreenMotion.close },
+                predictivePopTransitionSpec = { ScreenMotion.backGesture },
             )
         }
     }
