@@ -8,6 +8,7 @@ import androidx.navigation3.runtime.NavKey
 import com.thelab.core.AppShortcut
 import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
+import com.thelab.core.WEIGH_IN_ON
 import com.thelab.core.data.WEIGH_IN
 import com.thelab.core.data.preferences
 import com.thelab.core.data.trendNow
@@ -41,7 +42,11 @@ object WeightFeature : LabFeature {
         entry<LogWeight> { LogWeightScreen(it, onDone = navigator::back) }
     }
 
-    override fun screenAt(link: String): NavKey? = if (link == WEIGH_IN_LINK) LogWeight(LocalDate.now().toString()) else null
+    override fun screenAt(link: String): NavKey? = when {
+        link == WEIGH_IN_LINK -> LogWeight(LocalDate.now().toString())
+        link.startsWith(WEIGH_IN_ON) -> LogWeight(link.removePrefix(WEIGH_IN_ON))
+        else -> null
+    }
 
     /** Before today's weigh-in, one tap opens the number pad. After it, the card opens the trend. */
     @Composable

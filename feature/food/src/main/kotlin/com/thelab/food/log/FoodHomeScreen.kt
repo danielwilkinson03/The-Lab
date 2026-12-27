@@ -8,7 +8,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -50,7 +49,6 @@ import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberNotificationPermission
 import com.thelab.core.ui.rememberSaved
 import com.thelab.food.AddFood
-import com.thelab.food.ChangeEntry
 import com.thelab.food.FinishDay
 import com.thelab.food.R
 import com.thelab.food.plan.CopyPlanDialog
@@ -58,7 +56,6 @@ import com.thelab.food.plan.OpenText
 import com.thelab.food.plan.PLAN_PART
 import com.thelab.food.plan.PlanAheadCard
 import com.thelab.food.plan.PlannedMeal
-import com.thelab.food.plan.PlannedMealCard
 import com.thelab.food.plan.UsualMealsToPlan
 import com.thelab.food.plan.openHour
 import com.thelab.food.plan.plannedMeals
@@ -121,6 +118,8 @@ fun FoodHomeScreen(navigator: Navigator, start: LocalDate? = null, onBack: (() -
     val usual = if (isAhead) rememberUsualDay(today).value else null
     val now = LocalNow.current
 
+    val picked = rememberPickedFoods(day, shown?.entries.orEmpty())
+
     val targetsShown = isShown(TARGETS_PART)
     LabScreen(
         title = "Food",
@@ -128,7 +127,8 @@ fun FoodHomeScreen(navigator: Navigator, start: LocalDate? = null, onBack: (() -
         actions = { AskClaudeButton(shown?.let { askAbout(it, today, targetsShown) }) },
         bottom = {
             UndoLine()
-            if (isAhead) LabButton("Plan food", onClick = { navigator.open(AddFood(Slot(day, openHour(day, shown?.planned.orEmpty(), usual.orEmpty(), now()), plan = true))) })
+            if (picked.isPicking) PickedBar(picked, day, today)
+            else if (isAhead) LabButton("Plan food", onClick = { navigator.open(AddFood(Slot(day, openHour(day, shown?.planned.orEmpty(), usual.orEmpty(), now()), plan = true))) })
             else LabButton("Add food", onClick = { navigator.open(AddFood(Slot(day.takeIf { it != today }))) })
         },
     ) {
@@ -146,13 +146,14 @@ fun FoodHomeScreen(navigator: Navigator, start: LocalDate? = null, onBack: (() -
             if (isAhead && withPlan.food.status == DayStatus.MISSING) LabHint("Nothing planned yet.")
             DayTotals(if (isAhead) withPlan.food else shown.food, targets?.nutrients, sayWhyEmpty = !isAhead)
             if (isAhead && withPlan.food.entries > 0 && targets != null) OpenText(withPlan)
+            if (day <= today) DayMark(shown.food)
         }
         if (day == today && canFinish(withPlan)) LabSecondaryButton("Finish my day", { navigator.openFresh(FinishDay.now()) })
         if (day == today && shown.planned.isNotEmpty()) LabCard(title = "After the rest of your plan") { OpenText(withPlan) }
-        shown.planned.forEach { meal -> key("${meal.day} ${meal.afterMidnight} ${meal.hour}") { PlannedMealCard(meal, navigator) } }
         if (day == today) UsualMealCard(shown.entries.map { it.data }, shown.planned, today)
         if (isAhead) UsualMealsToPlan(day, shown.planned, usual.orEmpty())
-        shown.entries.hours().forEach { (hour, entries) -> HourCard(hour, entries, day, today, navigator) }
+        CopyDayBefore(shown, day, today, isAhead)
+        Timeline(shown, day, today, picked, navigator)
         DayOptions(shown, day, today, isAhead)
         if (targets != null && day > today && day <= today.plusDays(7) && isShown(BIG_DAY_PART)) {
             LabSecondaryButton(if (targets.shiftCal > 0) "Change this big day" else "Save calories for this day", { navigator.open(PlanBigDay(day.toString())) })
@@ -214,35 +215,16 @@ fun FoodLog.addNow(entries: List<FoodEntry>, time: LogTime, plan: Boolean = fals
     add(entries.map { it.copy(day = time.day, at = time.at) }, plan, then = then)
 
 /** Logs or plans copies of [entries] on another day, at the same times. */
-private fun FoodLog.copyDay(entries: List<FoodEntry>, from: LocalDate, to: LocalDate, now: ZonedDateTime, plan: Boolean = false) =
-    add(entries.map { it.copy(day = to, at = it.at.moved(from, to, now)) }, plan, "Copied ${entries.summary()} to ${to.shortName(now.toLocalDate()).inSentence()}")
+private fun FoodLog.copyDay(entries: List<FoodEntry>, from: LocalDate, to: LocalDate, now: ZonedDateTime, plan: Boolean = false, then: (List<String>) -> Unit = {}) =
+    add(entries.map { it.copy(day = to, at = it.at.moved(from, to, now)) }, plan, "Copied ${entries.summary()} to ${to.shortName(now.toLocalDate()).inSentence()}", then)
 
-/** Entries by the hour on the clock, in the order they were eaten. */
-private fun List<Record<FoodEntry>>.hours() =
-    sortedBy { it.data.at }.groupBy { it.data.at.toLocalDateTime().run { toLocalDate() to hour } }.entries.map { (key, entries) -> key.second to entries }
+/** Logs food of [day] once more: now when that is today, and otherwise today at the same times. */
+internal fun FoodLog.logAgain(entries: List<FoodEntry>, day: LocalDate, today: LocalDate, now: ZonedDateTime, then: (List<String>) -> Unit = {}) =
+    if (day == today) addNow(entries, Slot().at(now), then = then) else copyDay(entries, day, today, now, then = then)
 
+/** For a day that is still empty. */
 @Composable
-private fun HourCard(hour: Int, records: List<Record<FoodEntry>>, day: LocalDate, today: LocalDate, navigator: Navigator) {
-    val log = rememberFoodLog()
-    val now = LocalNow.current
-    val entries = records.map { it.data }
-    val afterMidnight = entries.first().at.toLocalDate() > day
-    LabCard(title = hourName(hour) + if (afterMidnight) ", after midnight" else "") {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            LabHint(entries.map { it.nutrients }.total().let { "${it.kcalText()}  ·  ${it.macroText()}" }, Modifier.weight(1f))
-            LabIconButton(R.drawable.ic_copy, if (day == today) "Log ${hourName(hour)} again now" else "Copy ${hourName(hour)} to today") {
-                if (day == today) log.addNow(entries, Slot().at(now())) else log.copyDay(entries, day, today, now())
-            }
-            if (!afterMidnight) {
-                LabIconButton(R.drawable.ic_add, "Add food at ${hourName(hour)}") { navigator.open(AddFood(Slot(day.takeIf { it != today }, hour))) }
-            }
-        }
-        records.forEach { EntryRow(it.data, onClick = { navigator.open(ChangeEntry(it.id)) }) }
-    }
-}
-
-@Composable
-private fun DayOptions(shown: DayLog, day: LocalDate, today: LocalDate, isAhead: Boolean) {
+private fun CopyDayBefore(shown: DayLog, day: LocalDate, today: LocalDate, isAhead: Boolean) {
     val log = rememberFoodLog()
     val now = LocalNow.current
     // A day ahead can also take what is only planned the day before. A day in the log takes only what was eaten.
@@ -251,6 +233,12 @@ private fun DayOptions(shown: DayLog, day: LocalDate, today: LocalDate, isAhead:
         val from = day.minusDays(1)
         LabSecondaryButton("Copy everything from ${from.shortName(today).inSentence()}", { log.copyDay(before, from, day, now(), plan = isAhead) })
     }
+}
+
+@Composable
+private fun DayOptions(shown: DayLog, day: LocalDate, today: LocalDate, isAhead: Boolean) {
+    val log = rememberFoodLog()
+    val now = LocalNow.current
     if (isAhead && shown.planned.isNotEmpty()) {
         var copying by rememberSaveable { mutableStateOf(false) }
         LabSecondaryButton("Copy this plan to other days", { copying = true })
@@ -259,20 +247,17 @@ private fun DayOptions(shown: DayLog, day: LocalDate, today: LocalDate, isAhead:
     if (shown.entries.isNotEmpty() && day != today) {
         LabSecondaryButton("Copy this day to today", { log.copyDay(shown.entries.map { it.data }, day, today, now()) })
     }
-    if (day > today) return
-    LabCard(title = "About this day") {
-        if (shown.entries.isEmpty()) {
-            LabSwitchRow(
-                "I fasted", shown.food.status == DayStatus.FASTED,
-                { log.mark(day, NutritionDay.Status.FASTED.takeIf { _ -> it }) },
-                description = "Counts as zero. Otherwise an empty day counts as not logged.",
-            )
-        } else {
-            LabSwitchRow(
-                "I didn't log everything", shown.food.status == DayStatus.PARTIAL,
-                { log.mark(day, NutritionDay.Status.PARTIAL.takeIf { _ -> it }) },
-                description = "Leaves this day out of your averages.",
-            )
-        }
+}
+
+/** Says how a day in the log counts: an empty one as fasted, one with food as partially logged. */
+@Composable
+private fun DayMark(food: FoodDay) {
+    val log = rememberFoodLog()
+    val (label, status, description) = if (food.entries == 0) {
+        Triple("I fasted", NutritionDay.Status.FASTED, "Counts as zero. Otherwise an empty day counts as not logged.")
+    } else {
+        Triple("Partially logged", NutritionDay.Status.PARTIAL, "Keeps the food, but leaves this day out of your averages and calories burned.")
     }
+    val isMarked = food.status == if (status == NutritionDay.Status.FASTED) DayStatus.FASTED else DayStatus.PARTIAL
+    LabSwitchRow(label, isMarked, { log.mark(food.day, if (it) status else null) }, description = description)
 }

@@ -1,7 +1,7 @@
 package com.thelab.food.log
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
@@ -30,8 +31,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -56,14 +59,31 @@ fun rememberFoodLog(): FoodLog {
     return remember(app) { FoodLog.of(app) }
 }
 
-/** One food: its name, how much and its numbers. Tapping it opens it, and [end] can hold a button of its own. */
+/**
+ * One food: its name, how much and its numbers. Tapping it opens it, and [end] can hold a button of its own.
+ *
+ * @param onHold picks it, on a page where several foods can be picked.
+ * @param isPicked shows a box with or without a tick. `null` while nothing is being picked.
+ */
 @Composable
-fun EntryRow(entry: FoodEntry, onClick: () -> Unit, modifier: Modifier = Modifier, end: @Composable RowScope.() -> Unit = {}) {
+fun EntryRow(
+    entry: FoodEntry,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    onHold: (() -> Unit)? = null,
+    isPicked: Boolean? = null,
+    end: @Composable RowScope.() -> Unit = {},
+) {
     Row(
-        modifier = modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 60.dp).padding(vertical = 6.dp),
+        modifier = modifier.fillMaxWidth()
+            .combinedClickable(onClick = onClick, onLongClick = onHold, onLongClickLabel = "Pick".takeIf { onHold != null })
+            .semantics { if (isPicked != null) selected = isPicked }
+            .heightIn(min = 60.dp).padding(vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        // The row itself says whether it is picked.
+        if (isPicked != null) Checkbox(checked = isPicked, onCheckedChange = null, modifier = Modifier.clearAndSetSemantics {})
         Column(modifier = Modifier.weight(1f)) {
             Text(entry.name, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
             listOfNotNull(entry.brand, entry.amountText, "Estimate".takeIf { entry.isClaudesEstimate }).joinToString(" · ").ifEmpty { null }?.let { LabHint(it) }
@@ -171,10 +191,10 @@ fun SlotPicker(slot: Slot, plans: Boolean = slot.isPlan(), isSaved: Boolean = fa
 }
 
 @Composable
-private fun Choice(label: String, chosen: String, options: List<Pair<String, () -> Unit>>) {
+internal fun Choice(label: String, chosen: String, options: List<Pair<String, () -> Unit>>) {
     var open by remember { mutableStateOf(false) }
     Box {
-        FilledTonalButton(onClick = { open = true }, modifier = Modifier.semantics { contentDescription = "$label: $chosen" }, shape = MaterialTheme.shapes.small) { Text(chosen) }
+        FilledTonalButton(onClick = { open = true }, modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = "$label: $chosen" }, shape = MaterialTheme.shapes.small) { Text(chosen) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             options.forEach { (name, choose) ->
                 DropdownMenuItem(

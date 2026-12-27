@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.thelab.core.AppShortcut
+import com.thelab.core.FOOD_ON
 import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
 import com.thelab.core.data.WEEKLY_TARGETS
@@ -11,6 +12,7 @@ import com.thelab.food.custom.RECIPE_ONCE_PART
 import com.thelab.food.label.LabelReading
 import com.thelab.food.log.AddFoodScreen
 import com.thelab.food.log.ChangeEntryScreen
+import com.thelab.food.log.EMPTY_HOURS_PART
 import com.thelab.food.log.FoodHomeScreen
 import com.thelab.food.log.LogFoodScreen
 import com.thelab.food.log.NumbersScreen
@@ -34,6 +36,7 @@ import com.thelab.food.today.FinishDayScreen
 import com.thelab.food.today.FoodTodayCards
 import com.thelab.food.today.foodNextSteps
 import com.thelab.food.usual.USUAL_MEALS
+import java.time.LocalDate
 import java.time.ZonedDateTime
 
 object FoodFeature : LabFeature {
@@ -41,7 +44,7 @@ object FoodFeature : LabFeature {
     override val home = FoodHome
     override val label = "Food"
     override val icon = R.drawable.ic_food
-    override val parts = listOf(BarcodeScan, PHOTO_PART, LabelReading, Restaurants, RECIPE_ONCE_PART, TARGETS_PART, DAY_TARGETS_PART, BIG_DAY_PART, SEASON_PART, FILL_PART, FINISH_PART, PLAN_PART)
+    override val parts = listOf(BarcodeScan, PHOTO_PART, LabelReading, Restaurants, RECIPE_ONCE_PART, TARGETS_PART, DAY_TARGETS_PART, BIG_DAY_PART, SEASON_PART, FILL_PART, FINISH_PART, PLAN_PART, EMPTY_HOURS_PART)
     override val automations = listOf(WEEKLY_TARGETS, USUAL_MEALS)
     override val shortcuts = listOf(AppShortcut("food.scan", "Scan food", R.drawable.ic_scan, SCAN_LINK, BarcodeScan))
 
@@ -61,10 +64,11 @@ object FoodFeature : LabFeature {
         targetScreens(navigator)
     }
 
-    override fun screenAt(link: String): NavKey? = when (link) {
-        FOOD_LINK -> FoodHome
-        ADD_FOOD_LINK -> AddFood.now()
-        SCAN_LINK -> ScanBarcode.now()
+    override fun screenAt(link: String): NavKey? = when {
+        link == FOOD_LINK -> FoodHome
+        link == ADD_FOOD_LINK -> AddFood.now()
+        link == SCAN_LINK -> ScanBarcode.now()
+        link.startsWith(FOOD_ON) -> FoodOn(LocalDate.parse(link.removePrefix(FOOD_ON)))
         else -> null
     }
 

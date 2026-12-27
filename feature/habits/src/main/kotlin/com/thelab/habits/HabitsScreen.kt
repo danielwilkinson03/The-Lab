@@ -53,6 +53,7 @@ internal fun HabitsScreen(navigator: Navigator) {
             LabCard(title = "No habits yet") {
                 LabHint("A habit can be for every day, certain days or a number of times a week. Some tick themselves, such as hitting your protein target.")
             }
+            if (isShown(HabitsFeature.CALENDARS)) CalendarsCard(navigator)
             return@LabScreen
         }
         SaveFailed(saver)
@@ -67,6 +68,7 @@ internal fun HabitsScreen(navigator: Navigator) {
         if (others.isNotEmpty()) {
             LabCard(title = "Not needed today") { Rows(others, saver, navigator) }
         }
+        if (isShown(HabitsFeature.CALENDARS)) CalendarsCard(navigator)
         if (paused.isNotEmpty()) {
             var open by rememberSaveable { mutableStateOf(false) }
             TextButton(onClick = { open = !open }) { Text(if (open) "Hide paused habits" else "Show paused habits (${paused.size})") }

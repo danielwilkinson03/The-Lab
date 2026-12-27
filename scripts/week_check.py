@@ -18,7 +18,7 @@ import sys
 import tempfile
 import time
 
-from phone_check import (PACKAGE, ScreenReader, adb, highest, highest_is, lowest, save_picture, screen, scroll_down_to, scroll_to,
+from phone_check import (PACKAGE, ScreenReader, adb, become_root, highest, highest_is, lowest, save_picture, screen, scroll_down_to, scroll_to,
                          tap, wait_for)
 from update_check import DATA, ESTIMATES, compare, saved_on_phone
 
@@ -327,8 +327,7 @@ def main(apk, folder):
     def picture(name):
         save_picture(pictures / f"days-{name}.png")
 
-    adb("root")
-    adb("wait-for-device")
+    become_root()
     adb("shell", "settings", "put", "global", "auto_time", "0")
     adb("shell", "settings", "put", "global", "auto_time_zone", "0")
     adb("shell", "cmd", "alarm", "set-timezone", "UTC")
@@ -372,11 +371,23 @@ def main(apk, folder):
     print("OK: weekly sets adjust from past workouts, and that can be undone")
     open_tab("Habits", has("strength"))
     picture("habits")
+    tap(scroll_down_to("the food calendar is on the Habits tab", has("Weigh-ins")))
+    wait_for("over a year of weigh-ins has a calendar", has("Tap a day to add or correct its weigh-in."))
+    picture("calendar-month")
+    tap(wait_for("the calendar can show a year", lowest("Year")))
+    picture("calendar-year")
+    scroll_down_to("a month of the year can be opened", has("Tap a month to open it."))
+    scroll_to("top")
+    tap(wait_for("the page can be left", described("Back")))
+    wait_for("the Habits tab is back", has("Weigh-ins"))
+    scroll_to("top")
+    print("OK: over a year of history shows in the calendars")
     tap(scroll_down_to("a better time for the reminder is offered", lowest("Change to 7:10 AM")))
     wait_for("the offer is gone", lambda found: not has("instead of 9:00 PM")(found))
     scroll_to("top")
-    # The usual breakfast is offered above it, so the rest of the day's options are further down.
-    open_tab("Food", lowest("Copy everything from yesterday"))
+    open_tab("Food", lowest("Log this meal"))
+    # The usual breakfast is offered above it.
+    scroll_down_to("yesterday can be copied", lowest("Copy everything from yesterday"))
 
     # The history is enough to know the calories burned, so choosing a phase takes no typing.
     tap(scroll_down_to("the targets card is visible", lowest("Targets")))
@@ -448,7 +459,9 @@ def main(apk, folder):
     wait_for("breakfast is logged from the notification", has("Logged Overnight oats"))
     picture("usual-meal-logged")
     adb("shell", "cmd", "statusbar", "collapse")
-    wait_for("the food log has it", has("Overnight oats"))
+    scroll_down_to("the timeline has it", lambda found: has("Overnight oats")(found) and lowest("8:45")(found))
+    picture("timeline")
+    scroll_to("top")
     adb("shell", "cmd", "statusbar", "expand-notifications")
     tap_in_notification("it can be undone", "Logged Overnight oats", "Undo")
     wait_for("the notification leaves", lambda found: not has("Logged Overnight oats")(found))

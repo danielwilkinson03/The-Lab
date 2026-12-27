@@ -13,7 +13,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from phone_check import PACKAGE, adb, highest_is, lowest, scroll_down_to, tap, wait_for
+from phone_check import PACKAGE, adb, become_root, highest_is, lowest, scroll_down_to, tap, wait_for
 
 DATA = f"/data/data/{PACKAGE}"
 # The app works these out again after every save, so a better sum may change them. The owner never logged them.
@@ -131,8 +131,7 @@ def main(old_apk, old_check, new_apk):
                 raise SystemExit("FAILED: the last published version couldn't be filled with made-up data")
             print("The last published version didn't get through its own script. Trying again.", flush=True)
             start_over()
-    adb("root")
-    adb("wait-for-device")
+    become_root()
     old_version = version()
     old_records, old_hidden = saved_on_phone()
     kinds = {kind for kind, _ in old_records}

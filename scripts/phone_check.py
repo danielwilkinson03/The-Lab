@@ -25,6 +25,20 @@ def adb(*args, check=True, text=True):
     return subprocess.run(["adb", *args], check=check, capture_output=True, text=text, timeout=120).stdout
 
 
+def become_root():
+    """The connection can drop at the very moment this asks, so it asks again."""
+    for attempt in range(15):
+        try:
+            adb("root")
+            break
+        except subprocess.CalledProcessError as error:
+            if attempt == 14:
+                raise
+            print(f"Asking again to be the phone's administrator: {error.stderr.strip()}", flush=True)
+            time.sleep(2)
+    adb("wait-for-device")
+
+
 class ScreenReader:
     """Keeps phone/ScreenReader.java running on the phone. Starting Android's own reader for every look takes seconds."""
     running = None
@@ -266,8 +280,12 @@ def main(apk, folder):
         save_picture(pictures / "phone-food-amount.png")
         type_and_log("2")
         tap(wait_for("the food is logged", lowest("Done")))
-        wait_for("the log shows both", lambda found: has("540 kcal")(found) and has("Chicken breast")(found))
+        wait_for("the log is back", has("Timeline"))
+        # Both are at the same hour of the timeline, below the empty hours before it.
+        scroll_down_to("the log shows both", lambda found: has("540 kcal")(found) and has("Chicken breast")(found))
         save_picture(pictures / "phone-food-logged.png")
+        scroll_to("top")
+        eaten = wait_for("the day's total is at the top", has(" kcal"))[0]
         print("OK: a food can be searched for and logged")
 
         tap(wait_for("the next day can be opened", button_named("Day after")))
@@ -279,7 +297,7 @@ def main(apk, folder):
         wait_for("the plan shows it", lambda found: has(", planned")(found) and has("321 kcal")(found))
         save_picture(pictures / "phone-food-planned.png")
         tap(wait_for("today can be opened again", button_named("Day before")))
-        wait_for("today's log is unchanged", lambda found: has("540 kcal")(found) and not has("321 kcal")(found))
+        wait_for("today's log is unchanged", lambda found: lowest("Today")(found) and has(" kcal")(found) and has(" kcal")(found)[0] == eaten)
         print("OK: food can be planned for tomorrow without counting as eaten")
 
         tap(wait_for("Claude can be asked", button_named("Ask Claude")))
@@ -891,8 +909,7 @@ def main(apk, folder):
 
         # The reminder is at 8 PM, so it is made almost 8 PM. The app gets the news, is closed again, and the phone falls asleep.
         ScreenReader.running = None  # Becoming the phone's administrator ends it.
-        adb("root")
-        adb("wait-for-device")
+        become_root()
         adb("shell", "settings", "put", "global", "auto_time", "0")
         day = adb("shell", "date", "+%m%d").strip()
         year = adb("shell", "date", "+%Y").strip()

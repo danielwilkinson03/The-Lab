@@ -69,6 +69,12 @@ interface Navigator {
     /** Like [open], but takes the place of a screen of the same kind that was left open on top. */
     fun openFresh(screen: NavKey) = open(screen)
 
+    /**
+     * Opens another feature's screen by its link, such as one from [foodOn], on top of the current one. Back returns
+     * here. Does nothing when that feature is hidden.
+     */
+    fun openLink(link: String) = Unit
+
     fun back()
 
     /**

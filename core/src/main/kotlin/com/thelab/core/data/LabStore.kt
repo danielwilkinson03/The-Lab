@@ -109,6 +109,16 @@ open class Reader internal constructor(internal val db: SQLiteDatabase) {
     internal fun <T : Any> newestWith(kind: Kind<T>, text: String, limit: Int, without: String? = null): List<Record<T>> =
         select(kind, "instr(json, ?) > 0 AND (? = '' OR instr(json, ?) = 0)", arrayOf(text, without.orEmpty(), without.orEmpty()), "day DESC, time DESC, rev DESC, id DESC LIMIT $limit")
 
+    /**
+     * The days with a record, up to [upTo], and the id of the latest one on each. [with] and [without] go by the saved
+     * text. Nothing gets decoded, so this stays quick over years of records.
+     */
+    internal fun daysWith(kind: Kind<*>, upTo: LocalDate, with: String = "", without: String? = null): Map<LocalDate, String> =
+        db.rawQuery(
+            "SELECT day, id FROM records WHERE kind = ? AND json IS NOT NULL AND day <= ? AND (? = '' OR instr(json, ?) > 0) AND (? = '' OR instr(json, ?) = 0) ORDER BY day, time, rev, id",
+            arrayOf(kind.name, upTo.toString(), with, with, without.orEmpty(), without.orEmpty()),
+        ).use { rows -> buildMap { while (rows.moveToNext()) put(LocalDate.parse(rows.getString(0)), rows.getString(1)) } }
+
     /** For sync: what changed after [afterRev], deleted markers included, in the order the relay wants. */
     fun changes(afterRev: Long, throughRev: Long): List<RawRecord> =
         raw("rev > ? AND rev <= ?", arrayOf(afterRev.toString(), throughRev.toString()), "rev, kind, id")

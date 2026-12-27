@@ -21,6 +21,10 @@ data class HabitInfo(val habitId: String) : NavKey
 @Serializable
 data class EditHabit(val habitId: String? = null) : NavKey
 
+/** Calendars of what was done. [of] is the name of a [LogCalendar] or the id of a habit, and `null` starts with the first. */
+@Serializable
+data class Calendars(val of: String? = null) : NavKey
+
 object HabitsFeature : LabFeature {
     override val id = "habits"
     override val home = HabitsHome
@@ -30,12 +34,14 @@ object HabitsFeature : LabFeature {
     val STRENGTH = FeaturePart("habits.strength", "Strength score", "How steady each habit is, from 0 to 100%.")
     internal val AMOUNTS = FeaturePart("habits.amounts", "Amounts", "Lets a new habit count toward an amount, such as 8 glasses. Habits that already do keep counting.")
     internal val REMINDERS = FeaturePart("habits.reminders", "Reminders", "A notification at a time you set, if a habit isn't done by then.")
-    override val parts = listOf(STRENGTH, AMOUNTS, REMINDERS)
+    internal val CALENDARS = FeaturePart("habits.calendars", "Calendars", "The days you logged food, weighed in and worked out, with streaks. Each habit keeps its own calendar.")
+    override val parts = listOf(STRENGTH, AMOUNTS, REMINDERS, CALENDARS)
     override val automations = listOf(REMINDER_TIMES)
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
         entry<HabitsHome> { HabitsScreen(navigator) }
         entry<HabitInfo> { HabitInfoScreen(it, navigator) }
+        entry<Calendars> { CalendarsScreen(it, navigator) }
         entry<EditHabit> { EditHabitScreen(it, navigator) }
     }
 
