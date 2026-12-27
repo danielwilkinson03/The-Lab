@@ -1,5 +1,6 @@
 package com.thelab.app
 
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
@@ -83,7 +84,12 @@ class PatternsScreenTest {
 
     private fun pictures(name: String) {
         fill()
-        waitFor("of carbs the day before: better than usual in")
+        try {
+            waitFor("of carbs the day before: better than usual in")
+        } catch (e: ComposeTimeoutException) {
+            // Seen once on GitHub and never again in hundreds of tries, so this says what the card showed instead.
+            throw AssertionError("The card shows " + app.onNode(card).fetchSemanticsNode().config, e)
+        }
         app.onNode(card).performScrollTo()
         app.onNode(isRoot()).saveScreenshot("today-patterns-$name")
         app.onNode(card).performClick()
