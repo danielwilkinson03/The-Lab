@@ -285,6 +285,7 @@ def main(apk, folder):
         scroll_down_to("the log shows both", lambda found: has("540 kcal")(found) and has("Chicken breast")(found))
         save_picture(pictures / "phone-food-logged.png")
         scroll_to("top")
+        eaten = wait_for("the day's total is at the top", has(" kcal"))[0]
         print("OK: a food can be searched for and logged")
 
         tap(wait_for("the next day can be opened", button_named("Day after")))
@@ -296,7 +297,7 @@ def main(apk, folder):
         wait_for("the plan shows it", lambda found: has(", planned")(found) and has("321 kcal")(found))
         save_picture(pictures / "phone-food-planned.png")
         tap(wait_for("today can be opened again", button_named("Day before")))
-        wait_for("today's log is unchanged", lambda found: has("540 kcal")(found) and not has("321 kcal")(found))
+        wait_for("today's log is unchanged", lambda found: lowest("Today")(found) and has(" kcal")(found) and has(" kcal")(found)[0] == eaten)
         print("OK: food can be planned for tomorrow without counting as eaten")
 
         tap(wait_for("Claude can be asked", button_named("Ask Claude")))
