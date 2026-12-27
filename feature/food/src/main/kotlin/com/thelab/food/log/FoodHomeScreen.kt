@@ -146,6 +146,7 @@ fun FoodHomeScreen(navigator: Navigator, start: LocalDate? = null, onBack: (() -
             if (isAhead && withPlan.food.status == DayStatus.MISSING) LabHint("Nothing planned yet.")
             DayTotals(if (isAhead) withPlan.food else shown.food, targets?.nutrients, sayWhyEmpty = !isAhead)
             if (isAhead && withPlan.food.entries > 0 && targets != null) OpenText(withPlan)
+            if (day <= today) DayMark(shown.food)
         }
         if (day == today && canFinish(withPlan)) LabSecondaryButton("Finish my day", { navigator.openFresh(FinishDay.now()) })
         if (day == today && shown.planned.isNotEmpty()) LabCard(title = "After the rest of your plan") { OpenText(withPlan) }
@@ -246,20 +247,17 @@ private fun DayOptions(shown: DayLog, day: LocalDate, today: LocalDate, isAhead:
     if (shown.entries.isNotEmpty() && day != today) {
         LabSecondaryButton("Copy this day to today", { log.copyDay(shown.entries.map { it.data }, day, today, now()) })
     }
-    if (day > today) return
-    LabCard(title = "About this day") {
-        if (shown.entries.isEmpty()) {
-            LabSwitchRow(
-                "I fasted", shown.food.status == DayStatus.FASTED,
-                { log.mark(day, NutritionDay.Status.FASTED.takeIf { _ -> it }) },
-                description = "Counts as zero. Otherwise an empty day counts as not logged.",
-            )
-        } else {
-            LabSwitchRow(
-                "I didn't log everything", shown.food.status == DayStatus.PARTIAL,
-                { log.mark(day, NutritionDay.Status.PARTIAL.takeIf { _ -> it }) },
-                description = "Leaves this day out of your averages.",
-            )
-        }
+}
+
+/** Says how a day in the log counts: an empty one as fasted, one with food as partially logged. */
+@Composable
+private fun DayMark(food: FoodDay) {
+    val log = rememberFoodLog()
+    val (label, status, description) = if (food.entries == 0) {
+        Triple("I fasted", NutritionDay.Status.FASTED, "Counts as zero. Otherwise an empty day counts as not logged.")
+    } else {
+        Triple("Partially logged", NutritionDay.Status.PARTIAL, "Keeps the food, but leaves this day out of your averages and calories burned.")
     }
+    val isMarked = food.status == if (status == NutritionDay.Status.FASTED) DayStatus.FASTED else DayStatus.PARTIAL
+    LabSwitchRow(label, isMarked, { log.mark(food.day, if (it) status else null) }, description = description)
 }

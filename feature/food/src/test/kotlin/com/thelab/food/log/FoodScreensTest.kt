@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -752,10 +753,17 @@ class FoodScreensTest {
         compose.onNodeWithContentDescription("Copy 12 PM to today").performScrollTo().performClick()
         waitForEntries(2)
         assertEquals(listOf("12:30", "12:31"), entries().map { it.at.toLocalTime().toString() })
-        compose.onNode(hasText("I didn't log everything", substring = true)).performScrollTo().performClick()
-        waitFor("Not everything was logged this day.")
         val yesterday = TODAY.minusDays(1)
-        assertEquals(DayStatus.PARTIAL, runBlocking { store.read { foodDays(yesterday, yesterday) } }.single().status)
+        fun status() = runBlocking { store.read { foodDays(yesterday, yesterday) } }.single().status
+        val before = entries(yesterday)
+        // Near the top, so that it is found without scrolling.
+        compose.onNode(hasText("Partially logged", substring = true)).assertIsDisplayed().performClick()
+        waitFor("Not everything was logged this day.")
+        assertEquals(DayStatus.PARTIAL, status())
+        assertEquals(before, entries(yesterday))
+        picture("food-partially-logged")
+        compose.onNode(hasText("Partially logged", substring = true)).performClick()
+        compose.waitUntil(10_000) { status() == DayStatus.LOGGED }
     }
 
     @Test
