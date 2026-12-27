@@ -19,6 +19,9 @@ data class WeekReview(
     /** Only habits that had something planned or done. */
     val habits: List<HabitWeek>,
 ) {
+    /** False while days of it are still to come. */
+    fun isOver(today: LocalDate): Boolean = from.plusDays(6) < today
+
     val isEmpty: Boolean get() = food.isEmpty && weight.weighInDays == 0 && lifting.workouts == 0 && habits.none { it.done + it.extra > 0 || (it.counted ?: 0) > 0 }
 }
 

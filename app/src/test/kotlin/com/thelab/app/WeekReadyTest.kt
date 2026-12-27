@@ -7,7 +7,10 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.content.Intent
 import com.thelab.core.FeatureVisibility
+import com.thelab.core.data.FOOD_ENTRY
+import com.thelab.core.data.FoodEntry
 import com.thelab.core.data.LabStore
+import com.thelab.core.data.Nutrients
 import com.thelab.core.data.PREFERENCES
 import com.thelab.core.data.Preferences
 import com.thelab.core.data.WEIGH_IN
@@ -93,6 +96,19 @@ class WeekReadyTest {
         runBlocking { store.edit { add(WEIGH_IN, WeighIn(monday.plusWeeks(1), at(monday.plusWeeks(1), "07:00").toOffsetDateTime(), 82_000)) } }
         update(monday.plusWeeks(2), "09:00")
         assertEquals("1 weigh-in", news()!!.text(Notification.EXTRA_TEXT))
+    }
+
+    @Test
+    fun saysWhenSomethingWaitsForAnAnswer() {
+        runBlocking {
+            store.edit {
+                for (n in 1L..14L) add(FOOD_ENTRY, FoodEntry(monday.minusDays(n), at(monday.minusDays(n), "12:00").toOffsetDateTime(), "Made-up day", null, "made_up", null, null, null, Nutrients.UNKNOWN.copy(energyCal = if (n == 3L) 500_000 else 2_500_000)))
+            }
+        }
+        update(monday, "09:00")
+        assertEquals("1 day looks low", news()!!.text(Notification.EXTRA_TEXT))
+        assertEquals("1 day looks low\nFood on 7 days · 7 weigh-ins\nWeight trend: +0.4 lb over 7 days", news()!!.text(Notification.EXTRA_BIG_TEXT))
+        assertNull("a locked screen says nothing about it", news()!!.publicVersion.extras.getCharSequence(Notification.EXTRA_TEXT))
     }
 
     @Test

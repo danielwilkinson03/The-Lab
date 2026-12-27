@@ -73,7 +73,7 @@ private fun ChangedCard(change: PastChange, saver: Saver) = LabCard(title = "You
     LabSecondaryButton("Undo", onClick = { saver.save { undoAutomatic(change.id, now()) } })
 }
 
-private fun notNow(context: Context, news: StuckNews) = NotNow(context, "stuck_lifts", news.lift.exerciseId)
+internal fun notNow(context: Context, news: StuckNews) = NotNow(context, "stuck_lifts", news.lift.exerciseId)
 
 @Composable
 private fun StuckScreen(navigator: Navigator) {

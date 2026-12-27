@@ -21,6 +21,9 @@ private const val WORTH_CHANGING_CAL = 50_000L
  */
 private const val MOST_BY_ITSELF_CAL = 500_000L
 
+/** How far into the week an update waits to hear about [lowDays], so that one forgotten question can't stop the updates. */
+private const val DAYS_TO_ANSWER = 3L
+
 private const val PROTEIN_CAL_PER_G = 4_000L
 private const val CARBS_CAL_PER_G = 4_000L
 private const val FAT_CAL_PER_G = 9_000L
@@ -194,6 +197,9 @@ sealed interface TargetCheck {
         /** Large enough to be a gap in the food log. */
         BIG,
 
+        /** Last week has days that look low, and the owner hasn't said yet whether everything was logged. */
+        LOW_DAYS,
+
         /** The owner undid the last update, and still has the targets from before it. */
         UNDONE,
     }
@@ -224,6 +230,7 @@ fun Reader.checkTargets(today: LocalDate, weekStartsOn: WeekStart): TargetCheck 
     val waits = when {
         mode != AutoMode.DO_IT -> TargetCheck.Waits.CHOSEN
         wentBackTo(old, today) -> TargetCheck.Waits.UNDONE
+        today < week.plusDays(DAYS_TO_ANSWER) && lowDays(week.minusDays(7), week.minusDays(1), today).isNotEmpty() -> TargetCheck.Waits.LOW_DAYS
         abs(energy - oldEnergy) > MOST_BY_ITSELF_CAL -> TargetCheck.Waits.BIG
         else -> null
     }
