@@ -26,11 +26,20 @@ timeout 300 adb wait-for-device shell 'until [ "$(getprop sys.boot_completed)" =
 wait_until_steady() {
   timeout 120 bash -c 'steady=0; until [ "$steady" = 10 ]; do if adb shell true; then steady=$((steady + 1)); else steady=0; fi; sleep 1; done'
 }
+# Even then, a single command can hit a dropped connection ("unable to connect for root: closed").
+retry() {
+  for _ in 1 2 3 4 5; do
+    if "$@"; then return; fi
+    sleep 3
+    wait_until_steady
+  done
+  return 1
+}
 wait_until_steady
 # Always start at noon. A check that runs past midnight fails, because the new day has nothing logged yet.
-adb root
+retry adb root
 wait_until_steady
 adb shell settings put global auto_time 0
 adb shell date "$(adb shell date +%m%d)1200$(adb shell date +%Y).00"
-adb unroot
+retry adb unroot
 wait_until_steady
