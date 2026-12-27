@@ -580,8 +580,9 @@ def main(apk, folder):
         raise SystemExit("FAILED: the news stays after the review was opened:\n" + "\n".join(left))
     print("OK: with the app closed, the news that the week is ready came and led to the review")
     wait_for("it shows last week", has("Last week"))
-    wait_for("it has last week's numbers", has("Calories"))
     picture("review")
+    # What to change for the week ahead comes first.
+    scroll_down_to("it has last week's numbers", has("Calories"))
     scroll_to("bottom")
     picture("review-bottom")
     tap(wait_for("the Today tab is visible", lowest("Today")))
