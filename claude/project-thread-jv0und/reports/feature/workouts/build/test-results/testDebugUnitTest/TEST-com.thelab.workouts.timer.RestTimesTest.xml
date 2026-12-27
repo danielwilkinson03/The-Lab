@@ -1,58 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.timer.RestTimesTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-27T17:09:43.122Z" hostname="runnervmdxvd2" time="14.851">
+<testsuite name="com.thelab.workouts.timer.RestTimesTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-27T17:41:33.250Z" hostname="runnervmdxvd2" time="13.003">
   <properties/>
-  <testcase name="askingFirstChangesNothingUntilASwitchIsOn" classname="com.thelab.workouts.timer.RestTimesTest" time="1.381"/>
-  <testcase name="itDoesNotGoUpAndDown" classname="com.thelab.workouts.timer.RestTimesTest" time="0.11"/>
-  <testcase name="theExercisePageSaysWhatChangedAndCanUndoIt" classname="com.thelab.workouts.timer.RestTimesTest" time="0.561"/>
-  <testcase name="aYesChangesItAndUndoBringsItBack" classname="com.thelab.workouts.timer.RestTimesTest" time="2.825"/>
-  <testcase name="aDropThatHasAnotherReasonChangesNothing" classname="com.thelab.workouts.timer.RestTimesTest" time="0.269"/>
-  <testcase name="easierDaysAndLighterWeeksSayNothing" classname="com.thelab.workouts.timer.RestTimesTest" time="0.111"/>
-  <testcase name="doItChangesItWithoutATap" classname="com.thelab.workouts.timer.RestTimesTest" time="1.634"/>
-  <testcase name="clearlyReadyThreeTimesMakesItShorter" classname="com.thelab.workouts.timer.RestTimesTest" time="0.187"/>
-  <testcase name="theProgramsOwnRestOnlyChangesAfterAYes" classname="com.thelab.workouts.timer.RestTimesTest" time="3.538"/>
-  <testcase name="repsThatDropOffTwiceMakeItLonger" classname="com.thelab.workouts.timer.RestTimesTest" time="0.087"/>
-  <testcase name="whatTheOwnerSetStaysUntilThereIsSomethingNew" classname="com.thelab.workouts.timer.RestTimesTest" time="0.095"/>
-  <testcase name="doItCanStillBeTurnedOffOnce" classname="com.thelab.workouts.timer.RestTimesTest" time="2.655"/>
-  <testcase name="theProgramsOwnRestStaysWithoutAYes" classname="com.thelab.workouts.timer.RestTimesTest" time="1.207"/>
-  <testcase name="offSaysNothing" classname="com.thelab.workouts.timer.RestTimesTest" time="0.157"/>
+  <testcase name="askingFirstChangesNothingUntilASwitchIsOn" classname="com.thelab.workouts.timer.RestTimesTest" time="1.559"/>
+  <testcase name="itDoesNotGoUpAndDown" classname="com.thelab.workouts.timer.RestTimesTest" time="0.082"/>
+  <testcase name="theExercisePageSaysWhatChangedAndCanUndoIt" classname="com.thelab.workouts.timer.RestTimesTest" time="0.418"/>
+  <testcase name="aYesChangesItAndUndoBringsItBack" classname="com.thelab.workouts.timer.RestTimesTest" time="2.065"/>
+  <testcase name="aDropThatHasAnotherReasonChangesNothing" classname="com.thelab.workouts.timer.RestTimesTest" time="0.33"/>
+  <testcase name="easierDaysAndLighterWeeksSayNothing" classname="com.thelab.workouts.timer.RestTimesTest" time="0.131"/>
+  <testcase name="doItChangesItWithoutATap" classname="com.thelab.workouts.timer.RestTimesTest" time="1.135"/>
+  <testcase name="clearlyReadyThreeTimesMakesItShorter" classname="com.thelab.workouts.timer.RestTimesTest" time="0.202"/>
+  <testcase name="theProgramsOwnRestOnlyChangesAfterAYes" classname="com.thelab.workouts.timer.RestTimesTest" time="2.673"/>
+  <testcase name="repsThatDropOffTwiceMakeItLonger" classname="com.thelab.workouts.timer.RestTimesTest" time="0.069"/>
+  <testcase name="whatTheOwnerSetStaysUntilThereIsSomethingNew" classname="com.thelab.workouts.timer.RestTimesTest" time="0.092"/>
+  <testcase name="doItCanStillBeTurnedOffOnce" classname="com.thelab.workouts.timer.RestTimesTest" time="2.755"/>
+  <testcase name="theProgramsOwnRestStaysWithoutAYes" classname="com.thelab.workouts.timer.RestTimesTest" time="1.274"/>
+  <testcase name="offSaysNothing" classname="com.thelab.workouts.timer.RestTimesTest" time="0.198"/>
   <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-]]></system-err>
+  <system-err><![CDATA[]]></system-err>
 </testsuite>

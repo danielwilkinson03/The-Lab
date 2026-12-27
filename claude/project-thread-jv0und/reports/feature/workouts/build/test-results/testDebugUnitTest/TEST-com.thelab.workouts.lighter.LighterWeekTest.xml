@@ -1,27 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.lighter.LighterWeekTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-27T17:08:43.106Z" hostname="runnervmdxvd2" time="35.5">
+<testsuite name="com.thelab.workouts.lighter.LighterWeekTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-27T17:40:36.320Z" hostname="runnervmdxvd2" time="25.334">
   <properties/>
-  <testcase name="aWorkoutInALighterWeekIsLighterAndTheNextOneGoesOnFromBefore" classname="com.thelab.workouts.lighter.LighterWeekTest" time="0.208"/>
-  <testcase name="turnedOffItSuggestsNothing" classname="com.thelab.workouts.lighter.LighterWeekTest" time="0.19"/>
-  <testcase name="dark" classname="com.thelab.workouts.lighter.LighterWeekTest" time="7.1"/>
-  <testcase name="light" classname="com.thelab.workouts.lighter.LighterWeekTest" time="6.522"/>
-  <testcase name="oneTapOnTheCardPlansIt" classname="com.thelab.workouts.lighter.LighterWeekTest" time="1.519"/>
-  <testcase name="withoutAReasonItCanStillBeTaken" classname="com.thelab.workouts.lighter.LighterWeekTest" time="4.182"/>
-  <testcase name="aYesIsListedAndCanBeUndoneUntilItIsUsed" classname="com.thelab.workouts.lighter.LighterWeekTest" time="1.616"/>
-  <testcase name="halfTheSetsKeepsWarmUpsAndTheFirstSets" classname="com.thelab.workouts.lighter.LighterWeekTest" time="0.163"/>
-  <testcase name="aWeekStartedTodayShowsAndCanBeEnded" classname="com.thelab.workouts.lighter.LighterWeekTest" time="9.516"/>
-  <testcase name="aWorkoutPlannedForOneDayKeepsItsSets" classname="com.thelab.workouts.lighter.LighterWeekTest" time="0.172"/>
-  <testcase name="notNowKeepsQuiet" classname="com.thelab.workouts.lighter.LighterWeekTest" time="4.289"/>
+  <testcase name="aWorkoutInALighterWeekIsLighterAndTheNextOneGoesOnFromBefore" classname="com.thelab.workouts.lighter.LighterWeekTest" time="0.179"/>
+  <testcase name="turnedOffItSuggestsNothing" classname="com.thelab.workouts.lighter.LighterWeekTest" time="0.277"/>
+  <testcase name="dark" classname="com.thelab.workouts.lighter.LighterWeekTest" time="5.213"/>
+  <testcase name="light" classname="com.thelab.workouts.lighter.LighterWeekTest" time="4.516"/>
+  <testcase name="oneTapOnTheCardPlansIt" classname="com.thelab.workouts.lighter.LighterWeekTest" time="1.073"/>
+  <testcase name="withoutAReasonItCanStillBeTaken" classname="com.thelab.workouts.lighter.LighterWeekTest" time="2.483"/>
+  <testcase name="aYesIsListedAndCanBeUndoneUntilItIsUsed" classname="com.thelab.workouts.lighter.LighterWeekTest" time="0.829"/>
+  <testcase name="halfTheSetsKeepsWarmUpsAndTheFirstSets" classname="com.thelab.workouts.lighter.LighterWeekTest" time="0.077"/>
+  <testcase name="aWeekStartedTodayShowsAndCanBeEnded" classname="com.thelab.workouts.lighter.LighterWeekTest" time="7.265"/>
+  <testcase name="aWorkoutPlannedForOneDayKeepsItsSets" classname="com.thelab.workouts.lighter.LighterWeekTest" time="0.136"/>
+  <testcase name="notNowKeepsQuiet" classname="com.thelab.workouts.lighter.LighterWeekTest" time="3.27"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
@@ -32,8 +28,6 @@ System.logW: A resource failed to call SQLiteConnectionPool.close.
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
@@ -41,6 +35,7 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
