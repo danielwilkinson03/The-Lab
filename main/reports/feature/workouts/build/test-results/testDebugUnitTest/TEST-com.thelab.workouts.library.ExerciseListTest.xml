@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.library.ExerciseListTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:21:25.579Z" hostname="runnervmdxvd2" time="0.731">
+<testsuite name="com.thelab.workouts.library.ExerciseListTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-27T06:59:27.767Z" hostname="runnervmdxvd2" time="1.989">
   <properties/>
-  <testcase name="theOwnersVersionReplacesTheAppsUntilItIsRemoved" classname="com.thelab.workouts.library.ExerciseListTest" time="0.077"/>
-  <testcase name="everyExerciseIsCompleteAndCanBeSaved" classname="com.thelab.workouts.library.ExerciseListTest" time="0.082"/>
-  <testcase name="filtersNarrowTheList" classname="com.thelab.workouts.library.ExerciseListTest" time="0.058"/>
-  <testcase name="oneWordTooManyGivesTheClosest" classname="com.thelab.workouts.library.ExerciseListTest" time="0.097"/>
-  <testcase name="whatTheOwnerDoesComesFirst" classname="com.thelab.workouts.library.ExerciseListTest" time="0.056"/>
-  <testcase name="whatPeopleTypeFindsTheUsualExerciseFirst" classname="com.thelab.workouts.library.ExerciseListTest" time="0.264"/>
-  <testcase name="anOwnExerciseIsFoundByItsExactName" classname="com.thelab.workouts.library.ExerciseListTest" time="0.075"/>
+  <testcase name="cardioHasItsOwnFilter" classname="com.thelab.workouts.library.ExerciseListTest" time="0.281"/>
+  <testcase name="theOwnersVersionReplacesTheAppsUntilItIsRemoved" classname="com.thelab.workouts.library.ExerciseListTest" time="0.11"/>
+  <testcase name="everyExerciseIsCompleteAndCanBeSaved" classname="com.thelab.workouts.library.ExerciseListTest" time="0.161"/>
+  <testcase name="filtersNarrowTheList" classname="com.thelab.workouts.library.ExerciseListTest" time="0.074"/>
+  <testcase name="oneWordTooManyGivesTheClosest" classname="com.thelab.workouts.library.ExerciseListTest" time="0.183"/>
+  <testcase name="aChangedCardioExerciseStaysCardio" classname="com.thelab.workouts.library.ExerciseListTest" time="0.069"/>
+  <testcase name="whatTheOwnerDoesComesFirst" classname="com.thelab.workouts.library.ExerciseListTest" time="0.074"/>
+  <testcase name="whatPeopleTypeFindsTheUsualExerciseFirst" classname="com.thelab.workouts.library.ExerciseListTest" time="0.827"/>
+  <testcase name="anOwnExerciseIsFoundByItsExactName" classname="com.thelab.workouts.library.ExerciseListTest" time="0.186"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
@@ -15,5 +17,9 @@ System.logW: A resource failed to call close.
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 ]]></system-err>
 </testsuite>

@@ -1,22 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.timer.RestTimerTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:26:27.200Z" hostname="runnervmdxvd2" time="2.054">
+<testsuite name="com.thelab.workouts.timer.RestTimerTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:06:32.775Z" hostname="runnervmdxvd2" time="2.706">
   <properties/>
-  <testcase name="aSetTickedAnywhereStartsTheTimer" classname="com.thelab.workouts.timer.RestTimerTest" time="0.07"/>
-  <testcase name="aWholeExerciseCanBeDoneFromTheLockScreen" classname="com.thelab.workouts.timer.RestTimerTest" time="0.09"/>
-  <testcase name="aSetWithoutNumbersCannotBeTickedFromTheLockScreen" classname="com.thelab.workouts.timer.RestTimerTest" time="0.045"/>
+  <testcase name="aSetTickedAnywhereStartsTheTimer" classname="com.thelab.workouts.timer.RestTimerTest" time="0.061"/>
+  <testcase name="aWholeExerciseCanBeDoneFromTheLockScreen" classname="com.thelab.workouts.timer.RestTimerTest" time="0.088"/>
+  <testcase name="aSetWithoutNumbersCannotBeTickedFromTheLockScreen" classname="com.thelab.workouts.timer.RestTimerTest" time="0.046"/>
   <testcase name="timeCanBeAddedAndTheRestSkipped" classname="com.thelab.workouts.timer.RestTimerTest" time="0.071"/>
-  <testcase name="aRestFromTheProgramChangesOnlyInThisWorkout" classname="com.thelab.workouts.timer.RestTimerTest" time="0.395"/>
-  <testcase name="theHiddenVersionNamesNoExercise" classname="com.thelab.workouts.timer.RestTimerTest" time="0.036"/>
-  <testcase name="aRestFitsTheKindOfSet" classname="com.thelab.workouts.timer.RestTimerTest" time="0.032"/>
-  <testcase name="dark" classname="com.thelab.workouts.timer.RestTimerTest" time="0.082"/>
-  <testcase name="light" classname="com.thelab.workouts.timer.RestTimerTest" time="0.081"/>
-  <testcase name="aSupersetRestsOnlyAfterEachRound" classname="com.thelab.workouts.timer.RestTimerTest" time="0.037"/>
-  <testcase name="theCountdownInTheWorkoutFollowsEveryTap" classname="com.thelab.workouts.timer.RestTimerTest" time="0.955"/>
-  <testcase name="endingTheWorkoutOrHidingTheTimerStopsIt" classname="com.thelab.workouts.timer.RestTimerTest" time="0.038"/>
-  <testcase name="countsDownAndSoundsOnceWhenTheRestIsOver" classname="com.thelab.workouts.timer.RestTimerTest" time="0.046"/>
-  <testcase name="nothingToTimeBeforeTheFirstSetAndAfterTheLast" classname="com.thelab.workouts.timer.RestTimerTest" time="0.033"/>
-  <testcase name="theProgramThenTheExerciseThenTheAppDecidesHowLong" classname="com.thelab.workouts.timer.RestTimerTest" time="0.039"/>
+  <testcase name="aRestFromTheProgramChangesOnlyInThisWorkout" classname="com.thelab.workouts.timer.RestTimerTest" time="0.591"/>
+  <testcase name="theHiddenVersionNamesNoExercise" classname="com.thelab.workouts.timer.RestTimerTest" time="0.038"/>
+  <testcase name="aRestFitsTheKindOfSet" classname="com.thelab.workouts.timer.RestTimerTest" time="0.03"/>
+  <testcase name="dark" classname="com.thelab.workouts.timer.RestTimerTest" time="0.096"/>
+  <testcase name="light" classname="com.thelab.workouts.timer.RestTimerTest" time="0.088"/>
+  <testcase name="aSupersetRestsOnlyAfterEachRound" classname="com.thelab.workouts.timer.RestTimerTest" time="0.029"/>
+  <testcase name="theCountdownInTheWorkoutFollowsEveryTap" classname="com.thelab.workouts.timer.RestTimerTest" time="1.405"/>
+  <testcase name="endingTheWorkoutOrHidingTheTimerStopsIt" classname="com.thelab.workouts.timer.RestTimerTest" time="0.045"/>
+  <testcase name="countsDownAndSoundsOnceWhenTheRestIsOver" classname="com.thelab.workouts.timer.RestTimerTest" time="0.045"/>
+  <testcase name="nothingToTimeBeforeTheFirstSetAndAfterTheLast" classname="com.thelab.workouts.timer.RestTimerTest" time="0.03"/>
+  <testcase name="theProgramThenTheExerciseThenTheAppDecidesHowLong" classname="com.thelab.workouts.timer.RestTimerTest" time="0.037"/>
   <system-out><![CDATA[Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
 ]]></system-out>
-  <system-err><![CDATA[]]></system-err>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
 </testsuite>
