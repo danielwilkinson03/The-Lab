@@ -1,4 +1,4 @@
-/home/runner/work/The-Lab/The-Lab/core/src/main/kotlin/com/thelab/core/AppLinks.kt:18: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+/home/runner/work/The-Lab/The-Lab/core/src/main/kotlin/com/thelab/core/AppLinks.kt:19: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
 internal fun intentFor(context: Context, link: String): Intent = Intent(OPEN, Uri.parse(link))
                                                                               ~~~~~~~~~~~~~~~
 /home/runner/work/The-Lab/The-Lab/core/src/main/kotlin/com/thelab/core/FeatureVisibility.kt:42: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]

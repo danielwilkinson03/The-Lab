@@ -1,36 +1,57 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.habits.HabitsScreensTest" tests="26" skipped="0" failures="0" errors="0" timestamp="2026-12-26T00:56:05.258Z" hostname="runnervmdxvd2" time="112.553">
+<testsuite name="com.thelab.habits.HabitsScreensTest" tests="26" skipped="0" failures="0" errors="0" timestamp="2026-12-27T01:53:29.689Z" hostname="runnervmdxvd2" time="90.335">
   <properties/>
-  <testcase name="countedLight" classname="com.thelab.habits.HabitsScreensTest" time="16.878"/>
-  <testcase name="offerInTheDark" classname="com.thelab.habits.HabitsScreensTest" time="1.21"/>
-  <testcase name="countedDark" classname="com.thelab.habits.HabitsScreensTest" time="2.636"/>
-  <testcase name="aTickedHabitCanBeginToCountAndKeepsItsTicks" classname="com.thelab.habits.HabitsScreensTest" time="6.803"/>
-  <testcase name="fullLight" classname="com.thelab.habits.HabitsScreensTest" time="4.177"/>
-  <testcase name="theStrengthScoreCanBeHidden" classname="com.thelab.habits.HabitsScreensTest" time="1.673"/>
-  <testcase name="anAmountIsTypedForTodayAndForAForgottenDay" classname="com.thelab.habits.HabitsScreensTest" time="8.816"/>
-  <testcase name="askClaudeLeavesOutWhatThePageHides" classname="com.thelab.habits.HabitsScreensTest" time="0.19"/>
-  <testcase name="offersABetterTimeAndCanPutItBack" classname="com.thelab.habits.HabitsScreensTest" time="3.646"/>
-  <testcase name="aHabitWithAnAmountIsMadeAndEachTapAddsOne" classname="com.thelab.habits.HabitsScreensTest" time="6.982"/>
-  <testcase name="theTodayCardTicksWithoutOpeningAnything" classname="com.thelab.habits.HabitsScreensTest" time="3.105"/>
-  <testcase name="aNoIsRemembered" classname="com.thelab.habits.HabitsScreensTest" time="2.455"/>
-  <testcase name="aHalfFilledFormAsksBeforeItIsThrownAway" classname="com.thelab.habits.HabitsScreensTest" time="2.849"/>
-  <testcase name="aFirstHabitIsMadeAndTickedWithOneTap" classname="com.thelab.habits.HabitsScreensTest" time="6.742"/>
-  <testcase name="aReminderIsSetWithTheHabitAndTakenAwayAgain" classname="com.thelab.habits.HabitsScreensTest" time="12.162"/>
-  <testcase name="fullLargeText" classname="com.thelab.habits.HabitsScreensTest" time="4.489"/>
-  <testcase name="anAutomaticHabitTicksItselfAndCannotBeTapped" classname="com.thelab.habits.HabitsScreensTest" time="4.882"/>
-  <testcase name="damagedDataDoesNotCloseTheApp" classname="com.thelab.habits.HabitsScreensTest" time="0.194"/>
-  <testcase name="askClaudeSharesWhatIsOnThePage" classname="com.thelab.habits.HabitsScreensTest" time="1.289"/>
-  <testcase name="countedLargeText" classname="com.thelab.habits.HabitsScreensTest" time="2.295"/>
-  <testcase name="remindersCanBeHidden" classname="com.thelab.habits.HabitsScreensTest" time="3.44"/>
-  <testcase name="fullDark" classname="com.thelab.habits.HabitsScreensTest" time="2.876"/>
-  <testcase name="pausingAndRenamingKeepHistory" classname="com.thelab.habits.HabitsScreensTest" time="6.882"/>
-  <testcase name="hidingAmountsLeavesHabitsThatCountAlone" classname="com.thelab.habits.HabitsScreensTest" time="2.255"/>
-  <testcase name="hiddenRemindersOfferNothing" classname="com.thelab.habits.HabitsScreensTest" time="0.339"/>
-  <testcase name="aForgottenDayIsFixedFromTheHistory" classname="com.thelab.habits.HabitsScreensTest" time="2.069"/>
+  <testcase name="countedLight" classname="com.thelab.habits.HabitsScreensTest" time="2.262"/>
+  <testcase name="offerInTheDark" classname="com.thelab.habits.HabitsScreensTest" time="0.945"/>
+  <testcase name="countedDark" classname="com.thelab.habits.HabitsScreensTest" time="1.849"/>
+  <testcase name="aTickedHabitCanBeginToCountAndKeepsItsTicks" classname="com.thelab.habits.HabitsScreensTest" time="4.578"/>
+  <testcase name="fullLight" classname="com.thelab.habits.HabitsScreensTest" time="3.617"/>
+  <testcase name="theStrengthScoreCanBeHidden" classname="com.thelab.habits.HabitsScreensTest" time="1.421"/>
+  <testcase name="anAmountIsTypedForTodayAndForAForgottenDay" classname="com.thelab.habits.HabitsScreensTest" time="7.793"/>
+  <testcase name="askClaudeLeavesOutWhatThePageHides" classname="com.thelab.habits.HabitsScreensTest" time="0.161"/>
+  <testcase name="offersABetterTimeAndCanPutItBack" classname="com.thelab.habits.HabitsScreensTest" time="4.139"/>
+  <testcase name="aHabitWithAnAmountIsMadeAndEachTapAddsOne" classname="com.thelab.habits.HabitsScreensTest" time="8.779"/>
+  <testcase name="theTodayCardTicksWithoutOpeningAnything" classname="com.thelab.habits.HabitsScreensTest" time="2.885"/>
+  <testcase name="aNoIsRemembered" classname="com.thelab.habits.HabitsScreensTest" time="2.313"/>
+  <testcase name="aHalfFilledFormAsksBeforeItIsThrownAway" classname="com.thelab.habits.HabitsScreensTest" time="3.097"/>
+  <testcase name="aFirstHabitIsMadeAndTickedWithOneTap" classname="com.thelab.habits.HabitsScreensTest" time="6.624"/>
+  <testcase name="aReminderIsSetWithTheHabitAndTakenAwayAgain" classname="com.thelab.habits.HabitsScreensTest" time="10.079"/>
+  <testcase name="fullLargeText" classname="com.thelab.habits.HabitsScreensTest" time="4.045"/>
+  <testcase name="anAutomaticHabitTicksItselfAndCannotBeTapped" classname="com.thelab.habits.HabitsScreensTest" time="4.392"/>
+  <testcase name="damagedDataDoesNotCloseTheApp" classname="com.thelab.habits.HabitsScreensTest" time="0.205"/>
+  <testcase name="askClaudeSharesWhatIsOnThePage" classname="com.thelab.habits.HabitsScreensTest" time="1.391"/>
+  <testcase name="countedLargeText" classname="com.thelab.habits.HabitsScreensTest" time="2.256"/>
+  <testcase name="remindersCanBeHidden" classname="com.thelab.habits.HabitsScreensTest" time="3.195"/>
+  <testcase name="fullDark" classname="com.thelab.habits.HabitsScreensTest" time="3.346"/>
+  <testcase name="pausingAndRenamingKeepHistory" classname="com.thelab.habits.HabitsScreensTest" time="6.173"/>
+  <testcase name="hidingAmountsLeavesHabitsThatCountAlone" classname="com.thelab.habits.HabitsScreensTest" time="2.347"/>
+  <testcase name="hiddenRemindersOfferNothing" classname="com.thelab.habits.HabitsScreensTest" time="0.145"/>
+  <testcase name="aForgottenDayIsFixedFromTheHistory" classname="com.thelab.habits.HabitsScreensTest" time="2.267"/>
   <system-out><![CDATA[Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
 Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
 ]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
@@ -42,6 +63,11 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
@@ -50,31 +76,8 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 ]]></system-err>
 </testsuite>

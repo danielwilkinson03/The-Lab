@@ -10,12 +10,15 @@
 /home/runner/work/The-Lab/The-Lab/feature/food/src/main/kotlin/com/thelab/food/today/FinishScreen.kt:76: Warning: Creating a MutableState object with a mutable collection type [MutableCollectionMutableState from androidx.compose.runtime]
     var without by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
                                       ~~~~~~~~~~~~~~
-/home/runner/work/The-Lab/The-Lab/feature/food/src/main/kotlin/com/thelab/food/log/LogParts.kt:98: Warning: Creating a MutableState object with a mutable collection type [MutableCollectionMutableState from androidx.compose.runtime]
+/home/runner/work/The-Lab/The-Lab/feature/food/src/main/kotlin/com/thelab/food/log/LogParts.kt:118: Warning: Creating a MutableState object with a mutable collection type [MutableCollectionMutableState from androidx.compose.runtime]
     var added by rememberSaveable(slot) { mutableStateOf(hashMapOf<String, ArrayList<String>>()) }
                                           ~~~~~~~~~~~~~~
 /home/runner/work/The-Lab/The-Lab/feature/food/src/main/kotlin/com/thelab/food/plan/PlanCards.kt:110: Warning: Creating a MutableState object with a mutable collection type [MutableCollectionMutableState from androidx.compose.runtime]
     var chosen by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
                                      ~~~~~~~~~~~~~~
+/home/runner/work/The-Lab/The-Lab/feature/food/src/main/kotlin/com/thelab/food/log/Timeline.kt:103: Warning: Creating a MutableState object with a mutable collection type [MutableCollectionMutableState from androidx.compose.runtime]
+    var ids by rememberSaveable(day.toString()) { mutableStateOf(arrayListOf<String>()) }
+                                                  ~~~~~~~~~~~~~~
 
    Explanation for issues of type "MutableCollectionMutableState":
    Writes to mutable collections inside a MutableState will not cause a
@@ -152,4 +155,4 @@
    </lint>
    ```
 
-0 errors, 11 warnings, 1 hint
+0 errors, 12 warnings, 1 hint
