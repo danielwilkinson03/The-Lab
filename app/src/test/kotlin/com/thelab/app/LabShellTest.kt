@@ -65,6 +65,41 @@ class LabShellTest {
         compose.onNodeWithText("half-typed").assertIsDisplayed()
     }
 
+    /** Goes frame by frame, because one big jump leaves the last frame without a layout. */
+    private fun pass(millis: Long) {
+        val end = compose.mainClock.currentTime + millis
+        while (compose.mainClock.currentTime < end) {
+            compose.mainClock.advanceTimeByFrame()
+            compose.onAllNodes(isSelectable()).fetchSemanticsNodes()
+        }
+    }
+
+    @Test
+    fun screensChangeQuickly() {
+        compose.setContent { LabTheme { LabShell(listOf(FirstFeature, SecondFeature)) } }
+        tapTab("First")
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+
+        // A few frames, because the change itself takes no time.
+        tapTab("Second")
+        pass(TAB_MILLIS)
+        compose.onNodeWithText("Second home").assertIsDisplayed()
+        compose.onNodeWithText("Open details").assertDoesNotExist()
+        tapTab("First")
+        pass(TAB_MILLIS)
+        compose.onNodeWithText("Second home").assertDoesNotExist()
+
+        compose.onNodeWithText("Open details").performClick()
+        pass(ScreenMotion.MILLIS + TAB_MILLIS)
+        compose.onNode(hasSetTextAction()).assertIsDisplayed()
+        compose.onNodeWithText("Open details").assertDoesNotExist()
+        compose.runOnUiThread { FirstFeature.finishSaving() }
+        pass(ScreenMotion.MILLIS + TAB_MILLIS)
+        compose.onNodeWithText("Open details").assertIsDisplayed()
+        compose.onNode(hasSetTextAction()).assertDoesNotExist()
+    }
+
     @Test
     fun halfTypedTextSurvivesAndroidClosingTheApp() {
         val tester = StateRestorationTester(compose)
@@ -171,6 +206,8 @@ class LabShellTest {
         compose.onNodeWithText("Second home").assertIsDisplayed()
     }
 }
+
+private const val TAB_MILLIS = 100L
 
 @Serializable
 data object FirstHome : NavKey
