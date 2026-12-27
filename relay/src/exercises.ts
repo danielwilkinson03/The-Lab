@@ -16,7 +16,7 @@ const STANDARD: LibraryExercise[] = list
   .filter((line) => line.trim() && !line.startsWith('#'))
   .map((line) => {
     const [id, name, main_muscle, other_muscles, equipment, tracking, alsoCalled] = line.split('|').map((part) => part.trim());
-    const exercise = { name: name!.replace(/^\*/, ''), main_muscle, other_muscles: items(other_muscles!), equipment, tracking } as Exercise;
+    const exercise = { name: name!.replace(/^\*/, ''), main_muscle, other_muscles: items(other_muscles!), equipment, tracking, cardio: items(alsoCalled!).includes('cardio') } as Exercise;
     return { id: id!, exercise, words: wordsOf(exercise, alsoCalled) };
   });
 
@@ -29,10 +29,13 @@ export function library(saved: { id: string; data: string }[]): Map<string, Libr
   const standard = STANDARD.map((entry) => {
     const changed = own.get(entry.id);
     // Still found by the app's own name for it.
-    return [entry.id, changed ? { ...changed, words: `${changed.words} ${entry.words}` } : entry] as const;
+    // Whether it is cardio isn't the owner's to change.
+    return [entry.id, changed ? { ...changed, exercise: { ...changed.exercise, cardio: entry.exercise.cardio }, words: `${changed.words} ${entry.words}` } : entry] as const;
   });
   const made = [...own].filter(([id]) => !STANDARD_IDS.has(id));
   return new Map([...made, ...standard]);
 }
+/** The app's own cardio. Workouts from before `cardio` was saved with an exercise only have the id. */
+export const CARDIO_IDS = STANDARD.filter((entry) => entry.exercise.cardio).map((entry) => entry.id);
 const STANDARD_IDS = new Set(STANDARD.map((entry) => entry.id));
 export const isStandard = (id: string) => STANDARD_IDS.has(id);

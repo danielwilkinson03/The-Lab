@@ -48,6 +48,7 @@ import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.Workout
 import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.WorkoutSet
+import com.thelab.core.data.isCardio
 import com.thelab.core.isShown
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
@@ -99,7 +100,7 @@ internal fun ExerciseCard(
 }
 
 /** The number to type first for a set that can't be logged yet. */
-internal fun WorkoutExercise.firstMissing(set: WorkoutSet): SetField = when (exercise.tracking) {
+internal fun WorkoutExercise.firstMissing(set: WorkoutSet): SetField = if (isCardio) SetField.MINUTES else when (exercise.tracking) {
     Tracking.WEIGHT_REPS -> if (set.weightG == null) SetField.WEIGHT else SetField.REPS
     Tracking.BODYWEIGHT_REPS -> SetField.REPS
     Tracking.TIME -> SetField.MINUTES
@@ -135,7 +136,8 @@ private fun SetRow(
         }
         val aim = set.plan?.aim(unit)?.takeIf { showAim }?.let { "Plan: $it" }
         val rir = set.rirTenths?.let { "${rirText(it)} in reserve" }
-        listOfNotNull(aim, rir).joinToString(" · ").ifEmpty { null }?.let { LabHint(it, Modifier.padding(start = 56.dp)) }
+        val speed = if (exercise.isCardio) set.speedText(unit) else null
+        listOfNotNull(aim, rir, speed).joinToString(" · ").ifEmpty { null }?.let { LabHint(it, Modifier.padding(start = 56.dp)) }
     }
 }
 
@@ -148,6 +150,17 @@ private fun WorkoutExercise.boxes(set: WorkoutSet, unit: WeightUnit): List<Pair<
     val weight = SetField.WEIGHT to (set.weightG?.takeIf { !bodyweight || it != 0L }?.let { unit.loadText(it, bodyweight) } ?: if (bodyweight) "Body" else "– ${unit.label}")
     val time = SetField.MINUTES to (set.seconds?.let(::timeText) ?: "–:––")
     val distance = SetField.DISTANCE to (set.distanceCm?.let { distanceText(it, unit) } ?: "– ${DistanceUnit.choices(unit).first().label}")
+    if (isCardio) {
+        val machine = cardioFields(exerciseId, exercise).mapNotNull { field ->
+            when (field) {
+                SetField.INCLINE -> "${set.inclineTenths?.let(::tenthsText) ?: "–"}%".takeIf { set.inclineTenths != null || set.levelTenths == null }
+                SetField.LEVEL -> "Lvl ${set.levelTenths?.let(::tenthsText) ?: "–"}".takeIf { set.levelTenths != null || set.inclineTenths == null }
+                else -> null
+            }?.let { field to it }
+        }
+        // A machine can have either one, and four numbers next to each other get too small. Tapping any opens all of them.
+        return listOfNotNull(weight.takeIf { set.weightG != null }, time, distance.takeIf { exercise.tracking == Tracking.DISTANCE_TIME }) + if (set.inclineTenths == null && set.levelTenths == null) machine.take(1) else machine
+    }
     return when (exercise.tracking) {
         Tracking.WEIGHT_REPS, Tracking.BODYWEIGHT_REPS -> listOf(weight, SetField.REPS to (set.reps?.let { if (it == 1L) "1 rep" else "$it reps" } ?: "– reps"))
         Tracking.TIME -> listOfNotNull(weight.takeIf { set.weightG != null }, time)
@@ -225,14 +238,14 @@ private fun ExerciseMenu(exercise: WorkoutExercise, record: Record<Workout>, uni
             if (warmUps != null) {
                 item("Add warm-ups: $warmUps") { log.change(record.id, "Added warm-ups to $name") { withWarmUps(it, exercise.id) } }
             }
-            if (isShown(PLATES_PART)) {
+            if (isShown(PLATES_PART) && !exercise.isCardio) {
                 item("Plates and warm-ups") {
                     val weight = (exercise.sets.firstOrNull { it.doneAt == null && it.type == SetType.WORKING } ?: exercise.sets.lastOrNull())?.weightG
                     navigator.open(Plates(workout.gymId, exercise.exerciseId, weight?.takeIf { it > 0 }))
                 }
             }
             item("Add a warm-up set") { change("Added a warm-up to $name") { it.addWarmUp(exercise.id) } }
-            item("Add a drop set") { log.change(record.id, "Added a drop set to $name") { it.addDrop(exercise.id, loadsIn(exercise, it.gymId)) } }
+            if (!exercise.isCardio) item("Add a drop set") { log.change(record.id, "Added a drop set to $name") { it.addDrop(exercise.id, loadsIn(exercise, it.gymId)) } }
             item(if (exercise.note == null) "Add a note" else "Change the note") { writing = true }
             if (exercise.superset != null) {
                 item("Take out of the superset") { change("$name is no longer in a superset") { it.leaveSuperset(exercise.id) } }

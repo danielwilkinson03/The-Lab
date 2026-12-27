@@ -1,5 +1,6 @@
 package com.thelab.workouts.missed
 
+import com.thelab.workouts.session.RUN
 import com.thelab.core.data.ACTIVE_PROGRAM
 import com.thelab.core.data.ActiveProgram
 import com.thelab.core.data.AutoMode
@@ -343,6 +344,22 @@ class RearrangeTest {
     fun aRoutineThatWasMovedInTheProgramWasNotMissed() {
         follow(*upperLower)
         edit { addVersion(PROGRAM, Program(on(TUESDAY), "program-1", "Example", Program.Order.WEEKDAYS, upperLower.map { if (it.name == "Upper A") it.copy(weekdays = listOf(WEDNESDAY)) else it })) }
+        assertNull(week(TUESDAY))
+    }
+
+    @Test
+    fun aRunMakesUpForNoLifting() {
+        follow(*upperLower)
+        val at = on(MONDAY).atTime(18, 0).atOffset(ZoneOffset.UTC)
+        edit { add(WORKOUT, aWorkout(anExercise("run", RUN, aSet("r1").copy(seconds = 1_800, doneAt = at)), at = at, endedAt = at)) }
+        assertEquals(listOf("Upper A"), week(TUESDAY)!!.missed.map { it.name })
+    }
+
+    @Test
+    fun aMissedRunIsMadeUpForByAnyCardio() {
+        follow(routine("Run", MONDAY, exercises = listOf(RUN), sets = 1))
+        val at = on(MONDAY).atTime(18, 0).atOffset(ZoneOffset.UTC)
+        edit { add(WORKOUT, aWorkout(anExercise("run", RUN, aSet("r1").copy(seconds = 1_800, doneAt = at)), at = at, endedAt = at)) }
         assertNull(week(TUESDAY))
     }
 }

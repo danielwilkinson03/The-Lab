@@ -23,12 +23,14 @@ import java.time.OffsetDateTime
 /** What was lifted in a set. */
 internal data class SetNumbers(
     val weightG: Long? = null, val reps: Long? = null, val rirTenths: Long? = null, val seconds: Long? = null, val distanceCm: Long? = null,
+    val inclineTenths: Long? = null, val levelTenths: Long? = null,
 )
 
-internal val WorkoutSet.numbers get() = SetNumbers(weightG, reps, rirTenths, seconds, distanceCm)
+internal val WorkoutSet.numbers get() = SetNumbers(weightG, reps, rirTenths, seconds, distanceCm, inclineTenths, levelTenths)
 
 internal fun WorkoutSet.with(numbers: SetNumbers) = copy(
     weightG = numbers.weightG, reps = numbers.reps, rirTenths = numbers.rirTenths, seconds = numbers.seconds, distanceCm = numbers.distanceCm,
+    inclineTenths = numbers.inclineTenths, levelTenths = numbers.levelTenths,
 )
 
 internal fun newSet(type: SetType = SetType.WORKING) = WorkoutSet(newId(), type, null, null, null, null, null, null, null)
@@ -71,6 +73,8 @@ internal fun Workout.withNumbers(setId: String, new: SetNumbers): Workout {
                 reps = set.reps ?: new.reps,
                 seconds = set.seconds ?: new.seconds,
                 distanceCm = set.distanceCm ?: new.distanceCm,
+                inclineTenths = set.inclineTenths ?: new.inclineTenths,
+                levelTenths = set.levelTenths ?: new.levelTenths,
             )
         }
     }
@@ -108,11 +112,15 @@ internal fun Workout.addExercise(exercise: WorkoutExercise) = copy(exercises = e
 
 internal fun Workout.removeExercise(id: String) = copy(exercises = exercises.filter { it.id != id }).tidy()
 
-/** The plan of a set once another exercise takes over. A weight never fits both, and reps only if both count them. */
+/**
+ * The plan of a set once another exercise takes over. A weight never fits both, and reps only if both count them. Of
+ * cardio the time stays: a mile on a bike is no mile on foot, and a level says nothing on another machine.
+ */
 internal fun PlannedSet.forSwap(old: Exercise, new: Exercise): PlannedSet {
+    if (old.cardio && new.cardio && seconds != null) return PlannedSet(type, seconds = seconds)
     val counted = setOf(Tracking.WEIGHT_REPS, Tracking.BODYWEIGHT_REPS)
     val alike = old.tracking == new.tracking || (old.tracking in counted && new.tracking in counted)
-    return if (alike) copy(weightG = null) else PlannedSet(type)
+    return if (alike) copy(weightG = null, inclineTenths = null, levelTenths = null) else PlannedSet(type)
 }
 
 /**

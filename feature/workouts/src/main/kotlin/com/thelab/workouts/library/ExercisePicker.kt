@@ -53,6 +53,7 @@ import com.thelab.workouts.R
  *
  * @param bottom stays in view below the results, like the one of [LabScreen].
  * @param several empties the search box after each pick, ready for the next one.
+ * @param cardio starts with only cardio, until the owner taps another filter.
  * @param first picks the best choices out of all exercises, which come before the others until the owner searches.
  */
 @Composable
@@ -63,6 +64,7 @@ fun ExercisePicker(
     onPick: (LibraryExercise) -> Unit,
     bottom: (@Composable ColumnScope.() -> Unit)? = null,
     several: Boolean = false,
+    cardio: Boolean = false,
     first: (Reader.(List<LibraryExercise>) -> FirstChoices?)? = null,
 ) {
     val library = ExerciseLibrary.of(LocalContext.current)
@@ -70,22 +72,24 @@ fun ExercisePicker(
     val focus = LocalFocusManager.current
     val saved = rememberSaved(today) { library.all(this, today).let { all -> all to first?.invoke(this, all) } }
     var query by rememberSaveable { mutableStateOf("") }
-    var group by rememberSaveable { mutableStateOf<MuscleGroup?>(null) }
+    // Its name, because Android can only save plain values.
+    var areaName by rememberSaveable { mutableStateOf(if (cardio) Area.Cardio.label else null) }
+    val area = Area.ALL.firstOrNull { it.label == areaName }
     var equipment by rememberSaveable { mutableStateOf<Equipment?>(null) }
 
     LabScreen(title, onBack = onBack, bottom = bottom) {
         SearchBox(query, onChange = { query = it }, onSearch = focus::clearFocus)
-        LabChips(MuscleGroup.entries, setOfNotNull(group), { it.label }, { group = it.takeIf { it != group } }, inOneRow = true)
+        LabChips(Area.ALL, setOfNotNull(area), { it.label }, { areaName = it.takeIf { it != area }?.label }, inOneRow = true)
         LabChips(Equipment.entries, setOfNotNull(equipment), { it.label }, { equipment = it.takeIf { it != equipment } }, inOneRow = true)
         if (saved.unreadable) LabUnreadable()
         val (all, best) = saved.value ?: return@LabScreen
-        val matches = remember(all, query, group, equipment) { all.matching(query, group, equipment) }
+        val matches = remember(all, query, area, equipment) { all.matching(query, area, equipment) }
         val pick = { exercise: LibraryExercise ->
             focus.clearFocus()
             if (several) query = ""
             onPick(exercise)
         }
-        if (best != null && best.exercises.isNotEmpty() && query.isBlank() && group == null && equipment == null) {
+        if (best != null && best.exercises.isNotEmpty() && query.isBlank() && area == null && equipment == null) {
             LabCard(title = best.title) {
                 best.exercises.forEachIndexed { i, exercise ->
                     if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -93,10 +97,10 @@ fun ExercisePicker(
                 }
             }
         }
-        Results(matches, query, group, equipment, pick)
+        Results(matches, query, area, equipment, pick)
         LabSecondaryButton("Make your own exercise", onClick = {
             focus.clearFocus()
-            navigator.open(EditExercise(name = query.trim()))
+            navigator.open(EditExercise(name = query.trim(), cardio = area == Area.Cardio))
         })
     }
 }
@@ -105,16 +109,16 @@ fun ExercisePicker(
 class FirstChoices(val title: String, val exercises: List<LibraryExercise>)
 
 @Composable
-private fun Results(matches: Matches, query: String, group: MuscleGroup?, equipment: Equipment?, onPick: (LibraryExercise) -> Unit) {
+private fun Results(matches: Matches, query: String, area: Area?, equipment: Equipment?, onPick: (LibraryExercise) -> Unit) {
     val found = matches.exercises
     if (found.isEmpty()) {
         LabHint(if (query.isBlank()) "No exercises fit both filters." else "No exercise matches. Try fewer words, take a filter off, or make your own.")
         return
     }
     if (!matches.exact) LabHint("Nothing has all of those words. These are the closest.")
-    var shown by rememberSaveable(query, group, equipment) { mutableIntStateOf(PAGE) }
+    var shown by rememberSaveable(query, area, equipment) { mutableIntStateOf(PAGE) }
     val title = when {
-        query.isNotBlank() || group != null || equipment != null -> if (found.size == 1) "1 exercise" else "${found.size} exercises"
+        query.isNotBlank() || area != null || equipment != null -> if (found.size == 1) "1 exercise" else "${found.size} exercises"
         found.first().uses > 0 -> "Yours first"
         else -> "Common exercises first"
     }
@@ -140,7 +144,7 @@ fun ExerciseRow(item: LibraryExercise, onClick: () -> Unit, showUses: Boolean = 
             LibraryExercise.Origin.OWN -> "yours"
         }
         val uses = if (!showUses || item.uses == 0) null else if (item.uses == 1) "done once lately" else "done ${item.uses} times lately"
-        LabHint(listOfNotNull(item.exercise.mainMuscle.label, item.exercise.equipment.label.lowercase(), origin, uses).joinToString(" · "))
+        LabHint(listOfNotNull(item.exercise.kindText, item.exercise.equipment.label.lowercase(), origin, uses).joinToString(" · "))
     }
 }
 

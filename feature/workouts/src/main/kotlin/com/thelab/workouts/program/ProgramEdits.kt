@@ -168,7 +168,7 @@ internal fun PlannedExercise.swapped(picked: LibraryExercise) = copy(
 
 internal val Exercise.countsReps get() = tracking == Tracking.WEIGHT_REPS || tracking == Tracking.BODYWEIGHT_REPS
 
-private fun usualSets(exercise: Exercise) = List(3) { if (exercise.countsReps) PlannedSet(repsMin = 8, repsMax = 12) else PlannedSet() }
+private fun usualSets(exercise: Exercise) = List(if (exercise.cardio) 1 else 3) { if (exercise.countsReps) PlannedSet(repsMin = 8, repsMax = 12) else PlannedSet() }
 
 /**
  * Sets that are the same and follow each other, for one line on screen.

@@ -73,7 +73,14 @@ const exercise = z.strictObject({
   other_muscles: z.array(z.enum(MUSCLES)),
   equipment: z.enum(EQUIPMENT),
   tracking: z.enum(TRACKING),
+  // Missing in what was saved before the app had it. Ask isCardio.
+  cardio: z.boolean().nullable().default(null),
 });
+/** What a cardio machine was set to. Missing in sets saved before the app had them. */
+const machine = {
+  incline_tenths: z.int().min(0).max(1_000).nullable().default(null),
+  level_tenths: z.int().min(0).max(10_000).nullable().default(null),
+};
 const plannedSet = z.strictObject({
   type: z.enum(SET_TYPES),
   reps_min: reps,
@@ -83,6 +90,7 @@ const plannedSet = z.strictObject({
   rir_tenths: inReserve,
   seconds,
   distance_cm: centimeters,
+  ...machine,
 });
 const progression = z
   .strictObject({
@@ -182,7 +190,7 @@ const data = {
     routine_id: id.nullable(),
     gym_id: id.nullable(),
     // Missing in workouts saved before the app had it.
-    easier: z.boolean().optional(),
+    easier: z.boolean().nullable().optional(),
     exercises: z.array(
       z.strictObject({
         id,
@@ -202,6 +210,7 @@ const data = {
             rir_tenths: inReserve,
             seconds,
             distance_cm: centimeters,
+            ...machine,
           }),
         ),
       }),

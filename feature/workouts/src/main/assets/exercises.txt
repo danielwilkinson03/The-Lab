@@ -1,5 +1,5 @@
 # Every exercise the app knows, written for this app. docs/WORKOUTS.md says how to change it.
-# id | name, with * for the most common ones | main muscle | other muscles | equipment | how a set is logged | also called
+# id | name, with * for the most common ones | main muscle | other muscles | equipment | how a set is logged | also called, where "cardio" also makes it cardio
 std-barbell-bench-press | *Barbell bench press | chest | front_delts, triceps | barbell | weight_reps | flat bench, bb bench
 std-incline-barbell-bench-press | *Incline barbell bench press | chest | front_delts, triceps | barbell | weight_reps |
 std-decline-barbell-bench-press | Decline barbell bench press | chest | front_delts, triceps | barbell | weight_reps |
@@ -488,17 +488,45 @@ std-machine-neck-flexion | Machine neck flexion | neck |  | machine | weight_rep
 std-neck-bridge | Neck bridge | neck | traps | bodyweight | time | wrestler's bridge
 std-treadmill-run | *Treadmill run | quads | hamstrings, glutes, calves | machine | distance_time | running, jogging, cardio
 std-treadmill-walk | Treadmill walk | glutes | quads, hamstrings, calves | machine | distance_time | walking, incline walk, cardio
+std-incline-treadmill-walk | *Incline treadmill walk | glutes | quads, hamstrings, calves | machine | distance_time | 12-3-30, incline walking, walking, cardio
+std-treadmill-intervals | Treadmill intervals | quads | hamstrings, glutes, calves | machine | distance_time | hiit, running, sprints, cardio
+std-curved-treadmill-run | Curved treadmill run | quads | hamstrings, glutes, calves | machine | distance_time | running, manual treadmill, cardio
 std-outdoor-run | Outdoor run | quads | hamstrings, glutes, calves | bodyweight | distance_time | running, jogging, cardio
+std-trail-run | Trail run | quads | hamstrings, glutes, calves | bodyweight | distance_time | running, cardio
+std-track-run | Track run | quads | hamstrings, glutes, calves | bodyweight | distance_time | running, laps, intervals, cardio
 std-outdoor-walk | Outdoor walk | glutes | quads, hamstrings, calves | bodyweight | distance_time | walking, hiking, cardio
+std-hike | Hike | glutes | quads, hamstrings, calves | bodyweight | distance_time | hiking, cardio
 std-sprint | Sprint | hamstrings | quads, glutes, calves | bodyweight | distance_time | sprints, cardio
 std-ruck | Ruck | glutes | quads, hamstrings, calves, traps | other | distance_time | rucking, weighted walk, cardio
 std-exercise-bike | *Exercise bike | quads | glutes, hamstrings, calves | machine | distance_time | stationary bike, cycling, spin, cardio
+std-spin-bike | Spin bike | quads | glutes, hamstrings, calves | machine | distance_time | spinning, cycling, peloton, indoor cycling, cardio
+std-recumbent-bike | Recumbent bike | quads | glutes, hamstrings, calves | machine | distance_time | exercise bike, cycling, cardio
 std-outdoor-bike-ride | Outdoor bike ride | quads | glutes, hamstrings, calves | other | distance_time | cycling, bicycle, cardio
+std-mountain-bike-ride | Mountain bike ride | quads | glutes, hamstrings, calves | other | distance_time | cycling, mtb, cardio
 std-fan-bike | Fan bike | quads | glutes, hamstrings, front_delts, triceps | machine | distance_time | assault bike, air bike, cardio
+std-hand-bike | Hand bike | front_delts | biceps, triceps, upper_back | machine | distance_time | arm bike, arm ergometer, cardio
 std-rowing-machine | Rowing machine | upper_back | lats, quads, glutes, hamstrings, biceps | machine | distance_time | erg, rower, cardio
 std-ski-machine | Ski machine | lats | triceps, abs, glutes | machine | distance_time | ski erg, cardio
+std-outdoor-rowing | Outdoor rowing | upper_back | lats, quads, glutes, hamstrings, biceps | other | distance_time | rowing, boat, cardio
+std-kayaking | Kayaking | lats | upper_back, obliques, biceps | other | distance_time | canoe, paddling, paddle board, cardio
 std-elliptical | Elliptical | quads | glutes, hamstrings, calves | machine | distance_time | cross trainer, cardio
+std-arc-trainer | Arc trainer | glutes | quads, hamstrings, calves | machine | distance_time | cross trainer, elliptical, cardio
 std-stair-climber | Stair climber | glutes | quads, calves | machine | time | stairmaster, step mill, cardio
+std-stair-run | Stair run | quads | glutes, calves, hamstrings | bodyweight | time | stairs, stadium steps, bleachers, cardio
+std-ladder-climber | Ladder climber | quads | glutes, lats, calves | machine | distance_time | jacobs ladder, versaclimber, cardio
 std-swim | Swim | lats | front_delts, triceps, upper_back | bodyweight | distance_time | swimming, cardio
+std-aqua-jogging | Aqua jogging | quads | hamstrings, glutes, hip_flexors | bodyweight | time | water running, pool, water aerobics, cardio
 std-battle-ropes | Battle ropes | front_delts | side_delts, forearms, abs | other | time | battling ropes, cardio
+std-shadow-boxing | Shadow boxing | front_delts | obliques, triceps, calves | bodyweight | time | boxing, kickboxing, cardio
+std-heavy-bag | Heavy bag | front_delts | obliques, triceps, calves | other | time | boxing, punching bag, kickboxing, cardio
+std-martial-arts | Martial arts | quads | glutes, obliques, front_delts | bodyweight | time | sparring, bjj, jiu jitsu, judo, karate, mma, wrestling, cardio
 std-jumping-jacks | Jumping jacks | calves | side_delts, adductors | bodyweight | time | cardio
+std-hiit-class | Workout class | quads | glutes, abs, front_delts | bodyweight | time | hiit, circuit, bootcamp, aerobics, step class, crossfit, cardio
+std-dance | Dance | calves | quads, glutes | bodyweight | time | dancing, zumba, cardio
+std-basketball | Basketball | quads | glutes, calves, hamstrings | other | time | sport, hoops, cardio
+std-soccer | Soccer | quads | hamstrings, glutes, calves | other | time | sport, football, cardio
+std-tennis | Tennis | quads | glutes, calves, front_delts, forearms | other | time | sport, racquetball, squash, cardio
+std-pickleball | Pickleball | quads | glutes, calves, front_delts, forearms | other | time | sport, badminton, cardio
+std-volleyball | Volleyball | quads | glutes, calves, front_delts | other | time | sport, cardio
+std-ice-skating | Skating | glutes | quads, adductors, abductors | other | distance_time | ice skating, inline skating, rollerblading, hockey, cardio
+std-skiing | Skiing | quads | glutes, adductors, abs | other | distance_time | downhill, snowboarding, cross-country, cardio

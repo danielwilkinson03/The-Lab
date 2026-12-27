@@ -10,6 +10,7 @@ import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.WorkoutSet
 import com.thelab.core.data.blocks
 import com.thelab.core.data.doneSets
+import com.thelab.core.data.hasLifting
 import com.thelab.core.data.isLighter
 import com.thelab.core.data.newId
 import com.thelab.core.data.usualGym
@@ -30,6 +31,15 @@ internal fun now(): OffsetDateTime = OffsetDateTime.now().truncatedTo(ChronoUnit
 internal fun endOf(workout: Workout, now: OffsetDateTime): OffsetDateTime {
     val last = workout.doneSets.mapNotNull { (_, set) -> set.doneAt }.maxByOrNull { it.toInstant() }
     return if (last != null && Duration.between(last, now) >= Duration.ofHours(1)) last else now
+}
+
+/** Cardio is often written down only once it is over, and then it started at least as long ago as it took. */
+internal fun Workout.startedInTime(): Workout {
+    val end = endedAt ?: return this
+    if (hasLifting) return this
+    val start = end.minusSeconds(doneSets.sumOf { (_, set) -> set.seconds ?: 0 })
+    // Never on the day before, which would move it to another day.
+    return if (start < at && start.toLocalDate() == day) copy(at = start) else this
 }
 
 /**

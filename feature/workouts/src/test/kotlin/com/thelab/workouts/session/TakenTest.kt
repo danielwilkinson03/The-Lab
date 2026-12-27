@@ -1,5 +1,6 @@
 package com.thelab.workouts.session
 
+import com.thelab.core.data.PlannedSet
 import com.thelab.core.data.Equipment
 import com.thelab.core.data.Exercise
 import com.thelab.core.data.GYM
@@ -178,5 +179,17 @@ class TakenTest {
         assertEquals(emptySet<String>(), taken.of("workout-2"))
         taken.add("workout-2", "std-dip")
         assertEquals(setOf("std-dip"), taken.of("workout-2"))
+    }
+
+    @Test
+    fun anotherCardioMachineTakesOverTheTimeButNothingElse() {
+        val plan = PlannedSet(seconds = 1_200, distanceCm = 322_000, inclineTenths = 30)
+        val workout = aWorkout(std("treadmill-run", aSet("1", plan = plan)))
+        val options = swaps(workout, "treadmill-run")
+        assertTrue(options.toString(), "exercise-bike" in options && "rowing-machine" in options)
+        assertTrue("only cardio", options.all { library.original("std-$it")!!.cardio })
+        val set = around(workout, "treadmill-run")!!.workout.exercises.single().sets.single()
+        assertEquals(PlannedSet(seconds = 1_200), set.plan)
+        assertTrue("a leg exercise is never swapped for a bike", swaps(aWorkout(open("leg-extension")), "leg-extension").none { library.original("std-$it")!!.cardio })
     }
 }

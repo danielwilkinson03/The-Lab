@@ -14,6 +14,7 @@ import com.thelab.core.data.Progression
 import com.thelab.core.data.SetType
 import com.thelab.core.data.Tracking
 import com.thelab.core.data.WeightUnit
+import com.thelab.core.data.isCardio
 import com.thelab.core.data.shownLoad
 import com.thelab.core.data.tidy
 import com.thelab.core.data.toGrams
@@ -26,6 +27,9 @@ import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabSwitchRow
 import com.thelab.workouts.advice.ProgressionEditor
+import com.thelab.workouts.session.DistanceUnit
+import com.thelab.workouts.session.SetField
+import com.thelab.workouts.session.cardioFields
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -175,7 +179,7 @@ internal fun SetsPage(page: Page.Sets, draft: Draft, onBack: () -> Unit) {
     fun save(part: Int, set: PlannedSet) = save(block.count, block.sets.mapIndexed { i, old -> if (i == part) set else old })
 
     val counts = PlanNumber("count", "Sets", block.count.toBigDecimal(), digits = 2) { typed -> save((typed?.toInt() ?: 1).coerceIn(1, MOST_SETS), block.sets) }
-    val numbers = block.sets.mapIndexed { i, set -> numbersOf("$i", set, exercise.exercise, repsKinds[i], loadKinds[i], unit) { save(i, it) } }
+    val numbers = block.sets.mapIndexed { i, set -> numbersOf("$i", set, exercise, repsKinds[i], loadKinds[i], unit) { save(i, it) } }
     val form = rememberNumberForm(listOf(counts) + numbers.flatten())
     LabScreen(
         title = exercise.exercise.name,
@@ -212,8 +216,10 @@ internal fun SetsPage(page: Page.Sets, draft: Draft, onBack: () -> Unit) {
                 val ids = numbers[i].map { it.id }
                 val (load, others) = ids.partition { it.endsWith("weight") || it.endsWith("percent") }
                 for (row in others.filter { !it.endsWith("rir") }.chunked(2)) form.Fields(*row.toTypedArray())
-                LabHint("Weight")
-                LabChoice(Load.entries, loadKinds[i], { it.label }, { kind ->
+                // A percentage of a max means nothing for cardio.
+                val loads = if (!exercise.isCardio) Load.entries else if (SetField.WEIGHT in cardioFields(exercise.exerciseId, exercise.exercise) || loadKinds[i] != Load.OPEN) listOf(Load.OPEN, Load.WEIGHT) else null
+                if (loads != null) LabHint("Weight")
+                if (loads != null) LabChoice(loads, loadKinds[i], { it.label }, { kind ->
                     form.select(null)
                     loadKinds = ArrayList(loadKinds).apply { set(i, kind) }
                     save(i, kind.apply(set))
@@ -245,7 +251,8 @@ internal fun SetsPage(page: Page.Sets, draft: Draft, onBack: () -> Unit) {
 }
 
 /** The numbers one set can have. The ids start with [part], which set of the group it is. */
-private fun numbersOf(part: String, set: PlannedSet, exercise: Exercise, reps: Reps, load: Load, unit: WeightUnit, save: (PlannedSet) -> Unit): List<PlanNumber> = buildList {
+private fun numbersOf(part: String, set: PlannedSet, planned: PlannedExercise, reps: Reps, load: Load, unit: WeightUnit, save: (PlannedSet) -> Unit): List<PlanNumber> = buildList {
+    val exercise = planned.exercise
     fun whole(id: String, label: String, value: Long?, unit: String? = null, digits: Int = 3, step: Long = 1, change: (Long?) -> PlannedSet) =
         add(PlanNumber("$part-$id", label, value?.toBigDecimal(), unit, digits = digits, step = step.toBigDecimal()) { save(change(it?.toLong())) })
 
@@ -260,10 +267,12 @@ private fun numbersOf(part: String, set: PlannedSet, exercise: Exercise, reps: R
             Reps.OPEN -> Unit
         }
     }
-    if (exercise.tracking == Tracking.DISTANCE_TIME) {
+    if (planned.isCardio) {
+        addAll(cardioNumbers(part, set, planned, unit, save))
+    } else if (exercise.tracking == Tracking.DISTANCE_TIME) {
         add(PlanNumber("$part-distance", "Distance", set.distanceCm?.let { BigDecimal.valueOf(it, 2) }, "m", decimals = 2, digits = 5, step = BigDecimal(5)) { save(set.copy(distanceCm = it?.scaled(2))) })
     }
-    if (!exercise.countsReps) whole("time", "Time", set.seconds, "seconds", digits = 4, step = 5) { set.copy(seconds = it) }
+    if (!exercise.countsReps && !planned.isCardio) whole("time", "Time", set.seconds, "seconds", digits = 4, step = 5) { set.copy(seconds = it) }
     when (load) {
         Load.OPEN -> Unit
         Load.WEIGHT -> add(
@@ -280,6 +289,21 @@ private fun numbersOf(part: String, set: PlannedSet, exercise: Exercise, reps: R
     if (exercise.countsReps) {
         add(PlanNumber("$part-rir", "Reps in reserve (optional)", set.rirTenths?.let { BigDecimal.valueOf(it, 1) }, decimals = 1, digits = 1, step = BigDecimal("0.5")) { save(set.copy(rirTenths = it?.scaled(1))) })
     }
+}
+
+/** Minutes, and miles or kilometers, because that is how anyone plans a run. */
+private fun cardioNumbers(part: String, set: PlannedSet, planned: PlannedExercise, unit: WeightUnit, save: (PlannedSet) -> Unit): List<PlanNumber> = buildList {
+    val (minutes, seconds) = set.seconds?.let { it / 60 to it % 60 } ?: (null to null)
+    fun time(minutes: Long?, seconds: Long?) = save(set.copy(seconds = ((minutes ?: 0) * 60 + (seconds ?: 0).coerceAtMost(59)).takeIf { it > 0 }))
+    add(PlanNumber("$part-minutes", "Time", minutes?.toBigDecimal(), "min", digits = 3) { time(it?.toLong(), seconds) })
+    add(PlanNumber("$part-seconds", "And", seconds?.toBigDecimal(), "sec", digits = 2, step = BigDecimal(5)) { time(minutes, it?.toLong()) })
+    if (planned.exercise.tracking == Tracking.DISTANCE_TIME) {
+        val long = DistanceUnit.choices(unit).first()
+        add(PlanNumber("$part-distance", "Distance", set.distanceCm?.let(long::shown), long.label, decimals = 2, digits = 3, step = BigDecimal("0.5")) { save(set.copy(distanceCm = it?.let(long::toCm))) })
+    }
+    val fields = cardioFields(planned.exerciseId, planned.exercise)
+    if (SetField.LEVEL in fields) add(PlanNumber("$part-level", "Level", set.levelTenths?.let { BigDecimal.valueOf(it, 1) }, decimals = 1, digits = 3) { save(set.copy(levelTenths = it?.scaled(1))) })
+    if (SetField.INCLINE in fields) add(PlanNumber("$part-incline", "Incline", set.inclineTenths?.let { BigDecimal.valueOf(it, 1) }, "%", decimals = 1, digits = 2, step = BigDecimal("0.5")) { save(set.copy(inclineTenths = it?.scaled(1))) })
 }
 
 private fun BigDecimal.scaled(decimals: Int) = movePointRight(decimals).setScale(0, RoundingMode.HALF_UP).toLong()

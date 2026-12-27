@@ -127,12 +127,12 @@ data class MuscleSets(val main: Int, val helping: Int)
 
 /**
  * Working sets for each muscle in finished workouts, both days included. Every set counts once as [MuscleSets.main],
- * so those add up to the number of sets that were logged. Runs, rides and carries aren't lifting sets, and don't count.
+ * so those add up to the number of sets that were logged. Cardio and carries aren't lifting sets, and don't count.
  */
 fun Reader.muscleSets(from: LocalDate, to: LocalDate): Map<Muscle, MuscleSets> {
     val exercises = between(WORKOUT, from, to).filter { it.data.endedAt != null }
         .flatMap { it.data.doneSets }
-        .filter { (exercise, set) -> set.type == SetType.WORKING && exercise.exercise.tracking != Tracking.DISTANCE_TIME }
+        .filter { (exercise, set) -> set.type == SetType.WORKING && exercise.countsForMuscles }
         .map { (exercise, _) -> exercise.exercise }
     val main = exercises.groupingBy { it.mainMuscle }.eachCount()
     val helping = exercises.flatMap { it.otherMuscles }.groupingBy { it }.eachCount()

@@ -23,11 +23,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.thelab.core.FeaturePart
 import com.thelab.core.data.Equipment
+import com.thelab.core.data.Exercise
 import com.thelab.core.data.SetType
 import com.thelab.core.data.Tracking
 import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.WorkoutSet
+import com.thelab.core.data.isCardio
 import com.thelab.core.data.shownLoad
 import com.thelab.core.data.toGrams
 import com.thelab.core.isShown
@@ -40,20 +42,36 @@ import com.thelab.core.ui.NumberEntry
 import com.thelab.core.ui.rememberNumberEntry
 import com.thelab.workouts.gym.PlatesLine
 import com.thelab.workouts.gym.rememberWeightSteps
+import com.thelab.workouts.program.countsReps
 import com.thelab.workouts.program.label
 import java.math.BigDecimal
 
 internal val REPS_IN_RESERVE = FeaturePart("workouts.rir", "Reps in reserve", "How many more you could have done, asked after a set.")
 
 /** A number that can be typed for a set. */
-internal enum class SetField { WEIGHT, REPS, DISTANCE, MINUTES, SECONDS }
+internal enum class SetField { WEIGHT, REPS, DISTANCE, MINUTES, SECONDS, INCLINE, LEVEL }
 
-/** The ones [tracking] uses, the one to start with first. */
-internal fun fieldsOf(tracking: Tracking): List<SetField> = when (tracking) {
-    Tracking.WEIGHT_REPS, Tracking.BODYWEIGHT_REPS -> listOf(SetField.WEIGHT, SetField.REPS)
-    Tracking.TIME -> listOf(SetField.MINUTES, SetField.SECONDS, SetField.WEIGHT)
-    Tracking.DISTANCE_TIME -> listOf(SetField.DISTANCE, SetField.MINUTES, SetField.SECONDS, SetField.WEIGHT)
+/** The ones a set of this exercise uses, the one to start with first. */
+internal fun WorkoutExercise.fieldsOf(set: WorkoutSet): List<SetField> = when {
+    isCardio -> listOfNotNull(SetField.MINUTES, SetField.SECONDS, SetField.DISTANCE.takeIf { exercise.tracking == Tracking.DISTANCE_TIME }) +
+        cardioFields(exerciseId, exercise) + listOfNotNull(SetField.WEIGHT.takeIf { set.weightG != null && !isWeighted(exerciseId) })
+    exercise.countsReps -> listOf(SetField.WEIGHT, SetField.REPS)
+    exercise.tracking == Tracking.TIME -> listOf(SetField.MINUTES, SetField.SECONDS, SetField.WEIGHT)
+    else -> listOf(SetField.DISTANCE, SetField.MINUTES, SetField.SECONDS, SetField.WEIGHT)
 }
+
+/** What there is to set for cardio besides time and distance. */
+internal fun cardioFields(exerciseId: String, exercise: Exercise): List<SetField> = when {
+    isWeighted(exerciseId) -> listOf(SetField.WEIGHT)
+    exerciseId in TREADMILLS -> listOf(SetField.INCLINE)
+    exercise.equipment == Equipment.MACHINE -> listOf(SetField.LEVEL, SetField.INCLINE)
+    else -> emptyList()
+}
+
+private val TREADMILLS = setOf("std-treadmill-run", "std-treadmill-walk", "std-incline-treadmill-walk", "std-treadmill-intervals")
+
+/** Cardio that is done with a weight. */
+private fun isWeighted(exerciseId: String) = exerciseId == "std-ruck"
 
 /** The numbers of one set while they are being typed. */
 internal class SetTyping(
@@ -77,7 +95,7 @@ internal class SetTyping(
 
     val numbers: SetNumbers
         get() {
-            val fields = fieldsOf(exercise.exercise.tracking)
+            val fields = exercise.fieldsOf(set)
             val minutes = typed(SetField.MINUTES)
             val seconds = typed(SetField.SECONDS)
             return SetNumbers(
@@ -90,6 +108,8 @@ internal class SetTyping(
                     else -> (minutes?.toLong() ?: 0) * 60 + (seconds?.toLong() ?: 0)
                 },
                 distanceCm = if (SetField.DISTANCE in fields) distance else set.distanceCm,
+                inclineTenths = if (SetField.INCLINE in fields) typed(SetField.INCLINE)?.tenths() else set.inclineTenths,
+                levelTenths = if (SetField.LEVEL in fields) typed(SetField.LEVEL)?.tenths() else set.levelTenths,
             )
         }
 
@@ -119,6 +139,7 @@ internal class SetTyping(
     val missing: SetField?
         get() {
             val numbers = numbers
+            if (exercise.isCardio) return SetField.MINUTES.takeIf { numbers.distanceCm == null && (numbers.seconds ?: 0) == 0L }
             return when (exercise.exercise.tracking) {
                 Tracking.WEIGHT_REPS, Tracking.BODYWEIGHT_REPS -> SetField.REPS.takeIf { numbers.reps == null }
                 Tracking.TIME -> SetField.MINUTES.takeIf { (numbers.seconds ?: 0) == 0L }
@@ -144,14 +165,18 @@ internal fun rememberSetTyping(exercise: WorkoutExercise, set: WorkoutSet, unit:
         SetField.DISTANCE to rememberNumberEntry(distanceStart.value?.toBigDecimal(), maxDecimals = 2, maxDigits = 5, key = "$start ${distanceUnit.value}"),
         SetField.MINUTES to rememberNumberEntry(set.seconds?.let { BigDecimal(it / 60) }, maxDecimals = 0, maxDigits = 3, key = start),
         SetField.SECONDS to rememberNumberEntry(set.seconds?.let { BigDecimal(it % 60) }, maxDecimals = 0, maxDigits = 3, key = start),
+        SetField.INCLINE to rememberNumberEntry(set.inclineTenths?.let { BigDecimal.valueOf(it, 1) }, maxDecimals = 1, maxDigits = 2, key = start),
+        SetField.LEVEL to rememberNumberEntry(set.levelTenths?.let { BigDecimal.valueOf(it, 1) }, maxDecimals = 1, maxDigits = 3, key = start),
     )
     return remember(exercise, set, unit, entries) { SetTyping(exercise, set, unit, entries, helped, rir, distanceUnit, distanceStart) }
 }
 
+private fun BigDecimal.tenths() = movePointRight(1).toLong()
+
 /** Runs, rides and rows are long. Carries and sleds are short. */
 private fun usualDistance(exercise: WorkoutExercise, unit: WeightUnit): DistanceUnit {
     val (long, short) = DistanceUnit.choices(unit)
-    return if (exercise.exercise.equipment in setOf(Equipment.MACHINE, Equipment.BODYWEIGHT)) long else short
+    return if (exercise.isCardio || exercise.exercise.equipment in setOf(Equipment.MACHINE, Equipment.BODYWEIGHT)) long else short
 }
 
 /** The number pad with everything that can be written down for a set. */
@@ -172,20 +197,26 @@ internal fun SetEditor(
         LabChoice(listOf(false, true), typing.helped, { if (it) "Helped by" else "Added weight" }, { typing.helped = it })
     }
     if (field == SetField.DISTANCE) {
-        LabChoice(DistanceUnit.choices(typing.unit), typing.distanceUnit, { it.label }, typing::change)
+        val units = DistanceUnit.choices(typing.unit, exercise.isCardio)
+        LabChoice(if (typing.distanceUnit in units) units else units + typing.distanceUnit, typing.distanceUnit, { it.label }, typing::change)
     }
-    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
-        for (one in fieldsOf(tracking)) {
+    // More than four don't fit next to each other.
+    val fields = exercise.fieldsOf(typing.set)
+    for (row in fields.chunked(if (fields.size > 4) 3 else 4)) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+        for (one in row) {
             val label = when (one) {
                 SetField.WEIGHT -> if (bodyweight) if (typing.helped) "Help" else "Added" else "Weight"
                 SetField.REPS -> "Reps"
                 SetField.DISTANCE -> "Distance"
                 SetField.MINUTES -> "Min"
                 SetField.SECONDS -> "Sec"
+                SetField.INCLINE -> "Incline"
+                SetField.LEVEL -> "Level"
             }
             val unit = when (one) {
                 SetField.WEIGHT -> typing.unit.label
                 SetField.DISTANCE -> typing.distanceUnit.label
+                SetField.INCLINE -> "%"
                 else -> null
             }
             LabNumberField(label, typing.entries.getValue(one), one == field, { onField(one) }, Modifier.weight(1f), unit)
@@ -196,7 +227,8 @@ internal fun SetEditor(
     val steps = if (typing.helped) null else rememberWeightSteps(exercise, typing.weight, typing.unit, gymId)
     val step = when (field) {
         SetField.WEIGHT -> if (steps == null) typing.unit.step else steps.up
-        SetField.REPS, SetField.MINUTES -> BigDecimal.ONE
+        SetField.REPS, SetField.MINUTES, SetField.LEVEL -> BigDecimal.ONE
+        SetField.INCLINE -> BigDecimal("0.5")
         SetField.SECONDS -> BigDecimal(5)
         SetField.DISTANCE -> null
     }

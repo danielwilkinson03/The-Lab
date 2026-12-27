@@ -102,6 +102,8 @@ private fun Reader.likeLastTime(exercise: WorkoutExercise, workout: Workout): Wo
                 reps = repsBefore?.coerceIn(plan?.repsMin ?: 0, maxOf(plan?.repsMin ?: 0, plan?.repsMax ?: Long.MAX_VALUE)) ?: plan?.repsMin ?: plan?.repsMax,
                 seconds = plan?.seconds ?: before?.seconds,
                 distanceCm = plan?.distanceCm ?: before?.distanceCm,
+                inclineTenths = plan?.inclineTenths ?: before?.inclineTenths,
+                levelTenths = plan?.levelTenths ?: before?.levelTenths,
             )
         },
     )

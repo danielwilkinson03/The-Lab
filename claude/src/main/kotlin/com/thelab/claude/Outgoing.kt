@@ -40,10 +40,10 @@ private val NUTRIENTS = arrayOf("energy_cal", "protein_mg", "carbs_mg", "fat_mg"
 private val AMOUNTS = Fields(*NUTRIENTS)
 
 // Lifting. The owner's notes are left out at every level.
-private val EXERCISE = Fields("name", "main_muscle", "other_muscles", "equipment", "tracking")
+private val EXERCISE = Fields("name", "main_muscle", "other_muscles", "equipment", "tracking", "cardio")
 private val RULE = Fields("method", "step_g", "good_workouts", "bad_workouts", "back_off_tenths")
-private val PLANNED_SET = Fields("type", "reps_min", "reps_max", "weight_g", "percent_tenths", "rir_tenths", "seconds", "distance_cm")
-private val DONE_SET = Fields("id", "type", "plan", "done_at", "weight_g", "reps", "rir_tenths", "seconds", "distance_cm", inside = mapOf("plan" to PLANNED_SET))
+private val PLANNED_SET = Fields("type", "reps_min", "reps_max", "weight_g", "percent_tenths", "rir_tenths", "seconds", "distance_cm", "incline_tenths", "level_tenths")
+private val DONE_SET = Fields("id", "type", "plan", "done_at", "weight_g", "reps", "rir_tenths", "seconds", "distance_cm", "incline_tenths", "level_tenths", inside = mapOf("plan" to PLANNED_SET))
 private val PLANNED_EXERCISE = Fields(
     "id", "exercise_id", "exercise", "sets", "superset", "rest_s", "progression",
     inside = mapOf("exercise" to EXERCISE, "sets" to PLANNED_SET, "progression" to RULE),

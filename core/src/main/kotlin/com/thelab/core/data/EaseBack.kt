@@ -34,8 +34,12 @@ fun Reader.easeBacks(): List<EaseBack> = all(EASE_BACK).map { it.data }
 /** The one that holds for a workout on [day]. */
 fun Reader.easeBack(day: LocalDate): Record<EaseBack>? = all(EASE_BACK).lastOrNull { day in it.data }
 
-/** The last day a set was done, also in a workout that is still open. */
-private fun Reader.lastTrained(): LocalDate? = newestWith(WORKOUT, "\"done_at\":\"", 1).firstOrNull()?.data?.day
+/** The last day a set was done, also in a workout that is still open. A run or a ride doesn't keep up strength. */
+private fun Reader.lastTrained(): LocalDate? {
+    fun last(limit: Int) = newestWith(WORKOUT, "\"done_at\":\"", limit).firstOrNull { it.data.hasLifting }?.data?.day
+    // Nearly always one of the newest few, so the rest isn't read.
+    return last(10) ?: last(Int.MAX_VALUE)
+}
 
 /**
  * The break the owner is in on [today], if it is long enough to matter and they haven't said yet how to come back from
@@ -73,12 +77,12 @@ fun Editor.keepUsualWeights(off: TimeOff, today: LocalDate) {
 /** Back to the usual weights from the next set on. Days with a lighter set stay in it, because they are history. */
 fun Editor.stopEasingBack(today: LocalDate) {
     val (id, _, back) = easeBack(today) ?: return
-    val last = between(WORKOUT, back.day, today).filter { it.data.doneSets.isNotEmpty() }.maxOfOrNull { it.data.day }
+    val last = between(WORKOUT, back.day, today).filter { it.data.hasLifting }.maxOfOrNull { it.data.day }
     change(EASE_BACK, id, if (last == null) back.copy(lastDay = back.day, steps = 0) else back.copy(lastDay = last))
 }
 
 /** True once a workout was started with the lighter weights of the one with this id. */
 internal fun Reader.easedSince(id: String): Boolean {
     val back = get(EASE_BACK, id)?.data ?: return false
-    return between(WORKOUT, back.day, back.lastDay).any { it.data.endedAt == null || it.data.doneSets.isNotEmpty() }
+    return between(WORKOUT, back.day, back.lastDay).any { it.data.endedAt == null || it.data.hasLifting }
 }

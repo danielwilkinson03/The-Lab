@@ -65,7 +65,8 @@ class ExerciseLibrary private constructor(private val context: Context) {
         return when {
             saved == null -> original
             original == null -> LibraryExercise(id, saved, LibraryExercise.Origin.OWN)
-            else -> original.copy(exercise = saved, origin = LibraryExercise.Origin.CHANGED)
+            // Whether it is cardio isn't the owner's to change, and an older version of theirs doesn't say it.
+            else -> original.copy(exercise = saved.copy(cardio = original.exercise.cardio), origin = LibraryExercise.Origin.CHANGED)
         }
     }
 
@@ -91,12 +92,16 @@ internal fun readExercises(lines: Sequence<String>): List<LibraryExercise> =
                 otherMuscles = otherMuscles.items().map { Muscle.valueOf(it.uppercase()) },
                 equipment = Equipment.valueOf(equipment.uppercase()),
                 tracking = Tracking.valueOf(tracking.uppercase()),
+                cardio = CARDIO in alsoCalled.items(),
             ),
             origin = LibraryExercise.Origin.APP,
             alsoCalled = alsoCalled.items(),
             common = name.startsWith("*"),
         )
     }.toList()
+
+/** Among the other names of an exercise, this makes it cardio. */
+private const val CARDIO = "cardio"
 
 private fun String.items() = split(',').map(String::trim).filter(String::isNotEmpty)
 

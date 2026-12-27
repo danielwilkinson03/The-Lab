@@ -514,4 +514,32 @@ class ProgramScreensTest {
         waitFor("Build it with Claude")
         picture("program-first")
     }
+
+    @Test
+    fun cardioIsPlannedInMinutesAndMiles() {
+        show()
+        waitFor("Write it the way you train")
+        tap("Your program")
+        waitFor("New program")
+        tap("Add a workout")
+        waitFor("Workout A")
+        tapBottom("Add exercises")
+        addExercise("treadmill run", "Treadmill run")
+        tapBottom("Done")
+        waitFor("Treadmill run")
+        tap("Treadmill run")
+        tap("1 set")
+        tap("Time")
+        keys("2", "0")
+        tap("Incline")
+        keys("1")
+        waitFor("20:00 · 1% incline")
+        picture("program-cardio")
+        back()
+        back()
+        back()
+        tapBottom("Save")
+        waitFor("Next: Workout A")
+        assertEquals(listOf(PlannedSet(seconds = 1_200, inclineTenths = 10)), saved().single().routines.single().exercises.single().sets)
+    }
 }

@@ -34,7 +34,7 @@ class ExerciseListTest {
     private fun all() = runBlocking { store.read { library.all(this, today) } }
 
     private fun search(query: String, group: MuscleGroup? = null, equipment: Equipment? = null) =
-        all().matching(query, group, equipment).exercises.map { it.exercise.name }
+        all().matching(query, group?.let(Area::Lifts), equipment).exercises.map { it.exercise.name }
 
     @Test
     fun everyExerciseIsCompleteAndCanBeSaved() = runBlocking {
@@ -145,5 +145,24 @@ class ExerciseListTest {
         assertEquals("Garage press", search("", MuscleGroup.CHEST_GROUP).first())
         assertEquals("counted once a workout", 3, all().single { it.id == "made-up-own-1" }.uses)
         assertNull(store.read { library.find(this, "made-up-gone") })
+    }
+
+    @Test
+    fun cardioHasItsOwnFilter() {
+        val cardio = all().matching("", Area.Cardio, null).exercises
+        assertEquals("every one, and nothing else", all().filter { it.exercise.cardio }.map { it.id }.toSet(), cardio.map { it.id }.toSet())
+        assertTrue(cardio.size > 40)
+        assertTrue("common ones come first", cardio.first().exercise.name in listOf("Treadmill run", "Incline treadmill walk", "Exercise bike"))
+        assertTrue("it is timed", cardio.all { it.exercise.tracking == Tracking.TIME || it.exercise.tracking == Tracking.DISTANCE_TIME })
+        assertTrue("legs are for lifts", MuscleGroup.entries.none { group -> all().matching("", Area.Lifts(group), null).exercises.any { it.exercise.cardio } })
+        for ((query, name) in listOf("treadmill" to "Treadmill run", "12 3 30" to "Incline treadmill walk", "peloton" to "Spin bike", "hiking" to "Hike", "stairmaster" to "Stair climber"))
+            assertEquals(query, name, search(query).firstOrNull())
+    }
+
+    @Test
+    fun aChangedCardioExerciseStaysCardio() {
+        // Saved by a version of the app that didn't know about cardio.
+        runBlocking { store.edit { set(EXERCISE, "std-treadmill-run", library.original("std-treadmill-run")!!.copy(name = "Example run", cardio = false)) } }
+        assertTrue(all().single { it.id == "std-treadmill-run" }.exercise.cardio)
     }
 }

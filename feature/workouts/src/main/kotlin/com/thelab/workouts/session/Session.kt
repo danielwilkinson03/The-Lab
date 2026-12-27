@@ -30,12 +30,14 @@ import com.thelab.core.data.WORKOUT
 import com.thelab.core.data.Workout
 import com.thelab.core.data.activeProgram
 import com.thelab.core.data.doneSets
+import com.thelab.core.data.hasLifting
 import com.thelab.core.data.isLighter
 import com.thelab.core.data.lifePause
 import com.thelab.core.data.oneTimeWorkouts
 import com.thelab.core.data.routinesFor
 import com.thelab.core.data.whileText
 import com.thelab.core.data.workoutInProgress
+import com.thelab.core.isShown
 import com.thelab.core.ui.BuildWithClaudeButton
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
@@ -49,6 +51,8 @@ import com.thelab.workouts.DoWorkout
 import com.thelab.workouts.R
 import com.thelab.workouts.WorkoutsHome
 import com.thelab.workouts.adjust.rememberSetNews
+import com.thelab.workouts.cardio.CARDIO_PART
+import com.thelab.workouts.cardio.PickCardio
 import com.thelab.workouts.easier.NotFeelingItButton
 import com.thelab.workouts.library.ExerciseLibrary
 import com.thelab.workouts.library.ExercisePicker
@@ -129,6 +133,9 @@ internal data class Day(
     val today: LocalDate, val goingOn: Record<Workout>?, val program: Program?, val toDo: List<Routine>, val done: List<Workout>, val oneTime: List<Record<PlannedWorkout>>,
     val lighter: Boolean, val pause: LifePause?,
 ) {
+    /** Whether today's training is done. A run alone leaves the workout still to do. */
+    val trained = done.any { it.hasLifting || it.routineId != null }
+
     /** These go before the program, unless the same routine was done today in another way. */
     val oneTimeToday = oneTime.filter { (_, _, planned) -> planned.day == today && (planned.routineId == null || done.none { it.routineId == planned.routineId }) }
 }
@@ -210,7 +217,7 @@ private fun StartScreen(key: NavKey, navigator: Navigator) {
         val next = day.toDo.firstOrNull()
         when {
             // Starting any workout opens the one that is still going on instead.
-            day.goingOn == null && day.done.isNotEmpty() -> choosing = true
+            day.goingOn == null && day.trained -> choosing = true
             oneTime != null -> log.startPlanned(oneTime.id, open)
             day.goingOn != null || next != null || day.program == null -> log.start(day.program?.programId, next, then = open)
             else -> choosing = true
@@ -234,6 +241,7 @@ private fun StartScreen(key: NavKey, navigator: Navigator) {
             LabCard(title = routine.name, onClick = { log.start(program!!.programId, routine, then = open) }) { LabHint(routine.contents()) }
         }
         if (saved.value != null) LabSecondaryButton("Start without a plan", onClick = { log.start(null, null, then = open) })
+        if (saved.value != null && isShown(CARDIO_PART)) LabSecondaryButton("Do cardio", onClick = { navigator.open(PickCardio) })
         BuildWithClaudeButton("Plan a workout with Claude", saved.value?.let { askForWorkout(it.program, it.toDo, today) })
     }
 }
@@ -256,16 +264,17 @@ internal fun WorkoutTodayCard(navigator: Navigator) {
         navigator.open(WorkoutsHome)
         if (goingOn != null) navigator.openFresh(DoWorkout(goingOn.id))
     }) {
+        if (day != null && goingOn == null) day.done.forEach { Text(it.summary()) }
         when {
             saved.unreadable -> LabUnreadable()
             // Keeps the space while loading, so that the cards below don't move away from under a tap.
             day == null -> Text("")
             goingOn != null -> Text("${goingOn.data.name} is going on: ${goingOn.data.progressText().replaceFirstChar(Char::lowercase)}")
-            day.done.isNotEmpty() -> day.done.forEach { Text(it.summary()) }
+            day.trained -> Unit
             day.program != null && day.pause != null && day.oneTimeToday.isEmpty() -> Text("Your program is on hold ${day.pause.reason.whileText}.")
             day.toDo.isNotEmpty() || day.oneTimeToday.isNotEmpty() -> Text("Next: ${(day.oneTimeToday.map { it.data.name } + day.toDo.map { it.name }).joinToString()}" + if (day.lighter && day.oneTimeToday.isEmpty()) ", with half the sets" else "")
             day.program != null -> Text("Nothing is planned for today.")
-            else -> Text("No workout yet today.")
+            day.done.isEmpty() -> Text("No workout yet today.")
         }
         if (day != null) missed?.todayText()?.let { LabHint(it) }
     }

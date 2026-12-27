@@ -110,4 +110,17 @@ class EaseBackTest {
         assertEquals(3, read { easeBacks() }.single().steps)
         assertTrue(read { automaticChanges(today, 5) }.single().data.byItself)
     }
+
+    @Test
+    fun aRunDoesNotEndTimeOffFromLifting() {
+        trained(today.minusDays(30))
+        val run = Exercise("Example run", Muscle.QUADS, emptyList(), Equipment.BODYWEIGHT, Tracking.TIME, cardio = true)
+        // More of them than are looked at first.
+        for (i in 1L..12L) edit {
+            val on = today.minusDays(i)
+            val set = WorkoutSet("set-run-$i", SetType.WORKING, null, at(on), null, null, null, 1_800, null)
+            add(WORKOUT, Workout(on, at(on), at(on).plusHours(1), "Example run", null, null, null, null, listOf(WorkoutExercise("exercise-run", null, "example-run", run, null, null, null, listOf(set)))))
+        }
+        assertEquals(30L, read { timeOff(today) }?.days)
+    }
 }

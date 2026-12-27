@@ -77,7 +77,7 @@ fun Reader.plannedTrainingDaysAWeek(today: LocalDate): Int? =
 
 /** Training days a week over the last four weeks, or `null` with less than two weeks to go by. */
 fun Reader.recentTrainingDaysAWeek(today: LocalDate): Int? {
-    val lifted = between(WORKOUT, today.minusDays(28), today.minusDays(1)).filter { it.data.doneSets.isNotEmpty() }.map { it.data.day }.toSet()
+    val lifted = between(WORKOUT, today.minusDays(28), today.minusDays(1)).filter { it.data.hasLifting }.map { it.data.day }.toSet()
     val days = ChronoUnit.DAYS.between(lifted.minOrNull() ?: return null, today)
     return if (days < 14) null else aWeek(lifted.size, days)
 }
@@ -85,9 +85,9 @@ fun Reader.recentTrainingDaysAWeek(today: LocalDate): Int? {
 private fun aWeek(count: Int, days: Long) = (count * 7.0 / days).roundToInt().coerceIn(1, 7)
 
 /**
- * A training day is one with a workout that has a set done, or one that the program planned for that weekday, so that
+ * A training day is one with a workout that has a set done, other than cardio, or one that the program planned for that weekday, so that
  * breakfast can already count on it. A planned day stays one when the workout is skipped: the owner ate by the target
  * that was shown. A program without fixed days can't say so in advance.
  */
 private fun Reader.trainingDays(from: LocalDate, to: LocalDate): Set<LocalDate> =
-    plannedDays(from, to) + between(WORKOUT, from, to).filter { it.data.doneSets.isNotEmpty() }.map { it.data.day }
+    plannedDays(from, to) + between(WORKOUT, from, to).filter { it.data.hasLifting }.map { it.data.day }

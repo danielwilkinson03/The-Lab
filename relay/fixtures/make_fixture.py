@@ -331,8 +331,8 @@ def save_lifting(kind, record_id, data):
     return rev
 
 
-def exercise(name, main, others, equipment, tracking="weight_reps"):
-    return {"name": name, "main_muscle": main, "other_muscles": others, "equipment": equipment, "tracking": tracking}
+def exercise(name, main, others, equipment, tracking="weight_reps", cardio=False):
+    return {"name": name, "main_muscle": main, "other_muscles": others, "equipment": equipment, "tracking": tracking, "cardio": cardio}
 
 
 EXERCISES = {
@@ -348,7 +348,7 @@ LB45, LB5 = 20412, 2268
 
 
 def aim(least=None, most=None, kind="working", weight=None, percent=None, rir=None, secs=None, cm=None):
-    return {"type": kind, "reps_min": least, "reps_max": most, "weight_g": weight, "percent_tenths": percent, "rir_tenths": rir, "seconds": secs, "distance_cm": cm}
+    return {"type": kind, "reps_min": least, "reps_max": most, "weight_g": weight, "percent_tenths": percent, "rir_tenths": rir, "seconds": secs, "distance_cm": cm, "incline_tenths": None, "level_tenths": None}
 
 
 def planned(plan_id, exercise_id, sets, superset=None, rest=None, note=None, rule=None):
@@ -406,7 +406,7 @@ workouts = []
 def did(plan, exercise_id, number, day, minute, done):
     """One set as it was done, or as it was left open."""
     drop = plan["type"] == "drop"
-    result = {"weight_g": None, "reps": None, "rir_tenths": None, "seconds": None, "distance_cm": None}
+    result = {"weight_g": None, "reps": None, "rir_tenths": None, "seconds": None, "distance_cm": None, "incline_tenths": None, "level_tenths": None}
     if exercise_id in (BENCH, SQUAT, FLY):
         start = {BENCH: 61235, SQUAT: 102058, FLY: 9072}[exercise_id]
         result["weight_g"] = LB45 if plan["type"] == "warm_up" else start + 1134 * lifter.randint(0, 8) - (4536 if drop else 0)
@@ -461,6 +461,23 @@ plan_once("made-up-once-old", TODAY - timedelta(days=8), "Never done", [planned(
 plan_once("made-up-once-trip", TODAY + timedelta(days=1), "Hotel gym", [
     planned("made-up-once-trip-1", PULL_UP, [aim(5, 8)] * 3, superset=1, rest=60), planned("made-up-once-trip-2", PLANK, [aim(secs=45)] * 3, superset=1),
 ], "made-up-program", "made-up-lower")
+
+
+def cardio(days_ago, exercise_id, about, **numbers):
+    """Only cardio, without a program. Its sets are never sets for a muscle."""
+    day = TODAY - timedelta(days=days_ago)
+    done = {"id": f"made-up-cardio-set-{days_ago}", "type": "working", "plan": None, "done_at": at(day, 7, 30), "weight_g": None, "reps": None, "rir_tenths": None,
+            "seconds": None, "distance_cm": None, "incline_tenths": None, "level_tenths": None, **numbers}
+    data = {"day": str(day), "at": at(day, 7, 0), "ended_at": at(day, 7, 30), "name": about["name"], "program_id": None, "routine_id": None, "gym_id": None, "note": None,
+            "exercises": [{"id": f"made-up-cardio-{days_ago}", "plan_id": None, "exercise_id": exercise_id, "exercise": about, "superset": None, "rest_s": None, "note": None, "sets": [done]}],
+            "easier": False, "planned_id": None}
+    workouts.append((save_lifting("workout", f"made-up-cardio-workout-{days_ago}", data) and f"made-up-cardio-workout-{days_ago}", data))
+
+
+# The second one is from before the app saved with an exercise that it is cardio.
+cardio(12, "std-treadmill-run", exercise("Treadmill run", "quads", ["hamstrings", "glutes", "calves"], "machine", "distance_time", cardio=True), seconds=1800, distance_cm=482803, incline_tenths=25)
+cardio(5, "std-stair-climber", exercise("Stair climber", "glutes", ["quads", "calves"], "machine", "time"), seconds=1200, level_tenths=80)
+cardio(3, "made-up-dance-class", exercise("Made-up dance class", "calves", [], "bodyweight", "time", cardio=True), seconds=2700)
 workouts.sort(key=lambda w: (w[1]["day"], instant(w[1])), reverse=True)
 finished_workouts = [w for w in workouts if w[1]["ended_at"]]
 
@@ -473,11 +490,15 @@ def told(**values):
     return {k: v for k, v in values.items() if v is not None}
 
 
+def shown_machine(s):
+    return {"incline_percent": s["incline_tenths"] and s["incline_tenths"] / 10, "level": s["level_tenths"] and s["level_tenths"] / 10}
+
+
 def shown_target(p):
     return {**({} if p["type"] == "working" else {"type": p["type"]}), **told(
         reps_min=p["reps_min"], reps_max=p["reps_max"], weight=load_lb(p["weight_g"]), percent_of_max=p["percent_tenths"] and p["percent_tenths"] / 10,
         reps_in_reserve=p["rir_tenths"] if p["rir_tenths"] is None else p["rir_tenths"] / 10, seconds=p["seconds"],
-        distance_m=p["distance_cm"] and p["distance_cm"] / 100)}
+        distance_m=p["distance_cm"] and p["distance_cm"] / 100, **shown_machine(p))}
 
 
 def shown_plan(sets):
@@ -493,7 +514,7 @@ def shown_plan(sets):
 def shown_set(s):
     return {**({} if s["type"] == "working" else {"type": s["type"]}), **told(
         weight=load_lb(s["weight_g"]), reps=s["reps"], reps_in_reserve=s["rir_tenths"] if s["rir_tenths"] is None else s["rir_tenths"] / 10,
-        seconds=s["seconds"], distance_m=s["distance_cm"] and s["distance_cm"] / 100)}
+        seconds=s["seconds"], distance_m=s["distance_cm"] and s["distance_cm"] / 100, **shown_machine(s))}
 
 
 def in_lighter_week(key):
@@ -501,7 +522,7 @@ def in_lighter_week(key):
 
 
 def shown_workout(workout_id, w):
-    result = {"id": workout_id, "date": w["day"], "name": w["name"], "started_at": w["at"], "program_id": w["program_id"], "routine_id": w["routine_id"], "exercises": []}
+    result = {"id": workout_id, "date": w["day"], "name": w["name"], "started_at": w["at"], **told(program_id=w["program_id"], routine_id=w["routine_id"]), "exercises": []}
     if in_lighter_week(w["day"]):
         result["in_lighter_week"] = True
     result.update({"ended_at": w["ended_at"]} if w["ended_at"] else {"still_going_on": True})
@@ -509,7 +530,7 @@ def shown_workout(workout_id, w):
     for e in w["exercises"]:
         left = sum(s["done_at"] is None for s in e["sets"])
         result["exercises"].append({"exercise_id": e["exercise_id"], "name": e["exercise"]["name"], **told(superset=e["superset"]),
-                                    "planned": shown_plan([s["plan"] for s in e["sets"]]), "done": [shown_set(s) for s in e["sets"] if s["done_at"]],
+                                    **({"planned": shown_plan([s["plan"] for s in e["sets"]])} if e["sets"][0]["plan"] else {}), "done": [shown_set(s) for s in e["sets"] if s["done_at"]],
                                     **({"sets_not_done": left} if left else {})})
     return result
 
@@ -558,7 +579,8 @@ def muscle_sets(keys):
     for _, w in finished_workouts:
         for e in w["exercises"] if w["day"] in keys else []:
             n = sum(s["done_at"] is not None and s["type"] == "working" for s in e["sets"])
-            if n and e["exercise"]["tracking"] != "distance_time":
+            is_cardio = e["exercise"]["cardio"] or e["exercise_id"] == "std-stair-climber"
+            if n and e["exercise"]["tracking"] != "distance_time" and not is_cardio:
                 muscles.setdefault(e["exercise"]["main_muscle"], [0, 0])[0] += n
                 for other in e["exercise"]["other_muscles"]:
                     muscles.setdefault(other, [0, 0])[1] += n

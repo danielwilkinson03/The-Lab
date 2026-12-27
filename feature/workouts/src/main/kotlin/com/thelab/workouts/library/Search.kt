@@ -1,6 +1,30 @@
 package com.thelab.workouts.library
 
 import com.thelab.core.data.Equipment
+import com.thelab.core.data.Exercise
+
+/** What to show: everything, only cardio, or the lifts for one group of muscles. Runs would only get in the way there. */
+internal sealed interface Area {
+    val label: String
+
+    data object Cardio : Area {
+        override val label = "Cardio"
+    }
+
+    data class Lifts(val group: MuscleGroup) : Area {
+        override val label get() = group.label
+    }
+
+    companion object {
+        val ALL = listOf(Cardio) + MuscleGroup.entries.map(::Lifts)
+    }
+}
+
+private fun Exercise.isIn(area: Area?) = when (area) {
+    null -> true
+    Area.Cardio -> cardio
+    is Area.Lifts -> !cardio && mainMuscle in area.group.muscles
+}
 
 /** @property exact false when nothing had every word, and these leave one out. */
 internal class Matches(val exercises: List<LibraryExercise>, val exact: Boolean = true)
@@ -9,8 +33,8 @@ internal class Matches(val exercises: List<LibraryExercise>, val exact: Boolean 
  * What to show for what was typed and tapped, best first. Without words, that is what the owner does most, then
  * the most common exercises.
  */
-internal fun List<LibraryExercise>.matching(query: String, group: MuscleGroup?, equipment: Equipment?): Matches {
-    val possible = filter { (group == null || it.exercise.mainMuscle in group.muscles) && (equipment == null || it.exercise.equipment == equipment) }
+internal fun List<LibraryExercise>.matching(query: String, area: Area?, equipment: Equipment?): Matches {
+    val possible = filter { it.exercise.isIn(area) && (equipment == null || it.exercise.equipment == equipment) }
     val words = words(query)
     if (words.isEmpty()) return Matches(possible.sortedWith(usualFirst))
     val found = possible.ranked(words)

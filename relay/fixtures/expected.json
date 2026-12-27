@@ -1,7 +1,7 @@
 {
  "now": "2031-04-05T22:30:00Z",
  "phone_time": "2031-04-06T00:30:00+02:00",
- "last_rev": 329,
+ "last_rev": 332,
  "answers": {
   "get_overview": {
    "today": "2031-04-06",
@@ -134,13 +134,13 @@
     "last_7_days": {
      "from": "2031-03-31",
      "to": "2031-04-06",
-     "workouts": 4,
+     "workouts": 6,
      "sets": 19
     },
     "last_28_days": {
      "from": "2031-03-10",
      "to": "2031-04-06",
-     "workouts": 9,
+     "workouts": 12,
      "sets": 49
     }
    },
@@ -1907,7 +1907,7 @@
    ]
   },
   "get_workouts": {
-   "found": 15,
+   "found": 18,
    "unit": "lb",
    "workouts": [
     {
@@ -2158,6 +2158,25 @@
      "ended_at": "2031-04-04T17:59:00+02:00"
     },
     {
+     "id": "made-up-cardio-workout-3",
+     "date": "2031-04-03",
+     "name": "Made-up dance class",
+     "started_at": "2031-04-03T07:00:00+02:00",
+     "exercises": [
+      {
+       "exercise_id": "made-up-dance-class",
+       "name": "Made-up dance class",
+       "done": [
+        {
+         "seconds": 2700
+        }
+       ]
+      }
+     ],
+     "in_lighter_week": true,
+     "ended_at": "2031-04-03T07:30:00+02:00"
+    },
+    {
      "id": "made-up-workout-011",
      "date": "2031-04-02",
      "name": "Upper",
@@ -2279,6 +2298,26 @@
      "made_easier": true
     },
     {
+     "id": "made-up-cardio-workout-5",
+     "date": "2031-04-01",
+     "name": "Stair climber",
+     "started_at": "2031-04-01T07:00:00+02:00",
+     "exercises": [
+      {
+       "exercise_id": "std-stair-climber",
+       "name": "Stair climber",
+       "done": [
+        {
+         "seconds": 1200,
+         "level": 8.0
+        }
+       ]
+      }
+     ],
+     "in_lighter_week": true,
+     "ended_at": "2031-04-01T07:30:00+02:00"
+    },
+    {
      "id": "made-up-workout-010",
      "date": "2031-03-31",
      "name": "Lower",
@@ -2356,6 +2395,26 @@
      ],
      "in_lighter_week": true,
      "ended_at": "2031-03-31T17:59:00+02:00"
+    },
+    {
+     "id": "made-up-cardio-workout-12",
+     "date": "2031-03-25",
+     "name": "Treadmill run",
+     "started_at": "2031-03-25T07:00:00+01:00",
+     "exercises": [
+      {
+       "exercise_id": "std-treadmill-run",
+       "name": "Treadmill run",
+       "done": [
+        {
+         "seconds": 1800,
+         "distance_m": 4828.03,
+         "incline_percent": 2.5
+        }
+       ]
+      }
+     ],
+     "ended_at": "2031-03-25T07:30:00+01:00"
     },
     {
      "id": "made-up-workout-009",
@@ -3115,7 +3174,8 @@
       "triceps"
      ],
      "equipment": "barbell",
-     "tracking": "weight_reps"
+     "tracking": "weight_reps",
+     "cardio": false
     },
     "records": [
      {
@@ -3258,7 +3318,8 @@
       "lower_back"
      ],
      "equipment": "barbell",
-     "tracking": "weight_reps"
+     "tracking": "weight_reps",
+     "cardio": false
     },
     "records": [
      {
@@ -3467,7 +3528,8 @@
       "forearms"
      ],
      "equipment": "bodyweight",
-     "tracking": "bodyweight_reps"
+     "tracking": "bodyweight_reps",
+     "cardio": false
     },
     "records": [
      {
@@ -3566,7 +3628,8 @@
       "glutes"
      ],
      "equipment": "bodyweight",
-     "tracking": "time"
+     "tracking": "time",
+     "cardio": false
     },
     "records": [
      {
@@ -3641,7 +3704,8 @@
       "glutes"
      ],
      "equipment": "dumbbell",
-     "tracking": "distance_time"
+     "tracking": "distance_time",
+     "cardio": false
     },
     "records": [
      {
@@ -3701,7 +3765,8 @@
      "main_muscle": "chest",
      "other_muscles": [],
      "equipment": "other",
-     "tracking": "weight_reps"
+     "tracking": "weight_reps",
+     "cardio": false
     },
     "records": [
      {
@@ -4019,7 +4084,7 @@
      "week_of": "2031-03-23",
      "from": "2031-03-23",
      "to": "2031-03-29",
-     "workouts": 0,
+     "workouts": 1,
      "sets": 0,
      "by_muscle": {}
     },
@@ -4027,7 +4092,7 @@
      "week_of": "2031-03-30",
      "from": "2031-03-30",
      "to": "2031-04-05",
-     "workouts": 4,
+     "workouts": 6,
      "sets": 19,
      "by_muscle": {
       "quads": {
@@ -4414,7 +4479,7 @@
    "habits": [
     {
      "id": "made-up-weigh-in",
-     "version": 330,
+     "version": 333,
      "name": "Weigh in",
      "schedule": {
       "weekdays": [
@@ -4489,7 +4554,7 @@
     },
     {
      "id": "made-up-stretch",
-     "version": 331,
+     "version": 334,
      "name": "Stretch",
      "schedule": {
       "weekdays": [
@@ -4577,7 +4642,7 @@
     },
     {
      "id": "made-up-read",
-     "version": 339,
+     "version": 342,
      "name": "Read 10 pages",
      "schedule": {
       "weekdays": null,
@@ -4646,7 +4711,7 @@
     },
     {
      "id": "made-up-shower",
-     "version": 337,
+     "version": 340,
      "name": "Cold shower",
      "schedule": {
       "weekdays": [
@@ -4714,7 +4779,7 @@
     },
     {
      "id": "made-up-protein",
-     "version": 334,
+     "version": 337,
      "name": "Hit protein",
      "schedule": {
       "weekdays": [
@@ -4801,7 +4866,7 @@
     },
     {
      "id": "made-up-log",
-     "version": 335,
+     "version": 338,
      "name": "Log food",
      "schedule": {
       "weekdays": null,
@@ -4876,7 +4941,7 @@
     },
     {
      "id": "made-up-water",
-     "version": 340,
+     "version": 343,
      "name": "Drink water",
      "schedule": {
       "weekdays": [
@@ -4997,7 +5062,7 @@
     },
     {
      "id": "made-up-prep",
-     "version": 341,
+     "version": 344,
      "name": "Meal prep",
      "schedule": {
       "weekdays": [
@@ -5036,5 +5101,5 @@
    ]
   }
  },
- "last_habit_rev": 428
+ "last_habit_rev": 431
 }

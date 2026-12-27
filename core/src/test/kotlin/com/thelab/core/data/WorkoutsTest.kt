@@ -217,4 +217,27 @@ class WorkoutsTest {
         for ((typed, text) in shown) assertEquals(typed, text)
         for (typed in listOf("135", "2.5", "1.25", "407.75")) assertEquals(typed, WeightUnit.LB.shownLoad(WeightUnit.LB.toGrams(BigDecimal(typed))).toPlainString())
     }
+
+    @Test
+    fun cardioIsKnownAlsoInOlderWorkouts() {
+        val run = Exercise("Example run", Muscle.QUADS, emptyList(), Equipment.MACHINE, Tracking.DISTANCE_TIME)
+        fun logged(id: String, exercise: Exercise) = WorkoutExercise("exercise-1", null, id, exercise, null, null, null, listOf(set("set-0001").copy(weightG = null, reps = null, seconds = 60)))
+        assertTrue(logged("std-treadmill-run", run).isCardio)
+        assertTrue(logged("made-up-run", run.copy(cardio = true)).isCardio)
+        assertEquals("a carry is lifting", false, logged("std-farmers-walk", run).isCardio)
+        assertEquals(false, logged("std-farmers-walk", run).countsForMuscles)
+        val older = WORKOUT.toJson(workout()).toString().replace(",\"cardio\":false", "").replace(Regex(",\"(incline|level)_tenths\":null"), "")
+        assertEquals("one from before reads the same", workout(), WORKOUT.fromJson(older))
+    }
+
+    @Test
+    fun aDayWithOnlyCardioIsPlannedButNoTrainingDay() {
+        val run = Exercise("Example run", Muscle.QUADS, emptyList(), Equipment.BODYWEIGHT, Tracking.TIME, cardio = true)
+        val cardio = routine("routine-run", DayOfWeek.SATURDAY).copy(exercises = listOf(PlannedExercise("planned-0001", "example-run", run, listOf(PlannedSet(seconds = 1_800)))))
+        val lift = routine("routine-lift", DayOfWeek.FRIDAY).copy(exercises = listOf(PlannedExercise("planned-0002", "example-press", press, listOf(PlannedSet(repsMin = 8)))))
+        follow(program(cardio, lift, order = Program.Order.WEEKDAYS, from = today.minusDays(7)))
+        runBlocking { store.edit { addVersion(ACTIVE_PROGRAM, ActiveProgram(today.minusDays(7), "program-1")) } }
+        assertEquals(listOf("routine-run"), planned())
+        assertEquals(setOf(today.minusDays(1)), runBlocking { store.read { plannedDays(today.minusDays(3), today) } })
+    }
 }

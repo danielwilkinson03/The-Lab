@@ -22,6 +22,8 @@ const proposedSet = z.strictObject({
   reps_in_reserve: optional(z.number().min(0).max(20), 'Such as 2 or 1.5'),
   seconds: optional(seconds, 'For exercises done for time'),
   distance_m: optional(z.number().min(0).max(1_000_000), 'For runs, rides and carries'),
+  incline_percent: optional(z.number().min(0).max(100), 'For a treadmill'),
+  level: optional(z.number().min(0).max(1000), 'What a cardio machine is set to'),
 });
 export const proposedRule = z.strictObject({
   method: z.enum(METHODS).describe('reps_then_weight: more reps up to reps_max, then more weight. weight: more weight as soon as every set has reps_min'),
@@ -45,6 +47,7 @@ const madeUpExercise = z
     other_muscles: z.array(z.enum(MUSCLES)).max(10).default([]),
     equipment: z.enum(EQUIPMENT),
     tracking: z.enum(TRACKING).describe('What is written down for a set. bodyweight_reps: the weight is only what was added'),
+    cardio: z.boolean().default(false).describe('true for a run, a ride, a class or a sport. Its sets never count for a muscle'),
   })
   .nullable()
   .default(null)
@@ -101,6 +104,8 @@ function plannedSets(sets: z.infer<typeof proposedSet>[], unit: WeightUnit, wher
       rir_tenths: tenths(set.reps_in_reserve),
       seconds: set.seconds,
       distance_cm: set.distance_m === null ? null : Math.round(set.distance_m * 100),
+      incline_tenths: tenths(set.incline_percent),
+      level_tenths: tenths(set.level),
     };
     return Array.from({ length: set.count }, () => planned);
   });
@@ -127,9 +132,9 @@ export function exerciseReader(exercises: Map<string, LibraryExercise>, unit: We
     const key = name.toLowerCase();
     const known = [...exercises.values()].find(({ exercise }) => exercise.name.toLowerCase() === key);
     if (known) throw new Explain(`${name} is in the exercise list already. Give its exercise_id: ${known.id}`);
-    const { main_muscle, other_muscles, equipment, tracking } = wanted;
+    const { main_muscle, other_muscles, equipment, tracking, cardio } = wanted;
     if (new Set([main_muscle, ...other_muscles]).size <= other_muscles.length) throw new Explain(`${name} has a muscle in there twice.`);
-    const exercise = { name, main_muscle, other_muscles, equipment, tracking };
+    const exercise = { name, main_muscle, other_muscles, equipment, tracking, cardio };
     const before = made.get(key);
     if (before && JSON.stringify(before) !== JSON.stringify(exercise)) throw new Explain(`${name} is described in two different ways.`);
     made.set(key, exercise);
