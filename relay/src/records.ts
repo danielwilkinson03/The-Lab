@@ -14,6 +14,8 @@ export type DoneSet = {
   rir_tenths: number | null;
   seconds: number | null;
   distance_cm: number | null;
+  incline_tenths: number | null;
+  level_tenths: number | null;
 };
 
 const MOST_REPS_TENTHS = 120;

@@ -170,6 +170,22 @@ class WorkoutLog internal constructor(
         workoutInProgress()?.id ?: get(PLANNED_WORKOUT, plannedId)?.let { startNew({ workout -> workout }, undo) { newWorkout(it.id, it.data, now(), library) } }
     }
 
+    /**
+     * Starts a workout with only this cardio in it, or adds it to the one that is going on. It has no gym, and nothing
+     * about lifting changes for it.
+     */
+    internal fun startCardio(exerciseId: String, then: (String) -> Unit) = save<String?>({ if (it != null) then(it) }) { undo ->
+        val exercise = library.find(this, exerciseId)?.exercise ?: return@save null
+        val goingOn = workoutInProgress()
+        if (goingOn != null) {
+            saveChange(goingOn.id, goingOn.data, goingOn.data.addExercise(newExercise(exerciseId, exercise, goingOn.data)), "Added ${exercise.name}", undo)
+            return@save goingOn.id
+        }
+        val workout = newWorkout(null, null, now(), library).copy(name = exercise.name, gymId = null)
+        undo.set(null)
+        add(WORKOUT, workout.addExercise(newExercise(exerciseId, exercise, workout)))
+    }
+
     /** A yes to starting lighter after time off, also for a workout that was started but has no set done yet. */
     internal fun easeBackIn() = save<Unit>({}) {
         val now = now()
@@ -357,7 +373,7 @@ class WorkoutLog internal constructor(
         // A double tap must not keep the same changes twice.
         val workout = get(WORKOUT, workoutId)?.data?.takeIf { it.endedAt == null } ?: return@save
         val now = now()
-        change(WORKOUT, workoutId, workout.copy(name = name, note = note, endedAt = endOf(workout, now)))
+        change(WORKOUT, workoutId, workout.copy(name = name, note = note, endedAt = endOf(workout, now)).startedInTime())
         val program = programs(now.toLocalDate()).firstOrNull { it.data.programId == workout.programId }?.data
         if (keep.isNotEmpty() && program != null) saveProgram(program.with(keep, workout.routineId), now.toLocalDate())
         changeRests(workoutId, workout, rests, now)

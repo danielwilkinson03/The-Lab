@@ -498,7 +498,7 @@ const proposedTargets = z.strictObject({
     .nullable()
     .describe('"version" of the current targets in get_overview, or null if there are none'),
   every_day: target.describe('The average day. The app checks this one every week against the calories burned. With separate training and rest days, give the average they come to'),
-  training_day: target.nullable().describe('Replaces every_day on days with a workout, done or planned for that weekday. Usually null: give it only if the owner wants different days'),
+  training_day: target.nullable().describe('Replaces every_day on days with lifting, done or planned for that weekday. Cardio alone doesn\'t count. Usually null: give it only if the owner wants different days'),
   rest_day: target.nullable().describe('Replaces every_day on days without a workout, like training_day'),
 });
 const { type: _, based_on_version: __, ...targetAmounts } = proposedTargets.shape;

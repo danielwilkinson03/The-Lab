@@ -18,6 +18,7 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 | L6 Plates and warm-ups (built) | `gym` | Every change to a `GYM`, plates per side, warm-up sets |
 | Short on time (built) | `timebox` | How long a workout takes, and making it fit in less |
 | Weight for the sets left (built) | `adjust` | Changing the sets still to do when one was well off the plan |
+| Cardio (built) | `cardio` | Starting a run or a ride without a program, and the week's total |
 | Not feeling it (built) | `easier` | Making a workout easier for one day, and going back |
 | Missed workouts (built) | `missed` | Finding a new place in the week for a workout that was missed |
 | L7 History and records (built) | `history` | Past workouts, records, weekly sets, and `ExerciseHistory` on an exercise's page |
@@ -47,9 +48,9 @@ Where pieces meet:
 - **Show a finished workout** with the `PastWorkout` key. `newRecords` says which of its sets are records, for a workout that is still going on too.
 - Screens that more than one piece opens have their key in `WorkoutScreens.kt`.
 
-Version 4 of the saved data already has nearly every kind and field these pieces should need. Version 6 added `one_end` (L6), and version 7 the owner's rule for the next weight, `progression` (L5), version 14 the strength `goal`, version 15 `LIGHTER_WEEK`, version 16 what a gym doesn't have, version 17 `easier` on a workout, version 20 `extra_sets` in `SET_GOALS`, and version 21 `EASE_BACK`. Whoever needs another follows the steps in `docs/SAVED_DATA.md`.
+Version 4 of the saved data already has nearly every kind and field these pieces should need. Version 6 added `one_end` (L6), and version 7 the owner's rule for the next weight, `progression` (L5), version 14 the strength `goal`, version 15 `LIGHTER_WEEK`, version 16 what a gym doesn't have, version 17 `easier` on a workout, version 20 `extra_sets` in `SET_GOALS`, version 21 `EASE_BACK`, and version 24 `cardio` on an exercise with `incline_tenths` and `level_tenths` on a set. Whoever needs another follows the steps in `docs/SAVED_DATA.md`.
 
-**Before merging a piece that saves something**, log a made-up one in `exercise_steps` of `scripts/phone_check.py`, or in new steps beside it. Every build updates the last release on a simulated phone and compares every saved record, but only of the kinds that script logged. So far those are a note, a rule for the next weight and a strength goal (`EXERCISE_SETTINGS`), a changed exercise (`EXERCISE`), a gym with a machine (`GYM`), a program that is followed (`PROGRAM`, `ACTIVE_PROGRAM`), a goal for weekly sets (`SET_GOALS`), workouts (`WORKOUT`), one of them made easier, and a planned lighter week (`LIGHTER_WEEK`). `EASE_BACK` is missing, because it takes two weeks off: `scripts/week_check.py` tries it, but updates aren't tested with one.
+**Before merging a piece that saves something**, log a made-up one in `exercise_steps` of `scripts/phone_check.py`, or in new steps beside it. Every build updates the last release on a simulated phone and compares every saved record, but only of the kinds that script logged. So far those are a note, a rule for the next weight and a strength goal (`EXERCISE_SETTINGS`), a changed exercise (`EXERCISE`), a gym with a machine (`GYM`), a program that is followed (`PROGRAM`, `ACTIVE_PROGRAM`), a goal for weekly sets (`SET_GOALS`), workouts (`WORKOUT`), one of them made easier and one with only a run, and a planned lighter week (`LIGHTER_WEEK`). `EASE_BACK` is missing, because it takes two weeks off: `scripts/week_check.py` tries it, but updates aren't tested with one.
 
 ## What is saved
 The classes and their comments are in `WorkoutKinds.kt`.
@@ -88,6 +89,16 @@ The editor (`program/EditProgram.kt`) is one screen with pages inside, so that n
 - On a bodyweight exercise the weight is what was added, and negative when a machine or band helped.
 - Sums convert once at the end, as in `docs/SYNC_FORMAT.md`. A plate calculator adds up in the gym's own unit, because 45 lb is not a whole number of grams.
 - Warm-up sets never count toward records or weekly sets. `drop` and `rest_pause` go on from the set before, so they add reps but are not another set.
+
+## Cardio
+An exercise is cardio when `cardio` is saved with it. Workouts from before version 24 don't have that, so always ask `isCardio`, which also knows the app's exercises from then by id.
+
+- **What a set asks for** comes from `cardioFields` and `fieldsOf` in `session/SetEditor.kt`: always the time, then the distance where there is one. A treadmill adds its incline, any other machine a level and an incline, and a ruck its weight. Either time or distance is enough. Speed and pace are worked out (`speedText`), never saved.
+- **Started from the Cardio card** or "Do cardio", it is a workout of its own without a gym. During a workout, it is added to that one. When a workout with only cardio is finished, its start moves back so that it is at least as long as its sets, because cardio is often written down afterwards (`startedInTime`).
+- **It takes no lifting's place.** Its sets never count for a muscle (`countsForMuscles`), and a workout with only cardio (`hasLifting` is false) makes no training day, ends no time off, makes up for no missed lifting day, and leaves today's workout still to do.
+- **In a program** it is an exercise like any other, planned in minutes and in miles or kilometers. A routine with only cardio in it is planned, but its day is no training day for the food targets.
+- **Taken?** offers any other cardio. Only the planned time goes along.
+- Heart rate and calories burned are left out: the app learns the calories from food and weight, and adding them would count them twice.
 
 ## The next weight
 `suggestions(exercise, workout)` in `advice/Advice.kt` gives a weight, reps and a reason for each set, or nothing where it has nothing to say. `filled` puts them in the sets still to do. It saves nothing and never changes a program.
@@ -152,7 +163,7 @@ After two weeks or more without a workout, weights can start lighter and build b
 
 - **First a new order:** a later exercise goes ahead when the taken one wasn't started and doesn't need the muscle the other one trains. In a superset, only the taken exercise is swapped.
 - **Then a swap**, also for an exercise that is taken again: the first of `swapsFor`, which is also the list on top of the swap page. The sets that are left get their numbers from `filled`, and worked-out warm-ups are worked out again.
-- **What fits:** the same main muscle, the same large helping muscles (a fly is no press), and counted the same way. What the gym surely doesn't have is left out. Most machines aren't listed at a gym, so those count as possible, and as there once they were done there.
+- **What fits:** for cardio, any other cardio. Otherwise the same main muscle, the same large helping muscles (a fly is no press), and counted the same way. What the gym surely doesn't have is left out. Most machines aren't listed at a gym, so those count as possible, and as there once they were done there.
 - **Best first:** other equipment than what is taken, then what was done most in the last 90 days, then common ones.
 - What was taken is remembered for this workout in the app's settings, not in the history.
 
@@ -182,7 +193,7 @@ After two weeks or more without a workout, weights can start lighter and build b
 ## After a missed workout
 `rearranged` in `missed/Rearrange.kt` finds a new place in what is left of the week. Only for programs with fixed days, because one in line waits by itself. It is the automation `missed-workouts`, and starts on Ask me first. The program never changes, and nothing that was done does either.
 
-- **Missed** is a planned day that is over without that workout, unless it was done later in the week, or another workout was done that day. It has to be in the program still.
+- **Missed** is a planned day that is over without that workout, unless it was done later in the week, or another workout was done that day. Only cardio makes up for no lifting. It has to be in the program still.
 - **First it moves:** every missed workout gets a free day. That is a good week only if no large muscle is trained on two days in a row more often than the program does itself, and no more days in a row are trained than in the program, or 3. If that takes moving the coming workouts too, they stay in order, and as few move as possible.
 - **Otherwise it adds sets:** what finds no day gives its sets to the workouts that are left, big lifts first, until each muscle has 80% of the sets the program has for the week. At most 6 sets more in a workout, and 3 of one exercise.
 - A week with a lighter week in it is left alone, because that one is for resting. A workout that was moved before the lighter week was planned has half its sets, like the rest of the program.
@@ -202,7 +213,7 @@ All in `LiftRecords.kt`. Nothing is saved: records are worked out from finished 
 - **Estimated max** is `estimatedMaxG`, everywhere: Brzycki's weight × 36 / (37 − reps), with reps in reserve counted as reps. There is none after more than 12 reps in total, or on bodyweight exercises, because the body is part of the weight there.
 - **Heaviest weight** is what was added on a bodyweight exercise. **Most reps** is for sets without weight and without help. Timed exercises have the longest, and distances the farthest.
 - The first time an exercise is done sets no new record, and neither does doing the same again.
-- **Weekly sets**: each working set counts once, for the main muscle, so the muscles add up to the sets that were logged. Sets that also work a muscle are shown apart as "more as a helper". Failed sets count. Exercises tracked by distance don't.
+- **Weekly sets**: each working set counts once, for the main muscle, so the muscles add up to the sets that were logged. Sets that also work a muscle are shown apart as "more as a helper". Failed sets count. Cardio and exercises tracked by distance don't.
 
 ## Strength goals
 In `LiftGoals.kt`. Only the goal and the day it was set are saved. `progress` works out the rest from finished workouts, and `Outlook` lists everything it can say.
@@ -288,5 +299,5 @@ While the owner has Workouts switched on under Claude connection, everything her
 - An id is permanent. Never change or reuse one, because workouts and programs point to it. Everything else on a line can be improved, and logged workouts keep what they had.
 - Put a new one near its relatives: that order is used where nothing else decides. `*` marks the most common ones.
 - The main muscle is the one the exercise is usually picked for. Other muscles are those that clearly work, not every one that helps.
-- Use "one-arm" and "single-leg", and put what people also type in the last column.
+- Use "one-arm" and "single-leg", and put what people also type in the last column. "cardio" in there also makes an exercise cardio.
 - `ExerciseListTest` checks the whole list, and that everyday searches give the expected exercise first.

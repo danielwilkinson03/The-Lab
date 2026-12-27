@@ -7,6 +7,8 @@ import com.thelab.core.data.SetType
 import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.shownLoad
 import com.thelab.core.data.tidy
+import com.thelab.workouts.session.distanceText
+import com.thelab.workouts.session.machineTexts
 import java.math.BigDecimal
 import java.time.DayOfWeek
 import java.time.format.TextStyle
@@ -15,13 +17,18 @@ import java.util.Locale
 /** What a set aims for: "8–12 reps · 2 in reserve", "5 or more reps · 85%", "1:30". Empty when nothing is planned. */
 fun PlannedSet.targetText(unit: WeightUnit): String = targets(unit, "${repsText()} ${if (repsMin == 1L && repsMax == 1L) "rep" else "reps"}")
 
+/** From here on, a distance is a run or a ride. */
+private const val LONG_CM = 40_000L
+
 private fun PlannedSet.targets(unit: WeightUnit, reps: String): String = listOfNotNull(
     reps.takeIf { repsText() != null },
-    distanceCm?.let { "${plain(it, 2)} m" },
+    // A carry is planned in meters, and a run in what the owner counts in.
+    distanceCm?.let { if (it < LONG_CM) "${plain(it, 2)} m" else distanceText(it, unit) },
     seconds?.let(::timeText),
     weightG?.let { "${unit.shownLoad(it).toPlainString()} ${unit.name.lowercase()}" },
     percentTenths?.let { "${plain(it, 1)}%" },
     rirTenths?.let { "${plain(it, 1)} in reserve" },
+    *machineTexts(inclineTenths, levelTenths).toTypedArray(),
 ).joinToString(" · ")
 
 private fun PlannedSet.repsText(): String? {

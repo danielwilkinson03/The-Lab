@@ -13,6 +13,25 @@ import java.time.temporal.ChronoUnit
 val Workout.doneSets: List<Pair<WorkoutExercise, WorkoutSet>>
     get() = exercises.flatMap { exercise -> exercise.sets.filter { it.doneAt != null }.map { exercise to it } }
 
+/** The app's own cardio exercises from before [Exercise.cardio] was saved with each workout. */
+private val CARDIO_BEFORE = setOf(
+    "treadmill-run", "treadmill-walk", "outdoor-run", "outdoor-walk", "sprint", "ruck", "exercise-bike", "outdoor-bike-ride", "fan-bike",
+    "rowing-machine", "ski-machine", "elliptical", "stair-climber", "swim", "battle-ropes", "jumping-jacks", "jump-rope",
+).map { "std-$it" }.toSet()
+
+val WorkoutExercise.isCardio: Boolean get() = exercise.cardio || exerciseId in CARDIO_BEFORE
+val PlannedExercise.isCardio: Boolean get() = exercise.cardio || exerciseId in CARDIO_BEFORE
+
+/** Whether its working sets count for its muscles. Carries are lifting, but measured in distance. */
+val WorkoutExercise.countsForMuscles: Boolean get() = !isCardio && exercise.tracking != Tracking.DISTANCE_TIME
+val PlannedExercise.countsForMuscles: Boolean get() = !isCardio && exercise.tracking != Tracking.DISTANCE_TIME
+
+/** False for only a run or a ride, which takes no workout's place and doesn't keep up strength. */
+val Workout.hasLifting: Boolean get() = doneSets.any { (exercise, _) -> !exercise.isCardio }
+
+/** False for a routine with only cardio in it. */
+val Routine.hasLifting: Boolean get() = exercises.isEmpty() || exercises.any { !it.isCardio }
+
 /** When it started. `null` for exactly noon, which a workout brought over without a time gets, as a weigh-in filled in later does. */
 val Workout.startTime: LocalTime? get() = at.toLocalTime().takeIf { it != LocalTime.NOON }
 
@@ -156,6 +175,7 @@ fun Reader.nextPlannedDay(day: LocalDate): Pair<LocalDate, List<Routine>>? {
 /**
  * The days in the range that a program with fixed days had something for, going by the program followed at the time and
  * by where each workout was planned then. So a day that is over stays what it was, also when its workout moves on later.
+ * A day with only cardio isn't one.
  */
 fun Reader.plannedDays(from: LocalDate, to: LocalDate): Set<LocalDate> {
     val followed = all(ACTIVE_PROGRAM).map { it.data }
@@ -168,7 +188,7 @@ fun Reader.plannedDays(from: LocalDate, to: LocalDate): Set<LocalDate> {
         val id = followed.lastOrNull { it.effectiveFrom <= day }?.programId ?: return@filter false
         val program = versions.lastOrNull { it.programId == id && it.effectiveFrom <= day }
         program != null && !program.archived && program.order == Program.Order.WEEKDAYS &&
-            program.routinesOn(day, weekStart, off, oneTime.on(day)).isNotEmpty()
+            program.routinesOn(day, weekStart, off, oneTime.on(day)).any { it.hasLifting }
     }.toSet()
 }
 

@@ -51,6 +51,10 @@ enum class MuscleGroup(val label: String, vararg val muscles: Muscle) {
     HIPS_AND_NECK("Hips and neck", ADDUCTORS, ABDUCTORS, HIP_FLEXORS, NECK),
 }
 
-/** "Chest · also front delts, triceps" */
+/** What an exercise is for, in a word: its main muscle, or "Cardio". */
+internal val Exercise.kindText: String get() = if (cardio) "Cardio" else mainMuscle.label
+
+/** "Chest · also front delts, triceps", or "Cardio · works quads, calves" */
 internal fun Exercise.muscleText(): String =
-    listOfNotNull(mainMuscle.label, otherMuscles.joinToString { it.label.lowercase() }.takeIf { it.isNotEmpty() }?.let { "also $it" }).joinToString(" · ")
+    if (cardio) "Cardio · works ${(listOf(mainMuscle) + otherMuscles).joinToString { it.label.lowercase() }}"
+    else listOfNotNull(mainMuscle.label, otherMuscles.joinToString { it.label.lowercase() }.takeIf { it.isNotEmpty() }?.let { "also $it" }).joinToString(" · ")

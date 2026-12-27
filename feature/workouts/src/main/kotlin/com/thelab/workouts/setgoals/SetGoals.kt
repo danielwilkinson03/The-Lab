@@ -11,6 +11,7 @@ import com.thelab.core.data.SetGoal
 import com.thelab.core.data.SetProgress
 import com.thelab.core.data.SetType
 import com.thelab.core.data.Tracking
+import com.thelab.core.data.countsForMuscles
 import com.thelab.workouts.library.MuscleGroup
 import com.thelab.workouts.library.label
 import com.thelab.workouts.program.weekOfBlock
@@ -99,7 +100,7 @@ internal fun Program.plannedWeek(week: Int, workoutsAWeek: Int?, extraSets: List
     for (routine in inWeek) {
         val times = if (fixedDays) routine.weekdays.size else 1
         for (planned in routine.exercises) {
-            if (planned.exercise.tracking == Tracking.DISTANCE_TIME) continue
+            if (!planned.countsForMuscles) continue
             sets.merge(planned.exercise.mainMuscle, planned.sets.count { it.type == SetType.WORKING } * times, Int::plus)
             if (times > 0) extra.merge(planned.exercise.mainMuscle, extraSets.of(planned), Int::plus)
         }

@@ -105,6 +105,8 @@ data class Exercise(
     @SerialName("other_muscles") val otherMuscles: List<Muscle>,
     val equipment: Equipment,
     val tracking: Tracking,
+    /** Counts as time and distance, never as sets for a muscle. Ask [isCardio] instead: older workouts don't have this. */
+    val cardio: Boolean = false,
 ) {
     internal fun check() {
         checkName(name)
@@ -375,6 +377,10 @@ data class PlannedSet(
     @SerialName("rir_tenths") val rirTenths: Long? = null,
     val seconds: Long? = null,
     @SerialName("distance_cm") val distanceCm: Long? = null,
+    /** How steep a treadmill is set, in tenths of a percent: 25 is 2.5%. */
+    @SerialName("incline_tenths") val inclineTenths: Long? = null,
+    /** What a cardio machine is set to, in tenths: 80 is level 8. It only means something on the same machine. */
+    @SerialName("level_tenths") val levelTenths: Long? = null,
 ) {
     internal fun check() {
         checkReps(repsMin)
@@ -385,6 +391,7 @@ data class PlannedSet(
         checkRir(rirTenths)
         checkSeconds(seconds)
         checkSmall(distanceCm, "distance")
+        checkMachine(inclineTenths, levelTenths)
     }
 }
 
@@ -578,6 +585,9 @@ data class WorkoutSet(
     @SerialName("rir_tenths") val rirTenths: Long?,
     val seconds: Long?,
     @SerialName("distance_cm") val distanceCm: Long?,
+    /** Like in [PlannedSet]. */
+    @SerialName("incline_tenths") val inclineTenths: Long? = null,
+    @SerialName("level_tenths") val levelTenths: Long? = null,
 ) {
     internal fun check() {
         checkId(id)
@@ -588,6 +598,7 @@ data class WorkoutSet(
         checkRir(rirTenths)
         checkSeconds(seconds)
         checkSmall(distanceCm, "distance")
+        checkMachine(inclineTenths, levelTenths)
         require(doneAt == null || reps != null || seconds != null || distanceCm != null) { "a set that was done needs a number" }
     }
 }
@@ -612,5 +623,10 @@ private fun checkSetWeight(grams: Long?) = require(grams == null || grams in -1_
 private fun checkReps(reps: Long?) = require(reps == null || reps in 0..10_000) { "reps are out of range" }
 
 private fun checkRir(tenths: Long?) = require(tenths == null || tenths in 0..200) { "reps in reserve are out of range" }
+
+private fun checkMachine(inclineTenths: Long?, levelTenths: Long?) {
+    require(inclineTenths == null || inclineTenths in 0..1_000) { "incline is out of range" }
+    require(levelTenths == null || levelTenths in 0..10_000) { "level is out of range" }
+}
 
 private fun checkSeconds(seconds: Long?) = require(seconds == null || seconds in 0..86_400) { "time is out of range" }

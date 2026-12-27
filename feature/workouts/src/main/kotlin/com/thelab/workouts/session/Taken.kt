@@ -10,6 +10,7 @@ import com.thelab.core.data.Workout
 import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.blocks
 import com.thelab.core.data.doneSets
+import com.thelab.core.data.isCardio
 import com.thelab.workouts.gym.equipmentAt
 import com.thelab.workouts.gym.withWarmUps
 import com.thelab.workouts.library.ExerciseLibrary
@@ -74,15 +75,17 @@ internal fun Reader.swapsFor(
     val old = exercise.exercise
     val here = equipmentAt(workout.gymId, today)
     val used = workout.exercises.map { it.exerciseId } + taken
-    val busy = if (certain) emptyList() else all.filter { it.id in taken && it.exercise.mainMuscle == old.mainMuscle }.map { it.exercise.equipment } + old.equipment
+    val cardio = exercise.isCardio
+    // Any other machine will do for cardio, so there it doesn't matter what is taken.
+    val busy = if (certain || cardio) emptyList() else all.filter { it.id in taken && it.exercise.mainMuscle == old.mainMuscle }.map { it.exercise.equipment } + old.equipment
     val possible = all.filter { other ->
         val new = other.exercise
-        other.id !in used && other.id != exercise.exerciseId && new.mainMuscle == old.mainMuscle &&
-            (if (old.countsReps) new.countsReps else new.tracking == old.tracking) &&
+        other.id !in used && other.id != exercise.exerciseId && new.cardio == cardio &&
+            (cardio || new.mainMuscle == old.mainMuscle && if (old.countsReps) new.countsReps else new.tracking == old.tracking) &&
             here.has(other.id, new) != false
     }
     fun LibraryExercise.isHere() = here.has(id, this.exercise) == true
-    return possible.filter { it.exercise.movesLike(old) || old.saysLittle(exercise.exerciseId) || it.exercise.saysLittle(it.id) }.ifEmpty { possible }.sortedWith(
+    return possible.filter { cardio || it.exercise.movesLike(old) || old.saysLittle(exercise.exerciseId) || it.exercise.saysLittle(it.id) }.ifEmpty { possible }.sortedWith(
         compareBy<LibraryExercise> { certain && !it.isHere() }
             .thenBy { it.exercise.equipment in busy }
             .thenByDescending { if (it.isHere()) it.uses else 0 }

@@ -47,19 +47,45 @@ internal enum class DistanceUnit(val label: String, val cm: BigDecimal) {
     fun toCm(typed: BigDecimal): Long = (typed * cm).setScale(0, RoundingMode.HALF_UP).toLong()
 
     companion object {
-        /** The two that go with the owner's weight unit, the long one first. */
-        fun choices(unit: WeightUnit) = if (unit == WeightUnit.KG) listOf(KM, M) else listOf(MI, FT)
+        /** The two that go with the owner's weight unit, the long one first. Rowers, pools and tracks go by meters everywhere. */
+        fun choices(unit: WeightUnit, cardio: Boolean = false) = if (unit == WeightUnit.KG) listOf(KM, M) else listOf(MI, if (cardio) M else FT)
 
-        fun fitting(distanceCm: Long, unit: WeightUnit) = choices(unit).let { (long, short) -> if (BigDecimal(distanceCm) * BigDecimal(4) >= long.cm) long else short }
+        /** Whole hundreds of meters were typed as such: a number of miles or feet practically never comes out like that. */
+        fun fitting(distanceCm: Long, unit: WeightUnit): DistanceUnit {
+            val (long, short) = choices(unit)
+            return when {
+                unit == WeightUnit.LB && distanceCm > 0 && distanceCm % 10_000 == 0L -> M
+                BigDecimal(distanceCm) * BigDecimal(4) >= long.cm -> long
+                else -> short
+            }
+        }
     }
 }
 
 internal fun distanceText(cm: Long, unit: WeightUnit) = DistanceUnit.fitting(cm, unit).let { "${it.shown(cm).toPlainString()} ${it.label}" }
 
-/** Such as "1" or "1.5". */
-internal fun rirText(tenths: Long): String = BigDecimal(tenths).movePointLeft(1).stripTrailingZeros().toPlainString()
+/** Such as "1" or "1.5", for a number that is saved in tenths. */
+internal fun tenthsText(tenths: Long): String = BigDecimal(tenths).movePointLeft(1).stripTrailingZeros().toPlainString()
 
-/** Everything that was written down for a set except reps in reserve: "80 kg × 8", "+10 kg × 5", "12 reps", "400 m in 1:30". */
+internal fun rirText(tenths: Long): String = tenthsText(tenths)
+
+/** Such as "2.5% incline" and "level 8", or nothing. */
+internal fun machineTexts(inclineTenths: Long?, levelTenths: Long?): List<String> =
+    listOfNotNull(inclineTenths?.let { "${tenthsText(it)}% incline" }, levelTenths?.let { "level ${tenthsText(it)}" })
+
+/** How fast it went, such as "6 mph · 10:00 per mi". `null` without both a distance and a time. */
+internal fun WorkoutSet.speedText(unit: WeightUnit): String? {
+    val cm = distanceCm?.takeIf { it > 0 } ?: return null
+    val time = seconds?.takeIf { it > 0 } ?: return null
+    val long = DistanceUnit.choices(unit).first()
+    val speed = BigDecimal(cm * 3600).divide(long.cm * BigDecimal(time), 1, RoundingMode.HALF_UP).stripTrailingZeros()
+    val pace = (long.cm * BigDecimal(time)).divide(BigDecimal(cm), 0, RoundingMode.HALF_UP).toLong()
+    // Slower than an hour for a mile is a break or a typing mistake, and nobody counts in that.
+    val paceText = if (pace < 3600) "${timeText(pace)} per ${long.label}" else null
+    return listOfNotNull("${speed.toPlainString()} ${if (unit == WeightUnit.KG) "km/h" else "mph"}", paceText).joinToString(" · ")
+}
+
+/** Everything that was written down for a set except reps in reserve: "80 kg × 8", "+10 kg × 5", "12 reps", "400 m in 1:30", "3 mi in 30:00 · 2% incline". */
 internal fun WorkoutSet.text(tracking: Tracking, unit: WeightUnit): String {
     val bodyweight = tracking == Tracking.BODYWEIGHT_REPS
     val weight = weightG?.takeIf { !bodyweight || it != 0L }?.let { unit.loadText(it, bodyweight) }
@@ -68,7 +94,8 @@ internal fun WorkoutSet.text(tracking: Tracking, unit: WeightUnit): String {
         Tracking.TIME -> seconds?.let(::timeText)
         Tracking.DISTANCE_TIME -> listOfNotNull(distanceCm?.let { distanceText(it, unit) }, seconds?.let(::timeText)).joinToString(" in ").ifEmpty { null }
     }
-    return listOfNotNull(weight, work).joinToString(" × ").ifEmpty { "–" }
+    val main = listOfNotNull(weight, work).joinToString(" × ").ifEmpty { "–" }
+    return (listOf(main) + machineTexts(inclineTenths, levelTenths)).joinToString(" · ")
 }
 
 /** Such as "Last time, Dec 20: 80 kg × 10, 9, 8". The weight is only repeated when it changes. */

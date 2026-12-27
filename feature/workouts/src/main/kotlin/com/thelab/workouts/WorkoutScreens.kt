@@ -23,9 +23,10 @@ data class ExerciseInfo(val exerciseId: String) : NavKey
  * Makes an exercise, or changes the one with [exerciseId].
  *
  * @property name to start a new one with, from what was typed in the search box.
+ * @property cardio whether a new one starts as cardio.
  */
 @Serializable
-data class EditExercise(val exerciseId: String? = null, val name: String = "") : NavKey
+data class EditExercise(val exerciseId: String? = null, val name: String = "", val cardio: Boolean = false) : NavKey
 
 /** Every finished workout, and the way to records and weekly sets. */
 @Serializable

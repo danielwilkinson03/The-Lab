@@ -7,6 +7,7 @@ import com.thelab.core.data.Tracking
 import com.thelab.core.data.Workout
 import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.goesOn
+import com.thelab.core.data.isCardio
 import com.thelab.workouts.session.changeExercise
 import com.thelab.workouts.session.removeExercise
 
@@ -129,7 +130,7 @@ private val WorkoutExercise.workingSets get() = sets.count { it.type == SetType.
 private val WorkoutExercise.workingSetsDone get() = sets.count { it.type == SetType.WORKING && it.doneAt != null }
 
 private val WorkoutExercise.canPair
-    get() = superset == null && workingSets > 0 && sets.none { it.doneAt != null } && exercise.tracking != Tracking.DISTANCE_TIME
+    get() = superset == null && workingSets > 0 && sets.none { it.doneAt != null } && !isCardio && exercise.tracking != Tracking.DISTANCE_TIME
 
 /** Whether each one rests while the other works. */
 private fun WorkoutExercise.goesWith(other: WorkoutExercise): Boolean {

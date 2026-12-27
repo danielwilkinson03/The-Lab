@@ -31,6 +31,7 @@ internal val BENCH = Exercise("Bench press", Muscle.CHEST, listOf(Muscle.TRICEPS
 internal val ROW = Exercise("Cable row", Muscle.UPPER_BACK, emptyList(), Equipment.CABLE, Tracking.WEIGHT_REPS)
 internal val PULL_UP = Exercise("Pull-up", Muscle.LATS, emptyList(), Equipment.BODYWEIGHT, Tracking.BODYWEIGHT_REPS)
 internal val PLANK = Exercise("Plank", Muscle.ABS, emptyList(), Equipment.BODYWEIGHT, Tracking.TIME)
+internal val RUN = Exercise("Example run", Muscle.QUADS, emptyList(), Equipment.MACHINE, Tracking.DISTANCE_TIME, cardio = true)
 
 internal fun aSet(id: String, weightG: Long? = null, reps: Long? = null, done: OffsetDateTime? = null, type: SetType = SetType.WORKING, plan: PlannedSet? = null) =
     WorkoutSet("set-$id-00", type, plan, done, weightG, reps, null, null, null)

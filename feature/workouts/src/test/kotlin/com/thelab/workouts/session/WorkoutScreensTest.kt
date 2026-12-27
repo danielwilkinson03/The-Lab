@@ -1,5 +1,7 @@
 package com.thelab.workouts.session
 
+import androidx.compose.ui.test.hasClickAction
+import com.thelab.workouts.cardio.PickCardio
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
@@ -606,5 +608,64 @@ class WorkoutScreensTest {
         scrollAndTap("Start Hotel")
         waitFor("Plank")
         assertNull(current().programId)
+    }
+
+    @Test
+    fun cardioIsLoggedWithoutAProgram() = cardio("light")
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun cardioInTheDark() = cardio("dark")
+
+    private fun cardio(suffix: String) {
+        history()
+        show()
+        waitFor("A run, a ride or a class, without a plan.")
+        picture("cardio-home-$suffix")
+        scrollAndTap("Cardio")
+        waitFor("Incline treadmill walk")
+        picture("cardio-pick-$suffix")
+        tap("Treadmill run")
+        waitFor("Type the numbers")
+        picture("cardio-workout-$suffix")
+        tap("Type the numbers")
+        press("3", "0")
+        compose.onNode(hasContentDescription("Distance", substring = true) and hasClickAction()).performClick()
+        press("3")
+        compose.onNode(hasContentDescription("Incline", substring = true) and hasClickAction()).performClick()
+        press("2", "Decimal point", "5")
+        picture("cardio-typing-$suffix")
+        press("Log")
+        waitFor("6 km/h · 10:00 per km")
+        picture("cardio-logged-$suffix")
+        val set = current().doneSets.single().second
+        assertEquals(listOf<Long?>(1_800, 300_000, 25, null), listOf(set.seconds, set.distanceCm, set.inclineTenths, set.levelTenths))
+        assertNull("it isn't at a gym", current().gymId)
+
+        tap("Finish workout")
+        waitFor("Finish")
+        tap("Finish")
+        waitFor("This week: once, 30 min")
+        picture("cardio-done-$suffix")
+        val done = workouts().single { it.name == "Treadmill run" }
+        assertTrue("it began half an hour ago, unless that was yesterday", done.at <= done.endedAt!!.minusMinutes(30) || done.at.toLocalDate() != done.endedAt!!.minusMinutes(30).toLocalDate())
+        waitFor("Start Upper A")
+    }
+
+    @Test
+    fun cardioGoesIntoTheWorkoutThatIsGoingOn() {
+        history()
+        show()
+        tap("Start Upper A")
+        waitFor("Log 80 kg × 10")
+        screens = listOf(WorkoutsHome, PickCardio)
+        tap("Exercise bike")
+        compose.waitUntil(10_000) {
+            compose.waitForIdle()
+            screens.last() is DoWorkout
+        }
+        assertEquals("Upper A", current().name)
+        assertEquals("std-exercise-bike", current().exercises.last().exerciseId)
+        assertEquals(3, workouts().size)
     }
 }

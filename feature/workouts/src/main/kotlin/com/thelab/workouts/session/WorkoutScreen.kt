@@ -39,6 +39,7 @@ import com.thelab.core.data.Workout
 import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.WorkoutSet
 import com.thelab.core.data.doneSets
+import com.thelab.core.data.isCardio
 import com.thelab.core.data.isReady
 import com.thelab.core.data.nextSet
 import com.thelab.core.data.preferences
@@ -191,11 +192,13 @@ internal fun WorkoutScreen(key: DoWorkout, navigator: Navigator) {
     ) {
         LabHint(if (workout.endedAt == null) workout.progressText() else listOfNotNull(workout.day.shortText(rememberToday()).replaceFirstChar(Char::uppercase), workout.lengthText(), workout.doneText()).joinToString(" · "))
         workout.note?.let { Text(it) }
-        GymLine(record, navigator, onMenu = { closeEditor() })
+        // A run alone needs no gym and is as long as the owner runs. Only lifts have sets and weights to take off.
+        val lifting = workout.exercises.isEmpty() || workout.exercises.any { !it.isCardio }
+        if (lifting || workout.gymId != null) GymLine(record, navigator, onMenu = { closeEditor() })
         GymSwapLine(record)
-        TimeLine(record, navigator, onOpen = { closeEditor() })
+        if (lifting) TimeLine(record, navigator, onOpen = { closeEditor() })
         shown.easeBack?.let { EaseBackLine(it) }
-        EasierLine(record, onTap = { closeEditor() })
+        if (lifting || workout.easier) EasierLine(record, onTap = { closeEditor() })
         val next = if (goingOn) workout.nextSet?.second?.id else null
         for (exercise in workout.exercises) {
             ExerciseCard(

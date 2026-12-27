@@ -22,6 +22,8 @@ import com.thelab.core.data.automaticChanges
 import com.thelab.core.data.cover
 import com.thelab.core.data.daysThrough
 import com.thelab.core.data.doneSets
+import com.thelab.core.data.hasLifting
+import com.thelab.core.data.isCardio
 import com.thelab.core.data.modeOf
 import com.thelab.core.data.newId
 import com.thelab.core.data.plannedOn
@@ -122,13 +124,13 @@ internal fun Reader.rearranged(today: LocalDate, declinedOn: LocalDate? = null):
     if (missed.isEmpty()) return null
 
     val busy = oneTime.filter { it.data.routineId == null && it.data.day >= today && !wasStarted(it) }.map { it.data.day }.toSet() +
-        thisWeek.filter { it.day == today }.map { it.day } + first.daysThrough(last).filter { it !in followed }
+        thisWeek.filter { it.day == today && (it.hasLifting || it.programId != null) }.map { it.day } + first.daysThrough(last).filter { it !in followed }
     val week = Week(today, last, program, startsOn, off, trained, open.filter { it.day >= today }, busy)
     val moved = week.move(missed)
     val left = missed - moved.map { it.due }.toSet()
     val target = followed.flatMap { program.plannedOn(it, startsOn, off) }.groupBy { it.id }.values
         .flatMap { same -> same.flatMapIndexed { place, routine -> routine.exercises.withMoreSets(program.extraSetsAt(place, routine, goals)) } }.setsByMuscle()
-    val done = thisWeek.flatMap { it.doneSets }.filter { (_, set) -> set.type == SetType.WORKING }.groupingBy { (exercise, _) -> exercise.exercise.mainMuscle }.eachCount()
+    val done = thisWeek.flatMap { it.doneSets }.filter { (exercise, set) -> set.type == SetType.WORKING && !exercise.isCardio }.groupingBy { (exercise, _) -> exercise.exercise.mainMuscle }.eachCount()
     val placed = moved.withExtras(left, target, done, trained)
 
     val changed = placed.filter { it.day != it.due.day || it.extras.isNotEmpty() }
@@ -153,7 +155,7 @@ private fun Reader.dueOn(day: LocalDate, program: Program, oneTime: List<Record<
     return moved + now.map { Due(day, program.programId, it.id, it.name, it.note, it.exercises, null) }
 }
 
-/** Takes off what was done on its day, or later on the owner's own accord. A day with any other workout wasn't missed either. */
+/** Takes off what was done on its day, or later on the owner's own accord. A day with any other workout wasn't missed either, but a run makes up for no lifting. */
 private fun List<Due>.withoutDone(workouts: List<Workout>): List<Due> {
     val left = workouts.toMutableList()
     fun List<Due>.unless(done: (Due, Workout) -> Boolean) = filterNot { due -> left.firstOrNull { done(due, it) }?.let(left::remove) == true }
@@ -161,11 +163,11 @@ private fun List<Due>.withoutDone(workouts: List<Workout>): List<Due> {
     return unless { due, workout -> workout.plannedId != null && workout.plannedId == due.planned?.id }
         .unless { due, workout -> workout.isFor(due) && workout.day == due.day }
         .unless { due, workout -> workout.isFor(due) && workout.day > due.day }
-        .unless { due, workout -> workout.day == due.day }
+        .unless { due, workout -> workout.day == due.day && (workout.hasLifting || due.exercises.all { it.isCardio }) }
 }
 
 private fun List<PlannedExercise>.setsByMuscle(): Map<Muscle, Int> =
-    groupBy { it.exercise.mainMuscle }.mapValues { (_, exercises) -> exercises.sumOf { it.workingSets } }.filterValues { it > 0 }
+    filter { !it.isCardio }.groupBy { it.exercise.mainMuscle }.mapValues { (_, exercises) -> exercises.sumOf { it.workingSets } }.filterValues { it > 0 }
 
 /** Like [Program.extraSetsAt] for each of them, after those [done] this week. */
 private fun List<Due>.withExtraSets(program: Program, goals: SetGoals?, done: List<Workout>): List<Due> {
@@ -187,7 +189,7 @@ private class Week(
     private val off: Standstill, trained: List<Workout>, private val coming: List<Due>, private val busy: Set<LocalDate>,
 ) {
     private val before = trained.groupBy { it.day }.mapValues { (_, workouts) ->
-        workouts.flatMap { it.doneSets }.map { (exercise, _) -> exercise.exercise.mainMuscle }.filter { it in LARGE }.toSet()
+        workouts.flatMap { it.doneSets }.filter { (exercise, _) -> !exercise.isCardio }.map { (exercise, _) -> exercise.exercise.mainMuscle }.filter { it in LARGE }.toSet()
     }
     private val after = last.plusDays(1).daysThrough(last.plusDays(7)).associateWith { program.plannedOn(it, startsOn, off) }
         .filterValues { it.isNotEmpty() }.mapValues { (_, routines) -> routines.flatMap { it.exercises }.largeMuscles() }

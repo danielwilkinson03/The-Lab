@@ -712,6 +712,34 @@ def main(apk, folder):
         tap(wait_for("the Today tab is visible", lowest("Today")))
         wait_for("Today opens again", highest_is("Today"))
 
+    def cardio_steps():
+        """Logs a run on a treadmill without a program. The update check relies on its incline being saved."""
+        tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
+        wait_for("the Workouts tab opens", highest_is("Workouts"))
+        tap(scroll_down_to("the cardio card is visible", lowest("Cardio")))
+        wait_for("the cardio page opens", highest_is("Cardio"))
+        save_picture(pictures / "phone-cardio.png")
+        tap(wait_for("the run can be picked", lowest("Treadmill run")))
+        ScreenReader.never_still = True
+        tap(wait_for("the run asks for its numbers", lowest("Type the numbers")))
+        for key in "20":
+            tap(wait_for(f"the {key} key is visible", described(key)))
+        tap(wait_for("the incline can be typed", lowest("Incline")))
+        for key in ["3", "Log"]:
+            tap(wait_for(f"the {key} key is visible", described(key)))
+        wait_for("the run is logged", has("Logged 20:00 · 3% incline"))
+        save_picture(pictures / "phone-cardio-logged.png")
+        tap(wait_for("the run can be finished", lowest("Finish workout")))
+        ScreenReader.never_still = False
+        tap(wait_for("the finish page opens", lowest("Finish")))
+        wait_for("the Workouts tab opens again", highest_is("Workouts"))
+        scroll_down_to("the cardio card counts it", has("This week: once, 20 min"))
+        save_picture(pictures / "phone-cardio-done.png")
+        scroll_to("top")
+        tap(wait_for("the Today tab is visible", lowest("Today")))
+        wait_for("Today opens again", highest_is("Today"))
+        print("OK: cardio can be logged without a program")
+
     def lighter_week_steps():
         """Plans a lighter week from the program's page. It starts next week, so the workouts above keep all their sets."""
         tap(wait_for("the Workouts tab is visible", lowest("Workouts")))
@@ -1106,6 +1134,7 @@ def main(apk, folder):
     print("OK: Habits stays hidden after a restart")
     workout_after_restart_steps()
     rest_steps()
+    cardio_steps()
     lighter_week_steps()
 
     tap(wait_for("the settings button is visible", described("Settings")))

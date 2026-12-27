@@ -31,11 +31,16 @@ import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabChips
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabScreen
+import com.thelab.core.ui.LabSwitchRow
 import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
 import com.thelab.workouts.EditExercise
 import kotlinx.coroutines.launch
+
+/** What cardio can be logged with. */
+private val TIMED = listOf(Tracking.TIME, Tracking.DISTANCE_TIME)
+private const val MACHINE_HINT = "A machine also asks for its level and incline, which can stay empty."
 
 @Composable
 internal fun EditExerciseScreen(key: EditExercise, navigator: Navigator) {
@@ -60,7 +65,9 @@ private fun EditForm(key: EditExercise, library: ExerciseLibrary, all: List<Libr
     var equipment by rememberSaveable { mutableStateOf(old?.equipment) }
     // Follows the equipment until the owner picks one.
     var pickedTracking by rememberSaveable { mutableStateOf(old?.tracking) }
-    val tracking = pickedTracking ?: if (equipment == Equipment.BODYWEIGHT) Tracking.BODYWEIGHT_REPS else Tracking.WEIGHT_REPS
+    var cardio by rememberSaveable { mutableStateOf(old?.cardio ?: key.cardio) }
+    val tracking = pickedTracking?.takeIf { !cardio || it in TIMED }
+        ?: if (cardio) Tracking.DISTANCE_TIME else if (equipment == Equipment.BODYWEIGHT) Tracking.BODYWEIGHT_REPS else Tracking.WEIGHT_REPS
     var message by rememberSaveable { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
 
@@ -79,7 +86,7 @@ private fun EditForm(key: EditExercise, library: ExerciseLibrary, all: List<Libr
         saving = true
         scope.launch {
             try {
-                val new = Exercise(typed, muscle, otherMuscles - muscle, uses, tracking)
+                val new = Exercise(typed, muscle, otherMuscles - muscle, uses, tracking, cardio)
                 val original = library.original(id)
                 store.edit {
                     // Only a real difference is the owner's own version. Otherwise it would miss later corrections.
@@ -114,6 +121,10 @@ private fun EditForm(key: EditExercise, library: ExerciseLibrary, all: List<Libr
             singleLine = true,
         )
         if (key.exerciseId != null) LabHint("Workouts you already logged keep the exercise as it was.")
+        // For the app's own exercises it is known already.
+        if (library.original(id) == null) LabCard(title = "Kind") {
+            LabSwitchRow("Cardio", cardio, { cardio = it }, description = "Counts as time and distance, not as sets for a muscle.")
+        }
         LabCard(title = "Equipment") {
             LabChips(Equipment.entries, setOfNotNull(equipment), { it.label }, {
                 equipment = it
@@ -132,13 +143,13 @@ private fun EditForm(key: EditExercise, library: ExerciseLibrary, all: List<Libr
             })
         }
         LabCard(title = "What you log for a set") {
-            LabChips(Tracking.entries, setOf(tracking), { it.label }, { pickedTracking = it })
+            LabChips(if (cardio) TIMED else Tracking.entries, setOf(tracking), { it.label }, { pickedTracking = it })
             LabHint(
                 when (tracking) {
                     Tracking.WEIGHT_REPS -> "The weight can stay empty, such as for a band."
                     Tracking.BODYWEIGHT_REPS -> "Weight you add, or help from a machine, is optional."
-                    Tracking.TIME -> "Weight is optional."
-                    Tracking.DISTANCE_TIME -> "Either one is enough. Weight is optional."
+                    Tracking.TIME -> if (cardio) MACHINE_HINT else "Weight is optional."
+                    Tracking.DISTANCE_TIME -> if (cardio) "Either one is enough. $MACHINE_HINT" else "Either one is enough. Weight is optional."
                 },
             )
         }

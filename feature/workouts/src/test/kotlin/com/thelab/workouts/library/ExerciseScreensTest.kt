@@ -229,4 +229,23 @@ class ExerciseScreensTest {
         tap("Cable")
         waitFor("Common exercises first")
     }
+
+    @Test
+    fun anOwnCardioExerciseCanBeMade() {
+        show()
+        tap("Exercises")
+        waitFor("Common exercises first")
+        tap("Cardio")
+        waitFor("Treadmill run")
+        typeIn("Search exercises", "Example class")
+        tap("Make your own exercise")
+        waitFor("New exercise")
+        tap("Bodyweight")
+        tap("Quads")
+        picture("exercise-new-cardio")
+        compose.onNodeWithText("Save").performClick()
+        waitFor("Cardio · bodyweight · yours")
+        val saved = runBlocking { store.read { all(EXERCISE) } }.single().data
+        assertEquals(Exercise("Example class", Muscle.QUADS, emptyList(), Equipment.BODYWEIGHT, Tracking.DISTANCE_TIME, cardio = true), saved)
+    }
 }

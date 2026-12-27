@@ -22,10 +22,12 @@ import com.thelab.core.data.WorkoutSet
 import com.thelab.core.data.activeProgram
 import com.thelab.core.data.automaticChanges
 import com.thelab.core.data.checkLifts
+import com.thelab.core.data.countsForMuscles
 import com.thelab.core.data.doItself
 import com.thelab.core.data.doWhenAsked
 import com.thelab.core.data.doneSets
 import com.thelab.core.data.easeBacks
+import com.thelab.core.data.isCardio
 import com.thelab.core.data.liftTrends
 import com.thelab.core.data.lifePauses
 import com.thelab.core.data.lighterWeeks
@@ -167,7 +169,7 @@ private class Checker(private val reader: Reader, private val saved: SetGoals, p
     private val now = program.plannedWeek(1, saved.workoutsAWeek, saved.extraSets)
     private val spots = program.routines.flatMap { routine ->
         val times = program.timesAWeek(routine, saved.workoutsAWeek)
-        routine.exercises.filter { times > 0 && it.exercise.tracking != Tracking.DISTANCE_TIME }.map { Spot(it, routine, times, saved.extraSets.of(it)) }
+        routine.exercises.filter { times > 0 && it.countsForMuscles }.map { Spot(it, routine, times, saved.extraSets.of(it)) }
     }
 
     fun check(): SetCheck {
@@ -203,7 +205,7 @@ private class Checker(private val reader: Reader, private val saved: SetGoals, p
         if (saved.goals.any { it != goal && goal.muscles.containsAll(it.muscles) }) return stay("Goes along with the goals for its parts.")
         if (sets == 0) return stay("Your program has no sets for it.")
         lastChange(goal)?.let { return stay("It changed less than $WEEKS_BETWEEN weeks ago. The effect needs longer to show.") }
-        val done = lastWeek.flatMap { it.doneSets }.filter { (exercise, set) -> set.type == SetType.WORKING && exercise.exercise.mainMuscle in goal.muscles }.map { it.second }
+        val done = lastWeek.flatMap { it.doneSets }.filter { (exercise, set) -> set.type == SetType.WORKING && !exercise.isCardio && exercise.exercise.mainMuscle in goal.muscles }.map { it.second }
         missedLastWeek(goal, sets, done.size)?.let { return stay(it) }
 
         val here = lifts.filter { it.exercise.mainMuscle in goal.muscles }
@@ -245,7 +247,7 @@ private class Checker(private val reader: Reader, private val saved: SetGoals, p
     }
 
     private fun Program.setsIn(workout: Workout, muscles: List<Muscle>): Int =
-        routines.firstOrNull { it.id == workout.routineId }?.exercises.orEmpty().filter { it.exercise.mainMuscle in muscles && it.exercise.tracking != Tracking.DISTANCE_TIME }.sumOf { it.workingSets }
+        routines.firstOrNull { it.id == workout.routineId }?.exercises.orEmpty().filter { it.exercise.mainMuscle in muscles && it.countsForMuscles }.sumOf { it.workingSets }
 
     /** The last week in which the app's sets for this goal changed, if that is too short ago. An undo is a change too. */
     private fun lastChange(goal: SetGoal): LocalDate? {

@@ -39,7 +39,7 @@ Covers food, weight, goals, workouts and habits. Habits travel in a way of their
 | workouts | `lighter_week` | `day`, `last_day`: the first and last day with half the sets |
 | workouts | `life_pause` | `day`, `last_day`?: the first and last day everything was on hold. No last day means it still is. The app also saves why and the calories, and never sends those |
 | workouts | `planned_workout` | `day`, `name`, `program_id`?, `routine_id`?, `exercises` (planned exercises, like in a program), `moved_from`? |
-| workouts | `exercise` | `name`, `main_muscle`, `other_muscles`, `equipment`, `tracking` |
+| workouts | `exercise` | `name`, `main_muscle`, `other_muscles`, `equipment`, `tracking`, `cardio`? |
 | workouts | `exercise_settings` | `rest_s`?, `max_g`?, `suggest`, `progression`? |
 | workouts | `gym` | `name`, `weight_unit`, `bars`, `plates`, `dumbbells_g`, `machines` |
 | always sent | `preferences` | `weight_unit`: `kg` or `lb`, `week_starts_on`: `monday`, `sunday` or `saturday`. Only one of these records |
@@ -65,7 +65,7 @@ The app's screens must follow the same rules, so Claude's answers match them.
 - A change in weight is the difference in grams, then rounded.
 - A day with no entries is **missing**, unless it is marked `fasted`, which is a real zero. A `complete` mark on an empty day still means missing.
 - Averages use finished days that were logged or fasted. They leave out missing days, `partial` days and today. If the phone hasn't synced today, the relay counts up to the day of the last sync instead and says so.
-- With separate targets, a day uses `training_day` when at least one set was done in a workout, or when the program followed that day has fixed weekdays and planned something for it, or a workout of that program was moved there or takes a routine's place. Any other day uses `rest_day`. Either one missing means `every_day`. `every_day` is the average day: the weekly update compares it with the calories burned and moves all three by the same amount. When the owner types both kinds of day, `withDays` works out `every_day` from how many of the seven are training days.
+- With separate targets, a day uses `training_day` when at least one set was done in a workout, other than cardio, or when the program followed that day has fixed weekdays and planned something other than cardio for it, or a workout of that program was moved there or takes a routine's place. Any other day uses `rest_day`. Either one missing means `every_day`. `every_day` is the average day: the weekly update compares it with the calories burned and moves all three by the same amount. When the owner types both kinds of day, `withDays` works out `every_day` from how many of the seven are training days.
 - A `target_shift` changes the calories of its one day, to save for a big day. It is added to whichever targets that day has, so a week whose shifts add up to 0 keeps its total. The app never takes a day below 1,200 kcal this way. The macros follow like in a weekly update: carbs first, protein last. The relay lists the shifts beside the targets and doesn't add them up.
 - A nutrient's average uses only the days where at least one entry had a value for it.
 - During a `life_pause` the app shows calories that hold the weight instead. Those aren't sent: the relay still answers with the owner's own targets, and `on_hold_since` says that they wait.
@@ -100,6 +100,7 @@ These are the app's own records from `WorkoutKinds.kt`, **without the owner's no
 - A workout and a program carry a copy of each exercise. The relay prefers the newest name: the owner's `exercise`, then the app's list, then the copy.
 - The relay reads the app's exercise list from `feature/workouts/src/main/assets/exercises.txt`, so the list isn't sent.
 - `easier` is true for a workout that was made easier for a day. It is missing in workouts saved before version 17 of the saved data, which means no. The relay shows it as `made_easier`, so that Claude doesn't take the day for a step back.
+- `cardio` on an exercise is false or missing in workouts saved before version 24. Then the exercise's id says it (`CARDIO_IDS` in `exercises.ts`, `CARDIO_BEFORE` in `Workouts.kt`). `incline_tenths` is tenths of a percent, and `level_tenths` tenths of what the machine shows. Both are null when nothing was written down.
 - A program changes by adding a version. The newest one per `program_id` counts, and the newest `active_program` says which is followed.
 - A program holds its place during a `life_pause`: one with fixed weekdays plans nothing on those days, and a cycle of weeks stands still for each week with at least 4 of them. See On hold in `docs/WORKOUTS.md`.
 - What is next goes on from before a `lighter_week` once it is over, and a cycle of weeks stands still for each whole one. See Lighter weeks in `docs/WORKOUTS.md`.

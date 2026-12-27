@@ -67,7 +67,7 @@ internal fun workoutNextSteps(navigator: Navigator, now: ZonedDateTime): NextSte
     val next = day.toDo.firstOrNull() ?: return NextSteps(emptyList(), justDone)
     val onFixedDays = day.program?.order == Program.Order.WEEKDAYS
     // A program that goes in order always has a next workout, but one a day is enough.
-    if (!onFixedDays && day.done.isNotEmpty()) return NextSteps(emptyList(), justDone)
+    if (!onFixedDays && day.trained) return NextSteps(emptyList(), justDone)
     // On fixed days it is known that today is one. Otherwise, days without a workout make one less likely.
     val days: List<LocalDate> = if (onFixedDays) emptyList() else times.keys.minOrNull()?.daysThrough(today.minusDays(1)).orEmpty() - (trained.keys - times.keys)
     val time = usualTime(times, days, now, FIRST_GUESS, STILL_TO_DO)!!

@@ -130,4 +130,14 @@ class LiftRecordsTest {
         assertEquals(listOf(new, old), store.read { finishedWorkouts(10) }.map { it.id })
         assertEquals(listOf(new), store.read { finishedWorkouts(1) }.map { it.id })
     }
+
+    @Test
+    fun cardioIsNoSetForAMuscle() {
+        val before = Exercise("Example climb", Muscle.GLUTES, listOf(Muscle.QUADS), Equipment.MACHINE, Tracking.TIME)
+        val saved = workout(today, press to listOf(set(80.0, 8)), before.copy(name = "Example dance", cardio = true) to listOf(set(seconds = 1_800)), before to listOf(set(seconds = 1_200)))
+        // The last one is an exercise of the app, from before it was saved with it that it is cardio.
+        save(saved.copy(exercises = saved.exercises.dropLast(1) + saved.exercises.last().copy(exerciseId = "std-stair-climber")))
+        val sets = runBlocking { store.read { muscleSets(today, today) } }
+        assertEquals(mapOf(Muscle.CHEST to MuscleSets(1, 0), Muscle.TRICEPS to MuscleSets(0, 1), Muscle.FRONT_DELTS to MuscleSets(0, 1)), sets)
+    }
 }

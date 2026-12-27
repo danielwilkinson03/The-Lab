@@ -178,4 +178,16 @@ class DayTargetsTest {
         assertTrue(changed.targetsChanged)
         assertNull(changed.targets)
     }
+
+    @Test
+    fun cardioAloneIsNoTrainingDay() {
+        setTargets()
+        val run = Exercise("Example run", Muscle.QUADS, emptyList(), Equipment.BODYWEIGHT, Tracking.TIME, cardio = true)
+        val at = today.atTime(7, 0).atOffset(AT.offset)
+        val done = WorkoutSet("set-0002", SetType.WORKING, null, at, null, null, null, 1_800, null)
+        edit { add(WORKOUT, Workout(today, at, at.plusHours(1), "Example run", null, null, null, null, listOf(WorkoutExercise("exercise-2", null, "example-run", run, null, null, null, listOf(done))))) }
+        assertEquals(DayType.REST, on(today)?.type)
+        workout(today)
+        assertEquals("with lifting on the same day it is one", DayType.TRAINING, on(today)?.type)
+    }
 }
