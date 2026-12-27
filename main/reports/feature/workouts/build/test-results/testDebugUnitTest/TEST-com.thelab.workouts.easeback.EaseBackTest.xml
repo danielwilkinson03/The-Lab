@@ -1,25 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.easeback.EaseBackTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-27T01:59:00.550Z" hostname="runnervmdxvd2" time="26.438">
+<testsuite name="com.thelab.workouts.easeback.EaseBackTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-27T04:58:40.301Z" hostname="ip-10-0-142-36" time="17.597">
   <properties/>
-  <testcase name="eachWorkoutGoesUpAStepAndThenTheUsualRuleGoesOn" classname="com.thelab.workouts.easeback.EaseBackTest" time="0.314"/>
-  <testcase name="itFollowsWhatWasReallyDone" classname="com.thelab.workouts.easeback.EaseBackTest" time="0.182"/>
-  <testcase name="aNoIsRemembered" classname="com.thelab.workouts.easeback.EaseBackTest" time="1.883"/>
-  <testcase name="dark" classname="com.thelab.workouts.easeback.EaseBackTest" time="7.814"/>
-  <testcase name="light" classname="com.thelab.workouts.easeback.EaseBackTest" time="6.203"/>
-  <testcase name="anEasierDayOnTheWayBackIsLighterStillAndNoStep" classname="com.thelab.workouts.easeback.EaseBackTest" time="0.256"/>
-  <testcase name="byItselfItHappensWhenTheWorkoutStartsAndIsListed" classname="com.thelab.workouts.easeback.EaseBackTest" time="2.227"/>
-  <testcase name="turnedOffNothingChanges" classname="com.thelab.workouts.easeback.EaseBackTest" time="1.221"/>
-  <testcase name="onceTheDaysAreOverItIsBackToUsual" classname="com.thelab.workouts.easeback.EaseBackTest" time="0.172"/>
-  <testcase name="itCanStillBeChosenOnceTheWorkoutWasStarted" classname="com.thelab.workouts.easeback.EaseBackTest" time="4.691"/>
-  <testcase name="lightSetsAreNoReasonForMoreWeightTheSameDay" classname="com.thelab.workouts.easeback.EaseBackTest" time="0.186"/>
-  <testcase name="tooFewRepsKeepTheWeightAndTwiceMakesItTheNewUsual" classname="com.thelab.workouts.easeback.EaseBackTest" time="0.288"/>
-  <testcase name="atTheUsualWeightRightAwayItIsOver" classname="com.thelab.workouts.easeback.EaseBackTest" time="0.314"/>
-  <testcase name="tooHeavyAtTheEndDoesNotJumpBackUp" classname="com.thelab.workouts.easeback.EaseBackTest" time="0.206"/>
-  <testcase name="aWeightChosenForThisDayStaysAndAnAddedExerciseIsLighter" classname="com.thelab.workouts.easeback.EaseBackTest" time="0.175"/>
-  <testcase name="everyKindOfSetStartsLighterAndTheProgramStays" classname="com.thelab.workouts.easeback.EaseBackTest" time="0.144"/>
-  <testcase name="withoutSuggestionsNothingIsHeldBack" classname="com.thelab.workouts.easeback.EaseBackTest" time="0.125"/>
+  <testcase name="eachWorkoutGoesUpAStepAndThenTheUsualRuleGoesOn" classname="com.thelab.workouts.easeback.EaseBackTest" time="0.342"/>
+  <testcase name="itFollowsWhatWasReallyDone" classname="com.thelab.workouts.easeback.EaseBackTest" time="0.206"/>
+  <testcase name="aNoIsRemembered" classname="com.thelab.workouts.easeback.EaseBackTest" time="1.487"/>
+  <testcase name="dark" classname="com.thelab.workouts.easeback.EaseBackTest" time="3.73"/>
+  <testcase name="light" classname="com.thelab.workouts.easeback.EaseBackTest" time="3.917"/>
+  <testcase name="anEasierDayOnTheWayBackIsLighterStillAndNoStep" classname="com.thelab.workouts.easeback.EaseBackTest" time="0.198"/>
+  <testcase name="byItselfItHappensWhenTheWorkoutStartsAndIsListed" classname="com.thelab.workouts.easeback.EaseBackTest" time="1.581"/>
+  <testcase name="turnedOffNothingChanges" classname="com.thelab.workouts.easeback.EaseBackTest" time="1.231"/>
+  <testcase name="onceTheDaysAreOverItIsBackToUsual" classname="com.thelab.workouts.easeback.EaseBackTest" time="0.22"/>
+  <testcase name="itCanStillBeChosenOnceTheWorkoutWasStarted" classname="com.thelab.workouts.easeback.EaseBackTest" time="3.29"/>
+  <testcase name="lightSetsAreNoReasonForMoreWeightTheSameDay" classname="com.thelab.workouts.easeback.EaseBackTest" time="0.245"/>
+  <testcase name="tooFewRepsKeepTheWeightAndTwiceMakesItTheNewUsual" classname="com.thelab.workouts.easeback.EaseBackTest" time="0.252"/>
+  <testcase name="atTheUsualWeightRightAwayItIsOver" classname="com.thelab.workouts.easeback.EaseBackTest" time="0.212"/>
+  <testcase name="tooHeavyAtTheEndDoesNotJumpBackUp" classname="com.thelab.workouts.easeback.EaseBackTest" time="0.172"/>
+  <testcase name="aWeightChosenForThisDayStaysAndAnAddedExerciseIsLighter" classname="com.thelab.workouts.easeback.EaseBackTest" time="0.186"/>
+  <testcase name="everyKindOfSetStartsLighterAndTheProgramStays" classname="com.thelab.workouts.easeback.EaseBackTest" time="0.146"/>
+  <testcase name="withoutSuggestionsNothingIsHeldBack" classname="com.thelab.workouts.easeback.EaseBackTest" time="0.146"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 

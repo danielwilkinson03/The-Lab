@@ -1,29 +1,156 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.stuck.StuckTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:00:03.774Z" hostname="runnervmdxvd2" time="19.246">
+<testsuite name="com.thelab.workouts.stuck.StuckTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-27T04:58:56.533Z" hostname="ip-10-0-142-36" time="17.167">
   <properties/>
-  <testcase name="afterOtherRepsTheVariationComesFirstUnlessTheLiftHasAGoal" classname="com.thelab.workouts.stuck.StuckTest" time="0.186"/>
-  <testcase name="aStuckLiftGetsOtherRepsOrACloseVariation" classname="com.thelab.workouts.stuck.StuckTest" time="0.149"/>
-  <testcase name="oneTapOnTheCardChangesIt" classname="com.thelab.workouts.stuck.StuckTest" time="1.505"/>
-  <testcase name="newRepsAreClearlyDifferent" classname="com.thelab.workouts.stuck.StuckTest" time="0.137"/>
-  <testcase name="dark" classname="com.thelab.workouts.stuck.StuckTest" time="5.557"/>
-  <testcase name="light" classname="com.thelab.workouts.stuck.StuckTest" time="6.023"/>
-  <testcase name="aVariationTakesThePlaceInTheProgram" classname="com.thelab.workouts.stuck.StuckTest" time="0.122"/>
-  <testcase name="aLighterWeekIsSuggestedFirstWhenEverythingIsStuck" classname="com.thelab.workouts.stuck.StuckTest" time="1.051"/>
-  <testcase name="nothingHappensWhenTheProgramWasChangedInTheMeantime" classname="com.thelab.workouts.stuck.StuckTest" time="0.171"/>
-  <testcase name="aSchemeOfItsOwnIsLeftAlone" classname="com.thelab.workouts.stuck.StuckTest" time="0.143"/>
-  <testcase name="theSameGoalInTwoWorkoutsChangesTogether" classname="com.thelab.workouts.stuck.StuckTest" time="0.232"/>
-  <testcase name="itKeepsQuietWhenAnotherReasonIsMoreLikely" classname="com.thelab.workouts.stuck.StuckTest" time="0.224"/>
-  <testcase name="otherRepsKeepTheRestOfTheProgramAndCanBeUndone" classname="com.thelab.workouts.stuck.StuckTest" time="0.21"/>
-  <testcase name="notNowKeepsThatLiftQuiet" classname="com.thelab.workouts.stuck.StuckTest" time="3.51"/>
+  <testcase name="afterOtherRepsTheVariationComesFirstUnlessTheLiftHasAGoal" classname="com.thelab.workouts.stuck.StuckTest" time="0.161"/>
+  <testcase name="theWeeklyReviewLeavesOutWhatWasTurnedDown" classname="com.thelab.workouts.stuck.StuckTest" time="0.192"/>
+  <testcase name="aStuckLiftGetsOtherRepsOrACloseVariation" classname="com.thelab.workouts.stuck.StuckTest" time="0.168"/>
+  <testcase name="theWeeklyReviewSuggestsTheSameFix" classname="com.thelab.workouts.stuck.StuckTest" time="0.28"/>
+  <testcase name="aProgramThatAsksTooMuchForThreeWeeksShouldFitTheWeek" classname="com.thelab.workouts.stuck.StuckTest" time="0.141"/>
+  <testcase name="oneTapOnTheCardChangesIt" classname="com.thelab.workouts.stuck.StuckTest" time="0.939"/>
+  <testcase name="newRepsAreClearlyDifferent" classname="com.thelab.workouts.stuck.StuckTest" time="0.096"/>
+  <testcase name="dark" classname="com.thelab.workouts.stuck.StuckTest" time="4.899"/>
+  <testcase name="light" classname="com.thelab.workouts.stuck.StuckTest" time="5.065"/>
+  <testcase name="aVariationTakesThePlaceInTheProgram" classname="com.thelab.workouts.stuck.StuckTest" time="0.114"/>
+  <testcase name="aLighterWeekIsSuggestedFirstWhenEverythingIsStuck" classname="com.thelab.workouts.stuck.StuckTest" time="0.903"/>
+  <testcase name="nothingHappensWhenTheProgramWasChangedInTheMeantime" classname="com.thelab.workouts.stuck.StuckTest" time="0.146"/>
+  <testcase name="aSchemeOfItsOwnIsLeftAlone" classname="com.thelab.workouts.stuck.StuckTest" time="0.21"/>
+  <testcase name="theSameGoalInTwoWorkoutsChangesTogether" classname="com.thelab.workouts.stuck.StuckTest" time="0.182"/>
+  <testcase name="itKeepsQuietWhenAnotherReasonIsMoreLikely" classname="com.thelab.workouts.stuck.StuckTest" time="0.268"/>
+  <testcase name="otherRepsKeepTheRestOfTheProgramAndCanBeUndone" classname="com.thelab.workouts.stuck.StuckTest" time="0.234"/>
+  <testcase name="notNowKeepsThatLiftQuiet" classname="com.thelab.workouts.stuck.StuckTest" time="3.136"/>
   <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnectionPool.close. 
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 ]]></system-err>
 </testsuite>
