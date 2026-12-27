@@ -1,19 +1,40 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.LabShellTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-27T00:37:39.035Z" hostname="ip-10-0-135-180" time="6.391">
+<testsuite name="com.thelab.app.LabShellTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-27T01:02:10.613Z" hostname="runnervmdxvd2" time="11.545">
   <properties/>
-  <testcase name="aPartOfAFeatureCanBeHidden" classname="com.thelab.app.LabShellTest" time="1.323"/>
-  <testcase name="hidingTheOpenTabShowsTodayAndShowingItAgainKeepsHalfTypedText" classname="com.thelab.app.LabShellTest" time="0.79"/>
-  <testcase name="halfTypedTextSurvivesAndroidClosingTheApp" classname="com.thelab.app.LabShellTest" time="0.4"/>
-  <testcase name="aLinkToAHiddenFeatureStaysOnToday" classname="com.thelab.app.LabShellTest" time="0.091"/>
-  <testcase name="aSlowSaveClosesOnlyItsOwnScreen" classname="com.thelab.app.LabShellTest" time="0.593"/>
-  <testcase name="hidingEverythingStillLeavesAWayBack" classname="com.thelab.app.LabShellTest" time="0.968"/>
-  <testcase name="tappingTheOpenTabReturnsToItsFirstScreen" classname="com.thelab.app.LabShellTest" time="0.424"/>
-  <testcase name="halfTypedTextSurvivesSwitchingTabs" classname="com.thelab.app.LabShellTest" time="0.647"/>
-  <testcase name="screensChangeQuickly" classname="com.thelab.app.LabShellTest" time="1.15"/>
+  <testcase name="aPartOfAFeatureCanBeHidden" classname="com.thelab.app.LabShellTest" time="2.413"/>
+  <testcase name="hidingTheOpenTabShowsTodayAndShowingItAgainKeepsHalfTypedText" classname="com.thelab.app.LabShellTest" time="1.329"/>
+  <testcase name="halfTypedTextSurvivesAndroidClosingTheApp" classname="com.thelab.app.LabShellTest" time="0.882"/>
+  <testcase name="aLinkToAHiddenFeatureStaysOnToday" classname="com.thelab.app.LabShellTest" time="0.118"/>
+  <testcase name="aSlowSaveClosesOnlyItsOwnScreen" classname="com.thelab.app.LabShellTest" time="1.275"/>
+  <testcase name="hidingEverythingStillLeavesAWayBack" classname="com.thelab.app.LabShellTest" time="1.422"/>
+  <testcase name="tappingTheOpenTabReturnsToItsFirstScreen" classname="com.thelab.app.LabShellTest" time="0.943"/>
+  <testcase name="halfTypedTextSurvivesSwitchingTabs" classname="com.thelab.app.LabShellTest" time="1.27"/>
+  <testcase name="screensChangeQuickly" classname="com.thelab.app.LabShellTest" time="1.889"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
@@ -22,14 +43,8 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
 ]]></system-err>
 </testsuite>

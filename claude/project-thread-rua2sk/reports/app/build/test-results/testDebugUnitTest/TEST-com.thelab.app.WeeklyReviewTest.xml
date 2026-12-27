@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.WeeklyReviewTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-27T00:38:01.123Z" hostname="ip-10-0-135-180" time="14.682">
+<testsuite name="com.thelab.app.WeeklyReviewTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-27T01:02:47.565Z" hostname="runnervmdxvd2" time="28.766">
   <properties/>
-  <testcase name="largeTextStillFits" classname="com.thelab.app.WeeklyReviewTest" time="1.607"/>
-  <testcase name="oneButtonAsksClaudeToGoThroughTheWeek" classname="com.thelab.app.WeeklyReviewTest" time="1.544"/>
-  <testcase name="saysWhenAndroidKeepsTheNotificationAway" classname="com.thelab.app.WeeklyReviewTest" time="1.085"/>
-  <testcase name="claudeGetsTheSameNumbers" classname="com.thelab.app.WeeklyReviewTest" time="1.196"/>
-  <testcase name="aCardOpensItsTab" classname="com.thelab.app.WeeklyReviewTest" time="2.442"/>
-  <testcase name="hiddenTabsAreLeftOutAndSoIsTheReviewItself" classname="com.thelab.app.WeeklyReviewTest" time="2.723"/>
-  <testcase name="lastWeekIsOnOnePage" classname="com.thelab.app.WeeklyReviewTest" time="2.229"/>
-  <testcase name="theNotificationOpensTheReviewAndItsButtonTheRequest" classname="com.thelab.app.WeeklyReviewTest" time="0.673"/>
-  <testcase name="darkMode" classname="com.thelab.app.WeeklyReviewTest" time="1.179"/>
+  <testcase name="largeTextStillFits" classname="com.thelab.app.WeeklyReviewTest" time="3.01"/>
+  <testcase name="oneButtonAsksClaudeToGoThroughTheWeek" classname="com.thelab.app.WeeklyReviewTest" time="3.142"/>
+  <testcase name="saysWhenAndroidKeepsTheNotificationAway" classname="com.thelab.app.WeeklyReviewTest" time="2.235"/>
+  <testcase name="claudeGetsTheSameNumbers" classname="com.thelab.app.WeeklyReviewTest" time="2.398"/>
+  <testcase name="aCardOpensItsTab" classname="com.thelab.app.WeeklyReviewTest" time="4.651"/>
+  <testcase name="hiddenTabsAreLeftOutAndSoIsTheReviewItself" classname="com.thelab.app.WeeklyReviewTest" time="5.277"/>
+  <testcase name="lastWeekIsOnOnePage" classname="com.thelab.app.WeeklyReviewTest" time="4.32"/>
+  <testcase name="theNotificationOpensTheReviewAndItsButtonTheRequest" classname="com.thelab.app.WeeklyReviewTest" time="1.303"/>
+  <testcase name="darkMode" classname="com.thelab.app.WeeklyReviewTest" time="2.426"/>
   <system-out><![CDATA[Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
 Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
 ]]></system-out>
@@ -17,21 +17,37 @@ Roborazzi: It seems that there are multiple windows.We capture all windows using
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
