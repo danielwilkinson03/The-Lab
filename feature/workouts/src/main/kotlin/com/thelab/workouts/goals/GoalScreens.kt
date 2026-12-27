@@ -25,11 +25,12 @@ import com.thelab.core.data.LabStore
 import com.thelab.core.data.LiftGoal
 import com.thelab.core.data.LiftSession
 import com.thelab.core.data.Outlook
+import com.thelab.core.data.Reader
 import com.thelab.core.data.Tracking
 import com.thelab.core.data.WeightUnit
+import com.thelab.core.data.easeBacks
 import com.thelab.core.data.liftGoals
 import com.thelab.core.data.liftSessions
-import com.thelab.core.data.easeBacks
 import com.thelab.core.data.lighterWeeks
 import com.thelab.core.data.preferences
 import com.thelab.core.data.progress
@@ -96,18 +97,35 @@ internal fun EntryProviderScope<NavKey>.goalScreens(navigator: Navigator) {
     entry<EditGoal> { EditGoalScreen(it, navigator) }
 }
 
+/** By name. The goal of a deleted exercise stays saved, and is back when the exercise is. */
+private fun Reader.exerciseGoals(today: LocalDate, library: ExerciseLibrary): List<ExerciseGoal> = liftGoals().mapNotNull { (id, goal) ->
+    val exercise = library.find(this, id)?.exercise?.takeIf { it.tracking == Tracking.WEIGHT_REPS }
+    exercise?.let { ExerciseGoal(id, it.name, liftSessions(id).progress(goal, today, lighterWeeks(), easeBacks())) }
+}.sortedBy { it.name }
+
+/** Every goal in two lines, for Today. */
+@Composable
+internal fun GoalsTodayCard(navigator: Navigator) {
+    if (!goalsShown()) return
+    val today = rememberToday()
+    val library = ExerciseLibrary.of(LocalContext.current)
+    val saved = rememberSaved(today) { preferences().weightUnit to exerciseGoals(today, library) }
+    LabCard(title = "Strength goals", onClick = { navigator.open(StrengthGoals) }) {
+        if (saved.unreadable) LabUnreadable()
+        val (unit, goals) = saved.value ?: return@LabCard
+        if (goals.isEmpty()) LabHint("No goals yet. Tap to set one for a lift.")
+        for ((_, name, progress) in goals) {
+            val now = progress.recent?.let { "Estimated max now ${it.valueText(unit)}" }
+            Line("$name: ${unit.goalText(progress.goal.weightG)}", progress.outlook.shortText(today), hint = now)
+        }
+    }
+}
+
 @Composable
 private fun StrengthGoalsScreen(navigator: Navigator) {
     val today = rememberToday()
     val library = ExerciseLibrary.of(LocalContext.current)
-    val saved = rememberSaved(today) {
-        // The goal of a deleted exercise stays saved, and is back when the exercise is.
-        val goals = liftGoals().mapNotNull { (id, goal) ->
-            val exercise = library.find(this, id)?.exercise?.takeIf { it.tracking == Tracking.WEIGHT_REPS }
-            exercise?.let { ExerciseGoal(id, it.name, liftSessions(id).progress(goal, today, lighterWeeks(), easeBacks())) }
-        }
-        preferences().weightUnit to goals.sortedBy { it.name }
-    }
+    val saved = rememberSaved(today) { preferences().weightUnit to exerciseGoals(today, library) }
     LabScreen(
         title = "Strength goals",
         onBack = navigator::back,

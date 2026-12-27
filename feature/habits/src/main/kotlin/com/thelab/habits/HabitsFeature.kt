@@ -8,6 +8,7 @@ import com.thelab.core.FeaturePart
 import com.thelab.core.FeatureVisibility
 import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
+import com.thelab.core.TodayCard
 import com.thelab.core.data.REMINDER_TIMES
 import com.thelab.core.data.Reader
 import com.thelab.core.data.WeekReview
@@ -52,8 +53,10 @@ object HabitsFeature : LabFeature {
 
     override fun screenAt(link: String): NavKey? = if (link == HABITS_LINK) HabitsHome else null
 
-    @Composable
-    override fun TodayCard(navigator: Navigator) = HabitsTodayCard(navigator)
+    override val todayCards = listOf(
+        TodayCard("habits.today", "Habits", "Today's habits, ticked with one tap", TodayCard.Type.TRACKER, startsOn = true) { HabitsTodayCard(it) },
+        TodayCard("habits.calendars.today", "Calendars", "Five weeks of food, weigh-ins and workouts, with streaks", TodayCard.Type.CHART, part = CALENDARS) { CalendarsCard(it) },
+    )
 
     @Composable
     override fun nextSteps(navigator: Navigator, now: ZonedDateTime) = habitNextSteps(now)

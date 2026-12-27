@@ -185,7 +185,7 @@ class FinishScreenTest {
     @Test
     fun opensFromTodayOnTopOfTheLog() {
         aWeek()
-        show { FoodFeature.TodayCard(navigator) }
+        show { FoodTodayCards(navigator) }
         waitFor("Finish my day")
         compose.onNode(isRoot()).saveScreenshot("finish-day-button-today")
         compose.onNodeWithText("Finish my day").performClick()
@@ -208,7 +208,7 @@ class FinishScreenTest {
     fun isNotOfferedWhenHiddenOrWithoutTargets() {
         aWeek()
         FeatureVisibility.load(app).setShown(FINISH_PART.id, false)
-        show(FeatureVisibility.load(app)) { FoodFeature.TodayCard(navigator) }
+        show(FeatureVisibility.load(app)) { FoodTodayCards(navigator) }
         waitFor("kcal left")
         compose.onAllNodesWithText("Finish my day").fetchSemanticsNodes().let { assertEquals(0, it.size) }
     }

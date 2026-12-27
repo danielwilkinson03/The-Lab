@@ -1,8 +1,6 @@
 package com.thelab.weight
 
 import android.content.Context
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
@@ -10,19 +8,13 @@ import com.thelab.core.AppShortcut
 import com.thelab.core.FeatureVisibility
 import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
+import com.thelab.core.TodayCard
 import com.thelab.core.WEIGH_IN_ON
 import com.thelab.core.WeekTip
 import com.thelab.core.data.LoggedWeek
 import com.thelab.core.data.Reader
 import com.thelab.core.data.WEIGH_IN
 import com.thelab.core.data.WeekReview
-import com.thelab.core.data.preferences
-import com.thelab.core.data.trendNow
-import com.thelab.core.ui.LabCard
-import com.thelab.core.ui.LabHint
-import com.thelab.core.ui.LabUnreadable
-import com.thelab.core.ui.rememberSaved
-import com.thelab.core.ui.rememberToday
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
 import java.time.OffsetDateTime
@@ -55,22 +47,10 @@ object WeightFeature : LabFeature {
         else -> null
     }
 
-    /** Before today's weigh-in, one tap opens the number pad. After it, the card opens the trend. */
-    @Composable
-    override fun TodayCard(navigator: Navigator) {
-        val today = rememberToday()
-        val saved = rememberSaved(today) {
-            Triple(preferences().weightUnit, trendNow(today), between(WEIGH_IN, today, today).firstOrNull()?.data)
-        }
-        val (unit, trend, weighIn) = saved.value ?: Triple(null, null, null)
-        val open = if (saved.value == null || weighIn != null) WeightHome else LogWeight(today.toString())
-        LabCard(title = label, icon = icon, onClick = { navigator.open(open) }) {
-            if (saved.unreadable) LabUnreadable()
-            if (unit == null) return@LabCard
-            if (trend != null) Text("${unit.text(trend.weightG)} trend", style = MaterialTheme.typography.titleLarge)
-            LabHint(if (weighIn == null) "No weigh-in yet today. Tap to log it." else "Weighed in at ${unit.text(weighIn.weightG)} today")
-        }
-    }
+    override val todayCards = listOf(
+        TodayCard("weight.today", "Weight", "Your trend, and today's weigh-in", TodayCard.Type.TRACKER, startsOn = true) { WeightTodayCard(it) },
+        TodayCard("weight.chart", "Weight over time", "Weigh-ins and the trend of the last 30 days", TodayCard.Type.CHART) { WeightChartCard(it) },
+    )
 
     @Composable
     override fun nextSteps(navigator: Navigator, now: ZonedDateTime) = weightNextSteps(navigator, now)

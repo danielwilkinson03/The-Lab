@@ -99,13 +99,15 @@ class TodayAndWidgetTest {
 
     private val opened = mutableListOf<NavKey>()
 
-    @Composable
-    private fun TodayCard() = FoodFeature.TodayCard(object : Navigator {
+    private val navigator = object : Navigator {
         override fun open(screen: NavKey) {
             opened += screen
         }
         override fun back() = Unit
-    })
+    }
+
+    @Composable
+    private fun TodayCard() = FoodTodayCards(navigator)
 
     /** Draws the widget the way a Home Screen would, at each size. */
     private fun widget(width: Int, height: Int): View = runBlocking {
@@ -222,6 +224,14 @@ class TodayAndWidgetTest {
         compose.onNode(isRoot()).saveScreenshot("left-today-targets-updated")
         compose.onNodeWithText("Your targets were updated").performClick()
         assertEquals(listOf<NavKey>(TargetsHome), opened)
+    }
+
+    @Test
+    fun theUpdateStillShowsWhenTheFoodCardIsTakenOffToday() {
+        updateTargets(today.minusDays(1))
+        show { FOOD_TODAY_CARDS.first { it.startsOn }.whenOff(navigator) }
+        waitFor("Your targets were updated")
+        compose.onNodeWithText("950 kcal left").assertDoesNotExist()
     }
 
     @Test

@@ -12,6 +12,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.NavKey
 import com.thelab.core.Navigator
 import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.FoodEntry
@@ -56,6 +57,26 @@ fun rememberUsuals(slot: Slot, now: ZonedDateTime): Watched<Usuals> {
     }
 }
 
+/** Everything but searching, each with its own page. */
+@Composable
+internal fun waysToLog(slot: Slot): List<Pair<String, NavKey>> = listOfNotNull(
+    ("Scan" to ScanBarcode(slot)).takeIf { isShown(BarcodeScan) },
+    // Claude can only suggest food that was eaten.
+    ("Photo" to PhotoMeal(slot)).takeIf { isShown(PHOTO_PART) && !slot.isPlan() },
+    "My foods" to MyFoods(slot),
+    "Quick add" to QuickAdd(slot),
+    ("Restaurants" to ChooseRestaurant(slot)).takeIf { isShown(Restaurants) },
+)
+
+@Composable
+internal fun WaysToLog(ways: List<Pair<String, NavKey>>, inARow: Int = if (ways.size == 4) 2 else 3, onOpen: (NavKey) -> Unit) {
+    for (row in ways.chunked(inARow)) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            row.forEach { (label, screen) -> LabSecondaryButton(label, { onOpen(screen) }, Modifier.weight(1f)) }
+        }
+    }
+}
+
 /** Finds food to log or plan: usual foods first, and search as soon as something is typed. */
 @Composable
 fun AddFoodScreen(start: Slot, navigator: Navigator) {
@@ -70,19 +91,7 @@ fun AddFoodScreen(start: Slot, navigator: Navigator) {
         onBack = navigator::back,
         beforeTyping = {
             SlotPicker(slot) { slot = it }
-            val ways = listOfNotNull(
-                ("Scan" to ScanBarcode(slot)).takeIf { isShown(BarcodeScan) },
-                // Claude can only suggest food that was eaten.
-                ("Photo" to PhotoMeal(slot)).takeIf { isShown(PHOTO_PART) && !slot.isPlan() },
-                "My foods" to MyFoods(slot),
-                "Quick add" to QuickAdd(slot),
-                ("Restaurants" to ChooseRestaurant(slot)).takeIf { isShown(Restaurants) },
-            )
-            for (row in ways.chunked(if (ways.size == 4) 2 else 3)) {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEach { (label, screen) -> LabSecondaryButton(label, { navigator.open(screen) }, Modifier.weight(1f)) }
-                }
-            }
+            WaysToLog(waysToLog(slot), onOpen = navigator::open)
             val (usuals, failed) = rememberUsuals(slot, opened)
             if (failed) LabUnreadable()
             if (usuals == null) return@FoodSearchScreen
