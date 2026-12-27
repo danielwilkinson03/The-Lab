@@ -385,8 +385,9 @@ def main(apk, folder):
     tap(scroll_down_to("a better time for the reminder is offered", lowest("Change to 7:10 AM")))
     wait_for("the offer is gone", lambda found: not has("instead of 9:00 PM")(found))
     scroll_to("top")
-    # The usual breakfast is offered above it, so the rest of the day's options are further down.
-    open_tab("Food", lowest("Copy everything from yesterday"))
+    open_tab("Food", lowest("Log this meal"))
+    # The usual breakfast is offered above it.
+    scroll_down_to("yesterday can be copied", lowest("Copy everything from yesterday"))
 
     # The history is enough to know the calories burned, so choosing a phase takes no typing.
     tap(scroll_down_to("the targets card is visible", lowest("Targets")))
@@ -458,7 +459,9 @@ def main(apk, folder):
     wait_for("breakfast is logged from the notification", has("Logged Overnight oats"))
     picture("usual-meal-logged")
     adb("shell", "cmd", "statusbar", "collapse")
-    wait_for("the food log has it", has("Overnight oats"))
+    scroll_down_to("the timeline has it", lambda found: has("Overnight oats")(found) and lowest("8:45")(found))
+    picture("timeline")
+    scroll_to("top")
     adb("shell", "cmd", "statusbar", "expand-notifications")
     tap_in_notification("it can be undone", "Logged Overnight oats", "Undo")
     wait_for("the notification leaves", lambda found: not has("Logged Overnight oats")(found))
