@@ -51,6 +51,7 @@ import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabUnreadable
+import com.thelab.core.ui.comesIn
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
 import com.thelab.workouts.DoWorkout
@@ -351,7 +352,7 @@ private fun UndoRow(change: WorkoutChange) {
         delay(30_000)
         log.forget(change)
     }
-    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+    Row(Modifier.comesIn(change).fillMaxWidth().heightIn(min = 48.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
         Text(
             change.text, Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
             style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -368,5 +369,5 @@ internal fun ProblemLine() {
         delay(30_000)
         log.forgetFailure()
     }
-    Text(failure, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyLarge)
+    Text(failure, Modifier.comesIn(failure).semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyLarge)
 }

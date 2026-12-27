@@ -46,6 +46,8 @@ import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabChoice
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabIconButton
+import com.thelab.core.ui.LabTurn
+import com.thelab.core.ui.changing
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -92,13 +94,17 @@ internal fun CalendarCard(title: String, calendar: DayCalendar, weekStartsOn: We
             else Spacer(Modifier.size(48.dp))
         }
         if (byYear) {
-            YearGrid(month.year, calendar, weekStartsOn) {
-                show(it)
-                byYear = false
+            LabTurn(month.year) { year ->
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    YearGrid(year, calendar, weekStartsOn) {
+                        show(it)
+                        byYear = false
+                    }
+                }
             }
             LabHint("Tap a month to open it.", Modifier.padding(top = 4.dp))
         } else {
-            MonthGrid(month, calendar, weekStartsOn, on)
+            LabTurn(month) { Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { MonthGrid(it, calendar, weekStartsOn, on) } }
             LabHint(hint, Modifier.padding(top = 4.dp))
         }
         val inView = calendar.marks.filterKeys { it in from..to }.values
@@ -170,7 +176,7 @@ private fun DayCell(day: LocalDate, showMonth: Boolean, mark: DayMark?, today: L
         Surface(
             modifier = Modifier.fillMaxWidth().height(40.dp),
             shape = MaterialTheme.shapes.small,
-            color = mark.color() ?: Color.Transparent,
+            color = changing(mark.color() ?: colors.primary.copy(alpha = 0f)),
             contentColor = when {
                 done -> colors.onPrimary
                 mark == DayMark.PART -> colors.onSecondaryContainer

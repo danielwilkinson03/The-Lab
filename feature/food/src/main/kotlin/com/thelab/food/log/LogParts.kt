@@ -15,7 +15,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -29,7 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -41,8 +39,10 @@ import androidx.compose.ui.unit.dp
 import com.thelab.core.data.FOOD_ENTRY
 import com.thelab.core.data.FoodEntry
 import com.thelab.core.data.PLANNED_FOOD
-import com.thelab.core.ui.LabHint
 import com.thelab.core.isShown
+import com.thelab.core.ui.LabChangingIcon
+import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.comesIn
 import com.thelab.food.R
 import com.thelab.food.plan.PLAN_DAYS
 import com.thelab.food.plan.PLAN_PART
@@ -101,7 +101,7 @@ fun AddButton(name: String, done: Boolean, onClick: () -> Unit) {
 
 @Composable
 fun IconAction(@DrawableRes icon: Int, description: String, onClick: () -> Unit) {
-    FilledTonalIconButton(onClick = onClick, shape = MaterialTheme.shapes.small) { Icon(painterResource(icon), contentDescription = description) }
+    FilledTonalIconButton(onClick, Modifier.semantics { contentDescription = description }, shape = MaterialTheme.shapes.small) { LabChangingIcon(icon) }
 }
 
 /** What was logged with one tap on a page, to show a tick and allow taking it back. */
@@ -136,7 +136,7 @@ fun UndoLine() {
         delay(30_000)
         log.forget(change)
     }
-    Row(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier = Modifier.comesIn(change).fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
             change.text,
             modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
@@ -157,7 +157,7 @@ fun ProblemLine(problem: String?) {
         delay(30_000)
         log.forgetFailure()
     }
-    Text(text, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyLarge)
+    Text(text, Modifier.comesIn(text).semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyLarge)
 }
 
 /**

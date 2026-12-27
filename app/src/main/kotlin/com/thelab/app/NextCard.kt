@@ -25,6 +25,7 @@ import com.thelab.core.isShown
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.comesIn
 import com.thelab.food.log.rememberNow
 import kotlinx.coroutines.delay
 import java.time.LocalDate
@@ -68,7 +69,7 @@ fun NextCard(features: List<LabFeature>, navigator: Navigator) {
     }
     when {
         step != null -> LabCard(title = "Next", actions = { TextButton(onClick = { if (ready) notNow.add(today, step.id) }) { Text("Not now") } }) {
-            StepContent(step) { if (ready && !loading) step.act() }
+            StepContent(step, Modifier.comesIn(step.id)) { if (ready && !loading) step.act() }
             justDone.forEach { it() }
         }
         justDone.isNotEmpty() -> LabCard(title = "Done") { justDone.forEach { it() } }

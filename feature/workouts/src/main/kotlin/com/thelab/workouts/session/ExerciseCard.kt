@@ -25,6 +25,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -53,6 +54,9 @@ import com.thelab.core.isShown
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabIconButton
+import com.thelab.core.ui.changing
+import com.thelab.core.ui.popsWhen
+import com.thelab.core.ui.rememberNewRows
 import com.thelab.core.ui.rememberToday
 import com.thelab.workouts.ExerciseInfo
 import com.thelab.workouts.Plates
@@ -90,8 +94,11 @@ internal fun ExerciseCard(
         exercise.note?.let { LabHint("Note: $it") }
         lastTime?.let { LabHint(it.text(exercise.exercise.tracking, unit, today)) }
         AdviceLine(exercise, record)
-        for (set in exercise.sets) {
-            SetRow(exercise, set, unit, aim == null, isNext = set.id == next, isEditing = set.id == editing, editedField, onEdit = { onEdit(set, it) }, onCheck = { onCheck(set) })
+        val newRow = rememberNewRows(exercise.sets.map { it.id })
+        for (set in exercise.sets) key(set.id) {
+            Box(newRow(set.id)) {
+                SetRow(exercise, set, unit, aim == null, isNext = set.id == next, isEditing = set.id == editing, editedField, onEdit = { onEdit(set, it) }, onCheck = { onCheck(set) })
+            }
         }
         TextButton(onClick = { log.change(record.id, "Added a set to ${exercise.exercise.name}") { it.addSet(exercise.id) } }, Modifier.heightIn(min = 48.dp)) {
             Text("Add set")
@@ -179,7 +186,7 @@ private fun NumberBox(text: String, description: String, isEditing: Boolean, mod
         },
         shape = MaterialTheme.shapes.small,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = if (isEditing) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        border = BorderStroke(if (isEditing) 2.dp else 1.dp, changing(MaterialTheme.colorScheme.run { if (isEditing) primary else outline })),
     ) {
         Box(Modifier.heightIn(min = 52.dp).padding(horizontal = 8.dp), Alignment.Center) {
             // As large as fits, to be read from a bench.
@@ -194,16 +201,17 @@ private fun CheckButton(done: Boolean, isNext: Boolean, set: String, onClick: ()
     val colors = MaterialTheme.colorScheme
     Surface(
         onClick = onClick,
-        modifier = Modifier.size(56.dp).semantics {
+        modifier = Modifier.popsWhen(done).size(56.dp).semantics {
             contentDescription = if (done) "Take back $set" else "Log $set"
             role = Role.Button
         },
         shape = MaterialTheme.shapes.small,
-        color = if (done) colors.primary else colors.surfaceContainerLow,
-        border = if (done) null else BorderStroke(if (isNext) 3.dp else 1.dp, if (isNext) colors.primary else colors.outline),
+        color = changing(if (done) colors.primary else colors.surfaceContainerLow),
+        // Stays while the color changes, or the box would be gone for a moment.
+        border = BorderStroke(if (isNext) 3.dp else 1.dp, changing(if (done || isNext) colors.primary else colors.outline)),
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = if (done) colors.onPrimary else colors.outline)
+            Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = changing(if (done) colors.onPrimary else colors.outline))
         }
     }
 }

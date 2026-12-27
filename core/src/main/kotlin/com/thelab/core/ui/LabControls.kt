@@ -2,6 +2,7 @@ package com.thelab.core.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,6 +30,7 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -47,7 +49,8 @@ import java.util.Locale
 /** The page's main action. Large enough to hit mid-workout; use at most one per screen. */
 @Composable
 fun LabButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    Button(onClick = onClick, modifier = modifier.fillMaxWidth().heightIn(min = 60.dp), enabled = enabled, shape = MaterialTheme.shapes.small) {
+    val touches = remember { MutableInteractionSource() }
+    Button(onClick, modifier.sinksUnder(touches).fillMaxWidth().heightIn(min = 60.dp), enabled, MaterialTheme.shapes.small, interactionSource = touches) {
         Text(text, style = MaterialTheme.typography.titleMedium)
     }
 }
@@ -55,7 +58,8 @@ fun LabButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
 /** Any other action on the page. */
 @Composable
 fun LabSecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    FilledTonalButton(onClick = onClick, modifier = modifier.fillMaxWidth().heightIn(min = 52.dp), enabled = enabled, shape = MaterialTheme.shapes.small) {
+    val touches = remember { MutableInteractionSource() }
+    FilledTonalButton(onClick, modifier.sinksUnder(touches).fillMaxWidth().heightIn(min = 52.dp), enabled, MaterialTheme.shapes.small, interactionSource = touches) {
         Text(text, style = MaterialTheme.typography.labelLarge)
     }
 }
@@ -90,14 +94,15 @@ fun LabSwitchRow(
 fun <T> LabChoice(options: List<T>, selected: T, label: (T) -> String, onChange: (T) -> Unit, modifier: Modifier = Modifier) {
     SingleChoiceSegmentedButtonRow(modifier = modifier.fillMaxWidth()) {
         options.forEachIndexed { index, option ->
+            val colors = MaterialTheme.colorScheme
+            val face = changing(if (option == selected) colors.primary else colors.surfaceContainerLow)
+            val text = changing(if (option == selected) colors.onPrimary else colors.onSurface)
             SegmentedButton(
                 selected = option == selected,
                 onClick = { onChange(option) },
                 shape = SegmentedButtonDefaults.itemShape(index, options.size, MaterialTheme.shapes.small),
                 modifier = Modifier.heightIn(min = 48.dp),
-                colors = MaterialTheme.colorScheme.run {
-                    SegmentedButtonDefaults.colors(activeContainerColor = primary, activeContentColor = onPrimary, inactiveContainerColor = surfaceContainerLow)
-                },
+                colors = SegmentedButtonDefaults.colors(activeContainerColor = face, activeContentColor = text, inactiveContainerColor = face, inactiveContentColor = text),
                 icon = {},
             ) { Text(label(option), maxLines = 1) }
         }
@@ -125,7 +130,7 @@ fun <T> LabChips(
                 onClick = { onTap(option) },
                 label = { Text(label(option), style = MaterialTheme.typography.bodyLarge, maxLines = 1) },
                 modifier = Modifier.heightIn(min = 48.dp),
-                colors = labChipColors(),
+                colors = labChipColors(option in selected),
             )
         }
     }
@@ -138,8 +143,11 @@ fun <T> LabChips(
 
 /** For a [FilterChip] outside [LabChips]. A picked one is as solid as the page's main button. */
 @Composable
-fun labChipColors(): SelectableChipColors = MaterialTheme.colorScheme.run {
-    FilterChipDefaults.filterChipColors(containerColor = surfaceContainerLow, selectedContainerColor = primary, selectedLabelColor = onPrimary)
+fun labChipColors(selected: Boolean): SelectableChipColors {
+    val colors = MaterialTheme.colorScheme
+    val face = changing(if (selected) colors.primary else colors.surfaceContainerLow)
+    val text = changing(if (selected) colors.onPrimary else colors.onSurfaceVariant)
+    return FilterChipDefaults.filterChipColors(containerColor = face, labelColor = text, selectedContainerColor = face, selectedLabelColor = text)
 }
 
 /** Smaller, quieter text that explains what is next to it. */
@@ -199,11 +207,12 @@ fun LabBar(share: Float, color: Color = MaterialTheme.colorScheme.primary) {
     val paper = LabTheme.paper
     val marks = MaterialTheme.colorScheme.onSurfaceVariant
     val empty = MaterialTheme.colorScheme.surfaceContainerLowest
+    val filled = rememberMoving(share)
     Canvas(Modifier.fillMaxWidth().height(18.dp).clearAndSetSemantics {}) {
         val thin = 1.dp.toPx()
         val bar = Size(size.width, 10.dp.toPx())
         drawRect(empty, size = bar)
-        drawRect(color, size = bar.copy(width = bar.width * share.coerceIn(0f, 1f)))
+        drawRect(color, size = bar.copy(width = bar.width * filled.value))
         drawRect(paper.line, Offset(thin / 2, thin / 2), Size(bar.width - thin, bar.height - thin), style = Stroke(thin))
         for (tenth in 0..10) {
             val x = thin / 2 + (size.width - thin) * tenth / 10
@@ -220,6 +229,7 @@ fun LabRing(share: Float, modifier: Modifier = Modifier, color: Color = Material
     val marks = MaterialTheme.colorScheme.onSurfaceVariant
     val empty = MaterialTheme.colorScheme.surfaceContainerLowest
     val scale = LocalDensity.current.fontScale.coerceIn(1f, 1.6f)
+    val filled = rememberMoving(share)
     Box(modifier.size(140.dp * scale), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val thin = 1.dp.toPx()
@@ -230,7 +240,7 @@ fun LabRing(share: Float, modifier: Modifier = Modifier, color: Color = Material
             }
             drawCircle(empty, radius, style = Stroke(thick))
             drawArc(
-                color, startAngle = -90f, sweepAngle = 360 * share.coerceIn(0f, 1f), useCenter = false,
+                color, startAngle = -90f, sweepAngle = 360 * filled.value, useCenter = false,
                 topLeft = center - Offset(radius, radius), size = Size(2 * radius, 2 * radius), style = Stroke(thick),
             )
             for (edge in listOf(-thick / 2, thick / 2)) drawCircle(paper.line, radius + edge, style = Stroke(thin))
