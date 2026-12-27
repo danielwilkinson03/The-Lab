@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
@@ -19,6 +20,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
@@ -77,6 +79,8 @@ fun LabChart(
     val scale = remember(dots, lines, goal, ahead) { ChartScale.around((dots + lines.flatten() + ahead).map { it.value } + listOfNotNull(goal)) }
     val lastIndex = ChronoUnit.DAYS.between(from, end).toInt()
     val pickNow by rememberUpdatedState(onPick)
+    // Drawn from left to right the first time, and again for another stretch of time.
+    val drawn = key(from) { rememberMoving(1f) }
 
     // Room for the numbers on the left. Both the drawing and the finger use it, so it is set once here.
     val edge: Float
@@ -165,17 +169,19 @@ fun LabChart(
             lastIndex <= 100 -> 2.5.dp
             else -> 1.5.dp
         }.toPx()
-        for (point in dots) drawCircle(dot, radius, place(point))
-
         fun path(lines: List<List<ChartPoint>>) = Path().apply {
             for (points in lines) points.map(::place).forEachIndexed { i, (x, y) -> if (i == 0) moveTo(x, y) else lineTo(x, y) }
         }
-        drawPath(path(lines), line, style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-        drawPath(path(listOf(ahead)), line, style = Stroke(2.dp.toPx(), pathEffect = dashes))
-        // Also the only sign of the line on its first day, when there is nothing to draw it to.
-        lines.lastOrNull()?.lastOrNull()?.let {
-            drawCircle(surface, 6.dp.toPx(), place(it))
-            drawCircle(line, 4.dp.toPx(), place(it))
+        // Only cuts off what isn't drawn yet: the last dot reaches past the edges of the chart.
+        clipRect(left = -size.width, top = -size.height, right = edge + size.width * drawn.value, bottom = 2 * size.height) {
+            for (point in dots) drawCircle(dot, radius, place(point))
+            drawPath(path(lines), line, style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            drawPath(path(listOf(ahead)), line, style = Stroke(2.dp.toPx(), pathEffect = dashes))
+            // Also the only sign of the line on its first day, when there is nothing to draw it to.
+            lines.lastOrNull()?.lastOrNull()?.let {
+                drawCircle(surface, 6.dp.toPx(), place(it))
+                drawCircle(line, 4.dp.toPx(), place(it))
+            }
         }
     }
 }

@@ -1,5 +1,7 @@
 package com.thelab.habits
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -44,8 +46,12 @@ import com.thelab.core.data.LabStore
 import com.thelab.core.data.addToHabit
 import com.thelab.core.data.setHabitAmount
 import com.thelab.core.data.setHabitDone
+import com.thelab.core.ui.LabChangingIcon
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabIconButton
+import com.thelab.core.ui.LabMotion
+import com.thelab.core.ui.changing
+import com.thelab.core.ui.popsWhen
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -139,16 +145,17 @@ private fun CountButton(now: HabitNow, goal: HabitGoal, onAdd: () -> Unit) {
     ) {
         val colors = MaterialTheme.colorScheme
         Surface(
-            modifier = Modifier.size(40.dp),
+            modifier = Modifier.popsWhen(done).size(40.dp),
             shape = CircleShape,
-            color = if (done) colors.primary else colors.surfaceContainerLow,
+            color = changing(if (done) colors.primary else colors.surfaceContainerLow),
             contentColor = if (done) colors.onPrimary else colors.primary,
         ) {
-            Icon(painterResource(if (done) R.drawable.ic_check else R.drawable.ic_add), contentDescription = null, modifier = Modifier.padding(8.dp))
+            LabChangingIcon(if (done) R.drawable.ic_check else R.drawable.ic_add, Modifier.padding(8.dp))
         }
+        val progress = animateFloatAsState(now.amountOn(now.today).toFloat() / goal.amount, tween(LabMotion.MOVE_MILLIS), label = "progress")
         if (!done) {
             CircularProgressIndicator(
-                progress = { now.amountOn(now.today).toFloat() / goal.amount },
+                progress = { progress.value },
                 modifier = Modifier.size(40.dp).clearAndSetSemantics {},
                 strokeWidth = 3.dp,
                 trackColor = colors.outlineVariant,
@@ -175,11 +182,12 @@ private fun TickButton(now: HabitNow, onChange: (Boolean) -> Unit) {
     ) {
         val colors = MaterialTheme.colorScheme
         Surface(
-            modifier = Modifier.size(if (byItself) 28.dp else 40.dp),
+            modifier = Modifier.popsWhen(done).size(if (byItself) 28.dp else 40.dp),
             shape = MaterialTheme.shapes.small,
-            color = if (done) colors.primary else colors.surfaceContainerLow,
+            color = changing(if (done) colors.primary else colors.surfaceContainerLow),
             contentColor = colors.onPrimary,
-            border = if (done) null else BorderStroke(2.dp, if (byItself) colors.outlineVariant else colors.outline),
+            // Stays while the color changes, or the box would be gone for a moment.
+            border = BorderStroke(2.dp, changing(if (done) colors.primary else if (byItself) colors.outlineVariant else colors.outline)),
         ) {
             if (done) Icon(painterResource(R.drawable.ic_check), contentDescription = null, modifier = Modifier.padding(if (byItself) 4.dp else 8.dp))
         }

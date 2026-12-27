@@ -3,6 +3,7 @@ package com.thelab.core.ui
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +26,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -130,7 +132,8 @@ fun LabCard(
     if (onClick == null) {
         Card(modifier = Modifier.fillMaxWidth(), colors = colors, border = border, content = body)
     } else {
-        Card(onClick = onClick, modifier = Modifier.fillMaxWidth(), colors = colors, border = border, content = body)
+        val touches = remember { MutableInteractionSource() }
+        Card(onClick, Modifier.sinksUnder(touches).fillMaxWidth(), colors = colors, border = border, interactionSource = touches, content = body)
     }
 }
 

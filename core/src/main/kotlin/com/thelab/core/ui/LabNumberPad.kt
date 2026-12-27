@@ -1,6 +1,7 @@
 package com.thelab.core.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -107,17 +109,19 @@ private fun Key(
     face: @Composable () -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
+    val touches = remember { MutableInteractionSource() }
     Surface(
         onClick = {
             haptics.performHapticFeedback(HapticFeedbackType.VirtualKey)
             onClick()
         },
-        modifier = modifier.fillMaxHeight().fillMaxWidth().semantics {
+        modifier = modifier.sinksUnder(touches).fillMaxHeight().fillMaxWidth().semantics {
             contentDescription = description
             role = Role.Button
         },
         shape = MaterialTheme.shapes.small,
         color = color,
+        interactionSource = touches,
     ) {
         Box(contentAlignment = Alignment.Center) { face() }
     }
@@ -142,7 +146,7 @@ fun LabNumberField(
         modifier = modifier,
         shape = MaterialTheme.shapes.small,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        border = BorderStroke(if (selected) 2.dp else 1.dp, changing(MaterialTheme.colorScheme.run { if (selected) primary else outline })),
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             LabHint(label)
