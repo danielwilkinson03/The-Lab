@@ -986,8 +986,9 @@ def main(apk, folder):
     def arrange_steps():
         """Puts a chart on Today, drags it to the top with a finger, and looks for it after a restart."""
         title = "Weight over time"
-        tap(wait_for("the Today tab is visible", lowest("Today")))
-        scroll_to("top")
+        adb("shell", "am", "force-stop", PACKAGE)
+        adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
+        wait_for("Today opens", highest_is("Today"))
         tap(wait_for("Today can be customized", described("Customize Today")))
         wait_for("the page to customize Today opens", highest_is("Customize Today"))
         tap(scroll_down_to("the chart can be chosen", lowest(title)))
