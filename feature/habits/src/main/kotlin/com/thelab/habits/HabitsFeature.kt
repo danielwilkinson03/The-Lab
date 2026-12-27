@@ -1,13 +1,18 @@
 package com.thelab.habits
 
+import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.thelab.core.FeaturePart
+import com.thelab.core.FeatureVisibility
 import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
 import com.thelab.core.data.REMINDER_TIMES
+import com.thelab.core.data.Reader
+import com.thelab.core.data.WeekReview
 import kotlinx.serialization.Serializable
+import java.time.OffsetDateTime
 import java.time.ZonedDateTime
 
 @Serializable
@@ -52,4 +57,6 @@ object HabitsFeature : LabFeature {
 
     @Composable
     override fun nextSteps(navigator: Navigator, now: ZonedDateTime) = habitNextSteps(now)
+
+    override fun Reader.weekTips(week: WeekReview, now: OffsetDateTime, context: Context, visibility: FeatureVisibility) = habitWeekTips(week, now.toLocalDate(), context, visibility)
 }

@@ -538,7 +538,22 @@ def main(apk, folder):
     adb("shell", "am", "force-stop", PACKAGE)
     open_app()
     wait_for("Today opens", highest_is("Today"))
-    # The first update after the phase started. Nobody taps anything for it.
+    # Thursday and Friday have little food, so the first update after the phase started asks about that first. It asks on the
+    # Targets page too, not only in the weekly review: opening that would keep its notification away.
+    tap(scroll_down_to("the update has a question", has("A question about last week")))
+    wait_for("it asks about Friday", lambda found: has("Did you log everything?")(found) and has("640 kcal")(found))
+    picture("low-days-question")
+    while lowest("That was all")(screen()):
+        tap(lowest("That was all")(screen()))
+        time.sleep(2)
+    wait_for("the answers are in", has("It counts as a full day."))
+    picture("low-days-answered")
+    print("OK: the app asked about days that looked low")
+    tap(wait_for("the page can be left", described("Back")))
+    time.sleep(2)
+    scroll_to("top")
+    wait_for("Today opens again", highest_is("Today"))
+    # With the answers in, the update goes ahead. Nobody taps anything for it.
     scroll_down_to("the weekly update was applied by itself", has("Daily calories from 2,829 kcal to"))
     picture("monday-today")
     scroll_to("top")

@@ -140,6 +140,33 @@ class TargetingTest {
     }
 
     @Test
+    fun waitsThreeDaysToHearAboutALowDay() {
+        fourSteadyWeeks()
+        val friday = day("2031-03-28")
+        runBlocking {
+            store.edit {
+                all(FOOD_ENTRY).filter { it.data.day == friday }.forEach { delete(FOOD_ENTRY, it.id) }
+                add(FOOD_ENTRY, oats("$friday").copy(energyCal = 600_000))
+            }
+        }
+        val asked = check(today) as TargetCheck.Update
+        assertEquals(TargetCheck.Waits.LOW_DAYS, asked.waits)
+        assertEquals(TargetCheck.Waits.LOW_DAYS, (check(today.plusDays(2)) as TargetCheck.Update).waits)
+        assertNull("then it goes on by itself", (check(today.plusDays(3)) as TargetCheck.Update).waits)
+
+        runBlocking { store.edit { set(NUTRITION_DAY, NutritionDay(friday, NutritionDay.Status.COMPLETE)) } }
+        assertEquals("it was all", asked.copy(waits = null), check(today))
+        runBlocking { store.edit { set(NUTRITION_DAY, NutritionDay(friday, NutritionDay.Status.PARTIAL)) } }
+        val without = check(today) as TargetCheck.Update
+        assertNull(without.waits)
+        assertEquals("the day doesn't count", 2_900_000L, without.burned.perDayCal)
+        assertTrue(asked.burned.perDayCal < without.burned.perDayCal)
+
+        runBlocking { store.edit { clear(NUTRITION_DAY, friday); setMode(LOW_DAYS, AutoMode.OFF) } }
+        assertNull("turned off, nothing waits", (check(today) as TargetCheck.Update).waits)
+    }
+
+    @Test
     fun whatTheOwnerUndidIsNotDoneAgainWithoutAYes() {
         fourSteadyWeeks()
         val saturday = today.plusDays(6)

@@ -1,11 +1,15 @@
 package com.thelab.core
 
+import android.content.Context
 import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.thelab.core.data.Automation
+import com.thelab.core.data.Reader
+import com.thelab.core.data.WeekReview
+import java.time.OffsetDateTime
 import java.time.ZonedDateTime
 
 /**
@@ -53,6 +57,13 @@ interface LabFeature {
      */
     @Composable
     fun nextSteps(navigator: Navigator, now: ZonedDateTime): NextSteps = NextSteps.NONE
+
+    /**
+     * What is worth changing for the week ahead, most important first, for the weekly review. [week] is the one it looks back on.
+     * Only what helps now, in the owner's own numbers. An ordinary week has none. Leave out the parts that are hidden in
+     * [visibility]. It isn't asked while everything is on hold.
+     */
+    fun Reader.weekTips(week: WeekReview, now: OffsetDateTime, context: Context, visibility: FeatureVisibility): List<WeekTip> = emptyList()
 }
 
 /**

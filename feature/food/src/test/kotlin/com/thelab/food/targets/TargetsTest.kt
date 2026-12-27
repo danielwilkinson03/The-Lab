@@ -57,6 +57,8 @@ import com.thelab.core.data.saveProgram
 import com.thelab.core.data.season
 import com.thelab.core.data.startPhase
 import com.thelab.core.data.weekStart
+import com.thelab.core.data.checkTargets
+import com.thelab.core.data.weekStart
 import com.thelab.core.ui.LabTheme
 import com.thelab.core.ui.inFull
 import com.thelab.testing.PIXEL_9_PRO
@@ -257,6 +259,31 @@ class TargetsTest {
         compose.onNodeWithText("Use from today").performScrollTo().performClick()
         waitFor("Your targets were set this week.")
         assertTrue(!changes().single().data.byItself)
+    }
+
+    @Test
+    fun theWeeklyUpdateAsksAboutALowDayFirst() {
+        // The one that began last, because the question is only there for the first three days of a week.
+        val startsOn = WeekStart.entries.maxBy { today.weekStart(it) }
+        val first = today.weekStart(startsOn)
+        val low = first.minusDays(2)
+        fillWeeks(AutoMode.DO_IT) { today.minusDays(it.toLong()) == low }
+        val at = low.atTime(9, 0).atZone(ZoneId.systemDefault()).toOffsetDateTime()
+        runBlocking { store.edit { set(PREFERENCES, Preferences(WeightUnit.LB, startsOn)); add(FOOD_ENTRY, FoodEntry(low, at, "Breakfast", null, "quick_add", null, null, null, Nutrients.UNKNOWN.copy(energyCal = 400_000))) } }
+        val check = runBlocking { store.read { checkTargets(first, startsOn) } } as TargetCheck.Update
+        assertEquals(TargetCheck.Waits.LOW_DAYS, check.waits)
+        // On a Thursday or Friday no week is that new.
+        if (today >= first.plusDays(3)) return
+        look()
+        assertEquals(listOf(bulkTargets), targets())
+        show()
+        waitFor("Did you log everything?")
+        picture("targets-low-day")
+        compose.onNodeWithText("I missed some").performClick()
+        waitFor("Partially logged, so it's left out")
+        look()
+        assertEquals(2, targets().size)
+        assertTrue(changes().single().data.byItself)
     }
 
     @Test

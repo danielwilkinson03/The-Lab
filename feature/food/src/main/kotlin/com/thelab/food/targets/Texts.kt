@@ -112,6 +112,7 @@ internal fun TargetCheck.Update.title() = "Daily calories from ${kcal(old.everyD
 internal fun TargetCheck.Waits.text(): String? = when (this) {
     TargetCheck.Waits.CHOSEN -> null
     TargetCheck.Waits.BIG -> "This is a big change, so it waits for your OK. Check that all your food was logged."
+    TargetCheck.Waits.LOW_DAYS -> "Some of last week looks low, so this waits up to three days for your answer."
     TargetCheck.Waits.UNDONE -> "You undid the last update, so this one waits for your OK."
 }
 
