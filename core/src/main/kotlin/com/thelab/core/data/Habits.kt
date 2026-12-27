@@ -303,7 +303,7 @@ internal fun FoodDay.isNearCalories(target: Nutrients): Boolean {
 }
 
 /** The version on [day]. Days from before the habit was made, ticked later, go by its first one. */
-private fun List<Habit>.on(day: LocalDate): Habit = lastOrNull { it.effectiveFrom <= day } ?: first()
+internal fun List<Habit>.on(day: LocalDate): Habit = lastOrNull { it.effectiveFrom <= day } ?: first()
 
 /**
  * What to judge an amount counted on [day] by. On the day a goal was dropped, that is the goal it had: having done

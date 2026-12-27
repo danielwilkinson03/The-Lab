@@ -60,7 +60,7 @@ fun LabShell(features: List<LabFeature>, link: String? = null, onLinkOpened: () 
     // A hidden tab keeps its place in these lists, so showing or hiding one never mixes up the others.
     val isShown = { index: Int -> visibility.isShown(tabs[index].id) }
     val unsaved = LocalUnsavedWork.current
-    val navigator = remember(tabs, visibility) { TabNavigator(tabs.map { it.home }, stacks, selected, isShown, unsaved) }
+    val navigator = remember(tabs, visibility) { TabNavigator(tabs, stacks, selected, isShown, unsaved) }
 
     LaunchedEffect(link) {
         if (link == null) return@LaunchedEffect
@@ -143,13 +143,14 @@ private fun TabIcon(@DrawableRes icon: Int, isSelected: Boolean) {
 }
 
 private class TabNavigator(
-    private val homes: List<NavKey>,
+    private val tabs: List<LabFeature>,
     private val stacks: List<NavBackStack<NavKey>>,
     selected: MutableIntState,
     private val isShown: (Int) -> Boolean,
     private val unsaved: UnsavedWork,
 ) : Navigator {
     private var selected by selected
+    private val homes = tabs.map { it.home }
 
     /** The tab on screen. Today can't be hidden, so it stands in for a tab that is. */
     val tab get() = if (isShown(selected)) selected else 0
@@ -174,6 +175,10 @@ private class TabNavigator(
         val stack = stacks[tab]
         if (screen !in homes) while (stack.size > 1 && stack.last()::class == screen::class) stack.removeAt(stack.lastIndex)
         open(screen)
+    }
+
+    override fun openLink(link: String) {
+        tabs.indices.filter(isShown).firstNotNullOfOrNull { tabs[it].screenAt(link) }?.let(::open)
     }
 
     override fun close(screen: NavKey) {

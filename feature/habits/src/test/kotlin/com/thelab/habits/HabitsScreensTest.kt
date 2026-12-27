@@ -329,7 +329,7 @@ class HabitsScreensTest {
         tap("Water")
         waitFor("Type the amount")
         picture("habits-counted-info-$suffix")
-        compose.onNodeWithText("Show earlier weeks").performScrollTo()
+        compose.onNodeWithText("A faded day has a part of its amount.").performScrollTo()
         picture("habits-counted-history-$suffix")
     }
 
@@ -361,9 +361,9 @@ class HabitsScreensTest {
         waitFor("6 of 8 glasses")
         val yesterday = today.minusDays(1).text(today)
         compose.onNode(hasContentDescription(yesterday) and hasStateDescription("Missed, 0 of 8 glasses")).performScrollTo().performClick()
-        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithContentDescription("Back").performScrollTo().performClick()
         compose.onNodeWithContentDescription("Delete").assertDoesNotExist()
-        compose.onNodeWithContentDescription(yesterday).performClick()
+        compose.onNodeWithContentDescription(yesterday).performScrollTo().performClick()
         compose.onNodeWithContentDescription("8").performClick()
         tap("Save")
         compose.waitUntil(10_000) { compose.onAllNodes(hasContentDescription(yesterday) and hasStateDescription("Done, 8 of 8 glasses")).fetchSemanticsNodes().isNotEmpty() }

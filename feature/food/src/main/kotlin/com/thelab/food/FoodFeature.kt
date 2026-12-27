@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.thelab.core.AppShortcut
+import com.thelab.core.FOOD_ON
 import com.thelab.core.LabFeature
 import com.thelab.core.Navigator
 import com.thelab.core.data.WEEKLY_TARGETS
@@ -35,6 +36,7 @@ import com.thelab.food.today.FinishDayScreen
 import com.thelab.food.today.FoodTodayCards
 import com.thelab.food.today.foodNextSteps
 import com.thelab.food.usual.USUAL_MEALS
+import java.time.LocalDate
 import java.time.ZonedDateTime
 
 object FoodFeature : LabFeature {
@@ -62,10 +64,11 @@ object FoodFeature : LabFeature {
         targetScreens(navigator)
     }
 
-    override fun screenAt(link: String): NavKey? = when (link) {
-        FOOD_LINK -> FoodHome
-        ADD_FOOD_LINK -> AddFood.now()
-        SCAN_LINK -> ScanBarcode.now()
+    override fun screenAt(link: String): NavKey? = when {
+        link == FOOD_LINK -> FoodHome
+        link == ADD_FOOD_LINK -> AddFood.now()
+        link == SCAN_LINK -> ScanBarcode.now()
+        link.startsWith(FOOD_ON) -> FoodOn(LocalDate.parse(link.removePrefix(FOOD_ON)))
         else -> null
     }
 

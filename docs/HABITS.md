@@ -49,6 +49,23 @@ While the owner is sick, traveling or swamped (`LIFE_PAUSE`), every habit rests 
 - A week goes by the schedule it had at its end, and its strength is the score of the next morning. For the week that is still going on, it is today's score.
 - Weeks look back with what is known now, so a tick filled in later counts.
 
+## Calendars
+`Calendars.kt` in `core/data` works out which days something was done, and `Calendars.kt` and `CalendarCard.kt` in `feature/habits` show it by month or by year, with streaks. Nothing is saved for it. A card on the Habits tab has the last five weeks of food, weigh-ins and workouts. The page behind it has every habit too, and each habit's own page has the same calendar as its history.
+
+| Calendar | A day is done when | A tap on a day |
+|---|---|---|
+| Food | Something is logged or it is marked fasted. Marked partial, it is faded | Opens that day in the food log |
+| Weigh-ins | There is a weigh-in | Adds or corrects it |
+| Workouts | A finished workout has at least one set done | Opens the workout |
+| A habit | It is ticked, by the owner or by itself. A part of an amount is faded | Ticks it, or types the amount |
+
+- **Streaks are for looking at, never for scolding.** Nothing reminds the owner of one, and none is ever "lost" in words.
+- Today, or this week, never ends a streak before it is over.
+- Food and weigh-ins count days in a row. A partial day or a day on hold neither adds nor ends. Workouts count weeks with at least one, because nobody trains every day.
+- A habit counts days, and only a missed planned day ends its streak. For a number of times a week it counts full weeks, and lets go of weeks with a pause, a hold or a new schedule in them.
+- Hiding a tab hides its calendar. A habit that only repeats one of the first three isn't listed beside it.
+- A day opens in its own feature through `Navigator.openLink`, because features never depend on each other. The links are in `AppLinks.kt` in `core/`.
+
 ## The weekly review
 One page from the Today screen: `WeeklyReview.kt` in `core/data` collects a week, and `WeeklyReviewScreen.kt` in `app` shows it. It never works out a number itself. Each one comes from the function its own screen uses, so the two can't differ. A piece the owner hid elsewhere is hidden there too.
 
