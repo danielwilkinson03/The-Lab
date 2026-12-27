@@ -39,6 +39,7 @@ import com.thelab.claude.Connection.Phase
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabSwitchRow
@@ -81,7 +82,7 @@ internal fun ClaudeConnectionScreen(model: ClaudeConnectionModel, onOpenSuggesti
             Phase.CONNECTED -> {
                 StatusCard(model, now)
                 SectionsCard(now.sections, now.confirmed, model::setSections)
-                LabCard(title = "Claude's suggestions", onClick = onOpenSuggestions) {
+                LabCard(title = "Claude's suggestions", icon = LabIcons.checklist, onClick = onOpenSuggestions) {
                     LabHint("Claude can suggest a food entry, new targets, a habit or a change to your program. Nothing changes until you approve it.")
                     LabHint("It can also add a recipe: give it a link, a photo of a cookbook page or a pasted list.")
                 }
@@ -89,7 +90,7 @@ internal fun ClaudeConnectionScreen(model: ClaudeConnectionModel, onOpenSuggesti
                 DisconnectCard(model)
             }
             Phase.CUT_OFF -> {
-                LabCard(title = "This phone was cut off") {
+                LabCard(title = "This phone was cut off", icon = LabIcons.warning) {
                     LabHint(
                         "Your private copy no longer accepts this phone, because its setup code was changed or removed. Everything " +
                             "you logged is still here. Enter the new setup code to connect again.",
@@ -105,7 +106,7 @@ internal fun ClaudeConnectionScreen(model: ClaudeConnectionModel, onOpenSuggesti
 
 @Composable
 private fun SectionsCard(sections: Sections, confirmed: Sections?, onChange: (Sections) -> Unit) {
-    LabCard(title = "What Claude can read") {
+    LabCard(title = "What Claude can read", icon = LabIcons.show) {
         LabSwitchRow("Food", sections.nutrition, { onChange(sections.copy(nutrition = it)) }, description = "Meals, macros and calories burned")
         LabSwitchRow("Weight", sections.weight, { onChange(sections.copy(weight = it)) }, description = "Weigh-ins and the trend")
         LabSwitchRow("Goals", sections.goals, { onChange(sections.copy(goals = it)) }, description = "Bulk or cut phases and daily targets")
@@ -129,7 +130,7 @@ private fun SectionsCard(sections: Sections, confirmed: Sections?, onChange: (Se
 
 @Composable
 private fun SetupCard(model: ClaudeConnectionModel, knownAddress: String?) {
-    LabCard(title = if (knownAddress == null) "Connect" else "Connect again") {
+    LabCard(title = if (knownAddress == null) "Connect" else "Connect again", icon = LabIcons.link) {
         LabHint(
             if (knownAddress == null) "You need the address of your private copy, from your Cloudflare account, and the setup code you made up for it."
             else "Make up a new setup code, save it on GitHub as RELAY_SETUP_CODE, and run the Relay workflow there. Then type it here.",
@@ -173,7 +174,7 @@ private fun SetupCard(model: ClaudeConnectionModel, knownAddress: String?) {
 @Composable
 private fun StatusCard(model: ClaudeConnectionModel, connection: Connection) {
     val rev by model.latestRev.collectAsStateWithLifecycle()
-    LabCard(title = "Your private copy") {
+    LabCard(title = "Your private copy", icon = LabIcons.backup) {
         val copiedAt = connection.copiedAt?.let { "Last copied: ${dateAndTime(it)}." }
         val behind = rev != null && rev != connection.syncedRev
         Text(
@@ -189,7 +190,7 @@ private fun StatusCard(model: ClaudeConnectionModel, connection: Connection) {
         )
         if (copiedAt != null) LabHint(copiedAt)
         LabHint("This happens by itself after you log something, and every few hours.")
-        LabSecondaryButton("Copy now", onClick = model::copyNow, modifier = Modifier.padding(top = 8.dp), enabled = !model.busy)
+        LabSecondaryButton("Copy now", onClick = model::copyNow, modifier = Modifier.padding(top = 8.dp), enabled = !model.busy, icon = LabIcons.automatic)
     }
 }
 
@@ -206,12 +207,12 @@ private fun SignInCard(model: ClaudeConnectionModel, connection: Connection) {
     val connector = "${connection.address}/mcp"
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
-    LabCard(title = "Sign Claude in") {
+    LabCard(title = "Sign Claude in", icon = LabIcons.link) {
         LabHint("You do this once, on claude.ai on the web or in Claude on a computer. Add a custom connector with this address:")
         Text(connector, fontFamily = FontFamily.Monospace)
         LabSecondaryButton("Copy the address", onClick = {
             scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("Connector address", connector))) }
-        })
+        }, icon = LabIcons.copy)
         LabHint("Then press Connect there. It asks for a code from this screen.")
         val code = model.signInCode
         if (code != null) {
@@ -230,7 +231,7 @@ private fun SignInCard(model: ClaudeConnectionModel, connection: Connection) {
 @Composable
 private fun DisconnectCard(model: ClaudeConnectionModel) {
     var asking by remember { mutableStateOf(false) }
-    LabCard(title = "Disconnect") {
+    LabCard(title = "Disconnect", icon = LabIcons.unlink) {
         LabHint("Deletes the copy and ends Claude's access. Everything you logged stays on this phone.")
         LabSecondaryButton("Disconnect and delete the copy", onClick = { asking = true })
     }
@@ -254,7 +255,7 @@ private fun DisconnectCard(model: ClaudeConnectionModel) {
 @Composable
 private fun DisconnectingCard(model: ClaudeConnectionModel, connection: Connection) {
     var asking by remember { mutableStateOf(false) }
-    LabCard(title = "Not disconnected yet") {
+    LabCard(title = "Not disconnected yet", icon = LabIcons.warning) {
         val problem = connection.problem
         Text(
             when (problem) {

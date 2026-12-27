@@ -26,6 +26,7 @@ import com.thelab.core.data.reminderMoves
 import com.thelab.core.data.setHabitReminder
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabSecondaryButton
 import kotlinx.coroutines.CancellationException
 import java.time.LocalDate
@@ -127,7 +128,7 @@ internal fun ReminderMovesCard(moves: List<ReminderMove>, saver: Saver, onRefuse
     if (moves.isEmpty()) return
     val context = LocalContext.current
     val times = ReminderTimes.of(context)
-    LabCard(title = if (moves.size == 1) "A better time to remind you" else "Better times to remind you") {
+    LabCard(title = if (moves.size == 1) "A better time to remind you" else "Better times to remind you", icon = LabIcons.reminder) {
         for ((n, move) in moves.withIndex()) {
             Text("${move.now.habit.name}: ${move.to.text(context)} instead of ${move.from.text(context)}", Modifier.padding(top = if (n == 0) 0.dp else 16.dp), style = MaterialTheme.typography.bodyLarge)
             LabHint(move.why(context))

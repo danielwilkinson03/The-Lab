@@ -15,6 +15,8 @@ import com.thelab.core.data.LoggedWeek
 import com.thelab.core.data.Reader
 import com.thelab.core.data.WEIGH_IN
 import com.thelab.core.data.WeekReview
+import com.thelab.core.ui.LabHue
+import com.thelab.core.ui.LabIcons
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
 import java.time.OffsetDateTime
@@ -34,6 +36,7 @@ object WeightFeature : LabFeature {
     override val home = WeightHome
     override val label = "Weight"
     override val icon = R.drawable.ic_weight
+    override val hue = LabHue.VIOLET
     override val shortcuts = listOf(AppShortcut("weight.log", "Weigh in", R.drawable.ic_weight, WEIGH_IN_LINK))
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
@@ -48,8 +51,8 @@ object WeightFeature : LabFeature {
     }
 
     override val todayCards = listOf(
-        TodayCard("weight.today", "Weight", "Your trend, and today's weigh-in", TodayCard.Type.TRACKER, startsOn = true) { WeightTodayCard(it) },
-        TodayCard("weight.chart", "Weight over time", "Weigh-ins and the trend of the last 30 days", TodayCard.Type.CHART) { WeightChartCard(it) },
+        TodayCard("weight.today", "Weight", "Your trend, and today's weigh-in", TodayCard.Type.TRACKER, icon, startsOn = true) { WeightTodayCard(it) },
+        TodayCard("weight.chart", "Weight over time", "Weigh-ins and the trend of the last 30 days", TodayCard.Type.CHART, LabIcons.chart) { WeightChartCard(it) },
     )
 
     @Composable

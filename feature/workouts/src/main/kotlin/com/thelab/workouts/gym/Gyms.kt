@@ -33,6 +33,7 @@ import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabChips
 import com.thelab.core.ui.LabChoice
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabUnreadable
@@ -84,7 +85,7 @@ internal fun EntryProviderScope<NavKey>.gymScreens(navigator: Navigator) {
 @Composable
 internal fun GymCard(navigator: Navigator) {
     if (!isShown(PLATES_PART)) return
-    LabCard(title = "Plates and gyms", onClick = { navigator.open(Gyms) }) {
+    LabCard(title = "Plates and gyms", icon = LabIcons.plates, onClick = { navigator.open(Gyms) }) {
         LabHint("See which plates to put on and how to warm up, with what your gym has.")
     }
 }
@@ -158,7 +159,7 @@ private fun GymsScreen(navigator: Navigator) {
                 if (gyms.size > 1 && id == usual) LabHint("Your next workout starts here.")
             }
         }
-        LabSecondaryButton("Add another gym", onClick = { navigator.open(NameGym()) })
+        LabSecondaryButton("Add another gym", onClick = { navigator.open(NameGym()) }, icon = LabIcons.add)
     }
 }
 

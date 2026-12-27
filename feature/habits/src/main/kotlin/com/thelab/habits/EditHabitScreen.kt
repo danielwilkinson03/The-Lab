@@ -40,6 +40,7 @@ import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabChips
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.confirmLeaving
@@ -145,7 +146,7 @@ private fun EditForm(key: EditHabit, existing: Existing, navigator: Navigator) {
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             singleLine = true,
         )
-        LabCard(title = "How often") {
+        LabCard(title = "How often", icon = LabIcons.calendar) {
             LabChips(Plan.entries, setOf(plan), { it.label }, {
                 plan = it
                 message = null
@@ -162,7 +163,7 @@ private fun EditForm(key: EditHabit, existing: Existing, navigator: Navigator) {
                 }
             }
         }
-        LabCard(title = "Who ticks it") {
+        LabCard(title = "Who ticks it", icon = LabIcons.check) {
             LabChips(listOf(null) + AutoTick.entries, setOf(auto), { it?.label ?: "I do" }, {
                 // The suggested name follows the choice until the owner types one.
                 if (name.isBlank() || AutoTick.entries.any { rule -> rule.habitName == name }) name = it?.habitName.orEmpty()
@@ -172,7 +173,7 @@ private fun EditForm(key: EditHabit, existing: Existing, navigator: Navigator) {
             LabHint(auto?.explanation ?: "You tick it with one tap, here or on the Today screen.")
         }
         if (auto == null && (isShown(HabitsFeature.AMOUNTS) || old?.goal != null)) {
-            LabCard(title = "What makes a day done") {
+            LabCard(title = "What makes a day done", icon = LabIcons.goal) {
                 LabChips(listOf(false, true), setOf(counts), { if (it) "An amount" else "One tick" }, {
                     counts = it
                     message = null

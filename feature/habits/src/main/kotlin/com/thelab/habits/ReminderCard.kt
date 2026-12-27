@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.thelab.core.isShown
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabSwitchRow
 import com.thelab.core.ui.rememberNotificationPermission
@@ -41,7 +42,7 @@ internal fun ReminderCard(time: LocalTime?, onChange: (LocalTime?) -> Unit) {
     if (!isShown(HabitsFeature.REMINDERS)) return
     var choosing by rememberSaveable { mutableStateOf(false) }
     val permission = rememberNotificationPermission()
-    LabCard(title = "Reminder") {
+    LabCard(title = "Reminder", icon = LabIcons.reminder) {
         LabSwitchRow("Remind me", time != null, { if (it) choosing = true else onChange(null) })
         if (time != null) {
             LabSecondaryButton("At ${time.text(LocalContext.current)}", onClick = { choosing = true })
@@ -62,7 +63,7 @@ internal fun ReminderCard(time: LocalTime?, onChange: (LocalTime?) -> Unit) {
 @Composable
 internal fun RemindersBlockedCard() {
     val permission = rememberNotificationPermission()
-    if (!permission.allowed) LabCard(title = "Your reminders can't show") { AllowNotifications(permission.ask) }
+    if (!permission.allowed) LabCard(title = "Your reminders can't show", icon = LabIcons.warning) { AllowNotifications(permission.ask) }
 }
 
 @Composable

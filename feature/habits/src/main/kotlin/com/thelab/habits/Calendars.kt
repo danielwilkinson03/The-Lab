@@ -42,6 +42,7 @@ import com.thelab.core.ui.AskClaudeButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabChips
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberSaved
@@ -90,7 +91,7 @@ internal fun CalendarsCard(navigator: Navigator) {
     if (shown.isEmpty()) return
     val saved = rememberSaved(today, shown) { preferences().weekStartsOn to shown.map { it.read(this, today) } }
     val (weekStartsOn, calendars) = saved.value ?: return
-    LabCard(title = "Calendars", onClick = { navigator.open(Calendars()) }) {
+    LabCard(title = "Calendars", icon = LabIcons.calendar, wide = true, onClick = { navigator.open(Calendars()) }) {
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(16.dp)) {
             for ((log, calendar) in shown zip calendars) {
                 Column(

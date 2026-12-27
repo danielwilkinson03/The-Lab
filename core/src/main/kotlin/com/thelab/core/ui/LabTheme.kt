@@ -126,6 +126,7 @@ private val DarkPaper = PaperColors(grid = Color(0xFF201F1D), line = Color(0xFF7
 
 private val LocalMacroColors = staticCompositionLocalOf { LightMacros }
 private val LocalPaperColors = staticCompositionLocalOf { LightPaper }
+private val LocalDark = staticCompositionLocalOf { false }
 
 private val Barlow = FontFamily(
     Font(R.font.barlow_regular, FontWeight.Normal),
@@ -188,6 +189,7 @@ fun LabTheme(content: @Composable () -> Unit) {
     CompositionLocalProvider(
         LocalMacroColors provides if (dark) DarkMacros else LightMacros,
         LocalPaperColors provides if (dark) DarkPaper else LightPaper,
+        LocalDark provides dark,
     ) {
         MaterialTheme(colorScheme = if (dark) Dark else Light, typography = Type, shapes = Corners, content = content)
     }
@@ -196,6 +198,14 @@ fun LabTheme(content: @Composable () -> Unit) {
 object LabTheme {
     val macros: MacroColors
         @Composable get() = LocalMacroColors.current
+
+    /** The color of the tab that this belongs to, see [LabHue]. For icons and lines, never for text. */
+    val hue: Color
+        @Composable get() = LocalLabHue.current.colors(LocalDark.current).color
+
+    /** For an icon on top of a solid [hue]. */
+    val onHue: Color
+        @Composable get() = LocalLabHue.current.colors(LocalDark.current).on
 
     internal val paper: PaperColors
         @Composable get() = LocalPaperColors.current

@@ -44,6 +44,7 @@ import com.thelab.core.data.restoreBackup
 import com.thelab.core.data.saveBackup
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabSwitchRow
 import com.thelab.core.ui.LabUnreadable
@@ -84,7 +85,7 @@ fun BackupCard() {
     val problem by model.problem.collectAsStateWithLifecycle()
     val today = rememberToday()
 
-    LabCard(title = "Backup") {
+    LabCard(title = "Backup", icon = LabIcons.backup) {
         problem?.let { Text(it.text, color = MaterialTheme.colorScheme.error) }
         when (val now = status) {
             null -> LabHint("")
@@ -100,8 +101,8 @@ fun BackupCard() {
             LabHint("Android doesn't let The Lab warn you when a backup fails.")
             TextButton(onClick = warnings.ask) { Text("Allow notifications") }
         }
-        LabSecondaryButton("Save one now", onClick = model::saveNow, modifier = Modifier.padding(top = 8.dp), enabled = !model.busy)
-        LabSecondaryButton("Restore a backup", onClick = model::choose, enabled = !model.busy)
+        LabSecondaryButton("Save one now", onClick = model::saveNow, modifier = Modifier.padding(top = 8.dp), enabled = !model.busy, icon = LabIcons.backup)
+        LabSecondaryButton("Restore a backup", onClick = model::choose, enabled = !model.busy, icon = LabIcons.history)
         model.message?.let { Text(it, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
 
         LabHint(
@@ -110,7 +111,7 @@ fun BackupCard() {
             modifier = Modifier.padding(top = 12.dp),
         )
         (status as? Status.Known)?.let { now -> LabHint(now.file.at?.let { "Last saved to a file: ${time(it, today)}." } ?: "Not saved to a file yet.") }
-        LabSecondaryButton("Save to a file", onClick = { save.launch("the-lab-backup-${LocalDate.now()}.gz") }, enabled = !model.busy)
+        LabSecondaryButton("Save to a file", onClick = { save.launch("the-lab-backup-${LocalDate.now()}.gz") }, enabled = !model.busy, icon = LabIcons.file)
     }
 
     if (model.choosing) {
@@ -165,7 +166,7 @@ fun BackupCard() {
 fun BackupProblemCard(onOpen: () -> Unit) {
     val app = LocalContext.current.applicationContext
     val problem by remember(app) { AutoBackup.of(app).problem }.collectAsStateWithLifecycle()
-    problem?.let { LabCard(title = "Backup failed", onClick = onOpen) { LabHint(it.text) } }
+    problem?.let { LabCard(title = "Backup failed", icon = LabIcons.warning, onClick = onOpen) { LabHint(it.text) } }
 }
 
 private sealed interface Status {

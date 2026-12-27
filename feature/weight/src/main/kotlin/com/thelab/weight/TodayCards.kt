@@ -14,6 +14,7 @@ import com.thelab.core.data.trendNow
 import com.thelab.core.data.weightDays
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
@@ -43,7 +44,7 @@ internal fun WeightChartCard(navigator: Navigator) {
     val today = rememberToday()
     val from = today.minusDays(CHART_DAYS - 1)
     val saved = rememberSaved(today) { preferences().weightUnit to weightDays(from, today) }
-    LabCard(title = "Weight over time", onClick = { navigator.open(WeightHome) }) {
+    LabCard(title = "Weight over time", icon = LabIcons.chart, wide = true, onClick = { navigator.open(WeightHome) }) {
         if (saved.unreadable) return@LabCard LabUnreadable()
         val (unit, days) = saved.value ?: return@LabCard Spacer(Modifier.height(LOADING_HEIGHT))
         if (days.none { it.trendG != null }) LabHint("Your weigh-ins of the last $CHART_DAYS days show up here.")

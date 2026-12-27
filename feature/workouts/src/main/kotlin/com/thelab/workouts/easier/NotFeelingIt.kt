@@ -20,6 +20,7 @@ import com.thelab.core.data.Workout
 import com.thelab.core.data.nextSet
 import com.thelab.core.isShown
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.workouts.session.rememberWorkoutLog
 
@@ -41,7 +42,7 @@ internal fun NotFeelingItButton(programId: String?, routine: Routine, onStart: (
             change?.let { (full, easier) -> befores.set(before(id, full, easier)) }
             onStart(id)
         }
-    }, modifier)
+    }, modifier, icon = LabIcons.easier)
 }
 
 /** In a workout: makes what is left easier, or says that it is, with the way back. [onTap] saves what is being typed first. */

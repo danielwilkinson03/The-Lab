@@ -36,6 +36,7 @@ import com.thelab.core.isShown
 import com.thelab.core.ui.AskClaudeButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabUnreadable
@@ -63,10 +64,10 @@ internal fun WorkoutHistoryScreen(navigator: Navigator) {
     LabScreen(title = "History", onBack = navigator::back) {
         if (saved.unreadable) LabUnreadable()
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            LabSecondaryButton("Records", { navigator.open(Records) }, Modifier.weight(1f))
-            if (isShown(WEEKLY_SETS_PART)) LabSecondaryButton("Weekly sets", { navigator.open(WeeklySets) }, Modifier.weight(1f))
+            LabSecondaryButton("Records", { navigator.open(Records) }, Modifier.weight(1f), icon = LabIcons.record)
+            if (isShown(WEEKLY_SETS_PART)) LabSecondaryButton("Weekly sets", { navigator.open(WeeklySets) }, Modifier.weight(1f), icon = LabIcons.bars)
         }
-        if (goalsShown()) LabSecondaryButton("Strength goals", onClick = { navigator.open(StrengthGoals) })
+        if (goalsShown()) LabSecondaryButton("Strength goals", onClick = { navigator.open(StrengthGoals) }, icon = LabIcons.goal)
         val workouts = saved.value ?: return@LabScreen
         if (workouts.isEmpty()) LabHint("No finished workouts yet. Each one shows up here with everything you did.")
         for ((id, _, workout) in workouts.take(shown)) {
@@ -115,7 +116,7 @@ internal fun PastWorkoutScreen(key: PastWorkout, navigator: Navigator) {
                 SetLines(exercise, sets, past.unit) { set -> past.records[set.id].orEmpty().filter { maxShown || it != Best.ESTIMATED_MAX } }
             }
         }
-        LabSecondaryButton("Change this workout", onClick = { navigator.open(DoWorkout(key.workoutId)) })
+        LabSecondaryButton("Change this workout", onClick = { navigator.open(DoWorkout(key.workoutId)) }, icon = LabIcons.edit)
     }
 }
 

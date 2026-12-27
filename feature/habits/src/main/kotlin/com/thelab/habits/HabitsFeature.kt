@@ -12,6 +12,8 @@ import com.thelab.core.TodayCard
 import com.thelab.core.data.REMINDER_TIMES
 import com.thelab.core.data.Reader
 import com.thelab.core.data.WeekReview
+import com.thelab.core.ui.LabHue
+import com.thelab.core.ui.LabIcons
 import kotlinx.serialization.Serializable
 import java.time.OffsetDateTime
 import java.time.ZonedDateTime
@@ -36,6 +38,7 @@ object HabitsFeature : LabFeature {
     override val home = HabitsHome
     override val label = "Habits"
     override val icon = R.drawable.ic_habits
+    override val hue = LabHue.TEAL
 
     val STRENGTH = FeaturePart("habits.strength", "Strength score", "How steady each habit is, from 0 to 100%.")
     internal val AMOUNTS = FeaturePart("habits.amounts", "Amounts", "Lets a new habit count toward an amount, such as 8 glasses. Habits that already do keep counting.")
@@ -54,8 +57,8 @@ object HabitsFeature : LabFeature {
     override fun screenAt(link: String): NavKey? = if (link == HABITS_LINK) HabitsHome else null
 
     override val todayCards = listOf(
-        TodayCard("habits.today", "Habits", "Today's habits, ticked with one tap", TodayCard.Type.TRACKER, startsOn = true) { HabitsTodayCard(it) },
-        TodayCard("habits.calendars.today", "Calendars", "Five weeks of food, weigh-ins and workouts, with streaks", TodayCard.Type.CHART, part = CALENDARS) { CalendarsCard(it) },
+        TodayCard("habits.today", "Habits", "Today's habits, ticked with one tap", TodayCard.Type.TRACKER, icon, startsOn = true) { HabitsTodayCard(it) },
+        TodayCard("habits.calendars.today", "Calendars", "Five weeks of food, weigh-ins and workouts, with streaks", TodayCard.Type.CHART, LabIcons.calendar, part = CALENDARS) { CalendarsCard(it) },
     )
 
     @Composable

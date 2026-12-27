@@ -16,6 +16,7 @@ import com.thelab.core.data.CUSTOM_FOOD
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.RECIPE
 import com.thelab.core.ui.LabCard
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.food.FoodRow
@@ -37,8 +38,8 @@ fun MyFoodsScreen(onBack: () -> Unit, onPick: (Food) -> Unit, onNewFood: () -> U
         onBack = onBack,
         bottom = {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                LabSecondaryButton("New food", onNewFood, Modifier.weight(1f))
-                LabSecondaryButton("New recipe", onNewRecipe, Modifier.weight(1f))
+                LabSecondaryButton("New food", onNewFood, Modifier.weight(1f), icon = LabIcons.add)
+                LabSecondaryButton("New recipe", onNewRecipe, Modifier.weight(1f), icon = LabIcons.book)
             }
         },
     ) {

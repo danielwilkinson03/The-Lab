@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -36,6 +35,8 @@ import com.thelab.core.isShown
 import com.thelab.core.ui.LabChips
 import com.thelab.core.ui.LabChoice
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
+import com.thelab.core.ui.LabMenuItem
 import com.thelab.core.ui.LabNumberField
 import com.thelab.core.ui.LabNumberPad
 import com.thelab.core.ui.NumberEntry
@@ -249,6 +250,14 @@ internal fun RirChips(chosen: Long?, onChange: (Long?) -> Unit) {
     LabChips(options, setOfNotNull(chosen), ::rirText, { onChange(it.takeIf { it != chosen }) }, inOneRow = true)
 }
 
+private val SetType.icon: Int
+    get() = when (this) {
+        SetType.WORKING -> LabIcons.lift
+        SetType.WARM_UP -> LabIcons.burned
+        SetType.DROP -> LabIcons.drop
+        SetType.REST_PAUSE -> LabIcons.timer
+    }
+
 @Composable
 private fun TypeMenu(type: SetType, onType: (SetType) -> Unit, onRemove: () -> Unit) {
     var open by remember { mutableStateOf(false) }
@@ -256,12 +265,12 @@ private fun TypeMenu(type: SetType, onType: (SetType) -> Unit, onRemove: () -> U
         TextButton(onClick = { open = true }, modifier = Modifier.semantics { contentDescription = "Type of set: ${type.label}" }) { Text(type.label) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             for (option in SetType.entries) {
-                DropdownMenuItem(text = { Text(option.label) }, onClick = {
+                LabMenuItem(option.label, option.icon, onClick = {
                     open = false
                     if (option != type) onType(option)
                 })
             }
-            DropdownMenuItem(text = { Text("Remove this set") }, onClick = {
+            LabMenuItem("Remove this set", LabIcons.delete, onClick = {
                 open = false
                 onRemove()
             })

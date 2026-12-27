@@ -9,6 +9,7 @@ import androidx.navigation3.runtime.NavKey
 import com.thelab.core.data.Automation
 import com.thelab.core.data.Reader
 import com.thelab.core.data.WeekReview
+import com.thelab.core.ui.LabHue
 import java.time.OffsetDateTime
 import java.time.ZonedDateTime
 
@@ -31,6 +32,9 @@ interface LabFeature {
 
     @get:DrawableRes
     val icon: Int
+
+    /** The feature's color, on its icons and under its titles. Each feature has another one. */
+    val hue: LabHue get() = LabHue.PLAIN
 
     /** Smaller pieces the owner can hide on their own. Each one gets a switch in Settings. */
     val parts: List<FeaturePart> get() = emptyList()

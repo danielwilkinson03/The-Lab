@@ -35,6 +35,7 @@ import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabChoice
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabUnreadable
@@ -78,7 +79,7 @@ internal fun WeightScreen(navigator: Navigator) {
         if (saved.unreadable) LabUnreadable()
         if (history == null) return@LabScreen
         if (history.trend == null) {
-            LabCard(title = "Your trend starts with one weigh-in") {
+            LabCard(title = "Your trend starts with one weigh-in", icon = LabIcons.trend) {
                 LabHint("Weight jumps around from day to day with water and food. The trend looks past that, and it still works when you skip days.")
             }
         } else {
@@ -91,7 +92,7 @@ internal fun WeightScreen(navigator: Navigator) {
 
 @Composable
 private fun TrendCard(unit: WeightUnit, trend: TrendNow, today: LocalDate) {
-    LabCard(title = "Trend") {
+    LabCard(title = "Trend", icon = LabIcons.trend) {
         Text(unit.text(trend.weightG), style = MaterialTheme.typography.displaySmall)
         LabHint(if (trend.day == today) "Estimated from your weigh-ins" else "Estimated from your weigh-ins up to ${trend.day.textWithin(today)}")
         for ((label, change) in trend.changes) Line(label, unit.changeOrWhyNot(change), quiet = change == null)
@@ -105,7 +106,7 @@ private enum class Range(val label: String, val days: Long?) {
 @Composable
 private fun ChartCard(history: WeightHistory, today: LocalDate) {
     var range by rememberSaveable { mutableStateOf(Range.MONTH) }
-    LabCard(title = "Over time") {
+    LabCard(title = "Over time", icon = LabIcons.chart) {
         val from = range.days?.let { today.minusDays(it - 1) } ?: minOf(history.days.first().day, today.minusDays(6))
         WeightChart(history.days.filter { it.day >= from }, from, today, history.unit)
         LabChoice(Range.entries, range, { it.label }, { range = it }, Modifier.padding(top = 8.dp))
@@ -118,7 +119,7 @@ private fun WeighInsCard(history: WeightHistory, today: LocalDate, onOpen: (LogW
     // A week back at least, so that days from before the first weigh-in can be filled in too.
     val first = minOf(history.days.firstOrNull()?.day ?: today, today.minusDays(6))
     val from = maxOf(first, today.minusDays(shown - 1L))
-    LabCard(title = "Weigh-ins") {
+    LabCard(title = "Weigh-ins", icon = LabIcons.list) {
         LabHint("Tap a day to add or correct its weight.")
         for (day in from.daysThrough(today).asReversed()) {
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

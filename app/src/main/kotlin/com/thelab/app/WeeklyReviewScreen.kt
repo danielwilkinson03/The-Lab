@@ -40,6 +40,8 @@ import com.thelab.core.ui.BuildWithClaudeButton
 import com.thelab.core.ui.LabBar
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabHued
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabProgress
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
@@ -136,10 +138,10 @@ internal fun WeeklyReviewScreen(key: WeeklyReview, navigator: Navigator) {
         }
         // Only for the week it was asked for, not again for every other week that is looked at.
         BuildWithClaudeButton("Review with Claude", askForCoaching(review, today, shown, loaded.checkIn), startOpen = key.withClaude && chosen == null)
-        if (shown.food) FoodCard(review.food, shown, onClick = { navigator.open(FoodFeature.home) })
-        if (shown.weight) WeightCard(review.weight, review.unit, today, shown, onClick = { navigator.open(WeightFeature.home) })
-        if (shown.workouts) LiftingCard(review.lifting, review.setGoals(shown), shown, onClick = { navigator.open(WorkoutsFeature.home) })
-        if (shown.habits) HabitsCard(review.habits, shown, onClick = { navigator.open(HabitsFeature.home) })
+        if (shown.food) LabHued(FoodFeature.hue) { FoodCard(review.food, shown, onClick = { navigator.open(FoodFeature.home) }) }
+        if (shown.weight) LabHued(WeightFeature.hue) { WeightCard(review.weight, review.unit, today, shown, onClick = { navigator.open(WeightFeature.home) }) }
+        if (shown.workouts) LabHued(WorkoutsFeature.hue) { LiftingCard(review.lifting, review.setGoals(shown), shown, onClick = { navigator.open(WorkoutsFeature.home) }) }
+        if (shown.habits) LabHued(HabitsFeature.hue) { HabitsCard(review.habits, shown, onClick = { navigator.open(HabitsFeature.home) }) }
         WeekReadyBlockedCard()
     }
 }
@@ -150,14 +152,14 @@ private fun WeekReadyBlockedCard() {
     if (!isShown(WEEK_READY_PART)) return
     val permission = rememberNotificationPermission()
     if (permission.allowed) return
-    LabCard(title = "Know when your week is ready") {
+    LabCard(title = "Know when your week is ready", icon = LabIcons.reminder) {
         LabHint("The app can tell you on the first morning of each week. Android doesn't let The Lab show notifications yet.")
         TextButton(onClick = permission.ask) { Text("Allow notifications") }
     }
 }
 
 @Composable
-private fun FoodCard(food: WeekFood, shown: Shown, onClick: () -> Unit) = LabCard(title = "Food", onClick = onClick) {
+private fun FoodCard(food: WeekFood, shown: Shown, onClick: () -> Unit) = LabCard(title = "Food", icon = FoodFeature.icon, onClick = onClick, wide = true) {
     LabHint(food.basis())
     val macros = LabTheme.macros
     for (average in food.averages(shown.targets)) {
@@ -174,20 +176,20 @@ private fun FoodCard(food: WeekFood, shown: Shown, onClick: () -> Unit) = LabCar
 }
 
 @Composable
-private fun WeightCard(weight: WeekWeight, unit: WeightUnit, today: LocalDate, shown: Shown, onClick: () -> Unit) = LabCard(title = "Weight", onClick = onClick) {
+private fun WeightCard(weight: WeekWeight, unit: WeightUnit, today: LocalDate, shown: Shown, onClick: () -> Unit) = LabCard(title = "Weight", icon = WeightFeature.icon, onClick = onClick, wide = true) {
     weight.facts(unit, today).forEach { Line(it.label, it.value) }
     if (shown.targets) weight.plan(unit)?.let { LabHint(it) }
 }
 
 @Composable
-private fun LiftingCard(lifting: WeekLifting, setGoals: String?, shown: Shown, onClick: () -> Unit) = LabCard(title = "Lifting", onClick = onClick) {
+private fun LiftingCard(lifting: WeekLifting, setGoals: String?, shown: Shown, onClick: () -> Unit) = LabCard(title = "Lifting", icon = WorkoutsFeature.icon, onClick = onClick, wide = true) {
     lifting.facts(shown.estimatedMax).forEach { Line(it.label, it.value) }
     if (shown.weeklySets) lifting.perMuscle()?.let { LabHint(it) }
     if (setGoals != null) LabHint(setGoals)
 }
 
 @Composable
-private fun HabitsCard(habits: List<HabitWeek>, shown: Shown, onClick: () -> Unit) = LabCard(title = "Habits", onClick = onClick) {
+private fun HabitsCard(habits: List<HabitWeek>, shown: Shown, onClick: () -> Unit) = LabCard(title = "Habits", icon = HabitsFeature.icon, onClick = onClick, wide = true) {
     if (habits.isEmpty()) LabHint("No habits in this week.")
     for (week in habits) {
         val fact = week.fact()

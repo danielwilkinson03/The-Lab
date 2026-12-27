@@ -31,6 +31,7 @@ import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabChips
 import com.thelab.core.ui.LabChoice
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabNumberField
 import com.thelab.core.ui.LabNumberPad
 import com.thelab.core.ui.LabScreen
@@ -57,7 +58,7 @@ internal fun Reader.bigDayWeeks(today: LocalDate) = listOf(shiftedWeek(today, to
 @Composable
 internal fun BigDayCard(weeks: List<ShiftedWeek>, today: LocalDate, navigator: Navigator) {
     val planned = weeks.filter { it.isPlanned }
-    LabCard(title = TITLE) {
+    LabCard(title = TITLE, icon = LabIcons.savings) {
         if (planned.isEmpty()) LabHint("Eat a little less on some days to make room for a dinner out. The week's total stays the same.")
         for (week in planned) {
             val big = week.bigDay
@@ -162,7 +163,7 @@ private fun BigDayForm(week: ShiftedWeek, wanted: LocalDate?, navigator: Navigat
 
 /** Every day of the week with its new target. */
 @Composable
-private fun WeekCard(week: ShiftedWeek) = LabCard(title = "Your week") {
+private fun WeekCard(week: ShiftedWeek) = LabCard(title = "Your week", icon = LabIcons.season) {
     for (day in week.days) {
         val energy = day.energyCal ?: continue
         Row(Modifier.fillMaxWidth().padding(vertical = 2.dp).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(12.dp)) {

@@ -33,6 +33,8 @@ import com.thelab.core.data.undoAutomatic
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabChoice
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabHued
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabUnreadable
@@ -83,12 +85,14 @@ internal fun AutomaticScreen(features: List<LabFeature>, onBack: () -> Unit) {
         if (modes.unreadable) LabUnreadable()
         modes.value?.let { chosen ->
             for (feature in features.filter { it.automations.isNotEmpty() }) {
-                LabCard(title = feature.label) {
-                    for (automation in feature.automations) {
-                        ModeChoice(automation, chosen.getValue(automation.id)) { mode ->
-                            save {
-                                store.edit { setMode(automation, mode) }
-                                null
+                LabHued(feature.hue) {
+                    LabCard(title = feature.label, icon = feature.icon) {
+                        for (automation in feature.automations) {
+                            ModeChoice(automation, chosen.getValue(automation.id)) { mode ->
+                                save {
+                                    store.edit { setMode(automation, mode) }
+                                    null
+                                }
                             }
                         }
                     }
@@ -96,7 +100,7 @@ internal fun AutomaticScreen(features: List<LabFeature>, onBack: () -> Unit) {
             }
         }
         changes.value?.let { list ->
-            LabCard(title = "What changed") {
+            LabCard(title = "What changed", icon = LabIcons.history) {
                 if (list.isEmpty()) LabHint("Nothing yet. Every change the app makes for you is listed here, with the reason.")
                 for (change in list.take(limit)) {
                     ChangeRow(change, today) {

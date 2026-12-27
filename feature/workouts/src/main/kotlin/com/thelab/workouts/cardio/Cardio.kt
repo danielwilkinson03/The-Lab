@@ -18,6 +18,7 @@ import com.thelab.core.data.weekStart
 import com.thelab.core.isShown
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
@@ -61,7 +62,7 @@ internal fun CardioCard(navigator: Navigator) {
     if (!isShown(CARDIO_PART)) return
     val today = rememberToday()
     val saved = rememberSaved(today) { cardioWeek(today) }
-    LabCard(title = "Cardio", onClick = { navigator.open(PickCardio) }) {
+    LabCard(title = "Cardio", icon = LabIcons.cardio, onClick = { navigator.open(PickCardio) }) {
         // Always one line, also while loading, so that the cards below don't move away from under a tap.
         if (saved.unreadable) LabUnreadable() else LabHint(saved.value?.text().orEmpty())
     }

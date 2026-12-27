@@ -16,6 +16,7 @@ import com.thelab.core.data.finishedWorkouts
 import com.thelab.core.data.shown
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.Saved
 import com.thelab.core.ui.rememberSaved
@@ -51,7 +52,7 @@ internal fun HistoryCard(navigator: Navigator) {
 
 @Composable
 internal fun HistoryCard(saved: Saved<List<Workout>>, today: LocalDate, onClick: () -> Unit) {
-    LabCard(title = "History and records", onClick = onClick) {
+    LabCard(title = "History and records", icon = LabIcons.history, onClick = onClick) {
         if (saved.unreadable) return@LabCard LabUnreadable()
         val last = saved.value?.firstOrNull()
         // Always two lines, also while loading, so that the cards below don't move away from under a tap.

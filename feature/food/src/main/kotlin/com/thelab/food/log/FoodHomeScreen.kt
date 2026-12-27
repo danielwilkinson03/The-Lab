@@ -40,6 +40,7 @@ import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabIconButton
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabProgress
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
@@ -129,8 +130,8 @@ fun FoodHomeScreen(navigator: Navigator, start: LocalDate? = null, onBack: (() -
         bottom = {
             UndoLine()
             if (picked.isPicking) PickedBar(picked, day, today)
-            else if (isAhead) LabButton("Plan food", onClick = { navigator.open(AddFood(Slot(day, openHour(day, shown?.planned.orEmpty(), usual.orEmpty(), now()), plan = true))) })
-            else LabButton("Add food", onClick = { navigator.open(AddFood(Slot(day.takeIf { it != today }))) })
+            else if (isAhead) LabButton("Plan food", onClick = { navigator.open(AddFood(Slot(day, openHour(day, shown?.planned.orEmpty(), usual.orEmpty(), now()), plan = true))) }, icon = LabIcons.plan)
+            else LabButton("Add food", onClick = { navigator.open(AddFood(Slot(day.takeIf { it != today }))) }, icon = LabIcons.add)
         },
     ) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -144,22 +145,22 @@ fun FoodHomeScreen(navigator: Navigator, start: LocalDate? = null, onBack: (() -
         if (shown == null) return@LabScreen
         val targets = shown.targets.takeIf { targetsShown }
         val withPlan = DayFood(shown.food.withPlanned(shown.planned.flatMap { it.entries }), targets?.nutrients, targets?.type, targets?.shiftCal ?: 0)
-        LabCard(title = if (isAhead) "Planned" else "Eaten") {
+        LabCard(title = if (isAhead) "Planned" else "Eaten", icon = if (isAhead) LabIcons.plan else LabIcons.eaten) {
             targets?.notes(isToday = day == today)?.forEach { LabHint(it) }
             if (isAhead && withPlan.food.status == DayStatus.MISSING) LabHint("Nothing planned yet.")
             DayTotals(if (isAhead) withPlan.food else shown.food, targets?.nutrients, sayWhyEmpty = !isAhead)
             if (isAhead && withPlan.food.entries > 0 && targets != null) OpenText(withPlan)
             if (day <= today) DayMark(shown.food)
         }
-        if (day == today && canFinish(withPlan)) LabSecondaryButton("Finish my day", { navigator.openFresh(FinishDay.now()) })
-        if (day == today && shown.planned.isNotEmpty()) LabCard(title = "After the rest of your plan") { OpenText(withPlan) }
+        if (day == today && canFinish(withPlan)) LabSecondaryButton("Finish my day", { navigator.openFresh(FinishDay.now()) }, icon = LabIcons.dinner)
+        if (day == today && shown.planned.isNotEmpty()) LabCard(title = "After the rest of your plan", icon = LabIcons.plan) { OpenText(withPlan) }
         if (day == today) UsualMealCard(shown.entries.map { it.data }, shown.planned, today)
         if (isAhead) UsualMealsToPlan(day, shown.planned, usual.orEmpty())
         CopyDayBefore(shown, day, today, isAhead)
         Timeline(shown, day, today, picked, navigator)
         DayOptions(shown, day, today, isAhead)
         if (targets != null && day > today && day <= today.plusDays(7) && isShown(BIG_DAY_PART)) {
-            LabSecondaryButton(if (targets.shiftCal > 0) "Change this big day" else "Save calories for this day", { navigator.open(PlanBigDay(day.toString())) })
+            LabSecondaryButton(if (targets.shiftCal > 0) "Change this big day" else "Save calories for this day", { navigator.open(PlanBigDay(day.toString())) }, icon = LabIcons.savings)
         }
         if (day == today && planShown) PlanAheadCard(shown.planned, today, navigator)
         if (day == today && targetsShown) TargetsCard(navigator)
@@ -185,9 +186,9 @@ private fun UsualMealCard(entries: List<FoodEntry>, planned: List<PlannedMeal>, 
     val meal = rememberUsuals(Slot(), rememberNow()).value?.meals?.firstOrNull() ?: return
     if (!meal.isStillOpen(now().toLocalTime(), entries, planned)) return
     val log = rememberFoodLog()
-    LabCard(title = "Usual around now") {
+    LabCard(title = "Usual around now", icon = LabIcons.usual) {
         MealSummary(meal)
-        LabSecondaryButton("Log this meal", onClick = { log.addNow(meal.entries, Slot().at(now())) }, Modifier.padding(top = 8.dp))
+        LabSecondaryButton("Log this meal", onClick = { log.addNow(meal.entries, Slot().at(now())) }, Modifier.padding(top = 8.dp), icon = LabIcons.check)
         AskAtItsTime()
     }
 }
@@ -234,7 +235,7 @@ private fun CopyDayBefore(shown: DayLog, day: LocalDate, today: LocalDate, isAhe
     val before = if (isAhead) shown.before + shown.plannedBefore.flatMap { it.entries } else shown.before
     if (shown.entries.isEmpty() && (!isAhead || shown.planned.isEmpty()) && before.isNotEmpty()) {
         val from = day.minusDays(1)
-        LabSecondaryButton("Copy everything from ${from.shortName(today).inSentence()}", { log.copyDay(before, from, day, now(), plan = isAhead) })
+        LabSecondaryButton("Copy everything from ${from.shortName(today).inSentence()}", { log.copyDay(before, from, day, now(), plan = isAhead) }, icon = LabIcons.copy)
     }
 }
 
@@ -244,11 +245,11 @@ private fun DayOptions(shown: DayLog, day: LocalDate, today: LocalDate, isAhead:
     val now = LocalNow.current
     if (isAhead && shown.planned.isNotEmpty()) {
         var copying by rememberSaveable { mutableStateOf(false) }
-        LabSecondaryButton("Copy this plan to other days", { copying = true })
+        LabSecondaryButton("Copy this plan to other days", { copying = true }, icon = LabIcons.copy)
         if (copying) CopyPlanDialog(day, shown.planned.flatMap { it.entries }) { copying = false }
     }
     if (shown.entries.isNotEmpty() && day != today) {
-        LabSecondaryButton("Copy this day to today", { log.copyDay(shown.entries.map { it.data }, day, today, now()) })
+        LabSecondaryButton("Copy this day to today", { log.copyDay(shown.entries.map { it.data }, day, today, now()) }, icon = LabIcons.copy)
     }
 }
 

@@ -19,6 +19,7 @@ import com.thelab.core.data.modeOf
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.Saved
 import com.thelab.core.ui.rememberSaved
@@ -83,7 +84,7 @@ internal fun MissedCard(news: MissedNews) {
     val log = WorkoutLog.of(context)
     val (today, declinedOn, mode, week, made) = news
     if (week != null && mode == AutoMode.ASK) {
-        LabCard(title = "Make up for ${week.missed.names()}") {
+        LabCard(title = "Make up for ${week.missed.names()}", icon = LabIcons.missed) {
             LabHint("${week.missed.plannedText()} Your week could go like this:")
             for (line in week.lines(today)) Text(line)
             LabHint(week.setsText())
@@ -91,7 +92,7 @@ internal fun MissedCard(news: MissedNews) {
             LabSecondaryButton("Leave it as it is", onClick = { Declined.of(context).say(today) })
         }
     } else if (made != null) {
-        LabCard(title = "Your week was rearranged") {
+        LabCard(title = "Your week was rearranged", icon = LabIcons.missed) {
             Text(made.data.title)
             LabHint(made.data.why)
             if (made.canUndo) LabSecondaryButton("Undo", onClick = { log.undoRearranged(made.id) })

@@ -49,6 +49,9 @@ import com.thelab.core.data.shown
 import com.thelab.core.data.waitingProposals
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabHue
+import com.thelab.core.ui.LabHued
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.food.custom.RecipePreview
@@ -92,8 +95,10 @@ fun ProposalsCard(onOpen: () -> Unit) {
     val state by proposalsModel(OffsetDateTime::now).state.collectAsStateWithLifecycle()
     val waiting = (state as? Inbox.Ready)?.waiting?.size ?: 0
     if (waiting == 0) return
-    LabCard(title = "Claude's suggestions", icon = R.drawable.ic_suggestion, onClick = onOpen) {
-        Text(if (waiting == 1) "1 is waiting for your answer." else "$waiting are waiting for your answer.")
+    LabHued(LabHue.PINK) {
+        LabCard(title = "Claude's suggestions", icon = R.drawable.ic_suggestion, onClick = onOpen) {
+            Text(if (waiting == 1) "1 is waiting for your answer." else "$waiting are waiting for your answer.")
+        }
     }
 }
 
@@ -276,7 +281,7 @@ private fun Line(label: String, value: String, before: String? = null) {
 }
 
 @Composable
-private fun EarlierCard(earlier: List<EarlierProposal>) = LabCard(title = "Earlier") {
+private fun EarlierCard(earlier: List<EarlierProposal>) = LabCard(title = "Earlier", icon = LabIcons.history) {
     earlier.forEach {
         Column(modifier = Modifier.padding(vertical = 4.dp).semantics(mergeDescendants = true) {}) {
             Text(it.name ?: when (it.subject) {

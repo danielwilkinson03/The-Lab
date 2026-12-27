@@ -40,6 +40,7 @@ import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabChart
 import com.thelab.core.ui.LabChoice
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberSaved
@@ -71,12 +72,12 @@ internal fun ExerciseHistory(exerciseId: String, tracking: Tracking, navigator: 
     val progress = remember(sessions, savedGoal, today, goalsShown) { savedGoal?.takeIf { goalsShown }?.let { sessions.progress(it, today, saved.value?.lighter.orEmpty(), saved.value?.easeBacks.orEmpty()) } }
     if (goalsShown) GoalCard(exerciseId, progress, unit, today, navigator)
     if (sessions.isEmpty()) {
-        LabCard(title = "History") { LabHint("Your sets and records show up here after a finished workout.") }
+        LabCard(title = "History", icon = LabIcons.history) { LabHint("Your sets and records show up here after a finished workout.") }
         return
     }
     val maxShown = isShown(ESTIMATED_MAX_PART)
     val records = remember(sessions, maxShown) { sessions.records().filter { maxShown || it.best != Best.ESTIMATED_MAX } }
-    if (records.isNotEmpty()) LabCard(title = "Records") { RecordLines(records, unit, today) }
+    if (records.isNotEmpty()) LabCard(title = "Records", icon = LabIcons.record) { RecordLines(records, unit, today) }
     records.firstOrNull()?.let { ChartCard(it, sessions, unit, today, progress.takeIf { _ -> it.best == Best.ESTIMATED_MAX }) }
     val bests = remember(sessions) { sessions.bestAtEachWeight() }
     // One line would only repeat the heaviest set above.
@@ -105,7 +106,7 @@ internal fun ChartCard(record: BestSet, sessions: List<LiftSession>, unit: Weigh
     var picked by remember(range, best) { mutableStateOf<LocalDate?>(null) }
     val from = range.days?.let { today.minusDays(it - 1) } ?: minOf(tops.first().day, today.minusDays(6))
     val inRange = tops.filter { it.day >= from }
-    LabCard(title = "${record.label()} over time") {
+    LabCard(title = "${record.label()} over time", icon = LabIcons.chart) {
         above()
         val top = inRange.firstOrNull { it.day == picked }
         val easier = remember(sessions) { sessions.filter { it.workout.easier }.map { it.workoutId }.toSet() }
@@ -164,7 +165,7 @@ private fun BestSet.number(unit: WeightUnit): Double = when (best) {
 @Composable
 private fun BestSetsCard(bests: List<BestSet>, unit: WeightUnit, today: LocalDate) {
     var all by rememberSaveable { mutableStateOf(false) }
-    LabCard(title = "Most reps at each weight") {
+    LabCard(title = "Most reps at each weight", icon = LabIcons.bars) {
         for (best in if (all) bests else bests.take(FEW)) Line(best.valueText(unit), "× ${best.set.reps}", hint = best.day.text(today))
         if (!all && bests.size > FEW) LabSecondaryButton("Show lighter weights", onClick = { all = true })
     }
@@ -173,7 +174,7 @@ private fun BestSetsCard(bests: List<BestSet>, unit: WeightUnit, today: LocalDat
 @Composable
 private fun SessionsCard(sessions: List<LiftSession>, unit: WeightUnit, today: LocalDate, navigator: Navigator) {
     var shown by rememberSaveable { mutableIntStateOf(FEW) }
-    LabCard(title = "Past sets") {
+    LabCard(title = "Past sets", icon = LabIcons.history) {
         // Warm-ups are left out to keep this short. Each workout has them.
         sessions.take(shown).forEachIndexed { i, session ->
             if (i > 0) HorizontalDivider(Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)

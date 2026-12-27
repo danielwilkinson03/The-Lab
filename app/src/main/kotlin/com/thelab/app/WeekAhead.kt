@@ -34,6 +34,7 @@ import com.thelab.core.data.lowDays
 import com.thelab.core.data.undoAutomatic
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
@@ -107,7 +108,7 @@ internal fun WeekAheadCard(checkIn: CheckIn, review: WeekReview, navigator: Navi
         }
     }
     if (checkIn.tips.isEmpty() && done.isEmpty() && !checkIn.isAsked) return
-    LabCard(title = "For the week ahead") {
+    LabCard(title = "For the week ahead", icon = LabIcons.plan) {
         problem?.let { Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
         for (change in done) {
             Text("Done: ${change.data.title}", style = MaterialTheme.typography.titleMedium)

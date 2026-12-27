@@ -1,5 +1,6 @@
 package com.thelab.food.log
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,7 +22,9 @@ import com.thelab.core.isShown
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabSecondaryButton
+import com.thelab.core.ui.LabTile
 import com.thelab.core.ui.LabUnreadable
 import com.thelab.food.BarcodeScan
 import com.thelab.food.EditFood
@@ -57,22 +60,24 @@ fun rememberUsuals(slot: Slot, now: ZonedDateTime): Watched<Usuals> {
     }
 }
 
+internal class WayToLog(val label: String, @get:DrawableRes val icon: Int, val screen: NavKey)
+
 /** Everything but searching, each with its own page. */
 @Composable
-internal fun waysToLog(slot: Slot): List<Pair<String, NavKey>> = listOfNotNull(
-    ("Scan" to ScanBarcode(slot)).takeIf { isShown(BarcodeScan) },
+internal fun waysToLog(slot: Slot): List<WayToLog> = listOfNotNull(
+    WayToLog("Scan", LabIcons.scan, ScanBarcode(slot)).takeIf { isShown(BarcodeScan) },
     // Claude can only suggest food that was eaten.
-    ("Photo" to PhotoMeal(slot)).takeIf { isShown(PHOTO_PART) && !slot.isPlan() },
-    "My foods" to MyFoods(slot),
-    "Quick add" to QuickAdd(slot),
-    ("Restaurants" to ChooseRestaurant(slot)).takeIf { isShown(Restaurants) },
+    WayToLog("Photo", LabIcons.camera, PhotoMeal(slot)).takeIf { isShown(PHOTO_PART) && !slot.isPlan() },
+    WayToLog("My foods", LabIcons.bookmark, MyFoods(slot)),
+    WayToLog("Quick add", LabIcons.quick, QuickAdd(slot)),
+    WayToLog("Restaurants", LabIcons.place, ChooseRestaurant(slot)).takeIf { isShown(Restaurants) },
 )
 
 @Composable
-internal fun WaysToLog(ways: List<Pair<String, NavKey>>, inARow: Int = if (ways.size == 4) 2 else 3, onOpen: (NavKey) -> Unit) {
+internal fun WaysToLog(ways: List<WayToLog>, inARow: Int = if (ways.size == 4) 2 else 3, onOpen: (NavKey) -> Unit) {
     for (row in ways.chunked(inARow)) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            row.forEach { (label, screen) -> LabSecondaryButton(label, { onOpen(screen) }, Modifier.weight(1f)) }
+            row.forEach { LabTile(it.label, it.icon, { onOpen(it.screen) }, Modifier.weight(1f)) }
         }
     }
 }
@@ -98,7 +103,7 @@ fun AddFoodScreen(start: Slot, navigator: Navigator) {
             // A meal of one food is already in the list below.
             val meals = usuals.meals.filter { it.entries.size > 1 }
             if (meals.isNotEmpty()) {
-                LabCard(title = "Usual meals") {
+                LabCard(title = "Usual meals", icon = LabIcons.usual) {
                     meals.forEach { meal ->
                         val key = "meal-${meal.foods.sorted()}"
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -109,7 +114,7 @@ fun AddFoodScreen(start: Slot, navigator: Navigator) {
                 }
             }
             if (usuals.foods.isNotEmpty()) {
-                LabCard(title = "Usual foods") {
+                LabCard(title = "Usual foods", icon = LabIcons.usual) {
                     usuals.foods.forEach { (id, _, food) ->
                         EntryRow(food, onClick = { navigator.open(LogFood(food.foodId, slot, id)) }) {
                             AddButton(food.name, oneTap.isAdded(food.foodKey)) { oneTap.toggle(food.foodKey, listOf(food)) }
@@ -123,7 +128,7 @@ fun AddFoodScreen(start: Slot, navigator: Navigator) {
         bottom = {
             UndoLine()
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                LabSecondaryButton("New food", { navigator.open(EditFood(logInto = slot)) }, Modifier.weight(1f))
+                LabSecondaryButton("New food", { navigator.open(EditFood(logInto = slot)) }, Modifier.weight(1f), icon = LabIcons.add)
                 LabButton("Done", onClick = navigator::back, Modifier.weight(1f))
             }
         },

@@ -53,6 +53,7 @@ import com.thelab.core.ui.AskClaudeButton
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabUnreadable
@@ -110,7 +111,7 @@ fun TargetsCard(navigator: Navigator) {
     val today = rememberToday()
     val saved = rememberSaved(today) { targetsPage(today) }
     val page = saved.value
-    LabCard(title = page?.goal?.phase?.label ?: "Targets", onClick = { navigator.open(TargetsHome) }) {
+    LabCard(title = page?.goal?.phase?.label ?: "Targets", icon = LabIcons.target, onClick = { navigator.open(TargetsHome) }) {
         if (saved.unreadable) LabUnreadable()
         if (page == null) return@LabCard
         if (page.now == null) {
@@ -141,7 +142,7 @@ internal fun TargetsScreen(navigator: Navigator) {
         if (page == null) return@LabScreen
         save.message?.let { Message(it) }
         if (page.goal == null) {
-            LabCard(title = "Start with a phase") {
+            LabCard(title = "Start with a phase", icon = LabIcons.goal) {
                 LabHint("Gain, lose or hold your weight, at a pace you choose. You can switch any day, and past days keep the targets they had.")
             }
         } else {
@@ -170,7 +171,7 @@ internal fun TargetsScreen(navigator: Navigator) {
 @Composable
 private fun PhaseCard(goal: Goal, weightG: Long?, preferences: Preferences, today: LocalDate) {
     val unit = preferences.weightUnit
-    LabCard(title = goal.phase.label) {
+    LabCard(title = goal.phase.label, icon = LabIcons.goal) {
         Text(goal.paceText(unit).replaceFirstChar(Char::uppercase), style = MaterialTheme.typography.titleLarge)
         LabHint("Since ${goal.effectiveFrom.text(today)}")
         goal.goalWeightText(weightG, unit)?.let { LabHint(it) }
@@ -192,7 +193,7 @@ internal fun Editor.use(check: TargetCheck.Update, now: OffsetDateTime) {
 private fun CheckCard(page: TargetsPage, today: LocalDate, save: Save) {
     when (val check = page.check) {
         TargetCheck.NotSetUp, TargetCheck.Off -> Unit
-        is TargetCheck.Update -> LabCard(title = "This week's update") {
+        is TargetCheck.Update -> LabCard(title = "This week's update", icon = LabIcons.automatic) {
             val old = check.old.everyDay
             val new = check.new.everyDay
             Text("${kcal(new.energyCal!!)} ${if (check.new.differByDay) "on average" else "a day"}", style = MaterialTheme.typography.headlineMedium)
@@ -210,13 +211,13 @@ private fun CheckCard(page: TargetsPage, today: LocalDate, save: Save) {
                 modifier = Modifier.padding(top = 8.dp),
             )
         }
-        TargetCheck.OnHold -> LabCard(title = "This week's update") { LabHint(ON_HOLD) }
-        is TargetCheck.OnTrack -> LabCard(title = "This week's update") { LabHint(ON_TRACK) }
-        is TargetCheck.TooLittleData -> LabCard(title = "This week's update") {
+        TargetCheck.OnHold -> LabCard(title = "This week's update", icon = LabIcons.automatic) { LabHint(ON_HOLD) }
+        is TargetCheck.OnTrack -> LabCard(title = "This week's update", icon = LabIcons.automatic) { LabHint(ON_TRACK) }
+        is TargetCheck.TooLittleData -> LabCard(title = "This week's update", icon = LabIcons.automatic) {
             LabHint(TOO_LITTLE_DATA)
         }
         is TargetCheck.Later -> if (page.updated == null) {
-            LabCard(title = "Next update") { LabHint("Your targets were set this week. The next look is on ${check.next.text(today)}.") }
+            LabCard(title = "Next update", icon = LabIcons.automatic) { LabHint("Your targets were set this week. The next look is on ${check.next.text(today)}.") }
         } else {
             LabCard(title = "This week's update") {
                 val change = page.updated
@@ -231,7 +232,7 @@ private fun CheckCard(page: TargetsPage, today: LocalDate, save: Save) {
 
 @Composable
 private fun TodaysTargetsCard(targets: Targets, now: DayTargets?, today: LocalDate, save: Save, navigator: Navigator) {
-    LabCard(title = "Daily targets") {
+    LabCard(title = "Daily targets", icon = LabIcons.target) {
         now?.notes(isToday = true)?.forEach { LabHint(it) }
         TargetNumbers(now?.nutrients ?: targets.everyDay)
         if (now?.type == DayType.ON_HOLD) LabHint("Once you're back: ${targets.everyDay.text()}")
@@ -242,8 +243,9 @@ private fun TodaysTargetsCard(targets: Targets, now: DayTargets?, today: LocalDa
             "Change by hand",
             onClick = { navigator.open(if (targets.differByDay && daysShown) EditDayTargets else EditTargets()) },
             modifier = Modifier.padding(top = 8.dp),
+            icon = LabIcons.edit,
         )
-        if (!targets.differByDay && daysShown) LabSecondaryButton("Set training and rest days", onClick = { navigator.open(EditDayTargets) })
+        if (!targets.differByDay && daysShown) LabSecondaryButton("Set training and rest days", onClick = { navigator.open(EditDayTargets) }, icon = LabIcons.lift)
         if (targets.differByDay) {
             LabSecondaryButton(
                 "Use ${targets.everyDay.energyCal?.let(::kcal) ?: "the same"} every day",
@@ -267,7 +269,7 @@ private fun TargetNumbers(targets: Nutrients) {
 
 @Composable
 private fun BurnedCard(check: BurnedCheck, preferences: Preferences, today: LocalDate) {
-    LabCard(title = "Calories burned") {
+    LabCard(title = "Calories burned", icon = LabIcons.burned) {
         val estimate = check.estimate
         val needs = "Each week needs food on ${LoggedWeek.FOOD_DAYS_NEEDED} days and ${LoggedWeek.WEIGH_IN_DAYS_NEEDED} weigh-ins."
         if (estimate != null) {

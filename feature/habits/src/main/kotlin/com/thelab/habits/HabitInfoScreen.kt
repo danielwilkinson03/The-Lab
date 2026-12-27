@@ -31,6 +31,7 @@ import com.thelab.core.isShown
 import com.thelab.core.ui.LabBar
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabNumberField
 import com.thelab.core.ui.LabNumberPad
 import com.thelab.core.ui.LabScreen
@@ -70,7 +71,7 @@ internal fun HabitInfoScreen(key: HabitInfo, navigator: Navigator) {
         if (now == null) return@LabScreen
         val habit = now.habit
         SaveFailed(saver)
-        LabCard(title = if (habit.paused) "Paused" else habit.scheduleText) {
+        LabCard(title = if (habit.paused) "Paused" else habit.scheduleText, icon = LabIcons.calendar) {
             if (habit.timesAWeek != null && !habit.paused) LabHint("${now.doneThisWeek} of ${habit.timesAWeek} done this week")
             if (now.isOnHold && !habit.paused) LabHint("On hold until you're back. Nothing is missed until then.")
             habit.auto?.let { LabHint(it.explanation) }
@@ -86,16 +87,17 @@ internal fun HabitInfoScreen(key: HabitInfo, navigator: Navigator) {
         }
         now.goalOn(today)?.let { if (!habit.paused) AmountCard(now, it, saver, onType = { typingFor = today }) }
         if (isShown(HabitsFeature.STRENGTH)) {
-            LabCard(title = "Strength") {
+            LabCard(title = "Strength", icon = LabIcons.strength) {
                 Text("${now.strength}%", style = MaterialTheme.typography.displaySmall)
                 LabHint("Rises each time you do it, and falls a little when you miss a planned time. One miss never resets it.")
             }
         }
         HabitCalendarCard("History", now, saved.value!!.weekStartsOn, saver, onType = { typingFor = it })
-        LabSecondaryButton("Change habit", onClick = { navigator.open(EditHabit(habit.habitId)) })
+        LabSecondaryButton("Change habit", onClick = { navigator.open(EditHabit(habit.habitId)) }, icon = LabIcons.edit)
         LabSecondaryButton(
             if (habit.paused) "Resume habit" else "Pause habit",
             onClick = { saver.save { saveHabit(habit.copy(effectiveFrom = LocalDate.now(), paused = !habit.paused)) } },
+            icon = LabIcons.hold,
         )
         if (!habit.paused) LabHint("A paused habit leaves your daily list and keeps its history and strength.")
     }
@@ -104,7 +106,7 @@ internal fun HabitInfoScreen(key: HabitInfo, navigator: Navigator) {
 /** Says that the reminder was moved and why, for as long as it can be put back. */
 @Composable
 private fun MovedReminderCard(change: PastChange, saver: Saver) {
-    LabCard(title = "Your reminder moved") {
+    LabCard(title = "Your reminder moved", icon = LabIcons.reminder) {
         Text(change.data.title)
         LabHint(change.data.why)
         LabSecondaryButton("Put it back", onClick = { saver.save { undoAutomatic(change.id, OffsetDateTime.now()) } }, Modifier.padding(top = 8.dp))
@@ -115,7 +117,7 @@ private fun MovedReminderCard(change: PastChange, saver: Saver) {
 @Composable
 private fun AmountCard(now: HabitNow, goal: HabitGoal, saver: Saver, onType: () -> Unit) {
     val amount = now.amountOn(now.today)
-    LabCard(title = "Today", actions = { if (now.hasSomethingToday) TakeOffButton(now, goal, saver) }) {
+    LabCard(title = "Today", icon = LabIcons.checklist, actions = { if (now.hasSomethingToday) TakeOffButton(now, goal, saver) }) {
         Text(goal.progress(amount), style = MaterialTheme.typography.headlineSmall)
         LabBar(amount.toFloat() / goal.amount)
         LabSecondaryButton("Add ${goal.step}", onClick = { saver.add(now, goal.step) }, Modifier.padding(top = 8.dp))

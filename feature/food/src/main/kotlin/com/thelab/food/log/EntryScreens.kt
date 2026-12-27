@@ -32,6 +32,7 @@ import com.thelab.core.data.Record
 import com.thelab.core.isShown
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabNumberField
 import com.thelab.core.ui.LabNumberPad
 import com.thelab.core.ui.LabScreen
@@ -121,7 +122,7 @@ fun LogFoodScreen(key: LogFood, navigator: Navigator) {
             LabSecondaryButton(if (changed == null) "Change it just this once" else "Change it again", {
                 chosen = portion?.let { it.amount.toPlainString() to it.serving.label }
                 changing = true
-            })
+            }, icon = LabIcons.edit)
         }
         if (changed != null) LabHint("Changed just this once. Your saved recipe stays the same.")
         else if (current != null) ChangeFoodButton(current, navigator)
@@ -155,7 +156,7 @@ fun ChangeEntryScreen(key: ChangeEntry, navigator: Navigator) {
     ) {
         ProblemLine(null)
         SlotPicker(slot, plans = key.planned, isSaved = true) { slot = it }
-        LabSecondaryButton(if (key.planned) "Remove from plan" else "Delete", { log.delete(listOf(record), key.planned) { navigator.close(key) } })
+        LabSecondaryButton(if (key.planned) "Remove from plan" else "Delete", { log.delete(listOf(record), key.planned) { navigator.close(key) } }, icon = LabIcons.delete)
     }
 }
 
@@ -238,7 +239,7 @@ fun NumbersScreen(record: Record<FoodEntry>?, start: Slot, navigator: Navigator,
             onKeyboardAction = { focus.clearFocus() },
         )
         SlotPicker(slot, plans = plan, isSaved = record != null) { slot = it }
-        if (record != null) LabSecondaryButton(if (plan) "Remove from plan" else "Delete", { log.delete(listOf(record), plan) { navigator.close(key) } })
+        if (record != null) LabSecondaryButton(if (plan) "Remove from plan" else "Delete", { log.delete(listOf(record), plan) { navigator.close(key) } }, icon = LabIcons.delete)
     }
 }
 

@@ -16,6 +16,7 @@ import com.thelab.core.ui.AskClaudeButton
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabUnreadable
@@ -58,7 +59,7 @@ internal fun StuckCard(all: AllStuck, navigator: Navigator) {
     val lifts = all.lifts.filterNot { notNow(context, it).isQuiet(today) }
     val first = lifts.firstOrNull() ?: return
     val fix = first.fixes.first()
-    LabCard(title = "${first.name} is stuck", onClick = { navigator.open(StuckLifts) }) {
+    LabCard(title = "${first.name} is stuck", icon = LabIcons.stuck, wide = true, onClick = { navigator.open(StuckLifts) }) {
         val others = if (lifts.size > 1) " ${lifts.size - 1} more ${if (lifts.size == 2) "is" else "are"} stuck too." else ""
         LabHint("${first.lift.sinceText(today)}. ${fix.why}$others")
         Problem(saver.problem)
@@ -68,7 +69,7 @@ internal fun StuckCard(all: AllStuck, navigator: Navigator) {
 
 /** What was said yes to today. After that, Undo is on the page for automatic changes. */
 @Composable
-private fun ChangedCard(change: PastChange, saver: Saver) = LabCard(title = "Your program was changed") {
+private fun ChangedCard(change: PastChange, saver: Saver) = LabCard(title = "Your program was changed", icon = LabIcons.program) {
     LabHint(change.data.title)
     LabSecondaryButton("Undo", onClick = { saver.save { undoAutomatic(change.id, now()) } })
 }
@@ -114,7 +115,7 @@ private fun StuckScreen(navigator: Navigator) {
         }
         if (lifts.isNotEmpty()) {
             LabHint("After \"Not now\", the app won't bring that lift up for two weeks.")
-            LabCard(title = "What stays") { LabHint(WHAT_STAYS) }
+            LabCard(title = "What stays", icon = LabIcons.check) { LabHint(WHAT_STAYS) }
         }
     }
 }

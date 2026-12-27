@@ -13,6 +13,7 @@ import com.thelab.core.ui.LabBar
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabChips
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberSaved
@@ -29,7 +30,7 @@ internal fun ProgramGoalsCard(program: Program, weekNow: Int, navigator: Navigat
     val saved = rememberSaved(today) { listOfNotNull(setGoals(today)) }
     var picked by rememberSaveable { mutableIntStateOf(weekNow) }
     val week = picked.coerceAtMost(program.weeks)
-    LabCard(title = "Sets a week for each muscle") {
+    LabCard(title = "Sets a week for each muscle", icon = LabIcons.bars) {
         if (saved.unreadable) LabUnreadable()
         val now = (saved.value ?: return@LabCard).firstOrNull()
         val goals = now?.goals.orEmpty()

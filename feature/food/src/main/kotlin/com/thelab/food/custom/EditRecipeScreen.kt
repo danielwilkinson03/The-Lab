@@ -39,6 +39,7 @@ import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabIconButton
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.rememberNumberEntry
@@ -166,7 +167,7 @@ private fun RecipeForm(saved: Recipe?, editor: Editor<Recipe>, onBack: () -> Uni
             ) {
                 NameField("Name", name, { name = it }, numbers)
                 if (ingredients.isNotEmpty()) {
-                    LabCard(title = "Ingredients") {
+                    LabCard(title = "Ingredients", icon = LabIcons.list) {
                         ingredients.forEachIndexed { index, ingredient ->
                             IngredientRow(
                                 ingredient,
@@ -179,12 +180,12 @@ private fun RecipeForm(saved: Recipe?, editor: Editor<Recipe>, onBack: () -> Uni
                 if (ingredients.isEmpty() && isShown(ASK_CLAUDE_PART)) {
                     LabHint("If Claude is connected, it can do this for you: give it a link, a photo or a list, and ask it to add the recipe to The Lab.")
                 }
-                LabSecondaryButton("Add ingredient", onClick = { step = IngredientStep.Find() })
+                LabSecondaryButton("Add ingredient", onClick = { step = IngredientStep.Find() }, icon = LabIcons.add)
                 NumberRow(numbers, cooked, servings)
                 LabHint("Weigh the finished dish without its pot, and you can log it by the gram. Leave it empty to log by the serving.")
                 if (recipe != null) Totals(recipe)
                 if (saved != null) {
-                    LabSecondaryButton("Delete recipe", editor::delete)
+                    LabSecondaryButton("Delete recipe", editor::delete, icon = LabIcons.delete)
                     LabHint("Changing or deleting this recipe never changes what you already logged.")
                 }
             }
@@ -214,7 +215,7 @@ private fun IngredientText(name: String, ingredient: Ingredient, modifier: Modif
 
 @Composable
 internal fun Totals(recipe: Recipe) {
-    LabCard(title = "Nutrition") {
+    LabCard(title = "Nutrition", icon = LabIcons.eaten) {
         TotalLines(recipe)
     }
 }

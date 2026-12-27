@@ -44,6 +44,7 @@ import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabChips
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabNumberField
 import com.thelab.core.ui.LabNumberPad
 import com.thelab.core.ui.LabScreen
@@ -124,7 +125,7 @@ private fun example(equipment: Equipment) = Exercise("Example", Muscle.CHEST, em
 private fun Setup(typed: Long, loads: Loads) {
     val setup = loads.plates(typed)
     val closest = loads.nearest(typed)
-    LabCard(title = if (loads.has(typed)) loads.unit.text(typed) else "Closest here: ${loads.unit.text(closest)}") {
+    LabCard(title = if (loads.has(typed)) loads.unit.text(typed) else "Closest here: ${loads.unit.text(closest)}", icon = LabIcons.plates) {
         if (setup != null) {
             Text(setup.text, style = MaterialTheme.typography.headlineSmall)
             if (setup.plates.isNotEmpty()) PlatePicture(setup)
@@ -138,7 +139,7 @@ private fun Setup(typed: Long, loads: Loads) {
 @Composable
 private fun WarmUps(typed: Long, loads: Loads) {
     val sets = remember(typed, loads) { warmUps(loads.nearest(typed), loads) }
-    LabCard(title = "Warm-up") {
+    LabCard(title = "Warm-up", icon = LabIcons.burned) {
         if (sets.isEmpty()) LabHint("Light enough to start right away.")
         for (set in sets) {
             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), Arrangement.spacedBy(12.dp)) {

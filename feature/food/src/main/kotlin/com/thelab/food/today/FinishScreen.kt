@@ -26,6 +26,7 @@ import com.thelab.core.ui.AskClaudeButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabIconButton
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabUnreadable
@@ -91,7 +92,7 @@ internal fun FinishDayScreen(key: FinishDay, navigator: Navigator) {
     ) {
         if (failed) LabUnreadable()
         if (shown == null) return@LabScreen
-        LabCard(title = if (shown.hasPlan) "Left after your plan" else "Left today") {
+        LabCard(title = if (shown.hasPlan) "Left after your plan" else "Left today", icon = LabIcons.eaten) {
             OpenText(shown.day)
             if (shown.day.food.status == DayStatus.MISSING) LabHint("Nothing is logged yet, so this is the whole day.")
             if (shown.day.left().any { it.isLeast }) LabHint("Some food today isn't logged or has numbers missing, so there may be less left.")

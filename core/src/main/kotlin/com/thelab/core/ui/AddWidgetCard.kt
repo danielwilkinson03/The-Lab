@@ -15,12 +15,13 @@ fun AddWidgetCard(title: String, text: String, button: String, widget: Class<out
     val context = LocalContext.current
     val manager: AppWidgetManager = AppWidgetManager.getInstance(context) ?: return
     if (!manager.isRequestPinAppWidgetSupported) return
-    LabCard(title = title) {
+    LabCard(title = title, icon = LabIcons.widget) {
         LabHint(text)
         LabSecondaryButton(
             button,
             onClick = { manager.requestPinAppWidget(ComponentName(context, widget), null, null) },
             modifier = Modifier.padding(top = 8.dp),
+            icon = LabIcons.add,
         )
     }
 }

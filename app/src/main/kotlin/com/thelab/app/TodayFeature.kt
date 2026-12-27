@@ -9,6 +9,8 @@ import com.thelab.core.LabFeature
 import com.thelab.core.LocalFeatureVisibility
 import com.thelab.core.Navigator
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabHue
+import com.thelab.core.ui.LabHued
 import com.thelab.core.ui.LabIconButton
 import com.thelab.core.ui.LabScreen
 import kotlinx.serialization.Serializable
@@ -22,6 +24,7 @@ class TodayFeature(private val features: List<LabFeature>) : LabFeature {
     override val home = TodayHome
     override val label = "Today"
     override val icon = R.drawable.ic_today
+    override val hue = LabHue.SKY
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
         entry<TodayHome> {
@@ -38,20 +41,20 @@ class TodayFeature(private val features: List<LabFeature>) : LabFeature {
                 val visibility = LocalFeatureVisibility.current
                 if (features.none { visibility.isShown(it.id) }) return@LabScreen LabHint("Everything is hidden. Turn features back on in Settings, at the top right.")
                 val cards = arrangedCards(features)
-                cards.off.forEach { key(it.id) { it.whenOff(navigator) } }
+                cards.off.forEach { key(it.id) { LabHued(it.hueIn(features)) { it.whenOff(navigator) } } }
                 if (cards.on.isEmpty()) LabHint("Nothing is on this page. Choose what you want here with the first button at the top right.")
-                cards.on.forEach { key(it.id) { it.content(navigator) } }
+                cards.on.forEach { key(it.id) { LabHued(it.hueIn(features)) { it.content(navigator) } } }
             }
         }
         entry<ArrangeToday> { ArrangeTodayScreen(features, onBack = navigator::back) }
-        entry<Proposals> { ProposalsScreen(onBack = navigator::back) }
+        entry<Proposals> { LabHued(LabHue.PINK) { ProposalsScreen(onBack = navigator::back) } }
         entry<WeeklyReview> { WeeklyReviewScreen(it, navigator) }
         entry<Patterns> { PatternsScreen(navigator) }
         entry<LifePausePage> { LifePauseScreen(navigator) }
         entry<Settings> { SettingsScreen(features, navigator) }
         entry<ImportHistory> { ImportScreen(navigator) }
         entry<Automatic> { AutomaticScreen(features, onBack = navigator::back) }
-        entry<ClaudeConnection> { ClaudeConnectionScreen(onOpenSuggestions = { navigator.open(Proposals) }, onBack = navigator::back) }
+        entry<ClaudeConnection> { LabHued(LabHue.PINK) { ClaudeConnectionScreen(onOpenSuggestions = { navigator.open(Proposals) }, onBack = navigator::back) } }
     }
 
     /** From the warning that a backup failed, and the news that a week is ready. */

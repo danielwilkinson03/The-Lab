@@ -28,13 +28,16 @@ import com.thelab.core.ui.ChartPoint
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabChart
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.text
 import com.thelab.core.ui.textWithin
 import com.thelab.food.AddFood
 import com.thelab.food.FoodHome
+import com.thelab.food.R
 import com.thelab.food.ScanBarcode
 import com.thelab.food.log.Slot
+import com.thelab.food.log.WayToLog
 import com.thelab.food.log.WaysToLog
 import com.thelab.food.log.rememberNow
 import com.thelab.food.log.watch
@@ -46,11 +49,11 @@ import java.time.LocalDate
 import java.util.Locale
 
 internal val FOOD_TODAY_CARDS = listOf(
-    TodayCard("food.today", "Food", "Calories, protein, carbs and fat left today", Type.TRACKER, startsOn = true, whenOff = { FoodNews(it) }) { FoodTodayCards(it) },
-    TodayCard("food.calories.today", "Calories over time", "The last 30 days, next to your target", Type.CHART) { EatenCard(Nutrient.ENERGY, it) },
-    TodayCard("food.protein.today", "Protein over time", "The last 30 days, next to your target", Type.CHART) { EatenCard(Nutrient.PROTEIN, it) },
-    TodayCard("food.burned.today", "Calories burned over time", "The app's estimate for the last 90 days", Type.CHART, part = TARGETS_PART) { BurnedCard(it) },
-    TodayCard("food.log.today", "Log food", "A button for each way to log: search, scan, photo and more", Type.TOOL) { LogCard(it) },
+    TodayCard("food.today", "Food", "Calories, protein, carbs and fat left today", Type.TRACKER, R.drawable.ic_food, startsOn = true, whenOff = { FoodNews(it) }) { FoodTodayCards(it) },
+    TodayCard("food.calories.today", "Calories over time", "The last 30 days, next to your target", Type.CHART, LabIcons.chart) { EatenCard(Nutrient.ENERGY, it) },
+    TodayCard("food.protein.today", "Protein over time", "The last 30 days, next to your target", Type.CHART, LabIcons.chart) { EatenCard(Nutrient.PROTEIN, it) },
+    TodayCard("food.burned.today", "Calories burned over time", "The app's estimate for the last 90 days", Type.CHART, LabIcons.burned, part = TARGETS_PART) { BurnedCard(it) },
+    TodayCard("food.log.today", "Log food", "A button for each way to log: search, scan, photo and more", Type.TOOL, LabIcons.add) { LogCard(it) },
 )
 
 private const val EATEN_DAYS = 30L
@@ -61,8 +64,8 @@ private val LOADING_HEIGHT = 264.dp
 
 /** Every way to log now. The food log goes underneath, because that is where a new entry shows up and can be undone. */
 @Composable
-private fun LogCard(navigator: Navigator) = LabCard(title = "Log food") {
-    val ways = listOf("Search" to AddFood()) + waysToLog(Slot())
+private fun LogCard(navigator: Navigator) = LabCard(title = "Log food", icon = LabIcons.add) {
+    val ways = listOf(WayToLog("Search", LabIcons.search, AddFood())) + waysToLog(Slot())
     Column(Modifier.padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
         // A card is too narrow for three long names.
         WaysToLog(ways, inARow = 2) { screen ->
@@ -87,7 +90,7 @@ private fun EatenCard(nutrient: Nutrient, navigator: Navigator) {
     val targetsShown = isShown(TARGETS_PART)
     var picked by remember(today) { mutableStateOf<LocalDate?>(null) }
     val name = if (nutrient == Nutrient.ENERGY) "Calories" else nutrient.name.lowercase().replaceFirstChar(Char::uppercase)
-    LabCard(title = "$name over time", onClick = { navigator.open(FoodHome) }) {
+    LabCard(title = "$name over time", icon = LabIcons.chart, wide = true, onClick = { navigator.open(FoodHome) }) {
         if (failed) return@LabCard LabUnreadable()
         val (days, targets) = read ?: return@LabCard Spacer(Modifier.height(LOADING_HEIGHT))
         val known = days.filter { it.status != DayStatus.MISSING && nutrient.of(it.totals) != null }
@@ -146,7 +149,7 @@ private fun BurnedCard(navigator: Navigator) {
     val from = today.minusDays(BURNED_DAYS - 1)
     val (days, failed) = watch("burned-$today", { weightDays(from, today).mapNotNull { day -> day.burnedCal?.let { day.day to it } } })
     var picked by remember(today) { mutableStateOf<LocalDate?>(null) }
-    LabCard(title = "Calories burned over time", onClick = { navigator.open(TargetsHome) }) {
+    LabCard(title = "Calories burned over time", icon = LabIcons.burned, wide = true, onClick = { navigator.open(TargetsHome) }) {
         if (failed) return@LabCard LabUnreadable()
         if (days == null) return@LabCard Spacer(Modifier.height(LOADING_HEIGHT))
         if (days.isEmpty()) return@LabCard LabHint("It takes about three weeks of food and weigh-ins to work out what you burn.")
