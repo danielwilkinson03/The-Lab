@@ -26,11 +26,14 @@ timeout 300 adb wait-for-device shell 'until [ "$(getprop sys.boot_completed)" =
 wait_until_steady() {
   timeout 120 bash -c 'steady=0; until [ "$steady" = 10 ]; do if adb shell true; then steady=$((steady + 1)); else steady=0; fi; sleep 1; done'
 }
+# Asking for the administrator can fail when the connection drops at that very moment, so ask again.
+become() {
+  timeout 60 bash -c 'until adb "$0"; do sleep 2; done' "$1"
+  wait_until_steady
+}
 wait_until_steady
 # Always start at noon. A check that runs past midnight fails, because the new day has nothing logged yet.
-adb root
-wait_until_steady
+become root
 adb shell settings put global auto_time 0
 adb shell date "$(adb shell date +%m%d)1200$(adb shell date +%Y).00"
-adb unroot
-wait_until_steady
+become unroot

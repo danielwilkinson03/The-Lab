@@ -25,6 +25,20 @@ def adb(*args, check=True, text=True):
     return subprocess.run(["adb", *args], check=check, capture_output=True, text=text, timeout=120).stdout
 
 
+def become_root():
+    """The connection can drop at the very moment this asks, so it asks again."""
+    for attempt in range(15):
+        try:
+            adb("root")
+            break
+        except subprocess.CalledProcessError as error:
+            if attempt == 14:
+                raise
+            print(f"Asking again to be the phone's administrator: {error.stderr.strip()}", flush=True)
+            time.sleep(2)
+    adb("wait-for-device")
+
+
 class ScreenReader:
     """Keeps phone/ScreenReader.java running on the phone. Starting Android's own reader for every look takes seconds."""
     running = None
@@ -894,8 +908,7 @@ def main(apk, folder):
 
         # The reminder is at 8 PM, so it is made almost 8 PM. The app gets the news, is closed again, and the phone falls asleep.
         ScreenReader.running = None  # Becoming the phone's administrator ends it.
-        adb("root")
-        adb("wait-for-device")
+        become_root()
         adb("shell", "settings", "put", "global", "auto_time", "0")
         day = adb("shell", "date", "+%m%d").strip()
         year = adb("shell", "date", "+%Y").strip()

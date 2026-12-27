@@ -18,7 +18,7 @@ import sys
 import tempfile
 import time
 
-from phone_check import (PACKAGE, ScreenReader, adb, highest, highest_is, lowest, save_picture, screen, scroll_down_to, scroll_to,
+from phone_check import (PACKAGE, ScreenReader, adb, become_root, highest, highest_is, lowest, save_picture, screen, scroll_down_to, scroll_to,
                          tap, wait_for)
 from update_check import DATA, ESTIMATES, compare, saved_on_phone
 
@@ -327,8 +327,7 @@ def main(apk, folder):
     def picture(name):
         save_picture(pictures / f"days-{name}.png")
 
-    adb("root")
-    adb("wait-for-device")
+    become_root()
     adb("shell", "settings", "put", "global", "auto_time", "0")
     adb("shell", "settings", "put", "global", "auto_time_zone", "0")
     adb("shell", "cmd", "alarm", "set-timezone", "UTC")
