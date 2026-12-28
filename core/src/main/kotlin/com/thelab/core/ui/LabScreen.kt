@@ -14,10 +14,12 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
@@ -122,7 +124,8 @@ fun LabCard(
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (icon != null && wide) {
-                            CardIcon(icon, 32.dp)
+                            // Takes no more height than the title, so that a card with an icon pushes nothing below off the screen.
+                            Box(Modifier.height(24.dp).wrapContentHeight(unbounded = true)) { CardIcon(icon, 28.dp) }
                             Spacer(Modifier.width(12.dp))
                         }
                         Text(text = title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
@@ -148,7 +151,7 @@ private fun CardIcon(@DrawableRes icon: Int, size: Dp) {
         modifier = Modifier.size(size).background(hue.copy(alpha = HUE_BEHIND), MaterialTheme.shapes.small).border(1.dp, hue, MaterialTheme.shapes.small),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painterResource(icon), contentDescription = null, Modifier.size(size * 0.55f), tint = hue)
+        Icon(painterResource(icon), contentDescription = null, Modifier.size(size * 0.6f), tint = hue)
     }
 }
 
