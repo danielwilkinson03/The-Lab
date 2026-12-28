@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.session.ChangesTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-27T18:22:42.437Z" hostname="runnervmdxvd2" time="0.017">
+<testsuite name="com.thelab.workouts.session.ChangesTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-28T00:56:38.470Z" hostname="ip-10-0-130-17" time="0.017">
   <properties/>
   <testcase name="supersetsAreDoneInTurns" classname="com.thelab.workouts.session.ChangesTest" time="0.006"/>
   <testcase name="warmUpsAddedDuringASupersetComeFirst" classname="com.thelab.workouts.session.ChangesTest" time="0.002"/>
   <testcase name="swappingKeepsTheSetsThatWereDone" classname="com.thelab.workouts.session.ChangesTest" time="0.001"/>
-  <testcase name="theNextSetGoesOnFromTheLastOneDone" classname="com.thelab.workouts.session.ChangesTest" time="0.0"/>
-  <testcase name="aCorrectionLaterIsDatedWithTheWorkout" classname="com.thelab.workouts.session.ChangesTest" time="0.001"/>
+  <testcase name="theNextSetGoesOnFromTheLastOneDone" classname="com.thelab.workouts.session.ChangesTest" time="0.001"/>
+  <testcase name="aCorrectionLaterIsDatedWithTheWorkout" classname="com.thelab.workouts.session.ChangesTest" time="0.0"/>
   <testcase name="aNewWeightCarriesOverToTheSetsThatHadTheSame" classname="com.thelab.workouts.session.ChangesTest" time="0.0"/>
   <testcase name="supersetsStayTogetherWhenMoved" classname="com.thelab.workouts.session.ChangesTest" time="0.0"/>
   <testcase name="aSetWithoutNumbersIsNotTicked" classname="com.thelab.workouts.session.ChangesTest" time="0.0"/>

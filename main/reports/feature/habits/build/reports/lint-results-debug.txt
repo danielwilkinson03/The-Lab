@@ -1,4 +1,4 @@
-/home/runner/work/The-Lab/The-Lab/feature/habits/src/main/kotlin/com/thelab/habits/EditHabitScreen.kt:80: Warning: Creating a MutableState object with a mutable collection type [MutableCollectionMutableState from androidx.compose.runtime]
+/home/runner/work/The-Lab/The-Lab/feature/habits/src/main/kotlin/com/thelab/habits/EditHabitScreen.kt:81: Warning: Creating a MutableState object with a mutable collection type [MutableCollectionMutableState from androidx.compose.runtime]
     var days by rememberSaveable { mutableStateOf(ArrayList(old?.weekdays?.takeIf { it.size < 7 }.orEmpty())) }
                                    ~~~~~~~~~~~~~~
 
@@ -67,10 +67,10 @@
 /home/runner/work/The-Lab/The-Lab/feature/habits/src/main/kotlin/com/thelab/habits/HabitsOutside.kt:115: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
             PendingIntent.getBroadcast(app, 0, to(app, ALARM).setData(Uri.parse("alarm:$name")), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~
-/home/runner/work/The-Lab/The-Lab/feature/habits/src/main/kotlin/com/thelab/habits/ReminderTimes.kt:52: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/home/runner/work/The-Lab/The-Lab/feature/habits/src/main/kotlin/com/thelab/habits/ReminderTimes.kt:53: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
     fun refuse(move: ReminderMove, today: LocalDate) = saved.edit().putLong(move.habitId, today.toEpochDay()).apply()
                                                        ~~~~~~~~~~~~
-/home/runner/work/The-Lab/The-Lab/feature/habits/src/main/kotlin/com/thelab/habits/ReminderTimes.kt:90: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/home/runner/work/The-Lab/The-Lab/feature/habits/src/main/kotlin/com/thelab/habits/ReminderTimes.kt:91: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
         saved.edit().putString(ZONE, now.zone.id).apply { if (before != null) putString(SINCE, now.toLocalDate().toString()) }.apply()
         ~~~~~~~~~~~~
 
