@@ -13,6 +13,7 @@ import com.thelab.core.data.modeOf
 import com.thelab.core.data.timeOff
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.Saved
 import com.thelab.core.ui.inFull
@@ -66,14 +67,14 @@ internal fun EaseBackCard(news: EaseBackNews) {
     val log = rememberWorkoutLog()
     val today = rememberToday()
     if (news.off != null) {
-        LabCard(title = "Welcome back") {
+        LabCard(title = "Welcome back", icon = LabIcons.restart) {
             Text("Your last workout was ${length(news.off.days)} ago.")
             LabHint(news.off.plan() + " Your program stays as you wrote it.")
             if (!news.byItself) LabSecondaryButton("Ease back in", onClick = { log.easeBackIn() })
             LabSecondaryButton("Use my usual weights", onClick = { log.useUsualWeights() })
         }
     } else if (news.back != null) {
-        LabCard(title = "Easing back in") {
+        LabCard(title = "Easing back in", icon = LabIcons.restart) {
             LabHint("Each lift is a little lighter than usual, and goes up a step every time you do it. Everything is back to usual after ${news.back.lastDay.text(today)} at the latest.")
             LabSecondaryButton("Use my usual weights", onClick = { log.useUsualWeights() })
         }

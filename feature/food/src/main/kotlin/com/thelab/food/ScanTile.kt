@@ -23,6 +23,7 @@ import com.thelab.core.FeatureVisibility
 import com.thelab.core.openAppAt
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabSecondaryButton
 
 /**
@@ -55,7 +56,7 @@ fun ScanTileCard() {
     val context = LocalContext.current
     val name = stringResource(R.string.scan_tile_name)
     var answer by remember { mutableStateOf<String?>(null) }
-    LabCard(title = "Scan button in Quick Settings") {
+    LabCard(title = "Scan button in Quick Settings", icon = LabIcons.scan) {
         LabHint("Swipe down from the top of your phone and tap it to scan a barcode, from any app.")
         LabSecondaryButton("Add the Scan button", onClick = {
             context.getSystemService(StatusBarManager::class.java).requestAddTileService(
@@ -71,7 +72,7 @@ fun ScanTileCard() {
                     else -> "That didn't work. You can add it by hand: swipe down twice from the top, tap the pencil, and look for Scan food."
                 }
             }
-        }, modifier = Modifier.padding(top = 8.dp))
+        }, modifier = Modifier.padding(top = 8.dp), icon = LabIcons.add)
         answer?.let { Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
     }
 }

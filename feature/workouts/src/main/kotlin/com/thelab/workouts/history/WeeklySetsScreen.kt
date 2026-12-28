@@ -26,6 +26,7 @@ import com.thelab.core.ui.AskClaudeButton
 import com.thelab.core.ui.LabBar
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabUnreadable
@@ -128,13 +129,13 @@ internal fun WeeklySetsScreen(navigator: Navigator) {
         }
         val goals = week.goalRows(today)
         val others = week.otherRows()
-        LabCard(title = "$title · ${setsText(week.total)}") {
+        LabCard(title = "$title · ${setsText(week.total)}", icon = LabIcons.bars) {
             if (goals.isEmpty() && others.isEmpty()) LabHint("No sets in finished workouts.")
             Rows(goals.ifEmpty { others })
         }
         if (goals.isNotEmpty() && others.isNotEmpty()) LabCard(title = "Without a goal") { Rows(others) }
-        if (withGoals) LabSecondaryButton(if (goals.isEmpty()) "Set weekly goals" else "Change your goals", { navigator.open(EditSetGoals) })
-        if (goals.isNotEmpty()) LabSecondaryButton("Sets that adjust themselves", { navigator.open(AdjustSetsInfo) })
+        if (withGoals) LabSecondaryButton(if (goals.isEmpty()) "Set weekly goals" else "Change your goals", { navigator.open(EditSetGoals) }, icon = LabIcons.goal)
+        if (goals.isNotEmpty()) LabSecondaryButton("Sets that adjust themselves", { navigator.open(AdjustSetsInfo) }, icon = LabIcons.adjust)
         LabHint(WHAT_COUNTS, Modifier.padding(horizontal = 16.dp))
     }
 }

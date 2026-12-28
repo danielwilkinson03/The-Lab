@@ -1,5 +1,6 @@
 package com.thelab.core.ui
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -8,7 +9,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,9 +22,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -39,32 +47,69 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import java.math.BigDecimal
 import java.util.Locale
 
 /** The page's main action. Large enough to hit mid-workout; use at most one per screen. */
 @Composable
-fun LabButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+fun LabButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, @DrawableRes icon: Int? = null) {
     val touches = remember { MutableInteractionSource() }
     Button(onClick, modifier.sinksUnder(touches).fillMaxWidth().heightIn(min = 60.dp), enabled, MaterialTheme.shapes.small, interactionSource = touches) {
+        if (icon != null) ButtonIcon(icon, LocalContentColor.current)
         Text(text, style = MaterialTheme.typography.titleMedium)
     }
 }
 
-/** Any other action on the page. */
 @Composable
-fun LabSecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+private fun ButtonIcon(@DrawableRes icon: Int, color: Color) {
+    Icon(painterResource(icon), contentDescription = null, Modifier.size(20.dp), tint = color)
+    Spacer(Modifier.width(8.dp))
+}
+
+/** Any other action on the page. An [icon], one of [LabIcons], has the color of the tab. */
+@Composable
+fun LabSecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, @DrawableRes icon: Int? = null) {
     val touches = remember { MutableInteractionSource() }
-    FilledTonalButton(onClick, modifier.sinksUnder(touches).fillMaxWidth().heightIn(min = 52.dp), enabled, MaterialTheme.shapes.small, interactionSource = touches) {
+    // Two of these fit next to each other, also with an icon.
+    val padding = if (icon == null) ButtonDefaults.ContentPadding else PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+    FilledTonalButton(onClick, modifier.sinksUnder(touches).fillMaxWidth().heightIn(min = 52.dp), enabled, MaterialTheme.shapes.small, contentPadding = padding, interactionSource = touches) {
+        if (icon != null) ButtonIcon(icon, if (enabled) LabTheme.hue else LocalContentColor.current)
         Text(text, style = MaterialTheme.typography.labelLarge)
     }
 }
 
-/** An on/off setting. Tapping anywhere on the row flips it. */
+/** One of several ways to go on, next to each other: a large icon in the color of the tab, with its name below. */
+@Composable
+fun LabTile(text: String, @DrawableRes icon: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val touches = remember { MutableInteractionSource() }
+    FilledTonalButton(
+        onClick, modifier.sinksUnder(touches).fillMaxWidth().heightIn(min = 68.dp), shape = MaterialTheme.shapes.small,
+        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp), interactionSource = touches,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Icon(painterResource(icon), contentDescription = null, tint = LabTheme.hue)
+            Text(text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+/** A line of a [DropdownMenu]. An [icon] has the color of the tab. When one line of a menu has one, all of them should. */
+@Composable
+fun LabMenuItem(text: String, @DrawableRes icon: Int, onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(text, style = MaterialTheme.typography.bodyLarge) },
+        onClick = onClick,
+        leadingIcon = { Icon(painterResource(icon), contentDescription = null, tint = LabTheme.hue) },
+    )
+}
+
+/** An on/off setting. Tapping anywhere on the row flips it. An [icon] has the color of the tab. */
 @Composable
 fun LabSwitchRow(
     label: String,
@@ -72,6 +117,7 @@ fun LabSwitchRow(
     onChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     description: String? = null,
+    @DrawableRes icon: Int? = null,
 ) {
     Row(
         modifier = modifier
@@ -81,6 +127,7 @@ fun LabSwitchRow(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (icon != null) Icon(painterResource(icon), contentDescription = null, tint = LabTheme.hue)
         Column(modifier = Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.bodyLarge)
             if (description != null) LabHint(description)

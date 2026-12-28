@@ -44,6 +44,7 @@ import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabChips
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabUnreadable
@@ -103,7 +104,7 @@ private fun ChooseRestaurantScreen(key: ChooseRestaurant, navigator: Navigator) 
         bottom = {
             model.message?.let { Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
             // Any type of file, because some places forget what type a file is.
-            LabSecondaryButton("Add menus from a file", { open.launch(arrayOf("*/*")) }, enabled = !model.busy)
+            LabSecondaryButton("Add menus from a file", { open.launch(arrayOf("*/*")) }, enabled = !model.busy, icon = LabIcons.file)
         },
     ) {
         if (failed) LabUnreadable()
@@ -112,7 +113,7 @@ private fun ChooseRestaurantScreen(key: ChooseRestaurant, navigator: Navigator) 
             LabHint("No menus yet. Ask Claude for a menu file with the places you go to, save it on this phone, then add it below.")
             return@LabScreen
         }
-        LabCard(title = "Your places") {
+        LabCard(title = "Your places", icon = LabIcons.place) {
             menus.forEachIndexed { i, (id, _, menu) ->
                 if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Column(

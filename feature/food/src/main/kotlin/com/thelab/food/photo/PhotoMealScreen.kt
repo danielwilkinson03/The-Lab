@@ -43,6 +43,7 @@ import com.thelab.core.ui.KEEP_OUT_OF_TRAINING
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.inFull
@@ -168,7 +169,7 @@ internal fun PhotoMealScreen(key: PhotoMeal, navigator: Navigator) {
         },
     ) {
         if (chosen == null) {
-            LabCard(title = "How it works") {
+            LabCard(title = "How it works", icon = LabIcons.info) {
                 Text("1. Take or choose a photo of your meal.")
                 Text("2. Share it with Claude, which estimates the calories and macros.")
                 Text("3. Approve the estimate under Claude's suggestions on Today. Nothing is logged before that.")

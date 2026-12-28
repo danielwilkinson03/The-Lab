@@ -41,6 +41,7 @@ import com.thelab.core.ui.AskClaudeButton
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabNumberField
 import com.thelab.core.ui.LabNumberPad
 import com.thelab.core.ui.LabScreen
@@ -110,7 +111,7 @@ internal fun GoalsTodayCard(navigator: Navigator) {
     val today = rememberToday()
     val library = ExerciseLibrary.of(LocalContext.current)
     val saved = rememberSaved(today) { preferences().weightUnit to exerciseGoals(today, library) }
-    LabCard(title = "Strength goals", onClick = { navigator.open(StrengthGoals) }) {
+    LabCard(title = "Strength goals", icon = LabIcons.goal, wide = true, onClick = { navigator.open(StrengthGoals) }) {
         if (saved.unreadable) LabUnreadable()
         val (unit, goals) = saved.value ?: return@LabCard
         if (goals.isEmpty()) LabHint("No goals yet. Tap to set one for a lift.")
@@ -144,7 +145,7 @@ private fun StrengthGoalsScreen(navigator: Navigator) {
 /** For an exercise's page. [progress] is `null` when it has no goal yet. */
 @Composable
 internal fun GoalCard(exerciseId: String, progress: GoalProgress?, unit: WeightUnit, today: LocalDate, navigator: Navigator) {
-    LabCard(title = if (progress == null) "Strength goal" else "Goal: ${unit.goalText(progress.goal.weightG)}") {
+    LabCard(title = if (progress == null) "Strength goal" else "Goal: ${unit.goalText(progress.goal.weightG)}", icon = LabIcons.goal) {
         if (progress == null) LabHint("See roughly when you'd reach a weight at your current pace.") else GoalLines(progress, unit, today)
         val button = if (progress == null) "Set a goal" else if (progress.outlook is Outlook.Lifted) "Set a new goal" else "Change goal"
         LabSecondaryButton(button, onClick = { navigator.open(EditGoal(exerciseId)) })

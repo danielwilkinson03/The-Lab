@@ -11,6 +11,9 @@ import com.thelab.core.Navigator
 import com.thelab.core.ui.ASK_CLAUDE_PART
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabHue
+import com.thelab.core.ui.LabHued
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSwitchRow
 import com.thelab.core.ui.rememberNotificationPermission
@@ -35,19 +38,19 @@ data object ImportHistory : NavKey
 @Composable
 fun SettingsScreen(features: List<LabFeature>, navigator: Navigator) {
     LabScreen(title = "Settings", onBack = navigator::back) {
-        LabCard(title = "What to show") {
+        LabCard(title = "What to show", icon = LabIcons.show) {
             LabHint("Turn off anything you don't use. Your logged history is kept, and it's all there if you turn it back on.")
             val visibility = LocalFeatureVisibility.current
             features.forEach { feature ->
                 val shown = visibility.isShown(feature.id)
-                LabSwitchRow(feature.label, shown, { visibility.setShown(feature.id, it) })
+                LabHued(feature.hue) { LabSwitchRow(feature.label, shown, { visibility.setShown(feature.id, it) }, icon = feature.icon) }
                 if (shown) {
                     feature.parts.forEach { part ->
                         LabSwitchRow(
                             label = part.label,
                             checked = visibility.isShown(part.id),
                             onChange = { visibility.setShown(part.id, it) },
-                            modifier = Modifier.padding(start = 24.dp),
+                            modifier = Modifier.padding(start = 40.dp),
                             description = part.description,
                         )
                     }
@@ -69,23 +72,25 @@ fun SettingsScreen(features: List<LabFeature>, navigator: Navigator) {
                 )
             }
         }
-        LabCard(title = "Customize Today", onClick = { navigator.open(ArrangeToday) }) {
+        LabCard(title = "Customize Today", icon = LabIcons.arrange, onClick = { navigator.open(ArrangeToday) }) {
             LabHint("Choose the charts, trackers and tools on your Today page, and their order.")
         }
-        LabCard(title = "Automatic changes", onClick = { navigator.open(Automatic) }) {
+        LabCard(title = "Automatic changes", icon = LabIcons.automatic, onClick = { navigator.open(Automatic) }) {
             LabHint("Choose what the app may change by itself, and undo what it changed.")
         }
         UnitsCard()
-        LabCard(title = "Claude connection", onClick = { navigator.open(ClaudeConnection) }) {
-            LabHint("Let Claude read your numbers, and choose which ones.")
+        LabHued(LabHue.PINK) {
+            LabCard(title = "Claude connection", icon = LabIcons.link, onClick = { navigator.open(ClaudeConnection) }) {
+                LabHint("Let Claude read your numbers, and choose which ones.")
+            }
         }
         BackupCard()
-        LabCard(title = "MacroFactor history", onClick = { navigator.open(ImportHistory) }) {
+        LabCard(title = "MacroFactor history", icon = LabIcons.bringIn, onClick = { navigator.open(ImportHistory) }) {
             LabHint("Bring over the food, weigh-ins and workouts you logged before The Lab.")
         }
-        if (LocalFeatureVisibility.current.isShown(FoodFeature.id)) FoodWidgetCard()
-        if (LocalFeatureVisibility.current.isShown(HabitsFeature.id)) HabitWidgetCard()
-        if (LocalFeatureVisibility.current.isShown(FoodFeature.id) && LocalFeatureVisibility.current.isShown(BarcodeScan.id)) ScanTileCard()
+        if (LocalFeatureVisibility.current.isShown(FoodFeature.id)) LabHued(FoodFeature.hue) { FoodWidgetCard() }
+        if (LocalFeatureVisibility.current.isShown(HabitsFeature.id)) LabHued(HabitsFeature.hue) { HabitWidgetCard() }
+        if (LocalFeatureVisibility.current.isShown(FoodFeature.id) && LocalFeatureVisibility.current.isShown(BarcodeScan.id)) LabHued(FoodFeature.hue) { ScanTileCard() }
         LabHint("Version ${BuildConfig.VERSION_NAME}")
     }
 }

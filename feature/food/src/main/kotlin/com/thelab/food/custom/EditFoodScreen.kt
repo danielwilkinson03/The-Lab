@@ -20,6 +20,7 @@ import com.thelab.core.data.withoutLeadingZeros
 import com.thelab.core.isShown
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.NumberEntry
@@ -158,7 +159,7 @@ private fun FoodForm(saved: CustomFood?, start: CustomFood?, scanned: String?, e
             LabSecondaryButton("Read the label with the camera", {
                 numbers.select(null)
                 isReading = true
-            })
+            }, icon = LabIcons.camera)
         }
         NameField("Name", name, { name = it }, numbers)
         NameField("Brand (optional)", brand, { brand = it }, numbers, capitals = KeyboardCapitalization.Words)
@@ -175,7 +176,7 @@ private fun FoodForm(saved: CustomFood?, start: CustomFood?, scanned: String?, e
             LabHint("Worth a second look: these calories don't match the protein, carbs and fat. That is normal for alcohol, fiber and sugar-free sweeteners.")
         }
         if (saved != null) {
-            LabSecondaryButton("Delete food", editor::delete)
+            LabSecondaryButton("Delete food", editor::delete, icon = LabIcons.delete)
             LabHint("Changing or deleting this food never changes what you already logged.")
         }
     }

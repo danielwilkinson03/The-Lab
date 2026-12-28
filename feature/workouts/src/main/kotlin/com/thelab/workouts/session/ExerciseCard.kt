@@ -1,5 +1,6 @@
 package com.thelab.workouts.session
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,7 +16,6 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -54,6 +54,8 @@ import com.thelab.core.isShown
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabIconButton
+import com.thelab.core.ui.LabIcons
+import com.thelab.core.ui.LabMenuItem
 import com.thelab.core.ui.changing
 import com.thelab.core.ui.popsWhen
 import com.thelab.core.ui.rememberNewRows
@@ -234,37 +236,37 @@ private fun ExerciseMenu(exercise: WorkoutExercise, record: Record<Workout>, uni
         })
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             @Composable
-            fun item(text: String, onClick: () -> Unit) = DropdownMenuItem(text = { Text(text) }, onClick = {
+            fun item(text: String, @DrawableRes icon: Int, onClick: () -> Unit) = LabMenuItem(text, icon, onClick = {
                 open = false
                 onClick()
             })
-            item("Swap for another exercise") { navigator.open(PickExercise(record.id, exercise.id)) }
+            item("Swap for another exercise", LabIcons.swap) { navigator.open(PickExercise(record.id, exercise.id)) }
             if (isShown(PLATES_PART) && workout.gymId != null && workout.endedAt == null && exercise.sets.any { it.doneAt == null }) {
-                item("Not at this gym") { log.notAtThisGym(record.id, exercise.id, orElse = { navigator.open(PickExercise(record.id, exercise.id)) }) }
+                item("Not at this gym", LabIcons.place) { log.notAtThisGym(record.id, exercise.id, orElse = { navigator.open(PickExercise(record.id, exercise.id)) }) }
             }
             val warmUps = rememberWarmUps(exercise, record)
             if (warmUps != null) {
-                item("Add warm-ups: $warmUps") { log.change(record.id, "Added warm-ups to $name") { withWarmUps(it, exercise.id) } }
+                item("Add warm-ups: $warmUps", LabIcons.burned) { log.change(record.id, "Added warm-ups to $name") { withWarmUps(it, exercise.id) } }
             }
             if (isShown(PLATES_PART) && !exercise.isCardio) {
-                item("Plates and warm-ups") {
+                item("Plates and warm-ups", LabIcons.plates) {
                     val weight = (exercise.sets.firstOrNull { it.doneAt == null && it.type == SetType.WORKING } ?: exercise.sets.lastOrNull())?.weightG
                     navigator.open(Plates(workout.gymId, exercise.exerciseId, weight?.takeIf { it > 0 }))
                 }
             }
-            item("Add a warm-up set") { change("Added a warm-up to $name") { it.addWarmUp(exercise.id) } }
-            if (!exercise.isCardio) item("Add a drop set") { log.change(record.id, "Added a drop set to $name") { it.addDrop(exercise.id, loadsIn(exercise, it.gymId)) } }
-            item(if (exercise.note == null) "Add a note" else "Change the note") { writing = true }
+            item("Add a warm-up set", LabIcons.burned) { change("Added a warm-up to $name") { it.addWarmUp(exercise.id) } }
+            if (!exercise.isCardio) item("Add a drop set", LabIcons.drop) { log.change(record.id, "Added a drop set to $name") { it.addDrop(exercise.id, loadsIn(exercise, it.gymId)) } }
+            item(if (exercise.note == null) "Add a note" else "Change the note", LabIcons.note) { writing = true }
             if (exercise.superset != null) {
-                item("Take out of the superset") { change("$name is no longer in a superset") { it.leaveSuperset(exercise.id) } }
+                item("Take out of the superset", LabIcons.unlink) { change("$name is no longer in a superset") { it.leaveSuperset(exercise.id) } }
             }
             workout.nextTo(exercise.id)?.let { other ->
-                item("Superset with ${other.exercise.name}") { change("Superset with ${other.exercise.name}") { it.joinNext(exercise.id) } }
+                item("Superset with ${other.exercise.name}", LabIcons.link) { change("Superset with ${other.exercise.name}") { it.joinNext(exercise.id) } }
             }
-            if (workout.canMove(exercise.id, down = false)) item("Move up") { change("Moved $name up") { it.move(exercise.id, down = false) } }
-            if (workout.canMove(exercise.id, down = true)) item("Move down") { change("Moved $name down") { it.move(exercise.id, down = true) } }
-            item("About this exercise") { navigator.open(ExerciseInfo(exercise.exerciseId)) }
-            item("Remove from this workout") { change("Removed $name") { it.removeExercise(exercise.id) } }
+            if (workout.canMove(exercise.id, down = false)) item("Move up", LabIcons.up) { change("Moved $name up") { it.move(exercise.id, down = false) } }
+            if (workout.canMove(exercise.id, down = true)) item("Move down", LabIcons.down) { change("Moved $name down") { it.move(exercise.id, down = true) } }
+            item("About this exercise", LabIcons.info) { navigator.open(ExerciseInfo(exercise.exerciseId)) }
+            item("Remove from this workout", LabIcons.delete) { change("Removed $name") { it.removeExercise(exercise.id) } }
         }
     }
     if (writing) {

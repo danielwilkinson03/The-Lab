@@ -22,6 +22,7 @@ import com.thelab.core.ui.AskClaudeButton
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabUnreadable
@@ -83,10 +84,10 @@ internal fun LighterWeekCard(news: LighterNews, navigator: Navigator) {
     val notNow = remember(context) { NotNow(context) }
     val open = { navigator.open(LighterWeekInfo) }
     if (news.week != null) {
-        return LabCard(title = "Lighter week", onClick = open) { LabHint("${news.week.text(today)} Half the sets.") }
+        return LabCard(title = "Lighter week", icon = LabIcons.lighter, onClick = open) { LabHint("${news.week.text(today)} Half the sets.") }
     }
     if (!news.isBroughtUp(notNow, today)) return
-    LabCard(title = "Consider a lighter week", onClick = open) {
+    LabCard(title = "Consider a lighter week", icon = LabIcons.lighter, wide = true, onClick = open) {
         LabHint("${news.check.stuck.reason()} A week with half the sets can help you recover.")
         Problem(saver.problem)
         LabSecondaryButton("Use it next week", onClick = { saver.save { takeLighterWeek(news.nextWeek, today, now()) } })
@@ -141,8 +142,8 @@ private fun LighterWeekScreen(navigator: Navigator) {
                 }
             }
         }
-        LabCard(title = "What changes") { LabHint(WHAT_CHANGES) }
-        LabCard(title = "What stays") { LabHint(WHAT_STAYS) }
+        LabCard(title = "What changes", icon = LabIcons.adjust) { LabHint(WHAT_CHANGES) }
+        LabCard(title = "What stays", icon = LabIcons.check) { LabHint(WHAT_STAYS) }
         if (week == null) {
             LabHint("Next week is ${news.nextWeek.text(today)} through ${news.nextWeek.plusDays(6).text(today)}.")
             if (news.isBroughtUp(notNow, today)) {

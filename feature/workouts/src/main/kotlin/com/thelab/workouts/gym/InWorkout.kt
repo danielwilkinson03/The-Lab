@@ -3,7 +3,6 @@ package com.thelab.workouts.gym
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -31,6 +30,8 @@ import com.thelab.core.data.preferences
 import com.thelab.core.data.shownLoad
 import com.thelab.core.isShown
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
+import com.thelab.core.ui.LabMenuItem
 import com.thelab.core.ui.rememberSaved
 import com.thelab.workouts.Gyms
 import com.thelab.workouts.advice.suggestions
@@ -96,12 +97,12 @@ internal fun GymLine(workout: Record<Workout>, navigator: Navigator, onMenu: () 
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             for ((id, _, gym) in gyms) {
-                DropdownMenuItem(text = { Text(gym.name) }, onClick = {
+                LabMenuItem(gym.name, if (id == workout.data.gymId) LabIcons.check else LabIcons.place, onClick = {
                     open = false
                     log.moveTo(workout.id, id)
                 })
             }
-            DropdownMenuItem(text = { Text("Change or add a gym") }, onClick = {
+            LabMenuItem("Change or add a gym", LabIcons.edit, onClick = {
                 open = false
                 navigator.open(Gyms)
             })

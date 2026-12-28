@@ -2,6 +2,7 @@ package com.thelab.core.ui
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -13,10 +14,12 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
@@ -35,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.thelab.core.R
 
@@ -53,7 +57,7 @@ fun LabScreen(
     bottom: (@Composable ColumnScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) = LabPaper {
-    val line = LabTheme.paper.line
+    val line = if (LocalLabHue.current == LabHue.PLAIN) LabTheme.paper.line else LabTheme.hue
     Column(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
@@ -84,7 +88,7 @@ fun LabScreen(
     }
 }
 
-/** The double line under a page's title. */
+/** The double line under a page's title, in the color of its tab. */
 private fun Modifier.underlined(color: Color) = drawBehind {
     for (up in listOf(0.dp, 3.dp)) {
         val y = size.height - up.toPx()
@@ -95,8 +99,10 @@ private fun Modifier.underlined(color: Color) = drawBehind {
 /**
  * The standard card: a title with content below it. With [onClick], the whole card opens something when tapped.
  *
+ * @param icon one of [LabIcons], in the color of the tab. For a card that leads somewhere, or that a main page is made of.
  * @param actions small buttons at the end of the title, best made with [LabIconButton].
- * @param wide puts the content below the icon instead of beside it, for a card that needs the room.
+ * @param wide has a small icon next to the title, and the content below it. Otherwise a large one is beside both, which
+ * suits a card with only a few words that opens something.
  */
 @Composable
 fun LabCard(
@@ -104,22 +110,23 @@ fun LabCard(
     @DrawableRes icon: Int? = null,
     onClick: (() -> Unit)? = null,
     actions: (@Composable RowScope.() -> Unit)? = null,
-    wide: Boolean = false,
+    wide: Boolean = onClick == null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val border = BorderStroke(1.dp, LabTheme.paper.line)
     val colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
     val body: @Composable ColumnScope.() -> Unit = {
         Row(modifier = Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            if (icon != null && !wide) CardIcon(icon)
+            if (icon != null && !wide) CardIcon(icon, 44.dp)
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (actions == null && !(wide && icon != null)) {
                     Text(text = title, style = MaterialTheme.typography.titleMedium)
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (icon != null && wide) {
-                            CardIcon(icon)
-                            Spacer(Modifier.width(16.dp))
+                            // Takes no more height than the title, so that a card with an icon pushes nothing below off the screen.
+                            Box(Modifier.height(24.dp).wrapContentHeight(unbounded = true)) { CardIcon(icon, 28.dp) }
+                            Spacer(Modifier.width(12.dp))
                         }
                         Text(text = title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                         actions?.invoke(this)
@@ -138,12 +145,13 @@ fun LabCard(
 }
 
 @Composable
-private fun CardIcon(@DrawableRes icon: Int) {
+private fun CardIcon(@DrawableRes icon: Int, size: Dp) {
+    val hue = LabTheme.hue
     Box(
-        modifier = Modifier.size(44.dp).border(1.dp, LabTheme.paper.line, MaterialTheme.shapes.small),
+        modifier = Modifier.size(size).background(hue.copy(alpha = HUE_BEHIND), MaterialTheme.shapes.small).border(1.dp, hue, MaterialTheme.shapes.small),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
+        Icon(painterResource(icon), contentDescription = null, Modifier.size(size * 0.6f), tint = hue)
     }
 }
 

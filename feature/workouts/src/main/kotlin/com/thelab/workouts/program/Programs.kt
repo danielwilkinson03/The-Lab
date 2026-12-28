@@ -44,6 +44,7 @@ import com.thelab.core.ui.BuildWithClaudeButton
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabUnreadable
@@ -92,7 +93,7 @@ internal fun ProgramCard(navigator: Navigator) {
             else -> navigator.open(Programs)
         }
     }
-    LabCard(title = active?.name ?: "Your program", onClick = open) {
+    LabCard(title = active?.name ?: "Your program", icon = LabIcons.program, onClick = open) {
         when {
             saved.unreadable -> LabUnreadable()
             current == null -> LabHint("")
@@ -154,7 +155,7 @@ private fun ProgramsScreen(navigator: Navigator) {
         val (putAway, kept) = programs(today).map { it.data }.sortedBy { it.name.lowercase() }.partition { it.archived }
         AllPrograms(activeProgram(today)?.data?.let { withLibrary(library, it) }, kept, putAway, preferences().weightUnit)
     }
-    LabScreen(title = "Programs", onBack = navigator::back, bottom = { LabButton("New program", onClick = { navigator.open(EditProgram()) }) }) {
+    LabScreen(title = "Programs", onBack = navigator::back, bottom = { LabButton("New program", onClick = { navigator.open(EditProgram()) }, icon = LabIcons.add) }) {
         if (saved.unreadable) LabUnreadable()
         val all = saved.value ?: return@LabScreen
         if (all.kept.isEmpty()) LabHint("Keep as many as you like, such as one for a bulk and one for a cut, and switch when you want.")
@@ -169,7 +170,7 @@ private fun ProgramsScreen(navigator: Navigator) {
 
 @Composable
 private fun ProgramLink(program: Program, active: Boolean, navigator: Navigator) {
-    LabCard(title = program.name, onClick = { navigator.open(ProgramInfo(program.programId)) }) {
+    LabCard(title = program.name, icon = LabIcons.program, onClick = { navigator.open(ProgramInfo(program.programId)) }) {
         if (active) Text("You're following this one", color = MaterialTheme.colorScheme.primary)
         LabHint(program.routines.joinToString { it.name }.ifEmpty { "Nothing in it yet" })
     }
@@ -228,7 +229,7 @@ private fun ProgramInfoScreen(key: ProgramInfo, navigator: Navigator) {
             if (program == null) return@LabScreen
             when {
                 program.archived -> LabButton("Bring it back", onClick = { saver.save { saveProgram(program.copy(archived = false), today) } })
-                info.active -> LabButton("Change it", onClick = { navigator.open(EditProgram(program.programId)) })
+                info.active -> LabButton("Change it", onClick = { navigator.open(EditProgram(program.programId)) }, icon = LabIcons.edit)
                 else -> LabButton("Follow this program", onClick = { saver.save { follow(program.programId, today) } })
             }
         },
@@ -256,12 +257,12 @@ private fun ProgramInfoScreen(key: ProgramInfo, navigator: Navigator) {
             val start = { log.start(program.programId, routine) { id -> navigator.open(DoWorkout(id)) } }
             RoutineCard(routine, program, routine.id in info.nextIds, info.unit, info.extraSets, start.takeIf { info.canStart })
         }
-        if (!info.active && !program.archived) LabSecondaryButton("Change it", onClick = { navigator.open(EditProgram(program.programId)) })
-        LabSecondaryButton("Make a copy", onClick = { navigator.open(EditProgram(program.programId, asCopy = true)) })
-        LabSecondaryButton("All programs", onClick = { navigator.openFresh(Programs) })
-        if (info.active) LabSecondaryButton("Take a lighter week", onClick = { navigator.open(LighterWeekInfo) })
-        if (info.active) LabSecondaryButton("Stop following", onClick = { saver.save { follow(null, today) } })
-        if (!program.archived) LabSecondaryButton("Put it away", onClick = { saver.save { saveProgram(program.copy(archived = true), today) } })
+        if (!info.active && !program.archived) LabSecondaryButton("Change it", onClick = { navigator.open(EditProgram(program.programId)) }, icon = LabIcons.edit)
+        LabSecondaryButton("Make a copy", onClick = { navigator.open(EditProgram(program.programId, asCopy = true)) }, icon = LabIcons.copy)
+        LabSecondaryButton("All programs", onClick = { navigator.openFresh(Programs) }, icon = LabIcons.list)
+        if (info.active) LabSecondaryButton("Take a lighter week", onClick = { navigator.open(LighterWeekInfo) }, icon = LabIcons.lighter)
+        if (info.active) LabSecondaryButton("Stop following", onClick = { saver.save { follow(null, today) } }, icon = LabIcons.hold)
+        if (!program.archived) LabSecondaryButton("Put it away", onClick = { saver.save { saveProgram(program.copy(archived = true), today) } }, icon = LabIcons.backup)
     }
 }
 
@@ -291,6 +292,6 @@ private fun RoutineCard(routine: Routine, program: Program, next: Boolean, unit:
             Text(exercise.exercise.name, style = MaterialTheme.typography.bodyLarge)
             LabHint(listOfNotNull(exercise.setsText(unit), extraText(extraSets.of(exercise)), exercise.restS?.let { "Rest ${timeText(it)}" }, routine.supersetText(exercise), exercise.note).joinToString("\n"))
         }
-        if (onStart != null) LabSecondaryButton("Start ${routine.name}", onClick = onStart)
+        if (onStart != null) LabSecondaryButton("Start ${routine.name}", onClick = onStart, icon = LabIcons.start)
     }
 }

@@ -12,6 +12,8 @@ import com.thelab.core.LabFeature
 import com.thelab.core.LocalFeatureVisibility
 import com.thelab.core.TodayCard
 import com.thelab.core.TodayCard.Type
+import com.thelab.core.ui.LabHue
+import com.thelab.core.ui.LabIcons
 
 /** The cards that are on Today, in order, and the others. Those of hidden features are in neither. */
 class ArrangedCards(val on: List<TodayCard>, val off: List<TodayCard>)
@@ -87,14 +89,18 @@ internal fun rememberTodayLayout(): TodayLayout {
 @Composable
 internal fun arrangedCards(features: List<LabFeature>): ArrangedCards = rememberTodayLayout().arrange(features, LocalFeatureVisibility.current)
 
+/** The color of the tab that the card is from. The app's own cards have the one of Today. */
+internal fun TodayCard.hueIn(features: List<LabFeature>): LabHue =
+    features.firstOrNull { feature -> feature.todayCards.any { it.id == id } }?.hue ?: LabHue.SKY
+
 /** Everything that [features] and the app itself have for Today, in the order it starts with. */
 internal fun cardsOf(features: List<LabFeature>): List<TodayCard> = buildList {
-    add(TodayCard(NEXT_PART.id, "What's next", "Your most likely next step, one tap away", Type.TRACKER, startsOn = true, part = NEXT_PART) { navigator ->
+    add(TodayCard(NEXT_PART.id, "What's next", "Your most likely next step, one tap away", Type.TRACKER, LabIcons.next, startsOn = true, part = NEXT_PART) { navigator ->
         val visibility = LocalFeatureVisibility.current
         NextCard(features.filter { visibility.isShown(it.id) }, navigator)
     })
     features.forEach { addAll(it.todayCards) }
-    add(TodayCard("review.weekly.today", "Weekly review", "Your last week, and what to change", Type.TRACKER, startsOn = true, part = WEEKLY_REVIEW_PART) { WeeklyReviewCard(it) })
-    add(TodayCard(PATTERNS_PART.id, "What works for me", "What your better workouts and days have in common", Type.TRACKER, startsOn = true, part = PATTERNS_PART) { PatternsCard(it) })
-    add(TodayCard(LIFE_PAUSE_PART.id, "Sick, traveling or swamped", "The way to put everything on hold. It shows while nothing is", Type.TOOL, startsOn = true, part = LIFE_PAUSE_PART) { PutOnHoldCard(it) })
+    add(TodayCard("review.weekly.today", "Weekly review", "Your last week, and what to change", Type.TRACKER, R.drawable.ic_review, startsOn = true, part = WEEKLY_REVIEW_PART) { WeeklyReviewCard(it) })
+    add(TodayCard(PATTERNS_PART.id, "What works for me", "What your better workouts and days have in common", Type.TRACKER, R.drawable.ic_patterns, startsOn = true, part = PATTERNS_PART) { PatternsCard(it) })
+    add(TodayCard(LIFE_PAUSE_PART.id, "Sick, traveling or swamped", "The way to put everything on hold. It shows while nothing is", Type.TOOL, LabIcons.hold, startsOn = true, part = LIFE_PAUSE_PART) { PutOnHoldCard(it) })
 }

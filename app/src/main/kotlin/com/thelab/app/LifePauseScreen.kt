@@ -30,6 +30,7 @@ import com.thelab.core.ui.AskClaudeButton
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabUnreadable
@@ -77,10 +78,10 @@ internal fun OnHoldCard(navigator: Navigator) {
     val pause = rememberSaved { HoldNow(lifePause(), null) }.value?.pause ?: return
     val shown = Shown(LocalFeatureVisibility.current)
     val switch = rememberSwitch()
-    LabCard(title = pause.title(), onClick = { navigator.open(LifePausePage) }) {
+    LabCard(title = pause.title(), icon = LabIcons.hold, wide = true, onClick = { navigator.open(LifePausePage) }) {
         LabHint(pause.sinceText(today) + shown.onHold()?.let { " $it" }.orEmpty())
         Message(switch.message)
-        LabSecondaryButton("I'm back", onClick = { switch.save { endLifePause(LocalDate.now()) } })
+        LabSecondaryButton("I'm back", onClick = { switch.save { endLifePause(LocalDate.now()) } }, icon = LabIcons.start)
     }
 }
 
@@ -90,7 +91,7 @@ internal fun PutOnHoldCard(navigator: Navigator) {
     if (!isShown(LIFE_PAUSE_PART)) return
     val saved = rememberSaved { HoldNow(lifePause(), null) }
     if (saved.value?.pause != null) return
-    LabCard(title = "Sick, traveling or swamped?", onClick = { navigator.open(LifePausePage) }) {
+    LabCard(title = "Sick, traveling or swamped?", icon = LabIcons.hold, onClick = { navigator.open(LifePausePage) }) {
         LabHint("Put everything on hold until you're back.")
     }
 }
@@ -113,7 +114,7 @@ internal fun LifePauseScreen(navigator: Navigator) {
             when {
                 loaded == null -> {}
                 // The day is asked again on a tap, in case midnight has passed since the screen opened.
-                pause != null -> LabButton("I'm back", onClick = { switch.save { endLifePause(LocalDate.now()) } })
+                pause != null -> LabButton("I'm back", onClick = { switch.save { endLifePause(LocalDate.now()) } }, icon = LabIcons.start)
                 else -> for (reason in LifePause.Reason.entries) {
                     LabSecondaryButton(reason.startText, onClick = { switch.save { startLifePause(reason, LocalDate.now()) } })
                 }
@@ -127,11 +128,11 @@ internal fun LifePauseScreen(navigator: Navigator) {
         } else {
             LabCard(title = pause.title()) { Text(pause.sinceText(today)) }
         }
-        LabCard(title = if (pause == null) "What goes on hold" else "What's on hold") { changes.forEach { LabHint(it) } }
-        LabCard(title = "What stays") {
+        LabCard(title = if (pause == null) "What goes on hold" else "What's on hold", icon = LabIcons.hold) { changes.forEach { LabHint(it) } }
+        LabCard(title = "What stays", icon = LabIcons.check) {
             LabHint("Everything you logged, and your own targets, habits and program. You can still log food, tick habits and train.")
         }
-        if (pause != null) LabCard(title = "When you're back") { LabHint("It all goes on where it was, from that day.") }
+        if (pause != null) LabCard(title = "When you're back", icon = LabIcons.start) { LabHint("It all goes on where it was, from that day.") }
     }
 }
 

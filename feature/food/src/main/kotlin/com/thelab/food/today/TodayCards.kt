@@ -37,6 +37,7 @@ import com.thelab.core.isShown
 import com.thelab.core.ui.LabBar
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabRing
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabTheme
@@ -93,8 +94,8 @@ internal fun FoodTodayCards(navigator: Navigator) {
             navigator.openFresh(screen)
         }
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
-            LabSecondaryButton("Add food", { openOnLog(AddFood.now()) }, Modifier.weight(1f))
-            if (shown != null && canFinish(shown.first)) LabSecondaryButton("Finish my day", { openOnLog(FinishDay.now()) }, Modifier.weight(1f))
+            LabSecondaryButton("Add food", { openOnLog(AddFood.now()) }, Modifier.weight(1f), icon = LabIcons.add)
+            if (shown != null && canFinish(shown.first)) LabSecondaryButton("Finish my day", { openOnLog(FinishDay.now()) }, Modifier.weight(1f), icon = LabIcons.dinner)
         }
     }
     shown?.second?.let { UpdateCards(it, navigator) }
@@ -110,7 +111,7 @@ internal fun FoodNews(navigator: Navigator) {
 private fun UpdateCards(update: WeekUpdate, navigator: Navigator) {
     if (!isShown(TARGETS_PART)) return
     if (update.done != null) {
-        LabCard(title = "Your targets were updated", onClick = { navigator.open(TargetsHome) }) {
+        LabCard(title = "Your targets were updated", icon = LabIcons.target, onClick = { navigator.open(TargetsHome) }) {
             Text(update.done.data.title, style = MaterialTheme.typography.bodyLarge)
             LabHint(update.done.data.why)
             LabHint("Tap to see them, or to undo it.")
@@ -118,7 +119,7 @@ private fun UpdateCards(update: WeekUpdate, navigator: Navigator) {
     }
     if (update.waits != null) {
         val asks = update.waits == TargetCheck.Waits.LOW_DAYS
-        LabCard(title = if (asks) "A question about last week" else "This week's update is ready", onClick = { navigator.open(TargetsHome) }) {
+        LabCard(title = if (asks) "A question about last week" else "This week's update is ready", icon = if (asks) LabIcons.question else LabIcons.target, onClick = { navigator.open(TargetsHome) }) {
             LabHint(if (asks) "Some of it looks low. Say whether you logged everything, so that your new calories are right." else "See the new daily targets, and decide whether to use them.")
         }
     }

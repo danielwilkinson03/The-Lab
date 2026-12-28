@@ -36,6 +36,7 @@ import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabChart
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabUnreadable
@@ -81,7 +82,7 @@ internal fun Reader.seasonPage(today: LocalDate): SeasonPage {
 internal fun SeasonCard(navigator: Navigator) {
     val today = rememberToday()
     val saved = rememberSaved(today) { season(today) to preferences().weightUnit }
-    LabCard(title = "Bulk and cut plan", onClick = { navigator.open(SeasonHome) }) {
+    LabCard(title = "Bulk and cut plan", icon = LabIcons.season, onClick = { navigator.open(SeasonHome) }) {
         if (saved.unreadable) LabUnreadable()
         val (season, unit) = saved.value ?: return@LabCard
         if (season.planned.isEmpty()) LabHint("See the weight to expect, and plan what comes after this ${season.current?.goal?.phase.noun}.")
@@ -125,7 +126,7 @@ internal fun SeasonScreen(navigator: Navigator) {
             }
         }
         if (season.past.isNotEmpty()) {
-            LabCard(title = "Before this") { season.past.asReversed().forEach { LabHint(it.pastText(page.unit, today)) } }
+            LabCard(title = "Before this", icon = LabIcons.history) { season.past.asReversed().forEach { LabHint(it.pastText(page.unit, today)) } }
         }
     }
 }
@@ -135,7 +136,7 @@ internal fun SeasonScreen(navigator: Navigator) {
 private fun ExpectedCard(page: SeasonPage) {
     val (season, unit) = page
     val today = season.today
-    LabCard(title = "Expected weight") {
+    LabCard(title = "Expected weight", icon = LabIcons.chart) {
         if (season.weightG == null) {
             LabHint("Log your weight in the Weight tab to see what to expect.")
             return@LabCard

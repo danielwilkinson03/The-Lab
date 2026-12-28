@@ -70,6 +70,8 @@ class MissedCardTest {
             val pull = Routine("routine-pulls", "Pull-ups", listOf(planned("pulls", PULL_UP, List(3) { EIGHT_TO_TWELVE })), every)
             addVersion(PROGRAM, Program(today.minusDays(1), "program-1", "Example program", Program.Order.WEEKDAYS, listOf(upper, pull)))
             addVersion(ACTIVE_PROGRAM, ActiveProgram(today.minusDays(1), "program-1"))
+            // Leaves only today to make up for it. With more days left, the sets would be spread over them.
+            addVersion(ACTIVE_PROGRAM, ActiveProgram(today.plusDays(1), null))
             if (mode != null) setMode(MISSED_WORKOUTS, mode)
         }
     }

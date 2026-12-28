@@ -28,6 +28,7 @@ import com.thelab.core.ui.AskClaudeButton
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabUnreadable
@@ -126,14 +127,14 @@ internal fun AdjustSetsCard(news: SetNews, navigator: Navigator) {
     val open = { navigator.open(AdjustSetsInfo) }
     val made = news.last?.takeIf { it.data.day == news.today && it.data.undoneAt == null }
     if (news.asks) {
-        LabCard(title = "Sets for this week", onClick = open) {
+        LabCard(title = "Sets for this week", icon = LabIcons.adjust, wide = true, onClick = open) {
             for (goal in news.check!!.changes) Line(goal.goal.label, goal.text())
             LabHint("Based on your progress and how hard last week was. Tap to see why.")
             Problem(saver.problem)
             LabSecondaryButton("Use", onClick = { saver.save { adjustSets(library, now(), byItself = false) } })
         }
     } else if (made != null) {
-        LabCard(title = "Your sets changed", onClick = open) {
+        LabCard(title = "Your sets changed", icon = LabIcons.adjust, wide = true, onClick = open) {
             Text(made.data.title)
             Problem(saver.problem)
             if (made.canUndo) LabSecondaryButton("Undo", onClick = { saver.save { undoAutomatic(made.id, now()) } })
@@ -178,7 +179,7 @@ private fun AdjustSetsScreen(navigator: Navigator) {
     ) {
         if (saved.unreadable) LabUnreadable()
         if (news == null) return@LabScreen
-        LabCard(title = "This week") {
+        LabCard(title = "This week", icon = LabIcons.bars) {
             when {
                 news.mode == AutoMode.OFF -> LabHint("This is off. Turn it on in Settings, under Automatic changes.")
                 check == null -> LabHint("Set a weekly goal for a muscle first. The app only changes the sets of muscles with a goal.")
@@ -195,7 +196,7 @@ private fun AdjustSetsScreen(navigator: Navigator) {
                 if (last.canUndo) LabSecondaryButton("Undo", onClick = { saver.save { undoAutomatic(last.id, now()) } })
             }
         }
-        LabCard(title = "How it works") { LabHint(HOW_IT_WORKS) }
+        LabCard(title = "How it works", icon = LabIcons.info) { LabHint(HOW_IT_WORKS) }
         if (news.hasExtra) {
             LabSecondaryButton("Go back to my program's sets", onClick = { saver.save { removeExtraSets(news.today) } })
             LabHint("Takes away every set the app added and brings back those it left out. Your goals stay as they are.", Modifier.padding(horizontal = 16.dp))

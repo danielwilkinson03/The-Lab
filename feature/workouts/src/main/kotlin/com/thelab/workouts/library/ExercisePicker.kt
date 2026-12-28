@@ -39,6 +39,7 @@ import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabChips
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabIconButton
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabUnreadable
@@ -101,7 +102,7 @@ fun ExercisePicker(
         LabSecondaryButton("Make your own exercise", onClick = {
             focus.clearFocus()
             navigator.open(EditExercise(name = query.trim(), cardio = area == Area.Cardio))
-        })
+        }, icon = LabIcons.add)
     }
 }
 

@@ -37,6 +37,7 @@ import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabChips
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabSwitchRow
@@ -155,7 +156,7 @@ private fun ShortOnTimeScreen(key: ShortOnTime, navigator: Navigator) {
             navigator.close(key)
         })
     }) {
-        LabCard(title = "How long do you have?") {
+        LabCard(title = "How long do you have?", icon = LabIcons.timer) {
             val longer = LENGTHS.firstOrNull { it >= full }
             LabChips((LENGTHS.filter { it < full } + listOfNotNull(longer, picked)).distinct().sorted(), listOf(picked), { "$it min" }, { picked = it })
             val learned = if (found.pace.learnedFrom > 0) "going by your last ${found.pace.learnedFrom} workouts" else "a rough guess until you've finished $ENOUGH_WORKOUTS workouts"
@@ -178,7 +179,7 @@ private fun ShortOnTimeScreen(key: ShortOnTime, navigator: Navigator) {
 @Composable
 internal fun ShortOnTimeButton(programId: String?, routine: Routine, navigator: Navigator, modifier: Modifier = Modifier) {
     if (!isShown(SHORT_ON_TIME_PART) || programId == null || routine.exercises.isEmpty()) return
-    LabSecondaryButton("Short on time", onClick = { navigator.open(ShortOnTime(programId, routine.id)) }, modifier)
+    LabSecondaryButton("Short on time", onClick = { navigator.open(ShortOnTime(programId, routine.id)) }, modifier, icon = LabIcons.timer)
 }
 
 /** Where a workout stands against its limit. Minutes are whole. */

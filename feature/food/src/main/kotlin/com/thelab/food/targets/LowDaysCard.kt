@@ -23,6 +23,7 @@ import com.thelab.core.data.NutritionDay
 import com.thelab.core.data.NutritionDay.Status
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.text
 import com.thelab.food.FoodOn
@@ -51,7 +52,7 @@ fun LowDaysCard(days: List<LowDay>, today: LocalDate, navigator: Navigator) {
     val open = days.associateBy { it.day }
     val all = (open.keys + answers.keys.map(LocalDate::parse)).sorted()
     if (all.isEmpty()) return
-    LabCard(title = "Did you log everything?") {
+    LabCard(title = "Did you log everything?", icon = LabIcons.question) {
         save.message?.let { Message(it) }
         for ((n, day) in all.withIndex()) {
             val low = open[day]

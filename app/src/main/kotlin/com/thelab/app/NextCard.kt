@@ -25,6 +25,7 @@ import com.thelab.core.isShown
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.comesIn
 import com.thelab.food.log.rememberNow
 import kotlinx.coroutines.delay
@@ -68,13 +69,13 @@ fun NextCard(features: List<LabFeature>, navigator: Navigator) {
         ready = true
     }
     when {
-        step != null -> LabCard(title = "Next", actions = { TextButton(onClick = { if (ready) notNow.add(today, step.id) }) { Text("Not now") } }) {
+        step != null -> LabCard(title = "Next", icon = LabIcons.next, actions = { TextButton(onClick = { if (ready) notNow.add(today, step.id) }) { Text("Not now") } }) {
             StepContent(step, Modifier.comesIn(step.id)) { if (ready && !loading) step.act() }
             justDone.forEach { it() }
         }
-        justDone.isNotEmpty() -> LabCard(title = "Done") { justDone.forEach { it() } }
+        justDone.isNotEmpty() -> LabCard(title = "Done", icon = LabIcons.check) { justDone.forEach { it() } }
         // Keeps the space while loading, so that the cards below don't move away from under a tap.
-        loading -> LabCard(title = "Next", actions = { TextButton(onClick = {}, Modifier.alpha(0f).clearAndSetSemantics {}, enabled = false) { Text("Not now") } }) {
+        loading -> LabCard(title = "Next", icon = LabIcons.next, actions = { TextButton(onClick = {}, Modifier.alpha(0f).clearAndSetSemantics {}, enabled = false) { Text("Not now") } }) {
             StepContent(NextStep("", "", listOf("", ""), "", 0.0, LocalTime.MIDNIGHT) {}, Modifier.alpha(0f).clearAndSetSemantics {}) {}
         }
     }

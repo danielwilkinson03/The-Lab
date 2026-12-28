@@ -25,6 +25,7 @@ import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabChips
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabIconButton
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.food.AddFood
 import com.thelab.food.ChangeEntry
@@ -141,7 +142,7 @@ internal fun UsualMealsToPlan(day: LocalDate, planned: List<PlannedMeal>, usual:
     val now = LocalNow.current
     val open = usual.filter { meal -> planned.none { it.isAround(meal.entries.first().at.toLocalTime()) } }
     if (open.isEmpty()) return
-    LabCard(title = "Your usual meals") {
+    LabCard(title = "Your usual meals", icon = LabIcons.usual) {
         open.forEach { meal ->
             val hour = hourName(meal.entries.first().at.hour)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(vertical = 4.dp)) {
@@ -164,7 +165,7 @@ internal fun PlanAheadCard(planned: List<PlannedMeal>, today: LocalDate, navigat
     val targetsShown = isShown(TARGETS_PART)
     val tomorrow = today.plusDays(1)
     val next = watch("ahead-$today", { rev to planDays(tomorrow, tomorrow).single() }) { (_, day) -> day.copy(planned = log.upToDate(day.planned)) }.value
-    LabCard(title = "Plan ahead") {
+    LabCard(title = "Plan ahead", icon = LabIcons.plan) {
         LabHint(
             when {
                 next == null -> ""
@@ -173,8 +174,8 @@ internal fun PlanAheadCard(planned: List<PlannedMeal>, today: LocalDate, navigat
             },
         )
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
-            LabSecondaryButton("Later today", { navigator.open(AddFood(Slot(hour = openHour(today, planned, emptyList(), now()), plan = true))) }, Modifier.weight(1f))
-            LabSecondaryButton("Next 7 days", { navigator.open(WeekPlan) }, Modifier.weight(1f))
+            LabSecondaryButton("Later today", { navigator.open(AddFood(Slot(hour = openHour(today, planned, emptyList(), now()), plan = true))) }, Modifier.weight(1f), icon = LabIcons.later)
+            LabSecondaryButton("Next 7 days", { navigator.open(WeekPlan) }, Modifier.weight(1f), icon = LabIcons.season)
         }
     }
 }

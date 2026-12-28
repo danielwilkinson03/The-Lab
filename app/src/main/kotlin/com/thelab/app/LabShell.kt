@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
@@ -44,7 +45,9 @@ import com.thelab.core.LocalFeatureVisibility
 import com.thelab.core.LocalUnsavedWork
 import com.thelab.core.Navigator
 import com.thelab.core.UnsavedWork
+import com.thelab.core.ui.LabHued
 import com.thelab.core.ui.LabPaper
+import com.thelab.core.ui.LabTheme
 import com.thelab.core.ui.changing
 
 /**
@@ -75,9 +78,13 @@ fun LabShell(features: List<LabFeature>, link: String? = null, onLinkOpened: () 
     }
 
     val entryProvider = remember(tabs, navigator) {
-        entryProvider<NavKey> {
-            tabs.forEach { tab -> with(tab) { screens(navigator) } }
+        val screens = tabs.map { tab -> tab.hue to entryProvider<NavKey>(fallback = { NOT_HERE }) { with(tab) { screens(navigator) } } }
+        val provider: (NavKey) -> NavEntry<NavKey> = { key ->
+            val (hue, entry) = screens.firstNotNullOfOrNull { (hue, find) -> find(key).takeIf { it !== NOT_HERE }?.let { hue to it } } ?: error("No screen for $key")
+            // In the color of the tab it is from, also when another tab opened it.
+            NavEntry(navEntry = entry) { LabHued(hue) { entry.Content() } }
         }
+        provider
     }
     // Every tab keeps its open screens and their contents while another tab is showing.
     val entries = stacks.map { stack ->
@@ -108,7 +115,7 @@ fun LabShell(features: List<LabFeature>, link: String? = null, onLinkOpened: () 
                             NavigationBarItem(
                                 selected = index == navigator.tab,
                                 onClick = { navigator.selectTab(index) },
-                                icon = { TabIcon(tabs[index].icon, isSelected = index == navigator.tab) },
+                                icon = { LabHued(tabs[index].hue) { TabIcon(tabs[index].icon, isSelected = index == navigator.tab) } },
                                 colors = NavigationBarItemDefaults.colors(indicatorColor = Color.Transparent, selectedTextColor = MaterialTheme.colorScheme.onSurface),
                                 // Shrinks a little at large text sizes, because five tabs leave no room for a longer word.
                                 label = { Text(tabs[index].label, maxLines = 1, autoSize = TextAutoSize.StepBased(8.sp, LocalTextStyle.current.fontSize)) },
@@ -131,15 +138,18 @@ fun LabShell(features: List<LabFeature>, link: String? = null, onLinkOpened: () 
     }
 }
 
-/** The tab on screen has its icon in a solid box with small corners, where Material would draw a pill. */
+/** For a key that another tab has the screen of. */
+private val NOT_HERE = NavEntry<NavKey>(object : NavKey {}) {}
+
+/** Every icon has its tab's color. The one on screen is in a solid box with small corners, where Material would draw a pill. */
 @Composable
 private fun TabIcon(@DrawableRes icon: Int, isSelected: Boolean) {
-    val colors = MaterialTheme.colorScheme
+    val hue = LabTheme.hue
     Box(
-        Modifier.size(56.dp, 32.dp).background(changing(if (isSelected) colors.primary else colors.primary.copy(alpha = 0f)), MaterialTheme.shapes.small),
+        Modifier.size(56.dp, 32.dp).background(changing(if (isSelected) hue else hue.copy(alpha = 0f)), MaterialTheme.shapes.small),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painterResource(icon), contentDescription = null, tint = changing(if (isSelected) colors.onPrimary else colors.onSurfaceVariant))
+        Icon(painterResource(icon), contentDescription = null, tint = changing(if (isSelected) LabTheme.onHue else hue))
     }
 }
 

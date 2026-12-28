@@ -46,6 +46,7 @@ import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabChoice
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabIconButton
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabTurn
 import com.thelab.core.ui.changing
 import java.time.LocalDate
@@ -79,7 +80,7 @@ internal fun CalendarCard(title: String, calendar: DayCalendar, weekStartsOn: We
     fun show(other: YearMonth) {
         chosen = minOf(other, now).takeIf { it != now }?.toString()
     }
-    LabCard(title) {
+    LabCard(title, icon = LabIcons.calendar) {
         Streaks(calendar)
         LabChoice(listOf(false, true), byYear, { if (it) "Year" else "Month" }, { byYear = it }, Modifier.padding(vertical = 8.dp))
         val from = if (byYear) month.atDay(1).withDayOfYear(1) else month.atDay(1)

@@ -115,6 +115,8 @@ def start_over():
     adb("shell", "wm", "dismiss-keyguard")
     adb("shell", "cmd", "statusbar", "collapse")
     adb("logcat", "-b", "events", "-c")
+    # Android's file screen opens where it was left, and the script expects it to be new.
+    adb("shell", "pm", "clear", "com.google.android.documentsui", check=False)
 
 
 def main(old_apk, old_check, new_apk):

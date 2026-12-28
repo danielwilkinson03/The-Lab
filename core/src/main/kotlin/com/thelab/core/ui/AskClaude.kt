@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -22,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.thelab.core.FeaturePart
 import com.thelab.core.R
@@ -45,7 +48,9 @@ val ASK_CLAUDE_PART = FeaturePart("claude.ask", "Ask Claude button", "Shares a p
 fun AskClaudeButton(text: String?) {
     if (text == null || !isShown(ASK_CLAUDE_PART)) return
     var open by rememberSaveable { mutableStateOf(false) }
-    LabIconButton(R.drawable.ic_ask_claude, "Ask Claude") { open = true }
+    IconButton(onClick = { open = true }) {
+        LabHued(LabHue.PINK) { Icon(painterResource(R.drawable.ic_ask_claude), contentDescription = "Ask Claude", tint = LabTheme.hue) }
+    }
     if (open) ShareDialog("Ask Claude", "This is everything that gets shared. Tap Share, pick Claude, then type your question there.", text) { open = false }
 }
 
@@ -61,7 +66,7 @@ fun AskClaudeButton(text: String?) {
 fun BuildWithClaudeButton(label: String, text: String?, startOpen: Boolean = false) {
     if (text == null || !isShown(ASK_CLAUDE_PART)) return
     var open by rememberSaveable { mutableStateOf(startOpen) }
-    LabSecondaryButton(label, onClick = { open = true })
+    LabHued(LabHue.PINK) { LabSecondaryButton(label, onClick = { open = true }, icon = R.drawable.ic_ask_claude) }
     if (!open) return
     ShareDialog(
         title = label,

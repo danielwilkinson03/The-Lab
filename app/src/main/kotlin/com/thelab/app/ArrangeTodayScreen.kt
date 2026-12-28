@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -45,9 +46,13 @@ import com.thelab.core.TodayCard
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabChoice
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabHue
+import com.thelab.core.ui.LabHued
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabSwitchRow
+import com.thelab.core.ui.LabTheme
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -68,9 +73,9 @@ internal fun ArrangeTodayScreen(features: List<LabFeature>, onBack: () -> Unit) 
         // Two pages, so that no switch moves away from under a finger when a card comes or goes.
         LabChoice(listOf(false, true), ordering, { if (it) "Order" else "Cards" }, { ordering = it })
         if (ordering) {
-            LabCard(title = "From top to bottom") {
+            LabCard(title = "From top to bottom", icon = LabIcons.list) {
                 LabHint(if (cards.on.isEmpty()) "Turn on a card first." else "Drag a handle on the right up or down.")
-                DragList(cards = { layout.arrange(features, visibility).on }) { card, to ->
+                DragList(cards = { layout.arrange(features, visibility).on }, hueOf = { it.hueIn(features) }) { card, to ->
                     before = null
                     layout.move(card, to, features, visibility)
                 }
@@ -80,10 +85,12 @@ internal fun ArrangeTodayScreen(features: List<LabFeature>, onBack: () -> Unit) 
             for ((type, ofType) in cardsOf(features).filter { it.id in all }.groupBy { it.type }.toSortedMap()) {
                 LabCard(title = type.label) {
                     for (card in ofType) {
-                        LabSwitchRow(card.label, cards.on.any { it.id == card.id }, onChange = {
-                            before = null
-                            if (it) layout.turnOn(card, features, visibility) else layout.turnOff(card, features, visibility)
-                        }, description = card.description)
+                        LabHued(card.hueIn(features)) {
+                            LabSwitchRow(card.label, cards.on.any { it.id == card.id }, onChange = {
+                                before = null
+                                if (it) layout.turnOn(card, features, visibility) else layout.turnOff(card, features, visibility)
+                            }, description = card.description, icon = card.icon)
+                        }
                     }
                 }
             }
@@ -118,7 +125,7 @@ internal fun ArrangeTodayScreen(features: List<LabFeature>, onBack: () -> Unit) 
  * @param cards read again after every move, also within one drag.
  */
 @Composable
-private fun DragList(cards: () -> List<TodayCard>, onMove: (card: TodayCard, to: TodayCard) -> Unit) {
+private fun DragList(cards: () -> List<TodayCard>, hueOf: (TodayCard) -> LabHue, onMove: (card: TodayCard, to: TodayCard) -> Unit) {
     val move by rememberUpdatedState(onMove)
     val list by rememberUpdatedState(cards)
     var held by remember { mutableStateOf<String?>(null) }
@@ -173,6 +180,7 @@ private fun DragList(cards: () -> List<TodayCard>, onMove: (card: TodayCard, to:
                         },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    LabHued(hueOf(card)) { Icon(painterResource(card.icon), contentDescription = null, Modifier.padding(end = 16.dp), tint = LabTheme.hue) }
                     Text(card.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                     Box(
                         Modifier

@@ -29,6 +29,7 @@ import com.thelab.core.data.WeightUnit
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabUnreadable
@@ -52,7 +53,7 @@ internal fun EntryProviderScope<NavKey>.libraryScreens(navigator: Navigator) {
 
 @Composable
 internal fun LibraryCard(navigator: Navigator) {
-    LabCard(title = "Exercises", onClick = { navigator.open(Exercises) }) {
+    LabCard(title = "Exercises", icon = LabIcons.book, onClick = { navigator.open(Exercises) }) {
         LabHint("Look one up, add a note such as your seat height, or make your own.")
     }
 }
@@ -113,7 +114,7 @@ internal fun ExerciseInfoScreen(key: ExerciseInfo, navigator: Navigator) {
         }
         if (exercise == null) return@LabScreen
 
-        LabCard(title = "About") {
+        LabCard(title = "About", icon = LabIcons.info) {
             Text(exercise.exercise.muscleText())
             LabHint("${exercise.exercise.equipment.label} · ${exercise.exercise.tracking.label.lowercase()}")
         }
@@ -125,7 +126,7 @@ internal fun ExerciseInfoScreen(key: ExerciseInfo, navigator: Navigator) {
         }
         AdviceCard(id, exercise.exercise.tracking, info.settings, info.unit, navigator) { save({}, it) }
         ExerciseHistory(id, exercise.exercise.tracking, navigator)
-        LabSecondaryButton("Change this exercise", onClick = { navigator.open(EditExercise(id)) })
+        LabSecondaryButton("Change this exercise", onClick = { navigator.open(EditExercise(id)) }, icon = LabIcons.edit)
         if (exercise.origin != LibraryExercise.Origin.APP) {
             LabSecondaryButton(if (exercise.origin == LibraryExercise.Origin.OWN) "Delete this exercise" else "Go back to the original", onClick = {
                 save({ removed = Json.encodeToString(Exercise.serializer(), exercise.exercise) }) {
@@ -142,7 +143,7 @@ internal fun ExerciseInfoScreen(key: ExerciseInfo, navigator: Navigator) {
 private fun NoteCard(saved: String?, onSave: (String?) -> Unit) {
     var text by rememberSaveable { mutableStateOf(saved.orEmpty()) }
     val typed = text.trim().ifEmpty { null }
-    LabCard(title = "Your note") {
+    LabCard(title = "Your note", icon = LabIcons.note) {
         OutlinedTextField(
             value = text,
             onValueChange = { text = it },

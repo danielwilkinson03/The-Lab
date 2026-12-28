@@ -42,6 +42,7 @@ import com.thelab.core.ui.BuildWithClaudeButton
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabUnreadable
@@ -161,7 +162,7 @@ internal fun SessionCard(navigator: Navigator) {
     val saved = rememberSaved(today) { dayOf(today) }
     val open = { id: String -> navigator.open(DoWorkout(id)) }
     DeletedLine()
-    val day = saved.value ?: return LabCard(title = "Workout") {
+    val day = saved.value ?: return LabCard(title = "Workout", icon = R.drawable.ic_workouts) {
         if (saved.unreadable) LabUnreadable()
         // Keeps the space while loading, so that the cards below don't move away from under a tap.
         else LabButton("Start a workout", onClick = {}, Modifier.padding(top = 8.dp).alpha(0f).clearAndSetSemantics {}, enabled = false)
@@ -170,7 +171,7 @@ internal fun SessionCard(navigator: Navigator) {
     val goingOn = day.goingOn
     if (goingOn != null) {
         val started = goingOn.data.day
-        return LabCard(title = goingOn.data.name) {
+        return LabCard(title = goingOn.data.name, icon = R.drawable.ic_workouts) {
             Text(goingOn.data.progressText())
             if (started != today) LabHint("Started ${started.shortText(today)} and never finished.")
             LabButton("Continue workout", onClick = { open(goingOn.id) }, Modifier.padding(top = 8.dp))
@@ -178,7 +179,7 @@ internal fun SessionCard(navigator: Navigator) {
     }
     val oneTime = day.oneTimeToday.firstOrNull()
     val next = day.toDo.firstOrNull()
-    LabCard(title = oneTime?.data?.name ?: next?.name ?: "Workout") {
+    LabCard(title = oneTime?.data?.name ?: next?.name ?: "Workout", icon = R.drawable.ic_workouts) {
         day.done.forEach { LabHint(it.summary()) }
         if (oneTime != null) {
             LabHint(oneTime.data.exercises.contents())
@@ -194,7 +195,7 @@ internal fun SessionCard(navigator: Navigator) {
         } else if (day.program != null && day.done.isEmpty()) {
             LabHint(day.pause?.let { "Your program is on hold ${it.reason.whileText}. You can still train." } ?: "Nothing is planned for today.")
         }
-        if (day.program != null || day.oneTime.isNotEmpty()) LabSecondaryButton("Do something else", onClick = { navigator.open(StartWorkout) })
+        if (day.program != null || day.oneTime.isNotEmpty()) LabSecondaryButton("Do something else", onClick = { navigator.open(StartWorkout) }, icon = LabIcons.swap)
         else LabButton("Start a workout", onClick = { log.start(null, null, then = open) }, Modifier.padding(top = 8.dp))
     }
 }
@@ -230,18 +231,18 @@ private fun StartScreen(key: NavKey, navigator: Navigator) {
         if (!choosing && log.failure == null) return@LabScreen
         val program = saved.value?.program
         for ((id, _, planned) in saved.value?.oneTime.orEmpty()) {
-            LabCard(title = planned.name) {
+            LabCard(title = planned.name, icon = LabIcons.plan) {
                 LabHint("Planned for ${planned.day.asPlanned(today)}, just this once")
                 LabHint(planned.exercises.contents())
                 LabButton("Start ${planned.name}", onClick = { log.startPlanned(id, open) }, Modifier.padding(top = 8.dp))
-                LabSecondaryButton("Remove it", onClick = { log.removePlanned(id) })
+                LabSecondaryButton("Remove it", onClick = { log.removePlanned(id) }, icon = LabIcons.delete)
             }
         }
         for (routine in program?.routines.orEmpty()) {
-            LabCard(title = routine.name, onClick = { log.start(program!!.programId, routine, then = open) }) { LabHint(routine.contents()) }
+            LabCard(title = routine.name, icon = LabIcons.start, onClick = { log.start(program!!.programId, routine, then = open) }) { LabHint(routine.contents()) }
         }
-        if (saved.value != null) LabSecondaryButton("Start without a plan", onClick = { log.start(null, null, then = open) })
-        if (saved.value != null && isShown(CARDIO_PART)) LabSecondaryButton("Do cardio", onClick = { navigator.open(PickCardio) })
+        if (saved.value != null) LabSecondaryButton("Start without a plan", onClick = { log.start(null, null, then = open) }, icon = LabIcons.start)
+        if (saved.value != null && isShown(CARDIO_PART)) LabSecondaryButton("Do cardio", onClick = { navigator.open(PickCardio) }, icon = LabIcons.cardio)
         BuildWithClaudeButton("Plan a workout with Claude", saved.value?.let { askForWorkout(it.program, it.toDo, today) })
     }
 }

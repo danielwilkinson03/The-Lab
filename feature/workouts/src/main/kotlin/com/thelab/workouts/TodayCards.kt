@@ -31,6 +31,7 @@ import com.thelab.core.ui.LabBar
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabChips
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
@@ -52,12 +53,12 @@ import com.thelab.workouts.setgoals.SET_GOALS_PART
 import java.time.LocalDate
 
 internal val WORKOUT_TODAY_CARDS = listOf(
-    TodayCard("workouts.today", "Workouts", "The next workout, or the one going on", Type.TRACKER, startsOn = true, whenOff = { ChangesByItself() }) { WorkoutTodayCard(it) },
-    TodayCard("workouts.goals.today", "Strength goals", "How close each lift is to its goal", Type.TRACKER, part = GOALS_PART) { GoalsTodayCard(it) },
-    TodayCard("workouts.lift.today", "A lift over time", "Your best sets of the last months, for one lift you pick", Type.CHART) { LiftCard() },
-    TodayCard("workouts.weekly_sets.today", "Sets this week", "Sets per muscle, and what's left to your goals", Type.CHART, part = WEEKLY_SETS_PART) { SetsCard(it) },
-    TodayCard("workouts.plates.today", "Work out plates", "Which plates to put on, and warm-ups", Type.TOOL, part = PLATES_PART) { navigator ->
-        LabCard(title = "Work out plates", onClick = { navigator.open(Plates()) }) { LabHint("Which plates to put on for any weight, and its warm-ups.") }
+    TodayCard("workouts.today", "Workouts", "The next workout, or the one going on", Type.TRACKER, R.drawable.ic_workouts, startsOn = true, whenOff = { ChangesByItself() }) { WorkoutTodayCard(it) },
+    TodayCard("workouts.goals.today", "Strength goals", "How close each lift is to its goal", Type.TRACKER, LabIcons.goal, part = GOALS_PART) { GoalsTodayCard(it) },
+    TodayCard("workouts.lift.today", "A lift over time", "Your best sets of the last months, for one lift you pick", Type.CHART, LabIcons.chart) { LiftCard() },
+    TodayCard("workouts.weekly_sets.today", "Sets this week", "Sets per muscle, and what's left to your goals", Type.CHART, LabIcons.bars, part = WEEKLY_SETS_PART) { SetsCard(it) },
+    TodayCard("workouts.plates.today", "Work out plates", "Which plates to put on, and warm-ups", Type.TOOL, LabIcons.plates, part = PLATES_PART) { navigator ->
+        LabCard(title = "Work out plates", icon = LabIcons.plates, onClick = { navigator.open(Plates()) }) { LabHint("Which plates to put on for any weight, and its warm-ups.") }
     },
 )
 
@@ -76,7 +77,7 @@ private fun SetsCard(navigator: Navigator) {
     val withGoals = isShown(SET_GOALS_PART)
     val saved = rememberSaved(today, withGoals) { week(today, 0, withGoals) }
     val week = saved.value
-    LabCard(title = "Sets this week" + week?.let { " · ${setsText(it.total)}" }.orEmpty(), onClick = { navigator.open(WeeklySets) }) {
+    LabCard(title = "Sets this week" + week?.let { " · ${setsText(it.total)}" }.orEmpty(), icon = LabIcons.bars, onClick = { navigator.open(WeeklySets) }, wide = true) {
         if (saved.unreadable) LabUnreadable()
         if (week == null) return@LabCard
         val goals = week.goalRows(today)
@@ -117,7 +118,7 @@ private fun LiftCard() {
     }
     val record = saved.value?.second?.records()?.firstOrNull { withMax || it.best != Best.ESTIMATED_MAX }
     if (record == null || lifts.value == null) {
-        LabCard(title = "A lift over time") {
+        LabCard(title = "A lift over time", icon = LabIcons.chart) {
             if (saved.unreadable || lifts.unreadable) LabUnreadable()
             else if (lifts.value?.isEmpty() == true) LabHint("Your best sets show up here after a finished workout.")
             // About what the chart needs, so that the cards below hardly move once it is there.

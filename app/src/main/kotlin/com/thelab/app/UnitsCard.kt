@@ -15,6 +15,7 @@ import com.thelab.core.data.preferences
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabChoice
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberSaved
 import kotlinx.coroutines.launch
@@ -25,7 +26,7 @@ fun UnitsCard() {
     val scope = rememberCoroutineScope()
     var failed by remember { mutableStateOf(false) }
     val saved = rememberSaved { preferences() }
-    LabCard(title = "Weight unit") {
+    LabCard(title = "Weight unit", icon = LabIcons.units) {
         LabHint("Changes how weights are shown. What you logged stays the same.")
         if (saved.unreadable) LabUnreadable()
         saved.value?.let { preferences ->
