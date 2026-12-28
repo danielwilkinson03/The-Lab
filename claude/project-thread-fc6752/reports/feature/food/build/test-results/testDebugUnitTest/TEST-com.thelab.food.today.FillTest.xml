@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.today.FillTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-27T23:51:02.747Z" hostname="runnervmdxvd2" time="0.727">
+<testsuite name="com.thelab.food.today.FillTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-28T00:22:14.747Z" hostname="runnervmdxvd2" time="0.623">
   <properties/>
-  <testcase name="leavesOutWhatCannotBeFilled" classname="com.thelab.food.today.FillTest" time="0.014"/>
-  <testcase name="beforeAnythingIsLoggedTheWholeTargetIsLeft" classname="com.thelab.food.today.FillTest" time="0.001"/>
-  <testcase name="saysWhatItDoesToTheRestOfTheDay" classname="com.thelab.food.today.FillTest" time="0.006"/>
-  <testcase name="reachesProteinAndNeverGoesOverCaloriesOrCarbs" classname="com.thelab.food.today.FillTest" time="0.704"/>
+  <testcase name="leavesOutWhatCannotBeFilled" classname="com.thelab.food.today.FillTest" time="0.015"/>
+  <testcase name="beforeAnythingIsLoggedTheWholeTargetIsLeft" classname="com.thelab.food.today.FillTest" time="0.0"/>
+  <testcase name="saysWhatItDoesToTheRestOfTheDay" classname="com.thelab.food.today.FillTest" time="0.001"/>
+  <testcase name="reachesProteinAndNeverGoesOverCaloriesOrCarbs" classname="com.thelab.food.today.FillTest" time="0.606"/>
   <testcase name="usesGramsUnlessAnotherUnitIsChosen" classname="com.thelab.food.today.FillTest" time="0.0"/>
-  <testcase name="worksOutHowMuchReachesEachTarget" classname="com.thelab.food.today.FillTest" time="0.0"/>
+  <testcase name="worksOutHowMuchReachesEachTarget" classname="com.thelab.food.today.FillTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 

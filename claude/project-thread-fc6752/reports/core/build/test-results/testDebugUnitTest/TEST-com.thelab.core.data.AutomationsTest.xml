@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.core.data.AutomationsTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-27T23:46:50.068Z" hostname="runnervmdxvd2" time="16.91">
+<testsuite name="com.thelab.core.data.AutomationsTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-28T00:18:52.368Z" hostname="runnervmdxvd2" time="13.566">
   <properties/>
-  <testcase name="undoingTargetsKeepsWhatPastDaysHad" classname="com.thelab.core.data.AutomationsTest" time="11.585"/>
-  <testcase name="aPlanThatWouldHaveStartedStaysGone" classname="com.thelab.core.data.AutomationsTest" time="0.181"/>
-  <testcase name="undoingOneHabitLeavesTheOthersAlone" classname="com.thelab.core.data.AutomationsTest" time="0.284"/>
-  <testcase name="aPlanIsTakenAwayOrBroughtBackUntilItStarts" classname="com.thelab.core.data.AutomationsTest" time="0.185"/>
-  <testcase name="aRestoredChangeCanStillBeUndone" classname="com.thelab.core.data.AutomationsTest" time="0.561"/>
-  <testcase name="undoNeverOverwritesWhatTheOwnerDidSince" classname="com.thelab.core.data.AutomationsTest" time="0.338"/>
-  <testcase name="undoPutsBackEverythingItTouched" classname="com.thelab.core.data.AutomationsTest" time="0.214"/>
-  <testcase name="doingNothingIsNotAChange" classname="com.thelab.core.data.AutomationsTest" time="0.197"/>
-  <testcase name="aChoiceThatIsNoLongerOfferedDoesNotCount" classname="com.thelab.core.data.AutomationsTest" time="0.184"/>
-  <testcase name="theFirstVersionOfSomethingCannotBeUndoneOnceItStarted" classname="com.thelab.core.data.AutomationsTest" time="0.151"/>
-  <testcase name="severalChangesCanBeUndoneOneByOne" classname="com.thelab.core.data.AutomationsTest" time="0.353"/>
-  <testcase name="onlyDoesItselfWhatTheOwnerAllowed" classname="com.thelab.core.data.AutomationsTest" time="0.324"/>
-  <testcase name="aFailedChangeIsNotListed" classname="com.thelab.core.data.AutomationsTest" time="0.164"/>
-  <testcase name="oneAutomationCanLookBackAtItsOwn" classname="com.thelab.core.data.AutomationsTest" time="0.222"/>
+  <testcase name="undoingTargetsKeepsWhatPastDaysHad" classname="com.thelab.core.data.AutomationsTest" time="8.772"/>
+  <testcase name="aPlanThatWouldHaveStartedStaysGone" classname="com.thelab.core.data.AutomationsTest" time="0.41"/>
+  <testcase name="undoingOneHabitLeavesTheOthersAlone" classname="com.thelab.core.data.AutomationsTest" time="0.419"/>
+  <testcase name="aPlanIsTakenAwayOrBroughtBackUntilItStarts" classname="com.thelab.core.data.AutomationsTest" time="0.38"/>
+  <testcase name="aRestoredChangeCanStillBeUndone" classname="com.thelab.core.data.AutomationsTest" time="0.429"/>
+  <testcase name="undoNeverOverwritesWhatTheOwnerDidSince" classname="com.thelab.core.data.AutomationsTest" time="0.317"/>
+  <testcase name="undoPutsBackEverythingItTouched" classname="com.thelab.core.data.AutomationsTest" time="0.226"/>
+  <testcase name="doingNothingIsNotAChange" classname="com.thelab.core.data.AutomationsTest" time="0.209"/>
+  <testcase name="aChoiceThatIsNoLongerOfferedDoesNotCount" classname="com.thelab.core.data.AutomationsTest" time="0.089"/>
+  <testcase name="theFirstVersionOfSomethingCannotBeUndoneOnceItStarted" classname="com.thelab.core.data.AutomationsTest" time="0.168"/>
+  <testcase name="severalChangesCanBeUndoneOneByOne" classname="com.thelab.core.data.AutomationsTest" time="0.384"/>
+  <testcase name="onlyDoesItselfWhatTheOwnerAllowed" classname="com.thelab.core.data.AutomationsTest" time="0.113"/>
+  <testcase name="aFailedChangeIsNotListed" classname="com.thelab.core.data.AutomationsTest" time="0.205"/>
+  <testcase name="oneAutomationCanLookBackAtItsOwn" classname="com.thelab.core.data.AutomationsTest" time="0.157"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
