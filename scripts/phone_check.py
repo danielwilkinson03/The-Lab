@@ -1013,6 +1013,27 @@ def main(apk, folder):
         wait_for("Today opens again", highest_is("Today"))
         print("OK: Today can be customized, and stays that way after a restart")
 
+    def experiment_steps():
+        """Starts an experiment, by way of the page with patterns, and finds it on Today after a restart."""
+        adb("shell", "am", "force-stop", PACKAGE)
+        adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
+        wait_for("Today opens", highest_is("Today"))
+        tap(scroll_down_to("the patterns card is visible", lowest("What works for me")))
+        wait_for("the patterns open", highest_is("What works for me"))
+        tap(scroll_down_to("the way to the experiments is visible", lowest("Be more sure")))
+        wait_for("the experiments open", highest_is("Experiments"))
+        tap(wait_for("one can be started", lowest("New experiment")))
+        wait_for("its page opens", highest_is("New experiment"))
+        save_picture(pictures / "phone-new-experiment.png")
+        tap(wait_for("it can start", lambda found: lowest("Start today")(found) or lowest("Start tomorrow")(found)))
+        wait_for("it has started", lowest("So far"))
+        save_picture(pictures / "phone-experiment.png")
+        adb("shell", "am", "force-stop", PACKAGE)
+        adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
+        wait_for("Today opens", highest_is("Today"))
+        scroll_down_to("the experiment is on Today", has("caffeine before lifting"))
+        print("OK: an experiment can be started")
+
     def life_pause_steps():
         """Puts everything on hold, from Today."""
         adb("shell", "am", "force-stop", PACKAGE)
@@ -1187,6 +1208,7 @@ def main(apk, folder):
     big_day_steps()
     habit_outside_steps()
     arrange_steps()
+    experiment_steps()
     # Last, because it changes every tab. It stays on: ending it on its first day leaves nothing to compare.
     life_pause_steps()
     if adb("logcat", "-d", "-b", "crash").strip():

@@ -102,5 +102,7 @@ internal fun cardsOf(features: List<LabFeature>): List<TodayCard> = buildList {
     features.forEach { addAll(it.todayCards) }
     add(TodayCard("review.weekly.today", "Weekly review", "Your last week, and what to change", Type.TRACKER, R.drawable.ic_review, startsOn = true, part = WEEKLY_REVIEW_PART) { WeeklyReviewCard(it) })
     add(TodayCard(PATTERNS_PART.id, "What works for me", "What your better workouts and days have in common", Type.TRACKER, R.drawable.ic_patterns, startsOn = true, part = PATTERNS_PART) { PatternsCard(it) })
+    // What kind of day it is has to be seen, so a running experiment is there without the card too.
+    add(TodayCard("review.experiments.today", "Experiments", "Test one thing on yourself. One that is running always shows", Type.TOOL, LabIcons.test, part = EXPERIMENTS_PART, whenOff = { ExperimentCard(it, always = false) }) { ExperimentCard(it, always = true) })
     add(TodayCard(LIFE_PAUSE_PART.id, "Sick, traveling or swamped", "The way to put everything on hold. It shows while nothing is", Type.TOOL, LabIcons.hold, startsOn = true, part = LIFE_PAUSE_PART) { PutOnHoldCard(it) })
 }

@@ -57,17 +57,21 @@ fun SettingsScreen(features: List<LabFeature>, navigator: Navigator) {
                 }
             }
             val notifications = rememberNotificationPermission()
-            for (part in listOf(NEXT_PART, WEEKLY_REVIEW_PART, WEEK_TIPS_PART, WEEK_READY_PART, PATTERNS_PART, LIFE_PAUSE_PART, ASK_CLAUDE_PART, SHORTCUTS_PART)) {
-                val inside = part == WEEK_TIPS_PART || part == WEEK_READY_PART
-                if (inside && !visibility.isShown(WEEKLY_REVIEW_PART.id)) continue
+            for (part in listOf(NEXT_PART, WEEKLY_REVIEW_PART, WEEK_TIPS_PART, WEEK_READY_PART, PATTERNS_PART, EXPERIMENTS_PART, EXPERIMENT_MORNING_PART, LIFE_PAUSE_PART, ASK_CLAUDE_PART, SHORTCUTS_PART)) {
+                val outer = when (part) {
+                    WEEK_TIPS_PART, WEEK_READY_PART -> WEEKLY_REVIEW_PART
+                    EXPERIMENT_MORNING_PART -> EXPERIMENTS_PART
+                    else -> null
+                }
+                if (outer != null && !visibility.isShown(outer.id)) continue
                 LabSwitchRow(
                     label = part.label,
                     checked = visibility.isShown(part.id),
                     onChange = {
                         visibility.setShown(part.id, it)
-                        if (part == WEEK_READY_PART && it && !notifications.allowed) notifications.ask()
+                        if ((part == WEEK_READY_PART || part == EXPERIMENT_MORNING_PART) && it && !notifications.allowed) notifications.ask()
                     },
-                    modifier = if (inside) Modifier.padding(start = 24.dp) else Modifier,
+                    modifier = if (outer != null) Modifier.padding(start = 24.dp) else Modifier,
                     description = part.description,
                 )
             }

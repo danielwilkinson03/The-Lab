@@ -136,7 +136,7 @@ private fun HabitNow.sideOn(day: LocalDate): Boolean? = when {
 }
 
 /** Everything eaten that day is logged, with a value for [nutrient]. */
-private fun FoodDay.isWhole(nutrient: Nutrient) = (status == DayStatus.LOGGED || status == DayStatus.FASTED) && nutrient !in unknown
+internal fun FoodDay.isWhole(nutrient: Nutrient) = (status == DayStatus.LOGGED || status == DayStatus.FASTED) && nutrient !in unknown
 
 private fun Reader.eatingTests(days: List<FoodDay>, workouts: List<Workout>, from: LocalDate, today: LocalDate): List<Test> {
     val targets = dayTargets(from, today)
@@ -159,7 +159,7 @@ private fun List<Long>.middle(step: Long): Long? =
 /** A lift is only compared with itself in the same place of the program, where it has the same sets before it. */
 private data class Lift(val exerciseId: String, val routineId: String?, val repsMin: Long?, val repsMax: Long?, val percent: Long?)
 
-private class Lifted(val workout: Workout, val weightG: Long, val max: Long)
+internal class Lifted(val workout: Workout, val weightG: Long, val max: Long)
 
 /** How far away a workout with the same lift can be to say what was usual at the time. */
 private const val AROUND_DAYS = 42
@@ -170,6 +170,24 @@ private const val AROUND_DAYS = 42
  * that was different lately look good. So the newest workout has no score until its lifts are done again.
  */
 internal fun workoutScores(workouts: List<Workout>): List<Scored<Workout>> {
+    val scores = IdentityHashMap<Workout, MutableList<Double>>()
+    for (times in liftTimes(workouts)) {
+        times.forEachIndexed { i, now ->
+            val around = (minOf(2, i, times.lastIndex - i) downTo 1).map { times.subList(i - it, i) + times.subList(i + 1, i + it + 1) }
+                .firstOrNull { near -> near.all { abs(ChronoUnit.DAYS.between(it.workout.day, now.workout.day)) <= AROUND_DAYS } } ?: return@forEachIndexed
+            val score = now.max / around.map { it.max }.average() - 1
+            // A quarter more or less than usual is a typing mistake or an injury, and says nothing about yesterday's food.
+            if (abs(score) <= FAR_OFF) scores.getOrPut(now.workout, ::mutableListOf) += score
+        }
+    }
+    return workouts.mapNotNull { workout -> scores[workout]?.average()?.let { Scored(workout, it, good = it > 1e-9) } }
+}
+
+/** More than this from what is usual isn't a better or worse day, but a mistake. In parts of 1. */
+internal const val FAR_OFF = 0.25
+
+/** Every lift with its best set in each workout, oldest first, without those that were light on purpose. */
+internal fun liftTimes(workouts: List<Workout>): List<List<Lifted>> {
     val lifts = mutableMapOf<Lift, MutableList<Lifted>>()
     for (workout in workouts.sortedBy { it.at.toInstant() }) {
         for ((exerciseId, exercises) in workout.exercises.groupBy { it.exerciseId }) {
@@ -181,17 +199,7 @@ internal fun workoutScores(workouts: List<Workout>): List<Scored<Workout>> {
             lifts.getOrPut(lift, ::mutableListOf) += Lifted(workout, best.first.weightG ?: 0, best.second)
         }
     }
-    val scores = IdentityHashMap<Workout, MutableList<Double>>()
-    for (times in lifts.values.map { it.withoutLightOnes() }) {
-        times.forEachIndexed { i, now ->
-            val around = (minOf(2, i, times.lastIndex - i) downTo 1).map { times.subList(i - it, i) + times.subList(i + 1, i + it + 1) }
-                .firstOrNull { near -> near.all { abs(ChronoUnit.DAYS.between(it.workout.day, now.workout.day)) <= AROUND_DAYS } } ?: return@forEachIndexed
-            val score = now.max / around.map { it.max }.average() - 1
-            // A quarter more or less than usual is a typing mistake or an injury, and says nothing about yesterday's food.
-            if (abs(score) <= 0.25) scores.getOrPut(now.workout, ::mutableListOf) += score
-        }
-    }
-    return workouts.mapNotNull { workout -> scores[workout]?.average()?.let { Scored(workout, it, good = it > 1e-9) } }
+    return lifts.values.map { it.withoutLightOnes() }
 }
 
 /** The estimated max. Without weight it is that of some weight that is always the same, because only the reps differ then. */
@@ -267,7 +275,7 @@ private fun Test.compare(): Result {
     return Result(this, pattern.takeIf { agrees && abs(difference) >= outcome.leastDifference }, chanceOf(order))
 }
 
-private fun List<Scored<*>>.times() = Times(count { it.good }, size)
+internal fun List<Scored<*>>.times() = Times(count { it.good }, size)
 
 /** True when both split the same workouts or days in nearly the same way, or the other way around: a correlation of 0.5. */
 private fun Test.goesWith(other: Test): Boolean {
