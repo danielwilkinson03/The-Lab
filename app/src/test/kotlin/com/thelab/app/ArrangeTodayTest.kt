@@ -140,7 +140,7 @@ class ArrangeTodayTest {
         fill()
         show()
         openPage()
-        val extra = listOf("Strength goals", "Plate clubs", "Calories over time", "Protein over time", "Calories burned over time", "Weight over time", "A lift over time", "Sets this week", "Calendars", "Log food", "Work out plates")
+        val extra = listOf("Strength goals", "Plate clubs", "Calories over time", "Protein over time", "Calories burned over time", "Weight over time", "A lift over time", "Sets this week", "Body map", "Calendars", "Log food", "Work out plates")
         for (label in extra) switch(label).assertIsOff().performClick()
         for (label in usual) switch(label).performClick()
         assertEquals(extra, saved())
