@@ -40,6 +40,7 @@ import com.thelab.core.data.LabStore
 import com.thelab.core.data.RESTAURANT_MENU
 import com.thelab.core.data.Record
 import com.thelab.core.data.RestaurantMenu
+import com.thelab.core.isShown
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabChips
@@ -185,6 +186,7 @@ private fun MenuScreen(key: OpenMenu, navigator: Navigator) {
             }
             if (matches.isEmpty()) LabHint("Nothing on this menu matches “${query.trim()}”.") else Items("Matches", matches.take(AT_ONCE))
         } else {
+            if (isShown(ORDER_PART)) LabSecondaryButton("What should I order?", { focus.clearFocus(); navigator.open(OrderFrom(key.id, key.slot)) }, icon = LabIcons.question)
             if (sections.size > 1) LabChips(sections, listOf(section), { it }, { chosen = it }, inOneRow = true)
             val listed = foods.zip(menu.items).filter { (_, item) -> item.section == section }.map { it.first }
             Items(section, listed.take(shownItems))
@@ -260,8 +262,8 @@ private class MenusModel(private val store: LabStore, private val files: Content
 }
 
 /** Restaurants change recipes and portions every few months. */
-private fun RestaurantMenu.isOld(today: LocalDate) = checkedOn.plusMonths(6) < today
+internal fun RestaurantMenu.isOld(today: LocalDate) = checkedOn.plusMonths(6) < today
 
 private const val AT_ONCE = 50
-private const val OLD = "These numbers are over 6 months old. Ask Claude for a newer menu file."
-private val DATE = DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US)
+internal const val OLD = "These numbers are over 6 months old. Ask Claude for a newer menu file."
+internal val DATE = DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US)
