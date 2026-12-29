@@ -24,6 +24,9 @@ import com.thelab.workouts.adjust.adjustScreens
 import com.thelab.workouts.adjust.rememberSetNews
 import com.thelab.workouts.advice.ADVICE_PART
 import com.thelab.workouts.advice.adviceScreens
+import com.thelab.workouts.body.BODY_MAP_PART
+import com.thelab.workouts.body.BodyMapCard
+import com.thelab.workouts.body.bodyScreens
 import com.thelab.workouts.cardio.CARDIO_PART
 import com.thelab.workouts.cardio.CardioCard
 import com.thelab.workouts.cardio.cardioScreens
@@ -79,7 +82,7 @@ object WorkoutsFeature : LabFeature {
     override val label = "Workouts"
     override val icon = R.drawable.ic_workouts
     override val hue = LabHue.ORANGE
-    override val parts = listOf(REST_TIMER_PART, REPS_IN_RESERVE, PLATES_PART, TAKEN_PART, ESTIMATED_MAX_PART, GOALS_PART, WEEKLY_SETS_PART, SET_GOALS_PART, ADVICE_PART, SHORT_ON_TIME_PART, NOT_FEELING_IT_PART, CARDIO_PART)
+    override val parts = listOf(REST_TIMER_PART, REPS_IN_RESERVE, PLATES_PART, TAKEN_PART, ESTIMATED_MAX_PART, GOALS_PART, WEEKLY_SETS_PART, SET_GOALS_PART, BODY_MAP_PART, ADVICE_PART, SHORT_ON_TIME_PART, NOT_FEELING_IT_PART, CARDIO_PART)
     override val shortcuts = listOf(AppShortcut("workouts.start", "Start workout", R.drawable.ic_workouts, START_LINK))
 
     override val automations = listOf(MISSED_WORKOUTS, SETS_LEFT, LIGHTER_WEEKS, STUCK_LIFTS, EASE_BACK_IN, ADJUST_SETS, GYM_SWAPS, REST_TIMES)
@@ -91,6 +94,7 @@ object WorkoutsFeature : LabFeature {
         timeboxScreens(navigator)
         programScreens(navigator)
         historyScreens(navigator)
+        bodyScreens(navigator)
         goalScreens(navigator)
         setGoalScreens(navigator)
         adjustScreens(navigator)
@@ -140,6 +144,7 @@ internal fun WorkoutsHomeScreen(navigator: Navigator) {
         sets.value?.let { AdjustSetsCard(it, navigator) }
         ProgramCard(navigator)
         CardioCard(navigator)
+        BodyMapCard(navigator)
         HistoryCard(navigator)
         GymCard(navigator)
         LibraryCard(navigator)

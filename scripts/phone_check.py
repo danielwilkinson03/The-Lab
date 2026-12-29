@@ -501,6 +501,13 @@ def main(apk, folder):
         for page in ["History", "Workouts"]:
             tap(wait_for("the back button is visible", described("Back")))
             wait_for(f"{page} opens again", highest_is(page))
+        tap(scroll_down_to("the body map card is visible", lowest("Body map")))
+        wait_for("the body map shows the goal", has("0 of 12 sets"))
+        tap(wait_for("recovery can be shown", lowest("Recovery")))
+        wait_for("every muscle is fresh", has("Fresh"))
+        save_picture(pictures / "phone-body-map.png")
+        tap(wait_for("the back button is visible", described("Back")))
+        wait_for("Workouts opens again", highest_is("Workouts"))
         scroll_to("top")
         print("OK: a muscle can have a goal for its weekly sets")
 

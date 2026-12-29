@@ -37,6 +37,7 @@ object LabIcons {
     val history = R.drawable.lab_history
     val record = R.drawable.lab_record
     val bars = R.drawable.lab_bars
+    val body = R.drawable.lab_body
     val goal = R.drawable.lab_goal
     val plates = R.drawable.lab_plates
     val book = R.drawable.lab_book
