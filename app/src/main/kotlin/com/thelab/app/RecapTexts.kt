@@ -90,7 +90,7 @@ private fun Recap.startCard(first: LocalDate): RecapCard? {
     return RecapCard(
         "Only the start", if (days == 1L) "1 day" else "%,d days".format(Locale.US, days), "to look back on",
         listOfNotNull(
-            "What you logged ${if (isYear) "in ${from.year}" else "this month"} starts on ${first.monthDay()}, so everything here is about the days since then.",
+            "What you logged in ${if (isYear) "${from.year}" else from.month.text(null)} starts on ${first.monthDay()}, so everything here is about the days since then.",
             "If you import your MacroFactor history, the time before counts too.".takeIf { isYear },
         ),
         LabIcons.calendar, LabHue.SKY, offersImport = isYear,
