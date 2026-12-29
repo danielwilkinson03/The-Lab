@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.workouts.demo.DemoTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-29T23:38:33.734Z" hostname="runnervmdxvd2" time="7.776">
+  <properties/>
+  <testcase name="theSwitchHidesAllOfIt" classname="com.thelab.workouts.demo.DemoTest" time="0.453"/>
+  <testcase name="anExerciseWithoutADemoShowsNone" classname="com.thelab.workouts.demo.DemoTest" time="0.768"/>
+  <testcase name="anExerciseCanBeLookedAtBeforeItIsPicked" classname="com.thelab.workouts.demo.DemoTest" time="1.793"/>
+  <testcase name="everyDemoBelongsToAnExerciseOfTheApp" classname="com.thelab.workouts.demo.DemoTest" time="0.187"/>
+  <testcase name="aDemoThatDiffersSaysSo" classname="com.thelab.workouts.demo.DemoTest" time="0.377"/>
+  <testcase name="aMistakeCanBeShownAndLeftAgain" classname="com.thelab.workouts.demo.DemoTest" time="4.183"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>
