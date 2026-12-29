@@ -98,10 +98,12 @@ internal fun WeekWeight.facts(unit: WeightUnit, today: LocalDate): List<Fact> = 
 /** What the change can be compared with, such as "Bulk: gain 0.5 lb a week". */
 internal fun WeekWeight.plan(unit: WeightUnit): String? = goal?.let { "${it.phase.label}: ${it.paceText(unit)}" }
 
+internal fun WeekLifting.newRecords(estimatedMaxShown: Boolean): Int = records.filterKeys { estimatedMaxShown || it != Best.ESTIMATED_MAX }.values.sum()
+
 internal fun WeekLifting.facts(estimatedMaxShown: Boolean): List<Fact> = listOfNotNull(
     Fact("Workouts", "$workouts"),
     Fact("Sets", "$sets").takeIf { workouts > 0 },
-    records.filterKeys { estimatedMaxShown || it != Best.ESTIMATED_MAX }.values.sum().takeIf { it > 0 }?.let { Fact("New records", "$it") },
+    newRecords(estimatedMaxShown).takeIf { it > 0 }?.let { Fact("New records", "$it") },
 )
 
 /** Such as "Chest 12, Lats 10", most first. */

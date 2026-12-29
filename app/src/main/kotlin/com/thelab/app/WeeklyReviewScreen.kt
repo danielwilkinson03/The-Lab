@@ -25,6 +25,7 @@ import com.thelab.core.FeaturePart
 import com.thelab.core.FeatureVisibility
 import com.thelab.core.LocalFeatureVisibility
 import com.thelab.core.Navigator
+import com.thelab.core.Voice
 import com.thelab.core.data.HabitWeek
 import com.thelab.core.data.Nutrient
 import com.thelab.core.data.Reader
@@ -69,13 +70,16 @@ data class WeeklyReview(val withClaude: Boolean = false) : NavKey
 /** It covers every tab and belongs to none, so Settings lists it by itself. */
 val WEEKLY_REVIEW_PART = FeaturePart("review.weekly", "Weekly review", "Your week of food, weight, lifting and habits on one page")
 
-private class Loaded(val weeksAgo: Long, val review: WeekReview, val checkIn: CheckIn)
+/** @property words what stood out, only for a week that was just over. */
+private class Loaded(val weeksAgo: Long, val review: WeekReview, val checkIn: CheckIn, val words: String? = null)
 
 /** The week that is worth looking back on: the last full one, or this one when nothing was logged before it. */
 private fun Reader.newestReview(today: LocalDate, app: Context, visibility: FeatureVisibility): Loaded {
     val last = weekReview(today, 1)
     val (weeksAgo, review) = if (last.isEmpty) 0L to weekReview(today, 0) else 1L to last
-    return Loaded(weeksAgo, review, checkIn(review, LocalDateTime.of(today, LocalTime.now()).atZone(ZoneId.systemDefault()).toOffsetDateTime(), app, visibility))
+    val checkIn = checkIn(review, LocalDateTime.of(today, LocalTime.now()).atZone(ZoneId.systemDefault()).toOffsetDateTime(), app, visibility)
+    val words = if (weeksAgo == 1L) weekWords(review, checkIn, Shown(visibility)).inVoice(Voice.of(app), review.turn()) else null
+    return Loaded(weeksAgo, review, checkIn, words)
 }
 
 /** Any other week only looks back. What to do next is on the newest one, but a low day can still be answered. */
@@ -131,6 +135,7 @@ internal fun WeeklyReviewScreen(key: WeeklyReview, navigator: Navigator) {
         if (saved.unreadable) LabUnreadable()
         val review = loaded?.review ?: return@LabScreen
         Text(review.title(loaded.weeksAgo, today), style = MaterialTheme.typography.titleLarge)
+        loaded.words?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
         // Answers and what was just changed belong to the week they were given in.
         key(review.from) {
             LowDaysCard(loaded.checkIn.lowDays, today, navigator)

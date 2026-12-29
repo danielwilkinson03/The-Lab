@@ -12,6 +12,7 @@ import android.content.Intent
 import com.thelab.core.Background
 import com.thelab.core.FeaturePart
 import com.thelab.core.FeatureVisibility
+import com.thelab.core.Voice
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.WeekReview
 import com.thelab.core.data.preferences
@@ -88,8 +89,12 @@ internal object WeekReady {
                 ?: if (now < ready) week.minusWeeks(1) else week
             val isNew = ChronoUnit.DAYS.between(told, week) >= DAYS_APART
             if (now >= ready && isNew && today < week.plusDays(DAYS_SHOWN)) {
-                val (review, checkIn) = store.read { weekReview(today, 1).let { it to checkIn(it, now.toOffsetDateTime(), app, visibility) } }
-                show(app, review, checkIn, visibility, now, until = week.plusDays(DAYS_SHOWN).atStartOfDay(now.zone))
+                val (review, checkIn, words) = store.read {
+                    val review = weekReview(today, 1)
+                    val checkIn = checkIn(review, now.toOffsetDateTime(), app, visibility)
+                    Triple(review, checkIn, weekWords(review, checkIn, Shown(visibility)).inVoice(Voice.of(app), review.turn()))
+                }
+                show(app, review, checkIn, words, visibility, now, until = week.plusDays(DAYS_SHOWN).atStartOfDay(now.zone))
             }
             // Only now, so that a phone that dies in between tells it twice rather than never.
             saved.edit().putString(TOLD, (if (now >= ready && isNew) week else told).toString()).apply()
@@ -109,7 +114,7 @@ internal object WeekReady {
 
     // Does nothing until the owner allows notifications, which the weekly review asks for.
     @SuppressLint("MissingPermission")
-    private fun show(app: Context, review: WeekReview, checkIn: CheckIn, visibility: FeatureVisibility, now: ZonedDateTime, until: ZonedDateTime) {
+    private fun show(app: Context, review: WeekReview, checkIn: CheckIn, words: String?, visibility: FeatureVisibility, now: ZonedDateTime, until: ZonedDateTime) {
         val shown = Shown(visibility)
         val highlights = review.highlights(shown).ifEmpty { return } // Nothing to look back on.
         val weight = review.weight.trend?.change7DaysG?.takeIf { shown.weight }?.let { "Weight trend: ${review.unit.changeText(it)} over 7 days" }
@@ -125,8 +130,9 @@ internal object WeekReady {
             .setAutoCancel(true)
             .setContentIntent(openAppAt(app, REVIEW_LINK))
         val notification = base()
-            .setContentText(checkIn.summary() ?: highlights)
-            .setStyle(Notification.BigTextStyle().bigText(listOfNotNull(checkIn.summary(), highlights, weight).joinToString("\n")))
+            // One line, until it is opened. A question waits for an answer, so that goes first.
+            .setContentText(checkIn.summary().takeIf { checkIn.lowDays.isNotEmpty() || words == null } ?: words ?: highlights)
+            .setStyle(Notification.BigTextStyle().bigText(listOfNotNull(words, checkIn.summary(), highlights, weight).joinToString("\n")))
             // The numbers stay off a locked screen, unless the phone is set to show private notifications there.
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .setPublicVersion(base().build())

@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.thelab.core.FeaturePart
 import com.thelab.core.FeatureVisibility
 import com.thelab.core.Navigator
+import com.thelab.core.Voice
 import com.thelab.core.WeekTip
 import com.thelab.core.data.Editor
 import com.thelab.core.data.LabStore
@@ -138,7 +139,7 @@ internal fun WeekAheadCard(checkIn: CheckIn, review: WeekReview, navigator: Navi
         val more = checkIn.tips.size - shown.size
         if (more > 0) TextButton(onClick = { showAll = true }) { Text("Show $more more") }
         if (checkIn.tips.isEmpty() && done.isEmpty()) {
-            LabHint(if (checkIn.lowDays.isEmpty()) "Nothing needs to change. Carry on as you are." else "Nothing else needs to change.")
+            LabHint(if (checkIn.lowDays.isEmpty()) Voice.of(LocalContext.current).nothingToChange() else "Nothing else needs to change.")
         }
     }
 }
