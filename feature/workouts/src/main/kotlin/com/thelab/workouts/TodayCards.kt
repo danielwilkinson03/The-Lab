@@ -36,6 +36,8 @@ import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
 import com.thelab.workouts.adjust.rememberSetNews
+import com.thelab.workouts.body.BODY_MAP_PART
+import com.thelab.workouts.body.BodyTodayCard
 import com.thelab.workouts.goals.GOALS_PART
 import com.thelab.workouts.goals.GoalsTodayCard
 import com.thelab.workouts.goals.goalsShown
@@ -57,6 +59,7 @@ internal val WORKOUT_TODAY_CARDS = listOf(
     TodayCard("workouts.goals.today", "Strength goals", "How close each lift is to its goal", Type.TRACKER, LabIcons.goal, part = GOALS_PART) { GoalsTodayCard(it) },
     TodayCard("workouts.lift.today", "A lift over time", "Your best sets of the last months, for one lift you pick", Type.CHART, LabIcons.chart) { LiftCard() },
     TodayCard("workouts.weekly_sets.today", "Sets this week", "Sets per muscle, and what's left to your goals", Type.CHART, LabIcons.bars, part = WEEKLY_SETS_PART) { SetsCard(it) },
+    TodayCard("workouts.body.today", "Body map", "This week's sets or recovery, on a body", Type.CHART, LabIcons.body, part = BODY_MAP_PART) { BodyTodayCard(it) },
     TodayCard("workouts.plates.today", "Work out plates", "Which plates to put on, and warm-ups", Type.TOOL, LabIcons.plates, part = PLATES_PART) { navigator ->
         LabCard(title = "Work out plates", icon = LabIcons.plates, onClick = { navigator.open(Plates()) }) { LabHint("Which plates to put on for any weight, and its warm-ups.") }
     },
