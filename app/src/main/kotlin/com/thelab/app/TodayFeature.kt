@@ -50,6 +50,8 @@ class TodayFeature(private val features: List<LabFeature>) : LabFeature {
         entry<Proposals> { LabHued(LabHue.PINK) { ProposalsScreen(onBack = navigator::back) } }
         entry<WeeklyReview> { WeeklyReviewScreen(it, navigator) }
         entry<Patterns> { PatternsScreen(navigator) }
+        entry<RecapPage> { RecapScreen(it, navigator) }
+        entry<RecapList> { RecapListScreen(navigator) }
         entry<LifePausePage> { LifePauseScreen(navigator) }
         entry<Settings> { SettingsScreen(features, navigator) }
         entry<ImportHistory> { ImportScreen(navigator) }
