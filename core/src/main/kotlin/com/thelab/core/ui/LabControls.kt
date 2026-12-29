@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -56,6 +57,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import java.math.BigDecimal
 import java.util.Locale
 import kotlin.math.roundToLong
@@ -237,6 +240,24 @@ private fun SliderEnd(sign: String, description: String, enabled: Boolean, onCli
         onClick, Modifier.sinksUnder(touches).size(52.dp).semantics { contentDescription = description }, enabled, MaterialTheme.shapes.small,
         contentPadding = PaddingValues(0.dp), interactionSource = touches,
     ) { Text(sign, Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.titleLarge) }
+}
+
+/**
+ * What has to be read from across a room: as large as its place allows, in the middle of it. Give it a size with
+ * [modifier]. Lines only break where [text] does.
+ */
+@Composable
+fun LabGiant(text: String, modifier: Modifier = Modifier) {
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Text(
+            text,
+            style = MaterialTheme.typography.displayLarge.copy(lineHeight = 0.95.em),
+            autoSize = TextAutoSize.StepBased(24.sp, 400.sp, 2.sp),
+            textAlign = TextAlign.Center,
+            maxLines = text.lines().size,
+            softWrap = false,
+        )
+    }
 }
 
 /** Smaller, quieter text that explains what is next to it. */

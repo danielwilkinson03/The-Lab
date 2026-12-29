@@ -55,6 +55,24 @@ internal val LENGTHS = listOf(0L, 30, 45, 60, 90, 120, 150, 180, 240, 300)
 /** What to show about the rest. */
 private data class Shown(val rest: Rest?, val lengthNow: Long, val fromProgram: Boolean)
 
+/** Of [rest], counting down. Zero without one. */
+@Composable
+internal fun rememberSecondsLeft(rest: Rest?): Long = rememberSeconds(rest) { rest?.secondsLeft(it) ?: 0 }
+
+/** Whole seconds, so that the screen is drawn once a second and not on every look at the clock. */
+@Composable
+private fun rememberSeconds(rest: Rest?, count: (Instant) -> Long): Long {
+    val clock = LocalRestClock.current
+    var seconds by remember(rest) { mutableLongStateOf(count(clock())) }
+    if (rest != null) LaunchedEffect(rest) {
+        while (true) {
+            seconds = count(clock())
+            delay(100)
+        }
+    }
+    return seconds
+}
+
 /** The countdown at the bottom of the workout screen. Takes no room before the first set and after the last. */
 @Composable
 internal fun RestLine(workout: Record<Workout>) {
@@ -71,16 +89,8 @@ internal fun RestLine(workout: Record<Workout>) {
     var choosing by rememberSaveable { mutableStateOf(false) }
 
     val clock = LocalRestClock.current
-    // Whole seconds, so that the screen is drawn once a second and not on every look at the clock.
-    var left by remember(rest) { mutableLongStateOf(rest.secondsLeft(clock())) }
-    var ago by remember(rest) { mutableLongStateOf(rest.secondsSince(clock())) }
-    LaunchedEffect(rest) {
-        while (true) {
-            left = rest.secondsLeft(clock())
-            ago = rest.secondsSince(clock())
-            delay(100)
-        }
-    }
+    val left = rememberSecondsLeft(rest)
+    val ago = rememberSeconds(rest) { rest.secondsSince(it) }
 
     Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
