@@ -45,6 +45,7 @@ import com.thelab.core.LocalFeatureVisibility
 import com.thelab.core.LocalUnsavedWork
 import com.thelab.core.Navigator
 import com.thelab.core.UnsavedWork
+import com.thelab.core.WholeScreen
 import com.thelab.core.ui.LabHued
 import com.thelab.core.ui.LabPaper
 import com.thelab.core.ui.LabTheme
@@ -105,7 +106,7 @@ fun LabShell(features: List<LabFeature>, link: String? = null, onLinkOpened: () 
             contentColor = MaterialTheme.colorScheme.onBackground,
             bottomBar = {
                 val shown = tabs.indices.filter(isShown)
-                if (shown.size > 1) {
+                if (shown.size > 1 && navigator.screen !is WholeScreen) {
                     val edged = Modifier.drawWithContent {
                         drawContent()
                         drawRect(edge, size = size.copy(height = 1.dp.toPx()))
@@ -165,6 +166,8 @@ private class TabNavigator(
 
     /** The tab on screen. Today can't be hidden, so it stands in for a tab that is. */
     val tab get() = if (isShown(selected)) selected else 0
+
+    val screen get() = stacks[tab].last()
 
     /** Tapping the tab that is already showing goes back to its first screen. */
     fun selectTab(index: Int) {
