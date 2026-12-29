@@ -73,4 +73,5 @@ object LabIcons {
     val later = R.drawable.lab_later
     val drop = R.drawable.lab_drop
     val file = R.drawable.lab_file
+    val propUp = R.drawable.lab_prop_up
 }

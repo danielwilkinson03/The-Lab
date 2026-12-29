@@ -27,6 +27,7 @@ import com.thelab.core.FeatureVisibility
 import com.thelab.core.LabFeature
 import com.thelab.core.LocalFeatureVisibility
 import com.thelab.core.Navigator
+import com.thelab.core.WholeScreen
 import com.thelab.core.isShown
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabTheme
@@ -112,6 +113,18 @@ class LabShellTest {
     fun tappingTheOpenTabReturnsToItsFirstScreen() {
         compose.setContent { LabTheme { LabShell(listOf(FirstFeature, SecondFeature)) } }
         startTyping()
+        tapTab("First")
+        compose.onNodeWithText("Open details").assertIsDisplayed()
+    }
+
+    @Test
+    fun aWholeScreenTakesThePlaceOfTheTabBar() {
+        compose.setContent { LabTheme { LabShell(listOf(FirstFeature, SecondFeature)) } }
+        tapTab("Second")
+        compose.onNodeWithText("Open whole screen").performClick()
+        compose.onNodeWithText("Close it").assertIsDisplayed()
+        compose.onNode(isSelectable()).assertDoesNotExist()
+        compose.onNodeWithText("Close it").performClick()
         tapTab("First")
         compose.onNodeWithText("Open details").assertIsDisplayed()
     }
@@ -217,6 +230,9 @@ data object FirstDetails : NavKey
 @Serializable
 data object SecondHome : NavKey
 
+@Serializable
+data object SecondWhole : WholeScreen
+
 private object FirstFeature : LabFeature {
     var finishSaving = {}
 
@@ -253,9 +269,11 @@ private object SecondFeature : LabFeature {
         entry<SecondHome> {
             LabScreen("Second") {
                 Button(onClick = { navigator.openLink("made-up:details") }) { Text("Open the first one's details") }
+                Button(onClick = { navigator.open(SecondWhole) }) { Text("Open whole screen") }
                 Text("Second home")
                 if (isShown(extra)) Text("Extra piece")
             }
         }
+        entry<SecondWhole> { Button(onClick = navigator::back) { Text("Close it") } }
     }
 }
