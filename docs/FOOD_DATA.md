@@ -39,6 +39,8 @@ The owner's restaurants come from a file that the owner opens in the app (Food, 
 
 - Each menu is one `restaurant_menu` record, so backups include it. It stays on the phone. What is logged from it is an ordinary food entry with the restaurant as its brand.
 - Use only numbers the restaurant itself publishes. Leave out what it doesn't give: a missing number shows as unknown, never 0.
+- "What should I order?" (`Order.kt`) ranks orders of one to three items by what is left of the day. Menus don't say what is a meal and what is a sauce or a drink, so it goes by their headings and names. After changing those rules, or adding a menu with new kinds of headings, look at what it suggests for every menu in the owner's file. Never name a restaurant or its dishes in the rules or tests.
+- For a place without a saved menu, the owner shares its name or a photo of the menu with Claude, after seeing the whole text. The app itself still looks nothing up.
 - Search shows a restaurant's food first when the restaurant is named, and otherwise after the common foods.
 
 To add or refresh menus:
