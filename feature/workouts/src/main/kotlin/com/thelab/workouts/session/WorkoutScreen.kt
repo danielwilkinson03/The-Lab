@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -22,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -51,6 +55,7 @@ import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
+import com.thelab.core.ui.LabTheme
 import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.comesIn
 import com.thelab.core.ui.rememberSaved
@@ -191,19 +196,25 @@ internal fun WorkoutScreen(key: DoWorkout, navigator: Navigator) {
             }
         },
     ) {
-        LabHint(if (workout.endedAt == null) workout.progressText() else listOfNotNull(workout.day.shortText(rememberToday()).replaceFirstChar(Char::uppercase), workout.lengthText(), workout.doneText()).joinToString(" · "))
+        // On the same line, because every line here pushes the sets down, and the number pad leaves little room for them.
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+            LabHint(if (workout.endedAt == null) workout.progressText() else listOfNotNull(workout.day.shortText(rememberToday()).replaceFirstChar(Char::uppercase), workout.lengthText(), workout.doneText()).joinToString(" · "), Modifier.weight(1f))
+            if (goingOn && workout.nextSet != null && isShown(PROP_UP_PART)) {
+                TextButton(onClick = {
+                    closeEditor()
+                    navigator.open(PropUp(id))
+                }, Modifier.heightIn(min = 48.dp)) {
+                    Icon(painterResource(LabIcons.propUp), contentDescription = null, Modifier.padding(end = 8.dp).size(20.dp), tint = LabTheme.hue)
+                    Text("Prop up the phone")
+                }
+            }
+        }
         workout.note?.let { Text(it) }
         // A run alone needs no gym and is as long as the owner runs. Only lifts have sets and weights to take off.
         val lifting = workout.exercises.isEmpty() || workout.exercises.any { !it.isCardio }
         if (lifting || workout.gymId != null) GymLine(record, navigator, onMenu = { closeEditor() })
         GymSwapLine(record)
         if (lifting) TimeLine(record, navigator, onOpen = { closeEditor() })
-        if (goingOn && workout.nextSet != null && isShown(PROP_UP_PART)) {
-            LabSecondaryButton("Prop up the phone", onClick = {
-                closeEditor()
-                navigator.open(PropUp(id))
-            }, icon = LabIcons.propUp)
-        }
         shown.easeBack?.let { EaseBackLine(it) }
         if (lifting || workout.easier) EasierLine(record, onTap = { closeEditor() })
         val next = if (goingOn) workout.nextSet?.second?.id else null

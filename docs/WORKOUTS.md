@@ -277,7 +277,7 @@ In `LiftGoals.kt`. Only the goal and the day it was set are saved. `progress` wo
 - Never rename the two notification channels: that would undo the sound the owner chose.
 
 ## Prop-up mode
-`session/PropUp.kt`, opened with "Prop up the phone" in a workout. The next weight, reps and plates in huge type, upright or on its side. It saves nothing of its own: a tap is a `tick`, and ends in the same Undo as anywhere else.
+`session/PropUp.kt`, opened with "Prop up the phone" in a workout. That button shares a line, because each line above the sets leaves less room beside the number pad. The next weight, reps and plates in huge type, upright or on its side. It saves nothing of its own: a tap is a `tick`, and ends in the same Undo as anywhere else.
 
 - **The large middle is one button.** It logs the set, ends the rest that is going on, or opens the finish page after the last set. When a set has no numbers yet, it goes back to the workout to type them.
 - **The strips above and below do nothing** next to their own buttons, so that missing "Undo" can't log another set. The tab bar is gone for the same reason (`WholeScreen` in `core/`).

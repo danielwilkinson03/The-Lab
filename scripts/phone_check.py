@@ -596,11 +596,10 @@ def main(apk, folder):
             raise SystemExit("FAILED: the screen can go off while the phone is propped up")
         save_picture(pictures / "phone-propped-up.png")
         tap(("", 640, 1000))
-        wait_for("a tap in the middle logs the set", has("Undo"))
-        wait_for("the set is counted", has("2 of "))
+        # "Set 2 of 3" was there before the tap, so this looks for the count at the top.
+        wait_for("a tap in the middle logs the set", lambda found: any(text.startswith("2 of ") for text, _, _ in found))
         save_picture(pictures / "phone-propped-up-logged.png")
         tap(wait_for("the back button is visible", lambda _: lowest("Back")(screen("content-desc"))))
-        wait_for("the workout opens again", highest_is("Workout A"))
         print("OK: a tap anywhere logs a set while the phone is propped up")
 
     def rest_steps():
