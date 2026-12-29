@@ -168,7 +168,7 @@ private fun plateColors(weightG: Long, unit: WeightUnit): Pair<Color, Color> {
 
 /** One side of the bar, from the inside out. Screen readers skip it, because the same is in words above it. */
 @Composable
-private fun PlatePicture(setup: PlateSetup) {
+internal fun PlatePicture(setup: PlateSetup) {
     val heaviest = setup.plates.maxOf { it.weightG }
     val each = setup.plates.flatMap { (size, count) -> List(count) { size } }
     Row(

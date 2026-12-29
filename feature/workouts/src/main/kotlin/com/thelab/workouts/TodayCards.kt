@@ -36,6 +36,8 @@ import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
 import com.thelab.workouts.adjust.rememberSetNews
+import com.thelab.workouts.clubs.CLUBS_PART
+import com.thelab.workouts.clubs.ClubsTodayCard
 import com.thelab.workouts.goals.GOALS_PART
 import com.thelab.workouts.goals.GoalsTodayCard
 import com.thelab.workouts.goals.goalsShown
@@ -55,6 +57,7 @@ import java.time.LocalDate
 internal val WORKOUT_TODAY_CARDS = listOf(
     TodayCard("workouts.today", "Workouts", "The next workout, or the one going on", Type.TRACKER, R.drawable.ic_workouts, startsOn = true, whenOff = { ChangesByItself() }) { WorkoutTodayCard(it) },
     TodayCard("workouts.goals.today", "Strength goals", "How close each lift is to its goal", Type.TRACKER, LabIcons.goal, part = GOALS_PART) { GoalsTodayCard(it) },
+    TodayCard("workouts.clubs.today", "Plate clubs", "How far each big lift is from its next plate", Type.TRACKER, LabIcons.lift, part = CLUBS_PART) { ClubsTodayCard(it) },
     TodayCard("workouts.lift.today", "A lift over time", "Your best sets of the last months, for one lift you pick", Type.CHART, LabIcons.chart) { LiftCard() },
     TodayCard("workouts.weekly_sets.today", "Sets this week", "Sets per muscle, and what's left to your goals", Type.CHART, LabIcons.bars, part = WEEKLY_SETS_PART) { SetsCard(it) },
     TodayCard("workouts.plates.today", "Work out plates", "Which plates to put on, and warm-ups", Type.TOOL, LabIcons.plates, part = PLATES_PART) { navigator ->

@@ -23,6 +23,7 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 | Missed workouts (built) | `missed` | Finding a new place in the week for a workout that was missed |
 | L7 History and records (built) | `history` | Past workouts, records, weekly sets, and `ExerciseHistory` on an exercise's page |
 | Strength goals (built) | `goals` | The goal of an exercise, its card and the Strength goals page |
+| Plate clubs (built) | `clubs` | How many plates each big lift has reached, and what is new on the finish page |
 | Lighter weeks (built) | `lighter` | Every change to `LIGHTER_WEEK`, and the suggestion to take one |
 | Stuck lifts (built) | `stuck` | Suggesting other reps or a variation for a lift that hasn't moved for weeks |
 | After time off (built) | `easeback` | How much lighter each lift is after a break, and the card that offers it |
@@ -224,6 +225,16 @@ In `LiftGoals.kt`. Only the goal and the day it was set are saved. `progress` wo
 - **No date** when it isn't rising, when chance could explain the rise (less than twice its standard error), or when it is more than a year away. Say why instead of guessing.
 - Show weeks or months, never a day: it isn't that exact.
 - The goal isn't in the copy for Claude's relay. "Ask Claude" on the Strength goals page shares it.
+
+## Plate clubs
+In `clubs/Clubs.kt`. One plate is the bar with one 45 lb plate on each side (135 lb), or one of 20 kg (60 kg), and each club after that is one more on each side. Nothing is saved, so correcting an old set corrects the clubs too.
+
+- **Which lifts** are in `ClubLift`. Versions that aren't easier count for the same lift, such as a paused bench press. The four big ones are named on the page before they were ever done, the others only show up afterwards.
+- **The highest ever counts**, so a lighter week or time off never takes a club away.
+- **An estimated max is enough**, but then the page says that the weight itself wasn't lifted yet. A strength goal is stricter: that one needs the weight itself. With the estimated max hidden, only real weights count here too.
+- It goes by the weight in all, whatever bar or plates it was, in the owner's unit.
+- **New on the finish page** is a club that no earlier workout reached (`newClubs`).
+- No comparing with other people: the owner chose only plates.
 
 ## Weekly set goals
 - A goal is one number of sets for one muscle, or for the whole back, shoulders or core. Both can be set: a set for the lats then counts for the lats and for the back.

@@ -36,6 +36,10 @@ import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
 import com.thelab.workouts.DoWorkout
+import com.thelab.workouts.clubs.CLUBS_PART
+import com.thelab.workouts.clubs.NewClubsCard
+import com.thelab.workouts.clubs.Standing
+import com.thelab.workouts.clubs.newClubs
 import com.thelab.workouts.easier.EASIER_HINT
 import com.thelab.workouts.history.ESTIMATED_MAX_PART
 import com.thelab.workouts.history.Line
@@ -47,7 +51,7 @@ import com.thelab.workouts.timer.RefusedRests
 import com.thelab.workouts.timer.RestSuggestion
 import com.thelab.workouts.timer.restSuggestions
 
-private class Ending(val workout: Record<Workout>?, val changes: List<ProgramChange>, val records: Map<String, List<Best>>, val unit: WeightUnit, val rests: List<RestSuggestion>, val changesRests: Boolean)
+private class Ending(val workout: Record<Workout>?, val changes: List<ProgramChange>, val records: Map<String, List<Best>>, val unit: WeightUnit, val rests: List<RestSuggestion>, val changesRests: Boolean, val clubs: List<Standing>)
 
 /** Sums up a workout, asks what to keep in the program, and ends it. */
 @Composable
@@ -59,11 +63,14 @@ internal fun FinishScreen(key: FinishWorkout, navigator: Navigator) {
     val onlyForTime = TimeLimits.of(LocalContext.current).of(id)?.differences.orEmpty()
     val gymSwaps = GymSwapMemory.of(LocalContext.current)
     val refused = RefusedRests.of(LocalContext.current)
-    val saved = rememberSaved(id, today) {
+    val clubsShown = isShown(CLUBS_PART)
+    val maxShown = isShown(ESTIMATED_MAX_PART)
+    val saved = rememberSaved(id, today, clubsShown, maxShown) {
         val workout = get(WORKOUT, id)
         Ending(
             workout, workout?.let { programChanges(it.data, today, gymSwaps.now.value.swaps) }.orEmpty().filter { it.text !in onlyForTime }, workout?.let { newRecords(id, it.data) }.orEmpty(), preferences().weightUnit,
             workout?.let { restSuggestions(id, it.data, today) { title -> refused.has(title, today) } }.orEmpty(), modeOf(REST_TIMES) == AutoMode.DO_IT,
+            workout?.takeIf { clubsShown }?.let { newClubs(it, maxShown) }.orEmpty(),
         )
     }
 
@@ -124,7 +131,7 @@ internal fun FinishScreen(key: FinishWorkout, navigator: Navigator) {
             if (!done) LabHint("No set is ticked off yet, so there is nothing to finish. Go back to log one, or delete this workout.")
             else if (skipped > 0) LabHint(if (skipped == 1) "1 set wasn't done and won't count." else "$skipped sets weren't done and won't count.")
         }
-        val records = saved.value!!.records.mapValues { (_, bests) -> bests.filter { it != Best.ESTIMATED_MAX || isShown(ESTIMATED_MAX_PART) } }
+        val records = saved.value!!.records.mapValues { (_, bests) -> bests.filter { it != Best.ESTIMATED_MAX || maxShown } }
         if (records.values.any { it.isNotEmpty() }) {
             LabCard(title = "New records") {
                 for ((exercise, set) in workout.doneSets) for (best in records[set.id].orEmpty()) {
@@ -133,6 +140,7 @@ internal fun FinishScreen(key: FinishWorkout, navigator: Navigator) {
                 }
             }
         }
+        if (saved.value!!.clubs.isNotEmpty()) NewClubsCard(saved.value!!.clubs)
         if (done && changes.isNotEmpty()) {
             LabCard(title = "Keep for next time?") {
                 LabHint("You did this differently from your program. What you turn on changes the program from now on. The rest was just for today.")
