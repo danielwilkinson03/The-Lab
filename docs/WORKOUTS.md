@@ -11,6 +11,7 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 |---|---|---|
 | L1 Exercise library (built) | `library` | Finding, making and changing exercises, and their notes |
 | L2 Workout screen (built) | `session` | Every change to a `WORKOUT`, and the Workouts card on Today |
+| Prop-up mode (built) | `session` | The next set in huge type, for a phone that stands by the rack |
 | L3 Lock screen timer (built) | `timer` | The notification, the countdown in the workout screen, and how long to rest |
 | Rest times that learn (built) | `timer` | A longer or shorter rest, based on how the last workouts went |
 | L4 Programs (built) | `program` | Every change to `PROGRAM` and `ACTIVE_PROGRAM`, except a switch planned with a bulk or cut |
@@ -274,6 +275,17 @@ In `LiftGoals.kt`. Only the goal and the day it was set are saved. `progress` wo
 - No rest before a drop set or between the exercises of a superset round, 15 seconds before a rest-pause set, and at most a minute after a warm-up.
 - "+30 s" and "Skip" count for one rest, so they are kept in the app's settings and not in the history.
 - Never rename the two notification channels: that would undo the sound the owner chose.
+
+## Prop-up mode
+`session/PropUp.kt`, opened with "Prop up the phone" in a workout. The next weight, reps and plates in huge type, upright or on its side. It saves nothing of its own: a tap is a `tick`, and ends in the same Undo as anywhere else.
+
+- **The large middle is one button.** It logs the set, ends the rest that is going on, or opens the finish page after the last set. When a set has no numbers yet, it goes back to the workout to type them.
+- **The strips above and below do nothing** next to their own buttons, so that missing "Undo" can't log another set. The tab bar is gone for the same reason (`WholeScreen` in `core/`).
+- **A tap counts for what was on screen.** Right after that changed, taps are ignored for a moment, so a double tap can't end the rest too.
+- **Undo stays** until the next change, because the owner may only look at the phone again after the rest. A rest that was ended early comes back with Undo as well.
+- **The screen stays on**, except after an hour without a set, when the workout was forgotten.
+- Workout, rest and plates are read together. Read apart, the next set would show for a moment before its rest.
+- What is asked after a set (reps in reserve, a new weight for the sets left) shows here too, above Undo.
 
 ## Rest times that learn
 `timer/RestTimes.kt`. After a workout, the finish page offers a longer or shorter rest for an exercise, one step in the lengths the owner can pick. With Do it, the switches start on. It changes `rest_s` in `EXERCISE_SETTINGS`, and needs no saved field of its own.

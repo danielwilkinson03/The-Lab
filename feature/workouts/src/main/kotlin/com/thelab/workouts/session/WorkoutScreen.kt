@@ -48,6 +48,7 @@ import com.thelab.core.isShown
 import com.thelab.core.ui.AskClaudeButton
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabUnreadable
@@ -197,6 +198,12 @@ internal fun WorkoutScreen(key: DoWorkout, navigator: Navigator) {
         if (lifting || workout.gymId != null) GymLine(record, navigator, onMenu = { closeEditor() })
         GymSwapLine(record)
         if (lifting) TimeLine(record, navigator, onOpen = { closeEditor() })
+        if (goingOn && workout.nextSet != null && isShown(PROP_UP_PART)) {
+            LabSecondaryButton("Prop up the phone", onClick = {
+                closeEditor()
+                navigator.open(PropUp(id))
+            }, icon = LabIcons.propUp)
+        }
         shown.easeBack?.let { EaseBackLine(it) }
         if (lifting || workout.easier) EasierLine(record, onTap = { closeEditor() })
         val next = if (goingOn) workout.nextSet?.second?.id else null
@@ -295,11 +302,11 @@ private fun NextUp(record: Record<Workout>, unit: WeightUnit, onEdit: (WorkoutSe
     }
 }
 
-private const val DOUBLE_TAP = 600L
+internal const val DOUBLE_TAP = 600L
 
 /** Asks about the set that was just done, if the program works with reps in reserve. It can be ignored. */
 @Composable
-private fun LastSetRir(record: Record<Workout>) {
+internal fun LastSetRir(record: Record<Workout>) {
     if (!isShown(REPS_IN_RESERVE)) return
     val log = rememberWorkoutLog()
     val (exercise, set) = record.data.doneSets.maxByOrNull { (_, set) -> set.doneAt!!.toInstant() } ?: return
@@ -329,12 +336,12 @@ internal fun rememberWorkoutLog(): WorkoutLog {
     return remember(app) { WorkoutLog.of(app) }
 }
 
-/** What was just changed in this workout, with Undo, or why it wasn't saved. */
+/** What was just changed in this workout, with Undo, or why it wasn't saved. It goes after a while, unless it [stays]. */
 @Composable
-internal fun UndoLine(workoutId: String) {
+internal fun UndoLine(workoutId: String, stays: Boolean = false) {
     ProblemLine()
     val log = rememberWorkoutLog()
-    log.lastChange?.takeIf { it.workoutId == workoutId }?.let { UndoRow(it) }
+    log.lastChange?.takeIf { it.workoutId == workoutId }?.let { UndoRow(it, stays) }
 }
 
 /** The workout that was just deleted, for the screens where it is missing. */
@@ -346,18 +353,24 @@ internal fun DeletedLine() {
 }
 
 @Composable
-private fun UndoRow(change: WorkoutChange) {
+private fun UndoRow(change: WorkoutChange, stays: Boolean = false) {
     val log = rememberWorkoutLog()
-    LaunchedEffect(change) {
+    if (!stays) LaunchedEffect(change) {
         delay(30_000)
         log.forget(change)
     }
-    Row(Modifier.comesIn(change).fillMaxWidth().heightIn(min = 48.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+    UndoRow(change.text, change, log::undo)
+}
+
+/** Says what a tap did, with the way back. [key] tells one tap from the next. */
+@Composable
+internal fun UndoRow(text: String, key: Any, onUndo: () -> Unit) {
+    Row(Modifier.comesIn(key).fillMaxWidth().heightIn(min = 48.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
         Text(
-            change.text, Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+            text, Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
             style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis,
         )
-        TextButton(onClick = log::undo) { Text("Undo") }
+        TextButton(onClick = onUndo) { Text("Undo") }
     }
 }
 

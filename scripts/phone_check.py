@@ -574,6 +574,35 @@ def main(apk, folder):
         wait_for("Today opens again", highest_is("Today"))
         print("OK: a workout goes on after the app was closed, can be finished, and is in the history")
 
+    def prop_up_steps():
+        """Logs the second set of a workout from the rack, with taps in the middle of the screen."""
+        # The page never keeps still while the rest counts down, so this can't wait for that.
+        for _ in range(4):
+            adb("shell", "input", "swipe", "500", "700", "500", "2100", "300")
+        time.sleep(1)
+        tap(wait_for("the phone can be propped up", lowest("Prop up the phone")))
+
+        def rested(found):
+            """Ends the rest, if it still goes on."""
+            if has("Resting")(found):
+                tap(("", 640, 1000))
+                time.sleep(1)
+            return has("Tap anywhere when it's done")(found)
+
+        wait_for("the next set shows in huge type", rested)
+        if lowest("Today")(screen()):
+            raise SystemExit("FAILED: the tab bar is still there, where a tap for the set could hit it")
+        if "KEEP_SCREEN_ON" not in adb("shell", "dumpsys", "window", "windows"):
+            raise SystemExit("FAILED: the screen can go off while the phone is propped up")
+        save_picture(pictures / "phone-propped-up.png")
+        tap(("", 640, 1000))
+        wait_for("a tap in the middle logs the set", has("Undo"))
+        wait_for("the set is counted", has("2 of "))
+        save_picture(pictures / "phone-propped-up-logged.png")
+        tap(wait_for("the back button is visible", lambda _: lowest("Back")(screen("content-desc"))))
+        wait_for("the workout opens again", highest_is("Workout A"))
+        print("OK: a tap anywhere logs a set while the phone is propped up")
+
     def rest_steps():
         """Rests between sets with the app closed and the phone in its deepest sleep, then logs a set on the lock screen."""
         def notifications():
@@ -704,10 +733,11 @@ def main(apk, folder):
         save_picture(pictures / "phone-easier-workout.png")
         tap(wait_for("a set can be logged", starts("Log ")))
         wait_for("the set is logged", has(", set 2"))
+        prop_up_steps()
         tap(scroll_down_to("the easier workout can be finished", lowest("Finish workout")))
         ScreenReader.never_still = False
         tap(wait_for("the finish page opens", lowest("Finish")))
-        wait_for("the easier workout is finished", has("done today: 1 set"))
+        wait_for("the easier workout is finished", has("done today: 2 sets"))
         print("OK: a workout can be made easier for a day")
         tap(wait_for("the Today tab is visible", lowest("Today")))
         wait_for("Today opens again", highest_is("Today"))

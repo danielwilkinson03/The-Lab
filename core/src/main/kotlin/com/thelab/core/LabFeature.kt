@@ -76,6 +76,9 @@ interface LabFeature {
  */
 data class FeaturePart(val id: String, val label: String, val description: String? = null)
 
+/** A screen that takes the tab bar's place too, such as one to read from across a room. It needs its own way back. */
+interface WholeScreen : NavKey
+
 interface Navigator {
     /** Opens a screen on top of the current one, or switches tab when [screen] is a feature's home. */
     fun open(screen: NavKey)
