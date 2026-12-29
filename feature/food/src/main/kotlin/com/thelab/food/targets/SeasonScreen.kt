@@ -146,26 +146,28 @@ private fun ExpectedCard(page: SeasonPage) {
         LabHint(picked?.let { page.describe(it) } ?: page.outlook(until))
         LabChart(
             dots = emptyList(),
-            lines = remember(page) { page.trendLines() },
+            lines = remember(page) { page.trend.lines(unit) },
             from = page.chartFrom,
             today = today,
             description = "Chart of your weight trend and the weight to expect until ${until.text(today)}. ${page.outlook(until)}",
             picked = picked,
             onPick = { picked = it },
-            ahead = remember(page) {
-                (listOf(today) + season.planned.map { it.from }.filter { it < until } + until).mapNotNull { day -> season.expectedOn(day)?.let { ChartPoint(day, unit.number(it)) } }
-            },
+            ahead = remember(page) { season.expected(until, unit) },
             marks = remember(page) { season.ahead.map { ChartMark(maxOf(it.from, page.chartFrom), it.goal.phase.label) } },
         )
-        LabHint("The dashed line is your plan's pace, not a promise. ${page.weightAge()}")
+        LabHint("The dashed line is your plan's pace, not a promise. ${season.weightAge()}")
     }
 }
 
-private fun WeightUnit.number(grams: Long) = shown(grams).toDouble()
+internal fun WeightUnit.number(grams: Long) = shown(grams).toDouble()
+
+/** The weights to expect from today until [until], as a line that bends where a planned block starts. */
+internal fun Season.expected(until: LocalDate, unit: WeightUnit): List<ChartPoint> =
+    (listOf(today) + planned.map { it.from }.filter { it < until } + until).mapNotNull { day -> expectedOn(day)?.let { ChartPoint(day, unit.number(it)) } }
 
 /** One line for each run of days that all have a trend. */
-private fun SeasonPage.trendLines(): List<List<ChartPoint>> = buildList<MutableList<ChartPoint>> {
-    for (day in trend) {
+internal fun List<WeightTrendDay>.lines(unit: WeightUnit): List<List<ChartPoint>> = buildList<MutableList<ChartPoint>> {
+    for (day in this@lines) {
         val point = ChartPoint(day.day, unit.number(day.weightG))
         if (lastOrNull()?.last()?.day == day.day.minusDays(1)) last() += point else add(mutableListOf(point))
     }
@@ -181,9 +183,9 @@ internal fun SeasonPage.outlook(until: LocalDate) =
     "Now ${unit.text(season.weightG!!)}. About ${unit.text(season.expectedOn(until)!!)} on ${until.text(season.today)}."
 
 /** Says so when the line starts from an old weight. */
-private fun SeasonPage.weightAge(): String {
-    val day = season.weightDay ?: return ""
-    return if (ChronoUnit.DAYS.between(day, season.today) <= 7) "It starts from your weight trend." else "It starts from your last weigh-in, on ${day.text(season.today)}."
+internal fun Season.weightAge(): String {
+    val day = weightDay ?: return ""
+    return if (ChronoUnit.DAYS.between(day, today) <= 7) "It starts from your weight trend." else "It starts from your last weigh-in, on ${day.text(today)}."
 }
 
 /** Such as "Cut, Jun 1 to Aug 31". */
@@ -258,7 +260,7 @@ internal fun askAbout(page: SeasonPage, programsShown: Boolean): String? {
     val today = season.today
     return askClaudeText(
         "My bulk and cut plan, as of ${today.inFull()}. The app wrote this, so \"you\" is me. Weights that haven't come yet are estimates.",
-        if (season.weightG == null) null else page.outlook(season.horizon()) + " " + page.weightAge(),
+        if (season.weightG == null) null else page.outlook(season.horizon()) + " " + season.weightAge(),
         *season.ahead.map { "${it.title(today)}: ${page.about(it, programsShown).joinToString(". ")}".asName(500) }.toTypedArray(),
         *season.past.map { it.pastText(page.unit, today) }.toTypedArray(),
     )

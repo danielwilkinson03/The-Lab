@@ -33,6 +33,7 @@ import com.thelab.food.targets.BIG_DAY_PART
 import com.thelab.food.targets.DAY_TARGETS_PART
 import com.thelab.food.targets.SEASON_PART
 import com.thelab.food.targets.TARGETS_PART
+import com.thelab.food.targets.WHAT_IF_PART
 import com.thelab.food.targets.targetScreens
 import com.thelab.food.today.ADD_FOOD_LINK
 import com.thelab.food.today.FILL_PART
@@ -53,7 +54,7 @@ object FoodFeature : LabFeature {
     override val label = "Food"
     override val icon = R.drawable.ic_food
     override val hue = LabHue.GREEN
-    override val parts = listOf(BarcodeScan, PHOTO_PART, LabelReading, Restaurants, RECIPE_ONCE_PART, TARGETS_PART, DAY_TARGETS_PART, BIG_DAY_PART, SEASON_PART, FILL_PART, FINISH_PART, PLAN_PART, EMPTY_HOURS_PART)
+    override val parts = listOf(BarcodeScan, PHOTO_PART, LabelReading, Restaurants, RECIPE_ONCE_PART, TARGETS_PART, DAY_TARGETS_PART, BIG_DAY_PART, SEASON_PART, WHAT_IF_PART, FILL_PART, FINISH_PART, PLAN_PART, EMPTY_HOURS_PART)
     override val automations = listOf(WEEKLY_TARGETS, LOW_DAYS, USUAL_MEALS)
     override val shortcuts = listOf(AppShortcut("food.scan", "Scan food", R.drawable.ic_scan, SCAN_LINK, BarcodeScan))
 
