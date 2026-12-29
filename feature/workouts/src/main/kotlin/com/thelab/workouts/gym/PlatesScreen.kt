@@ -166,13 +166,14 @@ private fun plateColors(weightG: Long, unit: WeightUnit): Pair<Color, Color> {
     }
 }
 
-/** One side of the bar, from the inside out. Screen readers skip it, because the same is in words above it. */
+/** One side of the bar, from the inside out. Screen readers skip it, because the same is in words above it. [large] is for reading it from the rack. */
 @Composable
-internal fun PlatePicture(setup: PlateSetup) {
+internal fun PlatePicture(setup: PlateSetup, large: Boolean = false) {
+    val scale = if (large) 1.7f else 1f
     val heaviest = setup.plates.maxOf { it.weightG }
     val each = setup.plates.flatMap { (size, count) -> List(count) { size } }
     Row(
-        Modifier.fillMaxWidth().height(76.dp).clearAndSetSemantics {},
+        Modifier.fillMaxWidth().height(76.dp * scale).clearAndSetSemantics {},
         horizontalArrangement = Arrangement.spacedBy(3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -182,7 +183,7 @@ internal fun PlatePicture(setup: PlateSetup) {
             val share = size.toFloat() / heaviest
             val (color, onColor) = plateColors(size, setup.unit)
             Box(
-                Modifier.weight(1f, fill = false).widthIn(max = 40.dp).fillMaxWidth().height((32 + 44 * share).dp)
+                Modifier.weight(1f, fill = false).widthIn(max = 40.dp * scale).fillMaxWidth().height((32 + 44 * share).dp * scale)
                     .background(color, MaterialTheme.shapes.extraSmall),
                 contentAlignment = Alignment.Center,
             ) {
@@ -191,7 +192,7 @@ internal fun PlatePicture(setup: PlateSetup) {
                     Text(
                         setup.unit.shownLoad(size).toPlainString(),
                         color = onColor,
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MaterialTheme.typography.run { if (large) titleLarge else labelMedium },
                         maxLines = 1,
                         overflow = TextOverflow.Visible,
                         softWrap = false,
