@@ -78,16 +78,22 @@ private data class PhaseStart(
     val programs: List<Program>,
 )
 
+private fun Reader.lastBurned(today: LocalDate) = latest(EXPENDITURE_DAY, today)?.data?.takeIf { ChronoUnit.DAYS.between(it.day, today) <= 60 }
+
+/** The calories burned a day when there is no estimate now: the last one, or else what the current targets assume. */
+internal fun Reader.guessBurned(today: LocalDate): Long? =
+    lastBurned(today)?.energyCal ?: inForce(TARGETS, today)?.data?.everyDay?.energyCal?.let { it - (inForce(GOAL, today)?.data?.weeklyChangeG ?: 0) * CAL_PER_WEEKLY_GRAM }
+
 private fun Reader.phaseStart(today: LocalDate, replaces: LocalDate?): PhaseStart {
     val goal = inForce(GOAL, today)?.data
     val targets = inForce(TARGETS, today)?.data?.everyDay?.energyCal
-    val last = latest(EXPENDITURE_DAY, today)?.data?.takeIf { ChronoUnit.DAYS.between(it.day, today) <= 60 }
+    val last = lastBurned(today)
     return PhaseStart(
         unit = preferences().weightUnit,
         current = goal?.phase,
         weightG = trendWeight(today),
         estimateCal = burned(today).estimate?.perDayCal,
-        guessCal = last?.energyCal ?: targets?.let { it - (goal?.weeklyChangeG ?: 0) * CAL_PER_WEEKLY_GRAM },
+        guessCal = guessBurned(today),
         guessFrom = when {
             last != null -> "This was the app's estimate on ${last.day.text(today)}."
             targets != null -> "This is what your current targets assume."
@@ -239,7 +245,7 @@ private fun ChoosePhaseForm(start: PhaseStart, planning: Boolean, today: LocalDa
     }
 }
 
-private fun paceAdvice(phase: Goal.Phase, weeklyChangeG: Long?, weightG: Long?): String {
+internal fun paceAdvice(phase: Goal.Phase, weeklyChangeG: Long?, weightG: Long?): String {
     if (phase == Goal.Phase.MAINTAIN) return "Eat what you burn. The app keeps adjusting when that changes."
     val perDay = weeklyChangeG?.let { "About ${kcal(kotlin.math.abs(it) * CAL_PER_WEEKLY_GRAM)} a day ${if (phase == Goal.Phase.BULK) "more" else "less"} than you burn. " }.orEmpty()
     val share = if (weeklyChangeG == null || weightG == null) "" else "That's ${percent(weeklyChangeG, weightG)} of your weight a week. "
