@@ -147,6 +147,7 @@ internal fun WeeklyReviewScreen(key: WeeklyReview, navigator: Navigator) {
         if (shown.weight) LabHued(WeightFeature.hue) { WeightCard(review.weight, review.unit, today, shown, onClick = { navigator.open(WeightFeature.home) }) }
         if (shown.workouts) LabHued(WorkoutsFeature.hue) { LiftingCard(review.lifting, review.setGoals(shown), shown, onClick = { navigator.open(WorkoutsFeature.home) }) }
         if (shown.habits) LabHued(HabitsFeature.hue) { HabitsCard(review.habits, shown, onClick = { navigator.open(HabitsFeature.home) }) }
+        RecapListCard(navigator)
         WeekReadyBlockedCard()
     }
 }
