@@ -116,8 +116,12 @@ internal fun PlatesLine(exercise: WorkoutExercise, weightG: Long?, gymId: String
     if (weightG == null || !isShown(PLATES_PART)) return
     val loads = rememberSaved(exercise.exerciseId, exercise.exercise, gymId) { loadsIn(exercise, gymId) }.value ?: return
     val plates = remember(loads, weightG) { loads.plates(weightG) } ?: return
-    LabHint(if (loads.has(weightG)) plates.text else "Closest here: ${plates.unit.text(plates.weightG)}, ${plates.text}")
+    LabHint(loads.textOf(plates, weightG))
 }
+
+/** What to put on for [weightG], which says so when this gym can only come close to it. */
+internal fun Loads.textOf(plates: PlateSetup, weightG: Long): String =
+    if (has(weightG)) plates.text else "Closest here: ${plates.unit.text(plates.weightG)}, ${plates.text}"
 
 /** How far the next heavier and lighter weight are. `null` when there is none, or the gym doesn't say. */
 internal class WeightSteps(val up: BigDecimal?, val down: BigDecimal?)

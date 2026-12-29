@@ -91,6 +91,7 @@ internal data class StartNow(val opened: Long) : NavKey
 /** L2: doing a workout. See docs/WORKOUTS.md. */
 internal fun EntryProviderScope<NavKey>.sessionScreens(navigator: Navigator) {
     entry<DoWorkout> { WorkoutScreen(it, navigator) }
+    entry<PropUp> { PropUpScreen(it, navigator) }
     entry<FinishWorkout> { FinishScreen(it, navigator) }
     entry<PickExercise> { PickExerciseScreen(it, navigator) }
     entry<StartWorkout> { StartScreen(it, navigator) }
