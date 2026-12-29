@@ -27,6 +27,7 @@ import com.thelab.workouts.advice.adviceScreens
 import com.thelab.workouts.cardio.CARDIO_PART
 import com.thelab.workouts.cardio.CardioCard
 import com.thelab.workouts.cardio.cardioScreens
+import com.thelab.workouts.demo.DEMOS_PART
 import com.thelab.workouts.easeback.EaseBackCard
 import com.thelab.workouts.easeback.rememberEaseBackNews
 import com.thelab.workouts.easier.NOT_FEELING_IT_PART
@@ -79,7 +80,7 @@ object WorkoutsFeature : LabFeature {
     override val label = "Workouts"
     override val icon = R.drawable.ic_workouts
     override val hue = LabHue.ORANGE
-    override val parts = listOf(REST_TIMER_PART, REPS_IN_RESERVE, PLATES_PART, TAKEN_PART, ESTIMATED_MAX_PART, GOALS_PART, WEEKLY_SETS_PART, SET_GOALS_PART, ADVICE_PART, SHORT_ON_TIME_PART, NOT_FEELING_IT_PART, CARDIO_PART)
+    override val parts = listOf(REST_TIMER_PART, REPS_IN_RESERVE, PLATES_PART, TAKEN_PART, ESTIMATED_MAX_PART, GOALS_PART, WEEKLY_SETS_PART, SET_GOALS_PART, ADVICE_PART, SHORT_ON_TIME_PART, NOT_FEELING_IT_PART, CARDIO_PART, DEMOS_PART)
     override val shortcuts = listOf(AppShortcut("workouts.start", "Start workout", R.drawable.ic_workouts, START_LINK))
 
     override val automations = listOf(MISSED_WORKOUTS, SETS_LEFT, LIGHTER_WEEKS, STUCK_LIFTS, EASE_BACK_IN, ADJUST_SETS, GYM_SWAPS, REST_TIMES)
