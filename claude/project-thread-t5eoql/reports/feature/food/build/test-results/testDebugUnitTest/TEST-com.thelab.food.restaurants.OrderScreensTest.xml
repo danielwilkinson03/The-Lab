@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.food.restaurants.OrderScreensTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-29T23:28:04.320Z" hostname="runnervmdxvd2" time="13.24">
+  <properties/>
+  <testcase name="theOrderCanBeSortedAndFoodLeftOut" classname="com.thelab.food.restaurants.OrderScreensTest" time="4.333"/>
+  <testcase name="aTypedNameLeadsToAnOrderThatOneTapLogs" classname="com.thelab.food.restaurants.OrderScreensTest" time="2.974"/>
+  <testcase name="theButtonsCanBeHidden" classname="com.thelab.food.restaurants.OrderScreensTest" time="0.214"/>
+  <testcase name="theTextForAPhotoAsksWhatToSwapAndSaysWhatIsLeft" classname="com.thelab.food.restaurants.OrderScreensTest" time="0.032"/>
+  <testcase name="aMenuCanBePhotographed" classname="com.thelab.food.restaurants.OrderScreensTest" time="1.248"/>
+  <testcase name="dark" classname="com.thelab.food.restaurants.OrderScreensTest" time="0.392"/>
+  <testcase name="withoutTargetsTheOrdersCanStillBeCompared" classname="com.thelab.food.restaurants.OrderScreensTest" time="0.324"/>
+  <testcase name="largeText" classname="com.thelab.food.restaurants.OrderScreensTest" time="1.013"/>
+  <testcase name="anotherDayIsPlannedInsteadOfLogged" classname="com.thelab.food.restaurants.OrderScreensTest" time="1.132"/>
+  <testcase name="aPlaceThatIsNotSavedIsAskedToClaude" classname="com.thelab.food.restaurants.OrderScreensTest" time="1.56"/>
+  <system-out><![CDATA[Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
+]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.core.data.CalendarsTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-28T00:47:53.324Z" hostname="ip-10-0-130-17" time="0.906">
+  <properties/>
+  <testcase name="aPartOfAnAmountIsFadedAndMissed" classname="com.thelab.core.data.CalendarsTest" time="0.058"/>
+  <testcase name="foodDaysAreMarkedLikeEverywhereElse" classname="com.thelab.core.data.CalendarsTest" time="0.182"/>
+  <testcase name="nothingLoggedIsAnEmptyCalendar" classname="com.thelab.core.data.CalendarsTest" time="0.075"/>
+  <testcase name="workoutsCountInWeeks" classname="com.thelab.core.data.CalendarsTest" time="0.137"/>
+  <testcase name="aHabitOnlyBreaksOnPlannedDays" classname="com.thelab.core.data.CalendarsTest" time="0.124"/>
+  <testcase name="aMissedDayEndsAStreakButADayOnHoldDoesNot" classname="com.thelab.core.data.CalendarsTest" time="0.137"/>
+  <testcase name="aHabitForTimesAWeekCountsWeeks" classname="com.thelab.core.data.CalendarsTest" time="0.169"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+dalvik.system.CloseGuard$CloseGuardException: Explicit termination method 'close' not called
+	at dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$openWithCallSite(CloseGuard.java:287)
+	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java)
+	at dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$open(CloseGuard.java:257)
+	at dalvik.system.CloseGuard.open(CloseGuard.java)
+	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openInner(SQLiteDatabase.java:1190)
+	at android.database.sqlite.SQLiteDatabase.openInner(SQLiteDatabase.java)
+]]></system-err>
+</testsuite>
