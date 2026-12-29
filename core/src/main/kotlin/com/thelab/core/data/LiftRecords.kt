@@ -132,7 +132,7 @@ data class MuscleSets(val main: Int, val helping: Int)
 fun Reader.muscleSets(from: LocalDate, to: LocalDate): Map<Muscle, MuscleSets> =
     between(WORKOUT, from, to).map { it.data }.filter { it.endedAt != null }.muscleSets()
 
-/** The same for workouts that were already read. They must be finished. */
+/** The same for these workouts, whether they are finished or not. */
 internal fun List<Workout>.muscleSets(): Map<Muscle, MuscleSets> {
     val exercises = flatMap { it.doneSets }
         .filter { (exercise, set) -> set.type == SetType.WORKING && exercise.countsForMuscles }
