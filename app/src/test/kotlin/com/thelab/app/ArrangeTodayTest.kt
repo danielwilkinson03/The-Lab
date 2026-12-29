@@ -90,7 +90,7 @@ class ArrangeTodayTest {
 
     private fun at(daysAgo: Int, hour: Int): OffsetDateTime = today.minusDays(daysAgo.toLong()).atTime(hour, 0).atZone(ZoneId.systemDefault()).toOffsetDateTime()
 
-    private val usual = listOf("What's next", "Food", "Weight", "Workouts", "Habits", "Weekly review", "What works for me", "Sick, traveling or swamped")
+    private val usual = listOf("What's next", "Food", "Weight", "Workouts", "Habits", "Your year in The Lab", "Weekly review", "What works for me", "Sick, traveling or swamped")
 
     private fun fill() = runBlocking {
         store.edit {
