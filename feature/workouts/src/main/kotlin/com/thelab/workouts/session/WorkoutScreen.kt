@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -22,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -48,8 +52,10 @@ import com.thelab.core.isShown
 import com.thelab.core.ui.AskClaudeButton
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
+import com.thelab.core.ui.LabTheme
 import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.comesIn
 import com.thelab.core.ui.rememberSaved
@@ -190,7 +196,19 @@ internal fun WorkoutScreen(key: DoWorkout, navigator: Navigator) {
             }
         },
     ) {
-        LabHint(if (workout.endedAt == null) workout.progressText() else listOfNotNull(workout.day.shortText(rememberToday()).replaceFirstChar(Char::uppercase), workout.lengthText(), workout.doneText()).joinToString(" · "))
+        // On the same line, because every line here pushes the sets down, and the number pad leaves little room for them.
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+            LabHint(if (workout.endedAt == null) workout.progressText() else listOfNotNull(workout.day.shortText(rememberToday()).replaceFirstChar(Char::uppercase), workout.lengthText(), workout.doneText()).joinToString(" · "), Modifier.weight(1f))
+            if (goingOn && workout.nextSet != null && isShown(PROP_UP_PART)) {
+                TextButton(onClick = {
+                    closeEditor()
+                    navigator.open(PropUp(id))
+                }, Modifier.heightIn(min = 48.dp)) {
+                    Icon(painterResource(LabIcons.propUp), contentDescription = null, Modifier.padding(end = 8.dp).size(20.dp), tint = LabTheme.hue)
+                    Text("Prop up the phone")
+                }
+            }
+        }
         workout.note?.let { Text(it) }
         // A run alone needs no gym and is as long as the owner runs. Only lifts have sets and weights to take off.
         val lifting = workout.exercises.isEmpty() || workout.exercises.any { !it.isCardio }
@@ -295,11 +313,11 @@ private fun NextUp(record: Record<Workout>, unit: WeightUnit, onEdit: (WorkoutSe
     }
 }
 
-private const val DOUBLE_TAP = 600L
+internal const val DOUBLE_TAP = 600L
 
 /** Asks about the set that was just done, if the program works with reps in reserve. It can be ignored. */
 @Composable
-private fun LastSetRir(record: Record<Workout>) {
+internal fun LastSetRir(record: Record<Workout>) {
     if (!isShown(REPS_IN_RESERVE)) return
     val log = rememberWorkoutLog()
     val (exercise, set) = record.data.doneSets.maxByOrNull { (_, set) -> set.doneAt!!.toInstant() } ?: return
@@ -329,12 +347,12 @@ internal fun rememberWorkoutLog(): WorkoutLog {
     return remember(app) { WorkoutLog.of(app) }
 }
 
-/** What was just changed in this workout, with Undo, or why it wasn't saved. */
+/** What was just changed in this workout, with Undo, or why it wasn't saved. It goes after a while, unless it [stays]. */
 @Composable
-internal fun UndoLine(workoutId: String) {
+internal fun UndoLine(workoutId: String, stays: Boolean = false) {
     ProblemLine()
     val log = rememberWorkoutLog()
-    log.lastChange?.takeIf { it.workoutId == workoutId }?.let { UndoRow(it) }
+    log.lastChange?.takeIf { it.workoutId == workoutId }?.let { UndoRow(it, stays) }
 }
 
 /** The workout that was just deleted, for the screens where it is missing. */
@@ -346,18 +364,24 @@ internal fun DeletedLine() {
 }
 
 @Composable
-private fun UndoRow(change: WorkoutChange) {
+private fun UndoRow(change: WorkoutChange, stays: Boolean = false) {
     val log = rememberWorkoutLog()
-    LaunchedEffect(change) {
+    if (!stays) LaunchedEffect(change) {
         delay(30_000)
         log.forget(change)
     }
-    Row(Modifier.comesIn(change).fillMaxWidth().heightIn(min = 48.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+    UndoRow(change.text, change, log::undo)
+}
+
+/** Says what a tap did, with the way back. [key] tells one tap from the next. */
+@Composable
+internal fun UndoRow(text: String, key: Any, onUndo: () -> Unit) {
+    Row(Modifier.comesIn(key).fillMaxWidth().heightIn(min = 48.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
         Text(
-            change.text, Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+            text, Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
             style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis,
         )
-        TextButton(onClick = log::undo) { Text("Undo") }
+        TextButton(onClick = onUndo) { Text("Undo") }
     }
 }
 
