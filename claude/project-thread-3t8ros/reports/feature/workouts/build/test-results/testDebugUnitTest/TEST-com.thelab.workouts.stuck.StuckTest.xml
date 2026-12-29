@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.workouts.stuck.StuckTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-29T23:35:05.416Z" hostname="ip-10-0-143-1" time="7.515">
+  <properties/>
+  <testcase name="afterOtherRepsTheVariationComesFirstUnlessTheLiftHasAGoal" classname="com.thelab.workouts.stuck.StuckTest" time="0.07"/>
+  <testcase name="theWeeklyReviewLeavesOutWhatWasTurnedDown" classname="com.thelab.workouts.stuck.StuckTest" time="0.058"/>
+  <testcase name="aStuckLiftGetsOtherRepsOrACloseVariation" classname="com.thelab.workouts.stuck.StuckTest" time="0.045"/>
+  <testcase name="theWeeklyReviewSuggestsTheSameFix" classname="com.thelab.workouts.stuck.StuckTest" time="0.059"/>
+  <testcase name="aProgramThatAsksTooMuchForThreeWeeksShouldFitTheWeek" classname="com.thelab.workouts.stuck.StuckTest" time="0.046"/>
+  <testcase name="oneTapOnTheCardChangesIt" classname="com.thelab.workouts.stuck.StuckTest" time="0.412"/>
+  <testcase name="newRepsAreClearlyDifferent" classname="com.thelab.workouts.stuck.StuckTest" time="0.033"/>
+  <testcase name="dark" classname="com.thelab.workouts.stuck.StuckTest" time="2.219"/>
+  <testcase name="light" classname="com.thelab.workouts.stuck.StuckTest" time="2.405"/>
+  <testcase name="aVariationTakesThePlaceInTheProgram" classname="com.thelab.workouts.stuck.StuckTest" time="0.041"/>
+  <testcase name="aLighterWeekIsSuggestedFirstWhenEverythingIsStuck" classname="com.thelab.workouts.stuck.StuckTest" time="0.332"/>
+  <testcase name="nothingHappensWhenTheProgramWasChangedInTheMeantime" classname="com.thelab.workouts.stuck.StuckTest" time="0.046"/>
+  <testcase name="aSchemeOfItsOwnIsLeftAlone" classname="com.thelab.workouts.stuck.StuckTest" time="0.062"/>
+  <testcase name="theSameGoalInTwoWorkoutsChangesTogether" classname="com.thelab.workouts.stuck.StuckTest" time="0.051"/>
+  <testcase name="itKeepsQuietWhenAnotherReasonIsMoreLikely" classname="com.thelab.workouts.stuck.StuckTest" time="0.061"/>
+  <testcase name="otherRepsKeepTheRestOfTheProgramAndCanBeUndone" classname="com.thelab.workouts.stuck.StuckTest" time="0.067"/>
+  <testcase name="notNowKeepsThatLiftQuiet" classname="com.thelab.workouts.stuck.StuckTest" time="1.501"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

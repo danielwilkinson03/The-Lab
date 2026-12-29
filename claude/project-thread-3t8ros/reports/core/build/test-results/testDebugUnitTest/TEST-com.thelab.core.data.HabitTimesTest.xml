@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.core.data.HabitTimesTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-29T23:25:42.394Z" hostname="ip-10-0-143-1" time="2.849">
+  <properties/>
+  <testcase name="knowsWhenAMoveWouldTouchTodaysReminder" classname="com.thelab.core.data.HabitTimesTest" time="0.196"/>
+  <testcase name="saysNothingWhenOffOrPaused" classname="com.thelab.core.data.HabitTimesTest" time="0.152"/>
+  <testcase name="anAmountCountsOnceItIsReached" classname="com.thelab.core.data.HabitTimesTest" time="0.174"/>
+  <testcase name="aWorkoutAtExactlyNoonHasNoKnownTime" classname="com.thelab.core.data.HabitTimesTest" time="0.131"/>
+  <testcase name="movesTowardTheUsualTime" classname="com.thelab.core.data.HabitTimesTest" time="0.125"/>
+  <testcase name="ticksFromAnotherTimeZoneDoNotCount" classname="com.thelab.core.data.HabitTimesTest" time="0.141"/>
+  <testcase name="daysFilledInLaterAndDaysTakenBackDoNotCount" classname="com.thelab.core.data.HabitTimesTest" time="0.12"/>
+  <testcase name="aReminderThatIsCloseEnoughStays" classname="com.thelab.core.data.HabitTimesTest" time="0.157"/>
+  <testcase name="whatWasUndoneIsNotOfferedAgain" classname="com.thelab.core.data.HabitTimesTest" time="0.279"/>
+  <testcase name="aWorkoutCountsFromItsStart" classname="com.thelab.core.data.HabitTimesTest" time="0.105"/>
+  <testcase name="onlyTheLastTenTimesCount" classname="com.thelab.core.data.HabitTimesTest" time="0.241"/>
+  <testcase name="habitsThatTickThemselvesGoByWhatWasLogged" classname="com.thelab.core.data.HabitTimesTest" time="0.194"/>
+  <testcase name="daysOnHoldSayNothingAboutTheUsualTime" classname="com.thelab.core.data.HabitTimesTest" time="0.145"/>
+  <testcase name="aLaterTimeMovesItLaterOnlyOnce" classname="com.thelab.core.data.HabitTimesTest" time="0.521"/>
+  <testcase name="staysWithoutAClearPattern" classname="com.thelab.core.data.HabitTimesTest" time="0.141"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

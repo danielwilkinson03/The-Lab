@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.app.LifePauseScreenTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-29T23:28:19.179Z" hostname="ip-10-0-143-1" time="12.376">
+  <properties/>
+  <testcase name="largeTextStillFits" classname="com.thelab.app.LifePauseScreenTest" time="1.478"/>
+  <testcase name="theSwitchCanBeHiddenButNotWhileItIsOn" classname="com.thelab.app.LifePauseScreenTest" time="2.049"/>
+  <testcase name="everyTabSaysSo" classname="com.thelab.app.LifePauseScreenTest" time="2.596"/>
+  <testcase name="comingBackKeepsTheDaysThatWereOnHold" classname="com.thelab.app.LifePauseScreenTest" time="1.383"/>
+  <testcase name="claudeGetsWhatThePageSays" classname="com.thelab.app.LifePauseScreenTest" time="2.219"/>
+  <testcase name="oneTapPutsEverythingOnHoldAndOneBringsItBack" classname="com.thelab.app.LifePauseScreenTest" time="2.64"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

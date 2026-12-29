@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.core.data.EaseBackTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-29T23:25:41.297Z" hostname="ip-10-0-143-1" time="1.07">
+  <properties/>
+  <testcase name="twoWeeksOffAreABreakAndLongerOnesStartLighter" classname="com.thelab.core.data.EaseBackTest" time="0.138"/>
+  <testcase name="aRunDoesNotEndTimeOffFromLifting" classname="com.thelab.core.data.EaseBackTest" time="0.237"/>
+  <testcase name="aBreakOnTheWayBackCountsTogetherWithTheOneBefore" classname="com.thelab.core.data.EaseBackTest" time="0.113"/>
+  <testcase name="stoppingKeepsTheDaysThatWereLighter" classname="com.thelab.core.data.EaseBackTest" time="0.169"/>
+  <testcase name="undoWorksUntilItWasUsedAndIsNotAskedAgain" classname="com.thelab.core.data.EaseBackTest" time="0.181"/>
+  <testcase name="itHappensByItselfOnlyWhenTheOwnerChoseThat" classname="com.thelab.core.data.EaseBackTest" time="0.105"/>
+  <testcase name="itIsAnsweredOnceForEachBreak" classname="com.thelab.core.data.EaseBackTest" time="0.097"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
