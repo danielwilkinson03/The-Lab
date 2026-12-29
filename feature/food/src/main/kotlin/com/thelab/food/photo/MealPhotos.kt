@@ -17,13 +17,15 @@ import kotlin.math.roundToInt
 class MealPhotoProvider : FileProvider()
 
 /**
- * Photos of meals on their way to Claude. They sit in the app's cache, which is never backed up, and are gone about
+ * Photos of meals and menus on their way to Claude. They sit in the app's cache, which is never backed up, and are gone about
  * an hour later. The food log never holds one.
  */
 object MealPhotos {
     private const val KEEP_MS = 60 * 60 * 1000L
     /** Plenty to recognize food by, and quick to send. */
-    private const val LONGEST_SIDE = 1568
+    internal const val LONGEST_SIDE = 1568
+    /** For the small print on a menu. */
+    internal const val LONGEST_SIDE_TO_READ = 2576
     private const val JPEG_QUALITY = 85
 
     private fun folder(context: Context) = File(context.cacheDir, "meal-photos").apply { mkdirs() }
@@ -38,10 +40,10 @@ object MealPhotos {
      *
      * @throws IOException if it isn't a picture that this phone can read.
      */
-    internal suspend fun prepare(context: Context, photo: Uri): File = withContext(Dispatchers.IO) {
+    internal suspend fun prepare(context: Context, photo: Uri, longest: Int = LONGEST_SIDE): File = withContext(Dispatchers.IO) {
         val bitmap = try {
             ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, photo)) { decoder, info, _ ->
-                val scale = LONGEST_SIDE.toFloat() / maxOf(info.size.width, info.size.height)
+                val scale = longest.toFloat() / maxOf(info.size.width, info.size.height)
                 if (scale < 1) decoder.setTargetSize((info.size.width * scale).roundToInt().coerceAtLeast(1), (info.size.height * scale).roundToInt().coerceAtLeast(1))
                 decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
                 decoder.setTargetColorSpace(ColorSpace.get(ColorSpace.Named.SRGB))
