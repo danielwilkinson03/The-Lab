@@ -1,12 +1,24 @@
-/home/runner/work/The-Lab/The-Lab/core/src/main/kotlin/com/thelab/core/AppLinks.kt:18: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+/home/runner/work/The-Lab/The-Lab/core/src/main/kotlin/com/thelab/core/AppLinks.kt:19: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
 internal fun intentFor(context: Context, link: String): Intent = Intent(OPEN, Uri.parse(link))
                                                                               ~~~~~~~~~~~~~~~
-/home/runner/work/The-Lab/The-Lab/core/src/main/kotlin/com/thelab/core/FeatureVisibility.kt:42: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/home/runner/work/The-Lab/The-Lab/core/src/main/kotlin/com/thelab/core/FeatureVisibility.kt:48: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
                 settings.edit().putStringSet("hidden", hidden).apply()
                 ~~~~~~~~~~~~~~~
+/home/runner/work/The-Lab/The-Lab/core/src/main/kotlin/com/thelab/core/ui/ShareCards.kt:113: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            saved.edit().putString("look", value.name).apply()
+            ~~~~~~~~~~~~
+/home/runner/work/The-Lab/The-Lab/core/src/main/kotlin/com/thelab/core/ui/ShareCards.kt:119: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            saved.edit().putBoolean("hide_weights", value).apply()
+            ~~~~~~~~~~~~
+/home/runner/work/The-Lab/The-Lab/core/src/main/kotlin/com/thelab/core/ui/ShareCards.kt:126: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        saved.edit().putStringSet("off", offNow).apply()
+        ~~~~~~~~~~~~
 /home/runner/work/The-Lab/The-Lab/core/src/main/kotlin/com/thelab/core/Shortcuts.kt:52: Warning: Use the KTX function createBitmap instead? [UseKtx]
     val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/The-Lab/The-Lab/core/src/main/kotlin/com/thelab/core/Voice.kt:26: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        fun choose(context: Context, voice: Voice) = displaySettings(context).edit().putString(KEY, voice.name).apply()
+                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
    Explanation for issues of type "UseKtx":
    The Android KTX libraries decorates the Android platform SDK as well as
@@ -64,4 +76,4 @@ internal fun intentFor(context: Context, link: String): Intent = Intent(OPEN, Ur
    </lint>
    ```
 
-0 errors, 3 warnings
+0 errors, 7 warnings

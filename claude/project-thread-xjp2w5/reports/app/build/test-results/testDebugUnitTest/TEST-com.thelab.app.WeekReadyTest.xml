@@ -1,16 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.WeekReadyTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-25T23:47:37.220Z" hostname="runnervmdxvd2" time="0.992">
+<testsuite name="com.thelab.app.WeekReadyTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-30T04:07:12.871Z" hostname="runnervmdxvd2" time="1.155">
   <properties/>
-  <testcase name="aPhoneThatWasOffCatchesUpForThreeDays" classname="com.thelab.app.WeekReadyTest" time="0.141"/>
-  <testcase name="anotherFirstDayOfTheWeekDoesNotRepeatIt" classname="com.thelab.app.WeekReadyTest" time="0.18"/>
-  <testcase name="lookingBeforeNineIsEnough" classname="com.thelab.app.WeekReadyTest" time="0.093"/>
-  <testcase name="aWeekThatWasLookedAtIsNoNews" classname="com.thelab.app.WeekReadyTest" time="0.106"/>
-  <testcase name="aClockThatWasWrongDoesNotSilenceIt" classname="com.thelab.app.WeekReadyTest" time="0.073"/>
-  <testcase name="followsWhatIsHidden" classname="com.thelab.app.WeekReadyTest" time="0.177"/>
-  <testcase name="theAlarmAndARestartReachIt" classname="com.thelab.app.WeekReadyTest" time="0.102"/>
-  <testcase name="comesOnceOnTheFirstMorningOfTheWeek" classname="com.thelab.app.WeekReadyTest" time="0.111"/>
+  <testcase name="aPhoneThatWasOffCatchesUpForThreeDays" classname="com.thelab.app.WeekReadyTest" time="0.091"/>
+  <testcase name="saysWhenSomethingWaitsForAnAnswer" classname="com.thelab.app.WeekReadyTest" time="0.053"/>
+  <testcase name="anotherFirstDayOfTheWeekDoesNotRepeatIt" classname="com.thelab.app.WeekReadyTest" time="0.117"/>
+  <testcase name="lookingBeforeNineIsEnough" classname="com.thelab.app.WeekReadyTest" time="0.097"/>
+  <testcase name="saysWhatStoodOutInTheChosenVoice" classname="com.thelab.app.WeekReadyTest" time="0.227"/>
+  <testcase name="givesNoAdviceWhenItCannotKnowOrAfterAWeekOnHold" classname="com.thelab.app.WeekReadyTest" time="0.055"/>
+  <testcase name="aWeekThatWasLookedAtIsNoNews" classname="com.thelab.app.WeekReadyTest" time="0.041"/>
+  <testcase name="aClockThatWasWrongDoesNotSilenceIt" classname="com.thelab.app.WeekReadyTest" time="0.049"/>
+  <testcase name="followsWhatIsHidden" classname="com.thelab.app.WeekReadyTest" time="0.148"/>
+  <testcase name="aDayThatLooksLowSaysNothingAboutProtein" classname="com.thelab.app.WeekReadyTest" time="0.071"/>
+  <testcase name="theAlarmAndARestartReachIt" classname="com.thelab.app.WeekReadyTest" time="0.067"/>
+  <testcase name="comesOnceOnTheFirstMorningOfTheWeek" classname="com.thelab.app.WeekReadyTest" time="0.114"/>
   <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-]]></system-err>
+  <system-err><![CDATA[]]></system-err>
 </testsuite>

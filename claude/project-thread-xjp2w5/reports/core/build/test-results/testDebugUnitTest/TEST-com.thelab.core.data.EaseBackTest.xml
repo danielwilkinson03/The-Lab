@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.core.data.EaseBackTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-25T23:45:37.179Z" hostname="runnervmdxvd2" time="0.765">
+<testsuite name="com.thelab.core.data.EaseBackTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-30T03:45:52.523Z" hostname="runnervmdxvd2" time="1.256">
   <properties/>
-  <testcase name="twoWeeksOffAreABreakAndLongerOnesStartLighter" classname="com.thelab.core.data.EaseBackTest" time="0.18"/>
-  <testcase name="aBreakOnTheWayBackCountsTogetherWithTheOneBefore" classname="com.thelab.core.data.EaseBackTest" time="0.112"/>
-  <testcase name="stoppingKeepsTheDaysThatWereLighter" classname="com.thelab.core.data.EaseBackTest" time="0.1"/>
-  <testcase name="undoWorksUntilItWasUsedAndIsNotAskedAgain" classname="com.thelab.core.data.EaseBackTest" time="0.132"/>
-  <testcase name="itHappensByItselfOnlyWhenTheOwnerChoseThat" classname="com.thelab.core.data.EaseBackTest" time="0.121"/>
-  <testcase name="itIsAnsweredOnceForEachBreak" classname="com.thelab.core.data.EaseBackTest" time="0.11"/>
+  <testcase name="twoWeeksOffAreABreakAndLongerOnesStartLighter" classname="com.thelab.core.data.EaseBackTest" time="0.213"/>
+  <testcase name="aRunDoesNotEndTimeOffFromLifting" classname="com.thelab.core.data.EaseBackTest" time="0.228"/>
+  <testcase name="aBreakOnTheWayBackCountsTogetherWithTheOneBefore" classname="com.thelab.core.data.EaseBackTest" time="0.126"/>
+  <testcase name="stoppingKeepsTheDaysThatWereLighter" classname="com.thelab.core.data.EaseBackTest" time="0.216"/>
+  <testcase name="undoWorksUntilItWasUsedAndIsNotAskedAgain" classname="com.thelab.core.data.EaseBackTest" time="0.175"/>
+  <testcase name="itHappensByItselfOnlyWhenTheOwnerChoseThat" classname="com.thelab.core.data.EaseBackTest" time="0.145"/>
+  <testcase name="itIsAnsweredOnceForEachBreak" classname="com.thelab.core.data.EaseBackTest" time="0.141"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
