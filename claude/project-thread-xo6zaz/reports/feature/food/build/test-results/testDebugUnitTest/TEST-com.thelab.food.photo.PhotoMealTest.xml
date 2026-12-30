@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.food.photo.PhotoMealTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-30T08:00:15.475Z" hostname="runnervmdxvd2" time="18.26">
+  <properties/>
+  <testcase name="oldPhotosAreDeletedAndNewOnesStay" classname="com.thelab.food.photo.PhotoMealTest" time="0.203"/>
+  <testcase name="largeTextStillFits" classname="com.thelab.food.photo.PhotoMealTest" time="3.586"/>
+  <testcase name="plannedFoodHasNoPhotoButton" classname="com.thelab.food.photo.PhotoMealTest" time="0.566"/>
+  <testcase name="aLateSnackSaysWhichDayItCountsToward" classname="com.thelab.food.photo.PhotoMealTest" time="0.073"/>
+  <testcase name="dark" classname="com.thelab.food.photo.PhotoMealTest" time="2.201"/>
+  <testcase name="aPhotoIsSharedWithWhatIsLeftAndNothingElse" classname="com.thelab.food.photo.PhotoMealTest" time="4.88"/>
+  <testcase name="aBrokenPhotoSaysSoAndACancelledOneLeavesNothing" classname="com.thelab.food.photo.PhotoMealTest" time="2.246"/>
+  <testcase name="withoutTheCameraAPhotoCanStillBeChosen" classname="com.thelab.food.photo.PhotoMealTest" time="2.276"/>
+  <testcase name="theButtonCanBeHidden" classname="com.thelab.food.photo.PhotoMealTest" time="0.331"/>
+  <testcase name="theSharedPhotoIsUprightSmallerAndSaysNothingAboutThePlace" classname="com.thelab.food.photo.PhotoMealTest" time="1.88"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>
