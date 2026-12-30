@@ -591,16 +591,19 @@ def main(apk, folder):
     wait_for("the patterns of a long history are worked out", has("Better workouts"))
     picture("patterns")
     tap(wait_for("the Today tab is visible", lowest("Today")))
-    wait_for("Today opens", highest_is("Today"))
+    wait_for("Today opens", has("Finish my day"))
+    # It comes back where it was scrolled to.
+    scroll_to("top")
     # April 7 is the last day on which Today offers the month before.
     tap(scroll_down_to("the month that just ended is offered", lowest("March in The Lab")))
     wait_for("March opens as cards", has("workouts done"))
     picture("recap-month")
     tap(wait_for("there are other years and months", described("Other years and months")))
     tap(wait_for("last year can be looked back on", lowest("Look back on 2030")))
-    wait_for("the year opens", lambda found: highest_is("2030")(found) and has("workouts done")(found))
+    # The history starts in February of that year.
+    wait_for("the year opens, and says that it isn't all there", lambda found: highest_is("2030")(found) and has("Only the start")(found))
     tap(wait_for("the next card is there", lowest("Next card")))
-    wait_for("a tap goes on to it", has("You moved"))
+    wait_for("a tap goes on to it", has("workouts done"))
     picture("recap-year")
     print("OK: a month and a year of the long history can be looked back on")
     tap(wait_for("the Today tab is visible", lowest("Today")))
