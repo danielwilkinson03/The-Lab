@@ -34,10 +34,13 @@ import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberSaved
+import com.thelab.player.Demo
 import com.thelab.workouts.EditExercise
 import com.thelab.workouts.ExerciseInfo
 import com.thelab.workouts.Exercises
 import com.thelab.workouts.advice.AdviceCard
+import com.thelab.workouts.demo.DemoCard
+import com.thelab.workouts.demo.demosOf
 import com.thelab.workouts.history.ExerciseHistory
 import com.thelab.workouts.timer.RestCard
 import kotlinx.coroutines.launch
@@ -45,7 +48,7 @@ import kotlinx.serialization.json.Json
 
 internal fun EntryProviderScope<NavKey>.libraryScreens(navigator: Navigator) {
     entry<Exercises> {
-        ExercisePicker("Exercises", navigator, onBack = navigator::back, onPick = { navigator.open(ExerciseInfo(it.id)) })
+        ExercisePicker("Exercises", navigator, onBack = navigator::back, onPick = { navigator.open(ExerciseInfo(it.id)) }, picks = false)
     }
     entry<ExerciseInfo> { ExerciseInfoScreen(it, navigator) }
     entry<EditExercise> { EditExerciseScreen(it, navigator) }
@@ -67,7 +70,7 @@ internal fun Editor.changeSettings(exerciseId: String, change: ExerciseSettings.
 private class NameTaken(name: String) : Exception("Another exercise is called “$name” now. Give that one a different name first.")
 
 /** What the page shows. [exercise] is `null` once it was deleted. */
-private data class Info(val exercise: LibraryExercise?, val settings: ExerciseSettings, val unit: WeightUnit)
+private data class Info(val exercise: LibraryExercise?, val settings: ExerciseSettings, val unit: WeightUnit, val demo: Demo?)
 
 @Composable
 internal fun ExerciseInfoScreen(key: ExerciseInfo, navigator: Navigator) {
@@ -76,7 +79,7 @@ internal fun ExerciseInfoScreen(key: ExerciseInfo, navigator: Navigator) {
     val store = LabStore.of(context)
     val scope = rememberCoroutineScope()
     val id = key.exerciseId
-    val saved = rememberSaved(id) { Info(library.find(this, id), get(EXERCISE_SETTINGS, id)?.data ?: ExerciseSettings(), preferences().weightUnit) }
+    val saved = rememberSaved(id) { Info(library.find(this, id), get(EXERCISE_SETTINGS, id)?.data ?: ExerciseSettings(), preferences().weightUnit, demosOf(context)[id]) }
     // The owner's version that was just removed, to offer Undo even after Android closed the app.
     var removed by rememberSaveable { mutableStateOf<String?>(null) }
     var problem by remember { mutableStateOf<String?>(null) }
@@ -114,6 +117,7 @@ internal fun ExerciseInfoScreen(key: ExerciseInfo, navigator: Navigator) {
         }
         if (exercise == null) return@LabScreen
 
+        info.demo?.let { DemoCard(it, exercise.exercise.name) }
         LabCard(title = "About", icon = LabIcons.info) {
             Text(exercise.exercise.muscleText())
             LabHint("${exercise.exercise.equipment.label} · ${exercise.exercise.tracking.label.lowercase()}")

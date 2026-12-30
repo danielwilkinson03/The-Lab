@@ -1,6 +1,6 @@
 /*
  * Draws the front and back of the body map in feature/workouts/src/main/assets/body/ from the 3D figure of
- * human-muscle-rig (CC BY 4.0, see core/licenses/human-muscle-rig-CC-BY-4.0.txt).
+ * human-muscle-rig (CC BY 4.0, see core/src/main/assets/licenses/human-muscle-rig-CC-BY-4.0.txt).
  *
  * Needs `npm install three@0.185 playwright` somewhere, and human-muscle-rig-male-1.2.0.zip from
  * https://github.com/robin38n/human-muscle-rig/releases/tag/v1.2.0, unpacked. Then, from the folder with node_modules:
