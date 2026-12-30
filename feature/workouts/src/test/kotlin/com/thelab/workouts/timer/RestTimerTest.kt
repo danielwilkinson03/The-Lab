@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import com.thelab.core.Background
 import com.thelab.core.FeatureVisibility
+import com.thelab.core.Voice
 import com.thelab.core.data.EXERCISE_SETTINGS
 import com.thelab.core.data.Equipment
 import com.thelab.core.data.Exercise
@@ -40,6 +41,8 @@ import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
 import com.thelab.workouts.DoWorkout
 import com.thelab.workouts.WorkoutsFeature
+import java.time.Instant
+import java.time.OffsetDateTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -56,8 +59,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import java.time.Instant
-import java.time.OffsetDateTime
 
 /** The timer on real saved data with made-up workouts: its length, the notification, the alarm and the countdown in the app. */
 @RunWith(RobolectricTestRunner::class)
@@ -184,6 +185,9 @@ class RestTimerTest {
         assertEquals("Rest over: Made-up press a", shown()!!.title)
         assertEquals(LOUD, shown()!!.channelId)
         assertEquals(Notification.FLAG_ONLY_ALERT_ONCE, shown()!!.flags and Notification.FLAG_ONLY_ALERT_ONCE)
+        Voice.choose(app, Voice.HYPE)
+        update(USUAL_REST_S + 6)
+        assertEquals("GO TIME: Made-up press a", shown()!!.title)
         // Once swiped away, it stays away.
         notifications.cancelAll()
         update(USUAL_REST_S + 6)

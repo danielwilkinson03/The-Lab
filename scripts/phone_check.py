@@ -881,6 +881,17 @@ def main(apk, folder):
         wait_for("Settings is underneath", lambda found: lowest("Automatic changes")(found) and not has("Weekly calorie update")(found))
         print("OK: an automatic change can be turned off")
 
+    def voice_steps():
+        """Tries another voice, and goes back to the plain one that the other checks look for."""
+        scroll_to("top")
+        scroll_down_to("the example of the voice is visible", has("That's your heaviest yet."))
+        tap(wait_for("another voice can be picked", lowest("Drill sergeant")))
+        wait_for("the example changes along", has("Chicken exists."))
+        save_picture(pictures / "phone-voice.png")
+        tap(wait_for("the plain voice can be picked", lowest("Plain")))
+        wait_for("the example is plain again", has("That's your heaviest yet."))
+        print("OK: the app can talk in another voice")
+
     def widget_steps():
         """Puts the widget on the real Home Screen, compares its number with the food log, and uses its button."""
         tap(wait_for("the widget can be added", lowest("Add the food widget")))
@@ -1219,6 +1230,7 @@ def main(apk, folder):
     wait_for("Settings opens", highest_is("Settings"))
     claude_steps()
     automatic_steps()
+    voice_steps()
     backup_steps()
     import_steps()
     scroll_to("top")
