@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.food.custom.MyFoodsTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-30T22:30:16.933Z" hostname="ip-10-0-128-21" time="65.575">
+  <properties/>
+  <testcase name="listInLight" classname="com.thelab.food.custom.MyFoodsTest" time="5.185"/>
+  <testcase name="largeTextStillFits" classname="com.thelab.food.custom.MyFoodsTest" time="3.706"/>
+  <testcase name="leavingAsksOnlyWhenSomethingWasTyped" classname="com.thelab.food.custom.MyFoodsTest" time="2.462"/>
+  <testcase name="anUnknownBarcodeBecomesAFoodThatIsFoundNextTime" classname="com.thelab.food.custom.MyFoodsTest" time="16.652"/>
+  <testcase name="aDeletedFoodCanBeBroughtBack" classname="com.thelab.food.custom.MyFoodsTest" time="1.942"/>
+  <testcase name="leavingStillAsksAfterAddingAnIngredient" classname="com.thelab.food.custom.MyFoodsTest" time="1.415"/>
+  <testcase name="listInDark" classname="com.thelab.food.custom.MyFoodsTest" time="0.431"/>
+  <testcase name="aNumberThatIsFarTooLargeIsNotSavedAndSaysSo" classname="com.thelab.food.custom.MyFoodsTest" time="2.112"/>
+  <testcase name="editingARecipeLeavesPastEntriesUnchanged" classname="com.thelab.food.custom.MyFoodsTest" time="5.3"/>
+  <testcase name="aRecipeCanMixDatabaseFoodsWithOneTypedInOnTheSpot" classname="com.thelab.food.custom.MyFoodsTest" time="21.894"/>
+  <testcase name="aDoubleTapSavesOnce" classname="com.thelab.food.custom.MyFoodsTest" time="3.121"/>
+  <testcase name="whatWasFoundOnlineIsOnlySavedAfterACheck" classname="com.thelab.food.custom.MyFoodsTest" time="1.31"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.core.data.UsualTimesTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-30T22:30:00.796Z" hostname="ip-10-0-128-21" time="0.16">
+  <properties/>
+  <testcase name="itFitsAroundItsTimeAndNotLongBeforeOrAfter" classname="com.thelab.core.data.UsualTimesTest" time="0.027"/>
+  <testcase name="theFirstGuessCountsOnlyUntilThereIsAHistory" classname="com.thelab.core.data.UsualTimesTest" time="0.021"/>
+  <testcase name="habitTimesComeFromTheTickAndNotFromDaysFilledInLater" classname="com.thelab.core.data.UsualTimesTest" time="0.066"/>
+  <testcase name="daysWithoutItMakeItLessLikely" classname="com.thelab.core.data.UsualTimesTest" time="0.022"/>
+  <testcase name="aNewRoutineTakesOverInAFewWeeks" classname="com.thelab.core.data.UsualTimesTest" time="0.017"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

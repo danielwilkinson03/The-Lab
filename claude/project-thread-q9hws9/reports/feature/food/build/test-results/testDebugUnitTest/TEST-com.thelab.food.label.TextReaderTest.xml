@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.food.label.TextReaderTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-30T22:31:22.540Z" hostname="ip-10-0-128-21" time="9.195">
+  <properties/>
+  <testcase name="anEmptyPictureSaysNothing" classname="com.thelab.food.label.TextReaderTest" time="1.129"/>
+  <testcase name="theReaderHasNowhereToReportTo" classname="com.thelab.food.label.TextReaderTest" time="0.208"/>
+  <testcase name="aLabelIsReadWhicheverWayItIsHeld" classname="com.thelab.food.label.TextReaderTest" time="7.854"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

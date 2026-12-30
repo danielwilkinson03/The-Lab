@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.food.photo.TypeMealTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-30T22:33:50.596Z" hostname="ip-10-0-128-21" time="6.779">
+  <properties/>
+  <testcase name="leavingAsksOnlyWhenSomethingWasTyped" classname="com.thelab.food.photo.TypeMealTest" time="0.553"/>
+  <testcase name="itCanBeHidden" classname="com.thelab.food.photo.TypeMealTest" time="0.99"/>
+  <testcase name="theOwnersFoodsAreFoundInAMeal" classname="com.thelab.food.photo.TypeMealTest" time="0.101"/>
+  <testcase name="aMealTypedIntoTheSearchBoxCanGoToClaude" classname="com.thelab.food.photo.TypeMealTest" time="1.964"/>
+  <testcase name="darkWithLargeText" classname="com.thelab.food.photo.TypeMealTest" time="0.762"/>
+  <testcase name="aTypedMealIsSharedWithTheOwnersFoodInItAndNothingElse" classname="com.thelab.food.photo.TypeMealTest" time="2.279"/>
+  <testcase name="plannedFoodCantBeTyped" classname="com.thelab.food.photo.TypeMealTest" time="0.115"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

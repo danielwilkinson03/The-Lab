@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.core.data.ProposalsTest" tests="23" skipped="0" failures="0" errors="0" timestamp="2026-12-30T22:29:54.705Z" hostname="ip-10-0-128-21" time="3.834">
+  <properties/>
+  <testcase name="answersSurviveABackupAndRestore" classname="com.thelab.core.data.ProposalsTest" time="0.229"/>
+  <testcase name="aCycleGoesOnCountingUnlessClaudeSetsTheWeek" classname="com.thelab.core.data.ProposalsTest" time="0.197"/>
+  <testcase name="aNewProgramIsMadeOnceAndFollowedOnlyWhenAsked" classname="com.thelab.core.data.ProposalsTest" time="0.217"/>
+  <testcase name="anApprovalNobodyHeardAboutIsStillReportedAfterTheDeadline" classname="com.thelab.core.data.ProposalsTest" time="0.158"/>
+  <testcase name="waterIsAddedOnceAndNeverCountsAsFood" classname="com.thelab.core.data.ProposalsTest" time="0.103"/>
+  <testcase name="approvedTargetsStartTodayAndPastDaysKeepTheirs" classname="com.thelab.core.data.ProposalsTest" time="0.133"/>
+  <testcase name="whatTheAppCannotUseIsSkippedWithoutBlockingTheRest" classname="com.thelab.core.data.ProposalsTest" time="0.144"/>
+  <testcase name="approvingARecipeAddsItOnceAndLogsNothing" classname="com.thelab.core.data.ProposalsTest" time="0.173"/>
+  <testcase name="targetsThatChangedSinceAreNotReplaced" classname="com.thelab.core.data.ProposalsTest" time="0.125"/>
+  <testcase name="theSameProposalArrivingAgainAddsNothingAndRepeatsTheAnswer" classname="com.thelab.core.data.ProposalsTest" time="0.154"/>
+  <testcase name="approvingFoodAddsOneEntryAndTouchesNoOther" classname="com.thelab.core.data.ProposalsTest" time="0.156"/>
+  <testcase name="changingAHabitKeepsItsHistoryAndOnlyFitsOnce" classname="com.thelab.core.data.ProposalsTest" time="0.161"/>
+  <testcase name="aChangedProgramKeepsItsNotesAndEveryWorkout" classname="com.thelab.core.data.ProposalsTest" time="0.245"/>
+  <testcase name="proposalsExpireAfterFourteenDays" classname="com.thelab.core.data.ProposalsTest" time="0.139"/>
+  <testcase name="anInterruptedApprovalLeavesNothingBehind" classname="com.thelab.core.data.ProposalsTest" time="0.124"/>
+  <testcase name="aNewHabitIsMadeOnceAndStartsToday" classname="com.thelab.core.data.ProposalsTest" time="0.147"/>
+  <testcase name="aPlannedDinnerIsPlannedOnceAndNotEaten" classname="com.thelab.core.data.ProposalsTest" time="0.135"/>
+  <testcase name="anInterruptedMealLeavesNoneOfItsFoods" classname="com.thelab.core.data.ProposalsTest" time="0.196"/>
+  <testcase name="approvingAMealAddsEachFoodOnceInOneSave" classname="com.thelab.core.data.ProposalsTest" time="0.163"/>
+  <testcase name="aRestoreThatRenumbersTargetsKeepsTheirProposalUsable" classname="com.thelab.core.data.ProposalsTest" time="0.228"/>
+  <testcase name="rejectingAProgramChangesNothing" classname="com.thelab.core.data.ProposalsTest" time="0.187"/>
+  <testcase name="aWaterGoalStartsTodayAndOnlyFitsTheOneItWasBasedOn" classname="com.thelab.core.data.ProposalsTest" time="0.162"/>
+  <testcase name="aProposalChangesNothingUntilApproved" classname="com.thelab.core.data.ProposalsTest" time="0.123"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
