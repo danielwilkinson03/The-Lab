@@ -49,6 +49,15 @@ data class Season(
         return last.reachesGoalOn?.takeIf { it > least && it <= today.plusYears(5) } ?: usual
     }
 
+    /** What would come of following [goal] from today on, with the planned blocks still to come. [past] stays as it is. */
+    fun trying(goal: Goal): Season {
+        val from = current?.takeIf { it.goal.phase == goal.phase }?.from ?: today
+        val blocks = (listOf(Stretch(goal, from)) + planned.map { Stretch(it.goal, it.from) }).blocks(today, weightG) { day ->
+            if (day == current?.from) current.startWeightG else weightG
+        }
+        return copy(current = blocks.first(), planned = blocks.drop(1))
+    }
+
     /** How far a picture of it should go. */
     fun horizon(): LocalDate = nextStart().coerceAtMost(maxOf(ahead.lastOrNull()?.from ?: today, today).plusYears(1))
 }
@@ -71,6 +80,24 @@ private fun List<Stretch>.changeBetween(from: LocalDate, to: LocalDate): Long = 
     } / 7.0,
 )
 
+/** What each stretch comes to. [measured] is the weight on a day that has come. */
+private fun List<Stretch>.blocks(today: LocalDate, weightG: Long?, measured: (LocalDate) -> Long?): List<Block> {
+    fun weightOn(day: LocalDate) = if (day > today) weightG?.let { it + changeBetween(today, day) } else measured(day)
+    return mapIndexed { i, stretch ->
+        val next = getOrNull(i + 1)?.from
+        val startWeight = weightOn(stretch.from)
+        Block(
+            goal = stretch.goal,
+            from = stretch.from,
+            until = next?.minusDays(1),
+            startWeightG = startWeight,
+            endWeightG = next?.let(::weightOn),
+            reachesGoalOn = if (next != null && next <= today) null else
+                (if (stretch.from > today) startWeight else weightG)?.let { stretch.goal.reachedOn(it, maxOf(stretch.from, today)) },
+        )
+    }
+}
+
 /** All blocks as of [today]. Pass [without] to leave out a planned one that is about to be changed. */
 fun Reader.season(today: LocalDate, without: LocalDate? = null): Season {
     // Of two that start on the same day, the newest change counts.
@@ -85,21 +112,7 @@ fun Reader.season(today: LocalDate, without: LocalDate? = null): Season {
     }
     val trend = latest(WEIGHT_TREND_DAY, today)?.data
     val weightG = trendWeight(today)
-    fun expected(day: LocalDate) = weightG?.let { it + stretches.changeBetween(today, day) }
-
-    val blocks = stretches.mapIndexed { i, stretch ->
-        val next = stretches.getOrNull(i + 1)?.from
-        val startWeight = if (stretch.from > today) expected(stretch.from) else trendAround(stretch.from, today)
-        Block(
-            goal = stretch.goal,
-            from = stretch.from,
-            until = next?.minusDays(1),
-            startWeightG = startWeight,
-            endWeightG = next?.let { if (it > today) expected(it) else trendAround(it, today) },
-            reachesGoalOn = if (next != null && next <= today) null else
-                (if (stretch.from > today) startWeight else weightG)?.let { stretch.goal.reachedOn(it, maxOf(stretch.from, today)) },
-        )
-    }
+    val blocks = stretches.blocks(today, weightG) { trendAround(it, today) }
     val (begun, ahead) = blocks.partition { it.from <= today }
     return Season(today, begun.dropLast(1), begun.lastOrNull(), ahead, weightG, trend?.day ?: latest(WEIGH_IN, today)?.data?.day)
 }

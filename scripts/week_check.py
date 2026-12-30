@@ -600,7 +600,10 @@ def main(apk, folder):
     wait_for("its answer is worked out", lowest("Every workout"))
     picture("experiment")
     tap(wait_for("the Today tab is visible", lowest("Today")))
-    wait_for("Today opens", highest_is("Today"))
+    # Today opens where it was left, below the card that is looked for next.
+    wait_for("Today opens", has("What works for me"))
+    scroll_to("top")
+    wait_for("Today can be scrolled to its top", highest_is("Today"))
     # April 7 is the last day on which Today offers the month before.
     tap(scroll_down_to("the month that just ended is offered", lowest("March in The Lab")))
     wait_for("March opens as cards", has("workouts done"))
