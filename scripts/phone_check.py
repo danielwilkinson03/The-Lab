@@ -767,7 +767,7 @@ def main(apk, folder):
         save_picture(pictures / "phone-easier-workout.png")
         # Heavier than ever before, so it is a record.
         tap(wait_for("the weight can be changed", lambda _: starts("Weight of set 1")(screen("content-desc"))))
-        for key in ["6", "0", "Log"]:
+        for key in ["9", "9", "Log"]:
             tap(wait_for(f"the {key} key is visible", described(key)))
         wait_for("the set is logged", has(", set 2"))
         wait_for("the record gets its stamp", has("New record"))
