@@ -26,6 +26,7 @@ internal class Credit(val title: String, val what: String, val file: String)
 
 internal val CREDITS = listOf(
     Credit("Exercise demos", "The 3D body, its movements and its player are from TalktoFit 3D Exercises by Mustafa Cihat Aykaş, and some of the gym machines from gym3d by devteamdrew.", "ExerciseDemos-MIT.txt"),
+    Credit("Body map", "Drawn from human-muscle-rig © 2026 Robin Neubauer, licensed under CC BY 4.0, adapted from BodyParts3D © The Database Center for Life Science.", "human-muscle-rig-CC-BY-4.0.txt"),
     Credit("Fonts", "Barlow and Barlow Condensed by the Barlow Project Authors.", "Barlow-OFL.txt"),
     Credit("Icons", "Material Icons by Google.", "MaterialIcons-Apache-2.0.txt"),
 )
