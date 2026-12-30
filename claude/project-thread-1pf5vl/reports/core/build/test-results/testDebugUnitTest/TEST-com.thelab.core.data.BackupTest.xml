@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.core.data.BackupTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:13:39.052Z" hostname="ip-10-0-129-28" time="4.431">
+  <properties/>
+  <testcase name="restoringAfterAReinstallKeepsNewerChoices" classname="com.thelab.core.data.BackupTest" time="2.444"/>
+  <testcase name="restoringKeepsWhatWasLoggedSince" classname="com.thelab.core.data.BackupTest" time="0.256"/>
+  <testcase name="aCorrectedClockDoesNotBringOldNumbersBack" classname="com.thelab.core.data.BackupTest" time="0.165"/>
+  <testcase name="aBackupRestoredToAnEmptyAppMatchesExactly" classname="com.thelab.core.data.BackupTest" time="0.628"/>
+  <testcase name="anUnusableFileChangesNothing" classname="com.thelab.core.data.BackupTest" time="0.562"/>
+  <testcase name="bringingBackACancelledGoalDoesNotChangeTheCurrentOne" classname="com.thelab.core.data.BackupTest" time="0.197"/>
+  <testcase name="aBackupThatDidNotReachTheFileDoesNotCount" classname="com.thelab.core.data.BackupTest" time="0.159"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.core.data.AutomationsTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:13:32.457Z" hostname="ip-10-0-129-28" time="10.745">
+  <properties/>
+  <testcase name="undoingTargetsKeepsWhatPastDaysHad" classname="com.thelab.core.data.AutomationsTest" time="7.476"/>
+  <testcase name="aPlanThatWouldHaveStartedStaysGone" classname="com.thelab.core.data.AutomationsTest" time="0.124"/>
+  <testcase name="undoingOneHabitLeavesTheOthersAlone" classname="com.thelab.core.data.AutomationsTest" time="0.144"/>
+  <testcase name="aPlanIsTakenAwayOrBroughtBackUntilItStarts" classname="com.thelab.core.data.AutomationsTest" time="0.145"/>
+  <testcase name="aRestoredChangeCanStillBeUndone" classname="com.thelab.core.data.AutomationsTest" time="0.31"/>
+  <testcase name="undoNeverOverwritesWhatTheOwnerDidSince" classname="com.thelab.core.data.AutomationsTest" time="0.17"/>
+  <testcase name="undoPutsBackEverythingItTouched" classname="com.thelab.core.data.AutomationsTest" time="0.174"/>
+  <testcase name="doingNothingIsNotAChange" classname="com.thelab.core.data.AutomationsTest" time="0.156"/>
+  <testcase name="aChoiceThatIsNoLongerOfferedDoesNotCount" classname="com.thelab.core.data.AutomationsTest" time="0.11"/>
+  <testcase name="theFirstVersionOfSomethingCannotBeUndoneOnceItStarted" classname="com.thelab.core.data.AutomationsTest" time="0.094"/>
+  <testcase name="severalChangesCanBeUndoneOneByOne" classname="com.thelab.core.data.AutomationsTest" time="0.157"/>
+  <testcase name="onlyDoesItselfWhatTheOwnerAllowed" classname="com.thelab.core.data.AutomationsTest" time="0.174"/>
+  <testcase name="aFailedChangeIsNotListed" classname="com.thelab.core.data.AutomationsTest" time="0.084"/>
+  <testcase name="oneAutomationCanLookBackAtItsOwn" classname="com.thelab.core.data.AutomationsTest" time="0.112"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.food.usual.UsualMealAsksTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:21:12.487Z" hostname="ip-10-0-129-28" time="1.178">
+  <properties/>
+  <testcase name="offTakesItAwayAndStopsTheAlarm" classname="com.thelab.food.usual.UsualMealAsksTest" time="0.339"/>
+  <testcase name="undoInTheAppWorksToo" classname="com.thelab.food.usual.UsualMealAsksTest" time="0.094"/>
+  <testcase name="withoutPermissionItStillComesOnceAllowed" classname="com.thelab.food.usual.UsualMealAsksTest" time="0.055"/>
+  <testcase name="aPhoneThatWasOffCatchesUpWithinTheHour" classname="com.thelab.food.usual.UsualMealAsksTest" time="0.065"/>
+  <testcase name="staysQuietWhenItMakesNoSense" classname="com.thelab.food.usual.UsualMealAsksTest" time="0.073"/>
+  <testcase name="staysAwayWhenItWasSwipedAndGoesAfterAWhile" classname="com.thelab.food.usual.UsualMealAsksTest" time="0.054"/>
+  <testcase name="undoNeverTouchesFoodThatWasChangedSince" classname="com.thelab.food.usual.UsualMealAsksTest" time="0.053"/>
+  <testcase name="comesOnceAtItsTimeAndOneTapLogsItWithUndo" classname="com.thelab.food.usual.UsualMealAsksTest" time="0.096"/>
+  <testcase name="severalMealsEachHaveTheirOwn" classname="com.thelab.food.usual.UsualMealAsksTest" time="0.094"/>
+  <testcase name="leavesOnceItIsLoggedAnywhere" classname="com.thelab.food.usual.UsualMealAsksTest" time="0.081"/>
+  <testcase name="anotherVoiceChangesTheTitleOnly" classname="com.thelab.food.usual.UsualMealAsksTest" time="0.068"/>
+  <testcase name="aLateTapCountsForItsUsualTime" classname="com.thelab.food.usual.UsualMealAsksTest" time="0.073"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

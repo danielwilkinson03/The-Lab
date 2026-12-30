@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.workouts.demo.DemoTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:20:59.575Z" hostname="ip-10-0-129-28" time="7.357">
+  <properties/>
+  <testcase name="theSwitchHidesAllOfIt" classname="com.thelab.workouts.demo.DemoTest" time="0.691"/>
+  <testcase name="anExerciseWithoutADemoShowsNone" classname="com.thelab.workouts.demo.DemoTest" time="0.326"/>
+  <testcase name="anExerciseCanBeLookedAtBeforeItIsPicked" classname="com.thelab.workouts.demo.DemoTest" time="1.64"/>
+  <testcase name="everyDemoBelongsToAnExerciseOfTheApp" classname="com.thelab.workouts.demo.DemoTest" time="0.288"/>
+  <testcase name="aDemoThatDiffersSaysSo" classname="com.thelab.workouts.demo.DemoTest" time="0.547"/>
+  <testcase name="aMistakeCanBeShownAndLeftAgain" classname="com.thelab.workouts.demo.DemoTest" time="3.842"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>
