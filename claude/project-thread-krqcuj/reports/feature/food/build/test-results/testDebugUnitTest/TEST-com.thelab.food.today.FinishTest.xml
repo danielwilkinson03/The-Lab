@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.food.today.FinishTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-29T23:48:18.720Z" hostname="runnervmdxvd2" time="0.744">
+  <properties/>
+  <testcase name="aLongHistoryIsQuick" classname="com.thelab.food.today.FinishTest" time="0.353"/>
+  <testcase name="ownFoodsUseTheirNumbersOfTodayAndDeletedOnesAreGone" classname="com.thelab.food.today.FinishTest" time="0.0"/>
+  <testcase name="aRecipeCanBeSuggestedBeforeItWasEverLogged" classname="com.thelab.food.today.FinishTest" time="0.006"/>
+  <testcase name="countedFoodStaysWholeAndNothingGoesOverTheCalories" classname="com.thelab.food.today.FinishTest" time="0.368"/>
+  <testcase name="suggestsNothingWithoutRoomOrTargetsOrFood" classname="com.thelab.food.today.FinishTest" time="0.0"/>
+  <testcase name="leavesOutWhatTheOwnerDoesNotWant" classname="com.thelab.food.today.FinishTest" time="0.001"/>
+  <testcase name="suggestsWhatIsEatenAtThisTimeOfDay" classname="com.thelab.food.today.FinishTest" time="0.012"/>
+  <testcase name="foodWithMissingOrRoughNumbersIsNotSuggested" classname="com.thelab.food.today.FinishTest" time="0.001"/>
+  <testcase name="aUsualDinnerIsSizedToWhatIsLeft" classname="com.thelab.food.today.FinishTest" time="0.0"/>
+  <testcase name="aSmallRestIsASnackAndNeverOnlyOil" classname="com.thelab.food.today.FinishTest" time="0.0"/>
+  <system-out><![CDATA[Ideas took 0.338476623 s
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
