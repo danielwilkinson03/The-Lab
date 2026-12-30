@@ -57,6 +57,7 @@ class TodayFeature(private val features: List<LabFeature>) : LabFeature {
         entry<RecapList> { RecapListScreen(navigator) }
         entry<LifePausePage> { LifePauseScreen(navigator) }
         entry<Settings> { SettingsScreen(features, navigator) }
+        entry<Licenses> { LicensesScreen(onBack = navigator::back) }
         entry<ImportHistory> { ImportScreen(navigator) }
         entry<Automatic> { AutomaticScreen(features, onBack = navigator::back) }
         entry<ClaudeConnection> { LabHued(LabHue.PINK) { ClaudeConnectionScreen(onOpenSuggestions = { navigator.open(Proposals) }, onBack = navigator::back) } }

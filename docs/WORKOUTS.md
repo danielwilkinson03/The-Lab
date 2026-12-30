@@ -20,6 +20,7 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 | L6 Plates and warm-ups (built) | `gym` | Every change to a `GYM`, plates per side, warm-up sets |
 | Short on time (built) | `timebox` | How long a workout takes, and making it fit in less |
 | Weight for the sets left (built) | `adjust` | Changing the sets still to do when one was well off the plan |
+| Exercise demos (built) | `demo` | The moving 3D body on an exercise's page, see `docs/DEMOS.md` |
 | Cardio (built) | `cardio` | Starting a run or a ride without a program, and the week's total |
 | Not feeling it (built) | `easier` | Making a workout easier for one day, and going back |
 | How do you feel? (built) | `feeling` | The three questions before training, and what they suggest |

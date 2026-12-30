@@ -210,7 +210,7 @@ internal fun BodyMapScreen(navigator: Navigator) {
     }
 }
 
-/** Its license asks for this wherever the figure is shown. The full text is in core/licenses/. */
+/** Its license asks for this wherever the figure is shown. The full text is in core/src/main/assets/licenses/. */
 private const val CREDIT =
     "Body drawn from human-muscle-rig © 2026 Robin Neubauer, adapted from BodyParts3D © The Database Center for Life Science. Both are licensed under CC BY 4.0 (creativecommons.org/licenses/by/4.0). Made into two pictures and colored for this app."
 
