@@ -16,6 +16,7 @@ import com.thelab.core.Background
 import com.thelab.core.FeaturePart
 import com.thelab.core.FeatureVisibility
 import com.thelab.core.OnePerApp
+import com.thelab.core.Voice
 import com.thelab.core.data.LabStore
 import com.thelab.core.openAppAt
 import com.thelab.workouts.R
@@ -158,7 +159,7 @@ class RestTimer private constructor(private val app: Context) {
 
     /** @param rang whether it made its sound already. It never does twice. */
     private fun ready(rest: Rest, loud: Boolean, rang: Boolean): Notification {
-        val title = if (loud) "Rest over: ${rest.next.exercise.name}" else "Next: ${rest.next.exercise.name}"
+        val title = if (loud) "${Voice.of(app).restOver()}: ${rest.next.exercise.name}" else "Next: ${rest.next.exercise.name}"
         return notification(rest, if (loud) LOUD else QUIET, title, null) { setShowWhen(false) }
             .setTimeoutAfter(FORGOTTEN_MS)
             .setOnlyAlertOnce(rang)
@@ -213,6 +214,14 @@ class RestTimer private constructor(private val app: Context) {
 
         fun of(context: Context): RestTimer = one.of(context)
     }
+}
+
+/** Short, so that the exercise fits behind it. */
+private fun Voice.restOver() = when (this) {
+    Voice.PLAIN -> "Rest over"
+    Voice.HYPE -> "GO TIME"
+    Voice.SERGEANT -> "On your feet"
+    Voice.SCIENTIST -> "Recovery complete"
 }
 
 /** Gets the alarm at the end of a rest, and the taps on the notification's buttons. */

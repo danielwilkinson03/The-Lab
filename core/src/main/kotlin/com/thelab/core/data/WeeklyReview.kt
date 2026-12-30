@@ -105,3 +105,18 @@ private fun Reader.weekLifting(from: LocalDate, through: LocalDate): WeekLifting
         goals = setGoals(through)?.goals.orEmpty().progress(muscles),
     )
 }
+
+/** A lift whose heaviest working set is heavier than any before it. */
+data class LiftUp(val name: String, val weightG: Long, val beforeG: Long)
+
+/** The one that went up most for its weight, from [from] through [through]. The first time an exercise is done is no rise. */
+fun Reader.topLiftUp(from: LocalDate, through: LocalDate): LiftUp? {
+    val done = between(WORKOUT, from, through).filter { it.data.endedAt != null }.flatMap { it.data.doneSets }.map { (exercise, _) -> exercise }
+    // Added weight on a bodyweight exercise is only part of what is lifted.
+    return done.filter { it.exercise.tracking == Tracking.WEIGHT_REPS }.associate { it.exerciseId to it.exercise.name }.mapNotNull { (id, name) ->
+        val (week, before) = liftSessions(id).filter { it.workout.day <= through }.partition { it.workout.day >= from }
+        val top = week.mapNotNull { it.top(Best.WEIGHT)?.value }.maxOrNull() ?: return@mapNotNull null
+        val old = before.mapNotNull { it.top(Best.WEIGHT)?.value }.maxOrNull() ?: return@mapNotNull null
+        LiftUp(name, top, old).takeIf { top > old }
+    }.maxByOrNull { it.weightG.toDouble() / it.beforeG }
+}

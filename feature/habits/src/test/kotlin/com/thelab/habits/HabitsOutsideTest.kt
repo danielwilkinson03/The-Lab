@@ -39,6 +39,7 @@ import com.thelab.core.data.REMINDER_TIMES
 import com.thelab.core.data.WEIGH_IN
 import com.thelab.core.data.WeighIn
 import com.thelab.core.data.automaticChanges
+import com.thelab.core.Voice
 import com.thelab.core.data.habitReminders
 import com.thelab.core.data.saveHabit
 import com.thelab.core.data.setHabitAmount
@@ -219,6 +220,22 @@ class HabitsOutsideTest {
         send(shadowOf(add.actionIntent).savedIntent, at("20:02"))
         assertTrue("it leaves once the amount is reached", shown().isEmpty())
         assertEquals(listOf(today to 8), counts())
+    }
+
+    @Test
+    fun aReminderTalksInTheChosenVoiceAndKeepsItsNumbers() {
+        edit { remind(water, "20:00"); setHabitAmount(water.habitId, today, 6) }
+        update(at("19:00"))
+        update(at("20:00"))
+        val said = Voice.entries.map { voice ->
+            Voice.choose(app, voice)
+            update(at("20:01"))
+            shown().getValue(water.habitId).also { assertEquals("Add 1", it.actions.single().title) }.says()
+        }
+        assertEquals("Not done yet · 6 of 8 glasses", said.first())
+        assertEquals("each has its own words: $said", said.size, said.distinct().size)
+        assertTrue("$said", said.all { it.endsWith(" · 6 of 8 glasses") })
+        assertTrue("another voice is no news", shown().getValue(water.habitId).flags and Notification.FLAG_ONLY_ALERT_ONCE != 0)
     }
 
     @Test
