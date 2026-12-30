@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.workouts.body.BodyMapTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-30T00:44:34.727Z" hostname="runnervmdxvd2" time="27.781">
+  <properties/>
+  <testcase name="timesAreNoMoreExactThanTheGuess" classname="com.thelab.workouts.body.BodyMapTest" time="0.082"/>
+  <testcase name="itCanBeHidden" classname="com.thelab.workouts.body.BodyMapTest" time="0.128"/>
+  <testcase name="aGoalForAnAreaColorsAllOfIt" classname="com.thelab.workouts.body.BodyMapTest" time="0.208"/>
+  <testcase name="theTodayCardRemembersWhatWasLookedAt" classname="com.thelab.workouts.body.BodyMapTest" time="8.593"/>
+  <testcase name="dark" classname="com.thelab.workouts.body.BodyMapTest" time="5.314"/>
+  <testcase name="light" classname="com.thelab.workouts.body.BodyMapTest" time="4.893"/>
+  <testcase name="largeText" classname="com.thelab.workouts.body.BodyMapTest" time="5.104"/>
+  <testcase name="everyMuscleIsWhereItBelongs" classname="com.thelab.workouts.body.BodyMapTest" time="0.158"/>
+  <testcase name="aWeekWithoutWorkoutsIsFresh" classname="com.thelab.workouts.body.BodyMapTest" time="3.28"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>
