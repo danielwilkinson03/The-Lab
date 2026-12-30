@@ -29,6 +29,7 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 | Stuck lifts (built) | `stuck` | Suggesting other reps or a variation for a lift that hasn't moved for weeks |
 | After time off (built) | `easeback` | How much lighter each lift is after a break, and the card that offers it |
 | Weekly sets that adjust (built) | `adjust` | Which muscles get a set more or fewer each week, and `extraSets` in `SET_GOALS` |
+| Body map (built) | `body` | The body with its muscles in color, for the week's sets and for recovery |
 | Weekly set goals (built) | `setgoals` | Every change to `SET_GOALS`, and the program editor's card that compares with them |
 
 Where pieces meet:
@@ -159,6 +160,14 @@ After two weeks or more without a workout, weights can start lighter and build b
 - **Afterwards** the first time back at the usual weight isn't heavier than before the break, and then the owner's rule goes on. `wayBack` leaves out the workouts on the way there, so `lastTime` and `suggestions` look past them. The check for stuck lifts, the pace of strength goals and "What works for me" look past those days.
 - **Together with the others:** "Not feeling it" takes its share off as well, and such a day is no step back up. A set with many reps is no reason for more weight in the sets left, because it was light on purpose. Weekly sets don't adjust until the way back is over.
 - Records and weekly sets still count the sets. The record stays on the phone: Claude sees the gap and the workouts themselves.
+
+## Body map
+A body from the front and the back (`body/`), colored by this week's sets or by how recovered each muscle is. It saves nothing; what was looked at last is a setting of the phone.
+
+- **Sets** are the rows of the Weekly sets page. Full color is a reached goal. A goal for a whole area colors all its muscles, unless a muscle has its own. Muscles without a goal are compared with each other.
+- **Recovery** (`core/data/Recovery.kt`) is a rough guess, and must always be called one. A workout takes 1/8 of a muscle per set, half as much when it only helped, and gives it back evenly over 24 hours plus 5 for each set, counting at most 12. Workouts add up. From 95% on, a muscle is fresh. Only finished lifting counts. It changes no plan and no suggestion.
+- **The figure** is two pictures without colors, drawn from the 3D model of human-muscle-rig by `body-map/make_pictures.mjs`. Each pixel says how light it is and which muscle it is, by the place in `Muscle`. So after adding or moving a muscle there, draw them again; `BodyMapTest` fails until then. The middle and lower trapezius count as upper back, because rows train them.
+- Its license (CC BY 4.0) asks for the credit at the bottom of the page. Keep it, also wherever else the figure goes.
 
 ## When a machine is taken
 `session/Taken.kt`. "Taken?" next to the next set goes around that exercise in one tap, with Undo. It saves nothing new: only the order or the exercises of this workout change. The program and the sets that were done stay as they are.
