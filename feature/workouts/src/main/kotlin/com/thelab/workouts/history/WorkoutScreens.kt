@@ -36,10 +36,13 @@ import com.thelab.core.isShown
 import com.thelab.core.ui.AskClaudeButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIconButton
 import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabUnreadable
+import com.thelab.core.ui.SEND_TO_FRIENDS
+import com.thelab.core.ui.SHARE_CARDS_PART
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
 import com.thelab.workouts.DoWorkout
@@ -54,6 +57,7 @@ import com.thelab.workouts.session.REPS_IN_RESERVE
 import com.thelab.workouts.session.askAbout
 import com.thelab.workouts.session.rirText
 import com.thelab.workouts.session.text
+import com.thelab.workouts.share.ShareWorkout
 
 private const val PAGE = 20
 
@@ -106,7 +110,10 @@ internal fun PastWorkoutScreen(key: PastWorkout, navigator: Navigator) {
             else -> past.workout.name
         },
         onBack = navigator::back,
-        actions = { AskClaudeButton(past?.workout?.let { askAbout(it, emptyMap(), past.unit, today) }) },
+        actions = {
+            if (past?.workout?.doneSets?.isNotEmpty() == true && isShown(SHARE_CARDS_PART)) LabIconButton(LabIcons.share, SEND_TO_FRIENDS) { navigator.open(ShareWorkout(key.workoutId)) }
+            AskClaudeButton(past?.workout?.let { askAbout(it, emptyMap(), past.unit, today) })
+        },
     ) {
         if (saved.unreadable) LabUnreadable()
         val workout = past?.workout ?: return@LabScreen

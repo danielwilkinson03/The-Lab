@@ -1,0 +1,16 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- Lends one picture of a card to the app the owner sends it with. Nothing else is in reach. -->
+        <provider
+            android:name=".ui.ShareCardProvider"
+            android:authorities="${applicationId}.share-cards"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/share_cards" />
+        </provider>
+    </application>
+
+</manifest>

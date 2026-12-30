@@ -182,10 +182,9 @@ private val Corners = Shapes(
     extraLarge = RoundedCornerShape(8.dp),
 )
 
-/** The app's colors, text styles and corners. Follows the phone's light or dark setting. */
+/** The app's colors, text styles and corners. Follows the phone's light or dark setting, unless something always looks the same. */
 @Composable
-fun LabTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
+fun LabTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     CompositionLocalProvider(
         LocalMacroColors provides if (dark) DarkMacros else LightMacros,
         LocalPaperColors provides if (dark) DarkPaper else LightPaper,
@@ -217,19 +216,18 @@ private val LocalOnPaper = staticCompositionLocalOf { false }
 @Composable
 fun LabPaper(content: @Composable () -> Unit) {
     if (LocalOnPaper.current) return content()
-    val grid = LabTheme.paper.grid
-    Box(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).drawBehind {
-            val square = 16.dp.toPx()
-            val line = 1.dp.toPx()
-            var at = square
-            while (at < maxOf(size.width, size.height)) {
-                if (at < size.width) drawLine(grid, Offset(at, 0f), Offset(at, size.height), line)
-                if (at < size.height) drawLine(grid, Offset(0f, at), Offset(size.width, at), line)
-                at += square
-            }
-        },
-    ) {
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).graphLines(LabTheme.paper.grid)) {
         CompositionLocalProvider(LocalOnPaper provides true, content = content)
+    }
+}
+
+internal fun Modifier.graphLines(color: Color) = drawBehind {
+    val square = 16.dp.toPx()
+    val line = 1.dp.toPx()
+    var at = square
+    while (at < maxOf(size.width, size.height)) {
+        if (at < size.width) drawLine(color, Offset(at, 0f), Offset(at, size.height), line)
+        if (at < size.height) drawLine(color, Offset(0f, at), Offset(size.width, at), line)
+        at += square
     }
 }

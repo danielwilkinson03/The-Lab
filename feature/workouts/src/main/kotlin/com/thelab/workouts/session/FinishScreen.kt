@@ -29,10 +29,13 @@ import com.thelab.core.isShown
 import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabSwitchRow
 import com.thelab.core.ui.LabUnreadable
+import com.thelab.core.ui.SEND_TO_FRIENDS
+import com.thelab.core.ui.SHARE_CARDS_PART
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
 import com.thelab.workouts.DoWorkout
@@ -44,6 +47,7 @@ import com.thelab.workouts.easier.EASIER_HINT
 import com.thelab.workouts.history.ESTIMATED_MAX_PART
 import com.thelab.workouts.history.Line
 import com.thelab.workouts.history.recordText
+import com.thelab.workouts.share.ShareWorkout
 import com.thelab.workouts.timebox.TimeLimits
 import com.thelab.workouts.timer.REST_TIMER_PART
 import com.thelab.workouts.timer.REST_TIMES
@@ -100,9 +104,13 @@ internal fun FinishScreen(key: FinishWorkout, navigator: Navigator) {
     val newName = name.trim().ifEmpty { UNPLANNED_NAME }
     val newNote = note.trim().ifEmpty { null }
 
-    /** Back to the workout. What was typed here goes along, so that it isn't lost. */
-    fun goBack() {
+    /** Before leaving this page, so that what was typed isn't lost. */
+    fun keepTyped() {
         if (newName != workout.name || newNote != workout.note) log.change(id, "Changed the name or note") { it.copy(name = newName, note = newNote) }
+    }
+
+    fun goBack() {
+        keepTyped()
         navigator.close(key)
     }
     InsteadOfLeaving { goBack() }
@@ -141,6 +149,10 @@ internal fun FinishScreen(key: FinishWorkout, navigator: Navigator) {
             }
         }
         if (saved.value!!.clubs.isNotEmpty()) NewClubsCard(saved.value!!.clubs)
+        if (done && isShown(SHARE_CARDS_PART)) LabSecondaryButton(SEND_TO_FRIENDS, {
+            keepTyped()
+            navigator.open(ShareWorkout(id))
+        }, icon = LabIcons.share)
         if (done && changes.isNotEmpty()) {
             LabCard(title = "Keep for next time?") {
                 LabHint("You did this differently from your program. What you turn on changes the program from now on. The rest was just for today.")

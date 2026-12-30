@@ -107,13 +107,14 @@ const val KEEP_OUT_OF_TRAINING = "To keep your chats out of AI training, turn of
 /**
  * Opens Android's share sheet. Show the owner everything that is in it first.
  *
- * @param photo a JPEG of a `FileProvider`. Only the app that gets picked may read it.
+ * @param picture of a `FileProvider`. Only the app that gets picked may read it. @param type what kind of picture it is.
  */
-fun Context.shareWithApp(text: String, photo: Uri? = null) {
-    val share = Intent(Intent.ACTION_SEND).setType(if (photo == null) "text/plain" else "image/jpeg").putExtra(Intent.EXTRA_TEXT, text)
-    if (photo != null) {
-        share.putExtra(Intent.EXTRA_STREAM, photo).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        share.clipData = ClipData.newRawUri(null, photo)
+fun Context.shareWithApp(text: String?, picture: Uri? = null, type: String = "image/jpeg") {
+    val share = Intent(Intent.ACTION_SEND).setType(if (picture == null) "text/plain" else type)
+    if (text != null) share.putExtra(Intent.EXTRA_TEXT, text)
+    if (picture != null) {
+        share.putExtra(Intent.EXTRA_STREAM, picture).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        share.clipData = ClipData.newRawUri(null, picture)
     }
     startActivity(Intent.createChooser(share, null))
 }

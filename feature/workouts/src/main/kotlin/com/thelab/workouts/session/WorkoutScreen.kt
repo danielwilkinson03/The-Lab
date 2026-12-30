@@ -68,6 +68,7 @@ import com.thelab.workouts.easeback.easeBackNews
 import com.thelab.workouts.easier.EasierLine
 import com.thelab.workouts.gym.GymLine
 import com.thelab.workouts.gym.PlatesLine
+import com.thelab.workouts.share.ShareWorkout
 import com.thelab.workouts.timebox.CatchUpLine
 import com.thelab.workouts.timebox.TimeLine
 import com.thelab.workouts.timer.RestLine
@@ -195,7 +196,7 @@ internal fun WorkoutScreen(key: DoWorkout, navigator: Navigator) {
                 )
             } else {
                 UndoLine(id)
-                if (goingOn) NextUp(record, shown.unit, shown.records, onEdit = { set, at -> edit(set, at) }, onFinish = { navigator.open(FinishWorkout(id)) }, onSwap = { navigator.open(PickExercise(id, it)) })
+                if (goingOn) NextUp(record, shown.unit, shown.records, onEdit = { set, at -> edit(set, at) }, onFinish = { navigator.open(FinishWorkout(id)) }, onSwap = { navigator.open(PickExercise(id, it)) }, onShare = { navigator.open(ShareWorkout(id, it.record.now.set.id)) })
             }
         },
     ) {
@@ -259,10 +260,10 @@ internal fun InsteadOfLeaving(action: () -> Unit) {
 
 /** Logs the next set with one tap, or opens the number pad when its numbers aren't known yet. */
 @Composable
-private fun NextUp(record: Record<Workout>, unit: WeightUnit, records: RecordNews, onEdit: (WorkoutSet, SetField) -> Unit, onFinish: () -> Unit, onSwap: (String) -> Unit) {
+private fun NextUp(record: Record<Workout>, unit: WeightUnit, records: RecordNews, onEdit: (WorkoutSet, SetField) -> Unit, onFinish: () -> Unit, onSwap: (String) -> Unit, onShare: (RecordSet) -> Unit) {
     val log = rememberWorkoutLog()
     val workout = record.data
-    RecordStamp(records.set, unit)
+    RecordStamp(records.set, unit, onShare)
     LastSetRir(record)
     CatchUpLine(record)
     RestLine(record)

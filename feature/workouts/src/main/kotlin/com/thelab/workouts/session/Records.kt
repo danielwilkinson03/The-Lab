@@ -44,8 +44,11 @@ import com.thelab.core.data.shownLoad
 import com.thelab.core.data.toBeat
 import com.thelab.core.isShown
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIconButton
 import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabTheme
+import com.thelab.core.ui.SEND_TO_FRIENDS
+import com.thelab.core.ui.SHARE_CARDS_PART
 import com.thelab.core.ui.rememberToday
 import com.thelab.core.ui.stampsOn
 import com.thelab.workouts.history.ESTIMATED_MAX_PART
@@ -142,9 +145,13 @@ internal fun WouldBeRecord(ahead: NewRecord?, unit: WeightUnit, large: Boolean =
     }
 }
 
-/** The stamp for the set that was just done, with a buzz at the moment it is logged. It stays until the next set. */
+/**
+ * The stamp for the set that was just done, with a buzz at the moment it is logged. It stays until the next set.
+ *
+ * @param onShare makes a picture of it. Leave it out where a tap anywhere logs a set.
+ */
 @Composable
-internal fun RecordStamp(set: RecordSet?, unit: WeightUnit) {
+internal fun RecordStamp(set: RecordSet?, unit: WeightUnit, onShare: ((RecordSet) -> Unit)? = null) {
     if (set == null) return
     val now = set.record.now
     val moment = "${now.set.id} ${now.set.doneAt}"
@@ -174,6 +181,7 @@ internal fun RecordStamp(set: RecordSet?, unit: WeightUnit) {
             Text(set.exercise, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             LabHint(set.record.text(unit, rememberToday()))
         }
+        if (onShare != null && isShown(SHARE_CARDS_PART)) LabIconButton(LabIcons.share, SEND_TO_FRIENDS) { onShare(set) }
     }
 }
 

@@ -76,4 +76,5 @@ object LabIcons {
     val voice = R.drawable.lab_voice
     val propUp = R.drawable.lab_prop_up
     val test = R.drawable.lab_test
+    val share = R.drawable.lab_share
 }

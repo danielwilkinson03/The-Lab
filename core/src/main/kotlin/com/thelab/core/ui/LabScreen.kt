@@ -89,7 +89,7 @@ fun LabScreen(
 }
 
 /** The double line under a page's title, in the color of its tab. */
-private fun Modifier.underlined(color: Color) = drawBehind {
+internal fun Modifier.underlined(color: Color) = drawBehind {
     for (up in listOf(0.dp, 3.dp)) {
         val y = size.height - up.toPx()
         drawLine(color, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())

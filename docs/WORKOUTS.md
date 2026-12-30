@@ -13,6 +13,7 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 | L2 Workout screen (built) | `session` | Every change to a `WORKOUT`, and the Workouts card on Today |
 | Prop-up mode (built) | `session` | The next set in huge type, for a phone that stands by the rack |
 | Records as they happen (built) | `session` | Saying that a set would be a record, and the stamp, buzz and sound after it |
+| Cards for friends (built) | `share` | What a workout or a record says on a picture for friends |
 | L3 Lock screen timer (built) | `timer` | The notification, the countdown in the workout screen, and how long to rest |
 | Rest times that learn (built) | `timer` | A longer or shorter rest, based on how the last workouts went |
 | L4 Programs (built) | `program` | Every change to `PROGRAM` and `ACTIVE_PROGRAM`, except a switch planned with a bulk or cut |
@@ -236,6 +237,14 @@ All in `LiftRecords.kt`. Nothing is saved: records are worked out from finished 
 - What there is to beat is read once for each exercise (`PastBests`), because the past doesn't change during a workout.
 - The part "Sound for a record" starts off. The clunk is worked out in `Clunk.kt`, has the volume of music, and doesn't stop music that is playing.
 - A phone on its side has room for the stamp or for the next record, so it shows the stamp during the rest.
+
+## Cards for friends
+`share/ShareWorkout.kt` says what is on the picture of a workout or a record, and `ShareCardScreen` in `core/` draws and sends it. It saves nothing in the history. The way in is on the stamp of a record, the finish page and a past workout. Not in prop-up mode, where a tap anywhere logs a set.
+
+- **The whole workout** has its number of sets, the best set of each exercise, the records and the time. With only one exercise, such as a run, that one is the large number.
+- **A record** is the one on the stamp, with what it beat. An exercise can have two sets that are one, and each has its own.
+- **Without weights**, an exercise shows its number of sets, and a record how many percent it went up. On a bodyweight exercise the reps stay, and what was added goes. Every card with a weight needs such a version.
+- Notes, easier days and lighter weeks are never on it.
 
 ## Strength goals
 In `LiftGoals.kt`. Only the goal and the day it was set are saved. `progress` works out the rest from finished workouts, and `Outlook` lists everything it can say.

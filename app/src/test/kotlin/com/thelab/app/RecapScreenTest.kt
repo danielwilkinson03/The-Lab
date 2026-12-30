@@ -44,10 +44,13 @@ import com.thelab.core.data.saveHabit
 import com.thelab.core.data.setHabitDone
 import com.thelab.core.data.yearRecap
 import com.thelab.core.ui.LabTheme
+import com.thelab.core.ui.SEND_TO_FRIENDS
+import com.thelab.core.ui.ShareCard
 import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -159,6 +162,44 @@ class RecapScreenTest {
         waitFor("workouts done")
         compose.onNodeWithText("Card before").assertIsNotEnabled()
         compose.onNode(isRoot()).saveScreenshot("recap-month")
+    }
+
+    @Test
+    fun aCardGoesToFriends() {
+        fill()
+        show()
+        openYear()
+        waitFor("workouts done")
+        compose.onNodeWithText("Next card").performClick()
+        waitFor("You moved")
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription(SEND_TO_FRIENDS).performClick()
+        waitFor("I moved")
+        compose.onNodeWithText("$year").assertExists()
+        compose.onNode(isRoot()).saveScreenshot("recap-to-friends")
+        compose.onNode(hasText("Weights") and hasClickAction()).performClick()
+        waitFor("sets done")
+        compose.onNodeWithText("pounds").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Back").performClick()
+        waitFor("You moved")
+    }
+
+    /** Every card a year can have, in the words friends read. */
+    @Test
+    fun friendsReadItInTheFirstPerson() = runBlocking {
+        fill()
+        val cards = store.read { yearRecap(year, LocalDate.now()) }.cards(Shown(visibility))
+        val subjects = cards.map { it.toShare("$year")!! }
+        assertEquals(10, subjects.size)
+        fun words(card: ShareCard) = listOfNotNull(card.title, card.big, card.unit) + card.extras.flatMap { it.lines }
+        for (subject in subjects) {
+            println(words(subject.card))
+            println("  without weights: ${subject.withoutWeights?.let(::words)}")
+            for (line in words(subject.card) + subject.withoutWeights?.let(::words).orEmpty()) assertFalse(line, Regex("\\b(you|your)\\b", RegexOption.IGNORE_CASE).containsMatchIn(line))
+            for (line in words(subject.withoutWeights ?: subject.card)) assertFalse(line, Regex("\\d lb|pounds|kcal").containsMatchIn(line))
+        }
+        val few = store.read { yearRecap(year, LocalDate.now()) }.copy(firstDay = LocalDate.of(year, 12, 24)).cards(Shown(visibility))
+        assertEquals("the card about little data stays here", null, few.first().toShare("$year"))
     }
 
     @Test

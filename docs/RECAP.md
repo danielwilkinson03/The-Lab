@@ -18,5 +18,10 @@ A year or a month as cards to tap through. The sums are in `Recap.kt` in `core/d
 - **Lifter type** needs 10 workouts, and only a year has one. The rules are in `LifterType`: the first that fits is the type, and the next one is mentioned.
 - **The idea for next year** is the muscle with the least work, where helping in another lift counts half. It needs 100 sets.
 
+## Cards for friends
+The share button on a card makes a picture of it (`toShare` in `RecapTexts.kt`, and `ShareCards.kt` in `core/`). Friends read "I" where the card says "you", which only works for words at the start of a line. Words about the app, the average calories and the idea for next year stay off it.
+
 ## Adding a card
+A card with a weight on it needs `withoutWeights`, or the switch for that would do nothing and still show it. Use `forFriends` when not every line is for others.
+
 Add its sums to `Recap`, and a function that makes a `RecapCard` to `cards()`. Return `null` when there is nothing to say. The page, the marks at the top and the text for Claude follow from that list. Never write about what was missed: it is a look back, not a report.
