@@ -7,6 +7,7 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.content.Intent
 import com.thelab.core.FeatureVisibility
+import com.thelab.core.Voice
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.LifePause
 import com.thelab.core.data.endLifePause
@@ -104,6 +105,22 @@ class ExperimentMorningsTest {
         notifications.cancelAll()
         update(monday.plusDays(57), "08:00")
         assertNull(news())
+    }
+
+    @Test
+    fun everyVoiceSaysTheSameOnBothKindsOfDays() {
+        fun text() = news()!!.extras.getCharSequence(Notification.EXTRA_TEXT).toString()
+        for ((turn, voice) in Voice.entries.withIndex()) {
+            Voice.choose(app, voice)
+            val day = monday.plusDays(1L + turn)
+            update(day, "08:00")
+            assertEquals("Have caffeine before lifting", title())
+            val with = text().removePrefix("Week 1 of 8, day ${turn + 2}. On days you lift.")
+            update(day.plusDays(7), "08:00")
+            assertEquals("No caffeine before lifting", title())
+            assertEquals("Week 2 of 8, day ${turn + 2}. On days you lift.$with", text())
+            assertEquals(voice == Voice.PLAIN, with.isEmpty())
+        }
     }
 
     @Test

@@ -10,6 +10,7 @@ The owner tests one thing on themselves, such as caffeine before lifting. The ap
 - What is done the day before a workout (`dayBefore`) counts for the workout of the next day, so the first day of a new week can still have one from the old week.
 - After today's workout it starts tomorrow.
 - The kind of later weeks isn't shown, and neither is how it is going. Both would change how the owner trains.
+- For the same reason, the morning message is equally cheerful on both kinds of days, in every voice of the app.
 
 ## What is left out
 Unfinished workouts and those with only cardio, easier ones ("Not feeling it"), lighter weeks, easing back in, and days the owner marked as different. For carbs, days when the food log says otherwise too. A day that isn't fully logged counts as planned.

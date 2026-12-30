@@ -11,6 +11,7 @@ import android.content.Context
 import android.content.Intent
 import com.thelab.core.Background
 import com.thelab.core.FeatureVisibility
+import com.thelab.core.Voice
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.experiments
 import com.thelab.core.openAppAt
@@ -77,7 +78,8 @@ internal object ExperimentMornings {
         val changes = saved.edit()
         if (id != null) changes.putString(KNOWN, id)
         if (about != null && now >= due && saved.getString(SHOWN, null) != about) {
-            val news = if (done != null) News("Your experiment is done", done.first.headline(done.second) + ".") else plan!!.textOn(today)!!.let { News(it.title, it.details) }
+            val voice = Voice.of(app)
+            val news = if (done != null) News(voice.done, done.first.headline(done.second) + ".") else plan!!.textOn(today)!!.let { News(it.title, it.details + voice.cheer) }
             if (!isNew) show(app, news, now, today)
             changes.putString(SHOWN, about)
         }
@@ -127,6 +129,23 @@ internal object ExperimentMornings {
     private fun settings(app: Context) = app.getSharedPreferences("experiment", Context.MODE_PRIVATE)
     private fun notifications(app: Context) = app.getSystemService(NotificationManager::class.java)
 }
+
+private val Voice.done
+    get() = when (this) {
+        Voice.PLAIN -> "Your experiment is done"
+        Voice.HYPE -> "YOUR RESULTS ARE IN!"
+        Voice.SERGEANT -> "Experiment complete. Here's the report"
+        Voice.SCIENTIST -> "Data collection is complete"
+    }
+
+/** The same on both kinds of days: more cheer on one kind could change how a workout goes, and with it the answer. */
+private val Voice.cheer
+    get() = when (this) {
+        Voice.PLAIN -> ""
+        Voice.HYPE -> " Let's GO!"
+        Voice.SERGEANT -> " Those are your orders."
+        Voice.SCIENTIST -> " Stick to the protocol."
+    }
 
 /** Gets the alarm, and the news that the phone restarted or its clock changed. */
 class ExperimentReceiver : BroadcastReceiver() {
