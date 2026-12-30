@@ -1,74 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.session.GymSwapsTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-30T04:37:23.334Z" hostname="ip-10-0-129-12" time="1.096">
+<testsuite name="com.thelab.workouts.session.GymSwapsTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-30T09:13:36.554Z" hostname="ip-10-0-140-16" time="1.447">
   <properties/>
-  <testcase name="workoutsWithoutAGymWereAtTheUsualOne" classname="com.thelab.workouts.session.GymSwapsTest" time="0.037"/>
-  <testcase name="offOnlyMoves" classname="com.thelab.workouts.session.GymSwapsTest" time="0.07"/>
-  <testcase name="theOnesThatNeedAStandAreInTheList" classname="com.thelab.workouts.session.GymSwapsTest" time="0.016"/>
-  <testcase name="oneMachineThatIsNotThereIsRememberedForNextTime" classname="com.thelab.workouts.session.GymSwapsTest" time="0.131"/>
-  <testcase name="aWorkoutPlannedForOneDayFitsTheGymTooWhenItStarts" classname="com.thelab.workouts.session.GymSwapsTest" time="0.04"/>
-  <testcase name="aFinishedWorkoutNeverChanges" classname="com.thelab.workouts.session.GymSwapsTest" time="0.025"/>
-  <testcase name="withoutAnyEquipmentItSaysWhatItHasNothingFor" classname="com.thelab.workouts.session.GymSwapsTest" time="0.02"/>
-  <testcase name="askingFirstChangesNothingUntilTheYes" classname="com.thelab.workouts.session.GymSwapsTest" time="0.113"/>
-  <testcase name="aSupersetStaysTogetherAndNothingIsUsedTwice" classname="com.thelab.workouts.session.GymSwapsTest" time="0.058"/>
-  <testcase name="everythingAHotelLacksIsSwappedAtOnce" classname="com.thelab.workouts.session.GymSwapsTest" time="0.036"/>
-  <testcase name="aThirdGymStartsFromTheOriginal" classname="com.thelab.workouts.session.GymSwapsTest" time="0.038"/>
-  <testcase name="aWorkoutThatStartsAtTheHotelFitsRightAwayAndTheUsualGymBringsAllBack" classname="com.thelab.workouts.session.GymSwapsTest" time="0.147"/>
-  <testcase name="theSameExerciseComesBackWithItsOwnPlan" classname="com.thelab.workouts.session.GymSwapsTest" time="0.048"/>
-  <testcase name="theOwnersWordGoesFirstThenWhatWasDoneThere" classname="com.thelab.workouts.session.GymSwapsTest" time="0.023"/>
-  <testcase name="pickingAGymSwapsAndUndoGoesBackToTheOldOne" classname="com.thelab.workouts.session.GymSwapsTest" time="0.114"/>
-  <testcase name="whatTheGymDoesNotSayStays" classname="com.thelab.workouts.session.GymSwapsTest" time="0.041"/>
-  <testcase name="setsThatWereDoneStayWithTheirExercise" classname="com.thelab.workouts.session.GymSwapsTest" time="0.083"/>
-  <testcase name="whatTheOwnerKeepsStays" classname="com.thelab.workouts.session.GymSwapsTest" time="0.043"/>
+  <testcase name="workoutsWithoutAGymWereAtTheUsualOne" classname="com.thelab.workouts.session.GymSwapsTest" time="0.085"/>
+  <testcase name="offOnlyMoves" classname="com.thelab.workouts.session.GymSwapsTest" time="0.162"/>
+  <testcase name="theOnesThatNeedAStandAreInTheList" classname="com.thelab.workouts.session.GymSwapsTest" time="0.035"/>
+  <testcase name="oneMachineThatIsNotThereIsRememberedForNextTime" classname="com.thelab.workouts.session.GymSwapsTest" time="0.158"/>
+  <testcase name="aWorkoutPlannedForOneDayFitsTheGymTooWhenItStarts" classname="com.thelab.workouts.session.GymSwapsTest" time="0.092"/>
+  <testcase name="aFinishedWorkoutNeverChanges" classname="com.thelab.workouts.session.GymSwapsTest" time="0.045"/>
+  <testcase name="withoutAnyEquipmentItSaysWhatItHasNothingFor" classname="com.thelab.workouts.session.GymSwapsTest" time="0.055"/>
+  <testcase name="askingFirstChangesNothingUntilTheYes" classname="com.thelab.workouts.session.GymSwapsTest" time="0.109"/>
+  <testcase name="aSupersetStaysTogetherAndNothingIsUsedTwice" classname="com.thelab.workouts.session.GymSwapsTest" time="0.062"/>
+  <testcase name="everythingAHotelLacksIsSwappedAtOnce" classname="com.thelab.workouts.session.GymSwapsTest" time="0.045"/>
+  <testcase name="aThirdGymStartsFromTheOriginal" classname="com.thelab.workouts.session.GymSwapsTest" time="0.071"/>
+  <testcase name="aWorkoutThatStartsAtTheHotelFitsRightAwayAndTheUsualGymBringsAllBack" classname="com.thelab.workouts.session.GymSwapsTest" time="0.16"/>
+  <testcase name="theSameExerciseComesBackWithItsOwnPlan" classname="com.thelab.workouts.session.GymSwapsTest" time="0.055"/>
+  <testcase name="theOwnersWordGoesFirstThenWhatWasDoneThere" classname="com.thelab.workouts.session.GymSwapsTest" time="0.065"/>
+  <testcase name="pickingAGymSwapsAndUndoGoesBackToTheOldOne" classname="com.thelab.workouts.session.GymSwapsTest" time="0.104"/>
+  <testcase name="whatTheGymDoesNotSayStays" classname="com.thelab.workouts.session.GymSwapsTest" time="0.024"/>
+  <testcase name="setsThatWereDoneStayWithTheirExercise" classname="com.thelab.workouts.session.GymSwapsTest" time="0.018"/>
+  <testcase name="whatTheOwnerKeepsStays" classname="com.thelab.workouts.session.GymSwapsTest" time="0.068"/>
   <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-]]></system-err>
+  <system-err><![CDATA[]]></system-err>
 </testsuite>

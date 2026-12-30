@@ -1,12 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.missed.MissedCardTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-30T04:39:19.615Z" hostname="ip-10-0-129-12" time="3.752">
+<testsuite name="com.thelab.workouts.missed.MissedCardTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-30T09:15:32.177Z" hostname="ip-10-0-140-16" time="3.009">
   <properties/>
-  <testcase name="byItselfItIsDoneOnceAndCanBeStarted" classname="com.thelab.workouts.missed.MissedCardTest" time="0.712"/>
-  <testcase name="leavingItIsRemembered" classname="com.thelab.workouts.missed.MissedCardTest" time="0.717"/>
-  <testcase name="dark" classname="com.thelab.workouts.missed.MissedCardTest" time="1.213"/>
-  <testcase name="light" classname="com.thelab.workouts.missed.MissedCardTest" time="0.955"/>
-  <testcase name="todaySaysSo" classname="com.thelab.workouts.missed.MissedCardTest" time="0.067"/>
-  <testcase name="offSaysNothing" classname="com.thelab.workouts.missed.MissedCardTest" time="0.081"/>
+  <testcase name="byItselfItIsDoneOnceAndCanBeStarted" classname="com.thelab.workouts.missed.MissedCardTest" time="0.487"/>
+  <testcase name="leavingItIsRemembered" classname="com.thelab.workouts.missed.MissedCardTest" time="0.398"/>
+  <testcase name="dark" classname="com.thelab.workouts.missed.MissedCardTest" time="0.985"/>
+  <testcase name="light" classname="com.thelab.workouts.missed.MissedCardTest" time="0.986"/>
+  <testcase name="todaySaysSo" classname="com.thelab.workouts.missed.MissedCardTest" time="0.085"/>
+  <testcase name="offSaysNothing" classname="com.thelab.workouts.missed.MissedCardTest" time="0.064"/>
   <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
 </testsuite>

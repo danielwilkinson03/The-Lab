@@ -1,12 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.demo.DemoTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-30T04:36:55.549Z" hostname="ip-10-0-129-12" time="4.896">
+<testsuite name="com.thelab.workouts.demo.DemoTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-30T09:13:17.332Z" hostname="ip-10-0-140-16" time="6.604">
   <properties/>
-  <testcase name="theSwitchHidesAllOfIt" classname="com.thelab.workouts.demo.DemoTest" time="0.37"/>
-  <testcase name="anExerciseWithoutADemoShowsNone" classname="com.thelab.workouts.demo.DemoTest" time="0.223"/>
-  <testcase name="anExerciseCanBeLookedAtBeforeItIsPicked" classname="com.thelab.workouts.demo.DemoTest" time="0.973"/>
-  <testcase name="everyDemoBelongsToAnExerciseOfTheApp" classname="com.thelab.workouts.demo.DemoTest" time="0.1"/>
-  <testcase name="aDemoThatDiffersSaysSo" classname="com.thelab.workouts.demo.DemoTest" time="0.262"/>
-  <testcase name="aMistakeCanBeShownAndLeftAgain" classname="com.thelab.workouts.demo.DemoTest" time="2.955"/>
+  <testcase name="theSwitchHidesAllOfIt" classname="com.thelab.workouts.demo.DemoTest" time="0.59"/>
+  <testcase name="anExerciseWithoutADemoShowsNone" classname="com.thelab.workouts.demo.DemoTest" time="0.309"/>
+  <testcase name="anExerciseCanBeLookedAtBeforeItIsPicked" classname="com.thelab.workouts.demo.DemoTest" time="1.29"/>
+  <testcase name="everyDemoBelongsToAnExerciseOfTheApp" classname="com.thelab.workouts.demo.DemoTest" time="0.21"/>
+  <testcase name="aDemoThatDiffersSaysSo" classname="com.thelab.workouts.demo.DemoTest" time="0.454"/>
+  <testcase name="aMistakeCanBeShownAndLeftAgain" classname="com.thelab.workouts.demo.DemoTest" time="3.727"/>
   <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
 </testsuite>
