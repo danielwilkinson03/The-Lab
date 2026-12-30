@@ -125,22 +125,22 @@ internal fun NewRecord.text(unit: WeightUnit, today: LocalDate): String {
     }
     val than = when {
         up == null -> "was ${before.valueText(unit).replaceFirstChar(Char::lowercase)} ${if (before.day < today.minusDays(1)) "on $day" else day}"
-        up.signum() > 0 -> "up ${up.stripTrailingZeros().toPlainString()} ${unit.label} since $day"
+        up.signum() > 0 -> "up ${up.stripTrailingZeros().toPlainString()} ${unit.label} since ${if (before.day == today) "earlier today" else day}"
         // It only shows in the digits that are left out.
         else -> "just above the one from $day"
     }
     return "${now.label()} ${now.valueText(unit)}, $than"
 }
 
-/** Says that the next set would be a record, and what it has to beat. */
+/** Says that the next set would be a record, and what it has to beat unless it is [brief], next to a stamp. */
 @Composable
-internal fun WouldBeRecord(ahead: NewRecord?, unit: WeightUnit, large: Boolean = false) {
+internal fun WouldBeRecord(ahead: NewRecord?, unit: WeightUnit, large: Boolean = false, brief: Boolean = false) {
     if (ahead == null) return
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(painterResource(LabIcons.record), contentDescription = null, Modifier.size(if (large) 32.dp else 24.dp), tint = LabTheme.hue)
         Column {
             Text("This set would be a record", style = MaterialTheme.typography.run { if (large) headlineSmall else titleMedium })
-            LabHint("Your best: ${ahead.before.set.text(ahead.before.tracking, unit)}")
+            if (!brief) LabHint("Your best: ${ahead.before.set.text(ahead.before.tracking, unit)}")
         }
     }
 }

@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,6 +26,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -76,6 +79,7 @@ import com.thelab.workouts.share.ShareWorkout
 import com.thelab.workouts.timebox.CatchUpLine
 import com.thelab.workouts.timebox.TimeLine
 import com.thelab.workouts.timer.RestLine
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
 /** What the screen shows. [workout] is `null` once it was deleted. */
@@ -201,8 +205,8 @@ internal fun WorkoutScreen(key: DoWorkout, navigator: Navigator) {
                     },
                 )
             } else {
-                UndoLine(id)
-                if (goingOn) NextUp(record, shown.unit, shown.records, onEdit = { set, at -> edit(set, at) }, onFinish = { navigator.open(FinishWorkout(id)) }, onSwap = { navigator.open(PickExercise(id, it)) }, onShare = { navigator.open(ShareWorkout(id, it.record.now.set.id)) })
+                if (!goingOn) UndoLine(id)
+                else NextUp(record, shown.unit, shown.records, onEdit = { set, at -> edit(set, at) }, onFinish = { navigator.open(FinishWorkout(id)) }, onSwap = { navigator.open(PickExercise(id, it)) }, onShare = { navigator.open(ShareWorkout(id, it.record.now.set.id)) })
             }
         },
     ) {
@@ -274,17 +278,24 @@ internal fun InsteadOfLeaving(action: () -> Unit) {
 private fun NextUp(record: Record<Workout>, unit: WeightUnit, records: RecordNews, onEdit: (WorkoutSet, SetField) -> Unit, onFinish: () -> Unit, onSwap: (String) -> Unit, onShare: (RecordSet) -> Unit) {
     val log = rememberWorkoutLog()
     val workout = record.data
-    RecordStamp(records.set, unit, onShare)
-    LastSetRir(record)
-    CatchUpLine(record)
-    RestLine(record)
     val next = workout.nextSet
+    // One set can bring up all of this at once. It scrolls before it can push the button below it off the screen, so what
+    // matters most comes first, and anything new is seen from the top.
+    val scroll = rememberScrollState()
+    LaunchedEffect(records.set?.record?.now?.set?.id, log.lastChange, log.failure) { scroll.scrollTo(0) }
+    Column(Modifier.atMost(MOST_FOR_NEWS).verticalScroll(scroll), Arrangement.spacedBy(8.dp)) {
+        UndoLine(record.id)
+        RecordStamp(records.set, unit, onShare)
+        RestLine(record)
+        next?.let { (exercise, _) -> AdjustLine(record, exercise) }
+        LastSetRir(record)
+        CatchUpLine(record)
+    }
     if (next == null) {
         if (workout.exercises.isNotEmpty()) LabButton("Finish workout", onFinish)
         return
     }
     val (exercise, set) = next
-    AdjustLine(record, exercise)
     // A double tap must not log the set after this one too, or go around two exercises.
     var justLogged by remember { mutableStateOf(false) }
     var goingAround by remember { mutableStateOf(false) }
@@ -299,7 +310,7 @@ private fun NextUp(record: Record<Workout>, unit: WeightUnit, records: RecordNew
         Column(Modifier.weight(1f), Arrangement.spacedBy(8.dp)) {
             PlatesLine(exercise, set.weightG, workout.gymId)
             LabHint("${exercise.exercise.name}, ${exercise.nameOf(set)}", Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-            WouldBeRecord(records.ahead, unit)
+            WouldBeRecord(records.ahead, unit, brief = records.set != null)
         }
         if (isShown(TAKEN_PART)) {
             TextButton(
@@ -331,6 +342,16 @@ private fun NextUp(record: Record<Workout>, unit: WeightUnit, records: RecordNew
 }
 
 internal const val DOUBLE_TAP = 600L
+
+/** How much of the page the news about the last set may take. The rest is for the next set, its button and the sets above. */
+private const val MOST_FOR_NEWS = 0.55f
+
+/** Never higher than this [share] of the room there is. */
+private fun Modifier.atMost(share: Float) = layout { measurable, constraints ->
+    val most = if (constraints.hasBoundedHeight) (constraints.maxHeight * share).roundToInt() else constraints.maxHeight
+    val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = most))
+    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+}
 
 /** Asks about the set that was just done, if the program works with reps in reserve. It can be ignored. */
 @Composable

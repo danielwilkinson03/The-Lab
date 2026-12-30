@@ -5,6 +5,7 @@ import com.thelab.core.data.EASE_BACK_IN
 import com.thelab.core.data.EXERCISE_SETTINGS
 import com.thelab.core.data.Editor
 import com.thelab.core.data.ExerciseSettings
+import com.thelab.core.data.Feeling
 import com.thelab.core.data.GYM
 import com.thelab.core.data.LIFE_PAUSE
 import com.thelab.core.data.LIGHTER_WEEK
@@ -32,24 +33,34 @@ import com.thelab.core.data.isReady
 import com.thelab.core.data.liftTrends
 import com.thelab.core.data.newRecords
 import com.thelab.core.data.nextSet
+import com.thelab.core.data.patterns
 import com.thelab.core.data.plannedDays
 import com.thelab.core.data.programs
+import com.thelab.core.data.recordsIn
+import com.thelab.core.data.recovery
 import com.thelab.core.data.routinesFor
 import com.thelab.core.data.saveSetGoals
+import com.thelab.core.data.setFeeling
 import com.thelab.core.data.setMode
 import com.thelab.core.data.stalledLifts
+import com.thelab.core.data.toBeat
+import com.thelab.core.data.yearRecap
 import com.thelab.workouts.adjust.ADJUST_SETS
 import com.thelab.workouts.adjust.SETS_LEFT
 import com.thelab.workouts.adjust.adjustSets
+import com.thelab.workouts.cardio.cardioWeek
+import com.thelab.workouts.clubs.standings
 import com.thelab.workouts.easier.Before
 import com.thelab.workouts.easier.before
 import com.thelab.workouts.easier.madeEasier
 import com.thelab.workouts.easier.madeFull
+import com.thelab.workouts.feeling.feelingAdvice
 import com.thelab.workouts.gym.GymSize
 import com.thelab.workouts.gym.usualEquipment
 import com.thelab.workouts.library.ExerciseLibrary
 import com.thelab.workouts.missed.MISSED_WORKOUTS
 import com.thelab.workouts.missed.rearranged
+import com.thelab.workouts.share.toShare
 import com.thelab.workouts.stuck.stuckNews
 import com.thelab.workouts.stuck.take
 import com.thelab.workouts.timebox.paceFor
@@ -115,6 +126,7 @@ class TogetherTest(private val seed: Int) {
 
     private fun ex(name: String) = library.original("std-$name")!!
     private val names = listOf("barbell-bench-press", "seated-cable-row", "barbell-squat", "dumbbell-lateral-raise", "triceps-pushdown", "pull-up", "lat-pulldown", "leg-extension", "plank")
+    private val cardio = listOf("treadmill-run", "incline-treadmill-walk")
 
     private fun planOf(name: String, i: Int): PlannedExercise {
         val sets = when {
@@ -136,6 +148,30 @@ class TogetherTest(private val seed: Int) {
             val weight = set.weightG ?: continue
             if (exercise.exercise.tracking == Tracking.WEIGHT_REPS) assertTrue(problem("${exercise.exercise.name} $weight g"), weight >= 0)
             most[exercise.exerciseId]?.takeIf { it > 0 && set.plan?.percentTenths == null }?.let { assertTrue(problem("${exercise.exercise.name} $weight g is far over the $it g done before"), weight <= it * 14 / 10 + 5_000) }
+        }
+    }
+
+    /** What the workout screen says about records and feelings, and what friends would get to see. */
+    private fun saysTheTruth(id: String, workout: Workout) {
+        val records = read { newRecords(id, workout) }
+        val news = read { with(PastBests(id, on = true, estimates = true)) { news(workout) } }
+        val last = workout.doneSets.asReversed().maxByOrNull { (_, set) -> set.doneAt!!.toInstant() }?.second
+        assertEquals(problem("stamp"), last?.id?.takeIf { it in records }, news.set?.record?.now?.set?.id)
+        val next = workout.nextSet?.takeIf { (exercise, set) -> exercise.isReady(set) }?.second
+        val wouldBe = next != null && next.id in read { newRecords(id, workout.tick(next.id, now())) }
+        assertEquals(problem("record ahead"), wouldBe, news.ahead != null)
+
+        read { feelingAdvice(today, estimates = true, id) { workout } }.record?.let { tip ->
+            assertTrue(problem("too many more reps"), tip.more in 0..2)
+            val tried = workout.withNumbers(tip.set.id, tip.set.numbers).tick(tip.set.id, now())
+            assertTrue(problem("not a record: ${tip.exercise.exercise.name}"), tip.set.id in read { newRecords(id, tried) })
+        }
+
+        val shared = read { workout.toShare(workout.exercises.map { it.exerciseId }.distinct().associateWith { workout.recordsIn(it, toBeat(id, workout, it)) }.filterValues { it.isNotEmpty() }, WeightUnit.KG, today) }
+        assertEquals(problem("nothing to share"), workout.doneSets.isEmpty(), shared.isEmpty())
+        for (subject in shared) (subject.withoutWeights ?: subject.card).let { card ->
+            val words = listOfNotNull(card.title, card.big, card.unit) + card.extras.flatMap { extra -> extra.lines + extra.rows.map { it.second } }
+            words.forEach { assertTrue(problem("a weight for friends: $it"), !Regex("""\d ?(kg|lb)\b""").containsMatchIn(it)) }
         }
     }
 
@@ -203,6 +239,9 @@ class TogetherTest(private val seed: Int) {
             assertEquals(problem("program changed"), programs, read { all(PROGRAM).map { it.id to it.data } })
         }
 
+        val feels = random.nextInt(3, 6)
+        edit { Feeling.Question.entries.forEach { setFeeling(today, it, feels) } }
+
         lateinit var id: String
         val planned = read { dayOf(today).oneTimeToday.firstOrNull() }
         val routine = read { dayOf(today).toDo.firstOrNull() } ?: routines.random(random)
@@ -224,7 +263,7 @@ class TogetherTest(private val seed: Int) {
             val doneBefore = numbers(before)
             val exercise = before.exercises.randomOrNull(random)
             var mayChangeDone = false
-            when (random.nextInt(17)) {
+            when (random.nextInt(18)) {
                 in 0..5 -> before.nextSet?.let { (e, set) ->
                     if (e.isReady(set)) {
                         wait("numbers and tick") {
@@ -244,9 +283,11 @@ class TogetherTest(private val seed: Int) {
                 14 -> exercise?.let { e -> if (gyms.isNotEmpty()) wait("not here ${e.exercise.name}") { log.notAtThisGym(id, e.id) {} } }
                 15 -> before.doneSets.lastOrNull()?.let { (_, set) -> onlyApp = false; mayChangeDone = true; wait("untick") { log.change(id, "untick") { it.untick(set.id) } } }
                 16 -> wait(if (chance(50)) "ease back" else "usual") { if (steps.last() == "ease back") log.easeBackIn() else log.useUsualWeights() }
+                17 -> wait("cardio") { log.startCardio("std-${cardio.random(random)}") {} }
             }
             val after = current()!!
             sane(after, most)
+            saysTheTruth(id, after)
             if (!mayChangeDone) assertTrue(problem("a set that was done changed: $doneBefore -> ${numbers(after)}"), numbers(after).containsAll(doneBefore))
             if (after != before && chance(35)) {
                 val change = log.lastChange
@@ -271,6 +312,13 @@ class TogetherTest(private val seed: Int) {
                 val program = activeProgram(today)!!.data
                 program.routines.forEach { sane(newWorkout("program-1", it, now().plusDays(2), library), most) }
                 rearranged(today); dayOf(today.plusDays(1))
+                // The pages that look back must agree with the workouts, whatever is in them.
+                val year = yearRecap(today.year, today)
+                val workouts = all(WORKOUT).filter { it.data.endedAt != null && it.data.doneSets.isNotEmpty() && it.data.day.year == today.year }
+                assertEquals(workouts.size, year.lifting.workouts)
+                assertEquals(workouts.sumOf { (id, _, workout) -> newRecords(id, workout).values.sumOf { it.size } }, year.lifting.records.sumOf { it.counts.values.sum() })
+                recovery(now()).values.forEach { assertTrue(problem("recovery ${it.share}"), it.share in 0.0..1.0) }
+                standings(withMax = true); patterns(today); cardioWeek(today)
             }
         } else wait("delete") { log.delete(id) {} }
     }
