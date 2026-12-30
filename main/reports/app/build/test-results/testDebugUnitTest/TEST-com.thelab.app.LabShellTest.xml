@@ -1,27 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.LabShellTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-29T23:59:34.818Z" hostname="runnervmdxvd2" time="15.043">
+<testsuite name="com.thelab.app.LabShellTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-30T00:41:15.945Z" hostname="runnervmdxvd2" time="18.086">
   <properties/>
-  <testcase name="aPartOfAFeatureCanBeHidden" classname="com.thelab.app.LabShellTest" time="2.55"/>
-  <testcase name="hidingTheOpenTabShowsTodayAndShowingItAgainKeepsHalfTypedText" classname="com.thelab.app.LabShellTest" time="1.557"/>
-  <testcase name="aWholeScreenTakesThePlaceOfTheTabBar" classname="com.thelab.app.LabShellTest" time="1.128"/>
-  <testcase name="halfTypedTextSurvivesAndroidClosingTheApp" classname="com.thelab.app.LabShellTest" time="1.008"/>
-  <testcase name="aLinkToAHiddenFeatureStaysOnToday" classname="com.thelab.app.LabShellTest" time="0.226"/>
-  <testcase name="aSlowSaveClosesOnlyItsOwnScreen" classname="com.thelab.app.LabShellTest" time="1.383"/>
-  <testcase name="hidingEverythingStillLeavesAWayBack" classname="com.thelab.app.LabShellTest" time="1.697"/>
-  <testcase name="tappingTheOpenTabReturnsToItsFirstScreen" classname="com.thelab.app.LabShellTest" time="0.877"/>
-  <testcase name="halfTypedTextSurvivesSwitchingTabs" classname="com.thelab.app.LabShellTest" time="1.425"/>
-  <testcase name="screensChangeQuickly" classname="com.thelab.app.LabShellTest" time="2.085"/>
-  <testcase name="aLinkFromAnotherFeatureOpensOnTopAndBackReturns" classname="com.thelab.app.LabShellTest" time="1.09"/>
+  <testcase name="aPartOfAFeatureCanBeHidden" classname="com.thelab.app.LabShellTest" time="2.595"/>
+  <testcase name="hidingTheOpenTabShowsTodayAndShowingItAgainKeepsHalfTypedText" classname="com.thelab.app.LabShellTest" time="1.529"/>
+  <testcase name="aWholeScreenTakesThePlaceOfTheTabBar" classname="com.thelab.app.LabShellTest" time="1.579"/>
+  <testcase name="halfTypedTextSurvivesAndroidClosingTheApp" classname="com.thelab.app.LabShellTest" time="1.159"/>
+  <testcase name="aLinkToAHiddenFeatureStaysOnToday" classname="com.thelab.app.LabShellTest" time="0.269"/>
+  <testcase name="aSlowSaveClosesOnlyItsOwnScreen" classname="com.thelab.app.LabShellTest" time="1.723"/>
+  <testcase name="hidingEverythingStillLeavesAWayBack" classname="com.thelab.app.LabShellTest" time="2.089"/>
+  <testcase name="tappingTheOpenTabReturnsToItsFirstScreen" classname="com.thelab.app.LabShellTest" time="1.367"/>
+  <testcase name="halfTypedTextSurvivesSwitchingTabs" classname="com.thelab.app.LabShellTest" time="1.719"/>
+  <testcase name="screensChangeQuickly" classname="com.thelab.app.LabShellTest" time="2.792"/>
+  <testcase name="aLinkFromAnotherFeatureOpensOnTopAndBackReturns" classname="com.thelab.app.LabShellTest" time="1.25"/>
   <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-]]></system-err>
+  <system-err><![CDATA[]]></system-err>
 </testsuite>

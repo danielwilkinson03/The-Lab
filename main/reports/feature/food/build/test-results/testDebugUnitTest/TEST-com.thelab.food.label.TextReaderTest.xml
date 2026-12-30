@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.label.TextReaderTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-29T23:57:21.102Z" hostname="runnervmdxvd2" time="9.41">
+<testsuite name="com.thelab.food.label.TextReaderTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-30T00:41:01.566Z" hostname="runnervmdxvd2" time="7.062">
   <properties/>
-  <testcase name="anEmptyPictureSaysNothing" classname="com.thelab.food.label.TextReaderTest" time="1.354"/>
-  <testcase name="theReaderHasNowhereToReportTo" classname="com.thelab.food.label.TextReaderTest" time="0.273"/>
-  <testcase name="aLabelIsReadWhicheverWayItIsHeld" classname="com.thelab.food.label.TextReaderTest" time="7.778"/>
+  <testcase name="anEmptyPictureSaysNothing" classname="com.thelab.food.label.TextReaderTest" time="1.095"/>
+  <testcase name="theReaderHasNowhereToReportTo" classname="com.thelab.food.label.TextReaderTest" time="0.286"/>
+  <testcase name="aLabelIsReadWhicheverWayItIsHeld" classname="com.thelab.food.label.TextReaderTest" time="5.674"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
