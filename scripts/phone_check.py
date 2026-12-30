@@ -755,8 +755,13 @@ def main(apk, folder):
         ScreenReader.never_still = True
         wait_for("the workout is an easier one", has("Easier today"))
         save_picture(pictures / "phone-easier-workout.png")
-        tap(wait_for("a set can be logged", starts("Log ")))
+        # Heavier than ever before, so it is a record.
+        tap(wait_for("the weight can be changed", lambda _: starts("Weight of set 1")(screen("content-desc"))))
+        for key in ["6", "0", "Log"]:
+            tap(wait_for(f"the {key} key is visible", described(key)))
         wait_for("the set is logged", has(", set 2"))
+        wait_for("the record gets its stamp", has("New record"))
+        save_picture(pictures / "phone-record.png")
         prop_up_steps()
         tap(scroll_down_to("the easier workout can be finished", lowest("Finish workout")))
         ScreenReader.never_still = False
@@ -983,6 +988,8 @@ def main(apk, folder):
         adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
         tap(wait_for("the settings button is visible", described("Settings")))
         wait_for("Settings opens", highest_is("Settings"))
+        # Plays it once. The steps after this need the app to still be there.
+        tap(scroll_down_to("the sound for a record can be turned on", lowest("Sound for a record")))
         tap(scroll_down_to("the Habits switch is visible", highest("Habits")))
         wait_for("the Habits tab is back", lambda _: habits_count() > 1)
         scroll_to("bottom")
