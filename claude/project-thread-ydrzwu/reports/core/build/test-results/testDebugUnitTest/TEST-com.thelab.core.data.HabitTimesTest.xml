@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.core.data.HabitTimesTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-30T00:26:11.618Z" hostname="runnervmdxvd2" time="3.238">
+<testsuite name="com.thelab.core.data.HabitTimesTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:06:21.866Z" hostname="runnervmdxvd2" time="2.233">
   <properties/>
-  <testcase name="knowsWhenAMoveWouldTouchTodaysReminder" classname="com.thelab.core.data.HabitTimesTest" time="0.192"/>
-  <testcase name="saysNothingWhenOffOrPaused" classname="com.thelab.core.data.HabitTimesTest" time="0.177"/>
-  <testcase name="anAmountCountsOnceItIsReached" classname="com.thelab.core.data.HabitTimesTest" time="0.31"/>
-  <testcase name="aWorkoutAtExactlyNoonHasNoKnownTime" classname="com.thelab.core.data.HabitTimesTest" time="0.15"/>
-  <testcase name="movesTowardTheUsualTime" classname="com.thelab.core.data.HabitTimesTest" time="0.14"/>
-  <testcase name="ticksFromAnotherTimeZoneDoNotCount" classname="com.thelab.core.data.HabitTimesTest" time="0.173"/>
-  <testcase name="daysFilledInLaterAndDaysTakenBackDoNotCount" classname="com.thelab.core.data.HabitTimesTest" time="0.228"/>
-  <testcase name="aReminderThatIsCloseEnoughStays" classname="com.thelab.core.data.HabitTimesTest" time="0.168"/>
-  <testcase name="whatWasUndoneIsNotOfferedAgain" classname="com.thelab.core.data.HabitTimesTest" time="0.488"/>
-  <testcase name="aWorkoutCountsFromItsStart" classname="com.thelab.core.data.HabitTimesTest" time="0.2"/>
-  <testcase name="onlyTheLastTenTimesCount" classname="com.thelab.core.data.HabitTimesTest" time="0.272"/>
-  <testcase name="habitsThatTickThemselvesGoByWhatWasLogged" classname="com.thelab.core.data.HabitTimesTest" time="0.222"/>
-  <testcase name="daysOnHoldSayNothingAboutTheUsualTime" classname="com.thelab.core.data.HabitTimesTest" time="0.143"/>
-  <testcase name="aLaterTimeMovesItLaterOnlyOnce" classname="com.thelab.core.data.HabitTimesTest" time="0.257"/>
-  <testcase name="staysWithoutAClearPattern" classname="com.thelab.core.data.HabitTimesTest" time="0.085"/>
+  <testcase name="knowsWhenAMoveWouldTouchTodaysReminder" classname="com.thelab.core.data.HabitTimesTest" time="0.167"/>
+  <testcase name="saysNothingWhenOffOrPaused" classname="com.thelab.core.data.HabitTimesTest" time="0.125"/>
+  <testcase name="anAmountCountsOnceItIsReached" classname="com.thelab.core.data.HabitTimesTest" time="0.114"/>
+  <testcase name="aWorkoutAtExactlyNoonHasNoKnownTime" classname="com.thelab.core.data.HabitTimesTest" time="0.05"/>
+  <testcase name="movesTowardTheUsualTime" classname="com.thelab.core.data.HabitTimesTest" time="0.114"/>
+  <testcase name="ticksFromAnotherTimeZoneDoNotCount" classname="com.thelab.core.data.HabitTimesTest" time="0.05"/>
+  <testcase name="daysFilledInLaterAndDaysTakenBackDoNotCount" classname="com.thelab.core.data.HabitTimesTest" time="0.065"/>
+  <testcase name="aReminderThatIsCloseEnoughStays" classname="com.thelab.core.data.HabitTimesTest" time="0.061"/>
+  <testcase name="whatWasUndoneIsNotOfferedAgain" classname="com.thelab.core.data.HabitTimesTest" time="0.46"/>
+  <testcase name="aWorkoutCountsFromItsStart" classname="com.thelab.core.data.HabitTimesTest" time="0.186"/>
+  <testcase name="onlyTheLastTenTimesCount" classname="com.thelab.core.data.HabitTimesTest" time="0.318"/>
+  <testcase name="habitsThatTickThemselvesGoByWhatWasLogged" classname="com.thelab.core.data.HabitTimesTest" time="0.088"/>
+  <testcase name="daysOnHoldSayNothingAboutTheUsualTime" classname="com.thelab.core.data.HabitTimesTest" time="0.135"/>
+  <testcase name="aLaterTimeMovesItLaterOnlyOnce" classname="com.thelab.core.data.HabitTimesTest" time="0.181"/>
+  <testcase name="staysWithoutAClearPattern" classname="com.thelab.core.data.HabitTimesTest" time="0.064"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

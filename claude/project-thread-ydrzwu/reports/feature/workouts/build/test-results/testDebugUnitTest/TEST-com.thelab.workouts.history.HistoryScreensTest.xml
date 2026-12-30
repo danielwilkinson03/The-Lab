@@ -1,34 +1,96 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.history.HistoryScreensTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-30T00:35:28.809Z" hostname="runnervmdxvd2" time="54.722">
+<testsuite name="com.thelab.workouts.history.HistoryScreensTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:15:09.799Z" hostname="runnervmdxvd2" time="77.016">
   <properties/>
-  <testcase name="nothingLoggedYet" classname="com.thelab.workouts.history.HistoryScreensTest" time="4.008"/>
-  <testcase name="aDeletedWorkoutIsNotAnEmptyOne" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.179"/>
-  <testcase name="anExerciseWithoutHistorySaysSo" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.178"/>
-  <testcase name="earlierWorkoutsCanBeShown" classname="com.thelab.workouts.history.HistoryScreensTest" time="1.156"/>
-  <testcase name="aPastWorkoutCanBeOpenedToCorrectIt" classname="com.thelab.workouts.history.HistoryScreensTest" time="3.698"/>
-  <testcase name="dark" classname="com.thelab.workouts.history.HistoryScreensTest" time="10.945"/>
-  <testcase name="light" classname="com.thelab.workouts.history.HistoryScreensTest" time="10.836"/>
-  <testcase name="claudeIsToldTheSameWeekAsThePage" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.081"/>
-  <testcase name="largeText" classname="com.thelab.workouts.history.HistoryScreensTest" time="12.848"/>
-  <testcase name="askClaudeSharesWhatIsOnThePage" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.594"/>
-  <testcase name="theFinishPageShowsNewRecords" classname="com.thelab.workouts.history.HistoryScreensTest" time="2.969"/>
-  <testcase name="weeksGoBackAndForth" classname="com.thelab.workouts.history.HistoryScreensTest" time="1.515"/>
-  <testcase name="theHistoryCardKeepsItsHeightWhenItsDataArrives" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.092"/>
-  <testcase name="hiddenPartsAreGone" classname="com.thelab.workouts.history.HistoryScreensTest" time="5.596"/>
+  <testcase name="nothingLoggedYet" classname="com.thelab.workouts.history.HistoryScreensTest" time="4.799"/>
+  <testcase name="aDeletedWorkoutIsNotAnEmptyOne" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.475"/>
+  <testcase name="anExerciseWithoutHistorySaysSo" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.558"/>
+  <testcase name="earlierWorkoutsCanBeShown" classname="com.thelab.workouts.history.HistoryScreensTest" time="2.239"/>
+  <testcase name="aPastWorkoutCanBeOpenedToCorrectIt" classname="com.thelab.workouts.history.HistoryScreensTest" time="3.788"/>
+  <testcase name="dark" classname="com.thelab.workouts.history.HistoryScreensTest" time="14.858"/>
+  <testcase name="light" classname="com.thelab.workouts.history.HistoryScreensTest" time="17.528"/>
+  <testcase name="claudeIsToldTheSameWeekAsThePage" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.092"/>
+  <testcase name="largeText" classname="com.thelab.workouts.history.HistoryScreensTest" time="15.674"/>
+  <testcase name="askClaudeSharesWhatIsOnThePage" classname="com.thelab.workouts.history.HistoryScreensTest" time="1.251"/>
+  <testcase name="theFinishPageShowsNewRecords" classname="com.thelab.workouts.history.HistoryScreensTest" time="4.574"/>
+  <testcase name="weeksGoBackAndForth" classname="com.thelab.workouts.history.HistoryScreensTest" time="1.793"/>
+  <testcase name="theHistoryCardKeepsItsHeightWhenItsDataArrives" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.144"/>
+  <testcase name="hiddenPartsAreGone" classname="com.thelab.workouts.history.HistoryScreensTest" time="9.218"/>
   <system-out><![CDATA[Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
 ]]></system-out>
-  <system-err><![CDATA[System.logW: A resource failed to call close. 
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
@@ -62,5 +124,16 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
 ]]></system-err>
 </testsuite>

@@ -1,24 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.timebox.ShortOnTimeScreensTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-30T00:38:07.788Z" hostname="runnervmdxvd2" time="14.553">
+<testsuite name="com.thelab.workouts.timebox.ShortOnTimeScreensTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:22:02.127Z" hostname="runnervmdxvd2" time="14.52">
   <properties/>
-  <testcase name="aShortWorkoutLeavesTheProgramAlone" classname="com.thelab.workouts.timebox.ShortOnTimeScreensTest" time="3.138"/>
-  <testcase name="dark" classname="com.thelab.workouts.timebox.ShortOnTimeScreensTest" time="1.924"/>
-  <testcase name="aShortcutCanBeTurnedDown" classname="com.thelab.workouts.timebox.ShortOnTimeScreensTest" time="2.359"/>
-  <testcase name="light" classname="com.thelab.workouts.timebox.ShortOnTimeScreensTest" time="1.795"/>
-  <testcase name="fallingBehindOffersToCatchUpWithOneTapAndUndo" classname="com.thelab.workouts.timebox.ShortOnTimeScreensTest" time="3.149"/>
-  <testcase name="largeText" classname="com.thelab.workouts.timebox.ShortOnTimeScreensTest" time="2.185"/>
+  <testcase name="aShortWorkoutLeavesTheProgramAlone" classname="com.thelab.workouts.timebox.ShortOnTimeScreensTest" time="3.123"/>
+  <testcase name="dark" classname="com.thelab.workouts.timebox.ShortOnTimeScreensTest" time="1.883"/>
+  <testcase name="aShortcutCanBeTurnedDown" classname="com.thelab.workouts.timebox.ShortOnTimeScreensTest" time="2.307"/>
+  <testcase name="light" classname="com.thelab.workouts.timebox.ShortOnTimeScreensTest" time="1.877"/>
+  <testcase name="fallingBehindOffersToCatchUpWithOneTapAndUndo" classname="com.thelab.workouts.timebox.ShortOnTimeScreensTest" time="3.224"/>
+  <testcase name="largeText" classname="com.thelab.workouts.timebox.ShortOnTimeScreensTest" time="2.104"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
@@ -26,12 +21,8 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 ]]></system-err>
 </testsuite>

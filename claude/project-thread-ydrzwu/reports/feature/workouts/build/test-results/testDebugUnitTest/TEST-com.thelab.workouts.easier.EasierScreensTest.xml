@@ -1,71 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.easier.EasierScreensTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-30T00:32:16.678Z" hostname="runnervmdxvd2" time="18.962">
+<testsuite name="com.thelab.workouts.easier.EasierScreensTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:17:09.766Z" hostname="runnervmdxvd2" time="26.317">
   <properties/>
-  <testcase name="itCanBeHidden" classname="com.thelab.workouts.easier.EasierScreensTest" time="1.924"/>
-  <testcase name="theRestCanBeMadeEasierDuringAWorkoutWithUndo" classname="com.thelab.workouts.easier.EasierScreensTest" time="4.163"/>
-  <testcase name="goingBackStartsTheWholeWorkout" classname="com.thelab.workouts.easier.EasierScreensTest" time="2.073"/>
-  <testcase name="dark" classname="com.thelab.workouts.easier.EasierScreensTest" time="1.344"/>
-  <testcase name="light" classname="com.thelab.workouts.easier.EasierScreensTest" time="1.309"/>
-  <testcase name="oneTapStartsAnEasierWorkoutAndTheProgramStays" classname="com.thelab.workouts.easier.EasierScreensTest" time="5.083"/>
-  <testcase name="largeText" classname="com.thelab.workouts.easier.EasierScreensTest" time="2.301"/>
-  <testcase name="theChartShowsEasierDaysOffTheLine" classname="com.thelab.workouts.easier.EasierScreensTest" time="0.759"/>
+  <testcase name="itCanBeHidden" classname="com.thelab.workouts.easier.EasierScreensTest" time="2.28"/>
+  <testcase name="theRestCanBeMadeEasierDuringAWorkoutWithUndo" classname="com.thelab.workouts.easier.EasierScreensTest" time="5.096"/>
+  <testcase name="goingBackStartsTheWholeWorkout" classname="com.thelab.workouts.easier.EasierScreensTest" time="2.541"/>
+  <testcase name="dark" classname="com.thelab.workouts.easier.EasierScreensTest" time="2.329"/>
+  <testcase name="light" classname="com.thelab.workouts.easier.EasierScreensTest" time="2.195"/>
+  <testcase name="oneTapStartsAnEasierWorkoutAndTheProgramStays" classname="com.thelab.workouts.easier.EasierScreensTest" time="7.874"/>
+  <testcase name="largeText" classname="com.thelab.workouts.easier.EasierScreensTest" time="2.955"/>
+  <testcase name="theChartShowsEasierDaysOffTheLine" classname="com.thelab.workouts.easier.EasierScreensTest" time="1.031"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
@@ -107,22 +71,9 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 ]]></system-err>
 </testsuite>

@@ -1,26 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.timebox.ShortenTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-30T00:38:40.690Z" hostname="runnervmdxvd2" time="0.112">
+<testsuite name="com.thelab.workouts.timebox.ShortenTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:20:04.152Z" hostname="runnervmdxvd2" time="0.117">
   <properties/>
-  <testcase name="twoExercisesWithPlatesOrTheSameMuscleAreNotPaired" classname="com.thelab.workouts.timebox.ShortenTest" time="0.007"/>
-  <testcase name="setsThatWereDoneStay" classname="com.thelab.workouts.timebox.ShortenTest" time="0.003"/>
+  <testcase name="twoExercisesWithPlatesOrTheSameMuscleAreNotPaired" classname="com.thelab.workouts.timebox.ShortenTest" time="0.012"/>
+  <testcase name="setsThatWereDoneStay" classname="com.thelab.workouts.timebox.ShortenTest" time="0.006"/>
   <testcase name="smallExercisesArePairedFirst" classname="com.thelab.workouts.timebox.ShortenTest" time="0.002"/>
-  <testcase name="aShorterTimeNeverTakesMoreThanItSaysAndKeepsTheMainLifts" classname="com.thelab.workouts.timebox.ShortenTest" time="0.096"/>
-  <testcase name="theFirstLiftForEachLargeMuscleIsAMainLift" classname="com.thelab.workouts.timebox.ShortenTest" time="0.001"/>
+  <testcase name="aShorterTimeNeverTakesMoreThanItSaysAndKeepsTheMainLifts" classname="com.thelab.workouts.timebox.ShortenTest" time="0.089"/>
+  <testcase name="theFirstLiftForEachLargeMuscleIsAMainLift" classname="com.thelab.workouts.timebox.ShortenTest" time="0.0"/>
   <testcase name="whatTheOwnerTurnsDownStays" classname="com.thelab.workouts.timebox.ShortenTest" time="0.002"/>
-  <testcase name="theTimeIsSetsAndRests" classname="com.thelab.workouts.timebox.ShortenTest" time="0.0"/>
-  <testcase name="nothingChangesWhenItFits" classname="com.thelab.workouts.timebox.ShortenTest" time="0.001"/>
-  <testcase name="theHeaviestSetsStayWithTheirDropSets" classname="com.thelab.workouts.timebox.ShortenTest" time="0.0"/>
+  <testcase name="theTimeIsSetsAndRests" classname="com.thelab.workouts.timebox.ShortenTest" time="0.001"/>
+  <testcase name="nothingChangesWhenItFits" classname="com.thelab.workouts.timebox.ShortenTest" time="0.0"/>
+  <testcase name="theHeaviestSetsStayWithTheirDropSets" classname="com.thelab.workouts.timebox.ShortenTest" time="0.003"/>
   <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-]]></system-err>
+  <system-err><![CDATA[]]></system-err>
 </testsuite>

@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.core.data.LiftRecordsTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-30T00:26:21.679Z" hostname="runnervmdxvd2" time="0.677">
+<testsuite name="com.thelab.core.data.LiftRecordsTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:05:54.292Z" hostname="runnervmdxvd2" time="0.703">
   <properties/>
-  <testcase name="weeklySetsAddUpToTheSetsThatWereLogged" classname="com.thelab.core.data.LiftRecordsTest" time="0.111"/>
-  <testcase name="aNewRecordBeatsEverythingBeforeIt" classname="com.thelab.core.data.LiftRecordsTest" time="0.147"/>
-  <testcase name="eachWayOfTrackingHasItsOwnRecords" classname="com.thelab.core.data.LiftRecordsTest" time="0.079"/>
-  <testcase name="finishedWorkoutsAreNewestFirst" classname="com.thelab.core.data.LiftRecordsTest" time="0.09"/>
-  <testcase name="cardioIsNoSetForAMuscle" classname="com.thelab.core.data.LiftRecordsTest" time="0.055"/>
-  <testcase name="theMostRepsAtEachWeightLeavesOutWhatWasBeaten" classname="com.thelab.core.data.LiftRecordsTest" time="0.054"/>
-  <testcase name="recordsCountOnlyWorkingSetsThatWereDone" classname="com.thelab.core.data.LiftRecordsTest" time="0.084"/>
-  <testcase name="theEstimatedMaxIsHonest" classname="com.thelab.core.data.LiftRecordsTest" time="0.028"/>
+  <testcase name="weeklySetsAddUpToTheSetsThatWereLogged" classname="com.thelab.core.data.LiftRecordsTest" time="0.052"/>
+  <testcase name="theLiftThatWentUpMostInAWeek" classname="com.thelab.core.data.LiftRecordsTest" time="0.07"/>
+  <testcase name="aNewRecordBeatsEverythingBeforeIt" classname="com.thelab.core.data.LiftRecordsTest" time="0.067"/>
+  <testcase name="eachWayOfTrackingHasItsOwnRecords" classname="com.thelab.core.data.LiftRecordsTest" time="0.077"/>
+  <testcase name="finishedWorkoutsAreNewestFirst" classname="com.thelab.core.data.LiftRecordsTest" time="0.071"/>
+  <testcase name="cardioIsNoSetForAMuscle" classname="com.thelab.core.data.LiftRecordsTest" time="0.107"/>
+  <testcase name="theMostRepsAtEachWeightLeavesOutWhatWasBeaten" classname="com.thelab.core.data.LiftRecordsTest" time="0.112"/>
+  <testcase name="recordsCountOnlyWorkingSetsThatWereDone" classname="com.thelab.core.data.LiftRecordsTest" time="0.104"/>
+  <testcase name="theEstimatedMaxIsHonest" classname="com.thelab.core.data.LiftRecordsTest" time="0.033"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

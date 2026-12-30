@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.restaurants.OrderTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-30T00:32:31.237Z" hostname="runnervmdxvd2" time="0.078">
+<testsuite name="com.thelab.food.restaurants.OrderTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:13:14.549Z" hostname="runnervmdxvd2" time="0.102">
   <properties/>
-  <testcase name="theShareOfTheDayFollowsWhatIsUsuallyEaten" classname="com.thelab.food.restaurants.OrderTest" time="0.01"/>
-  <testcase name="aRestaurantIsFoundByAboutItsName" classname="com.thelab.food.restaurants.OrderTest" time="0.007"/>
+  <testcase name="theShareOfTheDayFollowsWhatIsUsuallyEaten" classname="com.thelab.food.restaurants.OrderTest" time="0.017"/>
+  <testcase name="aRestaurantIsFoundByAboutItsName" classname="com.thelab.food.restaurants.OrderTest" time="0.009"/>
   <testcase name="breakfastIsOnlySuggestedInTheMorning" classname="com.thelab.food.restaurants.OrderTest" time="0.023"/>
-  <testcase name="aMenuWithOnlyCaloriesStillWorks" classname="com.thelab.food.restaurants.OrderTest" time="0.001"/>
+  <testcase name="aMenuWithOnlyCaloriesStillWorks" classname="com.thelab.food.restaurants.OrderTest" time="0.004"/>
   <testcase name="drinksAreOnlySuggestedWhereThereIsNothingElse" classname="com.thelab.food.restaurants.OrderTest" time="0.001"/>
-  <testcase name="whatIsLeftOutDoesNotComeBack" classname="com.thelab.food.restaurants.OrderTest" time="0.001"/>
-  <testcase name="whenNothingFitsItSaysSoAndShowsTheSmallest" classname="com.thelab.food.restaurants.OrderTest" time="0.007"/>
-  <testcase name="onlyMealsAndSidesAreSuggestedAndEachDishOnce" classname="com.thelab.food.restaurants.OrderTest" time="0.008"/>
-  <testcase name="mostProteinAndLightestComeInThatOrder" classname="com.thelab.food.restaurants.OrderTest" time="0.001"/>
-  <testcase name="theBestFitReachesTheProteinAndStaysWithinTheCalories" classname="com.thelab.food.restaurants.OrderTest" time="0.0"/>
+  <testcase name="whatIsLeftOutDoesNotComeBack" classname="com.thelab.food.restaurants.OrderTest" time="0.005"/>
+  <testcase name="whenNothingFitsItSaysSoAndShowsTheSmallest" classname="com.thelab.food.restaurants.OrderTest" time="0.001"/>
+  <testcase name="onlyMealsAndSidesAreSuggestedAndEachDishOnce" classname="com.thelab.food.restaurants.OrderTest" time="0.018"/>
+  <testcase name="mostProteinAndLightestComeInThatOrder" classname="com.thelab.food.restaurants.OrderTest" time="0.002"/>
+  <testcase name="theBestFitReachesTheProteinAndStaysWithinTheCalories" classname="com.thelab.food.restaurants.OrderTest" time="0.001"/>
   <testcase name="severalPiecesCanBeOrderedButNotSlicesOfTwoPizzas" classname="com.thelab.food.restaurants.OrderTest" time="0.001"/>
-  <testcase name="halfOfTheDayGivesASmallerOrder" classname="com.thelab.food.restaurants.OrderTest" time="0.007"/>
-  <testcase name="withoutTargetsThereIsStillSomethingToCompare" classname="com.thelab.food.restaurants.OrderTest" time="0.0"/>
+  <testcase name="halfOfTheDayGivesASmallerOrder" classname="com.thelab.food.restaurants.OrderTest" time="0.009"/>
+  <testcase name="withoutTargetsThereIsStillSomethingToCompare" classname="com.thelab.food.restaurants.OrderTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
