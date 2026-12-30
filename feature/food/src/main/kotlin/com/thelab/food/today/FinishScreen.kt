@@ -121,10 +121,19 @@ internal fun FinishDayScreen(key: FinishDay, navigator: Navigator) {
     }
 }
 
+/** @param onLog `null` leaves only the button for the plan. */
 @Composable
-private fun IdeaCard(idea: Idea, onLeaveOut: (FoodEntry) -> Unit, onLog: () -> Unit, planText: String?, onPlan: () -> Unit) {
+internal fun IdeaCard(
+    idea: Idea,
+    onLeaveOut: (FoodEntry) -> Unit,
+    onLog: (() -> Unit)?,
+    planText: String?,
+    onPlan: () -> Unit,
+    logText: String = "Log now",
+    title: String = idea.foods.joinToString(" + ") { it.name },
+) {
     val (calories, macros) = idea.after.openText()
-    LabCard(title = idea.foods.joinToString(" + ") { it.name }) {
+    LabCard(title = title) {
         idea.foods.forEach { food ->
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -137,15 +146,16 @@ private fun IdeaCard(idea: Idea, onLeaveOut: (FoodEntry) -> Unit, onLog: () -> U
         Text("$calories after this".replaceFirstChar(Char::uppercase), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.titleMedium)
         if (macros.isNotEmpty()) LabHint(macros)
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
-            LabSecondaryButton("Log now", onLog, Modifier.weight(1f))
+            if (onLog != null) LabSecondaryButton(logText, onLog, Modifier.weight(1f))
             if (planText != null) LabSecondaryButton(planText, onPlan, Modifier.weight(1f))
         }
     }
 }
 
+internal fun DayFood.line() = openText().let { (calories, macros) -> if (macros.isEmpty()) calories else "$calories, $macros" }
+
 /** The page for Claude. */
 internal fun askAboutIdeas(day: DayFood, ideas: List<Idea>, today: LocalDate): String {
-    fun DayFood.line() = openText().let { (calories, macros) -> if (macros.isEmpty()) calories else "$calories, $macros" }
     return askClaudeText(
         "Ideas from the app to finish my day on ${today.inFull()}. None of this has been eaten yet.",
         "Left of my targets now: ${day.line()}",

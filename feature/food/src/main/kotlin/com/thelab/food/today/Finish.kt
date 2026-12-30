@@ -190,7 +190,7 @@ private fun DayFood.fit(foods: List<FoodEntry>): Pair<Idea, Double>? {
  * How bad it is to end with [left] of [nutrient], in calories. Going over the calories is the worst. Protein is there
  * to be reached, and carbs and fat matter less than both.
  */
-private fun missed(nutrient: Nutrient, left: Double): Double = when (nutrient) {
+internal fun missed(nutrient: Nutrient, left: Double): Double = when (nutrient) {
     Nutrient.ENERGY -> if (left < 0) -left * 20 else left
     Nutrient.PROTEIN -> if (left < 0) -left * 2 else left * 8
     Nutrient.CARBS -> abs(left) * 2
@@ -218,7 +218,7 @@ private fun Portion.byWeight(): Portion =
     else Portion(food, size.setScale(0, RoundingMode.HALF_UP).max(BigDecimal.ONE), Measure.GRAMS.units.first())
 
 /** Eaten from about [time] until the end of its day, also when that was after midnight. */
-private fun FoodEntry.isFrom(time: LocalTime) = !at.toLocalDateTime().isBefore(day.atTime(time).minusMinutes(EARLY_MINUTES))
+internal fun FoodEntry.isFrom(time: LocalTime) = !at.toLocalDateTime().isBefore(day.atTime(time).minusMinutes(EARLY_MINUTES))
 
 /** A sum with a gap in it can't land on anything. */
 private val FoodEntry.isKnown get() = (energyCal ?: 0) > 0 && proteinMg != null && carbsMg != null && fatMg != null
