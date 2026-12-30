@@ -61,24 +61,6 @@ internal fun vertexArray(describe: () -> Unit): Int {
     return id
 }
 
-/** A texture that is used as a table. */
-internal fun table(width: Int, height: Int, format: Int, layout: Int, type: Int, data: Buffer?): Int {
-    val id = IntArray(1).also { glGenTextures(1, it, 0) }[0]
-    glBindTexture(GL_TEXTURE_2D, id)
-    glPixelStorei(GL_UNPACK_ALIGNMENT, 1)
-    glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, layout, type, data)
-    for (filter in listOf(GL_TEXTURE_MIN_FILTER, GL_TEXTURE_MAG_FILTER)) glTexParameteri(GL_TEXTURE_2D, filter, GL_NEAREST)
-    for (wrap in listOf(GL_TEXTURE_WRAP_S, GL_TEXTURE_WRAP_T)) glTexParameteri(GL_TEXTURE_2D, wrap, GL_CLAMP_TO_EDGE)
-    return id
-}
-
-internal fun target(texture: Int): Int {
-    val id = IntArray(1).also { glGenFramebuffers(1, it, 0) }[0]
-    glBindFramebuffer(GL_FRAMEBUFFER, id)
-    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture, 0)
-    return id
-}
-
 internal fun direct(bytes: Int): ByteBuffer = ByteBuffer.allocateDirect(bytes).order(ByteOrder.nativeOrder())
 internal fun direct(data: FloatArray): ByteBuffer = direct(4 * data.size).also { it.asFloatBuffer().put(data) }
 internal fun shorts(data: IntArray): ByteBuffer = direct(2 * data.size).also { for (i in data.indices) it.putShort(2 * i, data[i].toShort()) }

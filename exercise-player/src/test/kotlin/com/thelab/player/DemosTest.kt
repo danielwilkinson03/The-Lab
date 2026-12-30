@@ -9,6 +9,7 @@ import org.robolectric.RobolectricTestRunner
 import java.io.File
 import java.io.IOException
 import kotlin.math.abs
+import kotlin.math.pow
 
 /** Every demo in the app, without drawing it. The simulated phone draws one, see `scripts/phone_check.py`. */
 @RunWith(RobolectricTestRunner::class)
@@ -26,7 +27,6 @@ class DemosTest {
                 val files = demos.files(demo.clip)
                 val skin = Skin(files.clip, files.rig)
                 check(skin.header.counts.size == demo.muscles.size + 1) { "has other muscles than the catalog" }
-                check(skin.jointCount <= Shaders.MAX_JOINTS) { "has too many joints" }
                 check(demo.mistakes.isNotEmpty()) { "has no mistakes" }
                 for (mistake in demo.mistakes) {
                     check(mistake.id in skin.modes) { "cannot show ${mistake.id}" }
@@ -50,6 +50,24 @@ class DemosTest {
     fun noFileIsLeftOver() {
         val clips = demos.all.values.map { it.clip }.toSet()
         assertEquals(clips.sorted(), File(folder, "clips").list()!!.map { it.removeSuffix(".bin") }.sorted())
+    }
+
+    /** The graphics card only gets these bytes, so a torn body would show here. */
+    @Test
+    fun whatIsDrawnIsTheMovedSkin() {
+        val skin = skin("barbell-bench-press")
+        skin.pose(20)
+        skin.bend()
+        val drawn = direct(Body.STRIDE * skin.weld.size)
+        with(Body) { skin.fill(drawn) }
+        for (i in skin.weld.indices) for (c in 0..2) {
+            assertEquals(skin.points[3 * skin.weld[i] + c], drawn.getFloat(Body.STRIDE * i + 4 * c), 0f)
+            assertEquals(skin.normals[3 * skin.weld[i] + c], drawn.get(Body.STRIDE * i + 12 + c) / 127f, 0.005f)
+        }
+        // No side of a triangle is longer than a hand.
+        val p = skin.points
+        fun length(a: Int, b: Int) = (0..2).sumOf { c -> (p[3 * a + c] - p[3 * b + c]).toDouble().pow(2) }
+        assertTrue(skin.triangles.indices.all { i -> length(skin.triangles[i], skin.triangles[i - i % 3 + (i + 1) % 3]) < 0.1 * 0.1 })
     }
 
     @Test

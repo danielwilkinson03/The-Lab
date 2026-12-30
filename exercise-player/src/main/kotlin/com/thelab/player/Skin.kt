@@ -9,9 +9,7 @@ internal val GOOD = mapOf("good" to 1f)
 
 /**
  * The body of one clip. [pose] places the joints and the equipment for a frame.
- *
- * The graphics card moves the vertices after that, see [Shaders]. [bend] does the same here, for the few
- * things that need the vertices: the mark on a mistake, and the tests.
+ * [bend] moves the vertices after that.
  */
 internal class Skin(val clip: Asset, rig: Asset) {
     private class Joint(

@@ -1,20 +1,11 @@
 package com.thelab.player
 
-/**
- * The body is moved on the graphics card in two small passes that draw into textures. A pixel of these
- * textures is a vertex of the seamless skin: first its place, then its normal from the triangles around it.
- */
+/** The programs for the graphics card. */
 internal object Shaders {
-    const val SKIN_WIDTH = 160
-    const val BIND_WIDTH = 256
-    const val PAIR_WIDTH = 512
-    const val MAX_JOINTS = 32
-
     private const val HEAD = """#version 300 es
 precision highp float;
 precision highp int;
 precision highp sampler2D;
-precision highp usampler2D;
 """
 
     /** One triangle that covers the whole target. */
@@ -25,82 +16,11 @@ void main() {
   gl_Position = vec4(vPlace, 0.0, 1.0);
 }"""
 
-    const val POINTS = HEAD + """
-uniform sampler2D uRest;
-uniform sampler2D uBind;
-uniform usampler2D uBones;
-uniform usampler2D uSpans; // start in 20 bits, count in 11, and 1 for dual quaternions
-uniform vec4 uRows[${3 * MAX_JOINTS}];
-uniform vec4 uReal[$MAX_JOINTS];
-uniform vec4 uDual[$MAX_JOINTS];
-out vec4 oPoint;
-
-void main() {
-  ivec2 at = ivec2(gl_FragCoord.xy);
-  uint span = texelFetch(uSpans, at, 0).r;
-  int start = int(span & 0xfffffu);
-  int end = start + int((span >> 20) & 0x7ffu);
-  vec3 p = vec3(0.0);
-  if ((span >> 31) == 1u) {
-    vec4 q = vec4(0.0);
-    vec4 d = vec4(0.0);
-    for (int i = start; i < end; i++) {
-      ivec2 k = ivec2(i % $BIND_WIDTH, i / $BIND_WIDTH);
-      int j = int(texelFetch(uBones, k, 0).r);
-      float w = texelFetch(uBind, k, 0).w;
-      if (dot(q, uReal[j]) < 0.0) w = -w;
-      q += w * uReal[j];
-      d += w * uDual[j];
-    }
-    float s = 1.0 / max(length(q), 1e-12);
-    q *= s;
-    d *= s;
-    vec3 rest = texelFetch(uRest, at, 0).xyz;
-    p = rest + 2.0 * cross(q.xyz, cross(q.xyz, rest) + q.w * rest);
-    p += 2.0 * (q.w * d.xyz - d.w * q.xyz + cross(q.xyz, d.xyz));
-  } else {
-    for (int i = start; i < end; i++) {
-      ivec2 k = ivec2(i % $BIND_WIDTH, i / $BIND_WIDTH);
-      int j = 3 * int(texelFetch(uBones, k, 0).r);
-      vec4 b = texelFetch(uBind, k, 0);
-      p += vec3(dot(uRows[j], b), dot(uRows[j + 1], b), dot(uRows[j + 2], b));
-    }
-  }
-  oPoint = vec4(p, 1.0);
-}"""
-
-    const val NORMALS = HEAD + """
-uniform sampler2D uPoints;
-uniform usampler2D uRing; // start in 20 bits, then the count
-uniform usampler2D uPairs;
-out vec4 oNormal;
-
-vec3 point(uint id) {
-  int i = int(id);
-  return texelFetch(uPoints, ivec2(i % $SKIN_WIDTH, i / $SKIN_WIDTH), 0).xyz;
-}
-
-void main() {
-  ivec2 at = ivec2(gl_FragCoord.xy);
-  uint ring = texelFetch(uRing, at, 0).r;
-  int start = int(ring & 0xfffffu);
-  int end = start + int(ring >> 20);
-  vec3 p = texelFetch(uPoints, at, 0).xyz;
-  vec3 n = vec3(0.0);
-  for (int i = start; i < end; i++) {
-    uvec2 pair = texelFetch(uPairs, ivec2(i % $PAIR_WIDTH, i / $PAIR_WIDTH), 0).rg;
-    // In millimetres, because the triangles are small.
-    n += cross((point(pair.x) - p) * 1000.0, (point(pair.y) - p) * 1000.0);
-  }
-  oNormal = vec4(n / max(length(n), 1e-12), 0.0);
-}"""
-
     const val BODY = HEAD + """
-layout(location = 0) in uint aWeld;
-layout(location = 1) in vec2 aUv;
-layout(location = 2) in float aPaint;
-uniform sampler2D uPoints;
-uniform sampler2D uNormals;
+layout(location = 0) in vec3 aPoint;
+layout(location = 1) in vec3 aNormal;
+layout(location = 2) in vec2 aUv;
+layout(location = 3) in float aPaint;
 uniform mat4 uCamera;
 out vec3 vPoint;
 out vec3 vNormal;
@@ -108,10 +28,8 @@ out vec2 vUv;
 out float vPaint;
 
 void main() {
-  int i = int(aWeld);
-  ivec2 at = ivec2(i % $SKIN_WIDTH, i / $SKIN_WIDTH);
-  vPoint = texelFetch(uPoints, at, 0).xyz;
-  vNormal = texelFetch(uNormals, at, 0).xyz;
+  vPoint = aPoint;
+  vNormal = aNormal;
   vUv = aUv;
   vPaint = aPaint;
   gl_Position = uCamera * vec4(vPoint, 1.0);

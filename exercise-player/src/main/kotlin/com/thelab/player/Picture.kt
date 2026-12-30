@@ -9,7 +9,11 @@ import kotlin.math.hypot
 /** A picture with one byte per pixel: a skin, which is grey, or the shadows on the floor. */
 internal class Picture(private val width: Int, private val height: Int, private val pixels: ByteBuffer) {
     fun upload(): Int {
-        val id = table(width, height, GL_R8, GL_RED, GL_UNSIGNED_BYTE, pixels)
+        val id = IntArray(1).also { glGenTextures(1, it, 0) }[0]
+        glBindTexture(GL_TEXTURE_2D, id)
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 1)
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, width, height, 0, GL_RED, GL_UNSIGNED_BYTE, pixels)
+        for (wrap in listOf(GL_TEXTURE_WRAP_S, GL_TEXTURE_WRAP_T)) glTexParameteri(GL_TEXTURE_2D, wrap, GL_CLAMP_TO_EDGE)
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR)
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR)
         glGenerateMipmap(GL_TEXTURE_2D)

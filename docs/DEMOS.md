@@ -23,7 +23,7 @@ To add or change one, or to take a newer version:
 The source stores every joint of every frame as twelve decimals, about 96 MB for our demos. `make_demos.py` stores a joint as a turn and a place in whole numbers, and only the steps between frames, which brings it to about 19 MB in the app. `Packed.kt` turns that back. Compared with the source, no joint or point is off by more than 0.1 mm. `make_demos.py` and `Packed.kt` must change together.
 
 ## How they are drawn
-`exercise-player/` draws with OpenGL ES 3, which is part of Android, so there is no extra package. The drawing code is the source's own Android player, cut down to what we use. `Demos`, `Packed`, `ExercisePlayer`, `ExercisePlayerView` and `PlayerLook` are ours.
+`exercise-player/` draws with OpenGL ES 3, which is part of Android, so there is no extra package. The drawing code is the source's own Android player, cut down to what we use. One thing differs: the source lets the graphics card move the skin, by drawing into textures of floats. The simulated phone tore the body apart that way, so here the processor moves it (`Skin.bend`, about 40,000 points up to 30 times a second). That also means that `DemosTest` checks exactly what is drawn. `Demos`, `Packed`, `ExercisePlayer`, `ExercisePlayerView` and `PlayerLook` are ours.
 - Nothing is downloaded and nothing is saved.
 - A drag to the side turns the body and two fingers zoom. A drag up or down scrolls the page.
 - It only draws while it moves and is in view, at most 60 times a second.

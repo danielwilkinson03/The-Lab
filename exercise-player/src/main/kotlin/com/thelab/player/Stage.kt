@@ -25,7 +25,7 @@ internal class Stage(private val events: Events) : GLSurfaceView.Renderer {
     }
 
     private class Kit {
-        val body = Body.Kit()
+        val empty = vertexArray {}
         val skin = Program(Shaders.BODY, Shaders.BODY_COLOR)
         val solid = Program(Shaders.SOLID, Shaders.SOLID_COLOR)
         val backdrop = Program(Shaders.COVER, Shaders.BACKDROP)
@@ -33,8 +33,8 @@ internal class Stage(private val events: Events) : GLSurfaceView.Renderer {
         val water = Program(Shaders.WATER, Shaders.WATER_COLOR)
     }
 
-    private class Loaded(val scene: Scene, kit: Kit) {
-        val body = Body(scene.skin, scene.picture, kit.body)
+    private class Loaded(val scene: Scene) {
+        val body = Body(scene.skin, scene.picture)
         private val header = scene.skin.header
         private val equipment = scene.equipment.mapValues { Equipment(it.value) }
         val prop = header.prop?.let(equipment::getValue)
@@ -114,7 +114,7 @@ internal class Stage(private val events: Events) : GLSurfaceView.Renderer {
             if (loaded?.scene !== scene) {
                 loaded?.release()
                 loaded = null
-                loaded = scene?.let { Loaded(it, kit) }
+                loaded = scene?.let { Loaded(it) }
                 posed = false
                 painted = false
             }
@@ -129,7 +129,6 @@ internal class Stage(private val events: Events) : GLSurfaceView.Renderer {
         val loaded = loaded
         if (loaded != null) prepare(loaded)
 
-        glBindFramebuffer(GL_FRAMEBUFFER, 0)
         glViewport(0, 0, width, height)
         glClear(GL_COLOR_BUFFER_BIT or GL_DEPTH_BUFFER_BIT)
         glDisable(GL_CULL_FACE)
@@ -137,7 +136,7 @@ internal class Stage(private val events: Events) : GLSurfaceView.Renderer {
         glDisable(GL_DEPTH_TEST)
         glUseProgram(kit.backdrop.id)
         kit.backdrop.color("uColor", look.backdrop, linear = false)
-        glBindVertexArray(kit.body.empty)
+        glBindVertexArray(kit.empty)
         glDrawArrays(GL_TRIANGLES, 0, 3)
         if (loaded == null) return
 
@@ -171,7 +170,7 @@ internal class Stage(private val events: Events) : GLSurfaceView.Renderer {
             glUniformMatrix4fv(kit.water["uCamera"], 1, false, camera, 0)
             glUniform1f(kit.water["uHeight"], height)
             glDepthMask(false)
-            glBindVertexArray(kit.body.empty)
+            glBindVertexArray(kit.empty)
             glDrawArrays(GL_TRIANGLE_STRIP, 0, 4)
             glDepthMask(true)
         }
@@ -190,10 +189,7 @@ internal class Stage(private val events: Events) : GLSurfaceView.Renderer {
         }
         if (!painted) {
             val guide = playback.guide()
-            val spot = if (guide != null && guide.radius > 0) {
-                skin.bend()
-                paintSpot(skin, playback.mistake!!.region, guide.radius)
-            } else null
+            val spot = if (guide != null && guide.radius > 0) paintSpot(skin, playback.mistake!!.region, guide.radius) else null
             loaded.body.paint(spot ?: paintMuscles(skin, loaded.scene.opacity))
             marked = spot != null
             painted = true
