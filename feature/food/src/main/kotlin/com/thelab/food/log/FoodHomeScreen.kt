@@ -71,6 +71,8 @@ import com.thelab.food.targets.notes
 import com.thelab.food.today.DayFood
 import com.thelab.food.today.canFinish
 import com.thelab.food.usual.USUAL_MEALS
+import com.thelab.food.water.WATER_PART
+import com.thelab.food.water.WaterCard
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZonedDateTime
@@ -157,6 +159,7 @@ fun FoodHomeScreen(navigator: Navigator, start: LocalDate? = null, onBack: (() -
         if (day == today) UsualMealCard(shown.entries.map { it.data }, shown.planned, today)
         if (isAhead) UsualMealsToPlan(day, shown.planned, usual.orEmpty())
         CopyDayBefore(shown, day, today, isAhead)
+        if (day <= today && isShown(WATER_PART)) WaterCard(day, navigator)
         Timeline(shown, day, today, picked, navigator)
         DayOptions(shown, day, today, isAhead)
         if (targets != null && day > today && day <= today.plusDays(7) && isShown(BIG_DAY_PART)) {

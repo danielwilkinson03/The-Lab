@@ -239,16 +239,18 @@ def main(apk, folder):
 
     def log_weight():
         """Types a made-up weight on the real number pad, and looks for it on the Today screen."""
-        tap(wait_for("the Today card asks for a weight", has("Tap to log it")))
+        tap(scroll_down_to("the Today card asks for a weight", has("Tap to log it")))
         wait_for("the number pad opens", has("You can change this later"))
         for key in ["1", "8", "0", "Decimal point", "5", "Save"]:
             tap(wait_for(f"the {key} key is visible", lambda _: lowest(key)(screen("content-desc"))))
-        wait_for("Today shows the weight", has("Weighed in at 180.5"))
+        scroll_down_to("Today shows the weight", has("Weighed in at 180.5"))
         tap(lowest("Weight")(screen()))
         wait_for("the trend shows", has("Estimated from your weigh-ins"))
         save_picture(pictures / "phone-weight-logged.png")
         tap(lowest("Today")(screen()))
-        wait_for("Today opens again", highest_is("Today"))
+        wait_for("Today opens again", has("Weighed in at 180.5"))
+        scroll_to("top")
+        wait_for("Today is at its top", highest_is("Today"))
         print("OK: a weight can be logged")
 
     log_weight()
@@ -1100,8 +1102,9 @@ def main(apk, folder):
         tap(wait_for("the order can be changed", lowest("Order")))
         _, _, last = wait_for("the chart is last", lambda found: lowest(title)(found) if lowest("What's next")(found) else None)
         _, _, first = lowest("What's next")(screen())
-        # The handles are at the right edge of the card.
-        adb("shell", "input", "swipe", "1100", str(last), "1100", str(first - 30), "2500")
+        # The handles are at the right edge of the card. The page scrolls along when the last card is near its lower edge, so the
+        # first place can end up higher. Going past it is fine: the card stays within the list.
+        adb("shell", "input", "swipe", "1100", str(last), "1100", str(first - 330), "2500")
         wait_for("the chart was dragged to the top", lambda found: lowest(title)(found) and lowest("What's next")(found) and lowest(title)(found)[2] < lowest("What's next")(found)[2])
         save_picture(pictures / "phone-customize-today-order.png")
         adb("shell", "am", "force-stop", PACKAGE)
@@ -1265,7 +1268,46 @@ def main(apk, folder):
         wait_for("the log shows the bowl", has("Test bowl"))
         print("OK: a restaurant's menu can be added from a file and logged from")
 
+    def water_steps():
+        """Logs water from Today with one tap, sets a goal and adds a bottle. All three are kinds of records the next version has to keep."""
+        tap(wait_for("the Today tab is visible", lowest("Today")))
+        wait_for("Today opens", highest_is("Today"))
+        tap(scroll_down_to("a glass can be logged with one tap", described("Add Glass, 8 oz")))
+        wait_for("the glass is logged", lowest("8 oz"))
+        save_picture(pictures / "phone-today-water.png")
+        tap(wait_for("the water page can be opened", lowest("Water")))
+        wait_for("the water page opens", highest_is("Water"))
+        tap(scroll_down_to("a goal can be set", lowest("Set a daily goal")))
+        wait_for("the goal page opens", highest_is("Water goal"))
+        tap(wait_for("the goal can be saved", described("Save")))
+        scroll_down_to("the goal is saved", lowest("Goal: 64 oz a day"))
+        tap(scroll_down_to("the cups can be changed", lowest("Change your cups and bottles")))
+        tap(wait_for("a bottle can be added", lowest("Add a cup or bottle")))
+        tap_box(wait_for("its name can be typed", lowest("Name")))
+        adb("shell", "input", "text", "Flask")
+        wait_for("the name is typed", lowest("Flask"))
+        tap_box(wait_for("its size can be typed", lowest("Size in oz")))
+        adb("shell", "input", "text", "24.5")
+        wait_for("the size is typed", lowest("24.5"))
+        hide_keyboard()
+        tap(wait_for("the bottle can be saved", lowest("Save")))
+        wait_for("the bottle is in the list", lowest("24.5 oz"))
+        save_picture(pictures / "phone-cups.png")
+        tap(wait_for("the page can be left", described("Back")))
+        wait_for("the water page is back", highest_is("Water"))
+        scroll_to("top")
+        wait_for("the page counts down to the goal", has("56 oz to go"))
+        save_picture(pictures / "phone-water.png")
+        tap(wait_for("the page can be left", described("Back")))
+        # Today comes back where it was scrolled to.
+        wait_for("Today is back", described("Add Glass, 8 oz"))
+        scroll_to("top")
+        tap(lowest("Food")(screen()))
+        wait_for("the Food tab opens", highest_is("Food"))
+        print("OK: water can be logged with one tap, with a goal and an own bottle")
+
     own_food_steps()
+    water_steps()
     scan_steps()
     restaurant_steps()
     photo_steps()
@@ -1304,7 +1346,8 @@ def main(apk, folder):
     adb("shell", "am", "force-stop", PACKAGE)
     adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
     wait_for("the app reopens on Today", highest_is("Today"))
-    wait_for("the weight is still there after a restart", has("Weighed in at 180.5"))
+    scroll_down_to("the weight is still there after a restart", has("Weighed in at 180.5"))
+    scroll_to("top")
     if habits_count():
         raise SystemExit("FAILED: Habits came back after restarting the app")
     print("OK: Habits stays hidden after a restart")

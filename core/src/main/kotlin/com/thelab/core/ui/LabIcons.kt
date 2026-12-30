@@ -21,6 +21,8 @@ object LabIcons {
     val burned = R.drawable.lab_burned
     val dinner = R.drawable.lab_dinner
     val eaten = R.drawable.lab_eaten
+    val water = R.drawable.lab_water
+    val cup = R.drawable.lab_cup
     val add = R.drawable.lab_add
     val copy = R.drawable.lab_copy
     val chart = R.drawable.lab_chart

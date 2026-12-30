@@ -13,9 +13,16 @@ import com.thelab.core.data.NUTRITION_DAY
 import com.thelab.core.data.NutritionDay
 import com.thelab.core.data.PLANNED_FOOD
 import com.thelab.core.data.Record
+import com.thelab.core.data.WATER_ENTRY
+import com.thelab.core.data.WATER_SETTINGS
+import com.thelab.core.data.WaterEntry
+import com.thelab.core.data.WaterSettings
 import com.thelab.core.data.automaticChanges
 import com.thelab.core.data.doWhenAsked
+import com.thelab.core.data.newId
+import com.thelab.core.data.setWaterGoal
 import com.thelab.core.data.undoAutomatic
+import com.thelab.core.data.waterSettings
 import com.thelab.food.library.Food
 import com.thelab.food.library.FoodLibrary
 import com.thelab.food.library.FoodOrigin
@@ -29,8 +36,11 @@ import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZonedDateTime
 
-/** What the last change to the log was, and how to take it back. [automatic] is its id in the list of automatic changes, if it is there. */
-class LastChange(val text: String, val automatic: String? = null, val revert: Editor.() -> Unit)
+/**
+ * What the last change to the log was, and how to take it back. [automatic] is its id in the list of automatic changes, if
+ * it is there. [ofWater] keeps it apart from the last change to food, so that a glass of water can't take away the Undo of a meal.
+ */
+class LastChange(val text: String, val automatic: String? = null, val ofWater: Boolean = false, val revert: Editor.() -> Unit)
 
 /**
  * Every change to the food log and the meal plan goes through here, so that each one can be undone from whichever screen comes
@@ -40,6 +50,10 @@ class FoodLog(private val store: LabStore, private val lookUp: suspend (String) 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     var lastChange by mutableStateOf<LastChange?>(null)
+        private set
+
+    /** The last change to water or the cups, with an Undo of its own. */
+    var lastWaterChange by mutableStateOf<LastChange?>(null)
         private set
 
     /** Set when the last save failed. */
@@ -145,9 +159,39 @@ class FoodLog(private val store: LabStore, private val lookUp: suspend (String) 
         Unit to null
     }
 
-    fun undo() {
-        val change = lastChange ?: return
-        save<Unit>("undo", { forget(change) }) {
+    /** Every tap on a cup counts, however fast they come. A page that logs one drink and closes passes its own [page] id, so a double tap there logs one. */
+    fun addWater(entry: WaterEntry, text: String, page: String = newId()) = save<Unit>("water $page", {}) {
+        val id = add(WATER_ENTRY, entry)
+        Unit to LastChange(text, ofWater = true) { delete(WATER_ENTRY, id) }
+    }
+
+    fun changeWater(old: Record<WaterEntry>, volumeUl: Long, text: String, then: () -> Unit) = save<Unit>("water ${old.id}", { then() }) {
+        // Deleted a moment ago, it stays deleted.
+        if (get(WATER_ENTRY, old.id) != null) change(WATER_ENTRY, old.id, old.data.copy(volumeUl = volumeUl))
+        Unit to LastChange(text, ofWater = true) { if (get(WATER_ENTRY, old.id) != null) change(WATER_ENTRY, old.id, old.data) }
+    }
+
+    fun deleteWater(old: Record<WaterEntry>, text: String, then: () -> Unit) = save<Unit>("water delete ${old.id}", { then() }) {
+        delete(WATER_ENTRY, old.id)
+        Unit to LastChange(text, ofWater = true) { if (get(WATER_ENTRY, old.id) == null) undoDelete(WATER_ENTRY, old) }
+    }
+
+    fun setWaterGoal(today: LocalDate, volumeUl: Long?, then: () -> Unit) = save<Unit>("water goal $volumeUl", { then() }) {
+        setWaterGoal(today, volumeUl)
+        Unit to null
+    }
+
+    /** Changes the cups or their unit. [change] gets what is saved by then, so quick taps, such as to move a cup up twice, build on each other. */
+    fun changeWaterSettings(text: String, then: () -> Unit = {}, change: (WaterSettings) -> WaterSettings) = save<Unit>("water ${newId()}", { then() }) {
+        val before = waterSettings()
+        val after = change(before)
+        if (after != before) set(WATER_SETTINGS, after)
+        // The second half of a double tap changes nothing, and must not take the place of what can be undone.
+        Unit to if (after == before) null else LastChange(text, ofWater = true) { set(WATER_SETTINGS, before) }
+    }
+
+    fun undo(change: LastChange) {
+        save<Unit>("undo ${change.ofWater}", { forget(change) }) {
             change.revert(this)
             Unit to null
         }
@@ -155,6 +199,7 @@ class FoodLog(private val store: LabStore, private val lookUp: suspend (String) 
 
     fun forget(change: LastChange) {
         if (lastChange === change) lastChange = null
+        if (lastWaterChange === change) lastWaterChange = null
     }
 
     fun forgetFailure() {
@@ -194,7 +239,7 @@ class FoodLog(private val store: LabStore, private val lookUp: suspend (String) 
             running -= what
             result.onSuccess { (value, change) ->
                 finished[what] = millis()
-                if (change != null) lastChange = change
+                if (change != null) if (change.ofWater) lastWaterChange = change else lastChange = change
                 then(value)
             }.onFailure { failure = "That didn't save. Nothing was changed." }
         }

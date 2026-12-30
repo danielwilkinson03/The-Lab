@@ -762,6 +762,8 @@ class FoodScreensTest {
         assertEquals(DayStatus.PARTIAL, status())
         assertEquals(before, entries(yesterday))
         picture("food-partially-logged")
+        // Any sooner, it would count as a double tap.
+        Thread.sleep(700)
         compose.onNode(hasText("Partially logged", substring = true)).performClick()
         compose.waitUntil(10_000) { status() == DayStatus.LOGGED }
     }
