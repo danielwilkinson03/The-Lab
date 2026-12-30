@@ -4,7 +4,7 @@ import com.thelab.core.R
 
 /**
  * The pictures for cards, buttons and menus. Each one means the same thing everywhere, so look here before drawing
- * another. They are Google's Material Icons (filled, Apache License 2.0), whose text is in `core/licenses/`.
+ * another. They are Google's Material Icons (filled, Apache License 2.0), whose text is in `core/src/main/assets/licenses/`.
  */
 object LabIcons {
     val search = R.drawable.lab_search

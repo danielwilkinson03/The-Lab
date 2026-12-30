@@ -228,6 +228,8 @@ def restore(name, records, saved_at):
     adb("shell", "content", "call", "--uri", "content://media/", "--method", "scan_file", "--arg", f"/sdcard/Download/{name}")
     tap(wait_for("the Today tab is visible", lowest("Today")))
     wait_for("Today opens", highest_is("Today"))
+    # Right after its first start the app can miss that a finger moves, and take a swipe for a tap on a card.
+    time.sleep(3)
     scroll_to("top")
     tap(wait_for("the settings button is visible", described("Settings")))
     wait_for("Settings opens", highest_is("Settings"))
@@ -616,6 +618,9 @@ def main(apk, folder):
     picture("recap-year")
     print("OK: a month and a year of the long history can be looked back on")
     tap(wait_for("the Today tab is visible", lowest("Today")))
+    # Left at that card, Today would open there again later, too far down to see what's left to eat.
+    wait_for("Today is back at the month's card", has("March in The Lab"))
+    scroll_to("top")
     open_tab("Weight", has("Estimated from your weigh-ins"))
     picture("monday-weight")
     open_tab("Food", described("Day before"))

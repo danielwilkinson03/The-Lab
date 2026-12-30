@@ -318,11 +318,21 @@ def main(apk, folder):
         tap_box(wait_for("the exercise search box is visible", has("Exercise, muscle or equipment")))
         adb("shell", "input", "text", "rdl")
         tap(wait_for("the exercise is found", highest("Romanian deadlift")))
-        wait_for("its page opens", has("Hamstrings · also"))
+        wait_for("its demo is drawn", lambda found: has("Swipe sideways to turn it")(found) and not has("One moment")(found))
+        if has("can't show the demo")(screen()):
+            raise SystemExit("FAILED: the demo can't be drawn")
+        time.sleep(2)
         save_picture(pictures / "phone-exercise.png")
-        print("OK: an exercise can be found")
+        time.sleep(1)
+        save_picture(pictures / "phone-exercise-moved.png")
+        adb("shell", "input", "swipe", "300", "900", "800", "900", "300")
+        tap(wait_for("a mistake can be picked", lowest("Back rounds")))
+        time.sleep(3)
+        save_picture(pictures / "phone-exercise-mistake.png")
+        tap(wait_for("the demo can go back", lowest("The right way")))
+        print("OK: an exercise can be found, and its demo plays")
 
-        tap_box(wait_for("the note can be typed", has("Such as: seat on 4")))
+        tap_box(scroll_down_to("the note can be typed", has("Such as: seat on 4")))
         adb("shell", "input", "text", "Testnote")
         wait_for("the note is typed", lowest("Testnote"))
         hide_keyboard()
@@ -351,7 +361,7 @@ def main(apk, folder):
         tap(wait_for("the change can be saved", lowest("Save")))
         wait_for("its page opens again", lambda found: not has("Change exercise")(found))
         scroll_to("top")
-        wait_for("its page shows the change", has("Kettlebell · "))
+        scroll_down_to("its page shows the change", has("Kettlebell · "))
         save_picture(pictures / "phone-exercise-changed.png")
         print("OK: an exercise can have a note and be changed")
 
@@ -757,7 +767,7 @@ def main(apk, folder):
         save_picture(pictures / "phone-easier-workout.png")
         # Heavier than ever before, so it is a record.
         tap(wait_for("the weight can be changed", lambda _: starts("Weight of set 1")(screen("content-desc"))))
-        for key in ["6", "0", "Log"]:
+        for key in ["9", "9", "Log"]:
             tap(wait_for(f"the {key} key is visible", described(key)))
         wait_for("the set is logged", has(", set 2"))
         wait_for("the record gets its stamp", has("New record"))
