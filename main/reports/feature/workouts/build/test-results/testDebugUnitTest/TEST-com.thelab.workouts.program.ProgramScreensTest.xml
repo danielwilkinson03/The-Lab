@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.program.ProgramScreensTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:18:26.573Z" hostname="runnervmdxvd2" time="66.08">
+<testsuite name="com.thelab.workouts.program.ProgramScreensTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:47:54.022Z" hostname="runnervmdxvd2" time="65.259">
   <properties/>
-  <testcase name="saveAlwaysTakesTheLastChange" classname="com.thelab.workouts.program.ProgramScreensTest" time="1.843"/>
-  <testcase name="aNameIsNeeded" classname="com.thelab.workouts.program.ProgramScreensTest" time="0.76"/>
-  <testcase name="switchingPuttingAwayAndCopying" classname="com.thelab.workouts.program.ProgramScreensTest" time="5.211"/>
+  <testcase name="saveAlwaysTakesTheLastChange" classname="com.thelab.workouts.program.ProgramScreensTest" time="2.067"/>
+  <testcase name="aNameIsNeeded" classname="com.thelab.workouts.program.ProgramScreensTest" time="0.899"/>
+  <testcase name="switchingPuttingAwayAndCopying" classname="com.thelab.workouts.program.ProgramScreensTest" time="5.19"/>
   <testcase name="anExerciseCanHaveItsOwnRuleInAProgram" classname="com.thelab.workouts.program.ProgramScreensTest" time="4.424"/>
-  <testcase name="dark" classname="com.thelab.workouts.program.ProgramScreensTest" time="0.152"/>
-  <testcase name="aSwitchPlannedWithABlockIsExplainedAndStaysPlanned" classname="com.thelab.workouts.program.ProgramScreensTest" time="0.84"/>
-  <testcase name="percentagesAndTopSetsFit" classname="com.thelab.workouts.program.ProgramScreensTest" time="6.803"/>
-  <testcase name="whatWasTakenOutComesBackWithUndo" classname="com.thelab.workouts.program.ProgramScreensTest" time="6.157"/>
-  <testcase name="largeText" classname="com.thelab.workouts.program.ProgramScreensTest" time="3.323"/>
-  <testcase name="cardioIsPlannedInMinutesAndMiles" classname="com.thelab.workouts.program.ProgramScreensTest" time="9.484"/>
-  <testcase name="theFirstProgramCanBeBuiltWithClaude" classname="com.thelab.workouts.program.ProgramScreensTest" time="0.147"/>
-  <testcase name="changingAProgramLeavesPastWorkoutsAlone" classname="com.thelab.workouts.program.ProgramScreensTest" time="3.554"/>
-  <testcase name="leavingAsksFirstOnlyWhenSomethingChanged" classname="com.thelab.workouts.program.ProgramScreensTest" time="0.385"/>
-  <testcase name="aChangeMadeElsewhereIsNotOverwrittenByMistake" classname="com.thelab.workouts.program.ProgramScreensTest" time="1.583"/>
-  <testcase name="fixedDaysCanTakeTurnsByWeek" classname="com.thelab.workouts.program.ProgramScreensTest" time="3.667"/>
-  <testcase name="aProgramCanBeWrittenFromNothing" classname="com.thelab.workouts.program.ProgramScreensTest" time="16.881"/>
-  <testcase name="claudeCanBeAskedToBuildOne" classname="com.thelab.workouts.program.ProgramScreensTest" time="0.862"/>
+  <testcase name="dark" classname="com.thelab.workouts.program.ProgramScreensTest" time="0.159"/>
+  <testcase name="aSwitchPlannedWithABlockIsExplainedAndStaysPlanned" classname="com.thelab.workouts.program.ProgramScreensTest" time="0.817"/>
+  <testcase name="percentagesAndTopSetsFit" classname="com.thelab.workouts.program.ProgramScreensTest" time="6.688"/>
+  <testcase name="whatWasTakenOutComesBackWithUndo" classname="com.thelab.workouts.program.ProgramScreensTest" time="5.704"/>
+  <testcase name="largeText" classname="com.thelab.workouts.program.ProgramScreensTest" time="3.074"/>
+  <testcase name="cardioIsPlannedInMinutesAndMiles" classname="com.thelab.workouts.program.ProgramScreensTest" time="9.414"/>
+  <testcase name="theFirstProgramCanBeBuiltWithClaude" classname="com.thelab.workouts.program.ProgramScreensTest" time="0.158"/>
+  <testcase name="changingAProgramLeavesPastWorkoutsAlone" classname="com.thelab.workouts.program.ProgramScreensTest" time="3.536"/>
+  <testcase name="leavingAsksFirstOnlyWhenSomethingChanged" classname="com.thelab.workouts.program.ProgramScreensTest" time="0.365"/>
+  <testcase name="aChangeMadeElsewhereIsNotOverwrittenByMistake" classname="com.thelab.workouts.program.ProgramScreensTest" time="1.622"/>
+  <testcase name="fixedDaysCanTakeTurnsByWeek" classname="com.thelab.workouts.program.ProgramScreensTest" time="3.64"/>
+  <testcase name="aProgramCanBeWrittenFromNothing" classname="com.thelab.workouts.program.ProgramScreensTest" time="16.65"/>
+  <testcase name="claudeCanBeAskedToBuildOne" classname="com.thelab.workouts.program.ProgramScreensTest" time="0.844"/>
   <system-out><![CDATA[Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
 ]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
@@ -36,13 +36,10 @@ System.logW: A resource failed to call close.
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
@@ -61,11 +58,6 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 

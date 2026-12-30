@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.goals.GoalScreensTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:15:41.722Z" hostname="runnervmdxvd2" time="35.896">
+<testsuite name="com.thelab.workouts.goals.GoalScreensTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:44:34.604Z" hostname="runnervmdxvd2" time="42.96">
   <properties/>
-  <testcase name="aGoalWithoutHistorySaysWhatIsMissing" classname="com.thelab.workouts.goals.GoalScreensTest" time="0.157"/>
-  <testcase name="aGoalCanBeAddedFromTheHistory" classname="com.thelab.workouts.goals.GoalScreensTest" time="5.598"/>
-  <testcase name="hiddenGoalsAreGoneButStaySaved" classname="com.thelab.workouts.goals.GoalScreensTest" time="0.328"/>
-  <testcase name="anEmptyOrImpossibleGoalIsNotSaved" classname="com.thelab.workouts.goals.GoalScreensTest" time="3.44"/>
-  <testcase name="changingAndRemovingAGoalKeepsTheOtherSettings" classname="com.thelab.workouts.goals.GoalScreensTest" time="8.024"/>
-  <testcase name="anExerciseWithoutWeightHasNoGoal" classname="com.thelab.workouts.goals.GoalScreensTest" time="0.202"/>
-  <testcase name="goalsNeedTheEstimatedMax" classname="com.thelab.workouts.goals.GoalScreensTest" time="0.146"/>
-  <testcase name="dark" classname="com.thelab.workouts.goals.GoalScreensTest" time="5.548"/>
-  <testcase name="light" classname="com.thelab.workouts.goals.GoalScreensTest" time="5.235"/>
-  <testcase name="largeText" classname="com.thelab.workouts.goals.GoalScreensTest" time="6.725"/>
-  <testcase name="askClaudeSharesWhatIsOnThePage" classname="com.thelab.workouts.goals.GoalScreensTest" time="0.481"/>
+  <testcase name="aGoalWithoutHistorySaysWhatIsMissing" classname="com.thelab.workouts.goals.GoalScreensTest" time="0.73"/>
+  <testcase name="aGoalCanBeAddedFromTheHistory" classname="com.thelab.workouts.goals.GoalScreensTest" time="8.081"/>
+  <testcase name="hiddenGoalsAreGoneButStaySaved" classname="com.thelab.workouts.goals.GoalScreensTest" time="0.484"/>
+  <testcase name="anEmptyOrImpossibleGoalIsNotSaved" classname="com.thelab.workouts.goals.GoalScreensTest" time="3.678"/>
+  <testcase name="changingAndRemovingAGoalKeepsTheOtherSettings" classname="com.thelab.workouts.goals.GoalScreensTest" time="11.166"/>
+  <testcase name="anExerciseWithoutWeightHasNoGoal" classname="com.thelab.workouts.goals.GoalScreensTest" time="0.131"/>
+  <testcase name="goalsNeedTheEstimatedMax" classname="com.thelab.workouts.goals.GoalScreensTest" time="0.308"/>
+  <testcase name="dark" classname="com.thelab.workouts.goals.GoalScreensTest" time="6.08"/>
+  <testcase name="light" classname="com.thelab.workouts.goals.GoalScreensTest" time="5.029"/>
+  <testcase name="largeText" classname="com.thelab.workouts.goals.GoalScreensTest" time="6.739"/>
+  <testcase name="askClaudeSharesWhatIsOnThePage" classname="com.thelab.workouts.goals.GoalScreensTest" time="0.515"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
@@ -19,13 +19,13 @@ System.logW: A resource failed to call close.
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
 ]]></system-err>
 </testsuite>

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.core.data.BackupTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:08:31.809Z" hostname="runnervmdxvd2" time="5.892">
+<testsuite name="com.thelab.core.data.BackupTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:36:16.599Z" hostname="runnervmdxvd2" time="8.626">
   <properties/>
-  <testcase name="restoringAfterAReinstallKeepsNewerChoices" classname="com.thelab.core.data.BackupTest" time="3.693"/>
-  <testcase name="restoringKeepsWhatWasLoggedSince" classname="com.thelab.core.data.BackupTest" time="0.281"/>
-  <testcase name="aCorrectedClockDoesNotBringOldNumbersBack" classname="com.thelab.core.data.BackupTest" time="0.251"/>
-  <testcase name="aBackupRestoredToAnEmptyAppMatchesExactly" classname="com.thelab.core.data.BackupTest" time="0.766"/>
-  <testcase name="anUnusableFileChangesNothing" classname="com.thelab.core.data.BackupTest" time="0.626"/>
-  <testcase name="bringingBackACancelledGoalDoesNotChangeTheCurrentOne" classname="com.thelab.core.data.BackupTest" time="0.161"/>
-  <testcase name="aBackupThatDidNotReachTheFileDoesNotCount" classname="com.thelab.core.data.BackupTest" time="0.094"/>
+  <testcase name="restoringAfterAReinstallKeepsNewerChoices" classname="com.thelab.core.data.BackupTest" time="3.579"/>
+  <testcase name="restoringKeepsWhatWasLoggedSince" classname="com.thelab.core.data.BackupTest" time="0.334"/>
+  <testcase name="aCorrectedClockDoesNotBringOldNumbersBack" classname="com.thelab.core.data.BackupTest" time="0.278"/>
+  <testcase name="aBackupRestoredToAnEmptyAppMatchesExactly" classname="com.thelab.core.data.BackupTest" time="1.141"/>
+  <testcase name="anUnusableFileChangesNothing" classname="com.thelab.core.data.BackupTest" time="1.284"/>
+  <testcase name="bringingBackACancelledGoalDoesNotChangeTheCurrentOne" classname="com.thelab.core.data.BackupTest" time="1.501"/>
+  <testcase name="aBackupThatDidNotReachTheFileDoesNotCount" classname="com.thelab.core.data.BackupTest" time="0.49"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

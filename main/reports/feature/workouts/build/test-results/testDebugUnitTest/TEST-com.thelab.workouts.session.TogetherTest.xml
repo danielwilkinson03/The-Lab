@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.session.TogetherTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:19:49.606Z" hostname="runnervmdxvd2" time="8.522">
+<testsuite name="com.thelab.workouts.session.TogetherTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:47:26.795Z" hostname="runnervmdxvd2" time="8.127">
   <properties/>
-  <testcase name="everythingTogether[1]" classname="com.thelab.workouts.session.TogetherTest" time="1.299"/>
-  <testcase name="everythingTogether[2]" classname="com.thelab.workouts.session.TogetherTest" time="0.842"/>
-  <testcase name="everythingTogether[3]" classname="com.thelab.workouts.session.TogetherTest" time="1.896"/>
-  <testcase name="everythingTogether[4]" classname="com.thelab.workouts.session.TogetherTest" time="0.904"/>
-  <testcase name="everythingTogether[5]" classname="com.thelab.workouts.session.TogetherTest" time="1.563"/>
-  <testcase name="everythingTogether[6]" classname="com.thelab.workouts.session.TogetherTest" time="0.718"/>
-  <testcase name="everythingTogether[7]" classname="com.thelab.workouts.session.TogetherTest" time="0.447"/>
-  <testcase name="everythingTogether[8]" classname="com.thelab.workouts.session.TogetherTest" time="0.837"/>
+  <testcase name="everythingTogether[1]" classname="com.thelab.workouts.session.TogetherTest" time="0.923"/>
+  <testcase name="everythingTogether[2]" classname="com.thelab.workouts.session.TogetherTest" time="1.294"/>
+  <testcase name="everythingTogether[3]" classname="com.thelab.workouts.session.TogetherTest" time="0.802"/>
+  <testcase name="everythingTogether[4]" classname="com.thelab.workouts.session.TogetherTest" time="0.396"/>
+  <testcase name="everythingTogether[5]" classname="com.thelab.workouts.session.TogetherTest" time="2.12"/>
+  <testcase name="everythingTogether[6]" classname="com.thelab.workouts.session.TogetherTest" time="0.952"/>
+  <testcase name="everythingTogether[7]" classname="com.thelab.workouts.session.TogetherTest" time="0.638"/>
+  <testcase name="everythingTogether[8]" classname="com.thelab.workouts.session.TogetherTest" time="0.984"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
@@ -25,6 +25,21 @@ System.logW: A resource failed to call close.
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
@@ -32,35 +47,10 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
 ]]></system-err>
 </testsuite>
