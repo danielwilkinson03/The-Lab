@@ -1102,8 +1102,9 @@ def main(apk, folder):
         tap(wait_for("the order can be changed", lowest("Order")))
         _, _, last = wait_for("the chart is last", lambda found: lowest(title)(found) if lowest("What's next")(found) else None)
         _, _, first = lowest("What's next")(screen())
-        # The handles are at the right edge of the card.
-        adb("shell", "input", "swipe", "1100", str(last), "1100", str(first - 30), "2500")
+        # The handles are at the right edge of the card. The page scrolls along when the last card is near its lower edge, so the
+        # first place can end up higher. Going past it is fine: the card stays within the list.
+        adb("shell", "input", "swipe", "1100", str(last), "1100", str(first - 330), "2500")
         wait_for("the chart was dragged to the top", lambda found: lowest(title)(found) and lowest("What's next")(found) and lowest(title)(found)[2] < lowest("What's next")(found)[2])
         save_picture(pictures / "phone-customize-today-order.png")
         adb("shell", "am", "force-stop", PACKAGE)

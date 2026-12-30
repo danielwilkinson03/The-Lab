@@ -608,8 +608,8 @@ def main(apk, folder):
     wait_for("its answer is worked out", lowest("Every workout"))
     picture("experiment")
     tap(wait_for("the Today tab is visible", lowest("Today")))
-    wait_for("Today opens", has("Finish my day"))
-    # It comes back where it was scrolled to.
+    # It comes back where it was scrolled to: at the patterns card, with the month's card above it.
+    wait_for("Today opens", has("March in The Lab"))
     scroll_to("top")
     # April 7 is the last day on which Today offers the month before.
     tap(scroll_down_to("the month that just ended is offered", lowest("March in The Lab")))
