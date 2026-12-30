@@ -1,5 +1,6 @@
 package com.thelab.app
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -13,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import com.thelab.core.FeatureVisibility
@@ -60,13 +62,19 @@ class ExperimentScreensTest {
         app.waitUntil(10_000) { app.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty() }
 
     private fun tap(text: String) = app.onNode(hasText(text) and hasClickAction()).performScrollTo().performClick()
+
+    /** Clicks the card, not a place on the screen: the cards above it on Today may still be read, and move it. */
+    private fun openPatterns() {
+        waitFor("What works for me")
+        app.onNode(hasText("What works for me") and hasClickAction()).performSemanticsAction(SemanticsActions.OnClick)
+    }
+
     private fun tapBottom(text: String) = app.onNode(hasText(text) and hasClickAction()).performClick()
     private fun picture(name: String) = app.onNode(isRoot()).saveScreenshot(name)
 
     /** From Today, by way of "What works for me". */
     private fun openExperiments() {
-        waitFor("What works for me")
-        tap("What works for me")
+        openPatterns()
         waitFor("Be more sure")
         tap("Be more sure")
         waitFor("Does it work for you?")
@@ -240,7 +248,7 @@ class ExperimentScreensTest {
         app.activityRule.scenario.recreate()
         waitFor("What works for me")
         app.onNodeWithText("Have caffeine before lifting").assertDoesNotExist()
-        tap("What works for me")
+        openPatterns()
         waitFor("How this works")
         app.onNodeWithText("Be more sure").assertDoesNotExist()
         assertEquals("it is still there", 1, saved().size)
