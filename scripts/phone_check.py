@@ -957,7 +957,10 @@ def main(apk, folder):
         wait_for(f"the food log also says {number}", has(f"{number} kcal"))
         print("OK: the widget matches the food log, and its button opens Add food")
         tap_tab("Today")
-        wait_for("Today opens again", lowest("Today"))
+        # Every tab keeps the page that was open on it.
+        wait_for("Settings is still open", highest_is("Settings"))
+        tap(wait_for("the back button is visible", described("Back")))
+        wait_for("Today opens again", highest_is("Today"))
 
     def shortcut_steps():
         """Holds the app's icon like a person, uses what it offers, and taps the Scan button in Quick Settings."""
