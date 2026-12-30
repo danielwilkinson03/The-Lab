@@ -35,6 +35,8 @@ import com.thelab.food.QuickAdd
 import com.thelab.food.ScanBarcode
 import com.thelab.food.photo.PHOTO_PART
 import com.thelab.food.photo.PhotoMeal
+import com.thelab.food.photo.TYPE_PART
+import com.thelab.food.photo.TypeMeal
 import com.thelab.food.restaurants.ChooseRestaurant
 import com.thelab.food.restaurants.ORDER_PART
 import com.thelab.food.restaurants.Restaurants
@@ -70,11 +72,16 @@ internal fun waysToLog(slot: Slot): List<WayToLog> = listOfNotNull(
     WayToLog("Scan", LabIcons.scan, ScanBarcode(slot)).takeIf { isShown(BarcodeScan) },
     // Claude can only suggest food that was eaten.
     WayToLog("Photo", LabIcons.camera, PhotoMeal(slot)).takeIf { isShown(PHOTO_PART) && !slot.isPlan() },
+    WayToLog("Type it", LabIcons.note, TypeMeal(slot)).takeIf { canType(slot) },
     WayToLog("My foods", LabIcons.bookmark, MyFoods(slot)),
     WayToLog("Quick add", LabIcons.quick, QuickAdd(slot)),
     WayToLog("Restaurants", LabIcons.place, ChooseRestaurant(slot)).takeIf { isShown(Restaurants) },
     WayToLog("What to order", LabIcons.question, WhatToOrder(slot)).takeIf { isShown(ORDER_PART) },
 )
+
+/** Claude can only suggest food that was eaten. */
+@Composable
+private fun canType(slot: Slot) = isShown(TYPE_PART) && !slot.isPlan()
 
 @Composable
 internal fun WaysToLog(ways: List<WayToLog>, inARow: Int = if (ways.size == 4) 2 else 3, onOpen: (NavKey) -> Unit) {
@@ -95,7 +102,9 @@ fun AddFoodScreen(start: Slot, navigator: Navigator) {
     // The time this page opened, so that the list never moves under a thumb.
     val opened = remember(slot, day) { now() }
 
+    val typeMeal = { typed: String -> navigator.open(TypeMeal(slot, typed)) }.takeIf { canType(slot) }
     FoodSearchScreen(
+        onWholeMeal = typeMeal,
         onBack = navigator::back,
         beforeTyping = {
             SlotPicker(slot) { slot = it }

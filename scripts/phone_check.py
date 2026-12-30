@@ -1128,6 +1128,23 @@ def main(apk, folder):
         wait_for("tapping the tab again goes back to Food", highest_is("Food"))
         print("OK: the page for logging from a photo opens")
 
+    def type_steps():
+        """Types a whole meal, up to the point where it would be shared."""
+        tap(wait_for("food can be added", lowest("Add food")))
+        tap(wait_for("the button for typing a meal is visible", lowest("Type it")))
+        wait_for("the page for typing a meal opens", highest_is("Just type it"))
+        adb("shell", "input", "text", "2%seggs,%stoast%swith%sbutter")
+        wait_for("the text for Claude is shown", has("What Claude gets"))
+        save_picture(pictures / "phone-type-meal.png")
+        hide_keyboard()
+        tap(wait_for("the tab bar is back", lowest("Food")))
+        tap(wait_for("the app asks before dropping what was typed", lowest("Leave")))
+        # Leaving a form goes back one page.
+        wait_for("leaving goes back to adding food", highest_is("Find a food"))
+        tap(lowest("Food")(screen()))
+        wait_for("tapping the tab again goes back to Food", highest_is("Food"))
+        print("OK: a whole meal can be typed for Claude")
+
     def restaurant_steps():
         """Adds a made-up menu through Android's own file screen and logs something from it."""
         numbers = {"energy_cal": 650000, "protein_mg": 45000, "carbs_mg": 62000, "fat_mg": 24000, "fiber_mg": None}
@@ -1164,6 +1181,7 @@ def main(apk, folder):
     scan_steps()
     restaurant_steps()
     photo_steps()
+    type_steps()
 
     def habits_count():
         return sum(text == "Habits" for text, _, _ in screen())

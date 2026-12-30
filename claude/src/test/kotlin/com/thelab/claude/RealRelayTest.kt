@@ -578,6 +578,29 @@ class RealRelayTest {
     }
 
     @Test
+    fun aMealClaudeSuggestsIsAddedFoodByFood() = runBlocking {
+        clock = OffsetDateTime.now()
+        connect()
+        sync.run()
+        val before = store.read { all(FOOD_ENTRY) }
+        fun food(name: String, kcal: Int) = """{"name":"$name","brand":null,"is_estimate":true,"amount":2,"unit":"slices","weight_g":null,
+            "energy_kcal":$kcal,"protein_g":5.4,"carbs_g":29.5,"fat_g":2,"fiber_g":null}"""
+        val input = """{"change":{"type":"meal","eaten_at":"${clock.toLocalDateTime().minusMinutes(5).toString().take(16)}",
+            "foods":[${food("Toast", 160)},${food("Cheese", 220)}]},"reason":"Made-up reason"}""".replace("\n", "")
+        claude("propose_change", input)
+        assertTrue(sync.run())
+        assertEquals("nothing changes by itself", before, store.read { all(FOOD_ENTRY) })
+        assertTrue(store.approve(store.read { waitingProposals(clock) }.single().id, clock))
+        val added = store.read { all(FOOD_ENTRY) } - before.toSet()
+        assertEquals(listOf("Toast", "Cheese"), added.map { it.data.name })
+        assertTrue(sync.run())
+        assertSameAsPhone()
+        assertEquals("approved", lastProposal().text("status"))
+        assertTrue(sync.run())
+        assertEquals("only once", before.size + 2, store.read { all(FOOD_ENTRY) }.size)
+    }
+
+    @Test
     fun aRecipeClaudeSuggestsIsAddedOnceAndStaysOnThePhone() = runBlocking {
         clock = OffsetDateTime.now()
         connect()

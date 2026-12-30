@@ -45,6 +45,8 @@ class ProposalsTest {
 
     private val chili = fromRelay.getValue("proposals").jsonArray[4].jsonObject.getValue("change").toString()
 
+    private val breakfast = fromRelay.getValue("proposals").jsonArray.last().jsonObject.getValue("change").toString()
+
     private val twoDays = fromRelay.getValue("proposals").jsonArray[3].jsonObject.getValue("change").toString()
 
     private fun sent(id: String, type: String, change: String, baseRev: Long? = null, at: String = "2031-04-05T09:00:00-05:00") =
@@ -93,6 +95,40 @@ class ProposalsTest {
         assertEquals(change.entry, added.data)
         assertEquals("on the day it was eaten, not the day it was approved", day("2031-04-04"), added.data.day)
         assertEquals("saved together", added.rev, read { get(PROPOSAL, "food-0001") }!!.rev)
+    }
+
+    @Test
+    fun approvingAMealAddsEachFoodOnceInOneSave() = runBlocking {
+        val logged = { history().filter { it.kind !in ESTIMATES } }
+        val before = logged()
+        receive(sent("meal-0001", "meal", breakfast), sent("meal-0002", "meal", breakfast))
+        assertEquals("nothing changes before yes", before, logged())
+        val change = read { waitingProposals(AT) }.first().change as ProposedChange.AddMeal
+        assertEquals(listOf("Eggs, scrambled", "Toast", "Butter", "Protein shake"), change.entries.map { it.name })
+        assertEquals(read { foodDays(day("2031-04-05"), day("2031-04-05")) }.single(), change.dayNow)
+
+        assertEquals(1, List(5) { async { store.approve("meal-0001", AT) } }.awaitAll().count { it })
+        val ids = List(4) { "proposal-meal-0001-$it" }
+        assertEquals(before, logged().filter { it.id !in ids })
+        val added = read { ids.map { get(FOOD_ENTRY, it)!! } }
+        assertEquals(change.entries, added.map { it.data })
+        assertEquals("saved together", setOf(read { get(PROPOSAL, "meal-0001") }!!.rev), added.map { it.rev }.toSet())
+
+        store.reject("meal-0002", AT)
+        assertEquals(before.size + 4, logged().size)
+        val earlier = read { earlierProposals(AT, 20) }
+        assertEquals(setOf("Eggs, scrambled, Toast, Butter, Protein shake" to ProposalSubject.MEAL), earlier.map { it.name to it.subject }.toSet())
+    }
+
+    @Test
+    fun anInterruptedMealLeavesNoneOfItsFoods() = runBlocking {
+        receive(sent("meal-0001", "meal", breakfast))
+        val before = read { everything() }
+        sql("CREATE TRIGGER stop BEFORE INSERT ON records WHEN NEW.id = 'proposal-meal-0001-2' BEGIN SELECT RAISE(ABORT, 'stopped'); END")
+        assertTrue(runCatching { store.approve("meal-0001", AT) }.isFailure)
+        assertEquals(before, read { everything() })
+        sql("DROP TRIGGER stop")
+        assertTrue(store.approve("meal-0001", AT))
     }
 
     @Test
@@ -349,6 +385,9 @@ class ProposalsTest {
             sent("dish-bad-1", "recipe", chili.replace("\"servings\":4", "\"servings\":0")),
             sent("dish-bad-2", "recipe", chili.replace("\"per\":250", "\"per\":0")),
             sent("dish-bad-3", "recipe", chili.replace("\"name\":\"Garlic\"", "\"name\":\"Garlic\",\"note\":\"x\"")),
+            sent("meal-bad-1", "meal", "{\"foods\":[]}"),
+            sent("meal-bad-2", "meal", breakfast.replace("\"day\":\"2031-04-05\",\"at\":\"2031-04-05T08:10:00+02:00\",\"name\":\"Butter\"", "\"day\":\"2031-04-04\",\"at\":\"2031-04-05T08:10:00+02:00\",\"name\":\"Butter\"")),
+            sent("meal-bad-3", "meal", breakfast.replace("160000", "-160000")),
             sent("food-good-1", "food_entry", burrito),
         )
         assertNull(reply)
