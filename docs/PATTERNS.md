@@ -29,7 +29,7 @@ With enough comparisons, chance always finds something. So:
 - Two patterns that are often there at the same times say so, because nobody can tell which one matters.
 - `PatternsTest` runs all of it on pure noise: about 1 in 6 made-up owners get an early pattern, and fewer than 1 in 100 one that holds up. Run it after changing a rule, and keep it like that.
 
-The page also lists what made no clear difference, because that is an answer too. It never says that one thing causes another.
+The page also lists what made no clear difference, because that is an answer too. It never says that one thing causes another. To find that out, its last card leads to a real experiment: see `docs/EXPERIMENTS.md`.
 
 ## Adding a comparison
 Add a `Factor`, its test in `Patterns.kt` and its words in `PatternTexts.kt`. Each one makes every other pattern harder to find, so add only what the owner would act on, and only what is known before the workout. Sleep isn't compared, because the app doesn't have it.
