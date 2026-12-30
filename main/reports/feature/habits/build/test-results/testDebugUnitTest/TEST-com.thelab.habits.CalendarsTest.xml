@@ -1,18 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.habits.CalendarsTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-28T00:48:56.290Z" hostname="ip-10-0-130-17" time="43.288">
+<testsuite name="com.thelab.habits.CalendarsTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-29T23:56:15.704Z" hostname="runnervmdxvd2" time="43.971">
   <properties/>
-  <testcase name="aDayOpensWhereItWasLogged" classname="com.thelab.habits.CalendarsTest" time="17.429"/>
-  <testcase name="theCardCanBeHidden" classname="com.thelab.habits.CalendarsTest" time="0.984"/>
-  <testcase name="claudeGetsTheNumbersOnThePage" classname="com.thelab.habits.CalendarsTest" time="0.629"/>
-  <testcase name="hiddenTabsHaveNoCalendar" classname="com.thelab.habits.CalendarsTest" time="1.907"/>
-  <testcase name="monthsAndYearsCanBeLookedBackOn" classname="com.thelab.habits.CalendarsTest" time="3.853"/>
-  <testcase name="habitsAreTickedAndCountedInTheirCalendar" classname="com.thelab.habits.CalendarsTest" time="3.968"/>
-  <testcase name="dark" classname="com.thelab.habits.CalendarsTest" time="4.781"/>
-  <testcase name="light" classname="com.thelab.habits.CalendarsTest" time="4.276"/>
-  <testcase name="largeText" classname="com.thelab.habits.CalendarsTest" time="4.57"/>
+  <testcase name="aDayOpensWhereItWasLogged" classname="com.thelab.habits.CalendarsTest" time="17.14"/>
+  <testcase name="theCardCanBeHidden" classname="com.thelab.habits.CalendarsTest" time="1.381"/>
+  <testcase name="claudeGetsTheNumbersOnThePage" classname="com.thelab.habits.CalendarsTest" time="0.564"/>
+  <testcase name="hiddenTabsHaveNoCalendar" classname="com.thelab.habits.CalendarsTest" time="2.241"/>
+  <testcase name="monthsAndYearsCanBeLookedBackOn" classname="com.thelab.habits.CalendarsTest" time="3.751"/>
+  <testcase name="habitsAreTickedAndCountedInTheirCalendar" classname="com.thelab.habits.CalendarsTest" time="3.023"/>
+  <testcase name="dark" classname="com.thelab.habits.CalendarsTest" time="5.2"/>
+  <testcase name="light" classname="com.thelab.habits.CalendarsTest" time="4.798"/>
+  <testcase name="largeText" classname="com.thelab.habits.CalendarsTest" time="4.767"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
@@ -20,11 +22,5 @@ System.logW: A resource failed to call SQLiteConnectionPool.close.
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 ]]></system-err>
 </testsuite>

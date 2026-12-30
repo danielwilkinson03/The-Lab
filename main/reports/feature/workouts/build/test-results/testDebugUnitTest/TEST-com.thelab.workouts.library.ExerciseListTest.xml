@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.library.ExerciseListTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-28T00:53:32.516Z" hostname="ip-10-0-130-17" time="1.149">
+<testsuite name="com.thelab.workouts.library.ExerciseListTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-30T00:00:46.496Z" hostname="runnervmdxvd2" time="1.316">
   <properties/>
-  <testcase name="cardioHasItsOwnFilter" classname="com.thelab.workouts.library.ExerciseListTest" time="0.087"/>
-  <testcase name="theOwnersVersionReplacesTheAppsUntilItIsRemoved" classname="com.thelab.workouts.library.ExerciseListTest" time="0.058"/>
-  <testcase name="everyExerciseIsCompleteAndCanBeSaved" classname="com.thelab.workouts.library.ExerciseListTest" time="0.109"/>
-  <testcase name="filtersNarrowTheList" classname="com.thelab.workouts.library.ExerciseListTest" time="0.064"/>
-  <testcase name="oneWordTooManyGivesTheClosest" classname="com.thelab.workouts.library.ExerciseListTest" time="0.094"/>
-  <testcase name="aChangedCardioExerciseStaysCardio" classname="com.thelab.workouts.library.ExerciseListTest" time="0.051"/>
-  <testcase name="whatTheOwnerDoesComesFirst" classname="com.thelab.workouts.library.ExerciseListTest" time="0.075"/>
-  <testcase name="whatPeopleTypeFindsTheUsualExerciseFirst" classname="com.thelab.workouts.library.ExerciseListTest" time="0.486"/>
-  <testcase name="anOwnExerciseIsFoundByItsExactName" classname="com.thelab.workouts.library.ExerciseListTest" time="0.117"/>
+  <testcase name="cardioHasItsOwnFilter" classname="com.thelab.workouts.library.ExerciseListTest" time="0.104"/>
+  <testcase name="theOwnersVersionReplacesTheAppsUntilItIsRemoved" classname="com.thelab.workouts.library.ExerciseListTest" time="0.123"/>
+  <testcase name="everyExerciseIsCompleteAndCanBeSaved" classname="com.thelab.workouts.library.ExerciseListTest" time="0.091"/>
+  <testcase name="filtersNarrowTheList" classname="com.thelab.workouts.library.ExerciseListTest" time="0.04"/>
+  <testcase name="oneWordTooManyGivesTheClosest" classname="com.thelab.workouts.library.ExerciseListTest" time="0.129"/>
+  <testcase name="aChangedCardioExerciseStaysCardio" classname="com.thelab.workouts.library.ExerciseListTest" time="0.039"/>
+  <testcase name="whatTheOwnerDoesComesFirst" classname="com.thelab.workouts.library.ExerciseListTest" time="0.08"/>
+  <testcase name="whatPeopleTypeFindsTheUsualExerciseFirst" classname="com.thelab.workouts.library.ExerciseListTest" time="0.5"/>
+  <testcase name="anOwnExerciseIsFoundByItsExactName" classname="com.thelab.workouts.library.ExerciseListTest" time="0.203"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 

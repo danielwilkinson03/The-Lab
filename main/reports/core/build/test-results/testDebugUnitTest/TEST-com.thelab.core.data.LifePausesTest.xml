@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.core.data.LifePausesTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-28T00:48:13.674Z" hostname="ip-10-0-130-17" time="1.092">
+<testsuite name="com.thelab.core.data.LifePausesTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-29T23:55:50.609Z" hostname="runnervmdxvd2" time="1.391">
   <properties/>
-  <testcase name="withoutTargetsThereIsNothingToChange" classname="com.thelab.core.data.LifePausesTest" time="0.11"/>
-  <testcase name="caloriesGoToMaintenanceAndComeBackAsTheyWere" classname="com.thelab.core.data.LifePausesTest" time="0.158"/>
-  <testcase name="aLighterWeekInAPauseCountsOnce" classname="com.thelab.core.data.LifePausesTest" time="0.095"/>
-  <testcase name="aProgramWithFixedDaysHoldsItsPlace" classname="com.thelab.core.data.LifePausesTest" time="0.149"/>
+  <testcase name="withoutTargetsThereIsNothingToChange" classname="com.thelab.core.data.LifePausesTest" time="0.094"/>
+  <testcase name="caloriesGoToMaintenanceAndComeBackAsTheyWere" classname="com.thelab.core.data.LifePausesTest" time="0.126"/>
+  <testcase name="aLighterWeekInAPauseCountsOnce" classname="com.thelab.core.data.LifePausesTest" time="0.123"/>
+  <testcase name="aProgramWithFixedDaysHoldsItsPlace" classname="com.thelab.core.data.LifePausesTest" time="0.199"/>
   <testcase name="aHabitDoneAnywayIsExtra" classname="com.thelab.core.data.LifePausesTest" time="0.135"/>
-  <testcase name="maintenanceIsWhatIsBurnedOnceThatIsKnown" classname="com.thelab.core.data.LifePausesTest" time="0.092"/>
-  <testcase name="habitsArePausedWithoutAMissAndGoOnAsTheyWere" classname="com.thelab.core.data.LifePausesTest" time="0.072"/>
-  <testcase name="theNextInLineStaysTheNext" classname="com.thelab.core.data.LifePausesTest" time="0.049"/>
-  <testcase name="theWeeklyReviewHasNoSingleTargetForAWeekThatWasPartlyOnHold" classname="com.thelab.core.data.LifePausesTest" time="0.066"/>
-  <testcase name="aPlannedCutWaitsForTheEndOfThePause" classname="com.thelab.core.data.LifePausesTest" time="0.063"/>
-  <testcase name="oneSwitchTurnsItOnAndOff" classname="com.thelab.core.data.LifePausesTest" time="0.078"/>
+  <testcase name="maintenanceIsWhatIsBurnedOnceThatIsKnown" classname="com.thelab.core.data.LifePausesTest" time="0.137"/>
+  <testcase name="habitsArePausedWithoutAMissAndGoOnAsTheyWere" classname="com.thelab.core.data.LifePausesTest" time="0.1"/>
+  <testcase name="theNextInLineStaysTheNext" classname="com.thelab.core.data.LifePausesTest" time="0.108"/>
+  <testcase name="theWeeklyReviewHasNoSingleTargetForAWeekThatWasPartlyOnHold" classname="com.thelab.core.data.LifePausesTest" time="0.097"/>
+  <testcase name="aPlannedCutWaitsForTheEndOfThePause" classname="com.thelab.core.data.LifePausesTest" time="0.135"/>
+  <testcase name="oneSwitchTurnsItOnAndOff" classname="com.thelab.core.data.LifePausesTest" time="0.115"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
