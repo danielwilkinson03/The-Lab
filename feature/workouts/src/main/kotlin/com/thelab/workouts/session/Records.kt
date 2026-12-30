@@ -125,7 +125,7 @@ internal fun NewRecord.text(unit: WeightUnit, today: LocalDate): String {
     }
     val than = when {
         up == null -> "was ${before.valueText(unit).replaceFirstChar(Char::lowercase)} ${if (before.day < today.minusDays(1)) "on $day" else day}"
-        up.signum() > 0 -> "up ${up.stripTrailingZeros().toPlainString()} ${unit.label} since $day"
+        up.signum() > 0 -> "up ${up.stripTrailingZeros().toPlainString()} ${unit.label} since ${if (before.day == today) "earlier today" else day}"
         // It only shows in the digits that are left out.
         else -> "just above the one from $day"
     }

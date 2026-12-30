@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
@@ -20,6 +21,7 @@ import com.thelab.core.Background
 import com.thelab.core.FeatureVisibility
 import com.thelab.core.LocalFeatureVisibility
 import com.thelab.core.Navigator
+import com.thelab.core.data.AutoMode
 import com.thelab.core.data.Exercise
 import com.thelab.core.data.GYM
 import com.thelab.core.data.LabStore
@@ -32,7 +34,9 @@ import com.thelab.core.data.WeekStart
 import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.Workout
 import com.thelab.core.data.WorkoutSet
+import com.thelab.core.data.bestsIn
 import com.thelab.core.data.recordsIn
+import com.thelab.core.data.setMode
 import com.thelab.core.data.toBeat
 import com.thelab.core.ui.LabHue
 import com.thelab.core.ui.LabHued
@@ -41,10 +45,15 @@ import com.thelab.testing.PIXEL_9_PRO
 import com.thelab.testing.saveScreenshot
 import com.thelab.workouts.DoWorkout
 import com.thelab.workouts.WorkoutsFeature
+import com.thelab.workouts.adjust.SETS_LEFT
 import com.thelab.workouts.gym.usualEquipment
 import com.thelab.workouts.history.ESTIMATED_MAX_PART
+import com.thelab.workouts.timebox.TimeLimit
+import com.thelab.workouts.timebox.TimeLimits
 import com.thelab.workouts.timer.LocalRestClock
 import com.thelab.workouts.timer.REST_TIMER_PART
+import java.time.Instant
+import kotlin.math.abs
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -57,8 +66,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import java.time.Instant
-import kotlin.math.abs
 
 private const val LB = 453.59237
 
@@ -173,6 +180,37 @@ class RecordsTest {
         assertEquals(2, buzzes)
     }
 
+    /** Everything the app can have to say after one set, on the room that is left between the clock and the tabs. */
+    private fun everythingAtOnce(suffix: String, room: Int) {
+        runBlocking { store.edit { setMode(SETS_LEFT, AutoMode.ASK) } }
+        show(190 to 15, 190 to 8, 190 to 8, 190 to 8, 190 to 8, 190 to 8, plan = EIGHT_TO_TWELVE, from = ::DoWorkout)
+        TimeLimits.of(app).set(TimeLimit(id, clock.plusSeconds(300), emptySet(), emptySet()))
+        waitFor("Log 190 lb × 15")
+        tap("Log 190 lb × 15")
+        waitFor("New record")
+        waitFor("Go on with")
+        // Those wait for the next set.
+        assertFalse(shows("min behind") || shows("would be a record"))
+        picture("record-with-everything-$suffix")
+        val screen = compose.onNode(isRoot()).fetchSemanticsNode().boundsInRoot
+        val button = compose.onNode(hasText("Log 190 lb × 8") and hasClickAction()).assertIsDisplayed().fetchSemanticsNode()
+        assertTrue("the button is cut off", button.boundsInRoot.bottom <= screen.bottom && button.boundsInRoot.height >= 48 * 3)
+        // The sets above have to stay in sight, to correct one or to look at the next.
+        val top = compose.onNode(hasText("Logged 190 lb × 15")).fetchSemanticsNode().boundsInRoot.top
+        assertTrue("only ${top / 3} dp left for the sets", top / 3 >= room)
+    }
+
+    @Test
+    @Config(qualifiers = "w427dp-h796dp-port-xxhdpi")
+    fun everythingAtOnceLeavesRoomForTheSets() = everythingAtOnce("light", room = 200)
+
+    @Test
+    @Config(qualifiers = "w427dp-h796dp-port-xxhdpi")
+    fun everythingAtOnceWithLargeText() {
+        RuntimeEnvironment.setFontScale(1.5f)
+        everythingAtOnce("large-text", room = 100)
+    }
+
     @Test
     fun theStampGoesWithTheNextSetAndWithUndo() {
         show(190 to 8, 190 to 8, 190 to 8, from = ::DoWorkout)
@@ -283,6 +321,10 @@ class RecordsTest {
             record?.text(unit, AT.toLocalDate())
         }
         val set = aSet("x")
+        val sameDay = aWorkout(anExercise("x", BENCH, set.copy(weightG = 60_000, reps = 5, doneAt = AT)))
+        val earlier = sameDay.copy(at = AT.minusHours(3), exercises = listOf(anExercise("x", BENCH, set.copy(weightG = 50_000, reps = 5, doneAt = AT.minusHours(3)))))
+        val name = sameDay.exercises[0].exerciseId
+        assertTrue(sameDay.recordsIn(name, earlier.bestsIn(name)).first().text(WeightUnit.KG, AT.toLocalDate()).endsWith("since earlier today"))
         assertEquals("Estimated max 100.0 kg, up 2.5 kg since Mar 27", said(BENCH, set.copy(weightG = 97_500, reps = 1), set.copy(weightG = 100_000, reps = 1)))
         assertEquals("Heaviest 60 kg, up 2.5 kg since Mar 27", said(BENCH, set.copy(weightG = 57_500, reps = 15), set.copy(weightG = 60_000, reps = 15)))
         assertEquals("Most added +5 kg, was bodyweight on Mar 27", said(PULL_UP, set.copy(reps = 5), set.copy(weightG = 5_000, reps = 5)))
