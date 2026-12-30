@@ -166,11 +166,14 @@ private fun HabitNow.amountsOf(days: List<LocalDate>, goal: HabitGoal?): List<In
     }
 }
 
-/** Every habit in the order they were made, paused ones included. The days go back a little over a year, not counting pauses. */
-fun Reader.habits(today: LocalDate): List<HabitNow> {
+/**
+ * Every habit in the order they were made, paused ones included. The days go back a little over a year, not counting
+ * pauses, or to [since] if that is earlier.
+ */
+fun Reader.habits(today: LocalDate, since: LocalDate = today): List<HabitNow> {
     val all = habitVersions(today).groupBy { it.habitId }.values
     val pauses = lifePauses()
-    return habitsNow(all, all.minOfOrNull { Timeline(it, pauses).strengthFrom(today) } ?: today, today)
+    return habitsNow(all, minOf(since, all.minOfOrNull { Timeline(it, pauses).strengthFrom(today) } ?: today), today)
 }
 
 /** One habit with its whole history, or `null` when it doesn't exist. */
