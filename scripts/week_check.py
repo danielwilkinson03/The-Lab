@@ -364,7 +364,8 @@ def main(apk, folder):
     scroll_to("top")
     open_tab("Weight", has("Estimated from your weigh-ins"))
     picture("weight")
-    open_tab("Workouts", has("Next: Full body"))
+    # This card comes with the last things the page reads.
+    open_tab("Workouts", has("is stuck"))
     picture("workouts")
     # Last week's sets were all done and went up, so the chest can have one more. Undone again, because the rest counts on 9 sets.
     scroll_down_to("a set more is suggested for the chest", has("4 sets, up 1"))
@@ -420,7 +421,12 @@ def main(apk, folder):
 
     # A whole workout: three exercises with three sets each.
     set_clock(THURSDAY, "17:00")
-    open_tab("Workouts", has("Next: Full body"))
+    open_tab("Workouts", lowest("Start Full body"))
+    # On a great day it looks for a record through the whole history.
+    for answer in ["Sleep 5 of 5", "Muscles 4 of 5", "Energy 4 of 5"]:
+        tap(wait_for(f"{answer} can be chosen", described(answer)))
+    wait_for("a great day is one to push", lowest("Go for it"))
+    picture("great-day")
     # Only a look at the shorter one, which knows the pace from the made-up history.
     tap(wait_for("the workout can be made shorter", lowest("Short on time")))
     wait_for("the length comes from past workouts", has("going by your last 5 workouts"))
@@ -500,7 +506,7 @@ def main(apk, folder):
     wait_for("Friday starts as a rest day", has("2,600 kcal left"))
     picture("rest-day")
     set_clock(friday, "17:00")
-    open_tab("Workouts", has("Next: Full body"))
+    open_tab("Workouts", lowest("Start Full body"))
     tap(wait_for("the workout can be started", lowest("Start Full body")))
     ScreenReader.never_still = True
     tap(wait_for("the first set can be logged", starts("Log ")))
