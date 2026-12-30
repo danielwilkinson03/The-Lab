@@ -81,7 +81,7 @@ class ArrangeTodayTest {
 
     private fun switch(label: String) = compose.onNode(hasText(label) and isToggleable()).performScrollTo()
 
-    private fun back() = compose.onNodeWithContentDescription("Back").performScrollTo().performClick()
+    private fun back() = compose.onNodeWithContentDescription("Back").performClick()
 
     private fun waitFor(text: String) = compose.waitUntil(10_000) { compose.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty() }
 

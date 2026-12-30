@@ -242,7 +242,7 @@ class SetGoalsScreensTest {
         waitFor("Whole back")
         tap("Chest")
         keys("8")
-        compose.onNodeWithContentDescription("Back").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Back").performClick()
         waitFor("Leave without saving?")
         press("Leave")
         waitFor("Set weekly goals")

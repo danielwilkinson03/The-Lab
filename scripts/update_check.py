@@ -13,7 +13,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from phone_check import PACKAGE, adb, become_root, highest_is, lowest, scroll_down_to, tap, wait_for
+from phone_check import PACKAGE, adb, become_root, highest_is, lowest, scroll_down_to, tap_tab, wait_for
 
 DATA = f"/data/data/{PACKAGE}"
 # The app works these out again after every save, so a better sum may change them. The owner never logged them.
@@ -148,7 +148,7 @@ def main(old_apk, old_check, new_apk):
     adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
     wait_for("the updated app opens on Today", highest_is("Today"))
     for tab, logged in [("Weight", "180.5"), ("Food", "540 kcal")]:
-        tap(wait_for(f"the {tab} tab is visible", lowest(tab)))
+        tap_tab(tab)
         wait_for(f"the {tab} tab opens", highest_is(tab))
         # Further down when the old version's script logged more, or when the page starts with a line that is new.
         scroll_down_to(f"{tab} still shows {logged}", lambda found: any(logged in text for text, _, _ in found))

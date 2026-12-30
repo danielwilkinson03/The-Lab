@@ -63,7 +63,12 @@ class AppTest {
     @get:Rule
     val app = createAndroidComposeRule<MainActivity>()
 
-    private fun tapTab(label: String) = app.onNode(hasText(label) and isSelectable()).performClick()
+    private fun openMenu() = app.onNodeWithContentDescription("Menu").performClick()
+
+    private fun tapTab(label: String) {
+        openMenu()
+        app.onNode(hasText(label) and isSelectable()).performClick()
+    }
 
     private fun assertOnScreen(title: String) = app.onNode(hasText(title) and isHeading()).assertIsDisplayed()
 
@@ -78,6 +83,9 @@ class AppTest {
             tapTab(tab)
             assertOnScreen(tab)
             app.onNode(isRoot()).saveScreenshot("${tab.lowercase()}-$suffix")
+            openMenu()
+            app.onNode(isRoot()).saveScreenshot("menu-${tab.lowercase()}-$suffix")
+            app.onNodeWithContentDescription("Close menu").performClick()
         }
         openSettings()
         app.onNode(isRoot()).saveScreenshot("settings-$suffix")
@@ -288,12 +296,14 @@ class AppTest {
     fun hidingAFeatureIsRememberedAndCanBeUndone() {
         openSettings()
         app.onNode(hasText("Habits") and isToggleable()).performScrollTo().assertIsOn().performClick()
+        openMenu()
         app.onNode(hasText("Habits") and isSelectable()).assertDoesNotExist()
+        app.onNodeWithContentDescription("Close menu").performClick()
 
         // Starting over reads the choice back from the phone.
         app.activityRule.scenario.recreate()
         app.onNode(hasText("Habits") and isToggleable()).assertIsOff()
-        app.onNodeWithContentDescription("Back").performScrollTo().performClick()
+        app.onNodeWithContentDescription("Back").performClick()
         assertOnScreen("Today")
         app.onNodeWithText("Habits").assertDoesNotExist()
         app.onNode(isRoot()).saveScreenshot("today-habits-hidden")

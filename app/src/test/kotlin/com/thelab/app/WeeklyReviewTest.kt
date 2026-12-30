@@ -261,7 +261,7 @@ class WeeklyReviewTest {
         app.onNode(hasText("Suggestions for the week ahead") and isToggleable()).performScrollTo()
         app.onNode(isRoot()).saveScreenshot("settings-week-tips")
         app.onNode(hasText("Suggestions for the week ahead") and isToggleable()).performClick()
-        app.onNodeWithContentDescription("Back").performScrollTo().performClick()
+        app.onNodeWithContentDescription("Back").performClick()
         runBlocking { LabStore.of(app.activity).edit { endLifePause(LocalDate.now()) } }
         waitFor("2 days look low")
         app.waitForIdle()
@@ -339,7 +339,7 @@ class WeeklyReviewTest {
         fill()
         fun flip(switch: String) = app.onNode(hasText(switch) and isToggleable()).performScrollTo().performClick()
         // The switches are longer than the screen, so the arrow has scrolled away.
-        fun leaveSettings() = app.onNodeWithContentDescription("Back").performScrollTo().performClick()
+        fun leaveSettings() = app.onNodeWithContentDescription("Back").performClick()
         app.onNodeWithContentDescription("Settings").performClick()
         flip("Workouts")
         leaveSettings()
@@ -353,7 +353,7 @@ class WeeklyReviewTest {
         app.onNodeWithText("Cancel").performClick()
         app.onNodeWithContentDescription("Back").performClick()
 
-        app.onNodeWithContentDescription("Settings").performScrollTo().performClick()
+        app.onNodeWithContentDescription("Settings").performClick()
         app.onNodeWithText("Tell me when my week is ready").performScrollTo()
         app.onNode(isRoot()).saveScreenshot("settings-week-ready")
         flip("Weekly review")

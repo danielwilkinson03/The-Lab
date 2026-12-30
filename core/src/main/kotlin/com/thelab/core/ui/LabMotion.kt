@@ -3,6 +3,8 @@ package com.thelab.core.ui
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -43,6 +45,11 @@ object LabMotion {
     const val MOVE_MILLIS = 250
 
     private const val OLD_GONE_MILLIS = 50
+
+    /** The menu is pulled out from the right edge. Once something in it is picked it is gone at once, so nothing waits for it. */
+    val pullOut: EnterTransition get() = fadeIn(tween(QUICK_MILLIS)) + slideInHorizontally(tween(QUICK_MILLIS)) { width -> width / 4 }
+
+    val putAway: ExitTransition get() = fadeOut(tween(OLD_GONE_MILLIS))
 
     /**
      * The next page comes in from a little to the right, and an earlier one from the left. Pages have no background of

@@ -334,7 +334,7 @@ Three taps before training: sleep, muscles and energy, each from 1 (rough) to 5 
 `session/PropUp.kt`, opened with "Prop up the phone" in a workout. That button shares a line, because each line above the sets leaves less room beside the number pad. The next weight, reps and plates in huge type, upright or on its side. It saves nothing of its own: a tap is a `tick`, and ends in the same Undo as anywhere else.
 
 - **The large middle is one button.** It logs the set, ends the rest that is going on, or opens the finish page after the last set. When a set has no numbers yet, it goes back to the workout to type them.
-- **The strips above and below do nothing** next to their own buttons, so that missing "Undo" can't log another set. The tab bar is gone for the same reason (`WholeScreen` in `core/`).
+- **The strips above and below do nothing** next to their own buttons, so that missing "Undo" can't log another set. The menu button is gone for the same reason (`WholeScreen` in `core/`).
 - **A tap counts for what was on screen.** Right after that changed, taps are ignored for a moment, so a double tap can't end the rest too.
 - **Undo stays** until the next change, because the owner may only look at the phone again after the rest. A rest that was ended early comes back with Undo as well.
 - **The screen stays on**, except after an hour without a set, when the workout was forgotten.

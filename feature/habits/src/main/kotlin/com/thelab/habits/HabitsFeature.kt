@@ -7,6 +7,7 @@ import androidx.navigation3.runtime.NavKey
 import com.thelab.core.FeaturePart
 import com.thelab.core.FeatureVisibility
 import com.thelab.core.LabFeature
+import com.thelab.core.LabTool
 import com.thelab.core.Navigator
 import com.thelab.core.TodayCard
 import com.thelab.core.data.REMINDER_TIMES
@@ -45,6 +46,10 @@ object HabitsFeature : LabFeature {
     internal val REMINDERS = FeaturePart("habits.reminders", "Reminders", "A notification at a time you set, if a habit isn't done by then.")
     internal val CALENDARS = FeaturePart("habits.calendars", "Calendars", "The days you logged food, weighed in and worked out, with streaks. Each habit keeps its own calendar.")
     override val parts = listOf(STRENGTH, AMOUNTS, REMINDERS, CALENDARS)
+    override val tools = listOf(
+        LabTool("New habit", LabIcons.add) { EditHabit() },
+        LabTool("Calendars", LabIcons.calendar, CALENDARS) { Calendars() },
+    )
     override val automations = listOf(REMINDER_TIMES)
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {

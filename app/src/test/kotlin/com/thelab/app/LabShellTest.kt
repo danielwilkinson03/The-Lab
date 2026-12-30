@@ -1,5 +1,7 @@
 package com.thelab.app
 
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
@@ -9,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
@@ -25,6 +28,7 @@ import androidx.navigation3.runtime.NavKey
 import com.thelab.core.FeaturePart
 import com.thelab.core.FeatureVisibility
 import com.thelab.core.LabFeature
+import com.thelab.core.LabTool
 import com.thelab.core.LocalFeatureVisibility
 import com.thelab.core.Navigator
 import com.thelab.core.WholeScreen
@@ -47,7 +51,14 @@ class LabShellTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private fun tapTab(label: String) = compose.onNode(hasText(label) and isSelectable()).performClick()
+    private fun openMenu() = compose.onNodeWithContentDescription("Menu").performClick()
+
+    private fun tapTab(label: String) {
+        openMenu()
+        // Nothing moves by itself while a test holds the clock.
+        if (!compose.mainClock.autoAdvance) pass(ScreenMotion.MILLIS + TAB_MILLIS)
+        compose.onNode(hasText(label) and isSelectable()).performClick()
+    }
 
     private fun startTyping() {
         tapTab("First")
@@ -118,15 +129,59 @@ class LabShellTest {
     }
 
     @Test
-    fun aWholeScreenTakesThePlaceOfTheTabBar() {
+    fun aWholeScreenHasNoMenu() {
         compose.setContent { LabTheme { LabShell(listOf(FirstFeature, SecondFeature)) } }
         tapTab("Second")
         compose.onNodeWithText("Open whole screen").performClick()
         compose.onNodeWithText("Close it").assertIsDisplayed()
-        compose.onNode(isSelectable()).assertDoesNotExist()
+        compose.onNodeWithContentDescription("Menu").assertDoesNotExist()
         compose.onNodeWithText("Close it").performClick()
         tapTab("First")
         compose.onNodeWithText("Open details").assertIsDisplayed()
+    }
+
+    @Test
+    fun theMenuStaysOutOfTheWayUntilItsButtonIsTapped() {
+        showWith(FeatureVisibility())
+        compose.onNode(isSelectable()).assertDoesNotExist()
+        tapTab("Second")
+        compose.onNode(isSelectable()).assertDoesNotExist()
+        openMenu()
+        compose.onNode(hasText("Second") and isSelectable()).assertIsSelected()
+        // A screen reader finds only the menu.
+        compose.onNodeWithText("Second home").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Close menu").performClick()
+        compose.onNodeWithText("Second home").assertIsDisplayed()
+        compose.onNode(isSelectable()).assertDoesNotExist()
+    }
+
+    @Test
+    fun theBackGestureOnlyClosesTheMenu() {
+        lateinit var back: OnBackPressedDispatcher
+        compose.setContent {
+            back = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+            LabTheme { LabShell(listOf(FirstFeature, SecondFeature)) }
+        }
+        tapTab("Second")
+        openMenu()
+        compose.runOnIdle { back.onBackPressed() }
+        compose.onNode(isSelectable()).assertDoesNotExist()
+        compose.onNodeWithText("Second home").assertIsDisplayed()
+    }
+
+    @Test
+    fun aToolInTheMenuOpensOnTopUnlessItIsHidden() {
+        val visibility = FeatureVisibility()
+        showWith(visibility)
+        tapTab("Second")
+        openMenu()
+        compose.onNodeWithText("Extra tool").assertIsDisplayed()
+        compose.onNodeWithText("Whole tool").performClick()
+        compose.onNodeWithText("Close it").performClick()
+        compose.onNodeWithText("Second home").assertIsDisplayed()
+        visibility.setShown("second.extra", false)
+        openMenu()
+        compose.onNodeWithText("Extra tool").assertDoesNotExist()
     }
 
     @Test
@@ -155,7 +210,9 @@ class LabShellTest {
         startTyping()
         visibility.setShown("first", false)
         compose.onNode(hasText("Today") and isHeading()).assertIsDisplayed()
+        openMenu()
         compose.onNode(hasText("First") and isSelectable()).assertDoesNotExist()
+        compose.onNodeWithContentDescription("Close menu").performClick()
         tapTab("Second")
         compose.onNodeWithText("Second home").assertIsDisplayed()
         visibility.setShown("first", true)
@@ -248,7 +305,7 @@ private object FirstFeature : LabFeature {
                 Button(onClick = { navigator.open(FirstDetails) }) { Text("Open details") }
             }
         }
-        entry<FirstDetails> { OutlinedTextField(state = rememberTextFieldState()) }
+        entry<FirstDetails> { LabScreen("Details") { OutlinedTextField(state = rememberTextFieldState()) } }
     }
 
     override fun screenAt(link: String) = FirstDetails.takeIf { link == "made-up:details" }
@@ -263,6 +320,10 @@ private object SecondFeature : LabFeature {
     override val home = SecondHome
     override val label = "Second"
     override val icon = R.drawable.ic_today
+    override val tools = listOf(
+        LabTool("Whole tool", R.drawable.ic_today) { SecondWhole },
+        LabTool("Extra tool", R.drawable.ic_today, extra) { SecondWhole },
+    )
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
         goBack = navigator::back

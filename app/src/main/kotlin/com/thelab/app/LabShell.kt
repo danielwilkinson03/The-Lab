@@ -1,36 +1,25 @@
 package com.thelab.app
 
-import androidx.annotation.DrawableRes
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntry
@@ -48,11 +37,10 @@ import com.thelab.core.UnsavedWork
 import com.thelab.core.WholeScreen
 import com.thelab.core.ui.LabHued
 import com.thelab.core.ui.LabPaper
-import com.thelab.core.ui.LabTheme
-import com.thelab.core.ui.changing
+import com.thelab.core.ui.LocalOpenMenu
 
 /**
- * The frame around every screen: the tab bar, and which screens are open in each tab.
+ * The frame around every screen: the menu with the tabs, and which screens are open in each tab.
  *
  * @param link where to go, from `openAppAt`. A hidden feature's link opens nothing.
  */
@@ -67,8 +55,12 @@ fun LabShell(features: List<LabFeature>, link: String? = null, onLinkOpened: () 
     val unsaved = LocalUnsavedWork.current
     val navigator = remember(tabs, visibility) { TabNavigator(tabs, stacks, selected, isShown, unsaved) }
 
+    // Not kept when Android restarts the app: it comes back on the page itself.
+    var menuOpen by remember { mutableStateOf(false) }
+
     LaunchedEffect(link) {
         if (link == null) return@LaunchedEffect
+        menuOpen = false
         tabs.filter { visibility.isShown(it.id) }.forEach { feature ->
             feature.screenAt(link)?.let { screen ->
                 navigator.open(feature.home)
@@ -99,41 +91,33 @@ fun LabShell(features: List<LabFeature>, link: String? = null, onLinkOpened: () 
         )
     }
 
-    val edge = MaterialTheme.colorScheme.outline
+    val keyboard = LocalSoftwareKeyboardController.current
+    val openMenu = {
+        keyboard?.hide()
+        menuOpen = true
+    }
     LabPaper {
-        Scaffold(
-            containerColor = Color.Transparent,
-            contentColor = MaterialTheme.colorScheme.onBackground,
-            bottomBar = {
-                val shown = tabs.indices.filter(isShown)
-                if (shown.size > 1 && navigator.screen !is WholeScreen) {
-                    val edged = Modifier.drawWithContent {
-                        drawContent()
-                        drawRect(edge, size = size.copy(height = 1.dp.toPx()))
-                    }
-                    NavigationBar(edged) {
-                        shown.forEach { index ->
-                            NavigationBarItem(
-                                selected = index == navigator.tab,
-                                onClick = { navigator.selectTab(index) },
-                                icon = { LabHued(tabs[index].hue) { TabIcon(tabs[index].icon, isSelected = index == navigator.tab) } },
-                                colors = NavigationBarItemDefaults.colors(indicatorColor = Color.Transparent, selectedTextColor = MaterialTheme.colorScheme.onSurface),
-                                // Shrinks a little at large text sizes, because five tabs leave no room for a longer word.
-                                label = { Text(tabs[index].label, maxLines = 1, autoSize = TextAutoSize.StepBased(8.sp, LocalTextStyle.current.fontSize)) },
-                            )
-                        }
-                    }
-                }
-            },
-        ) { padding ->
-            NavDisplay(
-                // Today sits underneath the other tabs, so the back gesture returns there before leaving the app.
-                entries = if (navigator.tab == 0) entries[0] else entries[0] + entries[navigator.tab],
-                onBack = navigator::back,
-                modifier = Modifier.padding(padding).consumeWindowInsets(padding).imePadding(),
-                transitionSpec = { if (entries.isTabSwitch(initialState, targetState)) ScreenMotion.switchTab else ScreenMotion.open },
-                popTransitionSpec = { if (entries.isTabSwitch(initialState, targetState)) ScreenMotion.switchTab else ScreenMotion.close },
-                predictivePopTransitionSpec = { ScreenMotion.backGesture },
+        Scaffold(containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground) { padding ->
+            CompositionLocalProvider(LocalOpenMenu provides openMenu.takeIf { navigator.screen !is WholeScreen }) {
+                NavDisplay(
+                    // Today sits underneath the other tabs, so the back gesture returns there before leaving the app.
+                    entries = if (navigator.tab == 0) entries[0] else entries[0] + entries[navigator.tab],
+                    onBack = navigator::back,
+                    // A screen reader stays in the menu while it covers the page.
+                    modifier = Modifier.then(if (menuOpen) Modifier.clearAndSetSemantics {} else Modifier).padding(padding).consumeWindowInsets(padding).imePadding(),
+                    transitionSpec = { if (entries.isTabSwitch(initialState, targetState)) ScreenMotion.switchTab else ScreenMotion.open },
+                    popTransitionSpec = { if (entries.isTabSwitch(initialState, targetState)) ScreenMotion.switchTab else ScreenMotion.close },
+                    predictivePopTransitionSpec = { ScreenMotion.backGesture },
+                )
+            }
+            LabMenu(
+                isOpen = menuOpen,
+                tabs = tabs.indices.filter(isShown).map { tabs[it] },
+                current = tabs[navigator.tab],
+                padding = padding,
+                onTab = { navigator.selectTab(tabs.indexOf(it)) },
+                onTool = { navigator.openFresh(it.screen()) },
+                onClose = { menuOpen = false },
             )
         }
     }
@@ -141,18 +125,6 @@ fun LabShell(features: List<LabFeature>, link: String? = null, onLinkOpened: () 
 
 /** For a key that another tab has the screen of. */
 private val NOT_HERE = NavEntry<NavKey>(object : NavKey {}) {}
-
-/** Every icon has its tab's color. The one on screen is in a solid box with small corners, where Material would draw a pill. */
-@Composable
-private fun TabIcon(@DrawableRes icon: Int, isSelected: Boolean) {
-    val hue = LabTheme.hue
-    Box(
-        Modifier.size(56.dp, 32.dp).background(changing(if (isSelected) hue else hue.copy(alpha = 0f)), MaterialTheme.shapes.small),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(painterResource(icon), contentDescription = null, tint = changing(if (isSelected) LabTheme.onHue else hue))
-    }
-}
 
 private class TabNavigator(
     private val tabs: List<LabFeature>,

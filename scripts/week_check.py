@@ -18,8 +18,8 @@ import sys
 import tempfile
 import time
 
-from phone_check import (PACKAGE, ScreenReader, adb, become_root, highest, highest_is, lowest, save_picture, screen, scroll_down_to, scroll_to,
-                         tap, wait_for)
+from phone_check import (PACKAGE, ScreenReader, adb, become_root, described, highest, highest_is, lowest, save_picture, screen, scroll_down_to, scroll_to,
+                         tap, tap_tab, wait_for)
 from update_check import DATA, ESTIMATES, compare, saved_on_phone
 
 COPIES = f"{DATA}/files/backups"
@@ -144,10 +144,6 @@ def starts(words):
     return lambda found: next((item for item in found if item[0].startswith(words)), None)
 
 
-def described(label):
-    return lambda _: lowest(label)(screen("content-desc"))
-
-
 def tap_in_notification(description, title, button):
     """Android folds notifications, and puts those of one app in a group that is folded too. This unfolds what it takes."""
     for _ in range(4):
@@ -201,9 +197,9 @@ def stop_dead():
 def open_tab(name, ready):
     """Goes to a tab's first page and says how long it took until [ready] was on it."""
     started = time.time()
-    tap(wait_for(f"the {name} tab is visible", lowest(name)))
+    tap_tab(name)
     if not highest_is(name)(screen()):  # Another of the tab's pages was open. A second tap goes to its first.
-        tap(wait_for(f"the {name} tab is visible", lowest(name)))
+        tap_tab(name)
     wait_for(f"the {name} tab opens", highest_is(name))
     wait_for(f"{name} shows its numbers", ready)
     took = time.time() - started
@@ -226,7 +222,7 @@ def restore(name, records, saved_at):
     # Android's file screen starts with recent files, and this phone thinks it is another year.
     adb("shell", "touch", f"/sdcard/Download/{name}")
     adb("shell", "content", "call", "--uri", "content://media/", "--method", "scan_file", "--arg", f"/sdcard/Download/{name}")
-    tap(wait_for("the Today tab is visible", lowest("Today")))
+    tap_tab("Today")
     wait_for("Today opens", highest_is("Today"))
     # Right after its first start the app can miss that a finger moves, and take a swipe for a tap on a card.
     time.sleep(3)
@@ -497,12 +493,12 @@ def main(apk, folder):
     type_keys(["Save"])
     wait_for("the targets are saved", highest_is("Targets"))
     # The food log is still scrolled down to its targets card, which hides its title and the kind of day.
-    tap(lowest("Food")(screen()))
+    tap_tab("Food")
     wait_for("the food log is back", lowest("Add food"))
     scroll_to("top")
     wait_for("the food log says it is a rest day", has("Rest day targets"))
     open_tab("Food", has("2,600"))
-    tap(lowest("Today")(screen()))
+    tap_tab("Today")
     wait_for("Friday starts as a rest day", has("2,600 kcal left"))
     picture("rest-day")
     set_clock(friday, "17:00")
@@ -512,7 +508,7 @@ def main(apk, folder):
     tap(wait_for("the first set can be logged", starts("Log ")))
     wait_for("the first set is logged", lowest("1 of 9 sets done"))
     ScreenReader.never_still = False
-    tap(lowest("Today")(screen()))
+    tap_tab("Today")
     wait_for("the first set makes it a training day", has("3,000 kcal left"))
     picture("training-day")
     print("OK: rest and training days show their own targets")
@@ -597,7 +593,7 @@ def main(apk, folder):
     scroll_down_to("it has last week's numbers", has("Calories"))
     scroll_to("bottom")
     picture("review-bottom")
-    tap(wait_for("the Today tab is visible", lowest("Today")))
+    tap_tab("Today")
     wait_for("Today opens", highest_is("Today"))
     tap(scroll_down_to("the patterns card is visible", lowest("What works for me")))
     wait_for("the patterns of a long history are worked out", has("Better workouts"))
@@ -607,7 +603,7 @@ def main(apk, folder):
     tap(scroll_down_to("the old experiment is listed", lowest("Caffeine before lifting")))
     wait_for("its answer is worked out", lowest("Every workout"))
     picture("experiment")
-    tap(wait_for("the Today tab is visible", lowest("Today")))
+    tap_tab("Today")
     # It comes back where it was scrolled to: at the patterns card, with the month's card above it.
     wait_for("Today opens", has("March in The Lab"))
     scroll_to("top")
@@ -623,7 +619,7 @@ def main(apk, folder):
     wait_for("a tap goes on to it", has("workouts done"))
     picture("recap-year")
     print("OK: a month and a year of the long history can be looked back on")
-    tap(wait_for("the Today tab is visible", lowest("Today")))
+    tap_tab("Today")
     # Left at that card, Today would open there again later, too far down to see what's left to eat.
     wait_for("Today is back at the month's card", has("March in The Lab"))
     scroll_to("top")
@@ -652,7 +648,7 @@ def main(apk, folder):
     wait_for("the Food tab is back", lowest("Add food"))
     # Back at its targets card. Left there, the tab would open without its title the next time.
     scroll_to("top")
-    tap(lowest("Today")(screen()))
+    tap_tab("Today")
     wait_for("Today opens", has("kcal left"))
     scroll_to("top")
     scroll_down_to("Today saves for the big day", has("150 kcal less than usual"))

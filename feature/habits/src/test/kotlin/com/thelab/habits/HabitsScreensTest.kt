@@ -362,7 +362,7 @@ class HabitsScreensTest {
         waitFor("6 of 8 glasses")
         val yesterday = today.minusDays(1).text(today)
         compose.onNode(hasContentDescription(yesterday) and hasStateDescription("Missed, 0 of 8 glasses")).performScrollTo().performClick()
-        compose.onNodeWithContentDescription("Back").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Back").performClick()
         compose.onNodeWithContentDescription("Delete").assertDoesNotExist()
         compose.onNodeWithContentDescription(yesterday).performScrollTo().performClick()
         compose.onNodeWithContentDescription("8").performClick()
