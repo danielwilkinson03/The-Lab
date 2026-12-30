@@ -51,6 +51,7 @@ private fun Factor.side(with: Boolean): String = when (this) {
     }
     Factor.AfterRest -> if (with) "After a rest day" else "The day after another workout"
     is Factor.StartedFrom -> from?.let { CLOCK.format(it) }.orEmpty().let { if (with) "Starting at $it or later" else "Starting before $it" }
+    is Factor.Slept -> atLeast.let { least -> if (with) "After sleep you gave ${least ?: 0} or more of 5" else "After sleep you gave ${(least ?: 1) - 1} or less of 5" }
     is Factor.HabitBefore -> "${if (with) "With" else "Without"} \"$name\" done the day before"
     Factor.WorkoutDay -> if (with) "On days with a workout" else "On days without a workout"
     Factor.Weekend -> if (with) "On weekends" else "On weekdays"
@@ -62,6 +63,7 @@ internal val Factor.topic: String get() = when (this) {
     is Factor.DayBefore -> "${if (nutrient == Nutrient.ENERGY) "calories" else nutrient.name.lowercase()} the day before"
     Factor.AfterRest -> "a rest day before"
     is Factor.StartedFrom -> "time of day"
+    is Factor.Slept -> "sleep"
     is Factor.HabitBefore -> "\"$name\" the day before"
     Factor.WorkoutDay -> "workout days"
     Factor.Weekend -> "weekends"

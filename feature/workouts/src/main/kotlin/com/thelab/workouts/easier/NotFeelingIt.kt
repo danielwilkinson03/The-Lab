@@ -1,6 +1,7 @@
 package com.thelab.workouts.easier
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -14,14 +15,18 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.thelab.core.FeaturePart
+import com.thelab.core.data.Feeling
 import com.thelab.core.data.Record
 import com.thelab.core.data.Routine
 import com.thelab.core.data.Workout
 import com.thelab.core.data.nextSet
+import com.thelab.core.data.readiness
 import com.thelab.core.isShown
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabSecondaryButton
+import com.thelab.workouts.feeling.text
+import com.thelab.workouts.session.WorkoutLog
 import com.thelab.workouts.session.rememberWorkoutLog
 
 val NOT_FEELING_IT_PART = FeaturePart("workouts.not_feeling_it", "Not feeling it", "One tap makes today's workout easier. Your next weights don't go down because of it.")
@@ -45,9 +50,21 @@ internal fun NotFeelingItButton(programId: String?, routine: Routine, onStart: (
     }, modifier, icon = LabIcons.easier)
 }
 
-/** In a workout: makes what is left easier, or says that it is, with the way back. [onTap] saves what is being typed first. */
+internal fun WorkoutLog.makeRestEasier(workoutId: String, befores: Befores) {
+    change(workoutId, "Made the rest easier") { full ->
+        madeEasier(full).also { if (it != full) befores.set(before(workoutId, full, it)) }
+    }
+}
+
+/**
+ * In a workout: makes what is left easier, or says that it is, with the way back. [onTap] saves what is being typed first.
+ *
+ * @param feeling what the owner answered to "How do you feel?".
+ * @param onAsk opens those questions, or `null` when it is too late for them. They share this line, because every line
+ * here pushes the sets down.
+ */
 @Composable
-internal fun EasierLine(record: Record<Workout>, onTap: () -> Unit) {
+internal fun EasierLine(record: Record<Workout>, feeling: Feeling?, onAsk: (() -> Unit)?, onTap: () -> Unit) {
     val workout = record.data
     if (workout.endedAt != null) return
     val log = rememberWorkoutLog()
@@ -61,19 +78,20 @@ internal fun EasierLine(record: Record<Workout>, onTap: () -> Unit) {
             log.change(record.id, "Back to the full workout") { madeFull(it, before!!) }
         }
     }
-    if (!isShown(NOT_FEELING_IT_PART) || workout.nextSet == null) return
-    Line("Rough day?", "Not feeling it") {
+    if (workout.nextSet == null) return
+    val canEase = isShown(NOT_FEELING_IT_PART)
+    if (!canEase && onAsk == null) return
+    Line(if (onAsk == null) "Rough day?" else feeling?.takeIf { it.readiness != null }?.text() ?: "How do you feel?", "Not feeling it".takeIf { canEase }, onAsk) {
         onTap()
-        log.change(record.id, "Made the rest easier") { full ->
-            madeEasier(full).also { if (it != full) befores.set(before(record.id, full, it)) }
-        }
+        log.makeRestEasier(record.id, befores)
     }
 }
 
 @Composable
-private fun Line(text: String, action: String?, onClick: () -> Unit) {
+private fun Line(text: String, action: String?, onText: (() -> Unit)? = null, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-        LabHint(text, Modifier.weight(1f))
+        if (onText == null) LabHint(text, Modifier.weight(1f))
+        else Box(Modifier.weight(1f)) { TextButton(onText) { Text(text) } }
         if (action != null) TextButton(onClick) { Text(action) }
     }
 }

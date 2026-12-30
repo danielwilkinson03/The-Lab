@@ -143,9 +143,13 @@ fun LabSwitchRow(
     }
 }
 
-/** Picks one of a few short options that are all in view, such as kg or lb. */
+/**
+ * Picks one of a few short options that are all in view, such as kg or lb.
+ *
+ * @param say what a screen reader says for an option, where [label] alone means nothing, such as a number on a scale.
+ */
 @Composable
-fun <T> LabChoice(options: List<T>, selected: T, label: (T) -> String, onChange: (T) -> Unit, modifier: Modifier = Modifier) {
+fun <T> LabChoice(options: List<T>, selected: T, label: (T) -> String, onChange: (T) -> Unit, modifier: Modifier = Modifier, say: ((T) -> String)? = null) {
     SingleChoiceSegmentedButtonRow(modifier = modifier.fillMaxWidth()) {
         options.forEachIndexed { index, option ->
             val colors = MaterialTheme.colorScheme
@@ -155,7 +159,7 @@ fun <T> LabChoice(options: List<T>, selected: T, label: (T) -> String, onChange:
                 selected = option == selected,
                 onClick = { onChange(option) },
                 shape = SegmentedButtonDefaults.itemShape(index, options.size, MaterialTheme.shapes.small),
-                modifier = Modifier.heightIn(min = 48.dp),
+                modifier = Modifier.heightIn(min = 48.dp).then(if (say == null) Modifier else Modifier.semantics { contentDescription = say(option) }),
                 colors = SegmentedButtonDefaults.colors(activeContainerColor = face, activeContentColor = text, inactiveContainerColor = face, inactiveContentColor = text),
                 icon = {},
             ) { Text(label(option), maxLines = 1) }

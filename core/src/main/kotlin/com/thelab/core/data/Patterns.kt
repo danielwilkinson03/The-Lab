@@ -42,6 +42,9 @@ sealed interface Factor {
     /** It started at [from] or later. `null` until there is enough to pick the middle. */
     data class StartedFrom(val from: LocalTime?) : Factor
 
+    /** The owner gave the night before at least [atLeast] of 5. `null` until there is enough to split. */
+    data class Slept(val atLeast: Int?) : Factor
+
     /** The habit was done the day before. */
     data class HabitBefore(val habitId: String, val name: String) : Factor
 
@@ -85,14 +88,15 @@ data class OutcomePatterns(
 )
 
 /** What to look at. Something the owner hid is left out, as a cause and as a result. */
-data class PatternParts(val food: Boolean = true, val targets: Boolean = true, val weight: Boolean = true, val workouts: Boolean = true, val habits: Boolean = true)
+data class PatternParts(val food: Boolean = true, val targets: Boolean = true, val weight: Boolean = true, val workouts: Boolean = true, val habits: Boolean = true, val feeling: Boolean = true)
 
 /** Looks for patterns in the last half year. An outcome that [parts] leaves out isn't there. */
 fun Reader.patterns(today: LocalDate, parts: PatternParts = PatternParts()): Map<Outcome, OutcomePatterns> {
     val from = today.minusDays(DAYS_BACK)
     val workouts = between(WORKOUT, from.minusDays(1), today).map { it.data }.filter { it.endedAt != null && it.doneSets.isNotEmpty() }
     val days = if (parts.food) foodDays(from.minusDays(1), today) else emptyList()
-    val lifting = if (parts.workouts) liftingTests(workouts, lighterWeeks(), easeBacks(), days, if (parts.habits) habits(today) else emptyList()) else emptyList()
+    val sleep = if (parts.feeling) between(FEELING, from, today).mapNotNull { (_, _, feeling) -> feeling.sleep?.let { feeling.day to it } }.toMap() else emptyMap()
+    val lifting = if (parts.workouts) liftingTests(workouts, lighterWeeks(), easeBacks(), days, if (parts.habits) habits(today) else emptyList(), sleep) else emptyList()
     val eating = if (parts.food && parts.targets) eatingTests(days.filter { it.day in from..<today }, workouts, from, today) else emptyList()
     return judge(lifting + eating.filter { (parts.workouts || it.factor != Factor.WorkoutDay) && (parts.weight || it.factor != Factor.WeighedIn) })
 }
@@ -105,7 +109,9 @@ internal class Test(val outcome: Outcome, val factor: Factor, val scores: List<S
 
 private fun <T> List<Scored<T>>.test(outcome: Outcome, factor: Factor, side: (T) -> Boolean?) = Test(outcome, factor, this, map { side(it.item) })
 
-internal fun liftingTests(workouts: List<Workout>, lighter: List<LighterWeek>, easeBacks: List<EaseBack>, days: List<FoodDay>, habits: List<HabitNow>): List<Test> {
+internal fun liftingTests(
+    workouts: List<Workout>, lighter: List<LighterWeek>, easeBacks: List<EaseBack>, days: List<FoodDay>, habits: List<HabitNow>, sleep: Map<LocalDate, Int> = emptyMap(),
+): List<Test> {
     // Workouts that were light on purpose say nothing about how the owner did, but they are still no rest.
     val scores = workoutScores(workouts.filterNot { it.easier || easeBacks.any { back -> it.day in back } }.withoutLighter(lighter))
     val trained = workouts.map { it.day }.toSet()
@@ -119,6 +125,10 @@ internal fun liftingTests(workouts: List<Workout>, lighter: List<LighterWeek>, e
         fun before(workout: Workout) = eaten[workout.day.minusDays(1)]?.takeIf { it.isWhole(nutrient) }?.let { nutrient.of(it.totals) }
         val atLeast = scores.mapNotNull { before(it.item) }.middle(step)
         tests += scores.test(Outcome.LIFTING, Factor.DayBefore(nutrient, atLeast)) { workout -> atLeast?.let { least -> before(workout)?.let { it >= least } } }
+    }
+    if (sleep.isNotEmpty()) {
+        val atLeast = scores.mapNotNull { sleep[it.item.day] }.evenSplit()
+        tests += scores.test(Outcome.LIFTING, Factor.Slept(atLeast)) { workout -> atLeast?.let { least -> sleep[workout.day]?.let { it >= least } } }
     }
     // Habits that tick themselves only repeat what is compared already.
     for (habit in habits.filter { it.habit.auto == null && !it.habit.paused }) {
@@ -155,6 +165,10 @@ private fun Reader.eatingTests(days: List<FoodDay>, workouts: List<Workout>, fro
 /** The median, rounded to a [step] that reads well. `null` with too few for two sides. */
 private fun List<Long>.middle(step: Long): Long? =
     if (size < 2 * LEAST_EACH_SIDE) null else Math.floorDiv(sorted()[size / 2] + step / 2, step) * step
+
+/** Where answers from 1 to 5 split into two sides as equal as they get. The middle one won't do, because many are the same. */
+private fun List<Int>.evenSplit(): Int? =
+    if (size < 2 * LEAST_EACH_SIDE) null else (2..5).minBy { least -> abs(2 * count { it >= least } - size) }
 
 /** A lift is only compared with itself in the same place of the program, where it has the same sets before it. */
 private data class Lift(val exerciseId: String, val routineId: String?, val repsMin: Long?, val repsMax: Long?, val percent: Long?)

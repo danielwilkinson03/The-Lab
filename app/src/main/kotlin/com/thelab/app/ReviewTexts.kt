@@ -28,6 +28,7 @@ import com.thelab.weight.changeOrWhyNot
 import com.thelab.weight.changes
 import com.thelab.weight.text
 import com.thelab.workouts.WorkoutsFeature
+import com.thelab.workouts.feeling.FEELING_PART
 import com.thelab.workouts.history.ESTIMATED_MAX_PART
 import com.thelab.workouts.history.WEEKLY_SETS_PART
 import com.thelab.workouts.library.label
@@ -49,6 +50,7 @@ internal class Shown(visibility: FeatureVisibility) {
     val weeklySets = visibility.isShown(WEEKLY_SETS_PART.id)
     val setGoals = visibility.isShown(SET_GOALS_PART.id)
     val estimatedMax = visibility.isShown(ESTIMATED_MAX_PART.id)
+    val feeling = visibility.isShown(FEELING_PART.id)
     val habits = visibility.isShown(HabitsFeature.id)
     val strength = visibility.isShown(HabitsFeature.STRENGTH.id)
 }

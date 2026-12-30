@@ -22,6 +22,7 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 | Weight for the sets left (built) | `adjust` | Changing the sets still to do when one was well off the plan |
 | Cardio (built) | `cardio` | Starting a run or a ride without a program, and the week's total |
 | Not feeling it (built) | `easier` | Making a workout easier for one day, and going back |
+| How do you feel? (built) | `feeling` | The three questions before training, and what they suggest |
 | Missed workouts (built) | `missed` | Finding a new place in the week for a workout that was missed |
 | L7 History and records (built) | `history` | Past workouts, records, weekly sets, and `ExerciseHistory` on an exercise's page |
 | Strength goals (built) | `goals` | The goal of an exercise, its card and the Strength goals page |
@@ -52,9 +53,9 @@ Where pieces meet:
 - **Show a finished workout** with the `PastWorkout` key. `newRecords` says which of its sets are records, for a workout that is still going on too.
 - Screens that more than one piece opens have their key in `WorkoutScreens.kt`.
 
-Version 4 of the saved data already has nearly every kind and field these pieces should need. Version 6 added `one_end` (L6), and version 7 the owner's rule for the next weight, `progression` (L5), version 14 the strength `goal`, version 15 `LIGHTER_WEEK`, version 16 what a gym doesn't have, version 17 `easier` on a workout, version 20 `extra_sets` in `SET_GOALS`, version 21 `EASE_BACK`, and version 24 `cardio` on an exercise with `incline_tenths` and `level_tenths` on a set. Whoever needs another follows the steps in `docs/SAVED_DATA.md`.
+Version 4 of the saved data already has nearly every kind and field these pieces should need. Version 6 added `one_end` (L6), and version 7 the owner's rule for the next weight, `progression` (L5), version 14 the strength `goal`, version 15 `LIGHTER_WEEK`, version 16 what a gym doesn't have, version 17 `easier` on a workout, version 20 `extra_sets` in `SET_GOALS`, version 21 `EASE_BACK`, and version 24 `cardio` on an exercise with `incline_tenths` and `level_tenths` on a set, and version 26 `FEELING`. Whoever needs another follows the steps in `docs/SAVED_DATA.md`.
 
-**Before merging a piece that saves something**, log a made-up one in `exercise_steps` of `scripts/phone_check.py`, or in new steps beside it. Every build updates the last release on a simulated phone and compares every saved record, but only of the kinds that script logged. So far those are a note, a rule for the next weight and a strength goal (`EXERCISE_SETTINGS`), a changed exercise (`EXERCISE`), a gym with a machine (`GYM`), a program that is followed (`PROGRAM`, `ACTIVE_PROGRAM`), a goal for weekly sets (`SET_GOALS`), workouts (`WORKOUT`), one of them made easier and one with only a run, and a planned lighter week (`LIGHTER_WEEK`). `EASE_BACK` is missing, because it takes two weeks off: `scripts/week_check.py` tries it, but updates aren't tested with one.
+**Before merging a piece that saves something**, log a made-up one in `exercise_steps` of `scripts/phone_check.py`, or in new steps beside it. Every build updates the last release on a simulated phone and compares every saved record, but only of the kinds that script logged. So far those are a note, a rule for the next weight and a strength goal (`EXERCISE_SETTINGS`), a changed exercise (`EXERCISE`), a gym with a machine (`GYM`), a program that is followed (`PROGRAM`, `ACTIVE_PROGRAM`), a goal for weekly sets (`SET_GOALS`), workouts (`WORKOUT`), one of them made easier and one with only a run, a planned lighter week (`LIGHTER_WEEK`), and how the owner felt (`FEELING`). `EASE_BACK` is missing, because it takes two weeks off: `scripts/week_check.py` tries it, but updates aren't tested with one.
 
 ## What is saved
 The classes and their comments are in `WorkoutKinds.kt`.
@@ -298,6 +299,17 @@ In `clubs/Clubs.kt`. One plate is the bar with one 45 lb plate on each side (135
 - While `easier` is on, `filled` and `suggestions` give easier numbers, so a swap or another gym fits in by itself.
 - **"Back to full"** is there until the first easier set is done. After that, the light set would count as a normal one. What the workout was before is in the app's settings (`Befores.kt`), not in the history.
 - **The finish page** doesn't offer to keep the lower number of sets.
+
+## How do you feel?
+Three taps before training: sleep, muscles and energy, each from 1 (rough) to 5 (great). `Feelings.kt` in `core/data` saves them and adds them up, `feeling/Advice.kt` has the suggestion.
+
+- **12 or more is a day to push, 8 to 11 is as planned, and less is a day to take it easier.** Nothing is said until all three are answered.
+- **It only suggests.** Nothing about the workout changes without a tap. On a rough day it points at "Not feeling it", which does the rest.
+- **On a day to push it names a record to try** (`recordToTry`): the lift that needs the fewest extra reps, at most 2 more than planned. In a lighter week, on the way back after time off and in a pause, it says to stick to the plan instead.
+- **It is asked in two places:** above the start button on the Workouts tab, and in a workout that was started in another way, on the line of "Not feeling it". Prop-up mode doesn't ask, because it is about the next set.
+- **Never after the first set.** Answers given later would say how the workout went, and "What works for me" would mistake that for a cause.
+- **`FEELING` is one per day.** Each answer is saved with its tap, and a second tap takes it back. It never leaves the phone by itself: only "Ask Claude" on the workout's page has it, when the owner shares that.
+- Sleep is compared in "What works for me": see `docs/PATTERNS.md`.
 
 ## Rest timer
 - It follows every save, so nothing has to start or stop it. `Rest.kt` works out the rest, and `RestTimer` makes the notification and the alarm fit it.
