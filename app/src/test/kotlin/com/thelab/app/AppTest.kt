@@ -22,6 +22,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.platform.app.InstrumentationRegistry
+import com.thelab.core.Voice
 import com.thelab.core.data.CUSTOM_FOOD
 import com.thelab.core.data.CustomFood
 import com.thelab.core.data.FOOD_ENTRY
@@ -80,6 +81,20 @@ class AppTest {
         }
         openSettings()
         app.onNode(isRoot()).saveScreenshot("settings-$suffix")
+    }
+
+    @Test
+    fun theVoiceIsPickedInSettingsWithAnExample() {
+        openSettings()
+        for (voice in Voice.entries) {
+            val chip = app.onNode(hasText(voice.label) and isSelectable())
+            chip.performScrollTo().performClick()
+            val example = VOICE_EXAMPLE.inVoice(voice, 0)!!
+            for (fact in listOf("5 lb", "190 lb", "22 g")) assertEquals("$voice: $example", true, fact in example)
+            app.onNodeWithText(example).performScrollTo().assertIsDisplayed()
+            assertEquals(voice, Voice.of(app.activity))
+            app.onNode(isRoot()).saveScreenshot("settings-voice-${voice.name.lowercase()}")
+        }
     }
 
     @Test

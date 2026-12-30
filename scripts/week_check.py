@@ -84,6 +84,10 @@ def history():
             "exercises": [{"id": "made-up-moved-0", "plan_id": "made-up-other-0", "exercise_id": "std-lat-pulldown",
                            "exercise": exercise("std-lat-pulldown"), "sets": [planned_set()] * 2, "superset": None, "rest_s": 60,
                            "note": None, "progression": None}]}),
+        # Over since February, so that there is an answer to look at.
+        ("experiment", "made-up-experiment", {
+            "day": str(THURSDAY - datetime.timedelta(days=120)), "what": "caffeine", "name": None, "day_before": False, "carbs_mg": None,
+            "bed_by": None, "weeks": [True, False, False, True, False, True, True, False], "left_out": [], "waited": [], "last_day": None}),
     ]
     for habit_id, name, auto in [("made-up-stretch", "Stretch", None), ("made-up-calories", "Hit my calories", "calories"),
                                  ("made-up-weighing", "Weigh in", "weigh_in")]:
@@ -124,7 +128,7 @@ def write_backup(path, records, saved_at):
         return json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n"
 
     saved_ms = int(saved_at.timestamp() * 1000)
-    text = line({"format": "the-lab-backup", "data_version": 20, "saved_at": saved_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    text = line({"format": "the-lab-backup", "data_version": 25, "saved_at": saved_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
                  "rev": len(records), "records": len(records)})
     for rev, (kind, record_id, data, *at) in enumerate(records, 1):
         text += line({"kind": kind, "id": record_id, "rev": rev, "saved_at": int(at[0].timestamp() * 1000) if at else saved_ms, "data": data})
@@ -590,6 +594,11 @@ def main(apk, folder):
     tap(scroll_down_to("the patterns card is visible", lowest("What works for me")))
     wait_for("the patterns of a long history are worked out", has("Better workouts"))
     picture("patterns")
+    tap(scroll_down_to("the way to the experiments is visible", lowest("Be more sure")))
+    wait_for("the experiments open", highest_is("Experiments"))
+    tap(scroll_down_to("the old experiment is listed", lowest("Caffeine before lifting")))
+    wait_for("its answer is worked out", lowest("Every workout"))
+    picture("experiment")
     tap(wait_for("the Today tab is visible", lowest("Today")))
     wait_for("Today opens", has("Finish my day"))
     # It comes back where it was scrolled to.

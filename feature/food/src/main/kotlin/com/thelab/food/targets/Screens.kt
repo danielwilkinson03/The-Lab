@@ -19,6 +19,9 @@ val DAY_TARGETS_PART = FeaturePart("food.day-targets", "Training and rest day ta
 /** Hides only the page for planning one. A big day that is already planned stays. */
 val BIG_DAY_PART = FeaturePart("food.big-day", "Save for a big day", "Eat a little less on some days to make room for a dinner out")
 
+/** Hides only the page for trying other calories. What was used from it stays. */
+val WHAT_IF_PART = FeaturePart("food.what-if", "What if I ate more?", "Slide your calories and see when you'd reach your goal weight")
+
 @Serializable
 data object TargetsHome : NavKey
 
@@ -27,6 +30,10 @@ data object ChoosePhase : NavKey
 
 @Serializable
 data object SeasonHome : NavKey
+
+/** Tries other calories. Saves nothing until they are used. */
+@Serializable
+data object WhatIf : NavKey
 
 /** Plans the next block, or changes the planned one that starts on [replaces], a day such as 2031-04-05. */
 @Serializable
@@ -68,6 +75,7 @@ fun EntryProviderScope<NavKey>.targetScreens(navigator: Navigator) {
     entry<TargetsHome> { TargetsScreen(navigator) }
     entry<ChoosePhase> { ChoosePhaseScreen(navigator) }
     entry<SeasonHome> { SeasonScreen(navigator) }
+    entry<WhatIf> { WhatIfScreen(navigator) }
     entry<PlanBlock> { ChoosePhaseScreen(navigator, it) }
     entry<EditTargets> { EditTargetsScreen(it, navigator) }
     entry<PlanBigDay> { BigDayScreen(it, navigator) }

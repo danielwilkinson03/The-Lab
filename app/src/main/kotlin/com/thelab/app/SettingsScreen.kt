@@ -2,6 +2,7 @@ package com.thelab.app
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
@@ -23,6 +24,7 @@ import com.thelab.food.ScanTileCard
 import com.thelab.food.today.FoodWidgetCard
 import com.thelab.habits.HabitWidgetCard
 import com.thelab.habits.HabitsFeature
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -41,6 +43,7 @@ fun SettingsScreen(features: List<LabFeature>, navigator: Navigator) {
         LabCard(title = "What to show", icon = LabIcons.show) {
             LabHint("Turn off anything you don't use. Your logged history is kept, and it's all there if you turn it back on.")
             val visibility = LocalFeatureVisibility.current
+            val scope = rememberCoroutineScope()
             features.forEach { feature ->
                 val shown = visibility.isShown(feature.id)
                 LabHued(feature.hue) { LabSwitchRow(feature.label, shown, { visibility.setShown(feature.id, it) }, icon = feature.icon) }
@@ -48,8 +51,11 @@ fun SettingsScreen(features: List<LabFeature>, navigator: Navigator) {
                     feature.parts.forEach { part ->
                         LabSwitchRow(
                             label = part.label,
-                            checked = visibility.isShown(part.id),
-                            onChange = { visibility.setShown(part.id, it) },
+                            checked = visibility.isShown(part),
+                            onChange = { on ->
+                                visibility.setShown(part, on)
+                                if (on) part.sample?.let { scope.launch { it() } }
+                            },
                             modifier = Modifier.padding(start = 40.dp),
                             description = part.description,
                         )
@@ -57,17 +63,21 @@ fun SettingsScreen(features: List<LabFeature>, navigator: Navigator) {
                 }
             }
             val notifications = rememberNotificationPermission()
-            for (part in listOf(NEXT_PART, WEEKLY_REVIEW_PART, WEEK_TIPS_PART, WEEK_READY_PART, RECAP_PART, PATTERNS_PART, LIFE_PAUSE_PART, ASK_CLAUDE_PART, SHORTCUTS_PART)) {
-                val inside = part == WEEK_TIPS_PART || part == WEEK_READY_PART
-                if (inside && !visibility.isShown(WEEKLY_REVIEW_PART.id)) continue
+            for (part in listOf(NEXT_PART, WEEKLY_REVIEW_PART, WEEK_TIPS_PART, WEEK_READY_PART, RECAP_PART, PATTERNS_PART, EXPERIMENTS_PART, EXPERIMENT_MORNING_PART, LIFE_PAUSE_PART, ASK_CLAUDE_PART, SHORTCUTS_PART)) {
+                val outer = when (part) {
+                    WEEK_TIPS_PART, WEEK_READY_PART -> WEEKLY_REVIEW_PART
+                    EXPERIMENT_MORNING_PART -> EXPERIMENTS_PART
+                    else -> null
+                }
+                if (outer != null && !visibility.isShown(outer.id)) continue
                 LabSwitchRow(
                     label = part.label,
                     checked = visibility.isShown(part.id),
                     onChange = {
                         visibility.setShown(part.id, it)
-                        if (part == WEEK_READY_PART && it && !notifications.allowed) notifications.ask()
+                        if ((part == WEEK_READY_PART || part == EXPERIMENT_MORNING_PART) && it && !notifications.allowed) notifications.ask()
                     },
-                    modifier = if (inside) Modifier.padding(start = 24.dp) else Modifier,
+                    modifier = if (outer != null) Modifier.padding(start = 24.dp) else Modifier,
                     description = part.description,
                 )
             }
@@ -78,6 +88,7 @@ fun SettingsScreen(features: List<LabFeature>, navigator: Navigator) {
         LabCard(title = "Automatic changes", icon = LabIcons.automatic, onClick = { navigator.open(Automatic) }) {
             LabHint("Choose what the app may change by itself, and undo what it changed.")
         }
+        VoiceCard()
         UnitsCard()
         LabHued(LabHue.PINK) {
             LabCard(title = "Claude connection", icon = LabIcons.link, onClick = { navigator.open(ClaudeConnection) }) {

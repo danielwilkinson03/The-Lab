@@ -18,6 +18,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
+import com.thelab.core.Voice
 import com.thelab.core.data.AutoMode
 import com.thelab.core.data.Equipment
 import com.thelab.core.data.Exercise
@@ -132,6 +133,18 @@ class WeeklyReviewTest {
         app.onNode(isRoot()).saveScreenshot("weekly-review-$name")
         app.onNode(hasText("Read 10 pages", substring = true)).performScrollTo()
         app.onNode(isRoot()).saveScreenshot("weekly-review-$name-more")
+    }
+
+    @Test
+    fun theReviewTalksInTheChosenVoice() {
+        Voice.choose(app.activity, Voice.SERGEANT)
+        openReview()
+        app.onNode(isRoot()).saveScreenshot("weekly-review-sergeant")
+        app.onNodeWithText("new records", substring = true).assertExists()
+        app.onNodeWithText("Nothing needs to change. Carry on as you are.").assertDoesNotExist()
+        app.onNodeWithText("Week before").performClick()
+        waitFor("Nothing logged.")
+        app.onNodeWithText("orders", substring = true).assertDoesNotExist()
     }
 
     @Test

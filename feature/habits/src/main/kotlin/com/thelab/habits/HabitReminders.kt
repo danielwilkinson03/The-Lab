@@ -8,6 +8,7 @@ import android.app.NotificationManager
 import android.content.Context
 import android.os.Bundle
 import com.thelab.core.FeatureVisibility
+import com.thelab.core.Voice
 import com.thelab.core.data.HabitNow
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.habitReminders
@@ -80,16 +81,24 @@ internal object HabitReminders {
         setAlarm(app, plan.next, now)
     }
 
-    private class Reminder(val now: HabitNow, val at: LocalDateTime) {
+    private class Reminder(val now: HabitNow, val at: LocalDateTime, private val voice: Voice) {
         val habitId get() = now.habit.habitId
         val goal get() = now.goalOn(now.today)
         val text: String
-            get() = now.habit.auto?.explanation ?: if (goal == null && now.habit.timesAWeek == null) "Not done yet" else "Not done yet · ${now.summary(withStrength = false)}"
+            get() = now.habit.auto?.explanation ?: voice.notDone(at.toLocalDate().toEpochDay() + now.habit.habitId.hashCode()).let { if (goal == null && now.habit.timesAWeek == null) it else "$it · ${now.summary(withStrength = false)}" }
         val button: String? get() = if (now.habit.auto != null) null else goal?.let { "Add ${it.step}" } ?: "Done"
     }
 
     private fun Notification.says(reminder: Reminder) =
         extras.getCharSequence(Notification.EXTRA_TEXT)?.toString() == reminder.text && actions?.firstOrNull()?.title?.toString() == reminder.button
+
+    /** The same all day for one habit, so that a reminder on screen is only drawn again when something changed. */
+    private fun Voice.notDone(turn: Long): String = when (this) {
+        Voice.PLAIN -> "Not done yet"
+        Voice.HYPE -> pick(turn, "It's GO time!", "You've got this!", "Time to shine!")
+        Voice.SERGEANT -> pick(turn, "You're up. Move", "On your feet, this one's next", "Time to get it done")
+        Voice.SCIENTIST -> pick(turn, "Awaiting today's data", "Status: pending", "Next step of the protocol")
+    }
 
     /** [waiting] are the reminders whose time has come for a habit that still isn't done. */
     private class Plan(val waiting: List<Reminder>, val next: LocalDateTime?)
@@ -99,8 +108,9 @@ internal object HabitReminders {
         if (times.isEmpty()) return@read Plan(emptyList(), null)
         val today = clock.toLocalDate()
         val habitsToday = habits(today)
+        val voice = Voice.of(app)
         fun waiting(habits: List<HabitNow>) = habits.mapNotNull { habit ->
-            times[habit.habit.habitId]?.let { Reminder(habit, habit.today.atTime(it)) }
+            times[habit.habit.habitId]?.let { Reminder(habit, habit.today.atTime(it), voice) }
                 ?.takeIf { habit.isForToday && !habit.isDoneToday && !habit.needsTarget && it.at <= clock }
         }
         val lastNight = if (clock < today.atStartOfDay() + NIGHT) waiting(habits(today.minusDays(1))) else emptyList()

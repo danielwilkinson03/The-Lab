@@ -152,6 +152,11 @@ internal fun TargetsScreen(navigator: Navigator) {
         LowDaysCard(page.lowDays, today, navigator)
         CheckCard(page, today, save)
         if (page.targets != null) TodaysTargetsCard(page.targets, page.now, today, save, navigator)
+        if (page.goal != null && page.targets?.everyDay?.energyCal != null && isShown(WHAT_IF_PART)) {
+            LabCard(title = "What if I ate more?", icon = LabIcons.question, onClick = { navigator.open(WhatIf) }) {
+                LabHint("Or less. Slide your calories and see when you'd reach your goal.")
+            }
+        }
         if (page.now?.nutrients?.energyCal != null && isShown(BIG_DAY_PART)) BigDayCard(page.weeks, today, navigator)
         BurnedCard(page.burned, page.preferences, today)
         // The planner shows these too, with more about each.

@@ -13,6 +13,7 @@ import android.net.Uri
 import android.os.Bundle
 import com.thelab.core.Background
 import com.thelab.core.FeatureVisibility
+import com.thelab.core.Voice
 import com.thelab.core.data.AutoMode
 import com.thelab.core.data.Automation
 import com.thelab.core.data.FOOD_ENTRY
@@ -201,7 +202,7 @@ object UsualMealAsks {
         val names = foods.joinToString { it.name }
         notifications.notify(
             usual.key, USUAL_MEAL_ID,
-            timed().setContentTitle("Your usual ${usualName(usual.at, isFirst)}")
+            timed().setContentTitle(Voice.of(app).timeFor(usualName(usual.at, isFirst)))
                 .setContentText("${numbers.kcalText()}  ·  $names")
                 .setStyle(Notification.BigTextStyle().bigText("$names\n${numbers.kcalText()}  ·  ${numbers.macroText()}"))
                 .setOnlyAlertOnce(silently)
@@ -245,6 +246,14 @@ object UsualMealAsks {
             }
         }
     }
+}
+
+/** [meal] such as "breakfast" or "10 AM meal". */
+private fun Voice.timeFor(meal: String) = when (this) {
+    Voice.PLAIN -> "Your usual $meal"
+    Voice.HYPE -> "FUEL UP! Your usual $meal"
+    Voice.SERGEANT -> "Chow time. Your usual $meal"
+    Voice.SCIENTIST -> "Predicted: your usual $meal"
 }
 
 private fun List<FoodEntry>.asText() = Json.encodeToString(foodsJson, this)
