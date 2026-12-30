@@ -73,8 +73,10 @@ interface LabFeature {
  * An optional piece of a feature, such as barcode scanning. Show it only when `isShown(part)` is true.
  *
  * @property id starts with the feature's id, such as "food.barcode", and never changes once released.
+ * @property startsOn `false` for what the owner has to turn on first, such as a sound. Never change it once released.
+ * @property sample lets the owner hear or see what they just turned on in Settings.
  */
-data class FeaturePart(val id: String, val label: String, val description: String? = null)
+data class FeaturePart(val id: String, val label: String, val description: String? = null, val startsOn: Boolean = true, val sample: (suspend () -> Unit)? = null)
 
 /** A screen that takes the tab bar's place too, such as one to read from across a room. It needs its own way back. */
 interface WholeScreen : NavKey

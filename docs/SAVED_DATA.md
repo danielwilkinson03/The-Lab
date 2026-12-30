@@ -67,7 +67,7 @@ The app saves a backup by itself, and Settings has Save one now, Restore and Sav
 - A save counts only after the file was read back and matched.
 - A restore checks the whole file first, then adds what is missing. Where both sides have a record, the one saved last stays. It never removes anything that was only on the phone, and asks before bringing back what was deleted since.
 - If the saved data can't be read at all, a restore offers to replace it (`replaceUnreadable`). The damaged file is renamed to `the-lab-damaged-….db`, never deleted, and comes back if the restore fails. Call `ClaudeSync.startOver` after it, because the change numbers go back too.
-- Hidden tabs, what is on Today and other display choices are not in the backup.
+- Hidden tabs, what is on Today, the app's voice and other display choices are not in the backup.
 - Android's cloud backup stays off for this app, so files the owner saves elsewhere are the only copy outside the phone. When the app is deleted, Android offers to keep its data (`hasFragileUserData`).
 
 ### Automatic backups

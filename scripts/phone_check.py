@@ -755,8 +755,13 @@ def main(apk, folder):
         ScreenReader.never_still = True
         wait_for("the workout is an easier one", has("Easier today"))
         save_picture(pictures / "phone-easier-workout.png")
-        tap(wait_for("a set can be logged", starts("Log ")))
+        # Heavier than ever before, so it is a record.
+        tap(wait_for("the weight can be changed", lambda _: starts("Weight of set 1")(screen("content-desc"))))
+        for key in ["9", "9", "Log"]:
+            tap(wait_for(f"the {key} key is visible", described(key)))
         wait_for("the set is logged", has(", set 2"))
+        wait_for("the record gets its stamp", has("New record"))
+        save_picture(pictures / "phone-record.png")
         prop_up_steps()
         tap(scroll_down_to("the easier workout can be finished", lowest("Finish workout")))
         ScreenReader.never_still = False
@@ -881,6 +886,17 @@ def main(apk, folder):
         wait_for("Settings is underneath", lambda found: lowest("Automatic changes")(found) and not has("Weekly calorie update")(found))
         print("OK: an automatic change can be turned off")
 
+    def voice_steps():
+        """Tries another voice, and goes back to the plain one that the other checks look for."""
+        scroll_to("top")
+        scroll_down_to("the example of the voice is visible", has("That's your heaviest yet."))
+        tap(wait_for("another voice can be picked", lowest("Drill sergeant")))
+        wait_for("the example changes along", has("Chicken exists."))
+        save_picture(pictures / "phone-voice.png")
+        tap(wait_for("the plain voice can be picked", lowest("Plain")))
+        wait_for("the example is plain again", has("That's your heaviest yet."))
+        print("OK: the app can talk in another voice")
+
     def widget_steps():
         """Puts the widget on the real Home Screen, compares its number with the food log, and uses its button."""
         tap(wait_for("the widget can be added", lowest("Add the food widget")))
@@ -972,6 +988,8 @@ def main(apk, folder):
         adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
         tap(wait_for("the settings button is visible", described("Settings")))
         wait_for("Settings opens", highest_is("Settings"))
+        # Plays it once. The steps after this need the app to still be there.
+        tap(scroll_down_to("the sound for a record can be turned on", lowest("Sound for a record")))
         tap(scroll_down_to("the Habits switch is visible", highest("Habits")))
         wait_for("the Habits tab is back", lambda _: habits_count() > 1)
         scroll_to("bottom")
@@ -1198,6 +1216,7 @@ def main(apk, folder):
     wait_for("Settings opens", highest_is("Settings"))
     claude_steps()
     automatic_steps()
+    voice_steps()
     backup_steps()
     import_steps()
     scroll_to("top")

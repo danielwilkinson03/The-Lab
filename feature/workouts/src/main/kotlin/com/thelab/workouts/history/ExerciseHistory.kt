@@ -48,6 +48,11 @@ import com.thelab.core.ui.rememberToday
 import com.thelab.core.ui.text
 import com.thelab.core.ui.textWithin
 import com.thelab.workouts.PastWorkout
+import com.thelab.workouts.clubs.CLUBS_PART
+import com.thelab.workouts.clubs.ClubCard
+import com.thelab.workouts.clubs.PlateClubs
+import com.thelab.workouts.clubs.Standing
+import com.thelab.workouts.clubs.standingWith
 import com.thelab.workouts.goals.GoalCard
 import com.thelab.workouts.goals.goalsShown
 import com.thelab.workouts.session.loadText
@@ -56,7 +61,7 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import kotlin.math.abs
 
-private data class Lift(val unit: WeightUnit, val sessions: List<LiftSession>, val goal: LiftGoal?, val lighter: List<LighterWeek>, val easeBacks: List<EaseBack>)
+private data class Lift(val unit: WeightUnit, val sessions: List<LiftSession>, val goal: LiftGoal?, val lighter: List<LighterWeek>, val easeBacks: List<EaseBack>, val club: Standing?)
 
 private const val FEW = 5
 
@@ -64,7 +69,9 @@ private const val FEW = 5
 @Composable
 internal fun ExerciseHistory(exerciseId: String, tracking: Tracking, navigator: Navigator) {
     val today = rememberToday()
-    val saved = rememberSaved(exerciseId) { Lift(preferences().weightUnit, liftSessions(exerciseId), get(EXERCISE_SETTINGS, exerciseId)?.data?.goal, lighterWeeks(), easeBacks()) }
+    val maxShown = isShown(ESTIMATED_MAX_PART)
+    val clubShown = isShown(CLUBS_PART)
+    val saved = rememberSaved(exerciseId, maxShown, clubShown) { Lift(preferences().weightUnit, liftSessions(exerciseId), get(EXERCISE_SETTINGS, exerciseId)?.data?.goal, lighterWeeks(), easeBacks(), if (clubShown) standingWith(exerciseId, maxShown) else null) }
     if (saved.unreadable) LabUnreadable()
     val (unit, sessions, savedGoal) = saved.value ?: return
     // Without weight there is no estimated max to compare a goal with.
@@ -75,9 +82,9 @@ internal fun ExerciseHistory(exerciseId: String, tracking: Tracking, navigator: 
         LabCard(title = "History", icon = LabIcons.history) { LabHint("Your sets and records show up here after a finished workout.") }
         return
     }
-    val maxShown = isShown(ESTIMATED_MAX_PART)
     val records = remember(sessions, maxShown) { sessions.records().filter { maxShown || it.best != Best.ESTIMATED_MAX } }
     if (records.isNotEmpty()) LabCard(title = "Records", icon = LabIcons.record) { RecordLines(records, unit, today) }
+    saved.value?.club?.let { ClubCard(it, today, "Plate club: ${it.lift.label}", onClick = { navigator.open(PlateClubs) }) }
     records.firstOrNull()?.let { ChartCard(it, sessions, unit, today, progress.takeIf { _ -> it.best == Best.ESTIMATED_MAX }) }
     val bests = remember(sessions) { sessions.bestAtEachWeight() }
     // One line would only repeat the heaviest set above.

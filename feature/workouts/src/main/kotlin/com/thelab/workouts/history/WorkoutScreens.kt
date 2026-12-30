@@ -45,6 +45,8 @@ import com.thelab.core.ui.rememberToday
 import com.thelab.workouts.DoWorkout
 import com.thelab.workouts.ExerciseInfo
 import com.thelab.workouts.PastWorkout
+import com.thelab.workouts.clubs.CLUBS_PART
+import com.thelab.workouts.clubs.PlateClubs
 import com.thelab.workouts.easier.EASIER_HINT
 import com.thelab.workouts.goals.StrengthGoals
 import com.thelab.workouts.goals.goalsShown
@@ -67,7 +69,12 @@ internal fun WorkoutHistoryScreen(navigator: Navigator) {
             LabSecondaryButton("Records", { navigator.open(Records) }, Modifier.weight(1f), icon = LabIcons.record)
             if (isShown(WEEKLY_SETS_PART)) LabSecondaryButton("Weekly sets", { navigator.open(WeeklySets) }, Modifier.weight(1f), icon = LabIcons.bars)
         }
-        if (goalsShown()) LabSecondaryButton("Strength goals", onClick = { navigator.open(StrengthGoals) }, icon = LabIcons.goal)
+        if (goalsShown() || isShown(CLUBS_PART)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (goalsShown()) LabSecondaryButton("Strength goals", { navigator.open(StrengthGoals) }, Modifier.weight(1f), icon = LabIcons.goal)
+                if (isShown(CLUBS_PART)) LabSecondaryButton("Plate clubs", { navigator.open(PlateClubs) }, Modifier.weight(1f), icon = LabIcons.lift)
+            }
+        }
         val workouts = saved.value ?: return@LabScreen
         if (workouts.isEmpty()) LabHint("No finished workouts yet. Each one shows up here with everything you did.")
         for ((id, _, workout) in workouts.take(shown)) {
