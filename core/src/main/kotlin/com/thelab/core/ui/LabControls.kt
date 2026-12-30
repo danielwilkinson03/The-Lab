@@ -36,6 +36,7 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SelectableChipColors
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,13 +52,16 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import java.math.BigDecimal
 import java.util.Locale
+import kotlin.math.roundToLong
 
 /** The page's main action. Large enough to hit mid-workout; use at most one per screen. */
 @Composable
@@ -198,6 +202,44 @@ fun labChipColors(selected: Boolean): SelectableChipColors {
     val face = changing(if (selected) colors.primary else colors.surfaceContainerLow)
     val text = changing(if (selected) colors.onPrimary else colors.onSurfaceVariant)
     return FilterChipDefaults.filterChipColors(containerColor = face, labelColor = text, selectedContainerColor = face, selectedLabelColor = text)
+}
+
+/**
+ * For trying out amounts and seeing at once what each would do, with a button at both ends for one [step] at a time. Put
+ * it in the `bottom` of a [LabScreen], so that a finger never covers what changes. Use a [LabNumberPad] for a number that is known.
+ *
+ * @param value may lie between two steps, but [onChange] only gives whole steps inside [range].
+ * @param label what it is, for screen readers.
+ * @param say an amount in words, such as "2,900 kcal".
+ */
+@Composable
+fun LabSlider(value: Long, range: LongRange, step: Long, onChange: (Long) -> Unit, label: String, say: (Long) -> String, modifier: Modifier = Modifier) {
+    // Whole steps from zero, so that the amounts are round ones.
+    val least = Math.ceilDiv(range.first, step)
+    val most = Math.floorDiv(range.last, step)
+    fun go(steps: Long) = onChange(steps.coerceIn(least, most) * step)
+    Row(modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+        SliderEnd("−", "${say(step)} less", enabled = value > least * step) { go(Math.ceilDiv(value, step) - 1) }
+        Slider(
+            value = value.toFloat() / step,
+            onValueChange = { go(it.roundToLong()) },
+            modifier = Modifier.weight(1f).semantics {
+                contentDescription = label
+                stateDescription = say(value)
+            },
+            valueRange = least.toFloat()..most.toFloat(),
+        )
+        SliderEnd("+", "${say(step)} more", enabled = value < most * step) { go(Math.floorDiv(value, step) + 1) }
+    }
+}
+
+@Composable
+private fun SliderEnd(sign: String, description: String, enabled: Boolean, onClick: () -> Unit) {
+    val touches = remember { MutableInteractionSource() }
+    FilledTonalButton(
+        onClick, Modifier.sinksUnder(touches).size(52.dp).semantics { contentDescription = description }, enabled, MaterialTheme.shapes.small,
+        contentPadding = PaddingValues(0.dp), interactionSource = touches,
+    ) { Text(sign, Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.titleLarge) }
 }
 
 /**
