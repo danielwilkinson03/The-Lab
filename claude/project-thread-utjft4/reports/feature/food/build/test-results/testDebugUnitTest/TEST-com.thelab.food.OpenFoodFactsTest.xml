@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.OpenFoodFactsTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-28T00:48:23.551Z" hostname="ip-10-0-130-17" time="9.914">
+<testsuite name="com.thelab.food.OpenFoodFactsTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-30T00:56:34.968Z" hostname="runnervmdxvd2" time="10.429">
   <properties/>
-  <testcase name="aBusyServerOrAnotherPageCountsAsNoAnswer" classname="com.thelab.food.OpenFoodFactsTest" time="7.585"/>
+  <testcase name="aBusyServerOrAnotherPageCountsAsNoAnswer" classname="com.thelab.food.OpenFoodFactsTest" time="8.095"/>
   <testcase name="aProductWithNothingFilledInIsUnknown" classname="com.thelab.food.OpenFoodFactsTest" time="0.075"/>
-  <testcase name="aDrinkIsRecognizedByItsServingToo" classname="com.thelab.food.OpenFoodFactsTest" time="0.086"/>
-  <testcase name="theLabelsServingIsKept" classname="com.thelab.food.OpenFoodFactsTest" time="0.066"/>
-  <testcase name="onlyTheBarcodeIsSent" classname="com.thelab.food.OpenFoodFactsTest" time="0.103"/>
-  <testcase name="withoutAServingItIsPer100Grams" classname="com.thelab.food.OpenFoodFactsTest" time="0.046"/>
-  <testcase name="everyWayToWriteAVolumeIsADrink" classname="com.thelab.food.OpenFoodFactsTest" time="0.1"/>
-  <testcase name="aDrinkIsMeasuredInMilliliters" classname="com.thelab.food.OpenFoodFactsTest" time="0.077"/>
-  <testcase name="anUnknownBarcodeIsNotAnError" classname="com.thelab.food.OpenFoodFactsTest" time="0.058"/>
-  <testcase name="aRedirectIsNotFollowed" classname="com.thelab.food.OpenFoodFactsTest" time="0.372"/>
-  <testcase name="impossibleNumbersAreLeftEmpty" classname="com.thelab.food.OpenFoodFactsTest" time="0.052"/>
+  <testcase name="aDrinkIsRecognizedByItsServingToo" classname="com.thelab.food.OpenFoodFactsTest" time="0.066"/>
+  <testcase name="theLabelsServingIsKept" classname="com.thelab.food.OpenFoodFactsTest" time="0.07"/>
+  <testcase name="onlyTheBarcodeIsSent" classname="com.thelab.food.OpenFoodFactsTest" time="0.059"/>
+  <testcase name="withoutAServingItIsPer100Grams" classname="com.thelab.food.OpenFoodFactsTest" time="0.035"/>
+  <testcase name="everyWayToWriteAVolumeIsADrink" classname="com.thelab.food.OpenFoodFactsTest" time="0.026"/>
+  <testcase name="aDrinkIsMeasuredInMilliliters" classname="com.thelab.food.OpenFoodFactsTest" time="0.072"/>
+  <testcase name="anUnknownBarcodeIsNotAnError" classname="com.thelab.food.OpenFoodFactsTest" time="0.07"/>
+  <testcase name="aRedirectIsNotFollowed" classname="com.thelab.food.OpenFoodFactsTest" time="0.38"/>
+  <testcase name="impossibleNumbersAreLeftEmpty" classname="com.thelab.food.OpenFoodFactsTest" time="0.046"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

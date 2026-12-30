@@ -1,58 +1,45 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.macrofactor.ImportPlanTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-29T23:46:47.356Z" hostname="runnervmdxvd2" time="6.734">
+<testsuite name="com.thelab.app.macrofactor.ImportPlanTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:00:49.972Z" hostname="runnervmdxvd2" time="5.405">
   <properties/>
-  <testcase name="weightsForBothHandsAreCutInHalf" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.314"/>
-  <testcase name="aChangedEntryKeepsTheChange" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.327"/>
-  <testcase name="aMarkOnAnOwnDayStays" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.138"/>
-  <testcase name="dailyTotalsNeverCountTwice" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.15"/>
-  <testcase name="exercisesTheOwnerMadeComeAlong" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.169"/>
-  <testcase name="partlyLoggedDaysKeepTheirMark" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.103"/>
-  <testcase name="importsEverythingOnce" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.156"/>
-  <testcase name="deletedEntriesComeBackOnlyWhenAsked" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.188"/>
-  <testcase name="theOppositeIsNotAGuess" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.118"/>
-  <testcase name="aWorkoutIsNeverShorterThanItsTimedSets" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.078"/>
-  <testcase name="namesAreOnlySureWhenTheyMeanTheSame" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.238"/>
-  <testcase name="yearsOfHistoryImportInOneGo" classname="com.thelab.app.macrofactor.ImportPlanTest" time="4.061"/>
-  <testcase name="removingTakesOutOnlyWhatWasImported" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.275"/>
-  <testcase name="ownEntriesStayAndTheirDaysGetNothing" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.198"/>
-  <testcase name="aLaterExportAddsOnlyWhatIsNew" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.188"/>
-  <system-out><![CDATA[Imported 11,700 records in 2665 ms
+  <testcase name="weightsForBothHandsAreCutInHalf" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.334"/>
+  <testcase name="aChangedEntryKeepsTheChange" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.209"/>
+  <testcase name="aMarkOnAnOwnDayStays" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.174"/>
+  <testcase name="dailyTotalsNeverCountTwice" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.136"/>
+  <testcase name="exercisesTheOwnerMadeComeAlong" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.161"/>
+  <testcase name="partlyLoggedDaysKeepTheirMark" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.121"/>
+  <testcase name="importsEverythingOnce" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.127"/>
+  <testcase name="deletedEntriesComeBackOnlyWhenAsked" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.14"/>
+  <testcase name="theOppositeIsNotAGuess" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.11"/>
+  <testcase name="aWorkoutIsNeverShorterThanItsTimedSets" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.087"/>
+  <testcase name="namesAreOnlySureWhenTheyMeanTheSame" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.166"/>
+  <testcase name="yearsOfHistoryImportInOneGo" classname="com.thelab.app.macrofactor.ImportPlanTest" time="3.338"/>
+  <testcase name="removingTakesOutOnlyWhatWasImported" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.113"/>
+  <testcase name="ownEntriesStayAndTheirDaysGetNothing" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.083"/>
+  <testcase name="aLaterExportAddsOnlyWhatIsNew" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.084"/>
+  <system-out><![CDATA[Imported 11,700 records in 1923 ms
 ]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
