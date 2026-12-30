@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.custom.OwnFoodsInLibraryTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:38:14.586Z" hostname="runnervmdxvd2" time="4.632">
+<testsuite name="com.thelab.food.custom.OwnFoodsInLibraryTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-30T02:06:55.465Z" hostname="ip-10-0-129-58" time="2.964">
   <properties/>
-  <testcase name="aCorrectedFoodReplacesThePackagedOneEverywhere" classname="com.thelab.food.custom.OwnFoodsInLibraryTest" time="1.107"/>
-  <testcase name="foodsCanStillBeSearchedWhenOneOfMineIsUnreadable" classname="com.thelab.food.custom.OwnFoodsInLibraryTest" time="1.183"/>
-  <testcase name="aShortBarcodeIsFoundToo" classname="com.thelab.food.custom.OwnFoodsInLibraryTest" time="1.047"/>
-  <testcase name="aRecipeCanBeSearchedAndFoundAgain" classname="com.thelab.food.custom.OwnFoodsInLibraryTest" time="1.283"/>
+  <testcase name="aCorrectedFoodReplacesThePackagedOneEverywhere" classname="com.thelab.food.custom.OwnFoodsInLibraryTest" time="0.762"/>
+  <testcase name="foodsCanStillBeSearchedWhenOneOfMineIsUnreadable" classname="com.thelab.food.custom.OwnFoodsInLibraryTest" time="0.708"/>
+  <testcase name="aShortBarcodeIsFoundToo" classname="com.thelab.food.custom.OwnFoodsInLibraryTest" time="0.632"/>
+  <testcase name="aRecipeCanBeSearchedAndFoundAgain" classname="com.thelab.food.custom.OwnFoodsInLibraryTest" time="0.856"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 ]]></system-err>
 </testsuite>

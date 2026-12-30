@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.today.FillTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:45:01.044Z" hostname="runnervmdxvd2" time="0.594">
+<testsuite name="com.thelab.food.today.FillTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-30T02:11:57.199Z" hostname="ip-10-0-129-58" time="0.295">
   <properties/>
-  <testcase name="leavesOutWhatCannotBeFilled" classname="com.thelab.food.today.FillTest" time="0.006"/>
-  <testcase name="beforeAnythingIsLoggedTheWholeTargetIsLeft" classname="com.thelab.food.today.FillTest" time="0.004"/>
-  <testcase name="saysWhatItDoesToTheRestOfTheDay" classname="com.thelab.food.today.FillTest" time="0.004"/>
-  <testcase name="reachesProteinAndNeverGoesOverCaloriesOrCarbs" classname="com.thelab.food.today.FillTest" time="0.579"/>
+  <testcase name="leavesOutWhatCannotBeFilled" classname="com.thelab.food.today.FillTest" time="0.009"/>
+  <testcase name="beforeAnythingIsLoggedTheWholeTargetIsLeft" classname="com.thelab.food.today.FillTest" time="0.001"/>
+  <testcase name="saysWhatItDoesToTheRestOfTheDay" classname="com.thelab.food.today.FillTest" time="0.003"/>
+  <testcase name="reachesProteinAndNeverGoesOverCaloriesOrCarbs" classname="com.thelab.food.today.FillTest" time="0.275"/>
   <testcase name="usesGramsUnlessAnotherUnitIsChosen" classname="com.thelab.food.today.FillTest" time="0.001"/>
   <testcase name="worksOutHowMuchReachesEachTarget" classname="com.thelab.food.today.FillTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>

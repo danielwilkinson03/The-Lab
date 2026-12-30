@@ -1,29 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.missed.RearrangeTest" tests="23" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:45:59.215Z" hostname="runnervmdxvd2" time="4.041">
+<testsuite name="com.thelab.workouts.missed.RearrangeTest" tests="23" skipped="0" failures="0" errors="0" timestamp="2026-12-30T02:12:31.536Z" hostname="ip-10-0-129-58" time="2.223">
   <properties/>
-  <testcase name="aLighterWeekIsForResting" classname="com.thelab.workouts.missed.RearrangeTest" time="0.171"/>
-  <testcase name="aProgramThatIsInLineWaitsByItself" classname="com.thelab.workouts.missed.RearrangeTest" time="0.084"/>
-  <testcase name="theEndOfTheWeekIsTheEnd" classname="com.thelab.workouts.missed.RearrangeTest" time="0.041"/>
-  <testcase name="undoPutsTheWeekBackAndItIsNotAskedAgain" classname="com.thelab.workouts.missed.RearrangeTest" time="0.26"/>
-  <testcase name="theDaysOfTheNextProgramAreLeftAlone" classname="com.thelab.workouts.missed.RearrangeTest" time="0.468"/>
-  <testcase name="daysOnHoldAreNotMissed" classname="com.thelab.workouts.missed.RearrangeTest" time="0.275"/>
-  <testcase name="oneThatWasOpenedAndLeftEmptyIsPlannedAnew" classname="com.thelab.workouts.missed.RearrangeTest" time="0.273"/>
-  <testcase name="doingItLaterOnYourOwnIsFine" classname="com.thelab.workouts.missed.RearrangeTest" time="0.181"/>
-  <testcase name="theOthersMoveUpWhenThatIsTheOnlyWay" classname="com.thelab.workouts.missed.RearrangeTest" time="0.337"/>
-  <testcase name="anExerciseThatIsAlreadyThereGetsMoreSets" classname="com.thelab.workouts.missed.RearrangeTest" time="0.1"/>
-  <testcase name="theMissedOneTakesAFreeDayThatRestsItsMuscles" classname="com.thelab.workouts.missed.RearrangeTest" time="0.09"/>
-  <testcase name="anotherWorkoutOnThatDayCountsToo" classname="com.thelab.workouts.missed.RearrangeTest" time="0.123"/>
-  <testcase name="aRoutineThatWasMovedInTheProgramWasNotMissed" classname="com.thelab.workouts.missed.RearrangeTest" time="0.051"/>
-  <testcase name="setsThatTheAppAddedMoveAlongOnce" classname="com.thelab.workouts.missed.RearrangeTest" time="0.154"/>
-  <testcase name="aNewExerciseComesWithItsWarmUpsAndPercentages" classname="com.thelab.workouts.missed.RearrangeTest" time="0.091"/>
-  <testcase name="setsAreAddedWhereNoDayIsFree" classname="com.thelab.workouts.missed.RearrangeTest" time="0.304"/>
-  <testcase name="aDayWithAWorkoutOfItsOwnIsLeftAlone" classname="com.thelab.workouts.missed.RearrangeTest" time="0.22"/>
-  <testcase name="aMissedRunIsMadeUpForByAnyCardio" classname="com.thelab.workouts.missed.RearrangeTest" time="0.095"/>
-  <testcase name="aMovedWorkoutThatIsMissedCanMoveAgain" classname="com.thelab.workouts.missed.RearrangeTest" time="0.119"/>
-  <testcase name="aRunMakesUpForNoLifting" classname="com.thelab.workouts.missed.RearrangeTest" time="0.053"/>
-  <testcase name="noMeansNo" classname="com.thelab.workouts.missed.RearrangeTest" time="0.189"/>
-  <testcase name="aMovedWorkoutKeepsItsPlaceInTheProgram" classname="com.thelab.workouts.missed.RearrangeTest" time="0.205"/>
-  <testcase name="aDayThatIsOverStaysATrainingDay" classname="com.thelab.workouts.missed.RearrangeTest" time="0.114"/>
+  <testcase name="aLighterWeekIsForResting" classname="com.thelab.workouts.missed.RearrangeTest" time="0.127"/>
+  <testcase name="aProgramThatIsInLineWaitsByItself" classname="com.thelab.workouts.missed.RearrangeTest" time="0.09"/>
+  <testcase name="theEndOfTheWeekIsTheEnd" classname="com.thelab.workouts.missed.RearrangeTest" time="0.073"/>
+  <testcase name="undoPutsTheWeekBackAndItIsNotAskedAgain" classname="com.thelab.workouts.missed.RearrangeTest" time="0.12"/>
+  <testcase name="theDaysOfTheNextProgramAreLeftAlone" classname="com.thelab.workouts.missed.RearrangeTest" time="0.093"/>
+  <testcase name="daysOnHoldAreNotMissed" classname="com.thelab.workouts.missed.RearrangeTest" time="0.101"/>
+  <testcase name="oneThatWasOpenedAndLeftEmptyIsPlannedAnew" classname="com.thelab.workouts.missed.RearrangeTest" time="0.095"/>
+  <testcase name="doingItLaterOnYourOwnIsFine" classname="com.thelab.workouts.missed.RearrangeTest" time="0.074"/>
+  <testcase name="theOthersMoveUpWhenThatIsTheOnlyWay" classname="com.thelab.workouts.missed.RearrangeTest" time="0.116"/>
+  <testcase name="anExerciseThatIsAlreadyThereGetsMoreSets" classname="com.thelab.workouts.missed.RearrangeTest" time="0.116"/>
+  <testcase name="theMissedOneTakesAFreeDayThatRestsItsMuscles" classname="com.thelab.workouts.missed.RearrangeTest" time="0.103"/>
+  <testcase name="anotherWorkoutOnThatDayCountsToo" classname="com.thelab.workouts.missed.RearrangeTest" time="0.041"/>
+  <testcase name="aRoutineThatWasMovedInTheProgramWasNotMissed" classname="com.thelab.workouts.missed.RearrangeTest" time="0.042"/>
+  <testcase name="setsThatTheAppAddedMoveAlongOnce" classname="com.thelab.workouts.missed.RearrangeTest" time="0.107"/>
+  <testcase name="aNewExerciseComesWithItsWarmUpsAndPercentages" classname="com.thelab.workouts.missed.RearrangeTest" time="0.045"/>
+  <testcase name="setsAreAddedWhereNoDayIsFree" classname="com.thelab.workouts.missed.RearrangeTest" time="0.071"/>
+  <testcase name="aDayWithAWorkoutOfItsOwnIsLeftAlone" classname="com.thelab.workouts.missed.RearrangeTest" time="0.161"/>
+  <testcase name="aMissedRunIsMadeUpForByAnyCardio" classname="com.thelab.workouts.missed.RearrangeTest" time="0.104"/>
+  <testcase name="aMovedWorkoutThatIsMissedCanMoveAgain" classname="com.thelab.workouts.missed.RearrangeTest" time="0.137"/>
+  <testcase name="aRunMakesUpForNoLifting" classname="com.thelab.workouts.missed.RearrangeTest" time="0.076"/>
+  <testcase name="noMeansNo" classname="com.thelab.workouts.missed.RearrangeTest" time="0.105"/>
+  <testcase name="aMovedWorkoutKeepsItsPlaceInTheProgram" classname="com.thelab.workouts.missed.RearrangeTest" time="0.09"/>
+  <testcase name="aDayThatIsOverStaysATrainingDay" classname="com.thelab.workouts.missed.RearrangeTest" time="0.1"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
