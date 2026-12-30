@@ -2,6 +2,7 @@ package com.thelab.app
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
@@ -23,6 +24,7 @@ import com.thelab.food.ScanTileCard
 import com.thelab.food.today.FoodWidgetCard
 import com.thelab.habits.HabitWidgetCard
 import com.thelab.habits.HabitsFeature
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -41,6 +43,7 @@ fun SettingsScreen(features: List<LabFeature>, navigator: Navigator) {
         LabCard(title = "What to show", icon = LabIcons.show) {
             LabHint("Turn off anything you don't use. Your logged history is kept, and it's all there if you turn it back on.")
             val visibility = LocalFeatureVisibility.current
+            val scope = rememberCoroutineScope()
             features.forEach { feature ->
                 val shown = visibility.isShown(feature.id)
                 LabHued(feature.hue) { LabSwitchRow(feature.label, shown, { visibility.setShown(feature.id, it) }, icon = feature.icon) }
@@ -48,8 +51,11 @@ fun SettingsScreen(features: List<LabFeature>, navigator: Navigator) {
                     feature.parts.forEach { part ->
                         LabSwitchRow(
                             label = part.label,
-                            checked = visibility.isShown(part.id),
-                            onChange = { visibility.setShown(part.id, it) },
+                            checked = visibility.isShown(part),
+                            onChange = { on ->
+                                visibility.setShown(part, on)
+                                if (on) part.sample?.let { scope.launch { it() } }
+                            },
                             modifier = Modifier.padding(start = 40.dp),
                             description = part.description,
                         )

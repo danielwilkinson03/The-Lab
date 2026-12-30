@@ -28,6 +28,11 @@ class FeatureVisibility(hidden: Set<String> = emptySet(), private val save: (Set
         save(hidden)
     }
 
+    /** Always ask by the part itself when it doesn't start on. Its id is saved once it was turned on. */
+    fun isShown(part: FeaturePart) = isShown(part.id) == part.startsOn
+
+    fun setShown(part: FeaturePart, shown: Boolean) = setShown(part.id, shown == part.startsOn)
+
     companion object {
         /** Emits after every change to the saved choices, [Voice] included, for a widget. Screens follow [LocalFeatureVisibility]. */
         fun changes(context: Context): Flow<Unit> = callbackFlow {
@@ -50,4 +55,4 @@ val LocalFeatureVisibility = staticCompositionLocalOf { FeatureVisibility() }
 
 /** False when the owner has hidden [part] in Settings. */
 @Composable
-fun isShown(part: FeaturePart) = LocalFeatureVisibility.current.isShown(part.id)
+fun isShown(part: FeaturePart) = LocalFeatureVisibility.current.isShown(part)

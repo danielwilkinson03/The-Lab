@@ -12,6 +12,7 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 | L1 Exercise library (built) | `library` | Finding, making and changing exercises, and their notes |
 | L2 Workout screen (built) | `session` | Every change to a `WORKOUT`, and the Workouts card on Today |
 | Prop-up mode (built) | `session` | The next set in huge type, for a phone that stands by the rack |
+| Records as they happen (built) | `session` | Saying that a set would be a record, and the stamp, buzz and sound after it |
 | L3 Lock screen timer (built) | `timer` | The notification, the countdown in the workout screen, and how long to rest |
 | Rest times that learn (built) | `timer` | A longer or shorter rest, based on how the last workouts went |
 | L4 Programs (built) | `program` | Every change to `PROGRAM` and `ACTIVE_PROGRAM`, except a switch planned with a bulk or cut |
@@ -225,6 +226,16 @@ All in `LiftRecords.kt`. Nothing is saved: records are worked out from finished 
 - **Heaviest weight** is what was added on a bodyweight exercise. **Most reps** is for sets without weight and without help. Timed exercises have the longest, and distances the farthest.
 - The first time an exercise is done sets no new record, and neither does doing the same again.
 - **Weekly sets**: each working set counts once, for the main muscle, so the muscles add up to the sets that were logged. Sets that also work a muscle are shown apart as "more as a helper". Failed sets count. Cardio and exercises tracked by distance don't.
+
+## Records as they happen
+`session/Records.kt`, in the workout and in prop-up mode. It saves nothing and uses the rules above.
+
+- **Before the set** it says when the next set would be a record with the numbers it has now, and what there is to beat. Today's earlier sets count for that too. Never for a set that still needs a number.
+- **After the set** there is a stamp until the next one, with a buzz at the moment it was logged. A set from the lock screen gets both if the app is opened within a minute. `Moments` remembers what was celebrated, so another page or a turned phone doesn't do it again.
+- When a set is several records, it shows the first of `Best`. Without "Estimated one-rep max", estimates are left out.
+- What there is to beat is read once for each exercise (`PastBests`), because the past doesn't change during a workout.
+- The part "Sound for a record" starts off. The clunk is worked out in `Clunk.kt`, has the volume of music, and doesn't stop music that is playing.
+- A phone on its side has room for the stamp or for the next record, so it shows the stamp during the rest.
 
 ## Strength goals
 In `LiftGoals.kt`. Only the goal and the day it was set are saved. `progress` works out the rest from finished workouts, and `Outlook` lists everything it can say.
