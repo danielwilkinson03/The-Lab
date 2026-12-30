@@ -36,7 +36,9 @@ import com.thelab.food.ScanBarcode
 import com.thelab.food.photo.PHOTO_PART
 import com.thelab.food.photo.PhotoMeal
 import com.thelab.food.restaurants.ChooseRestaurant
+import com.thelab.food.restaurants.ORDER_PART
 import com.thelab.food.restaurants.Restaurants
+import com.thelab.food.restaurants.WhatToOrder
 import java.time.ZonedDateTime
 
 /** What is usually eaten around a slot's time. The numbers are the foods' current ones, ready to log. */
@@ -71,6 +73,7 @@ internal fun waysToLog(slot: Slot): List<WayToLog> = listOfNotNull(
     WayToLog("My foods", LabIcons.bookmark, MyFoods(slot)),
     WayToLog("Quick add", LabIcons.quick, QuickAdd(slot)),
     WayToLog("Restaurants", LabIcons.place, ChooseRestaurant(slot)).takeIf { isShown(Restaurants) },
+    WayToLog("What to order", LabIcons.question, WhatToOrder(slot)).takeIf { isShown(ORDER_PART) },
 )
 
 @Composable

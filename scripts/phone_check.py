@@ -501,6 +501,13 @@ def main(apk, folder):
         for page in ["History", "Workouts"]:
             tap(wait_for("the back button is visible", described("Back")))
             wait_for(f"{page} opens again", highest_is(page))
+        tap(scroll_down_to("the body map card is visible", lowest("Body map")))
+        wait_for("the body map shows the goal", has("0 of 12 sets"))
+        tap(wait_for("recovery can be shown", lowest("Recovery")))
+        wait_for("every muscle is fresh", has("Fresh"))
+        save_picture(pictures / "phone-body-map.png")
+        tap(wait_for("the back button is visible", described("Back")))
+        wait_for("Workouts opens again", highest_is("Workouts"))
         scroll_to("top")
         print("OK: a muscle can have a goal for its weekly sets")
 
@@ -1145,6 +1152,9 @@ def main(apk, folder):
         tap(wait_for("the bowl can be logged with one tap", described("Add Test bowl")))
         wait_for("the bowl is logged", described("Take back Test bowl"))
         save_picture(pictures / "phone-restaurant.png")
+        tap(wait_for("the app can say what to order", lowest("What should I order?")))
+        wait_for("the bowl is suggested", described("Leave out Test bowl"))
+        save_picture(pictures / "phone-what-to-order.png")
         tap(lowest("Food")(screen()))
         wait_for("tapping the tab again goes back to Food", highest_is("Food"))
         wait_for("the log shows the bowl", has("Test bowl"))
