@@ -1293,7 +1293,7 @@ def main(apk, folder):
         wait_for("the bottle is in the list", lowest("24.5 oz"))
         save_picture(pictures / "phone-cups.png")
         tap(wait_for("the page can be left", described("Back")))
-        wait_for("the water page is back", lowest("Change your cups and bottles"))
+        wait_for("the water page is back", highest_is("Water"))
         scroll_to("top")
         wait_for("the page counts down to the goal", has("56 oz to go"))
         save_picture(pictures / "phone-water.png")
