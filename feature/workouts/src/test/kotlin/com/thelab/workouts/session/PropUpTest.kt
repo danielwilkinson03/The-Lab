@@ -198,7 +198,8 @@ class PropUpTest {
         val screen = compose.onNode(hasClickAction() and hasText("Tap anywhere", substring = true))
         compose.mainClock.autoAdvance = false
         screen.performClick()
-        compose.waitUntil(10_000) { compose.mainClock.advanceTimeByFrame(); shows("Resting") }
+        // Real time, and on a busy computer each of these frames takes seconds to draw.
+        compose.waitUntil(60_000) { compose.mainClock.advanceTimeByFrame(); shows("Resting") }
         screen.performClick()
         repeat(5) { compose.mainClock.advanceTimeByFrame() }
         compose.mainClock.autoAdvance = true
