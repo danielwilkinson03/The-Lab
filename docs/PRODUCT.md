@@ -1,7 +1,7 @@
 # Product principles
 
 ## Who it's for
-One person: the owner, for daily use on an Android phone. No accounts or sharing features.
+One person: the owner, for daily use on an Android phone. No accounts, and nobody else in the app. The owner can send a picture of a workout or a record to friends.
 
 The app covers three things, built in this order: food and macros, then weightlifting, then habits.
 

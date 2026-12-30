@@ -71,6 +71,7 @@ import com.thelab.workouts.session.sessionScreens
 import com.thelab.workouts.session.workoutNextSteps
 import com.thelab.workouts.setgoals.SET_GOALS_PART
 import com.thelab.workouts.setgoals.setGoalScreens
+import com.thelab.workouts.share.shareScreens
 import com.thelab.workouts.stuck.STUCK_LIFTS
 import com.thelab.workouts.stuck.StuckCard
 import com.thelab.workouts.stuck.rememberStuck
@@ -111,6 +112,7 @@ object WorkoutsFeature : LabFeature {
         lighterScreens(navigator)
         stuckScreens(navigator)
         libraryScreens(navigator)
+        shareScreens(navigator)
     }
 
     override fun screenAt(link: String): NavKey? = when {

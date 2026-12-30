@@ -12,9 +12,13 @@ import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.shown
 import com.thelab.core.ui.LabHue
 import com.thelab.core.ui.LabIcons
+import com.thelab.core.ui.ShareCard
+import com.thelab.core.ui.ShareExtra
+import com.thelab.core.ui.ShareSubject
 import com.thelab.core.ui.asName
 import com.thelab.core.ui.askClaudeText
 import com.thelab.core.ui.inFull
+import com.thelab.core.ui.percentUp
 import com.thelab.food.FoodFeature
 import com.thelab.habits.HabitsFeature
 import com.thelab.weight.WeightFeature
@@ -37,6 +41,8 @@ import java.util.Locale
  *
  * @property big the number or name it is about. @property unit what [big] counts.
  * @property bars one for each month, by its first letter. Only on the card about workouts.
+ * @property forFriends those of [lines] that go on a picture for friends. @property withoutWeights the same card for a
+ * picture without weights. `null` only when it has none in it.
  */
 internal data class RecapCard(
     val title: String,
@@ -48,9 +54,23 @@ internal data class RecapCard(
     val bars: List<Pair<String, Int>> = emptyList(),
     /** Offers to bring over history from before the app. */
     val offersImport: Boolean = false,
+    val forFriends: List<String> = lines,
+    val withoutWeights: RecapCard? = null,
 ) {
     val text: String get() = "$title: ${listOfNotNull(big, unit).joinToString(" ")}. ${lines.joinToString(" ")}".trim()
 }
+
+/** What a friend gets to see of it. `null` for the card that is only about how much was logged. */
+internal fun RecapCard.toShare(period: String): ShareSubject? =
+    if (title == ONLY_THE_START) null else ShareSubject(title, title.fromMe(), forFriends(period), withoutWeights?.forFriends(period))
+
+private fun RecapCard.forFriends(period: String) =
+    ShareCard(title.fromMe(), big, unit?.fromMe(), listOfNotNull(forFriends.map { it.fromMe() }.takeIf { it.isNotEmpty() }?.let { ShareExtra("Details", it) }), period)
+
+/** Turns "You trained" into "I trained". Only at the start, because a name further on can have the same words in it. */
+private fun String.fromMe() = replace(FROM_YOU) { (it.groupValues[1] + if (it.groupValues[2].equals("you", ignoreCase = true)) "I" else if (it.groupValues[1].isEmpty()) "My" else "my") }
+
+private val FROM_YOU = Regex("^(on |\\d+% of )?([Yy]our|You)\\b")
 
 /** Such as "2030" or "March". A month of another year has the year too. */
 internal fun RecapPage.title(today: LocalDate): String = month?.let { Month.of(it).text(year.takeIf { year -> year != today.year }) } ?: "$year"
@@ -83,12 +103,14 @@ internal fun Recap.cards(shown: Shown): List<RecapCard> {
     return listOfNotNull(startCard(first).takeIf { cards.isNotEmpty() }) + cards
 }
 
+private const val ONLY_THE_START = "Only the start"
+
 /** For a year or month that the app only knows the end of, so that nobody takes the rest for all of it. */
 private fun Recap.startCard(first: LocalDate): RecapCard? {
     if (ChronoUnit.DAYS.between(from, first) <= if (isYear) 30 else 7) return null
     val days = ChronoUnit.DAYS.between(first, through) + 1
     return RecapCard(
-        "Only the start", if (days == 1L) "1 day" else "%,d days".format(Locale.US, days), "to look back on",
+        ONLY_THE_START, if (days == 1L) "1 day" else "%,d days".format(Locale.US, days), "to look back on",
         listOfNotNull(
             "What you logged in ${if (isYear) "${from.year}" else from.month.text(null)} starts on ${first.monthDay()}, so everything here is about the days since then.",
             "If you import your MacroFactor history, the time before counts too.".takeIf { isYear },
@@ -110,10 +132,13 @@ private fun Recap.workoutsCard(): RecapCard? = lifting.takeIf { it.workouts > 0 
 }
 
 private fun Recap.movedCard(): RecapCard? = lifting.takeIf { it.movedG > 0 }?.run {
+    val comparison = movedG.comparison()
     RecapCard(
         "You moved", movedG.moved(unit), if (unit == WeightUnit.LB) "pounds" else "kilograms",
-        listOfNotNull(movedG.comparison(), "Every set times its weight as you logged it, without warm-ups. A pair of dumbbells counts as one, and your own weight isn't in it."),
+        listOfNotNull(comparison, "Every set times its weight as you logged it, without warm-ups. A pair of dumbbells counts as one, and your own weight isn't in it."),
         LabIcons.plates, LabHue.ORANGE,
+        forFriends = listOfNotNull(comparison),
+        withoutWeights = RecapCard("Lifting", "%,d".format(Locale.US, sets), if (sets == 1) "set done" else "sets done", emptyList(), LabIcons.plates, LabHue.ORANGE),
     )
 }
 
@@ -148,16 +173,24 @@ private fun Recap.cardioCard(): RecapCard? = lifting.cardio.takeIf { it.seconds 
 }
 
 private fun Recap.jumpCard(): RecapCard? = lifting.jumps.firstOrNull { it.gain(unit).signum() > 0 }?.let { jump ->
+    val next = lifting.jumps.drop(1).filter { it.gain(unit).signum() > 0 }.take(2)
+    fun next(gain: (LiftJump) -> String) = next.joinToString(", ") { "${it.exercise.asName(60)} +${gain(it)}" }.takeIf { it.isNotEmpty() }?.let { "Next: $it." }
+    val whenItCame = if (isYear) jump.whenItCame() else null
+    val on = "on your ${jump.exercise.asName(60)} max"
     RecapCard(
-        "Biggest jump", "+${jump.gain(unit).toPlainString()} ${unit.name.lowercase()}", "on your ${jump.exercise.asName(60)} max",
+        "Biggest jump", "+${jump.gain(unit).toPlainString()} ${unit.name.lowercase()}", on,
         listOfNotNull(
             "Estimated from your sets: from ${unit.text(jump.fromG)} in your first workouts with it to ${unit.text(jump.toG)}.",
-            if (isYear) jump.whenItCame() else null,
-            lifting.jumps.drop(1).filter { it.gain(unit).signum() > 0 }.take(2).joinToString(", ") { "${it.exercise.asName(60)} +${it.gain(unit).toPlainString()}" }.takeIf { it.isNotEmpty() }?.let { "Next: $it." },
+            whenItCame,
+            next { it.gain(unit).toPlainString() },
         ),
         LabIcons.trend, LabHue.ORANGE,
+        forFriends = listOfNotNull("Estimated, from ${unit.text(jump.fromG)} to ${unit.text(jump.toG)}.", whenItCame, next { it.gain(unit).toPlainString() }),
+        withoutWeights = RecapCard("Biggest jump", "+${jump.percent()}", on, listOfNotNull(whenItCame, next { it.percent() }), LabIcons.trend, LabHue.ORANGE),
     )
 }
+
+private fun LiftJump.percent() = percentUp(fromG, toG) ?: "0.1%"
 
 /** The difference between the two numbers as they are shown, so that it always adds up. */
 private fun LiftJump.gain(unit: WeightUnit): BigDecimal = unit.shown(toG) - unit.shown(fromG)
@@ -197,6 +230,7 @@ private fun Recap.foodCard(): RecapCard? = food.takeIf { it.days > 0 }?.run {
         "You kept a food log", "%,d".format(Locale.US, days), if (days == 1) "day logged" else "days logged",
         listOfNotNull("On average, a day had $average.".takeIf { average.isNotEmpty() }),
         FoodFeature.icon, LabHue.GREEN,
+        forFriends = emptyList(),
     )
 }
 
@@ -222,6 +256,7 @@ private fun Recap.weightCard(): RecapCard? = weight?.run {
             "You weighed in on ${weighInDays.of("day")}.",
         ),
         WeightFeature.icon, LabHue.VIOLET,
+        withoutWeights = RecapCard("Weigh-ins", "%,d".format(Locale.US, weighInDays), if (weighInDays == 1) "day on the scale" else "days on the scale", emptyList(), WeightFeature.icon, LabHue.VIOLET),
     )
 }
 
@@ -246,6 +281,7 @@ private fun Recap.typeCard(shown: Shown): RecapCard? {
             lifting.idea()?.takeIf { shown.weeklySets }?.let { "An idea for ${from.year + 1}: $it" },
         ),
         LabIcons.strength, LabHue.ORANGE,
+        forFriends = listOf(style.reason()),
     )
 }
 

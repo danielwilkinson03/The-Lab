@@ -605,6 +605,17 @@ def main(apk, folder):
         tap(wait_for("the finished workout is in the history", lowest("Workout A")))
         wait_for("the finished workout shows its set", lowest("Set 1"))
         save_picture(pictures / "phone-past-workout.png")
+        tap(wait_for("it can be sent to friends", described("Send to friends")))
+        wait_for("the picture shows first", has("Nothing leaves the phone"))
+        save_picture(pictures / "phone-send-to-friends.png")
+        tap(wait_for("the picture can be sent", lowest("Send")))
+        # Android's own share sheet, which belongs to another app than The Lab.
+        wait_for("Android asks who gets the picture", lambda found: found and not has("Nothing leaves the phone")(found))
+        save_picture(pictures / "phone-send-to-friends-share.png")
+        adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        wait_for("the page is back", has("Nothing leaves the phone"))
+        tap(wait_for("the back button is visible", described("Back")))
+        wait_for("the finished workout is back", lowest("Set 1"))
         # Back to the tab's first page, where the next steps start.
         for page in ["History", "Workouts"]:
             tap(wait_for("the back button is visible", described("Back")))
@@ -1031,6 +1042,12 @@ def main(apk, folder):
         # The reminder is at 8 PM, so it is made almost 8 PM. The app gets the news, is closed again, and the phone falls asleep.
         ScreenReader.running = None  # Becoming the phone's administrator ends it.
         become_root()
+        # Now the picture that was sent to friends can be read, and saved to look at.
+        cards = f"/data/data/{PACKAGE}/cache/share-cards"
+        sent = adb("shell", "ls", cards).split()
+        if len(sent) != 1:
+            raise SystemExit(f"Expected one picture to send, but found {sent}")
+        adb("pull", f"{cards}/{sent[0]}", str(pictures / "phone-sent-card.png"))
         adb("shell", "settings", "put", "global", "auto_time", "0")
         day = adb("shell", "date", "+%m%d").strip()
         year = adb("shell", "date", "+%Y").strip()

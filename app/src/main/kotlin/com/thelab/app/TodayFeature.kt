@@ -55,6 +55,7 @@ class TodayFeature(private val features: List<LabFeature>) : LabFeature {
         entry<ExperimentResult> { ExperimentResultScreen(it, navigator) }
         entry<RecapPage> { RecapScreen(it, navigator) }
         entry<RecapList> { RecapListScreen(navigator) }
+        entry<ShareRecap> { ShareRecapScreen(it, navigator) }
         entry<LifePausePage> { LifePauseScreen(navigator) }
         entry<Settings> { SettingsScreen(features, navigator) }
         entry<Licenses> { LicensesScreen(onBack = navigator::back) }

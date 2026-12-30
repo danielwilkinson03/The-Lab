@@ -26,6 +26,8 @@ import androidx.navigation3.runtime.NavKey
 import com.thelab.core.FeaturePart
 import com.thelab.core.LocalFeatureVisibility
 import com.thelab.core.Navigator
+import com.thelab.core.data.Reader
+import com.thelab.core.data.Recap
 import com.thelab.core.data.monthRecap
 import com.thelab.core.data.recapMonths
 import com.thelab.core.data.yearRecap
@@ -35,6 +37,7 @@ import com.thelab.core.ui.LabButton
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabChips
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabHue
 import com.thelab.core.ui.LabHued
 import com.thelab.core.ui.LabIconButton
 import com.thelab.core.ui.LabIcons
@@ -43,6 +46,9 @@ import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.core.ui.LabTheme
 import com.thelab.core.ui.LabTurn
 import com.thelab.core.ui.LabUnreadable
+import com.thelab.core.ui.SEND_TO_FRIENDS
+import com.thelab.core.ui.SHARE_CARDS_PART
+import com.thelab.core.ui.ShareCardScreen
 import com.thelab.core.ui.rememberSaved
 import com.thelab.core.ui.rememberToday
 import kotlinx.serialization.Serializable
@@ -52,6 +58,10 @@ import java.time.YearMonth
 /** A year, or one [month] of it from 1, as cards to tap through. */
 @Serializable
 data class RecapPage(val year: Int, val month: Int? = null) : NavKey
+
+/** One card of a [page] as a picture for friends, by its [title]. */
+@Serializable
+data class ShareRecap(val page: RecapPage, val title: String) : NavKey
 
 /** Every year and month there is something to look back on. */
 @Serializable
@@ -105,7 +115,7 @@ private fun YearMonth.name() = RecapPage(year, monthValue).title(atDay(1))
 internal fun RecapScreen(page: RecapPage, navigator: Navigator) {
     val today = rememberToday()
     val shown = Shown(LocalFeatureVisibility.current)
-    val saved = rememberSaved(today, page) { page.month?.let { monthRecap(YearMonth.of(page.year, it), today) } ?: yearRecap(page.year, today) }
+    val saved = rememberSaved(today, page) { recapOf(page, today) }
     val recap = saved.value
     val cards = recap?.cards(shown)
     var picked by rememberSaveable { mutableIntStateOf(0) }
@@ -113,6 +123,7 @@ internal fun RecapScreen(page: RecapPage, navigator: Navigator) {
     val at = picked.coerceIn(0, cards?.lastIndex?.coerceAtLeast(0) ?: picked)
     val isLast = cards != null && at >= cards.lastIndex
     val next = { if (isLast) navigator.close(page) else picked = at + 1 }
+    val canShare = isShown(SHARE_CARDS_PART)
     LabScreen(
         title = page.title(today),
         onBack = navigator::back,
@@ -134,10 +145,28 @@ internal fun RecapScreen(page: RecapPage, navigator: Navigator) {
         if (!recap.isOver) LabHint("It isn't over yet, so these numbers still grow.")
         LabTurn(at) { place ->
             // While the old card leaves, there can be fewer cards than it knew.
-            cards.getOrNull(place)?.let { card -> LabHued(card.hue) { StoryCard(card, onTap = { if (place == at) next() }, onImport = { navigator.open(ImportHistory) }) } }
+            cards.getOrNull(place)?.let { card -> LabHued(card.hue) { 
+                    StoryCard(
+                        card, onTap = { if (place == at) next() }, onImport = { navigator.open(ImportHistory) },
+                        onShare = if (canShare && card.toShare("") != null) ({ navigator.open(ShareRecap(page, card.title)) }) else null,
+                    )
+                } }
         }
     }
 }
+
+/** The numbers are worked out again, so a picture never says something else than the card. */
+@Composable
+internal fun ShareRecapScreen(key: ShareRecap, navigator: Navigator) {
+    val today = rememberToday()
+    val shown = Shown(LocalFeatureVisibility.current)
+    val saved = rememberSaved(today, key.page) { recapOf(key.page, today) }
+    val card = saved.value?.cards(shown)?.firstOrNull { it.title == key.title }
+    val subjects = saved.value?.let { listOfNotNull(card?.toShare(key.page.title(LocalDate.of(key.page.year + 1, 1, 1)))) }
+    LabHued(card?.hue ?: LabHue.PLAIN) { ShareCardScreen(subjects, key.title, navigator::back, saved.unreadable) }
+}
+
+private fun Reader.recapOf(page: RecapPage, today: LocalDate): Recap = page.month?.let { monthRecap(YearMonth.of(page.year, it), today) } ?: yearRecap(page.year, today)
 
 /** One mark for each card, filled up to the one that is open. */
 @Composable
@@ -152,7 +181,10 @@ private fun Places(at: Int, count: Int) = Row(
 
 /** Fills most of the page, and grows with large text. A tap anywhere goes on. */
 @Composable
-private fun StoryCard(card: RecapCard, onTap: () -> Unit, onImport: () -> Unit) = LabCard(title = card.title, icon = card.icon, onClick = onTap, wide = true) {
+private fun StoryCard(card: RecapCard, onTap: () -> Unit, onImport: () -> Unit, onShare: (() -> Unit)?) = LabCard(
+    title = card.title, icon = card.icon, onClick = onTap, wide = true,
+    actions = onShare?.let { { LabIconButton(LabIcons.share, SEND_TO_FRIENDS, it) } },
+) {
     Column(Modifier.fillMaxWidth().heightIn(min = 540.dp).padding(vertical = 16.dp), Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
         // A name is longer than a number.
         Text(card.big, style = if (card.big.length <= 13) MaterialTheme.typography.displayLarge else MaterialTheme.typography.displaySmall)

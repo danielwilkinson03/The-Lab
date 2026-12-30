@@ -2,16 +2,14 @@ package com.thelab.food.photo
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.ColorSpace
-import android.graphics.ImageDecoder
 import android.net.Uri
 import androidx.core.content.FileProvider
+import com.thelab.core.ui.readPhoto
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
 import java.util.UUID
-import kotlin.math.roundToInt
 
 /** Lends out single files of [MealPhotos]. A class of its own, so that another provider can't clash with it. */
 class MealPhotoProvider : FileProvider()
@@ -35,24 +33,12 @@ object MealPhotos {
     internal fun uriOf(context: Context, photo: File): Uri = FileProvider.getUriForFile(context, "${context.packageName}.meal-photos", photo)
 
     /**
-     * A smaller copy of [photo], turned upright. It is drawn anew, so nothing that the camera wrote next to the
-     * picture comes along, such as the place and time.
+     * A smaller copy of [photo], without what the camera wrote next to the picture. See [readPhoto].
      *
      * @throws IOException if it isn't a picture that this phone can read.
      */
     internal suspend fun prepare(context: Context, photo: Uri, longest: Int = LONGEST_SIDE): File = withContext(Dispatchers.IO) {
-        val bitmap = try {
-            ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, photo)) { decoder, info, _ ->
-                val scale = longest.toFloat() / maxOf(info.size.width, info.size.height)
-                if (scale < 1) decoder.setTargetSize((info.size.width * scale).roundToInt().coerceAtLeast(1), (info.size.height * scale).roundToInt().coerceAtLeast(1))
-                decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-                decoder.setTargetColorSpace(ColorSpace.get(ColorSpace.Named.SRGB))
-            }
-        } catch (e: SecurityException) {
-            throw IOException(e)
-        }
-        // The extra brightness of an HDR photo would travel as a second picture inside the first.
-        bitmap.gainmap = null
+        val bitmap = context.readPhoto(photo, longest)
         newFile(context).also { file -> file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) } }
     }
 
