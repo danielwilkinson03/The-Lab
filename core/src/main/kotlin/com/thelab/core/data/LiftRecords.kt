@@ -81,10 +81,12 @@ fun List<Record<Workout>>.sessions(): Map<String, List<LiftSession>> =
     }.groupBy({ it.first }, { it.second })
 
 /** The record for everything there is one for. The first time counts when it was reached again later. */
-fun List<LiftSession>.records(): List<BestSet> = Best.entries.mapNotNull { best ->
+fun List<LiftSession>.records(): List<BestSet> = tops().filterNot { it.best == Best.WEIGHT && it.value == 0L } // Only ever done with nothing added.
+
+private fun List<LiftSession>.tops(): List<BestSet> = Best.entries.mapNotNull { best ->
     // Newest first, so the first time is the last of the equals.
     mapNotNull { it.top(best) }.asReversed().maxByOrNull { it.value }
-}.filterNot { it.best == Best.WEIGHT && it.value == 0L } // Only ever done with nothing added.
+}
 
 /**
  * The sets that no other set beats in both weight and reps, heaviest first: the most reps done at each weight or
@@ -108,17 +110,25 @@ fun List<LiftSession>.bestAtEachWeight(): List<BestSet> {
  * is one. The first time an exercise is done sets no record, because there is nothing to beat. It works for a workout
  * that is still going on too.
  */
-fun Reader.newRecords(workoutId: String, workout: Workout): Map<String, List<Best>> {
-    val now = listOf(Record(workoutId, 0, workout)).sessions()
-    return now.flatMap { (exerciseId, sessions) ->
-        val before = liftSessions(exerciseId).filter { it.workoutId != workoutId && it.workout.isBefore(workout) }
-        Best.entries.mapNotNull { best ->
-            val top = sessions.single().top(best) ?: return@mapNotNull null
-            val old = before.mapNotNull { it.top(best)?.value }.maxOrNull() ?: return@mapNotNull null
-            if (top.value > old) top.set.id to best else null
-        }
-    }.groupBy({ it.first }, { it.second })
-}
+fun Reader.newRecords(workoutId: String, workout: Workout): Map<String, List<Best>> =
+    workout.doneSets.map { (exercise, _) -> exercise.exerciseId }.distinct()
+        .flatMap { workout.recordsIn(it, toBeat(workoutId, workout, it)) }
+        .groupBy({ it.now.set.id }, { it.now.best })
+
+/** A set that beat everything [before] its workout. */
+data class NewRecord(val now: BestSet, val before: BestSet)
+
+/** The best of all workouts before this one, for each thing there can be a record in. Reads the whole past of an exercise, so keep it while a workout goes on. */
+fun Reader.toBeat(workoutId: String, workout: Workout, exerciseId: String): List<BestSet> =
+    liftSessions(exerciseId).filter { it.workoutId != workoutId && it.workout.isBefore(workout) }.tops()
+
+/** The records this workout has set in one exercise, given what there was [toBeat]. */
+fun Workout.recordsIn(exerciseId: String, toBeat: List<BestSet>): List<NewRecord> =
+    bestsIn(exerciseId).mapNotNull { now -> toBeat.firstOrNull { it.best == now.best && now.value > it.value }?.let { NewRecord(now, it) } }
+
+/** This workout's own best sets of one exercise. */
+fun Workout.bestsIn(exerciseId: String): List<BestSet> =
+    LiftSession("", this, doneSets.filter { (exercise, _) -> exercise.exerciseId == exerciseId }).let { session -> Best.entries.mapNotNull(session::top) }
 
 private fun Workout.isBefore(other: Workout) = compareValuesBy(this, other, { it.day }, { it.at.toInstant() }) < 0
 

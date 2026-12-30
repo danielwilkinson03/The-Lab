@@ -121,6 +121,19 @@ fun Modifier.comesIn(key: Any? = Unit): Modifier {
     }
 }
 
+/** For a stamp: comes down on the page, a little askew. Does it again for another [key], see [comesIn]. */
+@Composable
+fun Modifier.stampsOn(key: Any?): Modifier {
+    val down = remember(key) { Animatable(0f) }
+    LaunchedEffect(down) { down.animateTo(1f, tween(LabMotion.QUICK_MILLIS)) }
+    return graphicsLayer {
+        alpha = down.value
+        scaleX = 1.6f - 0.6f * down.value
+        scaleY = scaleX
+        rotationZ = -3f
+    }
+}
+
 /** For the rows of a list: those that weren't there when the page opened come in, see [comesIn]. */
 @Composable
 fun rememberNewRows(ids: Collection<String>): @Composable (id: String) -> Modifier {
