@@ -44,6 +44,16 @@ const twoDays = {
   ] }],
 };
 const program = (changes: object = {}) => ({ reason: 'You can only train twice a week for now.', change: { ...twoDays, ...changes } });
+const breakfast = {
+  type: 'meal', eaten_at: '2031-04-05T08:10',
+  foods: [
+    { name: 'Eggs, scrambled', brand: null, is_estimate: true, amount: 3, unit: 'egg', weight_g: 150, energy_kcal: 220, protein_g: 18.9, carbs_g: 1.7, fat_g: 15.3, fiber_g: 0 },
+    { name: 'Toast', brand: null, is_estimate: true, amount: 2, unit: 'slice', weight_g: 60, energy_kcal: 160, protein_g: 5.4, carbs_g: 29.5, fat_g: 2, fiber_g: 1.6 },
+    { name: 'Butter', brand: null, is_estimate: true, amount: 2, unit: 'tsp', weight_g: 9.5, energy_kcal: 68, protein_g: 0.1, carbs_g: 0, fat_g: 7.7, fiber_g: 0 },
+    { name: 'Protein shake', brand: null, is_estimate: false, amount: 1, unit: 'scoop', weight_g: null, energy_kcal: 120, protein_g: 24, carbs_g: 3, fat_g: 1.5, fiber_g: null },
+  ],
+};
+const meal = (changes: object = {}) => ({ reason: 'You typed breakfast. I assumed one teaspoon of butter on each toast.', change: { ...breakfast, ...changes } });
 const chili = {
   type: 'recipe', name: 'Made-up turkey chili', servings: 4,
   ingredients: [
@@ -93,7 +103,7 @@ test('proposals reach the phone as the app expects them, and the copy is untouch
   await call('propose_change', program());
   vi.advanceTimersByTime(1000);
   await call('propose_change', recipe());
-  for (const change of [follow('made-up-program-fixed'), once(), settings([{ exercise_id: 'std-barbell-squat', max: 325 }, { exercise_id: 'std-pull-up', rest_seconds: 90, next_weight_rule: { method: 'weight' } }]), goal()]) {
+  for (const change of [follow('made-up-program-fixed'), once(), settings([{ exercise_id: 'std-barbell-squat', max: 325 }, { exercise_id: 'std-pull-up', rest_seconds: 90, next_weight_rule: { method: 'weight' } }]), goal(), meal()]) {
     vi.advanceTimersByTime(1000);
     expect((await call('propose_change', change)).proposal.status).toBe('waiting');
   }
@@ -166,6 +176,44 @@ test('an approved food that was deleted from the log can be proposed again', asy
   expect((await call('propose_change', food())).proposal.id).toBe(id);
   await sync([{ ...entry, rev: last + 2, deleted: true }], { mode: 'changes', from: last + 1, to: last + 2, time });
   expect((await call('propose_change', food())).proposal).toMatchObject({ status: 'waiting', id: expect.not.stringMatching(id) });
+});
+
+test('a meal shows its foods and their total, and all of them count as one suggestion', async () => {
+  const { proposal } = await call('propose_change', meal());
+  expect(proposal.change.foods.map((one: any) => [one.name, one.source, one.at])).toEqual([
+    ['Eggs, scrambled', 'claude_estimate', '2031-04-05T08:10:00+02:00'], ['Toast', 'claude_estimate', '2031-04-05T08:10:00+02:00'],
+    ['Butter', 'claude_estimate', '2031-04-05T08:10:00+02:00'], ['Protein shake', 'claude', '2031-04-05T08:10:00+02:00'],
+  ]);
+  expect(proposal.change.total).toEqual({ energy_kcal: 568, protein_g: 48.4, carbs_g: 34.2, fat_g: 26.5, fiber_g: 1.6, foods_without_a_value: { fiber_g: 1 } });
+  expect(await waiting()).toHaveLength(1);
+  expect((await call('propose_change', meal())).note).toContain('already proposed');
+
+  const refused = async (changes: object) => (await call('propose_change', meal(changes))).error as string;
+  expect(await refused({ foods: breakfast.foods.slice(0, 1) })).toBeTruthy();
+  expect(await refused({ foods: [breakfast.foods[0], { ...breakfast.foods[1], name: '\u200b' }] })).toContain('food a name');
+  expect(await refused({ eaten_at: '2031-04-07T08:10' })).toContain('in the future');
+  expect(await refused({ day: '2031-04-03' })).toContain('the day before it');
+  await phone('PUT', 'sections', { ...ALL_ON, nutrition: false });
+  expect(await waiting()).toEqual([]);
+  expect(await refused({})).toBeTruthy();
+});
+
+test('an approved meal can be proposed again only once all of its foods were deleted', async () => {
+  const { id } = (await call('propose_change', meal())).proposal;
+  const [{ change }] = await waiting();
+  await answer(id, 'approved');
+  vi.setSystemTime(new Date('2031-04-06T07:00:00Z')); // after the approval at 08:00+02:00
+  ({ call } = await claude((await signIn()).access_token));
+  const last = records.length;
+  const time = '2031-04-06T09:00:00+02:00';
+  const entry = (i: number, rev: number) => ({ kind: 'food_entry', id: `proposal-${id}-${i}`, rev });
+  const foods = change.foods as any[];
+  await sync(foods.map((data, i) => ({ ...entry(i, last + 1 + i), deleted: false, data })), { mode: 'changes', from: last, to: last + 4, time });
+  expect((await call('propose_change', meal())).proposal.id).toBe(id);
+  await sync([1, 2, 3].map((i) => ({ ...entry(i, last + 4 + i), deleted: true })), { mode: 'changes', from: last + 4, to: last + 7, time });
+  expect((await call('propose_change', meal())).proposal.id).toBe(id);
+  await sync([{ ...entry(0, last + 8), deleted: true }], { mode: 'changes', from: last + 7, to: last + 8, time });
+  expect((await call('propose_change', meal())).proposal).toMatchObject({ status: 'waiting', id: expect.not.stringMatching(id) });
 });
 
 test('nothing is proposed from a copy that is not there yet', async () => {

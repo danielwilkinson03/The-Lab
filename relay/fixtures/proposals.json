@@ -527,6 +527,77 @@
    "reason": "You want to be leaner by summer.",
    "base_rev": 3,
    "at": "2031-04-06T00:30:00+02:00"
+  },
+  {
+   "id": "made-up-proposal-meal",
+   "type": "meal",
+   "change": {
+    "foods": [
+     {
+      "day": "2031-04-05",
+      "at": "2031-04-05T08:10:00+02:00",
+      "name": "Eggs, scrambled",
+      "brand": null,
+      "source": "claude_estimate",
+      "amount": 3,
+      "unit": "egg",
+      "weight_mg": 150000,
+      "energy_cal": 220000,
+      "protein_mg": 18900,
+      "carbs_mg": 1700,
+      "fat_mg": 15300,
+      "fiber_mg": 0
+     },
+     {
+      "day": "2031-04-05",
+      "at": "2031-04-05T08:10:00+02:00",
+      "name": "Toast",
+      "brand": null,
+      "source": "claude_estimate",
+      "amount": 2,
+      "unit": "slice",
+      "weight_mg": 60000,
+      "energy_cal": 160000,
+      "protein_mg": 5400,
+      "carbs_mg": 29500,
+      "fat_mg": 2000,
+      "fiber_mg": 1600
+     },
+     {
+      "day": "2031-04-05",
+      "at": "2031-04-05T08:10:00+02:00",
+      "name": "Butter",
+      "brand": null,
+      "source": "claude_estimate",
+      "amount": 2,
+      "unit": "tsp",
+      "weight_mg": 9500,
+      "energy_cal": 68000,
+      "protein_mg": 100,
+      "carbs_mg": 0,
+      "fat_mg": 7700,
+      "fiber_mg": 0
+     },
+     {
+      "day": "2031-04-05",
+      "at": "2031-04-05T08:10:00+02:00",
+      "name": "Protein shake",
+      "brand": null,
+      "source": "claude",
+      "amount": 1,
+      "unit": "scoop",
+      "weight_mg": null,
+      "energy_cal": 120000,
+      "protein_mg": 24000,
+      "carbs_mg": 3000,
+      "fat_mg": 1500,
+      "fiber_mg": null
+     }
+    ]
+   },
+   "reason": "You typed breakfast. I assumed one teaspoon of butter on each toast.",
+   "base_rev": null,
+   "at": "2031-04-06T00:30:00+02:00"
   }
  ]
 }

@@ -42,6 +42,7 @@ import com.thelab.food.log.WaysToLog
 import com.thelab.food.log.rememberNow
 import com.thelab.food.log.watch
 import com.thelab.food.log.waysToLog
+import com.thelab.food.photo.TypeMeal
 import com.thelab.food.restaurants.WhatToOrder
 import com.thelab.food.targets.TARGETS_PART
 import com.thelab.food.targets.TargetsHome
@@ -63,10 +64,10 @@ private const val BURNED_DAYS = 90L
 /** About what a chart needs, so that the cards below hardly move once it is there. */
 private val LOADING_HEIGHT = 264.dp
 
-/** Every way to log now. The food log goes underneath, because that is where a new entry shows up and can be undone. */
+/** Nearly every way to log now: the ones left out are on the Add food page. The food log goes underneath, because that is where a new entry shows up and can be undone. */
 @Composable
 private fun LogCard(navigator: Navigator) = LabCard(title = "Log food", icon = LabIcons.add) {
-    val ways = listOf(WayToLog("Search", LabIcons.search, AddFood())) + waysToLog(Slot()).filter { it.screen !is WhatToOrder }
+    val ways = listOf(WayToLog("Search", LabIcons.search, AddFood())) + waysToLog(Slot()).filter { it.screen !is WhatToOrder && it.screen !is TypeMeal }
     Column(Modifier.padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
         // A card is too narrow for three long names.
         WaysToLog(ways, inARow = 2) { screen ->

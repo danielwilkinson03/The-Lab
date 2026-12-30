@@ -26,6 +26,29 @@ internal fun String.hasWordFrom(words: List<String>): Boolean =
     searchWords(this).any { own -> words.any { likeness(own, it) > if (it.length < 3) 0.4 else 0.0 } }
 
 /**
+ * The foods that a whole typed meal may be about, such as "Protein shake" in "two eggs and my protein shake", in the order
+ * they were typed. It is meant for the owner's own foods, and rather finds one too many than none.
+ */
+internal fun List<Food>.mentionedIn(meal: String, most: Int = 8): List<Food> {
+    val byName = map { it to nameWords(it.name) }.filter { it.second.isNotEmpty() }
+    fun List<String>.has(word: String) = any { likeness(word, it) > 0.9 }
+    return meal.split(BETWEEN_FOODS).flatMap { part ->
+        val typed = nameWords(part).filter { it !in AMOUNTS && it.none(Char::isDigit) }
+        byName.filter { (food, name) ->
+            val own = name + plainWords(food.brand.orEmpty())
+            val found = name.count { typed.has(it) }
+            // The whole name, or at least half of it when nothing else was typed.
+            found == name.size || typed.isNotEmpty() && found * 2 >= name.size && typed.all { word -> own.any { likeness(it, word) > 0.9 } }
+        }.sortedByDescending { (food) -> food.score(typed) }.take(2).map { it.first }
+    }.distinctBy { it.id }.take(most)
+}
+
+/** How many foods [text] seems to list. "Chicken and rice" counts as two, although it can be one dish. */
+internal fun foodsListedIn(text: String): Int = text.split(BETWEEN_FOODS).count { part -> part.any(Char::isLetter) }
+
+private fun nameWords(text: String) = plainWords(text).filter { it !in FILLER }
+
+/**
  * How well a food fits the typed [words]. The USDA writes names as "Cheese, cheddar, sharp", most important part
  * first, so words found early count more and every word nobody asked for counts a little against it.
  */
@@ -68,6 +91,12 @@ private val DROPPED = Regex("['’`\\u0300-\\u036f]")
 /** Makes one word of "M&M's" and "H-E-B". */
 private val LONE_LETTER = Regex("(?<![a-z0-9])([a-z0-9])(?:\\s*&\\s*|[.-])(?=[a-z]{1,2}(?![a-z0-9]))")
 private val NOT_A_WORD = Regex("[^a-z0-9]+")
+private val BETWEEN_FOODS = Regex("[,;\\n+&]|\\.\\s|\\b(?:and|with|plus|then)\\b", RegexOption.IGNORE_CASE)
+private val AMOUNTS = (
+    "one two three four five six seven eight nine ten half quarter couple few some my big small large medium little extra more " +
+        "cup cups glass glasses bowl plate slice slices piece pieces scoop scoops serving servings handful bottle can tbsp tsp tablespoon teaspoon " +
+        "tablespoons teaspoons g gram grams kg oz ounce ounces lb ml i had ate for on breakfast lunch dinner snack"
+    ).split(' ').toSet()
 private val PLURALS = setOf("s", "es")
 private val FILLER = setOf("of", "with", "and", "the", "a", "an", "in", "or")
 private val ORDINARY = setOf("raw", "whole", "plain", "fresh", "cooked")

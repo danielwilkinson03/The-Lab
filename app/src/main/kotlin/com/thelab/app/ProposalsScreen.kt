@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,6 +44,7 @@ import com.thelab.core.data.WaitingProposal
 import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.approve
 import com.thelab.core.data.earlierProposals
+import com.thelab.core.data.foodAddedBy
 import com.thelab.core.data.preferences
 import com.thelab.core.data.reject
 import com.thelab.core.data.shown
@@ -57,7 +59,11 @@ import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.food.custom.RecipePreview
 import com.thelab.food.log.FoodLog
 import com.thelab.food.log.UndoLine
+import com.thelab.food.log.amountText
 import com.thelab.food.log.isClaudesEstimate
+import com.thelab.food.log.total
+import com.thelab.food.log.kcalText
+import com.thelab.food.log.macroText
 import com.thelab.food.log.rememberFoodLog
 import com.thelab.food.targets.label
 import com.thelab.food.targets.paceText
@@ -139,6 +145,7 @@ private fun WaitingCard(proposal: WaitingProposal, inbox: Inbox.Ready, enabled: 
     LabCard(title = title(change)) {
         when (change) {
             is ProposedChange.AddFood -> Food(change.entry, change.dayNow)
+            is ProposedChange.AddMeal -> Meal(change.entries, change.dayNow)
             is ProposedChange.AddRecipe -> {
                 if (change.nameTaken) LabHint("You already have a recipe with this name. Approving this adds a second one.")
                 RecipePreview(change.recipe)
@@ -159,7 +166,7 @@ private fun WaitingCard(proposal: WaitingProposal, inbox: Inbox.Ready, enabled: 
                     ProposalSubject.FOLLOW -> "This no longer fits, because you follow another program now, or this one is gone."
                     ProposalSubject.EXERCISES -> "This no longer fits, because the settings of these exercises changed after Claude suggested it."
                     ProposalSubject.PHASE -> "This no longer fits, because your goal changed after Claude suggested it."
-                    ProposalSubject.FOOD, ProposalSubject.RECIPE -> "This version of the app can't use it."
+                    ProposalSubject.FOOD, ProposalSubject.MEAL, ProposalSubject.RECIPE -> "This version of the app can't use it."
                 } + " Ask Claude again if you still want it.",
             )
         }
@@ -177,6 +184,7 @@ private fun WaitingCard(proposal: WaitingProposal, inbox: Inbox.Ready, enabled: 
 
 private fun title(change: ProposedChange) = when (change) {
     is ProposedChange.AddFood -> "Add to your food log"
+    is ProposedChange.AddMeal -> "Add a meal to your food log"
     is ProposedChange.AddRecipe -> "New recipe"
     is ProposedChange.SetTargets -> "New daily targets"
     is ProposedChange.SetHabit -> if (change.now == null) "New habit" else "Change a habit"
@@ -197,11 +205,42 @@ private fun Food(entry: FoodEntry, dayNow: FoodDay) {
         entry.weightMg?.takeIf { entry.unit != "g" }?.let { "${number(BigDecimal.valueOf(it, 3))} g" },
     )
     if (portion.isNotEmpty()) LabHint(portion.joinToString(", "))
+    WhenEaten(entry, dayNow)
+    Nutrient.entries.forEach { Line(it.label, amount(it, it.of(entry.nutrients), missing = "unknown")) }
+    TotalThatDay(entry.energyCal, dayNow)
+}
+
+/** Every food with its own numbers, so that a wrong guess shows before it is logged, then the meal as a whole. */
+@Composable
+private fun Meal(entries: List<FoodEntry>, dayNow: FoodDay) {
+    entries.forEach { entry ->
+        Column(Modifier.padding(vertical = 4.dp).semantics(mergeDescendants = true) {}) {
+            Text(entry.name, style = MaterialTheme.typography.titleMedium)
+            listOfNotNull(entry.brand, entry.amountText, "Estimate".takeIf { entry.isClaudesEstimate }).ifEmpty { null }?.let { LabHint(it.joinToString(" · ")) }
+            LabHint("${entry.nutrients.kcalText()}  ·  ${entry.nutrients.macroText()}")
+        }
+    }
+    HorizontalDivider(Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
+    WhenEaten(entries.first(), dayNow)
+    if (entries.any { it.isClaudesEstimate }) LabHint("Estimates can be well off. After you approve it, you can change or delete each food in the Food tab.")
+    val total = entries.map { it.nutrients }.total()
+    Nutrient.entries.forEach { n ->
+        val isLeast = n.of(total) != null && entries.any { n.of(it.nutrients) == null }
+        Line(n.label, (if (isLeast) "at least " else "") + amount(n, n.of(total), missing = "unknown"))
+    }
+    TotalThatDay(total.energyCal, dayNow)
+}
+
+@Composable
+private fun WhenEaten(entry: FoodEntry, dayNow: FoodDay) {
     LabHint("Eaten ${entry.at.format(DAY_AND_TIME)}")
     if (entry.day != entry.at.toLocalDate()) LabHint("Counts toward ${entry.day.format(DAY)}")
     if (dayNow.status == DayStatus.FASTED) LabHint("You marked that day as fasted. Approving this makes it a day with food.")
-    Nutrient.entries.forEach { Line(it.label, amount(it, it.of(entry.nutrients), missing = "unknown")) }
-    entry.energyCal?.let { added ->
+}
+
+@Composable
+private fun TotalThatDay(added: Long?, dayNow: FoodDay) {
+    if (added != null) {
         val before = dayNow.totals.energyCal
         Line(
             label = "Total that day",
@@ -381,8 +420,8 @@ private class ProposalsModel(
         val change = proposal.change
         when {
             !store.approve(proposal.id, now()) -> "That suggestion can't be used any more. Nothing was changed."
-            change is ProposedChange.AddFood -> {
-                log.approved(proposal.id, change.entry)
+            change is ProposedChange.AddFood || change is ProposedChange.AddMeal -> {
+                log.approved(foodAddedBy(proposal.id, change))
                 // The line with Undo says it.
                 null
             }
