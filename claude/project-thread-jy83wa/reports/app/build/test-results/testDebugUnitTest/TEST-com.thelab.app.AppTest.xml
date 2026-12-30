@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.app.AppTest" tests="24" skipped="0" failures="0" errors="0" timestamp="2026-12-30T02:40:39.967Z" hostname="runnervmdxvd2" time="98.76">
+  <properties/>
+  <testcase name="theVoiceIsPickedInSettingsWithAnExample" classname="com.thelab.app.AppTest" time="15.808"/>
+  <testcase name="largeTextStillFits" classname="com.thelab.app.AppTest" time="6.603"/>
+  <testcase name="aShortcutStartsOneWorkout" classname="com.thelab.app.AppTest" time="1.781"/>
+  <testcase name="savingAHabitClosesTheFormOnScreen" classname="com.thelab.app.AppTest" time="7.761"/>
+  <testcase name="everyTabOpensInDarkMode" classname="com.thelab.app.AppTest" time="4.991"/>
+  <testcase name="theWidgetsButtonForgetsTheDayChosenOnAPageLeftOpen" classname="com.thelab.app.AppTest" time="1.778"/>
+  <testcase name="aHalfTypedFoodIsNotLostByTappingTabsAndDeletingCanBeUndoneLater" classname="com.thelab.app.AppTest" time="11.5"/>
+  <testcase name="aBarcodeLeadsToLoggingItsFood" classname="com.thelab.app.AppTest" time="5.681"/>
+  <testcase name="theWidgetsButtonOpensAddFoodAndKeepsWhatWasOpen" classname="com.thelab.app.AppTest" time="3.382"/>
+  <testcase name="todayCardOpensItsTabAndBackReturns" classname="com.thelab.app.AppTest" time="2.051"/>
+  <testcase name="todayShowsWhatClaudeSuggestedOnlyWhileItWaits" classname="com.thelab.app.AppTest" time="2.91"/>
+  <testcase name="aLinkIsFollowedOnlyOnce" classname="com.thelab.app.AppTest" time="0.799"/>
+  <testcase name="doubleTappingTheGearOpensSettingsOnce" classname="com.thelab.app.AppTest" time="0.696"/>
+  <testcase name="aFoodTypedInsideARecipeAndTheRecipeAreBothKept" classname="com.thelab.app.AppTest" time="6.061"/>
+  <testcase name="everyTabOpens" classname="com.thelab.app.AppTest" time="3.893"/>
+  <testcase name="claudeConnectionOpensFromSettings" classname="com.thelab.app.AppTest" time="2.403"/>
+  <testcase name="aUsualMealTakesTwoTapsFromOpeningTheApp" classname="com.thelab.app.AppTest" time="1.98"/>
+  <testcase name="holdingTheIconOffersWhatTheAppShows" classname="com.thelab.app.AppTest" time="7.498"/>
+  <testcase name="hidingAFeatureIsRememberedAndCanBeUndone" classname="com.thelab.app.AppTest" time="4.834"/>
+  <testcase name="asksForNoUnexpectedPermissions" classname="com.thelab.app.AppTest" time="0.159"/>
+  <testcase name="aShortcutOpensTheNumberPadForTodaysWeight" classname="com.thelab.app.AppTest" time="0.35"/>
+  <testcase name="tabIsRememberedWhenAndroidRestartsTheScreen" classname="com.thelab.app.AppTest" time="0.67"/>
+  <testcase name="theAskClaudeButtonCanBeHiddenInSettings" classname="com.thelab.app.AppTest" time="3.572"/>
+  <testcase name="aShortcutOpensTheScannerOnTopOfTheFoodLog" classname="com.thelab.app.AppTest" time="0.409"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.workouts.adjust.AdjustScreensTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-30T02:42:42.668Z" hostname="runnervmdxvd2" time="78.448">
+  <properties/>
+  <testcase name="repsInReserveAsPlannedChangeNothing" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="18.004"/>
+  <testcase name="takingBackTheSetTakesBackTheChange" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="8.427"/>
+  <testcase name="whatWasUndoneOnTheListIsNotDoneAgain" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="6.891"/>
+  <testcase name="asksFirstWhenTheOwnerWantsThat" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="7.036"/>
+  <testcase name="keepingTheWeightLastsForTheWholeExercise" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="7.562"/>
+  <testcase name="dark" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="3.973"/>
+  <testcase name="light" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="3.675"/>
+  <testcase name="largeText" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="4.529"/>
+  <testcase name="repsInReserveTypedAfterwardsCount" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="4.355"/>
+  <testcase name="theSetsLeftChangeByThemselvesAndTheProgramStays" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="4.877"/>
+  <testcase name="undoTakesBackTheSetAndWhatItChanged" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="5.353"/>
+  <testcase name="offLeavesEverythingAlone" classname="com.thelab.workouts.adjust.AdjustScreensTest" time="2.761"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

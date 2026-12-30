@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.workouts.history.HistoryScreensTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-30T02:46:20.161Z" hostname="runnervmdxvd2" time="21.792">
+  <properties/>
+  <testcase name="nothingLoggedYet" classname="com.thelab.workouts.history.HistoryScreensTest" time="1.236"/>
+  <testcase name="aDeletedWorkoutIsNotAnEmptyOne" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.083"/>
+  <testcase name="anExerciseWithoutHistorySaysSo" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.105"/>
+  <testcase name="earlierWorkoutsCanBeShown" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.603"/>
+  <testcase name="aPastWorkoutCanBeOpenedToCorrectIt" classname="com.thelab.workouts.history.HistoryScreensTest" time="1.175"/>
+  <testcase name="dark" classname="com.thelab.workouts.history.HistoryScreensTest" time="4.065"/>
+  <testcase name="light" classname="com.thelab.workouts.history.HistoryScreensTest" time="4.188"/>
+  <testcase name="claudeIsToldTheSameWeekAsThePage" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.031"/>
+  <testcase name="largeText" classname="com.thelab.workouts.history.HistoryScreensTest" time="5.031"/>
+  <testcase name="askClaudeSharesWhatIsOnThePage" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.269"/>
+  <testcase name="theFinishPageShowsNewRecords" classname="com.thelab.workouts.history.HistoryScreensTest" time="1.028"/>
+  <testcase name="weeksGoBackAndForth" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.798"/>
+  <testcase name="theHistoryCardKeepsItsHeightWhenItsDataArrives" classname="com.thelab.workouts.history.HistoryScreensTest" time="0.044"/>
+  <testcase name="hiddenPartsAreGone" classname="com.thelab.workouts.history.HistoryScreensTest" time="3.132"/>
+  <system-out><![CDATA[Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
+]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

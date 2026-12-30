@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.workouts.feeling.FeelingTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-30T02:45:21.114Z" hostname="runnervmdxvd2" time="22.198">
+  <properties/>
+  <testcase name="aGreatDayOnHoldIsNoReasonForMore" classname="com.thelab.workouts.feeling.FeelingTest" time="0.118"/>
+  <testcase name="itCanBeAnsweredAfterStartingButNotAfterTheFirstSet" classname="com.thelab.workouts.feeling.FeelingTest" time="6.526"/>
+  <testcase name="claudeHearsHowItFelt" classname="com.thelab.workouts.feeling.FeelingTest" time="0.152"/>
+  <testcase name="itCanBeHidden" classname="com.thelab.workouts.feeling.FeelingTest" time="2.107"/>
+  <testcase name="aGoodDayNamesARecordToTryAndChangesNothing" classname="com.thelab.workouts.feeling.FeelingTest" time="3.364"/>
+  <testcase name="dark" classname="com.thelab.workouts.feeling.FeelingTest" time="1.945"/>
+  <testcase name="light" classname="com.thelab.workouts.feeling.FeelingTest" time="2.486"/>
+  <testcase name="aSecondTapTakesAnAnswerBack" classname="com.thelab.workouts.feeling.FeelingTest" time="1.622"/>
+  <testcase name="largeText" classname="com.thelab.workouts.feeling.FeelingTest" time="1.995"/>
+  <testcase name="theClosestRecordIsFound" classname="com.thelab.workouts.feeling.FeelingTest" time="0.26"/>
+  <testcase name="aWorkoutForOneDayAsksToo" classname="com.thelab.workouts.feeling.FeelingTest" time="1.39"/>
+  <testcase name="afterTrainingItIsTooLateToAsk" classname="com.thelab.workouts.feeling.FeelingTest" time="0.209"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>
