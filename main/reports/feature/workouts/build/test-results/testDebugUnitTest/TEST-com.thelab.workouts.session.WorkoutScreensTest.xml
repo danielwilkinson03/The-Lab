@@ -1,35 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.session.WorkoutScreensTest" tests="29" skipped="0" failures="0" errors="0" timestamp="2026-12-30T02:56:12.972Z" hostname="runnervmdxvd2" time="106.287">
+<testsuite name="com.thelab.workouts.session.WorkoutScreensTest" tests="29" skipped="0" failures="0" errors="0" timestamp="2026-12-30T03:30:54.968Z" hostname="runnervmdxvd2" time="104.861">
   <properties/>
-  <testcase name="cardioInTheDark" classname="com.thelab.workouts.session.WorkoutScreensTest" time="9.96"/>
-  <testcase name="aWorkoutWithoutAPlanStartsFromNothing" classname="com.thelab.workouts.session.WorkoutScreensTest" time="6.239"/>
-  <testcase name="theGymShowsPlatesWarmUpsAndOnlyWeightsItHas" classname="com.thelab.workouts.session.WorkoutScreensTest" time="7.696"/>
-  <testcase name="everyPlannedSetTakesOneTapAndIsSavedAtOnce" classname="com.thelab.workouts.session.WorkoutScreensTest" time="8.915"/>
-  <testcase name="theIconAsksFirstWhenAWorkoutWasAlreadyDoneToday" classname="com.thelab.workouts.session.WorkoutScreensTest" time="0.753"/>
-  <testcase name="theIconStartsWhatIsNextAndThenGoesOnWithIt" classname="com.thelab.workouts.session.WorkoutScreensTest" time="0.168"/>
-  <testcase name="theSwapListStartsWithWhatWasDoneBefore" classname="com.thelab.workouts.session.WorkoutScreensTest" time="1.464"/>
-  <testcase name="aWorkoutForOneDayComesBeforeTheProgramAndTakesItsPlace" classname="com.thelab.workouts.session.WorkoutScreensTest" time="2.534"/>
+  <testcase name="cardioInTheDark" classname="com.thelab.workouts.session.WorkoutScreensTest" time="9.724"/>
+  <testcase name="aWorkoutWithoutAPlanStartsFromNothing" classname="com.thelab.workouts.session.WorkoutScreensTest" time="6.159"/>
+  <testcase name="theGymShowsPlatesWarmUpsAndOnlyWeightsItHas" classname="com.thelab.workouts.session.WorkoutScreensTest" time="7.685"/>
+  <testcase name="everyPlannedSetTakesOneTapAndIsSavedAtOnce" classname="com.thelab.workouts.session.WorkoutScreensTest" time="8.853"/>
+  <testcase name="theIconAsksFirstWhenAWorkoutWasAlreadyDoneToday" classname="com.thelab.workouts.session.WorkoutScreensTest" time="0.734"/>
+  <testcase name="theIconStartsWhatIsNextAndThenGoesOnWithIt" classname="com.thelab.workouts.session.WorkoutScreensTest" time="0.136"/>
+  <testcase name="theSwapListStartsWithWhatWasDoneBefore" classname="com.thelab.workouts.session.WorkoutScreensTest" time="1.419"/>
+  <testcase name="aWorkoutForOneDayComesBeforeTheProgramAndTakesItsPlace" classname="com.thelab.workouts.session.WorkoutScreensTest" time="2.467"/>
   <testcase name="anyWorkoutOfTheProgramCanBeStartedFromItsPage" classname="com.thelab.workouts.session.WorkoutScreensTest" time="0.752"/>
-  <testcase name="openingTheMenuKeepsWhatWasTyped" classname="com.thelab.workouts.session.WorkoutScreensTest" time="2.679"/>
-  <testcase name="cardioIsLoggedWithoutAProgram" classname="com.thelab.workouts.session.WorkoutScreensTest" time="9.816"/>
-  <testcase name="dark" classname="com.thelab.workouts.session.WorkoutScreensTest" time="3.708"/>
-  <testcase name="aNoteTypedOnTheFinishPageSurvivesGoingBack" classname="com.thelab.workouts.session.WorkoutScreensTest" time="3.011"/>
-  <testcase name="light" classname="com.thelab.workouts.session.WorkoutScreensTest" time="3.665"/>
-  <testcase name="aWorkoutForOneDayNeedsNoProgram" classname="com.thelab.workouts.session.WorkoutScreensTest" time="2.696"/>
-  <testcase name="cardioGoesIntoTheWorkoutThatIsGoingOn" classname="com.thelab.workouts.session.WorkoutScreensTest" time="1.572"/>
-  <testcase name="everythingCanBeChangedForTodayOrFromNowOn" classname="com.thelab.workouts.session.WorkoutScreensTest" time="6.832"/>
-  <testcase name="aDoubleTapLogsOneSet" classname="com.thelab.workouts.session.WorkoutScreensTest" time="2.68"/>
-  <testcase name="theTickCountsWhatWasJustTyped" classname="com.thelab.workouts.session.WorkoutScreensTest" time="2.647"/>
-  <testcase name="largeText" classname="com.thelab.workouts.session.WorkoutScreensTest" time="3.805"/>
-  <testcase name="numbersCanBeTypedAndCarryOver" classname="com.thelab.workouts.session.WorkoutScreensTest" time="4.066"/>
-  <testcase name="aNewWeightReachesTheNextSetWithoutClosingTheNumberPad" classname="com.thelab.workouts.session.WorkoutScreensTest" time="3.84"/>
-  <testcase name="aDeletedWorkoutComesBack" classname="com.thelab.workouts.session.WorkoutScreensTest" time="3.342"/>
-  <testcase name="whenSomethingIsTakenOneTapFindsAnotherWay" classname="com.thelab.workouts.session.WorkoutScreensTest" time="2.893"/>
-  <testcase name="theIconStartsAWorkoutPlannedForTodayBeforeTheProgram" classname="com.thelab.workouts.session.WorkoutScreensTest" time="0.119"/>
-  <testcase name="aNoteIsKeptWithTheExercise" classname="com.thelab.workouts.session.WorkoutScreensTest" time="1.752"/>
-  <testcase name="aMistakeCanBeTakenBackOnItsOwnRow" classname="com.thelab.workouts.session.WorkoutScreensTest" time="1.266"/>
-  <testcase name="lookingAtADemoKeepsWhatWasTyped" classname="com.thelab.workouts.session.WorkoutScreensTest" time="2.167"/>
-  <testcase name="timeDistanceAndBodyweightCanBeTyped" classname="com.thelab.workouts.session.WorkoutScreensTest" time="5.244"/>
+  <testcase name="openingTheMenuKeepsWhatWasTyped" classname="com.thelab.workouts.session.WorkoutScreensTest" time="2.607"/>
+  <testcase name="cardioIsLoggedWithoutAProgram" classname="com.thelab.workouts.session.WorkoutScreensTest" time="9.908"/>
+  <testcase name="dark" classname="com.thelab.workouts.session.WorkoutScreensTest" time="3.569"/>
+  <testcase name="aNoteTypedOnTheFinishPageSurvivesGoingBack" classname="com.thelab.workouts.session.WorkoutScreensTest" time="2.948"/>
+  <testcase name="light" classname="com.thelab.workouts.session.WorkoutScreensTest" time="3.569"/>
+  <testcase name="aWorkoutForOneDayNeedsNoProgram" classname="com.thelab.workouts.session.WorkoutScreensTest" time="2.677"/>
+  <testcase name="cardioGoesIntoTheWorkoutThatIsGoingOn" classname="com.thelab.workouts.session.WorkoutScreensTest" time="1.517"/>
+  <testcase name="everythingCanBeChangedForTodayOrFromNowOn" classname="com.thelab.workouts.session.WorkoutScreensTest" time="6.609"/>
+  <testcase name="aDoubleTapLogsOneSet" classname="com.thelab.workouts.session.WorkoutScreensTest" time="2.659"/>
+  <testcase name="theTickCountsWhatWasJustTyped" classname="com.thelab.workouts.session.WorkoutScreensTest" time="2.674"/>
+  <testcase name="largeText" classname="com.thelab.workouts.session.WorkoutScreensTest" time="3.82"/>
+  <testcase name="numbersCanBeTypedAndCarryOver" classname="com.thelab.workouts.session.WorkoutScreensTest" time="3.976"/>
+  <testcase name="aNewWeightReachesTheNextSetWithoutClosingTheNumberPad" classname="com.thelab.workouts.session.WorkoutScreensTest" time="3.815"/>
+  <testcase name="aDeletedWorkoutComesBack" classname="com.thelab.workouts.session.WorkoutScreensTest" time="3.319"/>
+  <testcase name="whenSomethingIsTakenOneTapFindsAnotherWay" classname="com.thelab.workouts.session.WorkoutScreensTest" time="2.779"/>
+  <testcase name="theIconStartsAWorkoutPlannedForTodayBeforeTheProgram" classname="com.thelab.workouts.session.WorkoutScreensTest" time="0.083"/>
+  <testcase name="aNoteIsKeptWithTheExercise" classname="com.thelab.workouts.session.WorkoutScreensTest" time="1.615"/>
+  <testcase name="aMistakeCanBeTakenBackOnItsOwnRow" classname="com.thelab.workouts.session.WorkoutScreensTest" time="1.333"/>
+  <testcase name="lookingAtADemoKeepsWhatWasTyped" classname="com.thelab.workouts.session.WorkoutScreensTest" time="2.274"/>
+  <testcase name="timeDistanceAndBodyweightCanBeTyped" classname="com.thelab.workouts.session.WorkoutScreensTest" time="5.175"/>
   <system-out><![CDATA[Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
 Roborazzi: View.captureToImage Could not find window for view. Falling back to View#draw instead of PixelCopy(If you are using Material3 dialogs, this is expected).
 Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
@@ -42,30 +42,13 @@ System.logW: A resource failed to call close.
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
@@ -77,10 +60,40 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 

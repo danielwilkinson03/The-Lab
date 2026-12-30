@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.restaurants.RestaurantScreensTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-30T02:47:18.840Z" hostname="runnervmdxvd2" time="23.423">
+<testsuite name="com.thelab.food.restaurants.RestaurantScreensTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-30T03:21:14.491Z" hostname="runnervmdxvd2" time="22.952">
   <properties/>
-  <testcase name="anItemCanBeSearchedForAndRemovingTheMenuKeepsTheLog" classname="com.thelab.food.restaurants.RestaurantScreensTest" time="7.375"/>
-  <testcase name="aLongMenuIsShownInParts" classname="com.thelab.food.restaurants.RestaurantScreensTest" time="3.761"/>
-  <testcase name="foodForAnotherDayIsPlannedInsteadOfLogged" classname="com.thelab.food.restaurants.RestaurantScreensTest" time="0.616"/>
-  <testcase name="largeText" classname="com.thelab.food.restaurants.RestaurantScreensTest" time="1.036"/>
-  <testcase name="hidingRestaurantsHidesThemInSearchToo" classname="com.thelab.food.restaurants.RestaurantScreensTest" time="2.44"/>
-  <testcase name="menusAreAddedFromAFileAndABuiltMealIsLogged" classname="com.thelab.food.restaurants.RestaurantScreensTest" time="8.19"/>
+  <testcase name="anItemCanBeSearchedForAndRemovingTheMenuKeepsTheLog" classname="com.thelab.food.restaurants.RestaurantScreensTest" time="8.224"/>
+  <testcase name="aLongMenuIsShownInParts" classname="com.thelab.food.restaurants.RestaurantScreensTest" time="2.977"/>
+  <testcase name="foodForAnotherDayIsPlannedInsteadOfLogged" classname="com.thelab.food.restaurants.RestaurantScreensTest" time="0.398"/>
+  <testcase name="largeText" classname="com.thelab.food.restaurants.RestaurantScreensTest" time="1.251"/>
+  <testcase name="hidingRestaurantsHidesThemInSearchToo" classname="com.thelab.food.restaurants.RestaurantScreensTest" time="1.553"/>
+  <testcase name="menusAreAddedFromAFileAndABuiltMealIsLogged" classname="com.thelab.food.restaurants.RestaurantScreensTest" time="8.543"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
@@ -17,10 +17,6 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 

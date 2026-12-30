@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.restaurants.OrderScreensTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-30T02:46:56.062Z" hostname="runnervmdxvd2" time="22.768">
+<testsuite name="com.thelab.food.restaurants.OrderScreensTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-30T03:20:53.666Z" hostname="runnervmdxvd2" time="20.82">
   <properties/>
-  <testcase name="theOrderCanBeSortedAndFoodLeftOut" classname="com.thelab.food.restaurants.OrderScreensTest" time="6.286"/>
-  <testcase name="aTypedNameLeadsToAnOrderThatOneTapLogs" classname="com.thelab.food.restaurants.OrderScreensTest" time="5.782"/>
-  <testcase name="theButtonsCanBeHidden" classname="com.thelab.food.restaurants.OrderScreensTest" time="0.455"/>
-  <testcase name="theTextForAPhotoAsksWhatToSwapAndSaysWhatIsLeft" classname="com.thelab.food.restaurants.OrderScreensTest" time="0.115"/>
-  <testcase name="aMenuCanBePhotographed" classname="com.thelab.food.restaurants.OrderScreensTest" time="1.891"/>
-  <testcase name="dark" classname="com.thelab.food.restaurants.OrderScreensTest" time="0.479"/>
-  <testcase name="withoutTargetsTheOrdersCanStillBeCompared" classname="com.thelab.food.restaurants.OrderScreensTest" time="0.841"/>
-  <testcase name="largeText" classname="com.thelab.food.restaurants.OrderScreensTest" time="1.529"/>
-  <testcase name="anotherDayIsPlannedInsteadOfLogged" classname="com.thelab.food.restaurants.OrderScreensTest" time="2.324"/>
-  <testcase name="aPlaceThatIsNotSavedIsAskedToClaude" classname="com.thelab.food.restaurants.OrderScreensTest" time="3.032"/>
+  <testcase name="theOrderCanBeSortedAndFoodLeftOut" classname="com.thelab.food.restaurants.OrderScreensTest" time="5.883"/>
+  <testcase name="aTypedNameLeadsToAnOrderThatOneTapLogs" classname="com.thelab.food.restaurants.OrderScreensTest" time="5.136"/>
+  <testcase name="theButtonsCanBeHidden" classname="com.thelab.food.restaurants.OrderScreensTest" time="0.274"/>
+  <testcase name="theTextForAPhotoAsksWhatToSwapAndSaysWhatIsLeft" classname="com.thelab.food.restaurants.OrderScreensTest" time="0.093"/>
+  <testcase name="aMenuCanBePhotographed" classname="com.thelab.food.restaurants.OrderScreensTest" time="2.383"/>
+  <testcase name="dark" classname="com.thelab.food.restaurants.OrderScreensTest" time="0.8"/>
+  <testcase name="withoutTargetsTheOrdersCanStillBeCompared" classname="com.thelab.food.restaurants.OrderScreensTest" time="0.646"/>
+  <testcase name="largeText" classname="com.thelab.food.restaurants.OrderScreensTest" time="1.495"/>
+  <testcase name="anotherDayIsPlannedInsteadOfLogged" classname="com.thelab.food.restaurants.OrderScreensTest" time="1.821"/>
+  <testcase name="aPlaceThatIsNotSavedIsAskedToClaude" classname="com.thelab.food.restaurants.OrderScreensTest" time="2.278"/>
   <system-out><![CDATA[Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
 ]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
@@ -32,6 +32,7 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 

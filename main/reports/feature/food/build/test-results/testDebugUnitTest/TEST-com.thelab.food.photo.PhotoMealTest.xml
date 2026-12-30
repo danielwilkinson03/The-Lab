@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.photo.PhotoMealTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-30T02:42:58.053Z" hostname="runnervmdxvd2" time="19.414">
+<testsuite name="com.thelab.food.photo.PhotoMealTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-30T03:17:15.326Z" hostname="runnervmdxvd2" time="17.124">
   <properties/>
-  <testcase name="oldPhotosAreDeletedAndNewOnesStay" classname="com.thelab.food.photo.PhotoMealTest" time="0.172"/>
-  <testcase name="largeTextStillFits" classname="com.thelab.food.photo.PhotoMealTest" time="3.538"/>
-  <testcase name="plannedFoodHasNoPhotoButton" classname="com.thelab.food.photo.PhotoMealTest" time="0.435"/>
-  <testcase name="aLateSnackSaysWhichDayItCountsToward" classname="com.thelab.food.photo.PhotoMealTest" time="0.112"/>
-  <testcase name="dark" classname="com.thelab.food.photo.PhotoMealTest" time="2.663"/>
-  <testcase name="aPhotoIsSharedWithWhatIsLeftAndNothingElse" classname="com.thelab.food.photo.PhotoMealTest" time="4.819"/>
-  <testcase name="aBrokenPhotoSaysSoAndACancelledOneLeavesNothing" classname="com.thelab.food.photo.PhotoMealTest" time="2.455"/>
-  <testcase name="withoutTheCameraAPhotoCanStillBeChosen" classname="com.thelab.food.photo.PhotoMealTest" time="2.81"/>
-  <testcase name="theButtonCanBeHidden" classname="com.thelab.food.photo.PhotoMealTest" time="0.253"/>
-  <testcase name="theSharedPhotoIsUprightSmallerAndSaysNothingAboutThePlace" classname="com.thelab.food.photo.PhotoMealTest" time="2.145"/>
+  <testcase name="oldPhotosAreDeletedAndNewOnesStay" classname="com.thelab.food.photo.PhotoMealTest" time="0.129"/>
+  <testcase name="largeTextStillFits" classname="com.thelab.food.photo.PhotoMealTest" time="3.076"/>
+  <testcase name="plannedFoodHasNoPhotoButton" classname="com.thelab.food.photo.PhotoMealTest" time="0.512"/>
+  <testcase name="aLateSnackSaysWhichDayItCountsToward" classname="com.thelab.food.photo.PhotoMealTest" time="0.064"/>
+  <testcase name="dark" classname="com.thelab.food.photo.PhotoMealTest" time="2.341"/>
+  <testcase name="aPhotoIsSharedWithWhatIsLeftAndNothingElse" classname="com.thelab.food.photo.PhotoMealTest" time="4.723"/>
+  <testcase name="aBrokenPhotoSaysSoAndACancelledOneLeavesNothing" classname="com.thelab.food.photo.PhotoMealTest" time="1.928"/>
+  <testcase name="withoutTheCameraAPhotoCanStillBeChosen" classname="com.thelab.food.photo.PhotoMealTest" time="2.234"/>
+  <testcase name="theButtonCanBeHidden" classname="com.thelab.food.photo.PhotoMealTest" time="0.283"/>
+  <testcase name="theSharedPhotoIsUprightSmallerAndSaysNothingAboutThePlace" classname="com.thelab.food.photo.PhotoMealTest" time="1.82"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
@@ -20,13 +20,6 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 

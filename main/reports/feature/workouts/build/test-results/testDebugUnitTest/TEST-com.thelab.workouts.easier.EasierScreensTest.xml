@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.easier.EasierScreensTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-30T02:51:41.234Z" hostname="runnervmdxvd2" time="29.446">
+<testsuite name="com.thelab.workouts.easier.EasierScreensTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-30T03:26:02.399Z" hostname="runnervmdxvd2" time="14.693">
   <properties/>
-  <testcase name="itCanBeHidden" classname="com.thelab.workouts.easier.EasierScreensTest" time="2.664"/>
-  <testcase name="theRestCanBeMadeEasierDuringAWorkoutWithUndo" classname="com.thelab.workouts.easier.EasierScreensTest" time="6.238"/>
-  <testcase name="goingBackStartsTheWholeWorkout" classname="com.thelab.workouts.easier.EasierScreensTest" time="2.682"/>
-  <testcase name="dark" classname="com.thelab.workouts.easier.EasierScreensTest" time="2.018"/>
-  <testcase name="light" classname="com.thelab.workouts.easier.EasierScreensTest" time="2.592"/>
-  <testcase name="oneTapStartsAnEasierWorkoutAndTheProgramStays" classname="com.thelab.workouts.easier.EasierScreensTest" time="8.702"/>
-  <testcase name="largeText" classname="com.thelab.workouts.easier.EasierScreensTest" time="3.457"/>
-  <testcase name="theChartShowsEasierDaysOffTheLine" classname="com.thelab.workouts.easier.EasierScreensTest" time="1.067"/>
+  <testcase name="itCanBeHidden" classname="com.thelab.workouts.easier.EasierScreensTest" time="1.642"/>
+  <testcase name="theRestCanBeMadeEasierDuringAWorkoutWithUndo" classname="com.thelab.workouts.easier.EasierScreensTest" time="3.498"/>
+  <testcase name="goingBackStartsTheWholeWorkout" classname="com.thelab.workouts.easier.EasierScreensTest" time="1.284"/>
+  <testcase name="dark" classname="com.thelab.workouts.easier.EasierScreensTest" time="1.204"/>
+  <testcase name="light" classname="com.thelab.workouts.easier.EasierScreensTest" time="1.074"/>
+  <testcase name="oneTapStartsAnEasierWorkoutAndTheProgramStays" classname="com.thelab.workouts.easier.EasierScreensTest" time="4.281"/>
+  <testcase name="largeText" classname="com.thelab.workouts.easier.EasierScreensTest" time="1.286"/>
+  <testcase name="theChartShowsEasierDaysOffTheLine" classname="com.thelab.workouts.easier.EasierScreensTest" time="0.414"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
@@ -19,25 +19,13 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
@@ -77,8 +65,9 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 ]]></system-err>
 </testsuite>
