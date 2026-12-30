@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.core.data.LowDaysTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-29T23:52:53.027Z" hostname="ip-10-0-139-243" time="0.331">
+  <properties/>
+  <testcase name="findsDaysFarBelowTheUsualOnes" classname="com.thelab.core.data.LowDaysTest" time="0.045"/>
+  <testcase name="daysTooOldToMatterAreLeftAlone" classname="com.thelab.core.data.LowDaysTest" time="0.072"/>
+  <testcase name="lessThanUsualIsFineWhenItWasThePlan" classname="com.thelab.core.data.LowDaysTest" time="0.054"/>
+  <testcase name="neverAsksTwiceNorAboutDaysThatSayEnough" classname="com.thelab.core.data.LowDaysTest" time="0.076"/>
+  <testcase name="aNewOwnerIsComparedWithTheTarget" classname="com.thelab.core.data.LowDaysTest" time="0.071"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

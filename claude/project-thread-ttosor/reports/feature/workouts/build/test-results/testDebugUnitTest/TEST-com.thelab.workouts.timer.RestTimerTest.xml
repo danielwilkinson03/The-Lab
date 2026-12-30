@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.workouts.timer.RestTimerTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-30T00:02:56.334Z" hostname="ip-10-0-139-243" time="1.929">
+  <properties/>
+  <testcase name="aSetTickedAnywhereStartsTheTimer" classname="com.thelab.workouts.timer.RestTimerTest" time="0.063"/>
+  <testcase name="aWholeExerciseCanBeDoneFromTheLockScreen" classname="com.thelab.workouts.timer.RestTimerTest" time="0.086"/>
+  <testcase name="aSetWithoutNumbersCannotBeTickedFromTheLockScreen" classname="com.thelab.workouts.timer.RestTimerTest" time="0.047"/>
+  <testcase name="timeCanBeAddedAndTheRestSkipped" classname="com.thelab.workouts.timer.RestTimerTest" time="0.062"/>
+  <testcase name="aRestFromTheProgramChangesOnlyInThisWorkout" classname="com.thelab.workouts.timer.RestTimerTest" time="0.383"/>
+  <testcase name="theHiddenVersionNamesNoExercise" classname="com.thelab.workouts.timer.RestTimerTest" time="0.032"/>
+  <testcase name="aRestFitsTheKindOfSet" classname="com.thelab.workouts.timer.RestTimerTest" time="0.025"/>
+  <testcase name="dark" classname="com.thelab.workouts.timer.RestTimerTest" time="0.081"/>
+  <testcase name="light" classname="com.thelab.workouts.timer.RestTimerTest" time="0.076"/>
+  <testcase name="aSupersetRestsOnlyAfterEachRound" classname="com.thelab.workouts.timer.RestTimerTest" time="0.029"/>
+  <testcase name="theCountdownInTheWorkoutFollowsEveryTap" classname="com.thelab.workouts.timer.RestTimerTest" time="0.926"/>
+  <testcase name="endingTheWorkoutOrHidingTheTimerStopsIt" classname="com.thelab.workouts.timer.RestTimerTest" time="0.032"/>
+  <testcase name="countsDownAndSoundsOnceWhenTheRestIsOver" classname="com.thelab.workouts.timer.RestTimerTest" time="0.037"/>
+  <testcase name="nothingToTimeBeforeTheFirstSetAndAfterTheLast" classname="com.thelab.workouts.timer.RestTimerTest" time="0.022"/>
+  <testcase name="theProgramThenTheExerciseThenTheAppDecidesHowLong" classname="com.thelab.workouts.timer.RestTimerTest" time="0.024"/>
+  <system-out><![CDATA[Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

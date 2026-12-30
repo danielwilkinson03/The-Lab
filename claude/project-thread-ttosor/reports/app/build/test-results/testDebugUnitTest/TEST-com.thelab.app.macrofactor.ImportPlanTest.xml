@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.app.macrofactor.ImportPlanTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-29T23:58:41.432Z" hostname="ip-10-0-139-243" time="4.754">
+  <properties/>
+  <testcase name="weightsForBothHandsAreCutInHalf" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.352"/>
+  <testcase name="aChangedEntryKeepsTheChange" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.151"/>
+  <testcase name="aMarkOnAnOwnDayStays" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.162"/>
+  <testcase name="dailyTotalsNeverCountTwice" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.145"/>
+  <testcase name="exercisesTheOwnerMadeComeAlong" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.225"/>
+  <testcase name="partlyLoggedDaysKeepTheirMark" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.134"/>
+  <testcase name="importsEverythingOnce" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.163"/>
+  <testcase name="deletedEntriesComeBackOnlyWhenAsked" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.151"/>
+  <testcase name="theOppositeIsNotAGuess" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.097"/>
+  <testcase name="aWorkoutIsNeverShorterThanItsTimedSets" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.084"/>
+  <testcase name="namesAreOnlySureWhenTheyMeanTheSame" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.11"/>
+  <testcase name="yearsOfHistoryImportInOneGo" classname="com.thelab.app.macrofactor.ImportPlanTest" time="2.641"/>
+  <testcase name="removingTakesOutOnlyWhatWasImported" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.122"/>
+  <testcase name="ownEntriesStayAndTheirDaysGetNothing" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.093"/>
+  <testcase name="aLaterExportAddsOnlyWhatIsNew" classname="com.thelab.app.macrofactor.ImportPlanTest" time="0.09"/>
+  <system-out><![CDATA[Imported 11,700 records in 1601 ms
+]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>
