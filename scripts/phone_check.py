@@ -535,6 +535,21 @@ def main(apk, folder):
         ScreenReader.never_still = False
         print("OK: a set can be logged in a workout")
 
+    def what_if_steps():
+        """Tries more calories from the Targets page and uses them, which changes the bulk's pace."""
+        tap(scroll_down_to("other calories can be tried", lowest("What if I ate more?")))
+        wait_for("the page opens on the calories now", has("These are your calories now."))
+        tap(wait_for("one step more can be tried", described("50 kcal more")))
+        found = wait_for("the calories tried can be used", lambda found: next((item for item in found if re.fullmatch(r"Use [\d,]+ kcal from today", item[0])), None))
+        save_picture(pictures / "phone-what-if.png")
+        tap(found)
+        # It opens where it was, so its title may be out of sight.
+        wait_for("the Targets page opens again", lambda now: now and not has("from today")(now) and has("What if I ate more?")(now))
+        scroll_to("top")
+        amount = re.search(r"[\d,]+ kcal", found[0])[0]
+        scroll_down_to("the new calories are in use", lowest(amount))
+        print(f"OK: other calories can be tried and used ({amount})")
+
     def season_steps():
         """Starts a bulk, and plans a cut after it that switches to the program written before."""
         tap(wait_for("the Food tab is visible", lowest("Food")))
@@ -550,6 +565,9 @@ def main(apk, folder):
         wait_for("the targets are worked out", highest_is("Daily targets"))
         tap(wait_for("the bulk can be started", described("Start")))
         wait_for("the bulk has started", has("Since today"))
+        what_if_steps()
+        # Its card is above the one that was tapped last.
+        scroll_to("top")
         tap(scroll_down_to("the planner is visible", lowest("Bulk and cut plan")))
         tap(scroll_down_to("the next block can be planned", lowest("Plan next block")))
         wait_for("the form opens on a later day", has("You'd weigh about"))
