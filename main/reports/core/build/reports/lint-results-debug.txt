@@ -4,6 +4,15 @@ internal fun intentFor(context: Context, link: String): Intent = Intent(OPEN, Ur
 /home/runner/work/The-Lab/The-Lab/core/src/main/kotlin/com/thelab/core/FeatureVisibility.kt:48: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
                 settings.edit().putStringSet("hidden", hidden).apply()
                 ~~~~~~~~~~~~~~~
+/home/runner/work/The-Lab/The-Lab/core/src/main/kotlin/com/thelab/core/ui/ShareCards.kt:113: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            saved.edit().putString("look", value.name).apply()
+            ~~~~~~~~~~~~
+/home/runner/work/The-Lab/The-Lab/core/src/main/kotlin/com/thelab/core/ui/ShareCards.kt:119: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            saved.edit().putBoolean("hide_weights", value).apply()
+            ~~~~~~~~~~~~
+/home/runner/work/The-Lab/The-Lab/core/src/main/kotlin/com/thelab/core/ui/ShareCards.kt:126: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        saved.edit().putStringSet("off", offNow).apply()
+        ~~~~~~~~~~~~
 /home/runner/work/The-Lab/The-Lab/core/src/main/kotlin/com/thelab/core/Shortcuts.kt:52: Warning: Use the KTX function createBitmap instead? [UseKtx]
     val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -67,4 +76,4 @@ internal fun intentFor(context: Context, link: String): Intent = Intent(OPEN, Ur
    </lint>
    ```
 
-0 errors, 4 warnings
+0 errors, 7 warnings

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.session.GymSwapScreensTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-30T03:29:59.573Z" hostname="runnervmdxvd2" time="18.524">
+<testsuite name="com.thelab.workouts.session.GymSwapScreensTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-30T03:56:00.020Z" hostname="runnervmdxvd2" time="9.751">
   <properties/>
-  <testcase name="oneMachineCanBeMissing" classname="com.thelab.workouts.session.GymSwapScreensTest" time="3.499"/>
-  <testcase name="asksFirstWhenTheOwnerWantsThat" classname="com.thelab.workouts.session.GymSwapScreensTest" time="2.442"/>
-  <testcase name="undoGoesBackAndTheFinishPageAsksNothing" classname="com.thelab.workouts.session.GymSwapScreensTest" time="4.739"/>
-  <testcase name="keepingAllAsItIsEndsTheOffer" classname="com.thelab.workouts.session.GymSwapScreensTest" time="2.528"/>
-  <testcase name="dark" classname="com.thelab.workouts.session.GymSwapScreensTest" time="1.921"/>
-  <testcase name="light" classname="com.thelab.workouts.session.GymSwapScreensTest" time="1.894"/>
-  <testcase name="aHotelGymTakesTwoTapsAndAName" classname="com.thelab.workouts.session.GymSwapScreensTest" time="1.499"/>
+  <testcase name="oneMachineCanBeMissing" classname="com.thelab.workouts.session.GymSwapScreensTest" time="1.799"/>
+  <testcase name="asksFirstWhenTheOwnerWantsThat" classname="com.thelab.workouts.session.GymSwapScreensTest" time="1.279"/>
+  <testcase name="undoGoesBackAndTheFinishPageAsksNothing" classname="com.thelab.workouts.session.GymSwapScreensTest" time="2.591"/>
+  <testcase name="keepingAllAsItIsEndsTheOffer" classname="com.thelab.workouts.session.GymSwapScreensTest" time="1.403"/>
+  <testcase name="dark" classname="com.thelab.workouts.session.GymSwapScreensTest" time="0.987"/>
+  <testcase name="light" classname="com.thelab.workouts.session.GymSwapScreensTest" time="0.919"/>
+  <testcase name="aHotelGymTakesTwoTapsAndAName" classname="com.thelab.workouts.session.GymSwapScreensTest" time="0.771"/>
   <system-out><![CDATA[Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
 Roborazzi: View.captureToImage Could not find window for view. Falling back to View#draw instead of PixelCopy(If you are using Material3 dialogs, this is expected).
 ]]></system-out>
@@ -15,16 +15,6 @@ Roborazzi: View.captureToImage Could not find window for view. Falling back to V
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
@@ -63,7 +53,15 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
