@@ -55,6 +55,9 @@ data class ChartMark(val day: LocalDate, val label: String)
  * @param goal draws a dashed line at this height.
  * @param ahead where things are expected to go, as a dashed line. The chart then ends on its last day.
  * @param marks in order. Each gets a line with its name at the top.
+ * @param beside another way that things could go, as a thin line to compare [ahead] with.
+ * @param arrival a point of [ahead] to put a dot on, such as where it gets to [goal].
+ * @param fits values that always have room, so that the scale holds still while [ahead] is changed by hand.
  */
 @Composable
 fun LabChart(
@@ -68,6 +71,9 @@ fun LabChart(
     goal: Double? = null,
     ahead: List<ChartPoint> = emptyList(),
     marks: List<ChartMark> = emptyList(),
+    beside: List<ChartPoint> = emptyList(),
+    arrival: ChartPoint? = null,
+    fits: List<Double> = emptyList(),
 ) {
     val end = maxOf(today, ahead.lastOrNull()?.day ?: today)
     val line = MaterialTheme.colorScheme.primary
@@ -76,7 +82,7 @@ fun LabChart(
     val surface = MaterialTheme.colorScheme.surfaceContainerLow
     val labels = MaterialTheme.typography.labelMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
     val measurer = rememberTextMeasurer()
-    val scale = remember(dots, lines, goal, ahead) { ChartScale.around((dots + lines.flatten() + ahead).map { it.value } + listOfNotNull(goal)) }
+    val scale = remember(dots, lines, goal, ahead, beside, fits) { ChartScale.around((dots + lines.flatten() + ahead + beside).map { it.value } + listOfNotNull(goal) + fits) }
     val lastIndex = ChronoUnit.DAYS.between(from, end).toInt()
     val pickNow by rememberUpdatedState(onPick)
     // Drawn from left to right the first time, and again for another stretch of time.
@@ -176,7 +182,9 @@ fun LabChart(
         clipRect(left = -size.width, top = -size.height, right = edge + size.width * drawn.value, bottom = 2 * size.height) {
             for (point in dots) drawCircle(dot, radius, place(point))
             drawPath(path(lines), line, style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            if (beside.isNotEmpty()) drawPath(path(listOf(beside)), dot, style = Stroke(1.5.dp.toPx()))
             drawPath(path(listOf(ahead)), line, style = Stroke(2.dp.toPx(), pathEffect = dashes))
+            arrival?.let { drawCircle(line, 6.dp.toPx(), place(it)) }
             // Also the only sign of the line on its first day, when there is nothing to draw it to.
             lines.lastOrNull()?.lastOrNull()?.let {
                 drawCircle(surface, 6.dp.toPx(), place(it))
