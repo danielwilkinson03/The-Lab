@@ -67,6 +67,8 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.LocalDate
+import java.util.concurrent.CountDownLatch
+import kotlin.concurrent.thread
 
 /** Uses the real screens and the real saved data, at a made-up time. */
 @RunWith(RobolectricTestRunner::class)
@@ -364,6 +366,26 @@ class FoodScreensTest {
         waitForEntries(0)
         waitFor("Usual around now")
         assertEquals("other days are untouched", 5, entries(TODAY.minusDays(1)).size)
+    }
+
+    /** Every half hour the usual meals are read again. A card that went away meanwhile would move a button under a finger. */
+    @Test
+    fun theUsualMealStaysWhileTheNextHalfHourIsRead() {
+        show(*history)
+        waitFor("Usual around now")
+        val readable = CountDownLatch(1)
+        val busy = CountDownLatch(1)
+        val saving = thread { runBlocking { store.edit { busy.countDown(); readable.await() } } }
+        try {
+            busy.await()
+            now = time("08:31")
+            compose.mainClock.advanceTimeBy(61_000)
+            compose.onNodeWithText("Usual around now").assertExists()
+        } finally {
+            readable.countDown()
+            saving.join()
+        }
+        waitFor("Usual around now")
     }
 
     @Test

@@ -94,7 +94,7 @@ class ExperimentScreensTest {
         assertEquals(today, experiment.day)
         assertEquals(4, experiment.weeks.count { it })
         app.onNodeWithText("New experiment").assertDoesNotExist()
-        repeat(2) { app.onNodeWithContentDescription("Back").performScrollTo().performClick() }
+        repeat(2) { app.onNodeWithContentDescription("Back").performClick() }
         waitFor("Week 1 of 8, day 1. On days you lift.")
         app.onNode(hasText(experiment.instruction(experiment.weeks.first())) and hasClickAction()).performScrollTo().performClick()
         waitFor("Stop this experiment")
@@ -186,7 +186,7 @@ class ExperimentScreensTest {
         app.onNode(hasText("Looks real: about", substring = true) and hasText("stronger with caffeine", substring = true)).assertExists()
         app.onNode(hasText("of 16 better", substring = true) and hasText("No caffeine")).assertExists()
         picture("experiment-result-$name")
-        app.onNodeWithContentDescription("Ask Claude").performScrollTo().performClick()
+        app.onNodeWithContentDescription("Ask Claude").performClick()
         app.onNode(hasText("From The Lab", substring = true) and hasText("Result: Looks real", substring = true) and hasText("- Caffeine: ", substring = true)).assertExists()
     }
 

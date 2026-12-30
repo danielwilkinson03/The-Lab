@@ -146,7 +146,7 @@ class HistoryScreensTest {
     /** For a button that stays in place while the page scrolls. */
     private fun press(text: String) = compose.onNodeWithText(text).performClick()
 
-    private fun back() = compose.onNodeWithContentDescription("Back").performScrollTo().performClick()
+    private fun back() = compose.onNodeWithContentDescription("Back").performClick()
 
     private fun picture(name: String) = compose.onNode(isRoot()).saveScreenshot(name)
 

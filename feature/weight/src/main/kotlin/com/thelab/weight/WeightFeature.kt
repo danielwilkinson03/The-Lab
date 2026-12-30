@@ -7,6 +7,7 @@ import androidx.navigation3.runtime.NavKey
 import com.thelab.core.AppShortcut
 import com.thelab.core.FeatureVisibility
 import com.thelab.core.LabFeature
+import com.thelab.core.LabTool
 import com.thelab.core.Navigator
 import com.thelab.core.TodayCard
 import com.thelab.core.WEIGH_IN_ON
@@ -37,6 +38,7 @@ object WeightFeature : LabFeature {
     override val label = "Weight"
     override val icon = R.drawable.ic_weight
     override val hue = LabHue.VIOLET
+    override val tools = listOf(LabTool("Weigh in", LabIcons.add) { LogWeight(LocalDate.now().toString()) })
     override val shortcuts = listOf(AppShortcut("weight.log", "Weigh in", R.drawable.ic_weight, WEIGH_IN_LINK))
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {

@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -16,10 +17,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
@@ -30,20 +33,26 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.thelab.core.R
 
+/** Opens the menu with the tabs. The app gives it to every page, so a test of one page by itself has no menu button. */
+val LocalOpenMenu = staticCompositionLocalOf<(() -> Unit)?> { null }
+
 /**
- * The standard page: a large title above content that scrolls.
+ * The standard page: the menu button and a large title above content that scrolls.
  *
  * @param onBack shows a back arrow. Leave it out on a tab's first screen.
  * @param actions small buttons at the end of the title, best made with [LabIconButton].
@@ -59,23 +68,24 @@ fun LabScreen(
 ) = LabPaper {
     val line = if (LocalLabHue.current == LabHue.PLAIN) LabTheme.paper.line else LabTheme.hue
     Column(modifier = Modifier.fillMaxSize()) {
+        // Stays while the rest scrolls, so that the menu is always one tap away.
+        Row(modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp).heightIn(min = 56.dp).underlined(line), verticalAlignment = Alignment.CenterVertically) {
+            LocalOpenMenu.current?.let { open ->
+                // Its lines start where the cards below do, not where the invisible edge of the button is.
+                Box(Modifier.offset(x = (-12).dp).width(36.dp).wrapContentWidth(Alignment.Start, unbounded = true)) { LabIconButton(R.drawable.ic_menu, "Menu", open) }
+            }
+            if (onBack != null) LabIconButton(R.drawable.ic_back, "Back", onBack)
+            Title(title, Modifier.weight(1f))
+            actions()
+        }
         Column(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 16.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(modifier = Modifier.heightIn(min = 56.dp).underlined(line), verticalAlignment = Alignment.CenterVertically) {
-                if (onBack != null) LabIconButton(R.drawable.ic_back, "Back", onBack)
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.headlineLarge,
-                    modifier = Modifier.weight(1f).semantics { heading() },
-                )
-                actions()
-            }
             content()
         }
         if (bottom != null) {
@@ -85,6 +95,17 @@ fun LabScreen(
                 content = bottom,
             )
         }
+    }
+}
+
+/** Large, or a size smaller when it wouldn't fit on one line, because this row stays on screen. */
+@Composable
+private fun Title(text: String, modifier: Modifier) {
+    val large = MaterialTheme.typography.headlineLarge
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(modifier) {
+        val fits = remember(text, large, maxWidth, LocalDensity.current) { measurer.measure(text, large, softWrap = false, maxLines = 1).size.width <= constraints.maxWidth }
+        Text(text, Modifier.semantics { heading() }, style = if (fits) large else MaterialTheme.typography.headlineMedium)
     }
 }
 

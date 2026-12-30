@@ -104,7 +104,7 @@ class PatternsScreenTest {
         pictures("light")
         app.onAllNodes(hasText("Your lifts were about", substring = true))[0].assertExists()
         app.onNode(hasText("\"Stretch\" the day before", substring = true)).assertExists()
-        app.onNodeWithContentDescription("Ask Claude").performScrollTo().performClick()
+        app.onNodeWithContentDescription("Ask Claude").performClick()
         app.onNode(hasText("This is everything", substring = true)).assertExists()
         for (part in listOf("Better workouts:", "or more of carbs the day before: better than usual in", "A pattern doesn't prove a cause")) {
             app.onNode(hasText("From The Lab", substring = true) and hasText(part, substring = true)).assertExists()
@@ -136,7 +136,7 @@ class PatternsScreenTest {
         waitFor("It needs a couple of months")
         app.onNodeWithContentDescription("Settings").performClick()
         app.onNode(hasText("What works for me") and isToggleable()).performScrollTo().performClick()
-        app.onNodeWithContentDescription("Back").performScrollTo().performClick()
+        app.onNodeWithContentDescription("Back").performClick()
         waitFor("Weekly review")
         app.onNode(card).assertDoesNotExist()
     }

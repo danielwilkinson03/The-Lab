@@ -6,12 +6,14 @@ import androidx.navigation3.runtime.NavKey
 import com.thelab.app.macrofactor.ImportScreen
 import com.thelab.claude.ClaudeConnectionScreen
 import com.thelab.core.LabFeature
+import com.thelab.core.LabTool
 import com.thelab.core.LocalFeatureVisibility
 import com.thelab.core.Navigator
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabHue
 import com.thelab.core.ui.LabHued
 import com.thelab.core.ui.LabIconButton
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import kotlinx.serialization.Serializable
 
@@ -25,6 +27,17 @@ class TodayFeature(private val features: List<LabFeature>) : LabFeature {
     override val label = "Today"
     override val icon = R.drawable.ic_today
     override val hue = LabHue.SKY
+    override val tools = listOf(
+        LabTool("Weekly review", R.drawable.ic_review, WEEKLY_REVIEW_PART) { WeeklyReview() },
+        LabTool("What works for me", R.drawable.ic_patterns, { it.isShown(PATTERNS_PART) && Shown(it).run { workouts || targets } }) { Patterns },
+        LabTool("Experiments", LabIcons.test, { it.isShown(EXPERIMENTS_PART) && Shown(it).workouts }) { Experiments },
+        LabTool("Look back", LabIcons.record, RECAP_PART) { RecapList },
+        LabTool("Sick, traveling or swamped", LabIcons.hold, LIFE_PAUSE_PART) { LifePausePage },
+        LabTool("Claude connection", LabIcons.link) { ClaudeConnection },
+        LabTool("Automatic changes", LabIcons.automatic) { Automatic },
+        LabTool("Customize Today", LabIcons.arrange) { ArrangeToday },
+        LabTool("Settings", R.drawable.ic_settings) { Settings },
+    )
 
     override fun EntryProviderScope<NavKey>.screens(navigator: Navigator) {
         entry<TodayHome> {

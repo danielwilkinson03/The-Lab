@@ -8,6 +8,7 @@ import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import com.thelab.core.FeatureVisibility
 import com.thelab.core.LocalFeatureVisibility
@@ -239,6 +240,7 @@ class NextCardTest {
         tap("Start Upper A")
         waitUntilSaved { runBlocking { store.read { all(WORKOUT) } }.size == 1 }
         compose.waitUntil(10_000) { !isShown("Start Upper A") }
+        compose.onNodeWithContentDescription("Menu").performClick()
         compose.onNode(hasText("Today") and isSelectable()).performClick()
         waitFor("Continue workout")
         waitFor("0 of 3 sets done")

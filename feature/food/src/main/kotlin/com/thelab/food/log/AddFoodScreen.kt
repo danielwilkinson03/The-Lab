@@ -52,7 +52,7 @@ fun rememberUsuals(slot: Slot, now: ZonedDateTime): Watched<Usuals> {
     val clock = time.at.toLocalTime()
     val log = rememberFoodLog()
     // Every half hour is a new question.
-    return watch(
+    val read = watch(
         "usuals-${time.day}-${clock.hour}-${clock.minute / 30}",
         // The number of the last save makes a changed recipe count at once, not only a changed log.
         read = { rev to between(FOOD_ENTRY, time.day.minusDays(HISTORY_DAYS), time.day) },
@@ -62,6 +62,10 @@ fun rememberUsuals(slot: Slot, now: ZonedDateTime): Watched<Usuals> {
             foods = usualFoods(history, time.day, clock).map { it.copy(data = log.current(it.data)) },
         )
     }
+    // The last answer stays until the next one is there. A meal that went away meanwhile would move the buttons below it.
+    val last = remember { mutableStateOf(read) }
+    if (read.value != null || read.failed) last.value = read
+    return last.value
 }
 
 internal class WayToLog(val label: String, @get:DrawableRes val icon: Int, val screen: NavKey)

@@ -142,7 +142,7 @@ class ProgramScreensTest {
     private fun picture(name: String) = compose.onNode(isRoot()).saveScreenshot(name)
 
     private fun back() {
-        compose.onNodeWithContentDescription("Back").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Back").performClick()
         compose.waitForIdle()
     }
 

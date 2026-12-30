@@ -152,7 +152,7 @@ class RecapScreenTest {
         // A tap on the card itself goes on too.
         compose.onNodeWithText("Your steadiest habit").performClick()
         waitFor("Your lifter type")
-        compose.onNodeWithContentDescription("Ask Claude").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Ask Claude").performClick()
         for (part in listOf("My year from", "- You moved:", "- Most logged food:", "- Your lifter type:")) compose.onNode(hasText(part, substring = true) and hasText("From The Lab", substring = true)).assertExists()
         compose.onNodeWithText("Cancel").performClick()
         compose.onNodeWithText("Done").performClick()
@@ -267,7 +267,7 @@ class RecapScreenTest {
         show()
         compose.onNodeWithContentDescription("Settings").performClick()
         compose.onNode(hasText("Your year in The Lab") and isToggleable()).performScrollTo().performClick()
-        compose.onNodeWithContentDescription("Back").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Back").performClick()
         compose.onNode(hasText("Weekly review") and hasClickAction()).performScrollTo().performClick()
         compose.onNode(hasText("Weekly review") and isHeading()).assertExists()
         waitFor("This week so far")

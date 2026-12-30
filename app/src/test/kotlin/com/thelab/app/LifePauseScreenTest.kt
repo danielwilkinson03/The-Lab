@@ -94,7 +94,10 @@ class LifePauseScreenTest {
 
     private fun picture(name: String) = app.onNode(isRoot()).saveScreenshot("on-hold-$name")
 
-    private fun openTab(name: String) = app.onNode(hasText(name) and isSelectable()).performClick()
+    private fun openTab(name: String) {
+        app.onNodeWithContentDescription("Menu").performClick()
+        app.onNode(hasText(name) and isSelectable()).performClick()
+    }
 
     /** Straight on the card. Cards above it may still be loading and push it down, and then a tap on its place lands beside it. */
     private fun SemanticsNodeInteraction.tap() = performSemanticsAction(SemanticsActions.OnClick)
@@ -174,7 +177,7 @@ class LifePauseScreenTest {
             app.onNode(hasText("Sick, traveling or swamped") and isToggleable()).performScrollTo()
             picture("settings")
             app.onNode(hasText("Sick, traveling or swamped") and isToggleable()).performClick()
-            app.onNodeWithContentDescription("Back").performScrollTo().performClick()
+            app.onNodeWithContentDescription("Back").performClick()
         }
         waitFor("Sick, traveling or swamped?")
         flip()

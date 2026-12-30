@@ -27,7 +27,7 @@ interface LabFeature {
      */
     val home: NavKey
 
-    /** The tab's name, kept short enough for the bottom bar. */
+    /** The tab's name, kept short enough to stand on its side in the menu. */
     val label: String
 
     @get:DrawableRes
@@ -41,6 +41,9 @@ interface LabFeature {
 
     /** What holding the app's icon offers. The launcher shows about four in all, so list only what is used most. */
     val shortcuts: List<AppShortcut> get() = emptyList()
+
+    /** What the feature's tab in the menu leads straight to, most used first. Its first page needs no entry, because the tab itself opens that. */
+    val tools: List<LabTool> get() = emptyList()
 
     /** What the feature does by itself. Each one gets a choice on the page for everything automatic, also while the feature is hidden. */
     val automations: List<Automation> get() = emptyList()
@@ -78,7 +81,20 @@ interface LabFeature {
  */
 data class FeaturePart(val id: String, val label: String, val description: String? = null, val startsOn: Boolean = true, val sample: (suspend () -> Unit)? = null)
 
-/** A screen that takes the tab bar's place too, such as one to read from across a room. It needs its own way back. */
+/**
+ * A page that the menu leads straight to.
+ *
+ * @property icon one of [com.thelab.core.ui.LabIcons].
+ * @property isShown `false` leaves it out, such as for a part the owner has hidden.
+ * @property screen made at the moment of the tap, so that it can hold the time.
+ */
+class LabTool(val label: String, @get:DrawableRes val icon: Int, val isShown: (FeatureVisibility) -> Boolean = { true }, val screen: () -> NavKey) {
+    /** Shown only while each of these [parts] is. */
+    constructor(label: String, @DrawableRes icon: Int, vararg parts: FeaturePart, screen: () -> NavKey) :
+        this(label, icon, { visibility -> parts.all(visibility::isShown) }, screen)
+}
+
+/** A screen without the menu, such as one to read from across a room. It needs its own way back. */
 interface WholeScreen : NavKey
 
 interface Navigator {
