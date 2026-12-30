@@ -600,9 +600,10 @@ def main(apk, folder):
     picture("recap-month")
     tap(wait_for("there are other years and months", described("Other years and months")))
     tap(wait_for("last year can be looked back on", lowest("Look back on 2030")))
-    wait_for("the year opens", lambda found: highest_is("2030")(found) and has("workouts done")(found))
+    # The history starts in February of that year.
+    wait_for("the year opens, and says that it isn't all there", lambda found: highest_is("2030")(found) and has("Only the start")(found))
     tap(wait_for("the next card is there", lowest("Next card")))
-    wait_for("a tap goes on to it", has("You moved"))
+    wait_for("a tap goes on to it", has("workouts done"))
     picture("recap-year")
     print("OK: a month and a year of the long history can be looked back on")
     tap(wait_for("the Today tab is visible", lowest("Today")))
