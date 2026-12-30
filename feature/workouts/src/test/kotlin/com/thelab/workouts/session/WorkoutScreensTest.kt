@@ -27,7 +27,10 @@ import com.thelab.core.data.Gym
 import com.thelab.core.data.ExerciseSettings
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.PlannedSet
+import com.thelab.core.data.PREFERENCES
+import com.thelab.core.data.Preferences
 import com.thelab.core.data.WORKOUT
+import com.thelab.core.data.WeekStart
 import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.Workout
 import com.thelab.core.data.doneSets
@@ -305,6 +308,27 @@ class WorkoutScreensTest {
         compose.waitUntil(10_000) { current().exercises[0].sets[0].weightG == 85_000L }
         waitFor("Swap for another exercise")
         waitFor("Log 85 kg × 10")
+    }
+
+    @Test
+    fun lookingAtADemoKeepsWhatWasTyped() {
+        val at = now().minusMinutes(5)
+        val bench = anExercise("bench", BENCH, aSet("b1").copy(weightG = 80_000, reps = 10)).copy(exerciseId = "std-barbell-bench-press")
+        runBlocking {
+            store.edit {
+                set(PREFERENCES, Preferences(WeightUnit.KG, WeekStart.MONDAY))
+                add(WORKOUT, aWorkout(bench, at = at))
+            }
+        }
+        show()
+        compose.runOnIdle { screens = screens + DoWorkout(runBlocking { store.read { workoutInProgress() } }!!.id) }
+        waitFor("Show me how")
+        press("Weight of set 1: 80 kg", "8", "5", "Show me how to do Bench press")
+        waitFor("How to do it")
+        assertEquals(85_000L, current().exercises[0].sets[0].weightG)
+        press("Back")
+        waitFor("Log 85 kg × 10")
+        picture("workout-show-me-how")
     }
 
     @Test

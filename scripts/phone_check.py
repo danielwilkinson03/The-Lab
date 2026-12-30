@@ -318,11 +318,21 @@ def main(apk, folder):
         tap_box(wait_for("the exercise search box is visible", has("Exercise, muscle or equipment")))
         adb("shell", "input", "text", "rdl")
         tap(wait_for("the exercise is found", highest("Romanian deadlift")))
-        wait_for("its page opens", has("Hamstrings · also"))
+        wait_for("its demo is drawn", lambda found: has("Swipe sideways to turn it")(found) and not has("One moment")(found))
+        if has("can't show the demo")(screen()):
+            raise SystemExit("FAILED: the demo can't be drawn")
+        time.sleep(2)
         save_picture(pictures / "phone-exercise.png")
-        print("OK: an exercise can be found")
+        time.sleep(1)
+        save_picture(pictures / "phone-exercise-moved.png")
+        adb("shell", "input", "swipe", "300", "900", "800", "900", "300")
+        tap(wait_for("a mistake can be picked", lowest("Back rounds")))
+        time.sleep(3)
+        save_picture(pictures / "phone-exercise-mistake.png")
+        tap(wait_for("the demo can go back", lowest("The right way")))
+        print("OK: an exercise can be found, and its demo plays")
 
-        tap_box(wait_for("the note can be typed", has("Such as: seat on 4")))
+        tap_box(scroll_down_to("the note can be typed", has("Such as: seat on 4")))
         adb("shell", "input", "text", "Testnote")
         wait_for("the note is typed", lowest("Testnote"))
         hide_keyboard()
@@ -351,7 +361,7 @@ def main(apk, folder):
         tap(wait_for("the change can be saved", lowest("Save")))
         wait_for("its page opens again", lambda found: not has("Change exercise")(found))
         scroll_to("top")
-        wait_for("its page shows the change", has("Kettlebell · "))
+        scroll_down_to("its page shows the change", has("Kettlebell · "))
         save_picture(pictures / "phone-exercise-changed.png")
         print("OK: an exercise can have a note and be changed")
 
@@ -1202,6 +1212,23 @@ def main(apk, folder):
         wait_for("tapping the tab again goes back to Food", highest_is("Food"))
         print("OK: the page for logging from a photo opens")
 
+    def type_steps():
+        """Types a whole meal, up to the point where it would be shared."""
+        tap(wait_for("food can be added", lowest("Add food")))
+        tap(wait_for("the button for typing a meal is visible", lowest("Type it")))
+        wait_for("the page for typing a meal opens", highest_is("Just type it"))
+        adb("shell", "input", "text", "2%seggs,%stoast%swith%sbutter")
+        wait_for("the text for Claude is shown", has("What Claude gets"))
+        save_picture(pictures / "phone-type-meal.png")
+        hide_keyboard()
+        tap(wait_for("the tab bar is back", lowest("Food")))
+        tap(wait_for("the app asks before dropping what was typed", lowest("Leave")))
+        # Leaving a form goes back one page.
+        wait_for("leaving goes back to adding food", highest_is("Find a food"))
+        tap(lowest("Food")(screen()))
+        wait_for("tapping the tab again goes back to Food", highest_is("Food"))
+        print("OK: a whole meal can be typed for Claude")
+
     def restaurant_steps():
         """Adds a made-up menu through Android's own file screen and logs something from it."""
         numbers = {"energy_cal": 650000, "protein_mg": 45000, "carbs_mg": 62000, "fat_mg": 24000, "fiber_mg": None}
@@ -1238,6 +1265,7 @@ def main(apk, folder):
     scan_steps()
     restaurant_steps()
     photo_steps()
+    type_steps()
 
     def habits_count():
         return sum(text == "Habits" for text, _, _ in screen())

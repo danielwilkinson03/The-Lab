@@ -1,0 +1,420 @@
+# Which demo belongs to which exercise. docs/DEMOS.md says how to change it.
+# exercise | id in TalktoFit 3D Exercises | how the demo differs from the exercise, if it does
+std-barbell-bench-press | barbell-bench-press |
+std-incline-barbell-bench-press | barbell-incline-bench-press |
+std-decline-barbell-bench-press | decline-barbell-bench-press |
+std-paused-bench-press | barbell-bench-press | Shown without the pause. Hold the bar still on your chest before you press.
+std-spoto-press | barbell-bench-press | Shown as a full bench press. Stop just above your chest and hold it there.
+std-wide-grip-bench-press | wide-grip-barbell-bench-press |
+std-feet-up-bench-press | barbell-bench-press | Shown with the feet on the floor. Keep yours up.
+std-reverse-grip-bench-press | reverse-grip-barbell-bench-press |
+std-dumbbell-bench-press | dumbbell-bench-press |
+std-incline-dumbbell-bench-press | dumbbell-incline-bench-press |
+std-decline-dumbbell-bench-press | dumbbell-decline-bench-press |
+std-neutral-grip-dumbbell-bench-press | neutral-grip-dumbbell-bench-press |
+std-incline-neutral-grip-dumbbell-bench-press | dumbbell-neutral-high-incline-bench-press | Shown on a steep bench. A lower one hits more chest.
+std-one-arm-dumbbell-bench-press | dumbbell-single-arm-chest-press |
+std-dumbbell-squeeze-press | neutral-grip-dumbbell-bench-press | Shown with the dumbbells apart. Press them together the whole time.
+std-dumbbell-floor-press | floor-press |
+std-dumbbell-fly | dumbbell-chest-fly |
+std-incline-dumbbell-fly | dumbbell-incline-chest-fly |
+std-decline-dumbbell-fly | dumbbell-decline-chest-fly |
+std-dumbbell-pullover | dumbbell-pullover |
+std-smith-machine-bench-press | smith-machine-bench-press |
+std-smith-machine-incline-bench-press | smith-machine-incline-bench-press |
+std-smith-machine-decline-bench-press | smith-machine-decline-bench-press |
+std-machine-chest-press | machine-chest-press | Shown on a machine with plates. The movement is the same.
+std-machine-incline-chest-press | incline-machine-chest-press |
+std-plate-loaded-chest-press | lever-lying-chest-press-plate-loaded | Shown lying down. Many of these machines are seated.
+std-plate-loaded-incline-chest-press | incline-machine-chest-press |
+std-plate-loaded-decline-chest-press | decline-machine-chest-press |
+std-machine-chest-fly | machine-pec-fly |
+std-cable-fly | cable-pec-fly |
+std-low-to-high-cable-fly | cable-low-to-high-fly |
+std-high-to-low-cable-fly | cable-high-to-low-fly |
+std-one-arm-cable-fly | single-arm-cable-fly |
+std-flat-bench-cable-fly | cable-bench-chest-fly |
+std-incline-bench-cable-fly | cable-bench-chest-fly | Shown on a flat bench. Set yours to an incline.
+std-cable-chest-press | cable-chest-press |
+std-push-up | push-up |
+std-incline-push-up | incline-push-up |
+std-decline-push-up | decline-push-up |
+std-deficit-push-up | push-up | Shown from the floor. Put your hands on blocks, so that your chest goes lower.
+std-wide-push-up | wide-push-up |
+std-knee-push-up | bodyweight-knee-push-ups |
+std-explosive-push-up | plyometric-push-up-test |
+std-ring-push-up | suspension-chest-press | Shown standing with straps. The lower the rings, the harder it gets.
+std-ring-fly | suspension-chest-fly | Shown standing with straps. The lower the rings, the harder it gets.
+std-chest-dip | parallel-bar-dips |
+std-assisted-chest-dip | parallel-bar-dips | Shown without the machine that helps you up.
+std-ring-dip | parallel-bar-dips | Shown on bars. Keep the rings close to your body.
+std-barbell-overhead-press | barbell-overhead-press |
+std-seated-barbell-overhead-press | seated-barbell-military-press |
+std-behind-the-neck-press | behind-the-neck-press |
+std-z-press | z-press |
+std-bradford-press | bradford-press |
+std-seated-dumbbell-shoulder-press | dumbbell-seated-overhead-press |
+std-standing-dumbbell-shoulder-press | standing-dumbbell-overhead-press |
+std-one-arm-dumbbell-shoulder-press | single-arm-dumbbell-overhead-press |
+std-neutral-grip-dumbbell-shoulder-press | standing-neutral-grip-dumbbell-overhead-press |
+std-arnold-press | arnold-press |
+std-smith-machine-shoulder-press | smith-machine-seated-overhead-press |
+std-machine-shoulder-press | selectorized-overhead-press-machine |
+std-plate-loaded-shoulder-press | machine-plate-loaded-front-military-press |
+std-cable-shoulder-press | cable-overhead-press |
+std-landmine-shoulder-press | single-arm-landmine-press |
+std-landmine-chest-press | landmine-press |
+std-kettlebell-shoulder-press | two-arm-kettlebell-military-press |
+std-kettlebell-push-press | kettlebell-push-press |
+std-push-press | dumbbell-push-press | Shown with dumbbells. The dip and the drive are the same with a bar.
+std-pike-push-up | pike-push-up |
+std-dumbbell-front-raise | dumbbell-front-raise |
+std-barbell-front-raise | barbell-front-raise |
+std-cable-front-raise | cable-front-raise |
+std-plate-front-raise | plate-front-raise |
+std-band-shoulder-press | band-overhead-press |
+std-dumbbell-lateral-raise | dumbbell-lateral-raise |
+std-seated-dumbbell-lateral-raise | dumbbell-seated-lateral-raises |
+std-leaning-dumbbell-lateral-raise | leaning-single-arm-dumbbell-lateral-raise |
+std-incline-bench-lateral-raise | single-arm-incline-lateral-raise |
+std-cable-lateral-raise | cable-low-single-arm-lateral-raise |
+std-machine-lateral-raise | machine-lateral-raise |
+std-band-lateral-raise | band-lateral-raise |
+std-barbell-upright-row | barbell-upright-row |
+std-ez-bar-upright-row | ez-bar-upright-row |
+std-dumbbell-upright-row | dumbbell-upright-row |
+std-cable-upright-row | cable-upright-row |
+std-smith-machine-upright-row | barbell-upright-row | Shown with a free bar. The Smith machine keeps yours on a straight line.
+std-dumbbell-rear-delt-fly | dumbbell-rear-delt-fly |
+std-chest-supported-rear-delt-fly | dumbbell-laying-reverse-fly |
+std-machine-rear-delt-fly | reverse-pec-deck |
+std-cable-rear-delt-fly | cable-crossover-rear-delt-fly |
+std-face-pull | cable-rope-face-pulls |
+std-cable-rear-delt-row | cable-single-arm-rear-delt-row | Shown with one arm.
+std-barbell-rear-delt-row | barbell-rear-delt-row |
+std-band-face-pull | band-high-face-pull |
+std-cable-external-rotation | cable-external-rotation |
+std-band-external-rotation | band-external-rotation |
+std-cuban-press | cuban-press | Shown with a barbell. The arms do the same.
+std-rope-triceps-pushdown | cable-rope-pushdown |
+std-triceps-pushdown | cable-bar-pushdown |
+std-v-bar-triceps-pushdown | machine-cable-v-bar-push-downs |
+std-reverse-grip-triceps-pushdown | reverse-grip-tricep-pushdown |
+std-one-arm-triceps-pushdown | cable-single-arm-rope-pushdown |
+std-overhead-cable-triceps-extension | cable-rope-overhead-tricep-extension |
+std-one-arm-overhead-cable-triceps-extension | single-arm-overhead-cable-extension |
+std-cross-body-cable-triceps-extension | cross-body-cable-tricep-extension | Shown with both arms at once.
+std-cable-triceps-kickback | cable-tricep-kickback |
+std-dumbbell-triceps-kickback | dumbbell-tricep-kickback |
+std-skull-crusher | ez-bar-skullcrusher |
+std-barbell-skull-crusher | barbell-skullcrusher |
+std-dumbbell-skull-crusher | dumbbell-skullcrusher |
+std-incline-skull-crusher | ez-bar-skullcrusher | Shown on a flat bench. Set yours to an incline.
+std-overhead-dumbbell-triceps-extension | dumbbell-seated-overhead-tricep-extension |
+std-one-arm-overhead-dumbbell-triceps-extension | single-arm-tricep-extension |
+std-machine-triceps-extension | machine-tricep-extension |
+std-machine-dip | machine-dips |
+std-tate-press | tate-press |
+std-jm-press | jm-press |
+std-smith-machine-jm-press | jm-press | Shown with a free bar. The Smith machine keeps yours on a straight line.
+std-close-grip-bench-press | barbell-close-grip-bench-press |
+std-close-grip-dumbbell-bench-press | neutral-grip-dumbbell-bench-press | Shown with the dumbbells apart. Keep yours close together.
+std-smith-machine-close-grip-bench-press | smith-machine-close-grip-bench-press |
+std-floor-press | barbell-floor-press |
+std-triceps-dip | parallel-bar-dips | Shown as a dip in general. For the triceps, stay upright and keep your elbows in.
+std-assisted-triceps-dip | parallel-bar-dips | Shown without the machine that helps you up. Stay upright and keep your elbows in.
+std-bench-dip | bench-dips |
+std-diamond-push-up | diamond-push-ups |
+std-bodyweight-triceps-extension | suspension-standing-triceps-extension | Shown with straps. A bar at hip height works the same way.
+std-barbell-curl | barbell-curl |
+std-ez-bar-curl | ez-bar-curl |
+std-close-grip-ez-bar-curl | close-grip-barbell-curl | Shown with a straight bar.
+std-wide-grip-barbell-curl | wide-grip-barbell-curl |
+std-drag-curl | barbell-drag-curl |
+std-dumbbell-curl | dumbbell-curl |
+std-seated-dumbbell-curl | seated-dumbbell-curl |
+std-incline-dumbbell-curl | dumbbell-incline-curl |
+std-spider-curl | spider-curl | Shown with a barbell. The arms do the same.
+std-concentration-curl | dumbbell-concentration-curl |
+std-preacher-curl | ez-bar-preacher-curl |
+std-barbell-preacher-curl | ez-bar-preacher-curl | Shown with an EZ-bar.
+std-dumbbell-preacher-curl | dumbbell-preacher-curl |
+std-machine-preacher-curl | machine-preacher-curl | Shown on a machine with plates. The movement is the same.
+std-plate-loaded-preacher-curl | machine-preacher-curl |
+std-hammer-curl | dumbbell-hammer-curl |
+std-cross-body-hammer-curl | cross-body-hammer-curl |
+std-incline-hammer-curl | dumbbell-incline-hammer-curl |
+std-preacher-hammer-curl | dumbbell-hammer-preacher-curl |
+std-rope-hammer-curl | cable-rope-hammer-curl |
+std-cable-curl | cable-bar-curl |
+std-behind-the-back-cable-curl | bayesian-curl |
+std-zottman-curl | zottman-curl |
+std-kettlebell-curl | kettlebell-curl |
+std-band-curl | band-curl |
+std-ring-curl | suspension-biceps-curl | Shown with straps instead of rings.
+std-barbell-wrist-curl | barbell-wrist-curl |
+std-dumbbell-wrist-curl | dumbbell-wrist-curl |
+std-cable-wrist-curl | cable-wrist-curl |
+std-reverse-dumbbell-wrist-curl | dumbbell-wrist-extension |
+std-reverse-barbell-wrist-curl | dumbbell-wrist-extension | Shown with a dumbbell.
+std-reverse-barbell-curl | reverse-grip-barbell-curl |
+std-reverse-ez-bar-curl | reverse-grip-barbell-curl | Shown with a straight bar.
+std-reverse-cable-curl | cable-bar-reverse-grip-curl |
+std-wrist-roller | wrist-roller |
+std-plate-pinch | plate-pinch |
+std-dead-hang | dead-hang |
+std-farmers-carry | dumbbell-farmer-carry |
+std-suitcase-carry | dumbbell-suitcase-carry |
+std-dumbbell-pronation-and-supination | controlled-forearm-pronation-supination |
+std-pull-up | pull-ups |
+std-chin-up | chin-ups |
+std-neutral-grip-pull-up | neutral-grip-pull-up |
+std-wide-grip-pull-up | wide-grip-pull-up |
+std-assisted-pull-up | machine-assisted-pull-up |
+std-assisted-chin-up | machine-assisted-pull-up | Shown as a pull-up. Turn your palms toward you.
+std-band-assisted-pull-up | band-assisted-pull-up |
+std-scapular-pull-up | scapular-pull-up |
+std-muscle-up | muscle-up |
+std-lat-pulldown | lat-pulldown |
+std-close-grip-lat-pulldown | narrow-pulldown |
+std-neutral-grip-lat-pulldown | neutral-grip-lat-pulldown |
+std-one-arm-lat-pulldown | single-arm-lat-pulldown |
+std-machine-lat-pulldown | machine-pulldown | Shown on a machine with plates. The movement is the same.
+std-plate-loaded-lat-pulldown | lever-lateral-wide-pulldown |
+std-straight-arm-pulldown | straight-arm-lat-pulldown |
+std-rope-straight-arm-pulldown | cable-rope-pullover |
+std-machine-pullover | machine-lat-pullover |
+std-barbell-pullover | barbell-pullover |
+std-one-arm-cable-row | cable-seated-single-arm-row |
+std-band-lat-pulldown | band-seated-pulldown |
+std-barbell-row | barbell-bent-over-row |
+std-pendlay-row | pendlay-row |
+std-yates-row | yates-row |
+std-reverse-grip-barbell-row | underhand-barbell-row |
+std-seal-row | seal-row |
+std-dumbbell-row | dumbbell-single-arm-row |
+std-two-arm-dumbbell-row | dumbbell-row-bilateral |
+std-chest-supported-dumbbell-row | chest-supported-dumbbell-row |
+std-kroc-row | dumbbell-single-arm-row | Shown strict and slow. A Kroc row is heavier, with more reps and a little swing.
+std-renegade-row | kettlebell-renegade-rows | Shown with kettlebells.
+std-t-bar-row | machine-plate-loaded-t-bar-row |
+std-landmine-row | landmine-t-bar-rows |
+std-meadows-row | meadows-row |
+std-chest-supported-t-bar-row | chest-supported-t-bar-row |
+std-seated-cable-row | machine-seated-cable-row |
+std-wide-grip-seated-cable-row | wide-grip-seated-cable-row |
+std-machine-row | machine-neutral-row | Shown on a machine with plates. The movement is the same.
+std-plate-loaded-row | hammer-strength-iso-lateral-row |
+std-plate-loaded-high-row | hammer-strength-high-row |
+std-smith-machine-row | smith-machine-bent-over-row |
+std-kettlebell-row | kettlebell-single-arm-row |
+std-inverted-row | inverted-row |
+std-ring-row | suspension-row | Shown with straps instead of rings.
+std-band-row | band-row |
+std-barbell-shrug | barbell-shrug |
+std-behind-the-back-barbell-shrug | barbell-behind-the-back-30-degree-shrug |
+std-dumbbell-shrug | dumbbell-shrug |
+std-trap-bar-shrug | trap-bar-shrug |
+std-smith-machine-shrug | smith-machine-standing-shrugs |
+std-cable-shrug | cable-30-degree-shrug |
+std-machine-shrug | standing-calf-raise-machine-shrug | Shown on a standing calf raise machine.
+std-snatch-grip-high-pull | snatch-grip-high-pull |
+std-back-extension | machine-45-degree-back-extension |
+std-machine-back-extension | machine-back-extension |
+std-superman | supermans |
+std-bird-dog | bird-dog |
+std-reverse-hyperextension | reverse-hyperextension |
+std-jefferson-curl | barbell-spinal-jefferson-curl |
+std-cable-crunch | kneeling-cable-crunch |
+std-machine-crunch | machine-crunch |
+std-crunch | crunches |
+std-decline-crunch | decline-crunch |
+std-reverse-crunch | reverse-crunch |
+std-sit-up | sit-up |
+std-decline-sit-up | decline-sit-up |
+std-jackknife-sit-up | v-up |
+std-hanging-leg-raise | hanging-leg-raise |
+std-hanging-knee-raise | hanging-knee-raises |
+std-captains-chair-leg-raise | captains-chair-knee-raise | Shown with bent knees. Keep your legs straight.
+std-lying-leg-raise | lying-straight-leg-raise |
+std-ring-fallout | suspension-kneeling-rollout | Shown on the knees, with straps.
+std-plank | front-plank-on-elbows |
+std-weighted-plank | front-plank-on-elbows | Shown without the plate on the back.
+std-hollow-hold | hollow-body-hold |
+std-l-sit | l-sit-hold-parallel-bars |
+std-dead-bug | dead-bug |
+std-bicycle-crunch | bicycle-crunches |
+std-dragon-flag | bench-dragon-flag |
+std-mountain-climber | mountain-climber |
+std-turkish-get-up | kettlebell-turkish-get-up |
+std-side-plank | elbow-side-plank |
+std-copenhagen-plank | copenhagen-plank |
+std-russian-twist | dumbbell-russian-twist |
+std-cable-woodchop | standing-high-to-low-cable-chop |
+std-low-to-high-cable-woodchop | cable-standing-low-to-high-wood-chopper |
+std-pallof-press | cable-pallof-press |
+std-dumbbell-side-bend | dumbbell-side-bend |
+std-cable-side-bend | cable-side-bend |
+std-machine-torso-rotation | selectorized-torso-rotation-machine |
+std-kettlebell-windmill | kettlebell-windmill |
+std-barbell-squat | barbell-squat |
+std-low-bar-squat | barbell-squat | Shown with the bar high on the traps. Put yours lower and lean forward more.
+std-front-squat | front-squat |
+std-paused-squat | pause-squat |
+std-tempo-squat | barbell-squat | Shown at a normal speed. Go down slowly.
+std-box-squat | barbell-box-squats |
+std-safety-bar-squat | barbell-squat | Shown with a straight bar.
+std-heel-elevated-squat | barbell-squat | Shown with flat feet. Put your heels on a wedge or plates.
+std-zercher-squat | zercher-squat |
+std-barbell-hack-squat | barbell-hack-squat |
+std-belt-squat | belt-squat |
+std-goblet-squat | dumbbell-goblet-squat |
+std-dumbbell-squat | dumbbell-squat |
+std-smith-machine-squat | smith-machine-squat |
+std-smith-machine-front-squat | smith-machine-front-squat |
+std-hack-squat | machine-hack-squat |
+std-reverse-hack-squat | reverse-hack-squat |
+std-pendulum-squat | pendulum-squat-v-squat |
+std-v-squat | pendulum-squat-v-squat | Shown on a pendulum squat machine, which moves much the same way.
+std-leg-press | machine-leg-press |
+std-machine-leg-press | machine-horizontal-leg-press |
+std-single-leg-press | machine-45-degree-single-leg-press |
+std-leg-extension | machine-leg-extension |
+std-single-leg-extension | machine-single-leg-extension |
+std-plate-loaded-leg-extension | machine-plate-loaded-leg-extension |
+std-dumbbell-bulgarian-split-squat | dumbbell-bulgarian-split-squat |
+std-barbell-bulgarian-split-squat | barbell-bulgarian-split-squat |
+std-smith-machine-bulgarian-split-squat | smith-machine-bulgarian-split-squat |
+std-bodyweight-bulgarian-split-squat | bulgarian-split-squat |
+std-dumbbell-split-squat | dumbbell-goblet-split-squat | Shown with one dumbbell at the chest. You can also hold one in each hand.
+std-barbell-split-squat | barbell-split-squat |
+std-dumbbell-walking-lunge | dumbbell-walking-lunges |
+std-barbell-walking-lunge | barbell-walking-lunge |
+std-dumbbell-lunge | dumbbell-alternating-forward-lunge |
+std-barbell-lunge | alternating-barbell-forward-lunges |
+std-bodyweight-lunge | forward-lunge |
+std-barbell-step-up | barbell-step-up-knee-drive | Shown with the knee driven up at the top. You can also just stand up.
+std-dumbbell-step-up | dumbbell-step-up-high |
+std-step-down | single-leg-step-down |
+std-bodyweight-squat | bodyweight-squat |
+std-pistol-squat | pistol-squat |
+std-sissy-squat | sissy-squat |
+std-wall-sit | wall-sit |
+std-barbell-thruster | barbell-thruster |
+std-dumbbell-thruster | dumbbell-thruster |
+std-kettlebell-thruster | kettlebell-thruster |
+std-wall-ball | wall-ball |
+std-jump-squat | jump-squats |
+std-box-jump | box-jump |
+std-broad-jump | broad-jump |
+std-sled-push | sled-push-pull |
+std-burpee | burpee |
+std-romanian-deadlift | barbell-romanian-deadlift |
+std-dumbbell-romanian-deadlift | dumbbell-stiff-leg-deadlift | Shown as a stiff-leg deadlift, which looks almost the same. Bend your knees a little more.
+std-single-leg-romanian-deadlift | single-leg-dumbbell-romanian-deadlift |
+std-kettlebell-romanian-deadlift | kettlebell-romanian-deadlift |
+std-stiff-leg-deadlift | barbell-stiff-leg-deadlifts |
+std-dumbbell-stiff-leg-deadlift | dumbbell-stiff-leg-deadlift |
+std-lying-leg-curl | lying-leg-curl |
+std-seated-leg-curl | seated-leg-curl |
+std-single-leg-curl | seated-single-leg-curl |
+std-cable-leg-curl | cable-single-leg-laying-leg-curl |
+std-dumbbell-leg-curl | dumbbell-leg-curl |
+std-band-leg-curl | band-leg-curl |
+std-exercise-ball-leg-curl | stability-ball-leg-curl |
+std-sliding-leg-curl | towel-slide-leg-curl |
+std-nordic-curl | nordic-hamstring-curl |
+std-good-morning | good-mornings |
+std-safety-bar-good-morning | good-mornings | Shown with a straight bar.
+std-band-good-morning | band-good-morning |
+std-deadlift | barbell-deadlift |
+std-sumo-deadlift | sumo-deadlift |
+std-trap-bar-deadlift | trap-bar-deadlift |
+std-deficit-deadlift | deficit-deadlift |
+std-paused-deadlift | barbell-deadlift | Shown without the pause. Hold the bar still just off the floor.
+std-snatch-grip-deadlift | snatch-grip-deadlift |
+std-rack-pull | barbell-rack-pull |
+std-dumbbell-deadlift | dumbbell-deadlift |
+std-kettlebell-deadlift | kettlebell-sumo-deadlift |
+std-barbell-hip-thrust | barbell-hip-thrust |
+std-machine-hip-thrust | machine-hip-thrust |
+std-dumbbell-hip-thrust | barbell-hip-thrust | Shown with a barbell. Hold the dumbbell on your hips.
+std-single-leg-hip-thrust | single-leg-hip-thrust |
+std-barbell-glute-bridge | barbell-glute-bridge |
+std-glute-bridge | glute-bridge |
+std-single-leg-glute-bridge | single-leg-glute-bridge |
+std-frog-pump | frog-pump |
+std-cable-pull-through | cable-pull-through |
+std-cable-glute-kickback | cable-kickback |
+std-machine-glute-kickback | glute-kickback-machine |
+std-bodyweight-glute-kickback | quadruped-bent-knee-hip-extension |
+std-kettlebell-swing | kettlebell-swing |
+std-dumbbell-reverse-lunge | dumbbell-reverse-lunge |
+std-barbell-reverse-lunge | barbell-reverse-lunge |
+std-curtsy-lunge | dumbbell-goblet-alternating-curtsy-lunge |
+std-power-clean | power-clean-no-overhead-press |
+std-hang-power-clean | hang-power-clean |
+std-hang-clean | hang-clean |
+std-clean-and-jerk | barbell-clean-and-jerk |
+std-clean-and-press | barbell-clean-and-press |
+std-snatch | barbell-snatch |
+std-power-snatch | barbell-power-snatch |
+std-hang-snatch | hang-snatch |
+std-dumbbell-snatch | single-arm-dumbbell-snatch |
+std-dumbbell-clean-and-press | dumbbell-single-arm-clean-and-press | Shown with one arm.
+std-kettlebell-clean-and-press | double-kettlebell-clean-and-press | Shown with two kettlebells.
+std-machine-hip-adduction | machine-hip-adduction |
+std-lateral-lunge | dumbbell-lateral-lunge |
+std-cossack-squat | cossack-squat |
+std-sumo-squat | dumbbell-sumo-squat |
+std-machine-hip-abduction | machine-hip-abduction |
+std-cable-hip-abduction | standing-cable-hip-abduction |
+std-band-lateral-walk | banded-monster-walk |
+std-band-hip-abduction | band-hip-abduction |
+std-fire-hydrant | fire-hydrants |
+std-standing-calf-raise | standing-calf-raise-machine |
+std-seated-calf-raise | machine-seated-calf-raise |
+std-leg-press-calf-raise | calf-press |
+std-smith-machine-calf-raise | smith-machine-calf-raise |
+std-single-leg-calf-raise | single-leg-standing-calf-raise |
+std-single-leg-dumbbell-calf-raise | dumbbell-single-leg-calf-raise |
+std-donkey-calf-raise | bodyweight-donkey-calf-raise | Shown without the machine.
+std-jump-rope | jump-rope |
+std-pogo-jump | pogo-hops |
+std-tibialis-raise | tibialis-raise |
+std-neck-curl | neck-curl |
+std-neck-extension | neck-extension |
+std-treadmill-run | treadmill-run |
+std-incline-treadmill-walk | incline-treadmill-walk |
+std-exercise-bike | upright-stationary-bike |
+std-spin-bike | indoor-cycling-spin-bike |
+std-fan-bike | assault-bike |
+std-rowing-machine | steady-state-rowing-machine |
+std-ski-machine | ski-erg |
+std-elliptical | elliptical |
+std-arc-trainer | arc-trainer |
+std-stair-climber | stair-climber |
+std-ladder-climber | versaclimber |
+std-swim | freestyle-swim |
+std-battle-ropes | battle-ropes |
+std-shadow-boxing | shadow-boxing |
+std-jumping-jacks | jumping-jack |
+std-treadmill-walk | incline-treadmill-walk | Shown with an incline.
+std-treadmill-intervals | treadmill-run |
+std-curved-treadmill-run | treadmill-run | Shown on a flat treadmill.
+std-outdoor-run | long-run |
+std-track-run | long-run |
+std-trail-run | trail-run |
+std-hike | hiking |
+std-smith-machine-romanian-deadlift | barbell-romanian-deadlift | Shown with a free bar. The Smith machine keeps yours on a straight line.
+std-smith-machine-hip-thrust | barbell-hip-thrust | Shown with a free bar. The Smith machine keeps yours on a straight line.
+std-smith-machine-split-squat | barbell-split-squat | Shown with a free bar. The Smith machine keeps yours on a straight line.
+std-smith-machine-reverse-lunge | barbell-reverse-lunge | Shown with a free bar. The Smith machine keeps yours on a straight line.
+std-overhead-squat | dumbbell-overhead-squat | Shown with dumbbells.
+std-double-kettlebell-front-squat | dumbbell-front-squat | Shown with dumbbells.
+std-pin-squat | barbell-squat | Shown without the pins. Let the bar come to rest on them at the bottom.
+std-one-arm-kettlebell-swing | kettlebell-swing | Shown with both hands.
+std-reverse-grip-lat-pulldown | narrow-pulldown | Turn your palms toward you, whatever grip the demo shows.
+std-one-arm-cable-curl | cable-bar-curl | Shown with both arms.
+std-ez-bar-spider-curl | spider-curl | Shown with a straight bar. The arms do the same.
+std-dumbbell-calf-raise | kettlebell-calf-raise | Shown with a kettlebell.

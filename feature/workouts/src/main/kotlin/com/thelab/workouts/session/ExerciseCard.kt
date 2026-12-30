@@ -64,6 +64,7 @@ import com.thelab.workouts.ExerciseInfo
 import com.thelab.workouts.Plates
 import com.thelab.workouts.R
 import com.thelab.workouts.advice.AdviceLine
+import com.thelab.workouts.demo.rememberDemo
 import com.thelab.workouts.gym.PLATES_PART
 import com.thelab.workouts.gym.loadsIn
 import com.thelab.workouts.gym.rememberWarmUps
@@ -102,8 +103,22 @@ internal fun ExerciseCard(
                 SetRow(exercise, set, unit, aim == null, isNext = set.id == next, isEditing = set.id == editing, editedField, onEdit = { onEdit(set, it) }, onCheck = { onCheck(set) })
             }
         }
-        TextButton(onClick = { log.change(record.id, "Added a set to ${exercise.exercise.name}") { it.addSet(exercise.id) } }, Modifier.heightIn(min = 48.dp)) {
-            Text("Add set")
+        Row {
+            TextButton(onClick = { log.change(record.id, "Added a set to ${exercise.exercise.name}") { it.addSet(exercise.id) } }, Modifier.heightIn(min = 48.dp)) {
+                Text("Add set")
+            }
+            if (rememberDemo(exercise.exerciseId) != null) {
+                TextButton(
+                    onClick = {
+                        // Keeps what was typed.
+                        onMenu()
+                        navigator.open(ExerciseInfo(exercise.exerciseId))
+                    },
+                    modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Show me how to do ${exercise.exercise.name}" },
+                ) {
+                    Text("Show me how")
+                }
+            }
         }
     }
 }

@@ -346,6 +346,45 @@ class ProposalsScreenTest {
         compose.waitUntil(10_000) { foods() == listOf("Rolled oats") }
     }
 
+    private fun eaten(name: String, amount: Int, unit: String, kcal: Int, protein: Int, carbs: Int, fat: Int, fiber: Int?, source: String = "claude_estimate") =
+        """{"day":"2031-04-05","at":"2031-04-05T08:10:00-05:00","name":"$name","brand":null,"source":"$source","amount":$amount,"unit":"$unit","weight_mg":null,
+        "energy_cal":${kcal * 1000},"protein_mg":${protein * 1000},"carbs_mg":${carbs * 1000},"fat_mg":${fat * 1000},"fiber_mg":${fiber?.times(1000)}}"""
+
+    private val breakfast = """{"id":"meal-0001","type":"meal","base_rev":null,"at":"2031-04-05T09:00:00-05:00",
+        "reason":"You typed breakfast. I assumed one teaspoon of butter on each toast and 2% milk in the coffee.",
+        "change":{"foods":[${eaten("Eggs, scrambled", 3, "eggs", 220, 19, 2, 15, 0)},${eaten("Toast", 2, "slices", 160, 5, 30, 2, 2)},
+        ${eaten("Butter", 2, "tsp", 68, 0, 0, 8, 0)},${eaten("Made-up protein shake", 1, "scoop", 120, 24, 3, 2, null, "claude")}]}}"""
+
+    private fun aMealIsShownFoodByFood(name: String) {
+        receive(breakfast)
+        show()
+        waitFor("Eggs, scrambled")
+        compose.onNodeWithText("3 eggs · Estimate").assertExists()
+        compose.onNodeWithText("1 scoop").assertExists()
+        compose.onNodeWithText("at least 2.0 g").assertExists()
+        compose.onNodeWithText("nothing logged → 568 kcal").assertExists()
+        compose.onNode(isRoot()).saveScreenshot("suggestions-meal-$name")
+        assertEquals("nothing happens before yes", listOf("Rolled oats"), foods())
+    }
+
+    @Test
+    fun aMealIsAddedWithOneTapAndTakenBackWithOne() {
+        aMealIsShownFoodByFood("light")
+        tapFirst("Approve")
+        waitFor("Added 4 foods")
+        assertEquals(listOf("Rolled oats", "Eggs, scrambled", "Toast", "Butter", "Made-up protein shake"), foods())
+        compose.onNode(isRoot()).saveScreenshot("suggestions-meal-approved")
+        compose.onNodeWithText("Undo").performClick()
+        compose.waitUntil(10_000) { foods() == listOf("Rolled oats") }
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun aMealFitsWithLargeText() {
+        RuntimeEnvironment.setFontScale(1.5f)
+        aMealIsShownFoodByFood("dark-large-text")
+    }
+
     @Test
     fun aVeryLongNameIsShownWhole() {
         receive(burrito.replace("Made-up burrito", "Made-up burrito with everything on it ".repeat(2).trim() + " " + "x".repeat(24)))

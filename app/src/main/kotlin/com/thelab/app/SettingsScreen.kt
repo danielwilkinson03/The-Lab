@@ -103,6 +103,9 @@ fun SettingsScreen(features: List<LabFeature>, navigator: Navigator) {
         if (LocalFeatureVisibility.current.isShown(FoodFeature.id)) LabHued(FoodFeature.hue) { FoodWidgetCard() }
         if (LocalFeatureVisibility.current.isShown(HabitsFeature.id)) LabHued(HabitsFeature.hue) { HabitWidgetCard() }
         if (LocalFeatureVisibility.current.isShown(FoodFeature.id) && LocalFeatureVisibility.current.isShown(BarcodeScan.id)) LabHued(FoodFeature.hue) { ScanTileCard() }
+        LabCard(title = "Licenses", icon = LabIcons.info, onClick = { navigator.open(Licenses) }) {
+            LabHint("Who made the exercise demos, the body map, the fonts and the icons.")
+        }
         LabHint("Version ${BuildConfig.VERSION_NAME}")
     }
 }
