@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.clubs.ClubsTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-30T09:11:47.101Z" hostname="ip-10-0-140-16" time="20.036">
+<testsuite name="com.thelab.workouts.clubs.ClubsTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-30T16:50:16.681Z" hostname="runnervmdxvd2" time="24.282">
   <properties/>
-  <testcase name="anEstimateCountsAndSaysSo" classname="com.thelab.workouts.clubs.ClubsTest" time="0.127"/>
-  <testcase name="everyLiftIsInTheListAndCountsOnce" classname="com.thelab.workouts.clubs.ClubsTest" time="0.2"/>
-  <testcase name="hiddenClubsAreGoneFromTheOtherPagesToo" classname="com.thelab.workouts.clubs.ClubsTest" time="0.287"/>
-  <testcase name="hiddenClubsAreGone" classname="com.thelab.workouts.clubs.ClubsTest" time="0.201"/>
-  <testcase name="beforeTheFirstPlate" classname="com.thelab.workouts.clubs.ClubsTest" time="0.093"/>
-  <testcase name="dark" classname="com.thelab.workouts.clubs.ClubsTest" time="5.842"/>
-  <testcase name="light" classname="com.thelab.workouts.clubs.ClubsTest" time="5.081"/>
-  <testcase name="withoutEstimatesOnlyRealWeightsCount" classname="com.thelab.workouts.clubs.ClubsTest" time="0.287"/>
-  <testcase name="clubsArePlatesOnABar" classname="com.thelab.workouts.clubs.ClubsTest" time="0.06"/>
-  <testcase name="withoutHistoryThePageSaysHowItStarts" classname="com.thelab.workouts.clubs.ClubsTest" time="0.203"/>
-  <testcase name="largeText" classname="com.thelab.workouts.clubs.ClubsTest" time="6.29"/>
-  <testcase name="askClaudeSharesWhatIsOnThePage" classname="com.thelab.workouts.clubs.ClubsTest" time="0.654"/>
-  <testcase name="theFinishPageSaysWhichClubIsNew" classname="com.thelab.workouts.clubs.ClubsTest" time="0.388"/>
-  <testcase name="onlyAClubThatNoEarlierWorkoutReachedIsNew" classname="com.thelab.workouts.clubs.ClubsTest" time="0.101"/>
-  <testcase name="aClubStaysAndIsFromTheFirstTime" classname="com.thelab.workouts.clubs.ClubsTest" time="0.11"/>
-  <testcase name="warmUpsAndFailedSetsDontCount" classname="com.thelab.workouts.clubs.ClubsTest" time="0.085"/>
+  <testcase name="anEstimateCountsAndSaysSo" classname="com.thelab.workouts.clubs.ClubsTest" time="0.138"/>
+  <testcase name="everyLiftIsInTheListAndCountsOnce" classname="com.thelab.workouts.clubs.ClubsTest" time="0.094"/>
+  <testcase name="hiddenClubsAreGoneFromTheOtherPagesToo" classname="com.thelab.workouts.clubs.ClubsTest" time="0.385"/>
+  <testcase name="hiddenClubsAreGone" classname="com.thelab.workouts.clubs.ClubsTest" time="0.202"/>
+  <testcase name="beforeTheFirstPlate" classname="com.thelab.workouts.clubs.ClubsTest" time="0.144"/>
+  <testcase name="dark" classname="com.thelab.workouts.clubs.ClubsTest" time="7.007"/>
+  <testcase name="light" classname="com.thelab.workouts.clubs.ClubsTest" time="5.579"/>
+  <testcase name="withoutEstimatesOnlyRealWeightsCount" classname="com.thelab.workouts.clubs.ClubsTest" time="0.32"/>
+  <testcase name="clubsArePlatesOnABar" classname="com.thelab.workouts.clubs.ClubsTest" time="0.138"/>
+  <testcase name="withoutHistoryThePageSaysHowItStarts" classname="com.thelab.workouts.clubs.ClubsTest" time="0.285"/>
+  <testcase name="largeText" classname="com.thelab.workouts.clubs.ClubsTest" time="8.104"/>
+  <testcase name="askClaudeSharesWhatIsOnThePage" classname="com.thelab.workouts.clubs.ClubsTest" time="0.808"/>
+  <testcase name="theFinishPageSaysWhichClubIsNew" classname="com.thelab.workouts.clubs.ClubsTest" time="0.588"/>
+  <testcase name="onlyAClubThatNoEarlierWorkoutReachedIsNew" classname="com.thelab.workouts.clubs.ClubsTest" time="0.178"/>
+  <testcase name="aClubStaysAndIsFromTheFirstTime" classname="com.thelab.workouts.clubs.ClubsTest" time="0.166"/>
+  <testcase name="warmUpsAndFailedSetsDontCount" classname="com.thelab.workouts.clubs.ClubsTest" time="0.106"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
@@ -32,52 +32,6 @@ System.logW: A resource failed to call close.
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
@@ -100,11 +54,27 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
 ]]></system-err>
 </testsuite>

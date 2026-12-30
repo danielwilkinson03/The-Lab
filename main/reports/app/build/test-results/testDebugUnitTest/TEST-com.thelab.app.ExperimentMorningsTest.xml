@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.ExperimentMorningsTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-30T09:08:36.604Z" hostname="ip-10-0-140-16" time="0.704">
+<testsuite name="com.thelab.app.ExperimentMorningsTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-30T16:45:46.310Z" hostname="runnervmdxvd2" time="0.961">
   <properties/>
-  <testcase name="saysOnceThatThereIsAnAnswer" classname="com.thelab.app.ExperimentMorningsTest" time="0.243"/>
-  <testcase name="comesOnceEachMorning" classname="com.thelab.app.ExperimentMorningsTest" time="0.067"/>
-  <testcase name="sleepsWhileOnHold" classname="com.thelab.app.ExperimentMorningsTest" time="0.089"/>
+  <testcase name="saysOnceThatThereIsAnAnswer" classname="com.thelab.app.ExperimentMorningsTest" time="0.269"/>
+  <testcase name="comesOnceEachMorning" classname="com.thelab.app.ExperimentMorningsTest" time="0.092"/>
+  <testcase name="sleepsWhileOnHold" classname="com.thelab.app.ExperimentMorningsTest" time="0.166"/>
   <testcase name="everyVoiceSaysTheSameOnBothKindsOfDays" classname="com.thelab.app.ExperimentMorningsTest" time="0.124"/>
-  <testcase name="stopsWithTheExperimentAndWhatIsHidden" classname="com.thelab.app.ExperimentMorningsTest" time="0.076"/>
-  <testcase name="theAlarmAndARestartReachIt" classname="com.thelab.app.ExperimentMorningsTest" time="0.083"/>
+  <testcase name="stopsWithTheExperimentAndWhatIsHidden" classname="com.thelab.app.ExperimentMorningsTest" time="0.184"/>
+  <testcase name="theAlarmAndARestartReachIt" classname="com.thelab.app.ExperimentMorningsTest" time="0.104"/>
   <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-]]></system-err>
+  <system-err><![CDATA[]]></system-err>
 </testsuite>
