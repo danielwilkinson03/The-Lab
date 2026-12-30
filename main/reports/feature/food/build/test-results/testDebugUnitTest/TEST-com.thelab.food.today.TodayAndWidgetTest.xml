@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.today.TodayAndWidgetTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-30T00:42:05.255Z" hostname="runnervmdxvd2" time="9.043">
+<testsuite name="com.thelab.food.today.TodayAndWidgetTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:16:29.851Z" hostname="runnervmdxvd2" time="10.094">
   <properties/>
-  <testcase name="theNewsOfAnUpdateIsGoneAfterTwoDays" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.311"/>
-  <testcase name="aPlacedWidgetFollowsEverySaveAndPlansForMidnight" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.386"/>
-  <testcase name="saysWhatTheWeeklyUpdateDidAndOpensThePageWithUndo" classname="com.thelab.food.today.TodayAndWidgetTest" time="2.649"/>
-  <testcase name="addFoodOpensOnTopOfTheLog" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.546"/>
-  <testcase name="aRestDayBecomesATrainingDayWithTheFirstSet" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.587"/>
-  <testcase name="missingNumbersAreNeverShownAsExact" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.443"/>
-  <testcase name="dark" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.919"/>
-  <testcase name="aNarrowScreenPutsTheMacrosBelowTheRing" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.341"/>
-  <testcase name="light" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.538"/>
-  <testcase name="aNewDayStartsWithTheWholeTarget" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.135"/>
-  <testcase name="theCardAndTheWidgetMatchTheFoodLog" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.275"/>
-  <testcase name="largeText" classname="com.thelab.food.today.TodayAndWidgetTest" time="1.01"/>
-  <testcase name="withoutTargetsBothShowWhatWasEaten" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.411"/>
-  <testcase name="hidingTargetsOrFoodAlsoCountsForTheWidget" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.247"/>
-  <testcase name="theUpdateStillShowsWhenTheFoodCardIsTakenOffToday" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.216"/>
+  <testcase name="theNewsOfAnUpdateIsGoneAfterTwoDays" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.179"/>
+  <testcase name="aPlacedWidgetFollowsEverySaveAndPlansForMidnight" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.638"/>
+  <testcase name="saysWhatTheWeeklyUpdateDidAndOpensThePageWithUndo" classname="com.thelab.food.today.TodayAndWidgetTest" time="3.445"/>
+  <testcase name="addFoodOpensOnTopOfTheLog" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.671"/>
+  <testcase name="aRestDayBecomesATrainingDayWithTheFirstSet" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.498"/>
+  <testcase name="missingNumbersAreNeverShownAsExact" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.384"/>
+  <testcase name="dark" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.86"/>
+  <testcase name="aNarrowScreenPutsTheMacrosBelowTheRing" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.266"/>
+  <testcase name="light" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.682"/>
+  <testcase name="aNewDayStartsWithTheWholeTarget" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.146"/>
+  <testcase name="theCardAndTheWidgetMatchTheFoodLog" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.226"/>
+  <testcase name="largeText" classname="com.thelab.food.today.TodayAndWidgetTest" time="1.389"/>
+  <testcase name="withoutTargetsBothShowWhatWasEaten" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.359"/>
+  <testcase name="hidingTargetsOrFoodAlsoCountsForTheWidget" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.163"/>
+  <testcase name="theUpdateStillShowsWhenTheFoodCardIsTakenOffToday" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.162"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
@@ -26,8 +26,6 @@ System.logW: A resource failed to call SQLiteConnectionPool.close.
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
@@ -46,6 +44,14 @@ System.logW: A resource failed to call close.
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 

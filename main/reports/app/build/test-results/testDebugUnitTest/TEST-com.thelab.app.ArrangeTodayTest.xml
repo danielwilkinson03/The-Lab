@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.ArrangeTodayTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-30T00:39:51.396Z" hostname="runnervmdxvd2" time="70.089">
+<testsuite name="com.thelab.app.ArrangeTodayTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:11:46.398Z" hostname="runnervmdxvd2" time="75.612">
   <properties/>
-  <testcase name="aCardThatIsNewInTheAppShowsUpLast" classname="com.thelab.app.ArrangeTodayTest" time="11.062"/>
-  <testcase name="puttingACardOnTodayShowsThePartItBelongsTo" classname="com.thelab.app.ArrangeTodayTest" time="0.286"/>
-  <testcase name="aScreenReaderCanMoveCards" classname="com.thelab.app.ArrangeTodayTest" time="5.47"/>
-  <testcase name="everyChartTrackerAndToolShowsWhatWasLogged" classname="com.thelab.app.ArrangeTodayTest" time="32.785"/>
-  <testcase name="cardsAreDraggedIntoAnotherOrder" classname="com.thelab.app.ArrangeTodayTest" time="3.663"/>
-  <testcase name="aHiddenTabKeepsThePlaceOfItsCard" classname="com.thelab.app.ArrangeTodayTest" time="0.159"/>
-  <testcase name="anEmptyPageSaysHowToFillIt" classname="com.thelab.app.ArrangeTodayTest" time="10.651"/>
-  <testcase name="aCardCanBeTakenOffAndPutBack" classname="com.thelab.app.ArrangeTodayTest" time="4.817"/>
+  <testcase name="aCardThatIsNewInTheAppShowsUpLast" classname="com.thelab.app.ArrangeTodayTest" time="7.642"/>
+  <testcase name="puttingACardOnTodayShowsThePartItBelongsTo" classname="com.thelab.app.ArrangeTodayTest" time="0.25"/>
+  <testcase name="aScreenReaderCanMoveCards" classname="com.thelab.app.ArrangeTodayTest" time="5.577"/>
+  <testcase name="everyChartTrackerAndToolShowsWhatWasLogged" classname="com.thelab.app.ArrangeTodayTest" time="38.923"/>
+  <testcase name="cardsAreDraggedIntoAnotherOrder" classname="com.thelab.app.ArrangeTodayTest" time="4.281"/>
+  <testcase name="aHiddenTabKeepsThePlaceOfItsCard" classname="com.thelab.app.ArrangeTodayTest" time="0.136"/>
+  <testcase name="anEmptyPageSaysHowToFillIt" classname="com.thelab.app.ArrangeTodayTest" time="12.784"/>
+  <testcase name="aCardCanBeTakenOffAndPutBack" classname="com.thelab.app.ArrangeTodayTest" time="4.73"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
 dalvik.system.CloseGuard$CloseGuardException: Explicit termination method 'close' not called

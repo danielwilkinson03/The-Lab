@@ -1,27 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.body.BodyMapTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-30T00:45:26.548Z" hostname="runnervmdxvd2" time="21.95">
+<testsuite name="com.thelab.workouts.body.BodyMapTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:15:06.270Z" hostname="runnervmdxvd2" time="20.919">
   <properties/>
-  <testcase name="timesAreNoMoreExactThanTheGuess" classname="com.thelab.workouts.body.BodyMapTest" time="0.189"/>
-  <testcase name="itCanBeHidden" classname="com.thelab.workouts.body.BodyMapTest" time="0.133"/>
-  <testcase name="aGoalForAnAreaColorsAllOfIt" classname="com.thelab.workouts.body.BodyMapTest" time="0.21"/>
-  <testcase name="theTodayCardRemembersWhatWasLookedAt" classname="com.thelab.workouts.body.BodyMapTest" time="5.777"/>
-  <testcase name="dark" classname="com.thelab.workouts.body.BodyMapTest" time="4.083"/>
-  <testcase name="light" classname="com.thelab.workouts.body.BodyMapTest" time="4.337"/>
-  <testcase name="largeText" classname="com.thelab.workouts.body.BodyMapTest" time="4.574"/>
-  <testcase name="everyMuscleIsWhereItBelongs" classname="com.thelab.workouts.body.BodyMapTest" time="0.319"/>
-  <testcase name="aWeekWithoutWorkoutsIsFresh" classname="com.thelab.workouts.body.BodyMapTest" time="2.308"/>
+  <testcase name="timesAreNoMoreExactThanTheGuess" classname="com.thelab.workouts.body.BodyMapTest" time="0.069"/>
+  <testcase name="itCanBeHidden" classname="com.thelab.workouts.body.BodyMapTest" time="0.078"/>
+  <testcase name="aGoalForAnAreaColorsAllOfIt" classname="com.thelab.workouts.body.BodyMapTest" time="0.151"/>
+  <testcase name="theTodayCardRemembersWhatWasLookedAt" classname="com.thelab.workouts.body.BodyMapTest" time="6.659"/>
+  <testcase name="dark" classname="com.thelab.workouts.body.BodyMapTest" time="3.848"/>
+  <testcase name="light" classname="com.thelab.workouts.body.BodyMapTest" time="4.014"/>
+  <testcase name="largeText" classname="com.thelab.workouts.body.BodyMapTest" time="4.03"/>
+  <testcase name="everyMuscleIsWhereItBelongs" classname="com.thelab.workouts.body.BodyMapTest" time="0.115"/>
+  <testcase name="aWeekWithoutWorkoutsIsFresh" classname="com.thelab.workouts.body.BodyMapTest" time="1.936"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 ]]></system-err>
 </testsuite>
