@@ -1,33 +1,33 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.habits.HabitsOutsideTest" tests="27" skipped="0" failures="0" errors="0" timestamp="2026-12-29T23:31:40.682Z" hostname="runnervmdxvd2" time="21.955">
+<testsuite name="com.thelab.habits.HabitsOutsideTest" tests="27" skipped="0" failures="0" errors="0" timestamp="2026-12-30T00:26:56.792Z" hostname="runnervmdxvd2" time="31.494">
   <properties/>
-  <testcase name="aReminderComesLaterWhenTheDataCannotBeReadAtItsTime" classname="com.thelab.habits.HabitsOutsideTest" time="9.381"/>
-  <testcase name="theWidgetSaysWhyItIsEmpty" classname="com.thelab.habits.HabitsOutsideTest" time="1.388"/>
-  <testcase name="hidingOrRemovingRemindersTakesThemAway" classname="com.thelab.habits.HabitsOutsideTest" time="0.272"/>
-  <testcase name="aReminderLeavesOnceTheHabitIsDoneAnywhere" classname="com.thelab.habits.HabitsOutsideTest" time="0.292"/>
-  <testcase name="aTripToAnotherTimeZoneDoesNotMoveReminders" classname="com.thelab.habits.HabitsOutsideTest" time="0.271"/>
-  <testcase name="aSwipedReminderDoesNotComeBackWhenMoreIsCounted" classname="com.thelab.habits.HabitsOutsideTest" time="0.2"/>
-  <testcase name="yesterdaysReminderIsGoneInTheMorning" classname="com.thelab.habits.HabitsOutsideTest" time="0.2"/>
-  <testcase name="movingAReminderNeverCostsTodaysOne" classname="com.thelab.habits.HabitsOutsideTest" time="0.391"/>
-  <testcase name="aReminderOnlyMovesByItselfWhenAllowed" classname="com.thelab.habits.HabitsOutsideTest" time="0.35"/>
-  <testcase name="dark" classname="com.thelab.habits.HabitsOutsideTest" time="2.818"/>
-  <testcase name="light" classname="com.thelab.habits.HabitsOutsideTest" time="0.999"/>
-  <testcase name="eachTapOnTheWidgetAdds" classname="com.thelab.habits.HabitsOutsideTest" time="0.542"/>
-  <testcase name="theWidgetListsTodaysHabits" classname="com.thelab.habits.HabitsOutsideTest" time="0.286"/>
-  <testcase name="aTapAfterMidnightCountsForTheDayOfTheReminder" classname="com.thelab.habits.HabitsOutsideTest" time="0.192"/>
-  <testcase name="largeText" classname="com.thelab.habits.HabitsOutsideTest" time="1.221"/>
-  <testcase name="aReminderAddsAndFollowsTheAmountUntilItIsReached" classname="com.thelab.habits.HabitsOutsideTest" time="0.344"/>
-  <testcase name="remindsOnceAtItsTimeAndDoneTicksItWithoutOpeningTheApp" classname="com.thelab.habits.HabitsOutsideTest" time="0.218"/>
-  <testcase name="aButtonFromBeforeTheHabitWasChangedDoesNothing" classname="com.thelab.habits.HabitsOutsideTest" time="0.149"/>
-  <testcase name="damagedDataNeitherCrashesNorTakesRemindersAway" classname="com.thelab.habits.HabitsOutsideTest" time="0.143"/>
-  <testcase name="aTimeThatHasPassedTodayWaitsForTomorrow" classname="com.thelab.habits.HabitsOutsideTest" time="0.144"/>
-  <testcase name="aTapOnTheWidgetTicksAndASecondOneTakesItBack" classname="com.thelab.habits.HabitsOutsideTest" time="0.308"/>
-  <testcase name="theWidgetIsDrawnAgainAtMidnight" classname="com.thelab.habits.HabitsOutsideTest" time="0.108"/>
-  <testcase name="theWidgetCannotTickWhatTicksItself" classname="com.thelab.habits.HabitsOutsideTest" time="0.194"/>
-  <testcase name="staysQuietWhenThereIsNothingToDo" classname="com.thelab.habits.HabitsOutsideTest" time="0.181"/>
-  <testcase name="hiddenRemindersStayWhereTheyAre" classname="com.thelab.habits.HabitsOutsideTest" time="0.111"/>
-  <testcase name="aTripToAnotherTimeZoneKeepsTheTimeOnTheClock" classname="com.thelab.habits.HabitsOutsideTest" time="0.123"/>
-  <testcase name="aPhoneThatWasOffCatchesUpForTodayOnly" classname="com.thelab.habits.HabitsOutsideTest" time="0.129"/>
+  <testcase name="aReminderComesLaterWhenTheDataCannotBeReadAtItsTime" classname="com.thelab.habits.HabitsOutsideTest" time="13.448"/>
+  <testcase name="theWidgetSaysWhyItIsEmpty" classname="com.thelab.habits.HabitsOutsideTest" time="2.129"/>
+  <testcase name="hidingOrRemovingRemindersTakesThemAway" classname="com.thelab.habits.HabitsOutsideTest" time="0.335"/>
+  <testcase name="aReminderLeavesOnceTheHabitIsDoneAnywhere" classname="com.thelab.habits.HabitsOutsideTest" time="0.407"/>
+  <testcase name="aTripToAnotherTimeZoneDoesNotMoveReminders" classname="com.thelab.habits.HabitsOutsideTest" time="0.421"/>
+  <testcase name="aSwipedReminderDoesNotComeBackWhenMoreIsCounted" classname="com.thelab.habits.HabitsOutsideTest" time="0.248"/>
+  <testcase name="yesterdaysReminderIsGoneInTheMorning" classname="com.thelab.habits.HabitsOutsideTest" time="0.31"/>
+  <testcase name="movingAReminderNeverCostsTodaysOne" classname="com.thelab.habits.HabitsOutsideTest" time="0.464"/>
+  <testcase name="aReminderOnlyMovesByItselfWhenAllowed" classname="com.thelab.habits.HabitsOutsideTest" time="0.521"/>
+  <testcase name="dark" classname="com.thelab.habits.HabitsOutsideTest" time="3.052"/>
+  <testcase name="light" classname="com.thelab.habits.HabitsOutsideTest" time="1.425"/>
+  <testcase name="eachTapOnTheWidgetAdds" classname="com.thelab.habits.HabitsOutsideTest" time="0.717"/>
+  <testcase name="theWidgetListsTodaysHabits" classname="com.thelab.habits.HabitsOutsideTest" time="0.347"/>
+  <testcase name="aTapAfterMidnightCountsForTheDayOfTheReminder" classname="com.thelab.habits.HabitsOutsideTest" time="0.227"/>
+  <testcase name="largeText" classname="com.thelab.habits.HabitsOutsideTest" time="1.954"/>
+  <testcase name="aReminderAddsAndFollowsTheAmountUntilItIsReached" classname="com.thelab.habits.HabitsOutsideTest" time="0.287"/>
+  <testcase name="remindsOnceAtItsTimeAndDoneTicksItWithoutOpeningTheApp" classname="com.thelab.habits.HabitsOutsideTest" time="0.261"/>
+  <testcase name="aButtonFromBeforeTheHabitWasChangedDoesNothing" classname="com.thelab.habits.HabitsOutsideTest" time="0.249"/>
+  <testcase name="damagedDataNeitherCrashesNorTakesRemindersAway" classname="com.thelab.habits.HabitsOutsideTest" time="0.264"/>
+  <testcase name="aTimeThatHasPassedTodayWaitsForTomorrow" classname="com.thelab.habits.HabitsOutsideTest" time="0.306"/>
+  <testcase name="aTapOnTheWidgetTicksAndASecondOneTakesItBack" classname="com.thelab.habits.HabitsOutsideTest" time="0.49"/>
+  <testcase name="theWidgetIsDrawnAgainAtMidnight" classname="com.thelab.habits.HabitsOutsideTest" time="0.774"/>
+  <testcase name="theWidgetCannotTickWhatTicksItself" classname="com.thelab.habits.HabitsOutsideTest" time="0.235"/>
+  <testcase name="staysQuietWhenThereIsNothingToDo" classname="com.thelab.habits.HabitsOutsideTest" time="0.29"/>
+  <testcase name="hiddenRemindersStayWhereTheyAre" classname="com.thelab.habits.HabitsOutsideTest" time="0.34"/>
+  <testcase name="aTripToAnotherTimeZoneKeepsTheTimeOnTheClock" classname="com.thelab.habits.HabitsOutsideTest" time="0.157"/>
+  <testcase name="aPhoneThatWasOffCatchesUpForTodayOnly" classname="com.thelab.habits.HabitsOutsideTest" time="0.231"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
 dalvik.system.CloseGuard$CloseGuardException: Explicit termination method 'close' not called
@@ -187,34 +187,6 @@ dalvik.system.CloseGuard$CloseGuardException: Explicit termination method 'close
 	at android.database.sqlite.SQLiteOpenHelper.getDatabaseLocked(SQLiteOpenHelper.java)
 	at android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getWritableDatabase(SQLiteOpenHelper.java:332)
 	at android.database.sqlite.SQLiteOpenHelper.getWritableDatabase(SQLiteOpenHelper.java)
-	at com.thelab.core.data.LabStore$read$2.invokeSuspend(LabStore.kt:53)
-	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
-	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)
-	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:113)
-	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
-	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:589)
-	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:823)
-	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:720)
-	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:707)
-
-System.logW: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
-dalvik.system.CloseGuard$CloseGuardException: Explicit termination method 'close' not called
-	at dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$openWithCallSite(CloseGuard.java:287)
-	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java)
-	at dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$open(CloseGuard.java:257)
-	at dalvik.system.CloseGuard.open(CloseGuard.java)
-	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openInner(SQLiteDatabase.java:1190)
-	at android.database.sqlite.SQLiteDatabase.openInner(SQLiteDatabase.java)
-	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$open(SQLiteDatabase.java:1169)
-	at android.database.sqlite.SQLiteDatabase.open(SQLiteDatabase.java)
-	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:1033)
-	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)
-	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:1022)
-	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)
-	at android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getDatabaseLocked(SQLiteOpenHelper.java:390)
-	at android.database.sqlite.SQLiteOpenHelper.getDatabaseLocked(SQLiteOpenHelper.java)
-	at android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getWritableDatabase(SQLiteOpenHelper.java:332)
-	at android.database.sqlite.SQLiteOpenHelper.getWritableDatabase(SQLiteOpenHelper.java)
 	at com.thelab.core.data.LabStore$edit$2.invokeSuspend(LabStore.kt:37)
 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)
@@ -253,17 +225,19 @@ dalvik.system.CloseGuard$CloseGuardException: Explicit termination method 'close
 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:720)
 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:707)
 
+System.logW: A resource failed to call close. 
 Intent = Intent { act=com.thelab.habits.TICK flg=0x10000000 xflg=0x4 cmp=com.thelab.habits.test/com.thelab.habits.HabitReceiver bnds=[0,0][1140,144] (has extras) }; Matching wrappers: [Wrapper[receiver=[com.thelab.habits.HabitReceiver@129f23fd], context=[android.app.ContextImpl@45dd095c], intentFilter=[android.content.IntentFilter@224303ce]]]
 Intent = Intent { act=com.thelab.habits.TICK flg=0x10000000 xflg=0x4 cmp=com.thelab.habits.test/com.thelab.habits.HabitReceiver bnds=[0,0][1140,144] (has extras) }; Matching wrappers: [Wrapper[receiver=[com.thelab.habits.HabitReceiver@129f23fd], context=[android.app.ContextImpl@45dd095c], intentFilter=[android.content.IntentFilter@224303ce]]]
 Intent = Intent { act=com.thelab.habits.TICK flg=0x10000000 xflg=0x4 cmp=com.thelab.habits.test/com.thelab.habits.HabitReceiver bnds=[0,0][1140,144] (has extras) }; Matching wrappers: [Wrapper[receiver=[com.thelab.habits.HabitReceiver@129f23fd], context=[android.app.ContextImpl@45dd095c], intentFilter=[android.content.IntentFilter@224303ce]]]
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-Intent = Intent { act=com.thelab.habits.ALARM cmp=com.thelab.habits.test/com.thelab.habits.HabitReceiver }; Matching wrappers: [Wrapper[receiver=[com.thelab.habits.HabitReceiver@3def6155], context=[android.app.ContextImpl@49f0df27], intentFilter=[android.content.IntentFilter@dacaa40]]]
-Intent = Intent { act=com.thelab.habits.TICK flg=0x10000000 xflg=0x4 cmp=com.thelab.habits.test/com.thelab.habits.HabitReceiver bnds=[0,0][1140,144] (has extras) }; Matching wrappers: [Wrapper[receiver=[com.thelab.habits.HabitReceiver@3def6155], context=[android.app.ContextImpl@49f0df27], intentFilter=[android.content.IntentFilter@dacaa40]]]
-Intent = Intent { act=com.thelab.habits.TICK flg=0x10000000 xflg=0x4 cmp=com.thelab.habits.test/com.thelab.habits.HabitReceiver bnds=[0,0][1140,144] (has extras) }; Matching wrappers: [Wrapper[receiver=[com.thelab.habits.HabitReceiver@3def6155], context=[android.app.ContextImpl@49f0df27], intentFilter=[android.content.IntentFilter@dacaa40]]]
-Intent = Intent { act=com.thelab.habits.ALARM cmp=com.thelab.habits.test/com.thelab.habits.HabitReceiver }; Matching wrappers: [Wrapper[receiver=[com.thelab.habits.HabitReceiver@46692a19], context=[android.app.ContextImpl@713c1773], intentFilter=[android.content.IntentFilter@1ebc55d2]]]
-Intent = Intent { act=com.thelab.habits.TICK flg=0x10000000 xflg=0x4 cmp=com.thelab.habits.test/com.thelab.habits.HabitReceiver bnds=[0,0][1140,144] }; Matching wrappers: [Wrapper[receiver=[com.thelab.habits.HabitReceiver@2b413535], context=[android.app.ContextImpl@5f23cbd], intentFilter=[android.content.IntentFilter@7f9c2852]]]
+Intent = Intent { act=com.thelab.habits.ALARM cmp=com.thelab.habits.test/com.thelab.habits.HabitReceiver }; Matching wrappers: [Wrapper[receiver=[com.thelab.habits.HabitReceiver@8798c3d], context=[android.app.ContextImpl@499fea17], intentFilter=[android.content.IntentFilter@3def6155]]]
+Intent = Intent { act=com.thelab.habits.TICK flg=0x10000000 xflg=0x4 cmp=com.thelab.habits.test/com.thelab.habits.HabitReceiver bnds=[0,0][1140,144] (has extras) }; Matching wrappers: [Wrapper[receiver=[com.thelab.habits.HabitReceiver@8798c3d], context=[android.app.ContextImpl@499fea17], intentFilter=[android.content.IntentFilter@3def6155]]]
+Intent = Intent { act=com.thelab.habits.TICK flg=0x10000000 xflg=0x4 cmp=com.thelab.habits.test/com.thelab.habits.HabitReceiver bnds=[0,0][1140,144] (has extras) }; Matching wrappers: [Wrapper[receiver=[com.thelab.habits.HabitReceiver@8798c3d], context=[android.app.ContextImpl@499fea17], intentFilter=[android.content.IntentFilter@3def6155]]]
+Intent = Intent { act=com.thelab.habits.ALARM cmp=com.thelab.habits.test/com.thelab.habits.HabitReceiver }; Matching wrappers: [Wrapper[receiver=[com.thelab.habits.HabitReceiver@1ebc55d2], context=[android.app.ContextImpl@6c692919], intentFilter=[android.content.IntentFilter@635fef6f]]]
+Intent = Intent { act=com.thelab.habits.TICK flg=0x10000000 xflg=0x4 cmp=com.thelab.habits.test/com.thelab.habits.HabitReceiver bnds=[0,0][1140,144] }; Matching wrappers: [Wrapper[receiver=[com.thelab.habits.HabitReceiver@7f9c2852], context=[android.app.ContextImpl@5c7be9f8], intentFilter=[android.content.IntentFilter@7e3187df]]]
 ]]></system-err>
 </testsuite>

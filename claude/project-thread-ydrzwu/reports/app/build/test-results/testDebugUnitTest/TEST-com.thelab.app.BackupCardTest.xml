@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.BackupCardTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-29T23:33:52.180Z" hostname="runnervmdxvd2" time="24.14">
+<testsuite name="com.thelab.app.BackupCardTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-30T00:31:35.100Z" hostname="runnervmdxvd2" time="24.321">
   <properties/>
-  <testcase name="aBackupReplacesDamagedData" classname="com.thelab.app.BackupCardTest" time="2.552"/>
-  <testcase name="deletedEntriesComeBackOnlyWhenAsked" classname="com.thelab.app.BackupCardTest" time="6.478"/>
-  <testcase name="problemsAreExplained" classname="com.thelab.app.BackupCardTest" time="2.654"/>
-  <testcase name="cancellingARestoreChangesNothing" classname="com.thelab.app.BackupCardTest" time="3.119"/>
-  <testcase name="savesABackupAndBringsBackADeletedApp" classname="com.thelab.app.BackupCardTest" time="3.595"/>
-  <testcase name="damagedDataIsExplainedInsteadOfClosingTheApp" classname="com.thelab.app.BackupCardTest" time="1.253"/>
-  <testcase name="savesOnThePhoneAndGoesBackToIt" classname="com.thelab.app.BackupCardTest" time="4.462"/>
+  <testcase name="aBackupReplacesDamagedData" classname="com.thelab.app.BackupCardTest" time="3.497"/>
+  <testcase name="deletedEntriesComeBackOnlyWhenAsked" classname="com.thelab.app.BackupCardTest" time="6.226"/>
+  <testcase name="problemsAreExplained" classname="com.thelab.app.BackupCardTest" time="2.225"/>
+  <testcase name="cancellingARestoreChangesNothing" classname="com.thelab.app.BackupCardTest" time="2.953"/>
+  <testcase name="savesABackupAndBringsBackADeletedApp" classname="com.thelab.app.BackupCardTest" time="3.497"/>
+  <testcase name="damagedDataIsExplainedInsteadOfClosingTheApp" classname="com.thelab.app.BackupCardTest" time="1.147"/>
+  <testcase name="savesOnThePhoneAndGoesBackToIt" classname="com.thelab.app.BackupCardTest" time="4.749"/>
   <system-out><![CDATA[Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
 Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
 Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
@@ -15,8 +15,9 @@ Roborazzi: It seems that there are multiple windows.We capture all windows using
 ]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
@@ -25,5 +26,11 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
 ]]></system-err>
 </testsuite>

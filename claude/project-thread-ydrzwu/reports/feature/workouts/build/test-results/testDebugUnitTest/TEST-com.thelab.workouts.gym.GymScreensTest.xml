@@ -1,22 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.gym.GymScreensTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-29T23:36:50.910Z" hostname="runnervmdxvd2" time="80.62">
+<testsuite name="com.thelab.workouts.gym.GymScreensTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-30T00:34:10.716Z" hostname="runnervmdxvd2" time="78.081">
   <properties/>
-  <testcase name="withoutAGymItOffersToAddOne" classname="com.thelab.workouts.gym.GymScreensTest" time="1.748"/>
-  <testcase name="aGymIsAddedWithTheUsualEquipmentAndCanComeBackAfterDeleting" classname="com.thelab.workouts.gym.GymScreensTest" time="10.399"/>
-  <testcase name="aStackReplacedByMistakeComesBack" classname="com.thelab.workouts.gym.GymScreensTest" time="5.109"/>
-  <testcase name="dark" classname="com.thelab.workouts.gym.GymScreensTest" time="8.559"/>
-  <testcase name="light" classname="com.thelab.workouts.gym.GymScreensTest" time="9.106"/>
-  <testcase name="barsCanBeAddedChangedAndRemoved" classname="com.thelab.workouts.gym.GymScreensTest" time="11.972"/>
-  <testcase name="platesCanBeTakenOffPutBackAndLimited" classname="com.thelab.workouts.gym.GymScreensTest" time="4.913"/>
-  <testcase name="largeText" classname="com.thelab.workouts.gym.GymScreensTest" time="11.14"/>
-  <testcase name="aPlateMachineRemembersItsWeightAndSide" classname="com.thelab.workouts.gym.GymScreensTest" time="3.486"/>
-  <testcase name="aWeightTheGymCannotLoadSaysWhatIsClosest" classname="com.thelab.workouts.gym.GymScreensTest" time="0.833"/>
-  <testcase name="aStackIsTypedOnceAndCopiedToAnotherMachine" classname="com.thelab.workouts.gym.GymScreensTest" time="13.34"/>
+  <testcase name="withoutAGymItOffersToAddOne" classname="com.thelab.workouts.gym.GymScreensTest" time="1.36"/>
+  <testcase name="aGymIsAddedWithTheUsualEquipmentAndCanComeBackAfterDeleting" classname="com.thelab.workouts.gym.GymScreensTest" time="9.119"/>
+  <testcase name="aStackReplacedByMistakeComesBack" classname="com.thelab.workouts.gym.GymScreensTest" time="5.469"/>
+  <testcase name="dark" classname="com.thelab.workouts.gym.GymScreensTest" time="8.705"/>
+  <testcase name="light" classname="com.thelab.workouts.gym.GymScreensTest" time="8.107"/>
+  <testcase name="barsCanBeAddedChangedAndRemoved" classname="com.thelab.workouts.gym.GymScreensTest" time="11.525"/>
+  <testcase name="platesCanBeTakenOffPutBackAndLimited" classname="com.thelab.workouts.gym.GymScreensTest" time="4.66"/>
+  <testcase name="largeText" classname="com.thelab.workouts.gym.GymScreensTest" time="10.036"/>
+  <testcase name="aPlateMachineRemembersItsWeightAndSide" classname="com.thelab.workouts.gym.GymScreensTest" time="4.13"/>
+  <testcase name="aWeightTheGymCannotLoadSaysWhatIsClosest" classname="com.thelab.workouts.gym.GymScreensTest" time="0.874"/>
+  <testcase name="aStackIsTypedOnceAndCopiedToAnotherMachine" classname="com.thelab.workouts.gym.GymScreensTest" time="14.08"/>
   <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
@@ -44,16 +41,8 @@ System.logW: A resource failed to call close.
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
@@ -95,11 +84,6 @@ System.logW: A resource failed to call SQLiteConnectionPool.close.
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
@@ -107,6 +91,12 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 ]]></system-err>
 </testsuite>

@@ -13,6 +13,9 @@
 /home/runner/work/The-Lab/The-Lab/feature/food/src/main/kotlin/com/thelab/food/log/LogParts.kt:118: Warning: Creating a MutableState object with a mutable collection type [MutableCollectionMutableState from androidx.compose.runtime]
     var added by rememberSaveable(slot) { mutableStateOf(hashMapOf<String, ArrayList<String>>()) }
                                           ~~~~~~~~~~~~~~
+/home/runner/work/The-Lab/The-Lab/feature/food/src/main/kotlin/com/thelab/food/restaurants/OrderScreens.kt:189: Warning: Creating a MutableState object with a mutable collection type [MutableCollectionMutableState from androidx.compose.runtime]
+    var without by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
+                                      ~~~~~~~~~~~~~~
 /home/runner/work/The-Lab/The-Lab/feature/food/src/main/kotlin/com/thelab/food/plan/PlanCards.kt:111: Warning: Creating a MutableState object with a mutable collection type [MutableCollectionMutableState from androidx.compose.runtime]
     var chosen by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
                                      ~~~~~~~~~~~~~~
@@ -155,4 +158,4 @@
    </lint>
    ```
 
-0 errors, 12 warnings, 1 hint
+0 errors, 13 warnings, 1 hint

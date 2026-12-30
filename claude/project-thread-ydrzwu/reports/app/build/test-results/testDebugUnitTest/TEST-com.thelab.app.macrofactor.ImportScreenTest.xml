@@ -1,13 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.macrofactor.ImportScreenTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-29T23:36:04.890Z" hostname="runnervmdxvd2" time="21.781">
+<testsuite name="com.thelab.app.macrofactor.ImportScreenTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-30T00:33:41.478Z" hostname="runnervmdxvd2" time="16.825">
   <properties/>
-  <testcase name="otherFilesAreExplained" classname="com.thelab.app.macrofactor.ImportScreenTest" time="4.375"/>
-  <testcase name="showsWhatWasFoundAndSavesItOnlyAfterYes" classname="com.thelab.app.macrofactor.ImportScreenTest" time="10.15"/>
-  <testcase name="theOwnerDecidesWhichWeightsAreCutInHalf" classname="com.thelab.app.macrofactor.ImportScreenTest" time="3.893"/>
-  <testcase name="eachPartCanBeLeftOut" classname="com.thelab.app.macrofactor.ImportScreenTest" time="3.355"/>
+  <testcase name="otherFilesAreExplained" classname="com.thelab.app.macrofactor.ImportScreenTest" time="2.829"/>
+  <testcase name="showsWhatWasFoundAndSavesItOnlyAfterYes" classname="com.thelab.app.macrofactor.ImportScreenTest" time="7.736"/>
+  <testcase name="theOwnerDecidesWhichWeightsAreCutInHalf" classname="com.thelab.app.macrofactor.ImportScreenTest" time="3.192"/>
+  <testcase name="eachPartCanBeLeftOut" classname="com.thelab.app.macrofactor.ImportScreenTest" time="3.059"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 ]]></system-err>
 </testsuite>
