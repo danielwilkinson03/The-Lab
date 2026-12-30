@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.workouts.timer.RestTimesTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-30T00:12:23.548Z" hostname="runnervmdxvd2" time="10.825">
+  <properties/>
+  <testcase name="askingFirstChangesNothingUntilASwitchIsOn" classname="com.thelab.workouts.timer.RestTimesTest" time="1.243"/>
+  <testcase name="itDoesNotGoUpAndDown" classname="com.thelab.workouts.timer.RestTimesTest" time="0.082"/>
+  <testcase name="theExercisePageSaysWhatChangedAndCanUndoIt" classname="com.thelab.workouts.timer.RestTimesTest" time="0.309"/>
+  <testcase name="aYesChangesItAndUndoBringsItBack" classname="com.thelab.workouts.timer.RestTimesTest" time="2.073"/>
+  <testcase name="aDropThatHasAnotherReasonChangesNothing" classname="com.thelab.workouts.timer.RestTimesTest" time="0.185"/>
+  <testcase name="easierDaysAndLighterWeeksSayNothing" classname="com.thelab.workouts.timer.RestTimesTest" time="0.081"/>
+  <testcase name="doItChangesItWithoutATap" classname="com.thelab.workouts.timer.RestTimesTest" time="1.095"/>
+  <testcase name="clearlyReadyThreeTimesMakesItShorter" classname="com.thelab.workouts.timer.RestTimesTest" time="0.104"/>
+  <testcase name="theProgramsOwnRestOnlyChangesAfterAYes" classname="com.thelab.workouts.timer.RestTimesTest" time="2.298"/>
+  <testcase name="repsThatDropOffTwiceMakeItLonger" classname="com.thelab.workouts.timer.RestTimesTest" time="0.046"/>
+  <testcase name="whatTheOwnerSetStaysUntilThereIsSomethingNew" classname="com.thelab.workouts.timer.RestTimesTest" time="0.053"/>
+  <testcase name="doItCanStillBeTurnedOffOnce" classname="com.thelab.workouts.timer.RestTimesTest" time="2.257"/>
+  <testcase name="theProgramsOwnRestStaysWithoutAYes" classname="com.thelab.workouts.timer.RestTimesTest" time="0.908"/>
+  <testcase name="offSaysNothing" classname="com.thelab.workouts.timer.RestTimesTest" time="0.083"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

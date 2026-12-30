@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.app.PatternsScreenTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-30T00:02:26.317Z" hostname="runnervmdxvd2" time="21.035">
+  <properties/>
+  <testcase name="halfAYearIsReadQuickly" classname="com.thelab.app.PatternsScreenTest" time="0.722"/>
+  <testcase name="aPatternIsShownWithHowSureItIs" classname="com.thelab.app.PatternsScreenTest" time="4.939"/>
+  <testcase name="largeTextStillFits" classname="com.thelab.app.PatternsScreenTest" time="5.849"/>
+  <testcase name="withoutHistoryItSaysWhatItNeeds" classname="com.thelab.app.PatternsScreenTest" time="2.954"/>
+  <testcase name="itCanBeHidden" classname="com.thelab.app.PatternsScreenTest" time="2.753"/>
+  <testcase name="darkMode" classname="com.thelab.app.PatternsScreenTest" time="3.806"/>
+  <system-out><![CDATA[Half a year of patterns took 36 ms
+]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>
