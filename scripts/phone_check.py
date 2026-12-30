@@ -765,8 +765,13 @@ def main(apk, folder):
         ScreenReader.never_still = True
         wait_for("the workout is an easier one", has("Easier today"))
         save_picture(pictures / "phone-easier-workout.png")
-        tap(wait_for("a set can be logged", starts("Log ")))
+        # Heavier than ever before, so it is a record.
+        tap(wait_for("the weight can be changed", lambda _: starts("Weight of set 1")(screen("content-desc"))))
+        for key in ["6", "0", "Log"]:
+            tap(wait_for(f"the {key} key is visible", described(key)))
         wait_for("the set is logged", has(", set 2"))
+        wait_for("the record gets its stamp", has("New record"))
+        save_picture(pictures / "phone-record.png")
         prop_up_steps()
         tap(scroll_down_to("the easier workout can be finished", lowest("Finish workout")))
         ScreenReader.never_still = False
@@ -891,6 +896,17 @@ def main(apk, folder):
         wait_for("Settings is underneath", lambda found: lowest("Automatic changes")(found) and not has("Weekly calorie update")(found))
         print("OK: an automatic change can be turned off")
 
+    def voice_steps():
+        """Tries another voice, and goes back to the plain one that the other checks look for."""
+        scroll_to("top")
+        scroll_down_to("the example of the voice is visible", has("That's your heaviest yet."))
+        tap(wait_for("another voice can be picked", lowest("Drill sergeant")))
+        wait_for("the example changes along", has("Chicken exists."))
+        save_picture(pictures / "phone-voice.png")
+        tap(wait_for("the plain voice can be picked", lowest("Plain")))
+        wait_for("the example is plain again", has("That's your heaviest yet."))
+        print("OK: the app can talk in another voice")
+
     def widget_steps():
         """Puts the widget on the real Home Screen, compares its number with the food log, and uses its button."""
         tap(wait_for("the widget can be added", lowest("Add the food widget")))
@@ -982,6 +998,8 @@ def main(apk, folder):
         adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
         tap(wait_for("the settings button is visible", described("Settings")))
         wait_for("Settings opens", highest_is("Settings"))
+        # Plays it once. The steps after this need the app to still be there.
+        tap(scroll_down_to("the sound for a record can be turned on", lowest("Sound for a record")))
         tap(scroll_down_to("the Habits switch is visible", highest("Habits")))
         wait_for("the Habits tab is back", lambda _: habits_count() > 1)
         scroll_to("bottom")
@@ -1076,6 +1094,27 @@ def main(apk, folder):
         tap(wait_for("the back button is visible", described("Back")))
         wait_for("Today opens again", highest_is("Today"))
         print("OK: Today can be customized, and stays that way after a restart")
+
+    def experiment_steps():
+        """Starts an experiment, by way of the page with patterns, and finds it on Today after a restart."""
+        adb("shell", "am", "force-stop", PACKAGE)
+        adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
+        wait_for("Today opens", highest_is("Today"))
+        tap(scroll_down_to("the patterns card is visible", lowest("What works for me")))
+        wait_for("the patterns open", highest_is("What works for me"))
+        tap(scroll_down_to("the way to the experiments is visible", lowest("Be more sure")))
+        wait_for("the experiments open", highest_is("Experiments"))
+        tap(wait_for("one can be started", lowest("New experiment")))
+        wait_for("its page opens", highest_is("New experiment"))
+        save_picture(pictures / "phone-new-experiment.png")
+        tap(wait_for("it can start", lambda found: lowest("Start today")(found) or lowest("Start tomorrow")(found)))
+        wait_for("it has started", lowest("So far"))
+        save_picture(pictures / "phone-experiment.png")
+        adb("shell", "am", "force-stop", PACKAGE)
+        adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
+        wait_for("Today opens", highest_is("Today"))
+        scroll_down_to("the experiment is on Today", has("caffeine before lifting"))
+        print("OK: an experiment can be started")
 
     def life_pause_steps():
         """Puts everything on hold, from Today."""
@@ -1208,6 +1247,7 @@ def main(apk, folder):
     wait_for("Settings opens", highest_is("Settings"))
     claude_steps()
     automatic_steps()
+    voice_steps()
     backup_steps()
     import_steps()
     scroll_to("top")
@@ -1254,6 +1294,7 @@ def main(apk, folder):
     big_day_steps()
     habit_outside_steps()
     arrange_steps()
+    experiment_steps()
     # Last, because it changes every tab. It stays on: ending it on its first day leaves nothing to compare.
     life_pause_steps()
     if adb("logcat", "-d", "-b", "crash").strip():

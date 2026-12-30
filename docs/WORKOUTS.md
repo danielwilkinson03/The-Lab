@@ -12,6 +12,7 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 | L1 Exercise library (built) | `library` | Finding, making and changing exercises, and their notes |
 | L2 Workout screen (built) | `session` | Every change to a `WORKOUT`, and the Workouts card on Today |
 | Prop-up mode (built) | `session` | The next set in huge type, for a phone that stands by the rack |
+| Records as they happen (built) | `session` | Saying that a set would be a record, and the stamp, buzz and sound after it |
 | L3 Lock screen timer (built) | `timer` | The notification, the countdown in the workout screen, and how long to rest |
 | Rest times that learn (built) | `timer` | A longer or shorter rest, based on how the last workouts went |
 | L4 Programs (built) | `program` | Every change to `PROGRAM` and `ACTIVE_PROGRAM`, except a switch planned with a bulk or cut |
@@ -25,6 +26,7 @@ Each piece has its own package in `feature/workouts`, with its screens and its c
 | Missed workouts (built) | `missed` | Finding a new place in the week for a workout that was missed |
 | L7 History and records (built) | `history` | Past workouts, records, weekly sets, and `ExerciseHistory` on an exercise's page |
 | Strength goals (built) | `goals` | The goal of an exercise, its card and the Strength goals page |
+| Plate clubs (built) | `clubs` | How many plates each big lift has reached, and what is new on the finish page |
 | Lighter weeks (built) | `lighter` | Every change to `LIGHTER_WEEK`, and the suggestion to take one |
 | Stuck lifts (built) | `stuck` | Suggesting other reps or a variation for a lift that hasn't moved for weeks |
 | After time off (built) | `easeback` | How much lighter each lift is after a break, and the card that offers it |
@@ -226,6 +228,16 @@ All in `LiftRecords.kt`. Nothing is saved: records are worked out from finished 
 - The first time an exercise is done sets no new record, and neither does doing the same again.
 - **Weekly sets**: each working set counts once, for the main muscle, so the muscles add up to the sets that were logged. Sets that also work a muscle are shown apart as "more as a helper". Failed sets count. Cardio and exercises tracked by distance don't.
 
+## Records as they happen
+`session/Records.kt`, in the workout and in prop-up mode. It saves nothing and uses the rules above.
+
+- **Before the set** it says when the next set would be a record with the numbers it has now, and what there is to beat. Today's earlier sets count for that too. Never for a set that still needs a number.
+- **After the set** there is a stamp until the next one, with a buzz at the moment it was logged. A set from the lock screen gets both if the app is opened within a minute. `Moments` remembers what was celebrated, so another page or a turned phone doesn't do it again.
+- When a set is several records, it shows the first of `Best`. Without "Estimated one-rep max", estimates are left out.
+- What there is to beat is read once for each exercise (`PastBests`), because the past doesn't change during a workout.
+- The part "Sound for a record" starts off. The clunk is worked out in `Clunk.kt`, has the volume of music, and doesn't stop music that is playing.
+- A phone on its side has room for the stamp or for the next record, so it shows the stamp during the rest.
+
 ## Strength goals
 In `LiftGoals.kt`. Only the goal and the day it was set are saved. `progress` works out the rest from finished workouts, and `Outlook` lists everything it can say.
 
@@ -235,6 +247,16 @@ In `LiftGoals.kt`. Only the goal and the day it was set are saved. `progress` wo
 - **No date** when it isn't rising, when chance could explain the rise (less than twice its standard error), or when it is more than a year away. Say why instead of guessing.
 - Show weeks or months, never a day: it isn't that exact.
 - The goal isn't in the copy for Claude's relay. "Ask Claude" on the Strength goals page shares it.
+
+## Plate clubs
+In `clubs/Clubs.kt`. One plate is the bar with one 45 lb plate on each side (135 lb), or one of 20 kg (60 kg), and each club after that is one more on each side. Nothing is saved, so correcting an old set corrects the clubs too.
+
+- **Which lifts** are in `ClubLift`. Versions that aren't easier count for the same lift, such as a paused bench press. The four big ones are named on the page before they were ever done, the others only show up afterwards.
+- **The highest ever counts**, so a lighter week or time off never takes a club away.
+- **An estimated max is enough**, but then the page says that the weight itself wasn't lifted yet. A strength goal is stricter: that one needs the weight itself. With the estimated max hidden, only real weights count here too.
+- It goes by the weight in all, whatever bar or plates it was, in the owner's unit.
+- **New on the finish page** is a club that no earlier workout reached (`newClubs`).
+- No comparing with other people: the owner chose only plates.
 
 ## Weekly set goals
 - A goal is one number of sets for one muscle, or for the whole back, shoulders or core. Both can be set: a set for the lats then counts for the lats and for the back.

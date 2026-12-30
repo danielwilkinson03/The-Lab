@@ -7,6 +7,7 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.content.Intent
 import com.thelab.core.FeatureVisibility
+import com.thelab.core.Voice
 import com.thelab.core.data.AutoMode
 import com.thelab.core.data.Editor
 import com.thelab.core.data.FOOD_ENTRY
@@ -25,6 +26,7 @@ import com.thelab.food.log.milk
 import com.thelab.food.log.oats
 import com.thelab.food.log.rice
 import com.thelab.food.log.time
+import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -35,7 +37,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
-import java.time.LocalDate
 
 /** The notifications for made-up meals at a made-up time. No screen of the app is open in any of these. */
 @RunWith(RobolectricTestRunner::class)
@@ -61,6 +62,16 @@ class UsualMealAsksTest {
 
     @Before
     fun allow() = shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+
+    @Test
+    fun anotherVoiceChangesTheTitleOnly() {
+        Voice.choose(app, Voice.SERGEANT)
+        eat(breakfasts)
+        update("08:00")
+        assertEquals("Chow time. Your usual breakfast", shown().single().title())
+        assertEquals("410 kcal  ·  Rolled oats, Milk, 2%", shown().single().text())
+        assertEquals("Usual meal", shown().single().publicVersion.title())
+    }
 
     @Test
     fun comesOnceAtItsTimeAndOneTapLogsItWithUndo() {

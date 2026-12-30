@@ -50,6 +50,9 @@ class TodayFeature(private val features: List<LabFeature>) : LabFeature {
         entry<Proposals> { LabHued(LabHue.PINK) { ProposalsScreen(onBack = navigator::back) } }
         entry<WeeklyReview> { WeeklyReviewScreen(it, navigator) }
         entry<Patterns> { PatternsScreen(navigator) }
+        entry<Experiments> { ExperimentsScreen(navigator) }
+        entry<NewExperiment> { NewExperimentScreen(navigator) }
+        entry<ExperimentResult> { ExperimentResultScreen(it, navigator) }
         entry<RecapPage> { RecapScreen(it, navigator) }
         entry<RecapList> { RecapListScreen(navigator) }
         entry<LifePausePage> { LifePauseScreen(navigator) }
@@ -60,11 +63,12 @@ class TodayFeature(private val features: List<LabFeature>) : LabFeature {
         entry<ClaudeConnection> { LabHued(LabHue.PINK) { ClaudeConnectionScreen(onOpenSuggestions = { navigator.open(Proposals) }, onBack = navigator::back) } }
     }
 
-    /** From the warning that a backup failed, and the news that a week is ready. */
+    /** From the warning that a backup failed, the news that a week is ready, and the morning message of an experiment. */
     override fun screenAt(link: String): NavKey? = when (link) {
         BACKUP_LINK -> Settings
         REVIEW_LINK -> WeeklyReview()
         COACHING_LINK -> WeeklyReview(withClaude = true)
+        EXPERIMENT_LINK -> Experiments
         else -> null
     }
 }

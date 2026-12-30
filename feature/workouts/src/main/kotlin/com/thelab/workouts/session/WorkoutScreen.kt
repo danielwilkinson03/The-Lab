@@ -82,6 +82,7 @@ private data class Shown(
     val otherGoingOn: Boolean,
     /** Only until the first set is done. */
     val easeBack: EaseBackNews?,
+    val records: RecordNews,
 )
 
 /** Every set of a workout. The next one takes a single tap on the button at the bottom. See [DoWorkout]. */
@@ -90,7 +91,8 @@ internal fun WorkoutScreen(key: DoWorkout, navigator: Navigator) {
     val log = rememberWorkoutLog()
     val id = key.workoutId
     val today = rememberToday()
-    val saved = rememberSaved(id, today) {
+    val bests = rememberPastBests(id)
+    val saved = rememberSaved(id, today, bests) {
         val workout = get(WORKOUT, id)
         val ids = workout?.data?.exercises.orEmpty().map { it.exerciseId }.distinct()
         Shown(
@@ -98,6 +100,7 @@ internal fun WorkoutScreen(key: DoWorkout, navigator: Navigator) {
             ids.mapNotNull { exercise -> get(EXERCISE_SETTINGS, exercise)?.data?.note?.let { exercise to it } }.toMap(),
             workoutInProgress() != null,
             workout?.data?.takeIf { it.endedAt == null && it.doneSets.isEmpty() }?.let { easeBackNews(today) },
+            with(bests) { news(workout?.data) },
         )
     }
     val shown = saved.value
@@ -192,7 +195,7 @@ internal fun WorkoutScreen(key: DoWorkout, navigator: Navigator) {
                 )
             } else {
                 UndoLine(id)
-                if (goingOn) NextUp(record, shown.unit, onEdit = { set, at -> edit(set, at) }, onFinish = { navigator.open(FinishWorkout(id)) }, onSwap = { navigator.open(PickExercise(id, it)) })
+                if (goingOn) NextUp(record, shown.unit, shown.records, onEdit = { set, at -> edit(set, at) }, onFinish = { navigator.open(FinishWorkout(id)) }, onSwap = { navigator.open(PickExercise(id, it)) })
             }
         },
     ) {
@@ -256,9 +259,10 @@ internal fun InsteadOfLeaving(action: () -> Unit) {
 
 /** Logs the next set with one tap, or opens the number pad when its numbers aren't known yet. */
 @Composable
-private fun NextUp(record: Record<Workout>, unit: WeightUnit, onEdit: (WorkoutSet, SetField) -> Unit, onFinish: () -> Unit, onSwap: (String) -> Unit) {
+private fun NextUp(record: Record<Workout>, unit: WeightUnit, records: RecordNews, onEdit: (WorkoutSet, SetField) -> Unit, onFinish: () -> Unit, onSwap: (String) -> Unit) {
     val log = rememberWorkoutLog()
     val workout = record.data
+    RecordStamp(records.set, unit)
     LastSetRir(record)
     CatchUpLine(record)
     RestLine(record)
@@ -283,6 +287,7 @@ private fun NextUp(record: Record<Workout>, unit: WeightUnit, onEdit: (WorkoutSe
         Column(Modifier.weight(1f), Arrangement.spacedBy(8.dp)) {
             PlatesLine(exercise, set.weightG, workout.gymId)
             LabHint("${exercise.exercise.name}, ${exercise.nameOf(set)}", Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            WouldBeRecord(records.ahead, unit)
         }
         if (isShown(TAKEN_PART)) {
             TextButton(

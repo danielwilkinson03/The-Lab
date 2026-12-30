@@ -79,7 +79,7 @@ internal data class PropUp(val workoutId: String) : WholeScreen
 private const val FORGOTTEN_MS = 60 * 60_000L
 
 /** Everything is read at once, so that the next set never shows for a moment before the rest that comes first. */
-private class PropUpShown(val workout: Record<Workout>?, val rest: Rest?, val plates: PlateSetup?, val platesText: String?, val unit: WeightUnit)
+private class PropUpShown(val workout: Record<Workout>?, val rest: Rest?, val plates: PlateSetup?, val platesText: String?, val unit: WeightUnit, val records: RecordNews)
 
 /**
  * The next set in huge type, and the countdown before it. The large part of the screen is one button. The strips above
@@ -95,13 +95,14 @@ internal fun PropUpScreen(key: PropUp, navigator: Navigator) {
     val change by timer.change.collectAsStateWithLifecycle()
     val showsRest = isShown(REST_TIMER_PART)
     val showsPlates = isShown(PLATES_PART)
-    val saved = rememberSaved(id, change, showsRest, showsPlates) {
+    val bests = rememberPastBests(id)
+    val saved = rememberSaved(id, change, showsRest, showsPlates, bests) {
         val workout = get(WORKOUT, id)?.takeIf { it.data.endedAt == null }
         val next = workout?.data?.nextSet
         val weight = next?.second?.weightG?.takeIf { showsPlates }
         val loads = if (weight == null) null else loadsIn(next.first, workout.data.gymId)
         val plates = weight?.let { loads?.plates(it) }
-        PropUpShown(workout, if (showsRest && workout != null) rest(id, workout.data, change) else null, plates, plates?.let { loads?.textOf(it, weight) }, preferences().weightUnit)
+        PropUpShown(workout, if (showsRest && workout != null) rest(id, workout.data, change) else null, plates, plates?.let { loads?.textOf(it, weight) }, preferences().weightUnit, with(bests) { news(workout?.data) })
     }
     val shown = saved.value
     val workout = shown?.workout
@@ -163,18 +164,25 @@ internal fun PropUpScreen(key: PropUp, navigator: Navigator) {
             }
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().clickable(enabled = workout != null, onClickLabel = action, role = Role.Button) { tap() }) {
                 val wide = maxWidth > maxHeight
+                // On its side there is only room for the last record or the next one. After the rest it's about the next.
+                val stamp = shown?.records?.set?.takeUnless { wide && !resting && next != null && shown.rest?.endsAt != null }
                 when {
                     saved.unreadable -> LabUnreadable()
                     shown == null || workout == null -> Unit
-                    next == null -> Sides(wide, "Done".asGiant(wide)) { Line("All sets are done", "Tap anywhere to finish the workout.", large = !wide) }
+                    next == null -> Sides(wide, "Done".asGiant(wide)) {
+                        RecordStamp(stamp, shown.unit)
+                        Line("All sets are done", "Tap anywhere to finish the workout.", large = !wide)
+                    }
                     resting -> Sides(wide, timeText(left)) {
+                        RecordStamp(stamp, shown.unit)
                         LabBar(left.toFloat() / shown.rest!!.run { secondsLeft(startedAt) }, LabTheme.hue)
                         Text("Next: ${next.numbersText(shown.unit)}", style = MaterialTheme.typography.headlineLarge)
-                        NextSet(next, shown, wide)
+                        NextSet(next, shown, wide, brief = wide && stamp != null)
                         if (!wide) LabHint("Resting. Tap anywhere to go on now.")
                     }
                     else -> Sides(wide, next.numbersText(shown.unit).asGiant(wide)) {
-                        NextSet(next, shown, wide)
+                        RecordStamp(stamp, shown.unit)
+                        NextSet(next, shown, wide, brief = wide && stamp != null)
                         LabHint(if (next.first.isReady(next.second)) "Tap anywhere when it's done." else "Tap anywhere to type the numbers.")
                     }
                 }
@@ -211,14 +219,15 @@ private fun Sides(wide: Boolean, text: String, about: @Composable ColumnScope.()
 }
 
 @Composable
-private fun NextSet(next: Pair<WorkoutExercise, WorkoutSet>, shown: PropUpShown, wide: Boolean) {
+private fun NextSet(next: Pair<WorkoutExercise, WorkoutSet>, shown: PropUpShown, wide: Boolean, brief: Boolean) {
     val (exercise, set) = next
     val of = if (set.type == SetType.WORKING) " of ${exercise.sets.count { it.type == SetType.WORKING }}" else ""
     Line(exercise.exercise.name, exercise.nameOf(set).replaceFirstChar(Char::uppercase) + of, large = !wide)
     if (shown.plates != null && shown.platesText != null) {
         Text(shown.platesText, style = MaterialTheme.typography.run { if (wide) headlineSmall else headlineLarge })
-        if (shown.plates.plates.isNotEmpty()) PlatePicture(shown.plates, large = !wide)
+        if (shown.plates.plates.isNotEmpty() && !brief) PlatePicture(shown.plates, large = !wide)
     }
+    if (!brief) WouldBeRecord(shown.records.ahead, shown.unit, large = true)
 }
 
 @Composable

@@ -26,6 +26,7 @@ import com.thelab.core.ui.AskClaudeButton
 import com.thelab.core.ui.LabBar
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
 import com.thelab.core.ui.LabUnreadable
 import com.thelab.core.ui.rememberSaved
@@ -75,6 +76,9 @@ internal fun PatternsScreen(navigator: Navigator) {
             found.found.forEach { PatternCard(outcome, it) }
             val rest = listOfNotNull(found.nothing(outcome), found.unclearText, found.waitingText)
             if (rest.isNotEmpty()) LabCard(title = if (found.found.isEmpty()) "No pattern yet" else "Also looked at") { rest.forEach { LabHint(it) } }
+        }
+        if (experimentsShown()) {
+            LabCard(title = "Be more sure", icon = LabIcons.test, onClick = { navigator.open(Experiments) }) { LabHint("A pattern can't tell cause from chance. Run an experiment to find out.") }
         }
         LabCard(title = "How this works") { HOW_IT_WORKS.forEach { LabHint(it) } }
     }
