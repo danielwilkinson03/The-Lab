@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.app.WeeklyReviewTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-30T02:50:19.814Z" hostname="runnervmdxvd2" time="62.455">
+  <properties/>
+  <testcase name="largeTextStillFits" classname="com.thelab.app.WeeklyReviewTest" time="4.489"/>
+  <testcase name="suggestionsCanBeHiddenAndRestWhileOnHold" classname="com.thelab.app.WeeklyReviewTest" time="2.196"/>
+  <testcase name="oneTapTakesASuggestionAndUndoBringsItBack" classname="com.thelab.app.WeeklyReviewTest" time="4.417"/>
+  <testcase name="oneButtonAsksClaudeToGoThroughTheWeek" classname="com.thelab.app.WeeklyReviewTest" time="3.763"/>
+  <testcase name="saysWhenAndroidKeepsTheNotificationAway" classname="com.thelab.app.WeeklyReviewTest" time="3.13"/>
+  <testcase name="claudeGetsTheSameNumbers" classname="com.thelab.app.WeeklyReviewTest" time="3.053"/>
+  <testcase name="aCardOpensItsTab" classname="com.thelab.app.WeeklyReviewTest" time="6.198"/>
+  <testcase name="theReviewTalksInTheChosenVoice" classname="com.thelab.app.WeeklyReviewTest" time="3.538"/>
+  <testcase name="hiddenTabsAreLeftOutAndSoIsTheReviewItself" classname="com.thelab.app.WeeklyReviewTest" time="7.676"/>
+  <testcase name="claudeSeesWhatIsAskedAndSuggested" classname="com.thelab.app.WeeklyReviewTest" time="4.086"/>
+  <testcase name="lastWeekIsOnOnePage" classname="com.thelab.app.WeeklyReviewTest" time="5.757"/>
+  <testcase name="theNotificationOpensTheReviewAndItsButtonTheRequest" classname="com.thelab.app.WeeklyReviewTest" time="2.037"/>
+  <testcase name="darkMode" classname="com.thelab.app.WeeklyReviewTest" time="3.226"/>
+  <testcase name="checkInInDark" classname="com.thelab.app.WeeklyReviewTest" time="3.559"/>
+  <testcase name="asksAboutLowDaysAndUsesTheAnswers" classname="com.thelab.app.WeeklyReviewTest" time="5.303"/>
+  <system-out><![CDATA[Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
+Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
+]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+]]></system-err>
+</testsuite>

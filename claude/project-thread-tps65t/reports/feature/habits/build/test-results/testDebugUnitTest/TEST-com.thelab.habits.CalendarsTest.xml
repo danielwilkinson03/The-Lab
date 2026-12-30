@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.habits.CalendarsTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-30T02:46:14.098Z" hostname="runnervmdxvd2" time="51.889">
+  <properties/>
+  <testcase name="aDayOpensWhereItWasLogged" classname="com.thelab.habits.CalendarsTest" time="19.458"/>
+  <testcase name="theCardCanBeHidden" classname="com.thelab.habits.CalendarsTest" time="1.602"/>
+  <testcase name="claudeGetsTheNumbersOnThePage" classname="com.thelab.habits.CalendarsTest" time="0.7"/>
+  <testcase name="hiddenTabsHaveNoCalendar" classname="com.thelab.habits.CalendarsTest" time="3.379"/>
+  <testcase name="monthsAndYearsCanBeLookedBackOn" classname="com.thelab.habits.CalendarsTest" time="4.647"/>
+  <testcase name="habitsAreTickedAndCountedInTheirCalendar" classname="com.thelab.habits.CalendarsTest" time="4.298"/>
+  <testcase name="dark" classname="com.thelab.habits.CalendarsTest" time="5.64"/>
+  <testcase name="light" classname="com.thelab.habits.CalendarsTest" time="5.081"/>
+  <testcase name="largeText" classname="com.thelab.habits.CalendarsTest" time="6.234"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

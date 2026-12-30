@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.workouts.share.ShareWorkoutTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-30T02:55:43.024Z" hostname="runnervmdxvd2" time="3.75">
+  <properties/>
+  <testcase name="hiddenInSettingsItIsNowhere" classname="com.thelab.workouts.share.ShareWorkoutTest" time="0.151"/>
+  <testcase name="aRecordInAddedWeightNamesNoWeightWhenHidden" classname="com.thelab.workouts.share.ShareWorkoutTest" time="0.041"/>
+  <testcase name="aPastWorkoutLeadsThere" classname="com.thelab.workouts.share.ShareWorkoutTest" time="0.326"/>
+  <testcase name="aWorkoutAndItsRecordInWords" classname="com.thelab.workouts.share.ShareWorkoutTest" time="0.046"/>
+  <testcase name="twoRecordsInOneExerciseAreToldApart" classname="com.thelab.workouts.share.ShareWorkoutTest" time="0.684"/>
+  <testcase name="theStampLeadsToTheRecord" classname="com.thelab.workouts.share.ShareWorkoutTest" time="0.901"/>
+  <testcase name="aRunHasNoWeightToHide" classname="com.thelab.workouts.share.ShareWorkoutTest" time="0.049"/>
+  <testcase name="aForgottenWorkoutEndsAtItsLastSet" classname="com.thelab.workouts.share.ShareWorkoutTest" time="0.029"/>
+  <testcase name="theFinishPageLeadsToTheWorkout" classname="com.thelab.workouts.share.ShareWorkoutTest" time="0.708"/>
+  <testcase name="whatWasTypedOnTheFinishPageGoesAlong" classname="com.thelab.workouts.share.ShareWorkoutTest" time="0.811"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

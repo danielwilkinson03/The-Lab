@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.food.photo.TypeMealTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-30T02:50:06.676Z" hostname="runnervmdxvd2" time="8.625">
+  <properties/>
+  <testcase name="leavingAsksOnlyWhenSomethingWasTyped" classname="com.thelab.food.photo.TypeMealTest" time="0.678"/>
+  <testcase name="itCanBeHidden" classname="com.thelab.food.photo.TypeMealTest" time="1.157"/>
+  <testcase name="theOwnersFoodsAreFoundInAMeal" classname="com.thelab.food.photo.TypeMealTest" time="0.141"/>
+  <testcase name="aMealTypedIntoTheSearchBoxCanGoToClaude" classname="com.thelab.food.photo.TypeMealTest" time="2.422"/>
+  <testcase name="darkWithLargeText" classname="com.thelab.food.photo.TypeMealTest" time="0.841"/>
+  <testcase name="aTypedMealIsSharedWithTheOwnersFoodInItAndNothingElse" classname="com.thelab.food.photo.TypeMealTest" time="3.202"/>
+  <testcase name="plannedFoodCantBeTyped" classname="com.thelab.food.photo.TypeMealTest" time="0.163"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>
