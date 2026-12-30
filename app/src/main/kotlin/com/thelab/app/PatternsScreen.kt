@@ -43,7 +43,7 @@ val PATTERNS_PART = FeaturePart("review.patterns", "What works for me", "What ca
 /** What the owner shows. Without lifting and calorie targets there is nothing to compare. */
 @Composable
 private fun shownParts(): PatternParts? = Shown(LocalFeatureVisibility.current).run {
-    PatternParts(food = food, targets = targets, weight = weight, workouts = workouts, habits = habits)
+    PatternParts(food = food, targets = targets, weight = weight, workouts = workouts, habits = habits, feeling = feeling)
 }.takeIf { it.workouts || it.targets }
 
 /** On Today, below the weekly review. */

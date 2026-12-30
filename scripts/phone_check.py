@@ -522,7 +522,11 @@ def main(apk, folder):
         print("OK: a muscle can have a goal for its weekly sets")
 
     def workout_steps():
-        """Starts the program's workout and logs a set. It stays open, to be found after a restart."""
+        """Says how the owner feels, starts the program's workout and logs a set. It stays open, to be found after a restart."""
+        for answer in ["Sleep 4 of 5", "Muscles 3 of 5", "Energy 3 of 5"]:
+            tap(wait_for(f"{answer} can be chosen", described(answer)))
+        wait_for("the three answers give a suggestion", lowest("Train as planned"))
+        save_picture(pictures / "phone-feeling.png")
         tap(wait_for("the program's workout can be started", lowest("Start Workout A")))
         # The program says how many reps, and the weight is still to be typed.
         tap(wait_for("the set asks for its weight", lowest("Type the numbers")))

@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.thelab.core.LocalUnsavedWork
 import com.thelab.core.Navigator
 import com.thelab.core.data.EXERCISE_SETTINGS
+import com.thelab.core.data.Feeling
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.Record
 import com.thelab.core.data.WORKOUT
@@ -43,6 +44,7 @@ import com.thelab.core.data.Workout
 import com.thelab.core.data.WorkoutExercise
 import com.thelab.core.data.WorkoutSet
 import com.thelab.core.data.doneSets
+import com.thelab.core.data.feeling
 import com.thelab.core.data.isCardio
 import com.thelab.core.data.isReady
 import com.thelab.core.data.nextSet
@@ -66,6 +68,8 @@ import com.thelab.workouts.easeback.EaseBackLine
 import com.thelab.workouts.easeback.EaseBackNews
 import com.thelab.workouts.easeback.easeBackNews
 import com.thelab.workouts.easier.EasierLine
+import com.thelab.workouts.feeling.FEELING_PART
+import com.thelab.workouts.feeling.HowDoYouFeel
 import com.thelab.workouts.gym.GymLine
 import com.thelab.workouts.gym.PlatesLine
 import com.thelab.workouts.share.ShareWorkout
@@ -84,6 +88,7 @@ private data class Shown(
     /** Only until the first set is done. */
     val easeBack: EaseBackNews?,
     val records: RecordNews,
+    val feeling: Feeling?,
 )
 
 /** Every set of a workout. The next one takes a single tap on the button at the bottom. See [DoWorkout]. */
@@ -102,6 +107,7 @@ internal fun WorkoutScreen(key: DoWorkout, navigator: Navigator) {
             workoutInProgress() != null,
             workout?.data?.takeIf { it.endedAt == null && it.doneSets.isEmpty() }?.let { easeBackNews(today) },
             with(bests) { news(workout?.data) },
+            workout?.let { feeling(it.data.day) },
         )
     }
     val shown = saved.value
@@ -181,7 +187,7 @@ internal fun WorkoutScreen(key: DoWorkout, navigator: Navigator) {
             keepTyped()
             navigator.back()
         },
-        actions = { AskClaudeButton(askAbout(workout, lastTimes, shown.unit, rememberToday())) },
+        actions = { AskClaudeButton(askAbout(workout, lastTimes, shown.unit, rememberToday(), shown.feeling.takeIf { isShown(FEELING_PART) })) },
         bottom = {
             if (typing != null) {
                 SetEditor(
@@ -220,7 +226,12 @@ internal fun WorkoutScreen(key: DoWorkout, navigator: Navigator) {
         GymSwapLine(record)
         if (lifting) TimeLine(record, navigator, onOpen = { closeEditor() })
         shown.easeBack?.let { EaseBackLine(it) }
-        if (lifting || workout.easier) EasierLine(record, onTap = { closeEditor() })
+        // Only before the first set, because later answers would say how the workout went.
+        val mayAsk = isShown(FEELING_PART) && workout.doneSets.isEmpty()
+        if (lifting || workout.easier) EasierLine(record, shown.feeling, onAsk = if (!mayAsk) null else ({
+            closeEditor()
+            navigator.open(HowDoYouFeel(id))
+        }), onTap = { closeEditor() })
         val next = if (goingOn) workout.nextSet?.second?.id else null
         for (exercise in workout.exercises) {
             ExerciseCard(

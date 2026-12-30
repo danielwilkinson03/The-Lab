@@ -1,5 +1,6 @@
 package com.thelab.workouts.session
 
+import com.thelab.core.data.Feeling
 import com.thelab.core.data.Program
 import com.thelab.core.data.Routine
 import com.thelab.core.data.SetType
@@ -10,15 +11,19 @@ import com.thelab.core.ui.asName
 import com.thelab.core.ui.askClaudeText
 import com.thelab.core.ui.buildWithClaudeText
 import com.thelab.core.ui.inFull
+import com.thelab.workouts.feeling.text
 import java.time.LocalDate
 
 /** A workout for Claude: the plan, the sets done so far and last time's. Notes stay out. `null` without exercises. */
-internal fun askAbout(workout: Workout, lastTimes: Map<String, LastTime>, unit: WeightUnit, today: LocalDate): String? {
+internal fun askAbout(workout: Workout, lastTimes: Map<String, LastTime>, unit: WeightUnit, today: LocalDate, feeling: Feeling? = null): String? {
     if (workout.exercises.isEmpty()) return null
     val going = if (workout.endedAt == null) ", still going on" else ""
     return askClaudeText(
         "My workout ${workout.name.asName(100)} on ${workout.day.inFull()}$going: ${workout.progressText()}",
-        *listOfNotNull("I made it easier for that day, with fewer sets and less weight.".takeIf { workout.easier }).toTypedArray(),
+        *listOfNotNull(
+            feeling?.let { "How I felt before it, from 1 (rough) to 5 (great): ${it.text().replaceFirstChar(Char::lowercase)}." },
+            "I made it easier for that day, with fewer sets and less weight.".takeIf { workout.easier },
+        ).toTypedArray(),
         *workout.exercises.flatMap { it.lines(lastTimes[it.id], unit, today) }.toTypedArray(),
     )
 }
