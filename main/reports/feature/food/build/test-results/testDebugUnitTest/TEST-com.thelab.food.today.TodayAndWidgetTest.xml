@@ -1,36 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.today.TodayAndWidgetTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-30T02:11:58.050Z" hostname="ip-10-0-129-58" time="7.055">
+<testsuite name="com.thelab.food.today.TodayAndWidgetTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-30T02:46:50.062Z" hostname="runnervmdxvd2" time="11.496">
   <properties/>
-  <testcase name="theNewsOfAnUpdateIsGoneAfterTwoDays" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.18"/>
-  <testcase name="aPlacedWidgetFollowsEverySaveAndPlansForMidnight" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.441"/>
-  <testcase name="saysWhatTheWeeklyUpdateDidAndOpensThePageWithUndo" classname="com.thelab.food.today.TodayAndWidgetTest" time="1.878"/>
-  <testcase name="addFoodOpensOnTopOfTheLog" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.491"/>
-  <testcase name="aRestDayBecomesATrainingDayWithTheFirstSet" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.336"/>
-  <testcase name="missingNumbersAreNeverShownAsExact" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.293"/>
-  <testcase name="dark" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.743"/>
-  <testcase name="aNarrowScreenPutsTheMacrosBelowTheRing" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.29"/>
-  <testcase name="light" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.47"/>
-  <testcase name="aNewDayStartsWithTheWholeTarget" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.08"/>
-  <testcase name="theCardAndTheWidgetMatchTheFoodLog" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.236"/>
-  <testcase name="largeText" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.9"/>
-  <testcase name="withoutTargetsBothShowWhatWasEaten" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.374"/>
-  <testcase name="hidingTargetsOrFoodAlsoCountsForTheWidget" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.175"/>
-  <testcase name="theUpdateStillShowsWhenTheFoodCardIsTakenOffToday" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.151"/>
+  <testcase name="theNewsOfAnUpdateIsGoneAfterTwoDays" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.309"/>
+  <testcase name="aPlacedWidgetFollowsEverySaveAndPlansForMidnight" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.668"/>
+  <testcase name="saysWhatTheWeeklyUpdateDidAndOpensThePageWithUndo" classname="com.thelab.food.today.TodayAndWidgetTest" time="3.152"/>
+  <testcase name="addFoodOpensOnTopOfTheLog" classname="com.thelab.food.today.TodayAndWidgetTest" time="1.258"/>
+  <testcase name="aRestDayBecomesATrainingDayWithTheFirstSet" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.57"/>
+  <testcase name="missingNumbersAreNeverShownAsExact" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.413"/>
+  <testcase name="dark" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.948"/>
+  <testcase name="aNarrowScreenPutsTheMacrosBelowTheRing" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.381"/>
+  <testcase name="light" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.845"/>
+  <testcase name="aNewDayStartsWithTheWholeTarget" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.159"/>
+  <testcase name="theCardAndTheWidgetMatchTheFoodLog" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.316"/>
+  <testcase name="largeText" classname="com.thelab.food.today.TodayAndWidgetTest" time="1.553"/>
+  <testcase name="withoutTargetsBothShowWhatWasEaten" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.369"/>
+  <testcase name="hidingTargetsOrFoodAlsoCountsForTheWidget" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.372"/>
+  <testcase name="theUpdateStillShowsWhenTheFoodCardIsTakenOffToday" classname="com.thelab.food.today.TodayAndWidgetTest" time="0.15"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
@@ -58,17 +47,14 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
 ]]></system-err>
 </testsuite>

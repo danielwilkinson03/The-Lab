@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.adjust.AdjustTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-30T02:11:01.934Z" hostname="ip-10-0-129-58" time="1.18">
+<testsuite name="com.thelab.workouts.adjust.AdjustTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-30T02:49:30.075Z" hostname="runnervmdxvd2" time="2.016">
   <properties/>
-  <testcase name="aGoodDayCarriesOver" classname="com.thelab.workouts.adjust.AdjustTest" time="0.069"/>
-  <testcase name="theProgramsOwnWeightOnlyGoesDown" classname="com.thelab.workouts.adjust.AdjustTest" time="0.083"/>
-  <testcase name="addedWeightAndHelpChangeByOneStep" classname="com.thelab.workouts.adjust.AdjustTest" time="0.053"/>
-  <testcase name="oddNumbersNeverMakeAnOddWeight" classname="com.thelab.workouts.adjust.AdjustTest" time="0.216"/>
-  <testcase name="onlySetsWithTheSamePlanChange" classname="com.thelab.workouts.adjust.AdjustTest" time="0.052"/>
-  <testcase name="aboutAsPlannedChangesNothing" classname="com.thelab.workouts.adjust.AdjustTest" time="0.093"/>
-  <testcase name="aSetWellOverThePlanMakesTheRestHeavier" classname="com.thelab.workouts.adjust.AdjustTest" time="0.055"/>
-  <testcase name="repsInReserveCount" classname="com.thelab.workouts.adjust.AdjustTest" time="0.063"/>
-  <testcase name="oneBadDayDoesNotLowerTheNextTime" classname="com.thelab.workouts.adjust.AdjustTest" time="0.032"/>
-  <testcase name="setsThatGoOnFromAnotherFollowIt" classname="com.thelab.workouts.adjust.AdjustTest" time="0.042"/>
-  <testcase name="aSetWellUnderThePlanMakesTheRestLighter" classname="com.thelab.workouts.adjust.AdjustTest" time="0.054"/>
-  <testcase name="nothingWhereTheOwnerWantsNoSuggestions" classname="com.thelab.workouts.adjust.AdjustTest" time="0.087"/>
-  <testcase name="onlyWeightsThatTheGymHas" classname="com.thelab.workouts.adjust.AdjustTest" time="0.1"/>
-  <testcase name="aLighterWeekOnlyGoesDown" classname="com.thelab.workouts.adjust.AdjustTest" time="0.084"/>
-  <testcase name="anEasierDayOnlyGoesDown" classname="com.thelab.workouts.adjust.AdjustTest" time="0.06"/>
+  <testcase name="aGoodDayCarriesOver" classname="com.thelab.workouts.adjust.AdjustTest" time="0.102"/>
+  <testcase name="theProgramsOwnWeightOnlyGoesDown" classname="com.thelab.workouts.adjust.AdjustTest" time="0.097"/>
+  <testcase name="addedWeightAndHelpChangeByOneStep" classname="com.thelab.workouts.adjust.AdjustTest" time="0.124"/>
+  <testcase name="oddNumbersNeverMakeAnOddWeight" classname="com.thelab.workouts.adjust.AdjustTest" time="0.311"/>
+  <testcase name="onlySetsWithTheSamePlanChange" classname="com.thelab.workouts.adjust.AdjustTest" time="0.132"/>
+  <testcase name="aboutAsPlannedChangesNothing" classname="com.thelab.workouts.adjust.AdjustTest" time="0.145"/>
+  <testcase name="aSetWellOverThePlanMakesTheRestHeavier" classname="com.thelab.workouts.adjust.AdjustTest" time="0.194"/>
+  <testcase name="repsInReserveCount" classname="com.thelab.workouts.adjust.AdjustTest" time="0.113"/>
+  <testcase name="oneBadDayDoesNotLowerTheNextTime" classname="com.thelab.workouts.adjust.AdjustTest" time="0.095"/>
+  <testcase name="setsThatGoOnFromAnotherFollowIt" classname="com.thelab.workouts.adjust.AdjustTest" time="0.11"/>
+  <testcase name="aSetWellUnderThePlanMakesTheRestLighter" classname="com.thelab.workouts.adjust.AdjustTest" time="0.11"/>
+  <testcase name="nothingWhereTheOwnerWantsNoSuggestions" classname="com.thelab.workouts.adjust.AdjustTest" time="0.116"/>
+  <testcase name="onlyWeightsThatTheGymHas" classname="com.thelab.workouts.adjust.AdjustTest" time="0.147"/>
+  <testcase name="aLighterWeekOnlyGoesDown" classname="com.thelab.workouts.adjust.AdjustTest" time="0.078"/>
+  <testcase name="anEasierDayOnlyGoesDown" classname="com.thelab.workouts.adjust.AdjustTest" time="0.092"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

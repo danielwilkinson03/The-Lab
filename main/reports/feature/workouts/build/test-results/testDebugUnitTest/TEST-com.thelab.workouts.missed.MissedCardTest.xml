@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.missed.MissedCardTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-30T02:14:02.043Z" hostname="ip-10-0-129-58" time="7.049">
+<testsuite name="com.thelab.workouts.missed.MissedCardTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-30T02:53:48.404Z" hostname="runnervmdxvd2" time="6.257">
   <properties/>
-  <testcase name="byItselfItIsDoneOnceAndCanBeStarted" classname="com.thelab.workouts.missed.MissedCardTest" time="1.793"/>
-  <testcase name="leavingItIsRemembered" classname="com.thelab.workouts.missed.MissedCardTest" time="1.032"/>
-  <testcase name="dark" classname="com.thelab.workouts.missed.MissedCardTest" time="2.062"/>
-  <testcase name="light" classname="com.thelab.workouts.missed.MissedCardTest" time="1.902"/>
-  <testcase name="todaySaysSo" classname="com.thelab.workouts.missed.MissedCardTest" time="0.121"/>
-  <testcase name="offSaysNothing" classname="com.thelab.workouts.missed.MissedCardTest" time="0.128"/>
+  <testcase name="byItselfItIsDoneOnceAndCanBeStarted" classname="com.thelab.workouts.missed.MissedCardTest" time="1.039"/>
+  <testcase name="leavingItIsRemembered" classname="com.thelab.workouts.missed.MissedCardTest" time="0.892"/>
+  <testcase name="dark" classname="com.thelab.workouts.missed.MissedCardTest" time="2.141"/>
+  <testcase name="light" classname="com.thelab.workouts.missed.MissedCardTest" time="1.987"/>
+  <testcase name="todaySaysSo" classname="com.thelab.workouts.missed.MissedCardTest" time="0.101"/>
+  <testcase name="offSaysNothing" classname="com.thelab.workouts.missed.MissedCardTest" time="0.091"/>
   <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
 </testsuite>
