@@ -70,7 +70,7 @@ internal fun WaterScreen(key: Water, navigator: Navigator) {
         title = "Water",
         onBack = navigator::back,
         actions = { AskClaudeButton(shown?.let { askAbout(it, today) }) },
-        bottom = { UndoLine() },
+        bottom = { UndoLine(ofWater = true) },
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             LabIconButton(R.drawable.ic_earlier, "Day before") { show(day.minusDays(1)) }

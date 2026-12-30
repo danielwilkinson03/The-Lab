@@ -58,7 +58,7 @@ internal fun WaterTodayCard(navigator: Navigator) {
             val style = MaterialTheme.typography.headlineMedium
             Text(shown.today.amountText(shown.unit), Modifier.weight(1f), style = style, autoSize = TextAutoSize.StepBased(16.sp, style.fontSize), maxLines = 1)
             // One or the other, so that long amounts in large text still fit on one line.
-            if (log.lastChange?.ofWater == true) UndoWater() else LabHint(shown.today.leftText(shown.unit) ?: "today")
+            if (log.lastWaterChange != null) UndoWater() else LabHint(shown.today.leftText(shown.unit) ?: "today")
         }
         // About as high as each other, for the same reason.
         if (shown.today.goalUl != null) LabBar(shown.today.share, LabTheme.hue) else LabHint("Tap to set a daily goal.", hidden)
@@ -77,12 +77,12 @@ private fun loading(day: LocalDate) = WaterLog(WaterDay(day, 0, 0, null), emptyL
 @Composable
 private fun UndoWater() {
     val log = rememberFoodLog()
-    val change = log.lastChange?.takeIf { it.ofWater } ?: return
+    val change = log.lastWaterChange ?: return
     LaunchedEffect(change) {
         delay(30_000)
         log.forget(change)
     }
-    TextButton(onClick = log::undo, Modifier.semantics { contentDescription = "Undo: ${change.text}" }) { Text("Undo") }
+    TextButton(onClick = { log.undo(change) }, Modifier.semantics { contentDescription = "Undo: ${change.text}" }) { Text("Undo") }
 }
 
 @Composable

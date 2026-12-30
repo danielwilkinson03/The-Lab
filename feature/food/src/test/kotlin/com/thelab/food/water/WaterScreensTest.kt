@@ -25,7 +25,9 @@ import androidx.navigation3.runtime.entryProvider
 import com.thelab.core.FeatureVisibility
 import com.thelab.core.LocalFeatureVisibility
 import com.thelab.core.Navigator
+import com.thelab.core.data.FoodEntry
 import com.thelab.core.data.LabStore
+import com.thelab.core.data.Nutrients
 import com.thelab.core.data.VolumeUnit
 import com.thelab.core.data.WATER_ENTRY
 import com.thelab.core.data.WATER_SETTINGS
@@ -54,6 +56,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -118,6 +121,12 @@ class WaterScreensTest {
         compose.onAllNodes(hasText(text, substring = true) or hasContentDescription(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
     }
 
+    /** For what isn't on a screen: only looking at one lets the save go on by itself. */
+    private fun waitUntil(condition: () -> Boolean) = compose.waitUntil(10_000) {
+        shadowOf(app.mainLooper).idle()
+        condition()
+    }
+
     private fun tap(text: String) = compose.onNodeWithText(text).performClick()
     private fun tapButton(description: String) = compose.onNodeWithContentDescription(description).performClick()
     private fun type(number: String) = number.forEach { tapButton(if (it == '.') "Decimal point" else "$it") }
@@ -176,7 +185,58 @@ class WaterScreensTest {
         tapButton("Undo: Added Bottle, 16.9 oz")
         waitFor("8 / 64 oz")
         compose.waitUntil(10_000) { drinks().size == 1 }
-        assertNull(FoodLog.of(app).lastChange)
+        assertNull(FoodLog.of(app).lastWaterChange)
+    }
+
+    /** Logging water right after a meal: the meal can still be undone, and the other way round. */
+    @Test
+    fun waterAndFoodEachKeepTheirUndo() {
+        val log = FoodLog.of(app)
+        show(TodayPage)
+        waitFor("Add Glass, 8 oz")
+        waitUntil { runCatching { compose.onNodeWithText("0 oz").assertExists() }.isSuccess }
+        compose.runOnUiThread { log.add(listOf(FoodEntry(today, now.toOffsetDateTime(), "Made-up food", null, "made_up", 1.0, "1 cup", null, Nutrients.UNKNOWN))) }
+        waitUntil { log.lastChange != null }
+        tapButton("Add Glass, 8 oz")
+        waitFor("Undo: Added Glass, 8 oz")
+        assertEquals("Added Made-up food", log.lastChange?.text)
+        tapButton("Undo: Added Glass, 8 oz")
+        waitUntil { drinks().isEmpty() }
+        assertEquals("Added Made-up food", log.lastChange?.text)
+    }
+
+    @Test
+    fun aDoubleTapLogsATypedAmountOnceAndKeepsTheUndoOfARemovedCup() {
+        val log = FoodLog.of(app)
+        compose.runOnUiThread { repeat(2) { log.addDrink(null, ounces("20"), null, now, oz, page = "made-up-page") } }
+        waitUntil { log.lastWaterChange != null }
+        assertEquals(1, drinks().size)
+        fun remove() = log.changeWaterSettings("Removed Glass") { it.copy(cups = it.cupsToShow.drop(if (it.cups == null) 1 else 0)) }
+        compose.runOnUiThread { repeat(2) { remove() } }
+        waitUntil { cups().size == 2 && log.lastWaterChange?.text == "Removed Glass" }
+        compose.runOnUiThread { log.undo(log.lastWaterChange!!) }
+        waitUntil { cups().size == 3 }
+    }
+
+    /** As when the cups page is open in another tab too. */
+    @Test
+    fun aHalfTypedAmountIsDroppedWhenTheUnitChanges() {
+        val page = OtherWater()
+        show(page)
+        waitFor("Amount")
+        type("24")
+        waitFor("24")
+        stack += WaterCups
+        waitFor("Milliliters")
+        tap("Milliliters")
+        waitFor("250 ml")
+        navigator.back()
+        waitFor("Amount")
+        compose.waitUntil(10_000) { runCatching { compose.onNodeWithText("ml", substring = true).assertExists() }.isSuccess }
+        compose.onNodeWithText("24").assertDoesNotExist()
+        tapButton("Add")
+        waitFor("Type an amount first.")
+        assertEquals(0, drinks().size)
     }
 
     /** Milliliters have the longest numbers. */

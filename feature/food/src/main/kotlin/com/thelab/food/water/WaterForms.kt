@@ -71,7 +71,7 @@ private fun VolumeUnit.read(typed: BigDecimal?, range: LongRange, before: Long?)
     }
 }
 
-/** A page with one volume on a number pad. */
+/** A page with one volume on a number pad. What was typed is dropped when the unit was changed from another tab: 24 oz must not become 24 ml. */
 @Composable
 private fun VolumePage(
     title: String,
@@ -83,7 +83,7 @@ private fun VolumePage(
     onBack: () -> Unit,
     onSave: (Long) -> Unit,
     below: @Composable ColumnScope.() -> Unit = {},
-) {
+) = key(unit.name) {
     val entry = rememberNumberEntry(start?.let(unit::shown), unit.decimals, unit.digits)
     // Gone as soon as another number is typed.
     var problem by rememberSaveable(entry.text) { mutableStateOf<String?>(null) }
@@ -110,9 +110,10 @@ internal fun OtherWaterScreen(key: OtherWater, navigator: Navigator) {
     val unit = saved.value?.unit ?: return LabScreen("Add water", onBack = navigator::back) { if (saved.unreadable) LabUnreadable() }
     val log = rememberFoodLog()
     val now = LocalNow.current
+    val page = rememberSaveable { newId() }
     // The save goes on after this page closes, and the page below says what was added.
     VolumePage("Add water", "Amount", unit, null, ONE_DRINK_UL, "Add", navigator::back, onSave = {
-        log.addDrink(null, it, key.day, now(), unit)
+        log.addDrink(null, it, key.day, now(), unit, page)
         navigator.close(key)
     })
 }
@@ -174,7 +175,7 @@ internal fun WaterCupsScreen(navigator: Navigator) {
         title = "Cups and bottles",
         onBack = navigator::back,
         bottom = {
-            UndoLine()
+            UndoLine(ofWater = true)
             if (saved.value != null && cups.size < WaterSettings.MOST_CUPS) LabButton("Add a cup or bottle", { navigator.open(EditCup()) }, icon = LabIcons.add)
         },
     ) {
@@ -216,6 +217,12 @@ internal fun EditCupScreen(key: EditCup, navigator: Navigator) {
     val saved = rememberSaved(key) { waterSettings() }
     val settings = rememberFirst(saved.value) { true }
         ?: return LabScreen("Cup or bottle", onBack = navigator::back) { if (saved.unreadable) LabUnreadable() }
+    // As in VolumePage: a size typed in ounces must not be saved as milliliters.
+    key(settings.unit.name) { CupForm(key, settings, navigator) }
+}
+
+@Composable
+private fun CupForm(key: EditCup, settings: WaterSettings, navigator: Navigator) {
     val unit = settings.unit
     val log = rememberFoodLog()
     // Made once, so that saving again after a failure can't add it twice.

@@ -14,6 +14,7 @@ import com.thelab.core.data.WaterDay
 import com.thelab.core.data.WaterEntry
 import com.thelab.core.data.WaterSettings
 import com.thelab.core.data.daysThrough
+import com.thelab.core.data.newId
 import com.thelab.core.data.shown
 import com.thelab.core.data.waterDays
 import com.thelab.core.data.waterSettings
@@ -100,12 +101,12 @@ internal val WaterDay.share: Float get() = goalUl?.let { totalUl.toFloat() / it 
 internal fun WaterEntry.describe(unit: VolumeUnit) = listOfNotNull(name, unit.text(volumeUl)).joinToString(", ")
 
 /** Logs [cup] on [day], or now when that is `null`. */
-internal fun FoodLog.addCup(cup: WaterCup, day: LocalDate?, now: ZonedDateTime, unit: VolumeUnit) = addDrink(cup.name, cup.volumeUl, day, now, unit)
+internal fun FoodLog.addCup(cup: WaterCup, day: LocalDate?, now: ZonedDateTime, unit: VolumeUnit) = addDrink(cup.name, cup.volumeUl, day, now, unit, newId())
 
-internal fun FoodLog.addDrink(name: String?, volumeUl: Long, day: LocalDate?, now: ZonedDateTime, unit: VolumeUnit) {
+internal fun FoodLog.addDrink(name: String?, volumeUl: Long, day: LocalDate?, now: ZonedDateTime, unit: VolumeUnit, page: String) {
     val time = Slot(day).at(now)
     val entry = WaterEntry(time.day, time.at, name, volumeUl)
-    addWater(entry, "Added ${entry.describe(unit)}")
+    addWater(entry, "Added ${entry.describe(unit)}", page)
 }
 
 /** Over the days before today that have any: a day without is one that wasn't logged. */

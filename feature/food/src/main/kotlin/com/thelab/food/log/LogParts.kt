@@ -126,12 +126,12 @@ fun rememberOneTapLog(slot: Slot): OneTapLog {
     }
 }
 
-/** What was just saved, with Undo. Goes in the `bottom` of every screen that can follow a save. */
+/** What was just saved, with Undo. Goes in the `bottom` of every screen that can follow a save. [ofWater] on the pages about water. */
 @Composable
-fun UndoLine() {
+fun UndoLine(ofWater: Boolean = false) {
     val log = rememberFoodLog()
     ProblemLine(null)
-    val change = log.lastChange ?: return
+    val change = (if (ofWater) log.lastWaterChange else log.lastChange) ?: return
     LaunchedEffect(change) {
         delay(30_000)
         log.forget(change)
@@ -144,7 +144,7 @@ fun UndoLine() {
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        TextButton(onClick = log::undo) { Text("Undo") }
+        TextButton(onClick = { log.undo(change) }) { Text("Undo") }
     }
 }
 
