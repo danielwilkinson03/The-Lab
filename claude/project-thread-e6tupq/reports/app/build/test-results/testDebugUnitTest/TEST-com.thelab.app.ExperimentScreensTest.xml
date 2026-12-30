@@ -1,22 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.ExperimentScreensTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-30T15:40:05.687Z" hostname="ip-10-0-130-99" time="43.695">
+<testsuite name="com.thelab.app.ExperimentScreensTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-30T16:10:13.436Z" hostname="runnervmdxvd2" time="56.375">
   <properties/>
-  <testcase name="onHoldItWaits" classname="com.thelab.app.ExperimentScreensTest" time="1.682"/>
-  <testcase name="aRunningOneInDarkMode" classname="com.thelab.app.ExperimentScreensTest" time="2.622"/>
-  <testcase name="everythingThatCanBeTested" classname="com.thelab.app.ExperimentScreensTest" time="8.609"/>
-  <testcase name="aRunningOneSaysWhichWeekItIs" classname="com.thelab.app.ExperimentScreensTest" time="2.348"/>
-  <testcase name="noDifferenceIsAnAnswerToo" classname="com.thelab.app.ExperimentScreensTest" time="2.537"/>
-  <testcase name="itCanBeHidden" classname="com.thelab.app.ExperimentScreensTest" time="0.471"/>
-  <testcase name="theAnswer" classname="com.thelab.app.ExperimentScreensTest" time="3.038"/>
-  <testcase name="aStoppedOneCanGoOn" classname="com.thelab.app.ExperimentScreensTest" time="4.493"/>
-  <testcase name="oneIsStartedAndThenSeenOnToday" classname="com.thelab.app.ExperimentScreensTest" time="5.113"/>
-  <testcase name="withTooFewWorkoutsItCanGoOnForTwoWeeks" classname="com.thelab.app.ExperimentScreensTest" time="3.607"/>
-  <testcase name="theAnswerInDarkMode" classname="com.thelab.app.ExperimentScreensTest" time="3.318"/>
-  <testcase name="theAnswerInLargeText" classname="com.thelab.app.ExperimentScreensTest" time="5.839"/>
+  <testcase name="onHoldItWaits" classname="com.thelab.app.ExperimentScreensTest" time="1.922"/>
+  <testcase name="aRunningOneInDarkMode" classname="com.thelab.app.ExperimentScreensTest" time="3.776"/>
+  <testcase name="everythingThatCanBeTested" classname="com.thelab.app.ExperimentScreensTest" time="11.365"/>
+  <testcase name="aRunningOneSaysWhichWeekItIs" classname="com.thelab.app.ExperimentScreensTest" time="3.733"/>
+  <testcase name="noDifferenceIsAnAnswerToo" classname="com.thelab.app.ExperimentScreensTest" time="3.801"/>
+  <testcase name="itCanBeHidden" classname="com.thelab.app.ExperimentScreensTest" time="0.413"/>
+  <testcase name="theAnswer" classname="com.thelab.app.ExperimentScreensTest" time="4.136"/>
+  <testcase name="aStoppedOneCanGoOn" classname="com.thelab.app.ExperimentScreensTest" time="5.25"/>
+  <testcase name="oneIsStartedAndThenSeenOnToday" classname="com.thelab.app.ExperimentScreensTest" time="6.389"/>
+  <testcase name="withTooFewWorkoutsItCanGoOnForTwoWeeks" classname="com.thelab.app.ExperimentScreensTest" time="5.55"/>
+  <testcase name="theAnswerInDarkMode" classname="com.thelab.app.ExperimentScreensTest" time="3.983"/>
+  <testcase name="theAnswerInLargeText" classname="com.thelab.app.ExperimentScreensTest" time="6.051"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
@@ -25,20 +27,7 @@ System.logW: A resource failed to call close.
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
@@ -55,6 +44,20 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
@@ -62,7 +65,10 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 

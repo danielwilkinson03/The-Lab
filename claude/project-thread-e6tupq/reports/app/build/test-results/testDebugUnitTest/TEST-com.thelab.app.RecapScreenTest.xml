@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.RecapScreenTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-30T15:38:18.951Z" hostname="ip-10-0-130-99" time="54.963">
+<testsuite name="com.thelab.app.RecapScreenTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-30T16:10:29.917Z" hostname="runnervmdxvd2" time="71.863">
   <properties/>
-  <testcase name="largeTextStillFits" classname="com.thelab.app.RecapScreenTest" time="11.061"/>
-  <testcase name="itCanBeHidden" classname="com.thelab.app.RecapScreenTest" time="3.342"/>
-  <testcase name="todayShowsItOnlyWhenOneJustEndedWithSomethingInIt" classname="com.thelab.app.RecapScreenTest" time="1.145"/>
-  <testcase name="fewDaysSaySo" classname="com.thelab.app.RecapScreenTest" time="3.37"/>
-  <testcase name="threeYearsAreReadQuickly" classname="com.thelab.app.RecapScreenTest" time="1.178"/>
-  <testcase name="hiddenTabsAreLeftOut" classname="com.thelab.app.RecapScreenTest" time="4.557"/>
-  <testcase name="aCardGoesToFriends" classname="com.thelab.app.RecapScreenTest" time="5.014"/>
-  <testcase name="aYearIsTappedThrough" classname="com.thelab.app.RecapScreenTest" time="15.094"/>
-  <testcase name="friendsReadItInTheFirstPerson" classname="com.thelab.app.RecapScreenTest" time="0.545"/>
-  <testcase name="darkMode" classname="com.thelab.app.RecapScreenTest" time="9.638"/>
-  <system-out><![CDATA[A year after two others took 190 ms
+  <testcase name="largeTextStillFits" classname="com.thelab.app.RecapScreenTest" time="14.781"/>
+  <testcase name="itCanBeHidden" classname="com.thelab.app.RecapScreenTest" time="3.916"/>
+  <testcase name="todayShowsItOnlyWhenOneJustEndedWithSomethingInIt" classname="com.thelab.app.RecapScreenTest" time="1.733"/>
+  <testcase name="fewDaysSaySo" classname="com.thelab.app.RecapScreenTest" time="5.666"/>
+  <testcase name="threeYearsAreReadQuickly" classname="com.thelab.app.RecapScreenTest" time="1.141"/>
+  <testcase name="hiddenTabsAreLeftOut" classname="com.thelab.app.RecapScreenTest" time="6.775"/>
+  <testcase name="aCardGoesToFriends" classname="com.thelab.app.RecapScreenTest" time="7.269"/>
+  <testcase name="aYearIsTappedThrough" classname="com.thelab.app.RecapScreenTest" time="19.926"/>
+  <testcase name="friendsReadItInTheFirstPerson" classname="com.thelab.app.RecapScreenTest" time="0.432"/>
+  <testcase name="darkMode" classname="com.thelab.app.RecapScreenTest" time="10.207"/>
+  <system-out><![CDATA[A year after two others took 137 ms
 [Training, 152, workouts done, I trained in 45 of 50 weeks., The longest run was 12 weeks in a row.]
   without weights: null
 [I moved, 2.2 million, pounds, About the weight of 5 empty jumbo jets.]
@@ -36,36 +36,11 @@
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
@@ -78,7 +53,14 @@ System.logW: A resource failed to call SQLiteConnectionPool.close.
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
 ]]></system-err>
 </testsuite>

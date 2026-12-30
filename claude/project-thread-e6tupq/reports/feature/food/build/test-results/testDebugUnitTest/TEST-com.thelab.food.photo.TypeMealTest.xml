@@ -1,34 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.photo.TypeMealTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-30T15:39:09.192Z" hostname="ip-10-0-130-99" time="7.113">
+<testsuite name="com.thelab.food.photo.TypeMealTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-30T16:11:17.369Z" hostname="runnervmdxvd2" time="9.042">
   <properties/>
-  <testcase name="leavingAsksOnlyWhenSomethingWasTyped" classname="com.thelab.food.photo.TypeMealTest" time="0.436"/>
-  <testcase name="itCanBeHidden" classname="com.thelab.food.photo.TypeMealTest" time="1.149"/>
-  <testcase name="theOwnersFoodsAreFoundInAMeal" classname="com.thelab.food.photo.TypeMealTest" time="0.097"/>
-  <testcase name="aMealTypedIntoTheSearchBoxCanGoToClaude" classname="com.thelab.food.photo.TypeMealTest" time="2.0"/>
-  <testcase name="darkWithLargeText" classname="com.thelab.food.photo.TypeMealTest" time="0.676"/>
-  <testcase name="aTypedMealIsSharedWithTheOwnersFoodInItAndNothingElse" classname="com.thelab.food.photo.TypeMealTest" time="2.591"/>
-  <testcase name="plannedFoodCantBeTyped" classname="com.thelab.food.photo.TypeMealTest" time="0.151"/>
+  <testcase name="leavingAsksOnlyWhenSomethingWasTyped" classname="com.thelab.food.photo.TypeMealTest" time="0.64"/>
+  <testcase name="itCanBeHidden" classname="com.thelab.food.photo.TypeMealTest" time="1.473"/>
+  <testcase name="theOwnersFoodsAreFoundInAMeal" classname="com.thelab.food.photo.TypeMealTest" time="0.114"/>
+  <testcase name="aMealTypedIntoTheSearchBoxCanGoToClaude" classname="com.thelab.food.photo.TypeMealTest" time="2.434"/>
+  <testcase name="darkWithLargeText" classname="com.thelab.food.photo.TypeMealTest" time="0.876"/>
+  <testcase name="aTypedMealIsSharedWithTheOwnersFoodInItAndNothingElse" classname="com.thelab.food.photo.TypeMealTest" time="3.303"/>
+  <testcase name="plannedFoodCantBeTyped" classname="com.thelab.food.photo.TypeMealTest" time="0.184"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
@@ -39,11 +24,9 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
 ]]></system-err>
 </testsuite>
