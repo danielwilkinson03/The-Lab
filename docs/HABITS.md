@@ -80,6 +80,7 @@ One page from the Today screen: `WeeklyReview.kt` in `core/data` collects a week
 
 `WeekReady.kt` tells the owner at 9 on the first morning of a week that the last one is ready, whether or not Claude is connected.
 - It comes once a week, up to three days late if the phone was off, and never for a week with nothing in it or one that was already looked at.
+- It says what stood out: the best of the week and, if protein was well short, by how much. `WeekWords.kt` picks and words it, also for the top of the review. It gives no advice about a week with a day on hold, a low day that is still asked about, or fewer than four full days of food.
 - Which week was told is kept in the app's settings, not in the saved data, so it is not in backups.
 
 ## What's next on Today

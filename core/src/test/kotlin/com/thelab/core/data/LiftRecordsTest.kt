@@ -112,6 +112,19 @@ class LiftRecordsTest {
     }
 
     @Test
+    fun theLiftThatWentUpMostInAWeek() = runBlocking {
+        val from = today.minusDays(6)
+        save(
+            workout(today.minusDays(9), press to listOf(set(80.0, 8)), pushdown to listOf(set(30.0, 10)), pullUp to listOf(set(5.0, 5))),
+            workout(today.minusDays(3), press to listOf(set(82.5, 5), set(100.0, 1, SetType.WARM_UP), set(100.0, 0)), pushdown to listOf(set(32.5, 8)), pullUp to listOf(set(20.0, 5))),
+            workout(today, press to listOf(set(120.0, 1)), ended = false),
+        )
+        assertEquals("for its weight, and without what hangs from a belt", LiftUp(pushdown.name, 32_500, 30_000), store.read { topLiftUp(from, today) })
+        assertNull("the first time beats nothing", store.read { topLiftUp(today.minusDays(9), today.minusDays(7)) })
+        assertNull(store.read { topLiftUp(today, today) })
+    }
+
+    @Test
     fun weeklySetsAddUpToTheSetsThatWereLogged() = runBlocking {
         save(
             workout(today.minusDays(6), press to listOf(set(40.0, 5, SetType.WARM_UP), set(80.0, 8), set(80.0, 8), set(60.0, 8, SetType.DROP)), run to listOf(set(cm = 100_000))),

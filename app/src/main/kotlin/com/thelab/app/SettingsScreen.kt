@@ -84,6 +84,7 @@ fun SettingsScreen(features: List<LabFeature>, navigator: Navigator) {
         LabCard(title = "Automatic changes", icon = LabIcons.automatic, onClick = { navigator.open(Automatic) }) {
             LabHint("Choose what the app may change by itself, and undo what it changed.")
         }
+        VoiceCard()
         UnitsCard()
         LabHued(LabHue.PINK) {
             LabCard(title = "Claude connection", icon = LabIcons.link, onClick = { navigator.open(ClaudeConnection) }) {
