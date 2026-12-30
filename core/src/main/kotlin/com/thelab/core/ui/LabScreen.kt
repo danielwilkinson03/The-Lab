@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -38,9 +39,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.thelab.core.R
@@ -72,11 +75,7 @@ fun LabScreen(
                 Box(Modifier.offset(x = (-12).dp).width(36.dp).wrapContentWidth(Alignment.Start, unbounded = true)) { LabIconButton(R.drawable.ic_menu, "Menu", open) }
             }
             if (onBack != null) LabIconButton(R.drawable.ic_back, "Back", onBack)
-            Text(
-                text = title,
-                style = MaterialTheme.typography.headlineLarge,
-                modifier = Modifier.weight(1f).semantics { heading() },
-            )
+            Title(title, Modifier.weight(1f))
             actions()
         }
         Column(
@@ -96,6 +95,17 @@ fun LabScreen(
                 content = bottom,
             )
         }
+    }
+}
+
+/** Large, or a size smaller when it wouldn't fit on one line, because this row stays on screen. */
+@Composable
+private fun Title(text: String, modifier: Modifier) {
+    val large = MaterialTheme.typography.headlineLarge
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(modifier) {
+        val fits = remember(text, large, maxWidth, LocalDensity.current) { measurer.measure(text, large, softWrap = false, maxLines = 1).size.width <= constraints.maxWidth }
+        Text(text, Modifier.semantics { heading() }, style = if (fits) large else MaterialTheme.typography.headlineMedium)
     }
 }
 
