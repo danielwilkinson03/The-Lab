@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.weight.WeightTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-30T00:33:41.384Z" hostname="ip-10-0-139-87" time="43.252">
+  <properties/>
+  <testcase name="aDeletedWeighInCanBeBroughtBack" classname="com.thelab.weight.WeightTest" time="13.422"/>
+  <testcase name="theFirstWeighInStartsTheTrendAndSettlesTheUnit" classname="com.thelab.weight.WeightTest" time="5.496"/>
+  <testcase name="monthsDark" classname="com.thelab.weight.WeightTest" time="2.172"/>
+  <testcase name="aDayLoggedFromAnotherTabMeanwhileIsCorrectedNotDoubled" classname="com.thelab.weight.WeightTest" time="1.853"/>
+  <testcase name="undoSurvivesAndroidClosingTheApp" classname="com.thelab.weight.WeightTest" time="1.909"/>
+  <testcase name="theTodayCardOpensTheNumberPadUntilTodayIsLogged" classname="com.thelab.weight.WeightTest" time="2.779"/>
+  <testcase name="theFirstDaysChartEndsToday" classname="com.thelab.weight.WeightTest" time="0.78"/>
+  <testcase name="monthsLargeText" classname="com.thelab.weight.WeightTest" time="1.61"/>
+  <testcase name="correctingKeepsTheTimeAndSavingUnchangedChangesNothing" classname="com.thelab.weight.WeightTest" time="3.099"/>
+  <testcase name="aSlipOfTheFingerIsQuestionedOnce" classname="com.thelab.weight.WeightTest" time="3.002"/>
+  <testcase name="damagedDataDoesNotCloseTheApp" classname="com.thelab.weight.WeightTest" time="0.104"/>
+  <testcase name="nothingToAskBeforeTheFirstWeighIn" classname="com.thelab.weight.WeightTest" time="0.172"/>
+  <testcase name="aMissedDayCanBeFilledInLater" classname="com.thelab.weight.WeightTest" time="2.728"/>
+  <testcase name="monthsLight" classname="com.thelab.weight.WeightTest" time="1.374"/>
+  <testcase name="askClaudeSharesTheNumbersOnThePage" classname="com.thelab.weight.WeightTest" time="1.869"/>
+  <system-out><![CDATA[Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
+]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>
