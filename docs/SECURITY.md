@@ -13,7 +13,7 @@ One person, on their own Android phone.
 - **Personal data ends up in the code.** This repo is public. Never commit real entries, exports, screenshots of real data, names, emails or locations.
 - **The repo shows where the owner eats.** Restaurant menus are files the owner opens in the app, made outside this repo. Tests use made-up restaurants.
 - **An automatic backup ends up somewhere else.** It stays in the app's own storage, out of Google's cloud backup and out of reach of other apps. Sending it anywhere needs the owner's OK.
-- **A key or password leaks.** Keep them in environment variables or GitHub Actions secrets, never in code, in build logs or inside the installable app file. The logs of this public repo are public: `scripts/deploy_relay.py` never prints what Cloudflare answers.
+- **A key or password leaks.** Keep them in environment variables, GitHub Actions secrets or the relay's own secrets in Cloudflare, never in code, in build logs or inside the installable app file. The logs of this public repo are public, so Cloudflare publishes the relay itself: `scripts/deploy_relay.py` refuses to run on GitHub.
 - **Data goes to an outside service unnoticed.** No analytics, ads or trackers. An outside service, such as a food database, needs the owner's OK first, and then gets only the search text or barcode.
 - **A barcode lookup says too much.** The owner approved Open Food Facts for barcodes that the phone doesn't know. It gets the barcode and nothing else: no search text, name, amount or contact address. `OpenFoodFactsTest` checks the whole request.
 - **An export from another app is left lying around.** An import reads the files on the phone and sends nothing. It makes one copy in the app's own storage while reading, and deletes it right after.
@@ -26,6 +26,7 @@ One person, on their own Android phone.
 - **A web page with a recipe misleads Claude.** Claude opens the page in the chat, not the app or the relay. What comes of it is a suggestion that shows every ingredient and saves nothing until approved.
 - **Amounts of habits go to Claude's copy.** What was counted each day, the daily amount and its unit go along with the habits, only while Habits is switched on for Claude.
 - **Planned big days go to Claude's copy.** Only the day and the number of calories, only while goals are switched on for Claude. The app never asks what the day is for.
+- **Water, planned meals, own foods and recipes go to Claude's copy.** They follow the Food switch. A barcode never goes along. Strength goals, weekly set goals and the lighter days after time off follow the Workouts switch.
 - **A reminder shows too much on the lock screen.** It names the habit there only if the phone is set to show private notifications while locked. Its one button ticks that habit or adds to it, and nothing else.
 - **A usual meal shows too much on the lock screen.** Its notification says what the meal is there only if the phone is set to show private notifications while locked. Its button logs exactly the food it shows, or takes that back, and nothing else.
 - **The news of a week shows too much on the lock screen.** It says there only that a week is ready, unless the phone is set to show private notifications while locked. Its button opens the request to Claude, and nothing is shared before the owner has seen it and tapped Share.

@@ -67,6 +67,7 @@ class ClaudeSync(
     private val relayAt: (String) -> Relay = ::HttpRelay,
     /** Outlives any screen, so that leaving one can't stop a sync or a disconnect halfway. */
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+    private val sentKinds: Int = SENT_KINDS,
 ) {
     private val oneAtATime = Mutex()
 
@@ -88,7 +89,7 @@ class ClaudeSync(
                 .retryWhen { _, _ -> delay(60_000); true }
                 .collect { rev ->
                     val now = connection.value
-                    if (now != null && (rev != now.syncedRev || now.sections != now.confirmed)) schedule.soon()
+                    if (now != null && (rev != now.syncedRev || now.sections != now.confirmed || now.kinds != sentKinds)) schedule.soon()
                 }
         }
     }
@@ -246,7 +247,8 @@ class ClaudeSync(
         fetchProposals(connection)
         // This also deletes whatever was switched off, before anything else is sent.
         val status = connection.call("PUT", "sections", connection.sections.toJson(), RelayStatus.serializer())
-        val sync = connection.running?.takeIf { it.id == status.runningSync?.syncId && (it.full || !connection.startOver) } ?: newSync(status.syncedRev.takeIf { !connection.startOver })
+        val needsAll = connection.startOver || connection.kinds != sentKinds
+        val sync = connection.running?.takeIf { it.id == status.runningSync?.syncId && (it.full || !needsAll) } ?: newSync(status.syncedRev.takeIf { !needsAll })
         // Saved first, so that a sync that is cut off can be carried on with.
         // A full sync empties the copy first, so from here on it holds nothing until this one has finished.
         updateSame(connection) {
@@ -284,7 +286,7 @@ class ClaudeSync(
         updateSame(connection) {
             // Not if the data was replaced during this sync: what it sent is no longer what the phone has.
             if (it.running?.id != sync.id) it
-            else it.copy(running = null, syncedRev = done.syncedRev, copiedAt = done.dataAsOf, problem = null, startOver = it.startOver && !sync.full)
+            else it.copy(running = null, syncedRev = done.syncedRev, copiedAt = done.dataAsOf, problem = null, startOver = it.startOver && !sync.full, kinds = if (sync.full) sync.kinds else it.kinds)
         }
         return done.complete
     }
@@ -295,7 +297,7 @@ class ClaudeSync(
         val rev = store.read { rev }
         // A copy that is ahead of the phone belongs to data the phone no longer has.
         val from = copiedThrough?.takeIf { it <= rev }
-        return RunningSync(UUID.randomUUID().toString(), full = from == null, from = from ?: 0, to = rev)
+        return RunningSync(UUID.randomUUID().toString(), full = from == null, from = from ?: 0, to = rev, kinds = sentKinds)
     }
 
     private fun checkUnchanged(connection: Connection) {

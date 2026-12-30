@@ -1,6 +1,6 @@
 # How Claude connects to The Lab
 
-Status: the relay with its food and weight tools (C1b, in `relay/`), the app's sync and connection screen (C1c, in `claude/`) and proposals (C1d) are built and tested together on made-up data. It is not online, and no real data has gone near it. The owner approved keeping a private copy of the data on the relay on 2026-12-24 (see "Owner's OK").
+Status: the relay (`relay/`), the app's sync and connection screen (`claude/`) and proposals are built and tested together on made-up data. Cloudflare publishes the relay from `main`. The owner approved keeping a private copy of the data on it on 2026-12-24 (see "Owner's OK"). Real data goes there only once the owner connects the phone.
 
 ## Decision
 Build a connector (a private MCP server) that the owner's normal Claude app uses. Do not build a chatbot into The Lab for now.
@@ -38,17 +38,20 @@ Read tools, all marked read-only. Each result says when the phone last synced, a
 | `get_overview` | Goals, current targets, weight trend, recent averages, program and what is next in it, preferences. Claude starts here |
 | `get_nutrition` | Totals by day or week for a date range |
 | `search_food_log` | Logged foods, servings and times |
+| `get_water` | Water by day, the daily goal, and the owner's cups |
+| `get_meal_plan` | Food planned for today and the days ahead, apart from what was eaten |
+| `get_my_foods` | The owner's own foods and recipes, with what one serving has |
 | `get_weight_trend` | Weigh-ins, trend, estimated calories burned |
 | `get_workouts` | Finished workouts for a date range, planned and done sets, and one that is going on |
-| `get_exercise_history` | One exercise over time, with records and estimated max |
-| `get_weekly_sets` | Working sets per muscle, by week |
+| `get_exercise_history` | One exercise over time, with records, estimated max and strength goal |
+| `get_weekly_sets` | Working sets per muscle, by week, with the owner's goals for them |
 | `get_programs` | Workouts planned for one day, and programs with their routines, sets and next-weight rules, maxes, gym equipment |
 | `find_exercises` | The app's exercise list and the owner's own, by name, muscle or equipment |
 | `get_habits` | Schedules, check-offs, daily amounts, strength scores |
 | `list_proposals` | Earlier proposals and whether they were approved, so Claude learns what gets turned down |
 
 One write tool, `propose_change`:
-- Kinds: new targets, a bulk, cut or maintain phase with its targets, a new food entry, a meal of several foods, a new recipe, a new or changed habit, a new or changed program, one workout for one day, which program to follow, and what is set for an exercise (max, rest, suggested weights and their rule). Meal plans come when the app has them.
+- Kinds: new targets, a bulk, cut or maintain phase with its targets, a new food entry, a meal of several foods, a meal for the plan, a drink of water, the daily water goal, a new recipe, a new or changed habit, a new or changed program, one workout for one day, which program to follow, and what is set for an exercise (max, rest, strength goal, suggested weights and their rule).
 - A program is sent whole, but Claude can write `keep` for a routine or exercise that stays as it is, so it can't change one by accident. A kept routine can move to other days. A program or workout can bring an exercise that isn't in the list yet.
 - A workout for one day, such as at a hotel, can take the place of a routine, so that the program goes on after it. The program itself stays the same.
 - Claude can't suggest changes to gyms, to exercises that exist, or to anything logged.
@@ -57,7 +60,8 @@ One write tool, `propose_change`:
 - An approved change to targets, routines, meal plans or habits starts from today. Past days and past workouts keep their old values.
 - A new food entry adds to the log after approval. It cannot edit or delete an entry. It carries the date and time the food was eaten, shown before approval, so a meal approved the next morning lands on the right day. This also covers logging from a photo or a spoken description: the owner sends it to Claude, and Claude proposes the entry, marked as an estimate. The app labels it that way from then on. "Photo" on the Add food page shares a photo with what is left of the day, through Android's share sheet. The photo goes to the chat, and never to the relay. "Photo of a menu" and "Ask Claude about" a restaurant, on the What should I order? page, work the same way: Claude advises first, and proposes an entry only once the owner says what was ordered.
 - A meal is several foods eaten at one time, approved with one tap. Each becomes its own entry, so that one of them can be changed or deleted afterwards, and Undo takes back all of them. "Type it" on the Add food page shares a meal in the owner's own words, with the numbers of the custom foods and recipes that it seems to mention, through Android's share sheet. The search box offers the same when several foods are typed into it. The typed text goes to the chat, and never to the relay.
-- A recipe comes from a link, a photo of a page or a pasted list that the owner gives Claude. Claude reads it in the chat; the relay gets only the finished ingredients. Their numbers are marked as Claude's in the app. The relay refuses an ingredient with more protein, carbs and fat than it weighs. Claude can't see, change or delete the recipes that are already there.
+- A recipe comes from a link, a photo of a page or a pasted list that the owner gives Claude. Claude reads it in the chat; the relay gets only the finished ingredients. Their numbers are marked as Claude's in the app. The relay refuses an ingredient with more protein, carbs and fat than it weighs. Claude can read the recipes that are already there, but not change or delete them.
+- A planned meal is for today or up to a week ahead. It goes in the meal plan, and counts as eaten only once the owner logs it.
 - Each proposal has a permanent ID, and the app saves the change and the approval together, so a retry or a crash can't log a meal twice.
 - Proposals expire after 14 days, and at most 20 can wait at once. Asking twice for the same change gives back the first proposal.
 
@@ -71,11 +75,11 @@ All of these are built. A tool answers only while its kind of data is switched o
 - A **Claude connection** screen: on/off for each kind of data, last sync time, and **Disconnect and delete the copy**. Switching a kind off deletes its rows from the relay and blocks its tools.
 
 ## Security
-- **Phone to relay.** The app sets itself up once, with a single-use setup code. It then uses a random 256-bit key that is encrypted with Android Keystore on the phone. The relay stores only a hash. If the phone can no longer open that key, it says it can't delete the copy, instead of treating it as gone.
+- **Phone to relay.** The app sets itself up once, with a single-use setup code. The owner pastes one line, `address#code`, which fills in both fields. It then uses a random 256-bit key that is encrypted with Android Keystore on the phone. The relay stores only a hash. If the phone can no longer open that key, it says it can't delete the copy, instead of treating it as gone.
 - **Claude to relay.** OAuth with PKCE, using Cloudflare's [workers-oauth-provider](https://github.com/cloudflare/workers-oauth-provider). The sign-in page asks for a code shown in The Lab that works once, lasts 10 minutes, and dies after 5 wrong tries. Only Claude's [documented callback address](https://claude.com/docs/connectors/building/authentication.md) is accepted, and only an app that identifies itself from claude.ai. No other app can register. This leaves out Claude Code, which signs in through a different address.
 - **Never use "No sign-in".** With it, anyone who has the address could read everything.
-- **Only listed fields are copied.** No email, location or photos, and free-text notes stay on the phone. Names the owner types (foods, recipes, programs, routines, exercises, gyms, habits) and time zone offsets are copied, so those can hint at people or places.
-- **Lost phone or reinstall.** The phone's key can't be moved. A new setup code, saved as the `RELAY_SETUP_CODE` secret on GitHub and sent on by running the Relay workflow, cancels the old key and Claude's access at once, and starts a full resync. If the phone is gone, deleting the Worker and its database in the Cloudflare dashboard cuts off all access. The setup guide covers both.
+- **Only listed fields are copied.** No email, location or photos, and free-text notes stay on the phone. Names the owner types (foods, recipes, cups, programs, routines, exercises, gyms, habits) and time zone offsets are copied, so those can hint at people or places.
+- **Lost phone or reinstall.** The phone's key can't be moved. A new setup code, saved as the secret `SETUP_CODE` of the Worker in Cloudflare, cancels the old key and Claude's access at once, and starts a full resync. If the phone is gone, deleting the Worker and its database in the Cloudflare dashboard cuts off all access. Claude can do both through the owner's Cloudflare connector.
 - **No data in logs.** The relay logs only the time, tool name and success or failure.
 - **Text in the data is not trusted.** Food names from public databases could contain instructions aimed at Claude. Public food names are cleaned, shortened and marked as data. In The Lab the worst case is a bad proposal to reject. But other tools switched on in the same chat, such as web search or email, could be tricked into sending data out, so the setup guide advises keeping other connectors off in these chats. Adding a recipe from a link is the exception: Claude has to open that page. It is told to take only the recipe from it and never to put the owner's data in a web address, but that is a request, not a lock. A photo or pasted text needs no web access.
 - **This repo is public.** The relay's address, account IDs and keys stay out of it, and out of GitHub's build logs, which are public too. Tests use made-up data.
@@ -104,7 +108,9 @@ The exact fields, units and rounding are in `docs/SYNC_FORMAT.md`.
 C1a needs only F2 and the screen it sits on. C1b can be built and tested on made-up data with no Cloudflare account.
 
 ## Putting it online
-The Relay workflow (`relay.yml`) runs `scripts/deploy_relay.py` after its tests pass on `main`. It creates the storage in the owner's Cloudflare account, updates its tables, publishes the relay and checks that it refuses strangers. Until the owner adds three GitHub Actions secrets it does nothing: `CLOUDFLARE_API_TOKEN` (the "Edit Cloudflare Workers" template plus D1: Edit), `CLOUDFLARE_ACCOUNT_ID` and `RELAY_SETUP_CODE` (at least 26 characters, used once). From then on, every change to the relay on `main` goes online by itself.
+Cloudflare does it by itself, with Workers Builds. The Worker `the-lab-relay` is connected to this repo with a key of its own. When a merge to `main` changes `relay/`, the exercise list or the script, Cloudflare runs `scripts/deploy_relay.py` from `relay/`. It creates the storage if it isn't there, updates the tables, publishes the relay and checks that it refuses strangers. Nothing for it is saved on GitHub. The build log is in the Cloudflare dashboard, under the Worker's builds, and only the owner can read it.
+
+The setup code is the Worker's secret `SETUP_CODE`: at least 26 random characters, used once. Publishing leaves it alone. Never put it, or the relay's address, in this repo. To connect a phone, set a new one there and give the owner the line `https://<address>#<code>`, in private.
 
 The free plan gives each request 10 ms of computing. On this project's cloud computer, a sync part of 100 records took about 2.5 ms and Claude's questions 1 to 4 ms, with up to 17 ms for the first request after a start. Cloudflare [tolerates](https://developers.cloudflare.com/workers/platform/limits/) going over now and then.
 

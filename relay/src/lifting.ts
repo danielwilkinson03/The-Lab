@@ -203,6 +203,28 @@ function showGym({ id, data }: Row, exercises: Library) {
   };
 }
 
+/** What the owner wants to lift once. */
+const showLiftGoal = (goal: RecordData['exercise_settings']['goal'], unit: WeightUnit) =>
+  goal ? { strength_goal: { weight: load(goal.weight_g, unit), since: goal.since } } : {};
+
+const setGoalsQuery = (db: D1Database) => db.prepare(`SELECT day, data FROM records WHERE kind = 'set_goals' ORDER BY day, rev`);
+/** Working sets a week the owner aims for, in force on a day. */
+function showSetGoals(rows: { day: string; data: string }[], day: string) {
+  const row = rows.findLast((version) => version.day <= day);
+  const now = row && (JSON.parse(row.data) as RecordData['set_goals']);
+  return now?.goals.length ? { weekly_set_goals: { since: now.effective_from, goals: now.goals, ...known({ workouts_a_week: now.workouts_a_week }) } } : {};
+}
+
+/** 5% of the usual weight, as in the app's EaseBack.kt. */
+const EASE_STEP_PERCENT = 5;
+const easeQuery = (db: D1Database) => db.prepare(`SELECT data FROM records WHERE kind = 'ease_back' ORDER BY day DESC, rev DESC LIMIT 1`);
+/** The way back up after time off, while it is going on. */
+function showEaseBack(rows: { data: string }[], today: string) {
+  const back = rows[0] && (JSON.parse(rows[0].data) as RecordData['ease_back']);
+  if (!back || back.steps === 0 || today < back.day || today > back.last_day) return {};
+  return { easing_back: { from: back.day, to_at_most: back.last_day, last_workout_before: back.off_since, started_lighter_by_percent: back.steps * EASE_STEP_PERCENT } };
+}
+
 export const settingsQuery = (db: D1Database) => db.prepare(`SELECT id, data FROM records WHERE kind = 'exercise_settings' ORDER BY id`);
 
 // ---- Workouts planned for one day ----
@@ -248,11 +270,13 @@ export async function getPrograms(env: Env, { program_id }: { program_id?: strin
     oneTimeQuery(env.DB),
     timeOffQuery(env.DB),
     movedQuery(env.DB),
+    setGoalsQuery(env.DB),
+    easeQuery(env.DB),
   ]);
   requireOn(state, 'workouts');
-  const [preferenceRows, programRows, followedRows, done, exerciseRows, settings, gyms, oneTime, timeOffRows, moved] = rows as [
+  const [preferenceRows, programRows, followedRows, done, exerciseRows, settings, gyms, oneTime, timeOffRows, moved, setGoals, easeRows] = rows as [
     { data: string }[], { rev: number; data: string }[], FollowedRow[], DoneRoutine[], Row[], Row[], Row[], (Row & { rev: number; day: string })[],
-    TimeOffRow[], MovedRoutine[],
+    TimeOffRow[], MovedRoutine[], { day: string; data: string }[], { data: string }[],
   ];
   const { weight_unit: unit, week_starts_on: startsOn } = preferencesFrom(preferenceRows);
   const today = todayFor(state);
@@ -272,6 +296,8 @@ export async function getPrograms(env: Env, { program_id }: { program_id?: strin
     next_up: followed ? nextUp(followed.program, today, startsOn, done, off, moved).map(({ id, name }) => ({ id, name })) : [],
     ...onHold(off),
     ...(lighterNow ? { lighter_week: { from: lighterNow.day, to: lighterNow.last_day } } : {}),
+    ...showEaseBack(easeRows, today),
+    ...showSetGoals(setGoals, today),
     one_time_workouts: oneTimeWorkouts(oneTime, today).map((planned) => showOneTime(planned, unit, exercises)),
     program: shown && showProgram(shown, today, startsOn, unit, exercises, off),
     other_programs: [...programs.values()].filter((other) => other !== shown).map(({ rev, program }) => ({
@@ -287,6 +313,7 @@ export async function getPrograms(env: Env, { program_id }: { program_id?: strin
         exercise_id: id,
         name: exercises.get(id)?.exercise.name ?? null,
         ...known({ max: own.max_g === null ? null : load(own.max_g, unit), rest_seconds: own.rest_s }),
+        ...showLiftGoal(own.goal, unit),
         ...(own.suggest ? {} : { suggests_weights: false }),
         ...(own.progression ? { next_weight_rule: showRule(own.progression, unit) } : {}),
       };
@@ -449,7 +476,7 @@ function byMuscle(rows: MuscleRow[]) {
 
 export async function getWeeklySets(env: Env, { from, to }: { from: string; to: string }) {
   checkRange(from, to, 371);
-  const { state, rows } = await readTogether(env.DB, [preferencesQuery(env.DB), muscleQuery(env.DB, from, to), finishedQuery(env.DB, from, to)]);
+  const { state, rows } = await readTogether(env.DB, [preferencesQuery(env.DB), muscleQuery(env.DB, from, to), finishedQuery(env.DB, from, to), setGoalsQuery(env.DB)]);
   requireOn(state, 'workouts');
   const startsOn = preferencesFrom(rows[0] as { data: string }[]).week_starts_on;
   const [muscles, finished] = [rows[1] as MuscleRow[], rows[2] as { day: string; n: number }[]];
@@ -468,7 +495,7 @@ export async function getWeeklySets(env: Env, { from, to }: { from: string; to: 
       by_muscle: byMuscle(sets),
     });
   }
-  return { copy: copyStatus(state), today: todayFor(state), weeks };
+  return { copy: copyStatus(state), today: todayFor(state), ...showSetGoals(rows[3] as { day: string; data: string }[], todayFor(state)), weeks };
 }
 
 // ---- Exercises ----
@@ -522,17 +549,24 @@ export const overviewQueries = (db: D1Database, lastDay: string) => [
   finishedQuery(db, addDays(lastDay, -27), lastDay),
   timeOffQuery(db),
   movedQuery(db),
+  exercisesQuery(db),
+  settingsQuery(db),
 ];
 
-export function liftingOverview(state: State, rows: any[][], startsOn: WeekStart) {
-  const [programRows, followedRows, done, lastWorkout, muscles, finished, timeOffRows, moved] = rows as [
+export function liftingOverview(state: State, rows: any[][], startsOn: WeekStart, unit: WeightUnit) {
+  const [programRows, followedRows, done, lastWorkout, muscles, finished, timeOffRows, moved, exerciseRows, settings] = rows as [
     { rev: number; data: string }[], FollowedRow[], DoneRoutine[], { day: string; name: string }[], MuscleRow[],
-    { day: string; n: number }[], TimeOffRow[], MovedRoutine[],
+    { day: string; n: number }[], TimeOffRow[], MovedRoutine[], Row[], Row[],
   ];
   const today = todayFor(state);
   const lastDay = lastDayFor(state);
   const followed = followedOn(today, followedRows, newestPrograms(programRows));
   const off = timeOffFrom(timeOffRows);
+  const exercises = library(exerciseRows);
+  const goals = settings.flatMap(({ id, data }) => {
+    const { goal } = JSON.parse(data) as RecordData['exercise_settings'];
+    return goal ? [{ exercise_id: id, name: exercises.get(id)?.exercise.name ?? null, weight: load(goal.weight_g, unit), unit, since: goal.since }] : [];
+  });
   const lastDays = (count: number) => {
     const from = addDays(lastDay, 1 - count);
     return { from, to: lastDay, workouts: total(finished.filter((row) => row.day >= from)), sets: total(muscles.filter((row) => row.day >= from)) };
@@ -544,5 +578,6 @@ export function liftingOverview(state: State, rows: any[][], startsOn: WeekStart
     last_workout: lastWorkout[0] ? { date: lastWorkout[0].day, name: lastWorkout[0].name } : null,
     last_7_days: lastDays(7),
     last_28_days: lastDays(28),
+    ...(goals.length ? { strength_goals: goals } : {}),
   };
 }

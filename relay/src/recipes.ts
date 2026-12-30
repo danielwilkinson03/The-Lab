@@ -1,8 +1,9 @@
-// Recipes Claude suggests. They become the app's own `Recipe` (Kinds.kt), which never comes back to the relay.
+// Recipes Claude suggests. They become the app's own `Recipe` (Kinds.kt), like those the phone sends.
 import { z } from 'zod';
 import { Explain } from './common';
-import { NUTRIENTS, type Nutrients, cleanText } from './format';
-import { gramsFromMg, kcal } from './numbers';
+import { NUTRIENTS, type Nutrients, type RecordData, cleanText } from './format';
+import { nutrientMap, showNutrients } from './nutrients';
+import { gramsFromMg } from './numbers';
 
 /** The app's `Ingredient`: `amount` times `unit`, and `nutrients` for `per` of its measure. */
 type Ingredient = {
@@ -120,31 +121,33 @@ export function recipeChange(wanted: Wanted): ProposedRecipe {
   return recipe;
 }
 
+type AnyRecipe = Omit<RecordData['recipe'], 'cooked_weight_mg'>;
 /** Like the app's `Recipe.total`: unknown as soon as one ingredient doesn't have it. */
-const total = ({ ingredients }: ProposedRecipe) =>
+const total = ({ ingredients }: Pick<AnyRecipe, 'ingredients'>) =>
   Object.fromEntries(
     NUTRIENTS.map((n) => {
-      const values = ingredients.map((one) => one.nutrients[n]);
+      const values = ingredients.map(({ nutrients, amount, unit_size, per }) => {
+        const value = nutrients[n];
+        return value === null ? null : Math.round((value * amount * unit_size) / per);
+      });
       return [n, values.includes(null) ? null : values.reduce<number>((sum, value) => sum + value!, 0)];
     }),
   ) as Nutrients;
 
-/** Short, because Claude just wrote it, with the numbers for one serving to check against the source. */
-export function showProposedRecipe(recipe: ProposedRecipe) {
-  const { energy_cal, protein_mg, carbs_mg, fat_mg, fiber_mg } = total(recipe);
-  // The app works out a serving in whole thousandths first.
-  const grams = (value: number | null) => (value === null ? null : gramsFromMg(Math.round(value / recipe.servings)));
-  return {
-    name: recipe.name,
-    servings: recipe.servings,
-    ...(recipe.cooked_weight_mg === null ? {} : { cooked_weight_g: gramsFromMg(recipe.cooked_weight_mg) }),
-    one_serving: {
-      energy_kcal: energy_cal === null ? null : kcal(Math.round(energy_cal / recipe.servings)),
-      protein_g: grams(protein_mg),
-      carbs_g: grams(carbs_mg),
-      fat_g: grams(fat_mg),
-      fiber_g: grams(fiber_mg),
-    },
-    ingredients: recipe.ingredients.map((one) => `${one.name}, ${one.amount} ${isPlain(one.unit) ? '' : '× '}${one.unit}`),
-  };
+/** The app works out a serving in whole thousandths first. */
+export function oneServing(recipe: AnyRecipe) {
+  const whole = total(recipe);
+  return showNutrients(nutrientMap((n) => (whole[n] === null ? null : Math.round(whole[n] / recipe.servings))));
 }
+
+export const listIngredients = ({ ingredients }: Pick<AnyRecipe, 'ingredients'>) =>
+  ingredients.map((one) => `${one.name}, ${one.amount} ${isPlain(one.unit) ? '' : '× '}${one.unit}`);
+
+/** Short, because Claude just wrote it, with the numbers for one serving to check against the source. */
+export const showProposedRecipe = (recipe: ProposedRecipe) => ({
+  name: recipe.name,
+  servings: recipe.servings,
+  ...(recipe.cooked_weight_mg === null ? {} : { cooked_weight_g: gramsFromMg(recipe.cooked_weight_mg) }),
+  one_serving: oneServing(recipe),
+  ingredients: listIngredients(recipe),
+});

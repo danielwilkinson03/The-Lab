@@ -76,10 +76,16 @@ class FoodLog(private val store: LabStore, private val lookUp: suspend (String) 
     }
 
     /** Lets the owner take back a suggestion of Claude's that was just approved. Approving itself saves the [entries], by their id. */
-    fun approved(entries: Map<String, FoodEntry>) {
-        lastChange = LastChange("Added ${entries.values.toList().summary()}") {
-            entries.keys.forEach { if (get(FOOD_ENTRY, it) != null) delete(FOOD_ENTRY, it) }
+    fun approved(entries: Map<String, FoodEntry>, plan: Boolean = false) {
+        val kind = kind(plan)
+        lastChange = LastChange("${if (plan) "Planned" else "Added"} ${entries.values.toList().summary()}") {
+            entries.keys.forEach { if (get(kind, it) != null) delete(kind, it) }
         }
+    }
+
+    /** The same for a drink. Its Undo goes where that of food does, because a page of suggestions shows only one. */
+    fun approvedWater(id: String, text: String) {
+        lastChange = LastChange("Added $text") { if (get(WATER_ENTRY, id) != null) delete(WATER_ENTRY, id) }
     }
 
     /** Turns [planned] food into what was eaten, all in one save. Each keeps its planned time, or gets the time [at]. */

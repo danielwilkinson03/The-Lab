@@ -26,6 +26,12 @@ Covers food, weight, goals, workouts and habits. Habits travel in a way of their
 | Switch | Kind | Fields |
 |---|---|---|
 | nutrition | `food_entry` | `day`, `at`, `name`, `brand`?, `source`, `amount`?, `unit`?, `weight_mg`?, and the nutrients |
+| nutrition | `planned_food` | The same fields as `food_entry`: food for a later time, which counts as eaten only once it is logged |
+| nutrition | `custom_food` | `name`, `brand`?, `serving_name`, `serving_weight_mg`?, `serving_volume_ul`?, `nutrients` of one serving |
+| nutrition | `recipe` | `name`, `ingredients`, `cooked_weight_mg`?, `servings`. An ingredient has `name`, `brand`?, `source`, `amount`, `unit`, `measure`, `unit_size`, `per`, `nutrients` |
+| nutrition | `water_entry` | `day`, `at`, `name`?, `volume_ul`: thousandths of a milliliter |
+| nutrition | `water_goal` | `effective_from`, `volume_ul`? |
+| nutrition | `water_settings` | `unit`: `fl_oz` or `ml`, `cups`: each a `name` and `volume_ul`. Only one of these records |
 | nutrition | `nutrition_day` | `day`, `status`: `complete`, `partial` or `fasted` |
 | nutrition | `expenditure_day` | `day`, `energy_cal`: the app's estimate of calories burned |
 | weight | `weigh_in` | `day`, `at`, `weight_g` |
@@ -40,17 +46,20 @@ Covers food, weight, goals, workouts and habits. Habits travel in a way of their
 | workouts | `life_pause` | `day`, `last_day`?: the first and last day everything was on hold. No last day means it still is. The app also saves why and the calories, and never sends those |
 | workouts | `planned_workout` | `day`, `name`, `program_id`?, `routine_id`?, `exercises` (planned exercises, like in a program), `moved_from`? |
 | workouts | `exercise` | `name`, `main_muscle`, `other_muscles`, `equipment`, `tracking`, `cardio`? |
-| workouts | `exercise_settings` | `rest_s`?, `max_g`?, `suggest`, `progression`? |
+| workouts | `exercise_settings` | `rest_s`?, `max_g`?, `suggest`, `progression`?, `goal`?: `weight_g` and `since` |
+| workouts | `set_goals` | `effective_from`, `goals`: each `muscles` and `sets`, `workouts_a_week`? |
+| workouts | `ease_back` | `day`, `last_day`, `off_since`, `steps`: the days with lighter weights after time off |
 | workouts | `gym` | `name`, `weight_unit`, `bars`, `plates`, `dumbbells_g`, `machines` |
 | always sent | `preferences` | `weight_unit`: `kg` or `lb`, `week_starts_on`: `monday`, `sunday` or `saturday`. Only one of these records |
 
 `?` means it can be `null`. The nutrients are `energy_cal`, `protein_mg`, `carbs_mg`, `fat_mg` and `fiber_mg`, and each can be `null`.
 
 - **`energy_cal` is small calories: 1 kcal is 1,000.** The `_mg` fields are thousandths of a gram.
-- The app also saves `food_id` with a `food_entry`, to find the food again. It stays on the phone: leave it out of a sync.
-- Food that is only planned (`planned_food`) stays on the phone, so Claude never mistakes it for eaten.
+- What only the phone can use stays there: `food_id` with a `food_entry` or `planned_food`, the `barcode` of a `custom_food`, the `id` of a cup and the `extra_sets` of `set_goals`.
+- The relay never adds a `planned_food` to what was eaten. Only `get_meal_plan` shows it.
+- Water is apart from food, and a day compares with its goal after both are rounded to the unit shown.
 - A `food_entry` carries its own copy of the nutrition for the amount eaten.
-- `name`, `brand` and `unit` can be any length. The relay strips invisible characters and shortens them to 100, 60 and 30.
+- `name`, `brand` and `unit` can be any length. The relay strips invisible characters and shortens them to 100, 60 and 30. The unit of an ingredient and a `serving_name` can have 60.
 - Limits: dates from 2000 to 2099, weights above 0 and up to 1,000,000 g, other whole numbers from 0 to 100,000,000, `amount` from 0 to 1,000,000, `weekly_change_g` from -10,000 to 10,000. The app must not save anything outside them, because one refused record holds up the whole sync.
 - `source` is a short code such as `usda` or `quick_add`: 1 to 30 lower case letters, digits and `_`.
 - Send at most one `nutrition_day`, `expenditure_day` and `weight_trend_day` per day. No `nutrition_day` is needed for an ordinary day.
@@ -94,7 +103,7 @@ The app works it out (`Burned.kt`) and the relay passes it on. `make_fixture.py`
 A weekly pace shows with two decimals on the app's own screens. The relay's answers give it with one.
 
 ## Lifting
-These are the app's own records from `WorkoutKinds.kt`, **without the owner's notes**. The app has a `note` on exercise settings, routines, planned exercises and workouts; `Outgoing.kt` leaves out all of them, at every level. The strength `goal` in `exercise_settings` stays on the phone too. `workouts.json` in the fixtures has each record as saved and as sent.
+These are the app's own records from `WorkoutKinds.kt`, **without the owner's notes**. The app has a `note` on exercise settings, routines, planned exercises and workouts; `Outgoing.kt` leaves out all of them, at every level. `workouts.json` in the fixtures has each record as saved and as sent.
 
 - The fields inside are in `format.ts`, and the limits are those of `WorkoutKinds.kt`. A field with its usual value must still be sent.
 - A workout and a program carry a copy of each exercise. The relay prefers the newest name: the owner's `exercise`, then the app's list, then the copy.
@@ -120,7 +129,7 @@ A missed day or a lower strength score comes from the calendar, not from a save,
 The relay keeps one row per habit, of kind `habit`. That kind is refused in the records envelope.
 
 ## Made-up data
-`relay/fixtures/records.json` is made-up data in this format and `expected.json` holds the right answers. Test the app's own sums against them too.
+`relay/fixtures/records.json` is made-up data in this format and `expected.json` holds the right answers. Test the app's own sums against them too. `more.json` has water, planned food, own foods, recipes, set goals and coming back after time off, each as `saved` and as `sent`. It and `proposals.json` were written by hand, so `make_fixture.py` doesn't touch them. Its change numbers follow those of `workouts.json`.
 
 ## Sending it
 All requests and answers are JSON. All but the first need `Authorization: Bearer <phone key>`. Errors look like `{"error": "code", "message": "..."}` and never repeat data.
@@ -161,7 +170,10 @@ Changes Claude suggested travel the other way, outside the sync. The code is `re
 - `type` is the kind of record it would add, or `meal`, and the switch in `SECTION_OF_CHANGE` must be on.
 - For `food_entry`, `change` is the whole record, with source `claude`, or `claude_estimate` when Claude guessed the portion or the numbers. The app shows that one as an estimate everywhere. It is saved under the id `proposal-` plus the proposal's id.
 - For `meal`, `change` has `foods`: 2 to 20 `food_entry` records with the same `day` and `at`. The app saves them all at once, under the id `proposal-` plus the proposal's id, `-` and the place in the list, counted from 0.
-- For `recipe`, `change` is the app's whole `Recipe` record from `Kinds.kt`, with source `claude` on every ingredient, and it needs the `nutrition` switch. `amount` times `unit_size` is the `per` that the nutrients are for, except for rounding. It is saved under the id `proposal-` plus the proposal's id, logs nothing as eaten, and never travels back to the relay. If the shape of a saved recipe changes, waiting proposals and `relay/src/recipes.ts` must change with it.
+- For `recipe`, `change` is the app's whole `Recipe` record from `Kinds.kt`, with source `claude` on every ingredient. `amount` times `unit_size` is the `per` that the nutrients are for, except for rounding. It is saved under the id `proposal-` plus the proposal's id, and logs nothing as eaten. If the shape of a saved recipe changes, waiting proposals and `relay/src/recipes.ts` must change with it.
+- For `planned_meal`, `change` has `foods` like a `meal`, from 1 to 20, for one time today or later. The app saves them as `planned_food` under the same kind of ids, and refuses them once their day is over.
+- For `water_entry`, `change` is the whole record. It is saved under the id `proposal-` plus the proposal's id.
+- For `water_goal`, `change` has only `volume_ul`, or null to stop having one. It starts on the day of approval. `base_rev` is the `rev` of the goal in force, or null.
 - For `targets`, `change` has `every_day`, `training_day` and `rest_day`. The app adds `effective_from`, the day of approval. `base_rev` is the `rev` of the targets it was based on, and the app refuses it if others are in force by then.
 
 - For `habit`, `change` has `habit_id` (null for a new one), `name`, `weekdays`, `times_a_week`, `auto`, `paused` and `goal`. It starts on the day of approval. `base_rev` is the habit's `version`, or null for a new one. The app refuses it if the habit changed since, or if another habit has the name by then.
@@ -169,8 +181,8 @@ Changes Claude suggested travel the other way, outside the sync. The code is `re
 - For `program`, `change` is the whole program as it should be: `program_id` (null for a new one), `name`, `order`, `cycle_weeks`, `week_now`, `follow` and `routines`. A routine or planned exercise with an `id` is one that was there, and keeps the owner's note. One without is new. An exercise that isn't in the list has `exercise_id` null and only its `exercise`: the app adds it to the owner's exercises when the change is approved, once per name. `week_now` is the week of the cycle on the day of approval, or null to go on counting. `follow` also makes it the program the owner follows. `base_rev` is the program's `version`, or null for a new one, and the app refuses it if the program changed since. Approving adds a version from that day on, and never touches a workout.
 - For `planned_workout`, `change` is one workout: `planned_workout_id` (null for a new one), `day`, `name`, `program_id` and `routine_id` of the routine it takes the place of (both null for an extra one), and `exercises` like in a program, without `id` and `progression`. A new one is saved under the id `proposal-` plus the proposal's id. `base_rev` is the `rev` of the one it replaces. The app refuses it once its day is over, or once the one it replaces was started.
 - For `active_program`, `change` has the `program_id` to follow, or null for none. `base_rev` is the `rev` of the choice in force.
-- For `exercise_settings`, `change` has `exercises`, each with `exercise_id`, `exercise`, and `was` and `now` with every field but the note. The app compares `was` with what is saved, so `base_rev` is always null. The owner's note stays.
+- For `exercise_settings`, `change` has `exercises`, each with `exercise_id`, `exercise`, and `was` and `now` with every field but the note. The app compares `was` with what is saved, so `base_rev` is always null. The owner's note stays. A strength goal of another weight counts from the day of approval.
 - For `goal`, `change` has `phase`, `weekly_change_g`, `goal_weight_g` and `targets` like in a proposal of `targets`. Both start on the day of approval. `base_rev` is the `rev` of the goal in force.
 
 ## Changing the format
-Adding a kind or a field needs both sides updated, relay first. Anything that changes the meaning of what is already there needs a new `format` number, and the relay must keep accepting the old one until the phone has updated.
+Adding a kind or a field needs both sides updated, relay first. Then raise `SENT_KINDS` in `Outgoing.kt`: a phone that is connected already sends everything once more, because a normal sync would never send what was saved before the update. Anything that changes the meaning of what is already there needs a new `format` number, and the relay must keep accepting the old one until the phone has updated.

@@ -8,8 +8,8 @@ import java.time.LocalDate
 import java.util.Locale
 
 /*
- * Water: what was drunk, the daily goal, and the owner's cups and bottles. All of it stays on the phone: the relay
- * doesn't know these kinds. Volumes are in thousandths of a milliliter, so that ounces survive being saved.
+ * Water: what was drunk, the daily goal, and the owner's cups and bottles. Volumes are in thousandths of a milliliter,
+ * so that ounces survive being saved.
  */
 
 val WATER_ENTRY = EntryKind("water_entry", WaterEntry.serializer(), WaterEntry::check)

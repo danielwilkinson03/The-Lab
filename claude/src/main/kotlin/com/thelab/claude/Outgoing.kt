@@ -25,6 +25,9 @@ import java.time.LocalDate
  * app later. The lists follow docs/SYNC_FORMAT.md, and the relay must know a field before it is added here.
  */
 
+/** Raise it when a kind or field is added below, so that a phone that is already connected sends everything once more. */
+internal const val SENT_KINDS = 1
+
 /** The fields that go out, and for a field with more fields [inside], which of those. */
 private class Fields(vararg val names: String, val inside: Map<String, Fields> = emptyMap())
 
@@ -38,6 +41,7 @@ private val GOALS = Sections::goals
 private val WORKOUTS = Sections::workouts
 private val NUTRIENTS = arrayOf("energy_cal", "protein_mg", "carbs_mg", "fat_mg", "fiber_mg")
 private val AMOUNTS = Fields(*NUTRIENTS)
+private val INGREDIENT = Fields("name", "brand", "source", "amount", "unit", "measure", "unit_size", "per", "nutrients", inside = mapOf("nutrients" to AMOUNTS))
 
 // Lifting. The owner's notes are left out at every level.
 private val EXERCISE = Fields("name", "main_muscle", "other_muscles", "equipment", "tracking", "cardio")
@@ -64,6 +68,15 @@ private val GYM = Fields(
 
 private val KINDS = mapOf(
     "food_entry" to Outgoing(NUTRITION, "day", "at", "name", "brand", "source", "amount", "unit", "weight_mg", *NUTRIENTS),
+    // Without food_id, which only the phone can use.
+    "planned_food" to Outgoing(NUTRITION, "day", "at", "name", "brand", "source", "amount", "unit", "weight_mg", *NUTRIENTS),
+    "custom_food" to Outgoing(
+        NUTRITION, Fields("name", "brand", "serving_name", "serving_weight_mg", "serving_volume_ul", "nutrients", inside = mapOf("nutrients" to AMOUNTS)),
+    ),
+    "recipe" to Outgoing(NUTRITION, Fields("name", "ingredients", "cooked_weight_mg", "servings", inside = mapOf("ingredients" to INGREDIENT))),
+    "water_entry" to Outgoing(NUTRITION, "day", "at", "name", "volume_ul"),
+    "water_goal" to Outgoing(NUTRITION, "effective_from", "volume_ul"),
+    "water_settings" to Outgoing(NUTRITION, Fields("unit", "cups", inside = mapOf("cups" to Fields("name", "volume_ul")))),
     "nutrition_day" to Outgoing(NUTRITION, "day", "status"),
     "expenditure_day" to Outgoing(NUTRITION, "day", "energy_cal"),
     "weigh_in" to Outgoing(WEIGHT, "day", "at", "weight_g"),
@@ -88,12 +101,14 @@ private val KINDS = mapOf(
     "life_pause" to Outgoing(WORKOUTS, "day", "last_day"), // Never why.
     "planned_workout" to Outgoing(WORKOUTS, Fields("day", "name", "program_id", "routine_id", "exercises", "moved_from", inside = mapOf("exercises" to PLANNED_EXERCISE))),
     "exercise" to Outgoing(WORKOUTS, EXERCISE),
-    "exercise_settings" to Outgoing(WORKOUTS, Fields("rest_s", "max_g", "suggest", "progression", inside = mapOf("progression" to RULE))),
+    "exercise_settings" to Outgoing(WORKOUTS, Fields("rest_s", "max_g", "suggest", "progression", "goal", inside = mapOf("progression" to RULE, "goal" to Fields("weight_g", "since")))),
+    "set_goals" to Outgoing(WORKOUTS, Fields("effective_from", "goals", "workouts_a_week", inside = mapOf("goals" to Fields("muscles", "sets")))),
+    "ease_back" to Outgoing(WORKOUTS, "day", "last_day", "off_since", "steps"),
     "gym" to Outgoing(WORKOUTS, GYM),
 )
 
 /** The relay shortens these to 100 characters or less. Cutting them here keeps a part from getting too big. */
-private val TEXTS = setOf("name", "brand", "unit")
+private val TEXTS = setOf("name", "brand", "unit", "serving_name")
 private const val MAX_TEXT = 1000
 
 /** The record as it goes to the relay, or `null` if it stays on the phone. */

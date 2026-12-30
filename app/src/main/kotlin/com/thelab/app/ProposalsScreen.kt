@@ -48,6 +48,7 @@ import com.thelab.core.data.foodAddedBy
 import com.thelab.core.data.preferences
 import com.thelab.core.data.reject
 import com.thelab.core.data.shown
+import com.thelab.core.data.waterAddedBy
 import com.thelab.core.data.waitingProposals
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
@@ -67,6 +68,8 @@ import com.thelab.food.log.macroText
 import com.thelab.food.log.rememberFoodLog
 import com.thelab.food.targets.label
 import com.thelab.food.targets.paceText
+import com.thelab.food.water.describe
+import com.thelab.food.water.text
 import com.thelab.habits.dailyText
 import com.thelab.habits.label
 import com.thelab.habits.scheduleText
@@ -146,6 +149,9 @@ private fun WaitingCard(proposal: WaitingProposal, inbox: Inbox.Ready, enabled: 
         when (change) {
             is ProposedChange.AddFood -> Food(change.entry, change.dayNow)
             is ProposedChange.AddMeal -> Meal(change.entries, change.dayNow)
+            is ProposedChange.PlanMeal -> Plan(change)
+            is ProposedChange.AddWater -> Water(change)
+            is ProposedChange.SetWaterGoal -> WaterGoal(change)
             is ProposedChange.AddRecipe -> {
                 if (change.nameTaken) LabHint("You already have a recipe with this name. Approving this adds a second one.")
                 RecipePreview(change.recipe)
@@ -166,7 +172,9 @@ private fun WaitingCard(proposal: WaitingProposal, inbox: Inbox.Ready, enabled: 
                     ProposalSubject.FOLLOW -> "This no longer fits, because you follow another program now, or this one is gone."
                     ProposalSubject.EXERCISES -> "This no longer fits, because the settings of these exercises changed after Claude suggested it."
                     ProposalSubject.PHASE -> "This no longer fits, because your goal changed after Claude suggested it."
-                    ProposalSubject.FOOD, ProposalSubject.MEAL, ProposalSubject.RECIPE -> "This version of the app can't use it."
+                    ProposalSubject.PLAN -> "This no longer fits, because its day is over."
+                    ProposalSubject.WATER_GOAL -> "This no longer fits, because your water goal changed after Claude suggested it."
+                    ProposalSubject.WATER, ProposalSubject.FOOD, ProposalSubject.MEAL, ProposalSubject.RECIPE -> "This version of the app can't use it."
                 } + " Ask Claude again if you still want it.",
             )
         }
@@ -185,6 +193,9 @@ private fun WaitingCard(proposal: WaitingProposal, inbox: Inbox.Ready, enabled: 
 private fun title(change: ProposedChange) = when (change) {
     is ProposedChange.AddFood -> "Add to your food log"
     is ProposedChange.AddMeal -> "Add a meal to your food log"
+    is ProposedChange.PlanMeal -> "Add to your meal plan"
+    is ProposedChange.AddWater -> "Add to your water"
+    is ProposedChange.SetWaterGoal -> if (change.volumeUl == null) "Stop your water goal" else "New water goal"
     is ProposedChange.AddRecipe -> "New recipe"
     is ProposedChange.SetTargets -> "New daily targets"
     is ProposedChange.SetHabit -> if (change.now == null) "New habit" else "Change a habit"
@@ -213,6 +224,14 @@ private fun Food(entry: FoodEntry, dayNow: FoodDay) {
 /** Every food with its own numbers, so that a wrong guess shows before it is logged, then the meal as a whole. */
 @Composable
 private fun Meal(entries: List<FoodEntry>, dayNow: FoodDay) {
+    Foods(entries)
+    WhenEaten(entries.first(), dayNow)
+    if (entries.any { it.isClaudesEstimate }) LabHint("Estimates can be well off. After you approve it, you can change or delete each food in the Food tab.")
+    TotalThatDay(MealTotal(entries).energyCal, dayNow)
+}
+
+@Composable
+private fun Foods(entries: List<FoodEntry>) {
     entries.forEach { entry ->
         Column(Modifier.padding(vertical = 4.dp).semantics(mergeDescendants = true) {}) {
             Text(entry.name, style = MaterialTheme.typography.titleMedium)
@@ -221,14 +240,47 @@ private fun Meal(entries: List<FoodEntry>, dayNow: FoodDay) {
         }
     }
     HorizontalDivider(Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
-    WhenEaten(entries.first(), dayNow)
-    if (entries.any { it.isClaudesEstimate }) LabHint("Estimates can be well off. After you approve it, you can change or delete each food in the Food tab.")
+}
+
+@Composable
+private fun MealTotal(entries: List<FoodEntry>): Nutrients {
     val total = entries.map { it.nutrients }.total()
     Nutrient.entries.forEach { n ->
         val isLeast = n.of(total) != null && entries.any { n.of(it.nutrients) == null }
         Line(n.label, (if (isLeast) "at least " else "") + amount(n, n.of(total), missing = "unknown"))
     }
-    TotalThatDay(total.energyCal, dayNow)
+    return total
+}
+
+/** A meal for later, next to what that day has so far, eaten and planned together. */
+@Composable
+private fun Plan(change: ProposedChange.PlanMeal) {
+    val first = change.entries.first()
+    Foods(change.entries)
+    LabHint("Planned for ${first.at.format(DAY_AND_TIME)}")
+    if (first.day != first.at.toLocalDate()) LabHint("Counts toward ${first.day.format(DAY)}")
+    LabHint("It counts as eaten only once you log it, with one tap in the Food tab.")
+    val added = MealTotal(change.entries).energyCal ?: return
+    val others = change.plannedAlready
+    val before = listOfNotNull(change.dayNow.totals.energyCal, others.map { it.nutrients }.total().energyCal).sum()
+    val isNew = change.dayNow.entries == 0 && others.isEmpty()
+    Line("Eaten and planned that day", amount(Nutrient.ENERGY, before + added, missing = ""), if (isNew) "nothing" else amount(Nutrient.ENERGY, before, missing = ""))
+}
+
+@Composable
+private fun Water(change: ProposedChange.AddWater) {
+    val (entry, day, unit) = change
+    Text(entry.describe(unit), style = MaterialTheme.typography.titleLarge)
+    LabHint("Drunk ${entry.at.format(DAY_AND_TIME)}")
+    if (entry.day != entry.at.toLocalDate()) LabHint("Counts toward ${entry.day.format(DAY)}")
+    Line("Water that day", unit.text(day.totalUl + entry.volumeUl), if (day.drinks == 0) "nothing logged" else unit.text(day.totalUl))
+    day.goalUl?.let { Line("Goal", unit.text(it)) }
+}
+
+@Composable
+private fun WaterGoal(change: ProposedChange.SetWaterGoal) {
+    LabHint("Starts today. Past days keep the goal they had.")
+    Line("Each day", change.volumeUl?.let(change.unit::text) ?: "no goal", change.nowUl?.let(change.unit::text) ?: "no goal")
 }
 
 @Composable
@@ -325,6 +377,8 @@ private fun EarlierCard(earlier: List<EarlierProposal>) = LabCard(title = "Earli
         Column(modifier = Modifier.padding(vertical = 4.dp).semantics(mergeDescendants = true) {}) {
             Text(it.name ?: when (it.subject) {
                 ProposalSubject.PHASE -> "New phase"
+                ProposalSubject.WATER -> "Water"
+                ProposalSubject.WATER_GOAL -> "New water goal"
                 ProposalSubject.FOLLOW -> "Another program to follow"
                 else -> "New daily targets"
             })
@@ -425,6 +479,15 @@ private class ProposalsModel(
                 // The line with Undo says it.
                 null
             }
+            change is ProposedChange.PlanMeal -> {
+                log.approved(foodAddedBy(proposal.id, change), plan = true)
+                null
+            }
+            change is ProposedChange.AddWater -> {
+                log.approvedWater(waterAddedBy(proposal.id), change.entry.describe(change.unit))
+                null
+            }
+            change is ProposedChange.SetWaterGoal -> if (change.volumeUl == null) "You have no water goal now." else "Your new water goal starts today."
             change is ProposedChange.AddRecipe -> "Added to your recipes. Find it in the Food tab when you add food."
             change is ProposedChange.SetHabit -> if (change.now == null) "Added to your habits." else "Your habit was changed."
             change is ProposedChange.SetProgram -> if (change.now == null) "Added to your programs." else "Your program was changed."

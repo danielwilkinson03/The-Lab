@@ -18,6 +18,9 @@ import com.thelab.core.data.RECIPE
 import com.thelab.core.data.Routine
 import com.thelab.core.data.SetType
 import com.thelab.core.data.Tracking
+import com.thelab.core.data.PLANNED_FOOD
+import com.thelab.core.data.WATER_ENTRY
+import com.thelab.core.data.WATER_GOAL
 import com.thelab.core.data.WEIGH_IN
 import com.thelab.core.data.WORKOUT
 import com.thelab.core.data.Workout
@@ -66,7 +69,8 @@ import java.time.temporal.ChronoUnit
 import java.util.UUID
 import kotlinx.serialization.json.Json
 
-private val LIFTING = setOf("exercise", "exercise_settings", "gym", "program", "active_program", "planned_workout", "workout", "lighter_week", "life_pause")
+private val LIFTING = setOf("exercise", "exercise_settings", "gym", "program", "active_program", "planned_workout", "workout", "lighter_week", "life_pause", "set_goals", "ease_back")
+private val EATING = setOf("planned_food", "custom_food", "recipe", "water_entry", "water_goal", "water_settings")
 
 /** The app's sync against the real relay code. Run it with scripts/test_sync.sh; otherwise it is skipped. */
 @RunWith(RobolectricTestRunner::class)
@@ -88,7 +92,7 @@ class RealRelayTest {
     private var sync = newSync()
 
     /** The same as closing the app and opening it again: only what was saved is still known. */
-    private fun newSync() = ClaudeSync(
+    private fun newSync(sentKinds: Int = SENT_KINDS) = ClaudeSync(
         store, ConnectionStore(RuntimeEnvironment.getApplication()), keys, schedule, now = { clock },
         relayAt = { address ->
             val real = HttpRelay(address)
@@ -97,6 +101,7 @@ class RealRelayTest {
                 real.call(method, path, body, key).also { sent += "$method $path"; after(method, path) }
             }
         },
+        sentKinds = sentKinds,
     )
 
     private fun test(path: String, body: String? = null): JsonObject {
@@ -247,7 +252,7 @@ class RealRelayTest {
 
     @Test
     fun workoutsArriveWithTheirOwnSwitch() = runBlocking {
-        store.fillWithMadeUpData(withWorkouts = true)
+        store.fillWithMadeUpData(withWorkouts = true, withMore = true)
         store.edit { startLifePause(LifePause.Reason.SICK, clock.toLocalDate()) }
         val noWorkouts = ALL_ON.copy(workouts = false)
         connect(noWorkouts)
@@ -265,6 +270,43 @@ class RealRelayTest {
         sync.setSections(noWorkouts)
         assertTrue(sync.run())
         assertTrue(onTheRelay().none { it.text("kind") in LIFTING })
+    }
+
+    @Test
+    fun waterPlansAndOwnFoodsFollowTheFoodSwitch() = runBlocking {
+        store.fillWithMadeUpData(withWorkouts = true, withMore = true)
+        connect()
+        assertTrue(sync.run())
+        assertSameAsPhone()
+        assertEquals(EATING, onTheRelay().map { it.text("kind") }.toSet() intersect EATING)
+        val foods = claude("get_my_foods", "{}").toString()
+        assertTrue("Made-up oat bar" in foods && "Made-up lentil soup" in foods)
+
+        val noFood = ALL_ON.copy(nutrition = false)
+        sync.setSections(noFood)
+        assertTrue(sync.run())
+        assertSameAsPhone(noFood)
+        assertTrue(onTheRelay().none { it.text("kind") in EATING })
+    }
+
+    /** What an update of the app newly sends was saved long before, so it must go out without a new change to it. */
+    @Test
+    fun anUpdateThatSendsMoreSendsEverythingOnceMore() = runBlocking {
+        connect()
+        assertTrue(sync.run())
+        sync = newSync(SENT_KINDS + 1)
+        sent.clear()
+        before = { _, path, _ -> if (path == "finish") throw IOException("offline") }
+        assertFalse(sync.run())
+        before = { _, _, _ -> }
+        sync = newSync(SENT_KINDS + 1)
+        assertTrue(sync.run())
+        assertTrue("POST records" in sent)
+        assertEquals(SENT_KINDS + 1, now().kinds)
+        assertSameAsPhone()
+        sent.clear()
+        assertTrue(sync.run())
+        assertFalse("only once", "POST records" in sent)
     }
 
     @Test
@@ -601,7 +643,7 @@ class RealRelayTest {
     }
 
     @Test
-    fun aRecipeClaudeSuggestsIsAddedOnceAndStaysOnThePhone() = runBlocking {
+    fun aRecipeClaudeSuggestsIsAddedOnceAndNotLogged() = runBlocking {
         clock = OffsetDateTime.now()
         connect()
         sync.run()
@@ -696,5 +738,31 @@ class RealRelayTest {
         assertSameAsPhone()
         assertEquals(90L, store.read { get(EXERCISE_SETTINGS, "std-pull-up") }!!.data.restS)
         assertEquals(Goal.Phase.MAINTAIN, store.read { inForce(GOAL, clock.toLocalDate()) }!!.data.phase)
+    }
+
+    @Test
+    fun waterAndAPlannedMealAreAddedOnceApproved() = runBlocking {
+        clock = OffsetDateTime.now()
+        val today = clock.toLocalDate()
+        connect()
+        sync.run()
+        val eaten = store.read { all(FOOD_ENTRY) }
+        val drunkAt = clock.toLocalDateTime().minusMinutes(5).toString().take(16)
+        claude("propose_change", """{"change":{"type":"water_entry","eaten_at":"$drunkAt","name":"Bottle","volume":16.9,"volume_unit":"fl_oz"},"reason":"Made-up reason"}""")
+        claude("propose_change", """{"change":{"type":"water_goal","based_on_version":null,"a_day":80,"volume_unit":"fl_oz"},"reason":"Made-up reason"}""")
+        val meal = """{"type":"planned_meal","planned_for":"${today.plusDays(1)}T19:00","foods":[{"name":"Salmon","brand":null,"is_estimate":true,"amount":1,
+            "unit":"fillet","weight_g":170,"energy_kcal":350,"protein_g":38,"carbs_g":0,"fat_g":21,"fiber_g":0}]}""".replace("\n", "")
+        claude("propose_change", """{"change":$meal,"reason":"Made-up reason"}""")
+        assertTrue(sync.run())
+        val waiting = store.read { waitingProposals(clock) }
+        assertEquals(3, waiting.size)
+        assertTrue("nothing changes by itself", store.read { all(WATER_ENTRY).isEmpty() && all(WATER_GOAL).isEmpty() && all(PLANNED_FOOD).isEmpty() })
+        waiting.forEach { assertTrue(store.approve(it.id, clock)) }
+        assertTrue(sync.run())
+        assertSameAsPhone()
+        assertEquals("499793", store.read { all(WATER_ENTRY) }.single().data.volumeUl.toString())
+        assertEquals("a plan isn't eaten yet", eaten, store.read { all(FOOD_ENTRY) })
+        assertTrue("Claude sees the plan", "Salmon" in claude("get_meal_plan", "{}").toString())
+        assertEquals("80", claude("get_water", """{"from":"$today","to":"$today"}""").getValue("current_goal").jsonObject.text("a_day"))
     }
 }

@@ -194,6 +194,21 @@ class TrainingProposalsTest {
     }
 
     @Test
+    fun aNewStrengthGoalCountsFromTheDayOfTheYes() = runBlocking {
+        val same = "\"goal\":{\"weight_g\":163293,\"since\":\"2031-03-01\"}}},"
+        receive(changed("settings", "sett-0001", same to same.replace("163293", "170000").replace("2031-03-01", "2031-04-06")))
+        val threeDaysOn = now.plusDays(3)
+        val goal = (change("sett-0001", threeDaysOn) as ProposedChange.SetExercises).exercises.first().new.goal!!
+        assertEquals(170_000L to today.plusDays(3), goal.weightG to goal.since)
+        // The one from the relay keeps its goal, so what was lifted since still counts.
+        receive(sent.getValue("settings"))
+        val kept = (change("made-up-proposal-settings", threeDaysOn) as ProposedChange.SetExercises).exercises.first()
+        assertEquals(kept.now.goal, kept.new.goal)
+        assertTrue(approve("sett-0001", threeDaysOn))
+        assertEquals(goal, read { get(EXERCISE_SETTINGS, "std-barbell-squat") }!!.data.goal)
+    }
+
+    @Test
     fun settingsKeepTheOwnersNoteAndOnlyFitWhatTheyWereBasedOn() = runBlocking {
         val squat = "std-barbell-squat"
         val old = read { get(EXERCISE_SETTINGS, squat) }!!.data

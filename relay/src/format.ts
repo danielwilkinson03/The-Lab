@@ -35,6 +35,9 @@ const rev = z.int().positive();
 const calories = z.int().min(0).max(100_000_000);
 const milligrams = z.int().min(0).max(100_000_000);
 const grams = z.int().positive().max(1_000_000);
+/** Thousandths of a milliliter, with the app's own limits in Water.kt. */
+const oneDrink = z.int().min(1).max(10_000_000);
+const volume = z.int().min(0).max(100_000_000);
 
 const nutrients = {
   energy_cal: calories.nullable(),
@@ -105,17 +108,56 @@ const superset = z.int().nullable();
 
 const plannedExercise = z.strictObject({ id, exercise_id: id, exercise, sets: z.array(plannedSet), superset, rest_s: seconds, progression });
 
+const foodEntry = z.strictObject({
+  day,
+  at: time,
+  name: z.string(), // any length: a long name is cut short, not refused, or it would block every sync
+  brand: z.string().nullable(),
+  source: z.string().regex(/^[a-z0-9_]{1,30}$/),
+  amount: z.number().min(0).max(1_000_000).nullable(),
+  unit: z.string().nullable(),
+  weight_mg: milligrams.nullable(),
+  ...nutrients,
+});
+const size = z.number().positive().max(1_000_000);
+
 const data = {
-  food_entry: z.strictObject({
-    day,
-    at: time,
-    name: z.string(), // any length: a long name is cut short, not refused, or it would block every sync
+  food_entry: foodEntry,
+  /** Food for later, saved apart from what was eaten. Never add the two up. */
+  planned_food: foodEntry,
+  custom_food: z.strictObject({
+    name: z.string(),
     brand: z.string().nullable(),
-    source: z.string().regex(/^[a-z0-9_]{1,30}$/),
-    amount: z.number().min(0).max(1_000_000).nullable(),
-    unit: z.string().nullable(),
-    weight_mg: milligrams.nullable(),
-    ...nutrients,
+    serving_name: z.string(),
+    serving_weight_mg: milligrams.nullable(),
+    serving_volume_ul: volume.nullable(),
+    /** For one serving. */
+    nutrients: z.strictObject(nutrients),
+  }),
+  recipe: z.strictObject({
+    name: z.string(),
+    ingredients: z.array(
+      z.strictObject({
+        name: z.string(),
+        brand: z.string().nullable(),
+        source: z.string().regex(/^[a-z0-9_]{1,30}$/),
+        amount: size,
+        unit: z.string(),
+        measure: z.enum(['g', 'ml', 'serving']),
+        unit_size: size,
+        /** What `nutrients` are for, in `measure`. */
+        per: size,
+        nutrients: z.strictObject(nutrients),
+      }),
+    ),
+    cooked_weight_mg: milligrams.nullable(),
+    servings: z.number().positive().max(10_000),
+  }),
+  water_entry: z.strictObject({ day, at: time, name: z.string().nullable(), volume_ul: oneDrink }),
+  water_goal: z.strictObject({ effective_from: day, volume_ul: z.int().min(1).max(20_000_000).nullable() }),
+  water_settings: z.strictObject({
+    unit: z.enum(['fl_oz', 'ml']),
+    cups: z.array(z.strictObject({ name: z.string(), volume_ul: oneDrink })).nullable(),
   }),
   nutrition_day: z.strictObject({ day, status: z.enum(['complete', 'partial', 'fasted']) }),
   expenditure_day: z.strictObject({ day, energy_cal: calories }),
@@ -140,7 +182,22 @@ const data = {
     week_starts_on: z.enum(['monday', 'sunday', 'saturday']),
   }),
   exercise,
-  exercise_settings: z.strictObject({ rest_s: seconds, max_g: grams.nullable(), suggest: z.boolean(), progression }),
+  exercise_settings: z.strictObject({
+    rest_s: seconds,
+    max_g: grams.nullable(),
+    suggest: z.boolean(),
+    progression,
+    /** What the owner wants to lift once, and the day that was decided. */
+    goal: z.strictObject({ weight_g: grams, since: day }).nullable().default(null),
+  }),
+  /** Working sets a week for some muscles together. */
+  set_goals: z.strictObject({
+    effective_from: day,
+    goals: z.array(z.strictObject({ muscles: z.array(z.enum(MUSCLES)).min(1), sets: z.int().min(1).max(100) })),
+    workouts_a_week: z.int().min(1).max(14).nullable(),
+  }),
+  /** Lighter weights after time off. 0 steps means that the owner went on with the usual ones. */
+  ease_back: z.strictObject({ day, last_day: day, off_since: day, steps: z.int().min(0).max(10) }),
   gym: z.strictObject({
     name: z.string(),
     weight_unit: z.enum(['kg', 'lb']),
@@ -226,11 +283,11 @@ export type StoredKind = Kind | 'habit';
 
 /** The kinds behind each switch. Preferences have none: without the unit, weights would come out wrong. */
 export const KINDS: Record<Section, StoredKind[]> = {
-  nutrition: ['food_entry', 'nutrition_day', 'expenditure_day'],
+  nutrition: ['food_entry', 'nutrition_day', 'expenditure_day', 'planned_food', 'custom_food', 'recipe', 'water_entry', 'water_goal', 'water_settings'],
   weight: ['weigh_in', 'weight_trend_day'],
   goals: ['goal', 'targets', 'target_shift'],
   habits: ['habit'],
-  workouts: ['workout', 'program', 'active_program', 'planned_workout', 'exercise', 'exercise_settings', 'gym', 'lighter_week', 'life_pause'],
+  workouts: ['workout', 'program', 'active_program', 'planned_workout', 'exercise', 'exercise_settings', 'gym', 'lighter_week', 'life_pause', 'set_goals', 'ease_back'],
 };
 const SECTION_OF = Object.fromEntries(SECTIONS.flatMap((s) => KINDS[s].map((k) => [k, s]))) as Partial<
   Record<StoredKind, Section>
@@ -356,12 +413,16 @@ export const searchable = (value: string) =>
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
 
-/** Cleans every name in a lifting record: those of programs, workouts, exercises, gyms and bars. */
-function cleanNames(value: unknown) {
+type Longest = Record<string, number>;
+const LONGEST: Longest = { name: 100, brand: 60, unit: 30, serving_name: 60 };
+/** Cleans every text the owner or a food database wrote, at every level of a record. */
+function cleanTexts(value: unknown, longest: Longest) {
   if (typeof value !== 'object' || value === null) return;
-  for (const [field, inside] of Object.entries(value)) {
-    if (field === 'name') (value as { name: string }).name = cleanText(inside as string, 100) || '(unnamed)';
-    else cleanNames(inside);
+  const fields = value as Record<string, unknown>;
+  for (const [field, inside] of Object.entries(fields)) {
+    if (typeof inside === 'string' && Object.hasOwn(longest, field)) {
+      fields[field] = cleanText(inside, longest[field]!) || (field === 'name' ? '(unnamed)' : field === 'brand' || field === 'unit' ? null : '');
+    } else cleanTexts(inside, longest);
   }
 }
 
@@ -388,12 +449,8 @@ export function readRecord(value: unknown, index: number): ReadRecord {
   if (record.deleted) return { ...base, section: SECTION_OF[kind], row: null };
 
   const fields = check<Record<string, unknown>>(data[kind] as z.ZodType<any>, record.data, `${where}.data`);
-  if (kind === 'food_entry') {
-    fields.name = cleanText(fields.name as string, 100) || '(unnamed)';
-    if (fields.brand !== null) fields.brand = cleanText(fields.brand as string, 60) || null;
-    if (fields.unit !== null) fields.unit = cleanText(fields.unit as string, 30) || null;
-  }
-  if (SECTION_OF[kind] === 'workouts') cleanNames(fields);
+  // In a recipe a unit says more, such as "1 cup, chopped".
+  cleanTexts(fields, kind === 'recipe' ? { ...LONGEST, unit: 60 } : LONGEST);
   const at = fields.at as string | undefined;
   return {
     ...base,
@@ -403,7 +460,7 @@ export function readRecord(value: unknown, index: number): ReadRecord {
       day: (fields.day ?? fields.effective_from ?? '') as string,
       sort_at: at ? new Date(at).toISOString() : '',
       search:
-        kind === 'food_entry' ? searchable(`${fields.name} ${fields.brand ?? ''}`)
+        kind === 'food_entry' || kind === 'custom_food' || kind === 'recipe' ? searchable(`${fields.name} ${fields.brand ?? ''}`)
         : kind === 'workout' ? exerciseIds(fields as RecordData['workout'])
         : '',
       data: JSON.stringify(fields),

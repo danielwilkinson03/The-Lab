@@ -457,13 +457,21 @@
        "rest_s": 180,
        "max_g": 142882,
        "suggest": true,
-       "progression": null
+       "progression": null,
+       "goal": {
+        "weight_g": 163293,
+        "since": "2031-03-01"
+       }
       },
       "now": {
        "rest_s": 180,
        "max_g": 147418,
        "suggest": true,
-       "progression": null
+       "progression": null,
+       "goal": {
+        "weight_g": 163293,
+        "since": "2031-03-01"
+       }
       }
      },
      {
@@ -484,7 +492,8 @@
        "rest_s": null,
        "max_g": null,
        "suggest": true,
-       "progression": null
+       "progression": null,
+       "goal": null
       },
       "now": {
        "rest_s": 90,
@@ -496,7 +505,8 @@
         "good_workouts": 1,
         "bad_workouts": 3,
         "back_off_tenths": 100
-       }
+       },
+       "goal": null
       }
      }
     ]
@@ -526,6 +536,70 @@
    },
    "reason": "You want to be leaner by summer.",
    "base_rev": 3,
+   "at": "2031-04-06T00:30:00+02:00"
+  },
+  {
+   "id": "made-up-proposal-water",
+   "type": "water_entry",
+   "change": {
+    "day": "2031-04-05",
+    "at": "2031-04-05T21:10:00+02:00",
+    "name": "Bottle",
+    "volume_ul": 499793
+   },
+   "reason": "You said you drank a bottle.",
+   "base_rev": null,
+   "at": "2031-04-06T00:30:00+02:00"
+  },
+  {
+   "id": "made-up-proposal-water-goal",
+   "type": "water_goal",
+   "change": {
+    "volume_ul": 2365882
+   },
+   "reason": "You want to drink more.",
+   "base_rev": null,
+   "at": "2031-04-06T00:30:00+02:00"
+  },
+  {
+   "id": "made-up-proposal-dinner",
+   "type": "planned_meal",
+   "change": {
+    "foods": [
+     {
+      "day": "2031-04-06",
+      "at": "2031-04-06T19:00:00+02:00",
+      "name": "Salmon, baked",
+      "brand": null,
+      "source": "claude_estimate",
+      "amount": 1,
+      "unit": "fillet",
+      "weight_mg": 170000,
+      "energy_cal": 350000,
+      "protein_mg": 38000,
+      "carbs_mg": 0,
+      "fat_mg": 21000,
+      "fiber_mg": 0
+     },
+     {
+      "day": "2031-04-06",
+      "at": "2031-04-06T19:00:00+02:00",
+      "name": "Rice, cooked",
+      "brand": null,
+      "source": "claude_estimate",
+      "amount": 1,
+      "unit": "cup",
+      "weight_mg": 158000,
+      "energy_cal": 205000,
+      "protein_mg": 4300,
+      "carbs_mg": 44500,
+      "fat_mg": 400,
+      "fiber_mg": 600
+     }
+    ]
+   },
+   "reason": "You wanted salmon for dinner tonight.",
+   "base_rev": null,
    "at": "2031-04-06T00:30:00+02:00"
   },
   {

@@ -20,8 +20,9 @@ import java.time.OffsetDateTime
 /** The relay uses the same number, in proposals.ts. */
 private const val DAYS_TO_ANSWER = 14L
 
-/** The type of a [NewMeal]. All other types are named after the kind of record they add. */
+/** The types of a [NewMeal] and a [NewPlan]. All other types are named after the kind of record they add. */
 private const val MEAL = "meal"
+private const val PLANNED_MEAL = "planned_meal"
 
 /** Foods eaten together. Each becomes an entry of its own, so that one of them can be changed or deleted later. */
 @Serializable
@@ -32,6 +33,20 @@ private data class NewMeal(val foods: List<FoodEntry>) {
         foods.forEach(FoodEntry::check)
     }
 }
+
+/** Food for later, all for one time. Each becomes a [PLANNED_FOOD] of its own. */
+@Serializable
+private data class NewPlan(val foods: List<FoodEntry>) {
+    fun check() {
+        require(foods.size in 1..20) { "a planned meal has a few foods" }
+        require(foods.distinctBy { it.day to it.at }.size == 1) { "a meal is planned for one time" }
+        foods.forEach(FoodEntry::check)
+    }
+}
+
+/** A daily goal for water without a start date, because it starts on the day it is approved. */
+@Serializable
+private data class NewWaterGoal(@SerialName("volume_ul") val volumeUl: Long?)
 
 /** New targets without a start date, because they start on the day they are approved. */
 @Serializable
@@ -199,6 +214,15 @@ sealed interface ProposedChange {
     /** Several foods eaten at one time, each saved as its own entry. [dayNow] is the day they count toward, without them. */
     data class AddMeal(val entries: List<FoodEntry>, val dayNow: FoodDay) : ProposedChange
 
+    /** Food for the meal plan. [plannedAlready] is what the plan has for that day, and [dayNow] what was eaten. */
+    data class PlanMeal(val entries: List<FoodEntry>, val dayNow: FoodDay, val plannedAlready: List<FoodEntry>) : ProposedChange
+
+    /** [dayNow] is the water of its day, without this drink. */
+    data class AddWater(val entry: WaterEntry, val dayNow: WaterDay, val unit: VolumeUnit) : ProposedChange
+
+    /** Either is `null` for no goal. */
+    data class SetWaterGoal(val volumeUl: Long?, val nowUl: Long?, val unit: VolumeUnit) : ProposedChange
+
     /** [nameTaken] when the owner already has a recipe called that. Both are kept if they approve it anyway. */
     data class AddRecipe(val recipe: Recipe, val nameTaken: Boolean) : ProposedChange
 
@@ -244,7 +268,7 @@ sealed interface ProposedChange {
 }
 
 /** What a proposal is about. */
-enum class ProposalSubject { FOOD, MEAL, RECIPE, TARGETS, HABIT, PROGRAM, WORKOUT, FOLLOW, EXERCISES, PHASE }
+enum class ProposalSubject { FOOD, MEAL, PLAN, WATER, WATER_GOAL, RECIPE, TARGETS, HABIT, PROGRAM, WORKOUT, FOLLOW, EXERCISES, PHASE }
 
 data class WaitingProposal(val id: String, val at: OffsetDateTime, val reason: String, val change: ProposedChange)
 
@@ -263,6 +287,7 @@ fun Reader.earlierProposals(now: OffsetDateTime, limit: Int): List<EarlierPropos
         val name = when (val change = data.read()) {
             is FoodEntry -> change.name
             is NewMeal -> change.foods.joinToString { it.name }
+            is NewPlan -> change.foods.joinToString { it.name }
             is Recipe -> change.name
             is NewHabit -> change.name
             is NewProgram -> change.name
@@ -281,6 +306,9 @@ private val Proposal.subject
     get() = when (type) {
         FOOD_ENTRY.name -> ProposalSubject.FOOD
         MEAL -> ProposalSubject.MEAL
+        PLANNED_MEAL -> ProposalSubject.PLAN
+        WATER_ENTRY.name -> ProposalSubject.WATER
+        WATER_GOAL.name -> ProposalSubject.WATER_GOAL
         RECIPE.name -> ProposalSubject.RECIPE
         HABIT.name -> ProposalSubject.HABIT
         PROGRAM.name -> ProposalSubject.PROGRAM
@@ -294,16 +322,32 @@ private val Proposal.subject
 /** The id a new record gets. It comes from the proposal, so one proposal can never become two of them. */
 private fun newId(proposalId: String) = "proposal-$proposalId"
 
-/** The food that approving [change] logs, by the id that each entry gets. */
+/** The food that approving [change] logs or plans, by the id that each entry gets. */
 fun foodAddedBy(proposalId: String, change: ProposedChange): Map<String, FoodEntry> = when (change) {
     is ProposedChange.AddFood -> mapOf(newId(proposalId) to change.entry)
-    is ProposedChange.AddMeal -> change.entries.withIndex().associate { (i, entry) -> "${newId(proposalId)}-$i" to entry }
+    is ProposedChange.AddMeal -> change.entries.byId(proposalId)
+    is ProposedChange.PlanMeal -> change.entries.byId(proposalId)
     else -> emptyMap()
 }
+
+private fun List<FoodEntry>.byId(proposalId: String) = withIndex().associate { (i, entry) -> "${newId(proposalId)}-$i" to entry }
+
+/** The id that a drink gets when its proposal is approved. */
+fun waterAddedBy(proposalId: String) = newId(proposalId)
 
 private fun Reader.whatItWouldDo(id: String, proposal: Proposal, today: LocalDate): ProposedChange = when (val change = proposal.read()) {
     is FoodEntry -> ProposedChange.AddFood(change, foodDays(change.day, change.day).single())
     is NewMeal -> change.foods.first().day.let { ProposedChange.AddMeal(change.foods, foodDays(it, it).single()) }
+    is NewPlan -> change.foods.first().day.let { day ->
+        if (day < today) ProposedChange.OutOfDate(proposal.subject)
+        else ProposedChange.PlanMeal(change.foods, foodDays(day, day).single(), between(PLANNED_FOOD, day, day).map { it.data })
+    }
+    is WaterEntry -> ProposedChange.AddWater(change, waterDays(change.day, change.day).single(), waterSettings().unit)
+    is NewWaterGoal -> {
+        val now = inForce(WATER_GOAL, today)
+        if (now?.rev != proposal.baseRev) ProposedChange.OutOfDate(proposal.subject)
+        else ProposedChange.SetWaterGoal(change.volumeUl, now?.data?.volumeUl, waterSettings().unit)
+    }
     is Recipe -> ProposedChange.AddRecipe(change, nameTaken = all(RECIPE).any { it.data.name.equals(change.name, ignoreCase = true) })
     is NewTargets -> {
         val now = inForce(TARGETS, today)
@@ -362,7 +406,10 @@ private fun Reader.whatItWouldDo(id: String, proposal: Proposal, today: LocalDat
     is NewSettings -> {
         val exercises = change.exercises.map { one ->
             val now = get(EXERCISE_SETTINGS, one.exerciseId)?.data ?: ExerciseSettings()
-            one to ProposedChange.SetExercises.One(one.exerciseId, get(EXERCISE, one.exerciseId)?.data?.name ?: one.exercise.name, now, one.now.copy(note = now.note))
+            // A new goal counts from the yes, not from the chat about it.
+            val goal = one.now.goal?.let { if (it == one.was.goal) it else it.copy(since = today) }
+            val new = one.now.copy(note = now.note, goal = goal)
+            one to ProposedChange.SetExercises.One(one.exerciseId, get(EXERCISE, one.exerciseId)?.data?.name ?: one.exercise.name, now, new)
         }
         if (exercises.any { (one, set) -> set.now.copy(note = null) != one.was }) ProposedChange.OutOfDate(proposal.subject)
         else ProposedChange.SetExercises(exercises.map { it.second })
@@ -386,6 +433,9 @@ private fun Proposal.read(): Any? = orNull {
     when (type) {
         FOOD_ENTRY.name -> LabJson.decodeFromJsonElement<FoodEntry>(change).also(FoodEntry::check)
         MEAL -> LabJson.decodeFromJsonElement<NewMeal>(change).also(NewMeal::check)
+        PLANNED_MEAL -> LabJson.decodeFromJsonElement<NewPlan>(change).also(NewPlan::check)
+        WATER_ENTRY.name -> LabJson.decodeFromJsonElement<WaterEntry>(change).also(WaterEntry::check)
+        WATER_GOAL.name -> LabJson.decodeFromJsonElement<NewWaterGoal>(change).also { WaterGoal(at.toLocalDate(), it.volumeUl).check() }
         RECIPE.name -> LabJson.decodeFromJsonElement<Recipe>(change).also(Recipe::check)
         TARGETS.name -> LabJson.decodeFromJsonElement<NewTargets>(change).also { it.from(at.toLocalDate()).check() }
         HABIT.name -> LabJson.decodeFromJsonElement<NewHabit>(change).also {
@@ -432,6 +482,9 @@ suspend fun LabStore.approve(id: String, now: OffsetDateTime): Boolean = edit {
     if (proposal == null || !proposal.isWaiting(now)) return@edit false
     when (val change = whatItWouldDo(id, proposal, now.toLocalDate())) {
         is ProposedChange.AddFood, is ProposedChange.AddMeal -> foodAddedBy(id, change).forEach { (entryId, entry) -> addOnce(FOOD_ENTRY, entryId, entry) }
+        is ProposedChange.PlanMeal -> foodAddedBy(id, change).forEach { (entryId, entry) -> addOnce(PLANNED_FOOD, entryId, entry) }
+        is ProposedChange.AddWater -> addOnce(WATER_ENTRY, waterAddedBy(id), change.entry)
+        is ProposedChange.SetWaterGoal -> setWaterGoal(now.toLocalDate(), change.volumeUl)
         is ProposedChange.AddRecipe -> addOnce(RECIPE, newId(id), change.recipe)
         is ProposedChange.SetTargets -> addVersion(TARGETS, change.targets)
         is ProposedChange.SetHabit -> saveHabit(change.habit)

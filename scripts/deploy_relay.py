@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Puts the relay online in the owner's own Cloudflare account, or updates it. GitHub runs this (relay.yml).
+"""Puts the relay online in the owner's own Cloudflare account, or updates it.
 
-Needs CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID and RELAY_SETUP_CODE in the environment, and `npm ci` in relay/.
-Without any of them it does nothing. This repo's logs are public, so it never prints what Cloudflare answers: that
-can hold the relay's address, the account's name and IDs. On a failure it prints only the step and the error number.
+Cloudflare runs this itself (Workers Builds) after a change on `main`, from relay/ and after `npm ci`, and gives it a key
+for the account. The setup code is a secret of the Worker, set in Cloudflare: publishing leaves it as it is.
+Cloudflare's build log is private to the owner. Never run this where the log is public, such as GitHub Actions: on a
+failure it prints what Cloudflare answered, which can hold the relay's address, the account's name and IDs.
 """
 import json
 import os
@@ -19,29 +20,21 @@ import urllib.request
 RELAY = pathlib.Path(__file__).resolve().parent.parent / "relay"
 NAME = "the-lab-relay"
 KV_NAME = "the-lab-relay-sign-in"
-SECRETS = ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "RELAY_SETUP_CODE"]
-SHORTEST_CODE = 26  # The relay refuses shorter ones (MIN_SETUP_CODE_LENGTH in relay/src/sync.ts).
 
 
 def stop(message):
-    raise SystemExit(f"::error::{message}")
-
-
-def error_numbers(output):
-    return sorted(set(re.findall(r"\[code: (\d+)\]", output)))
+    raise SystemExit(f"FAILED: {message}")
 
 
 def wrangler(step, *args):
-    """Runs Cloudflare's own tool and returns what it printed, without showing it."""
-    # Only what the tool needs. The setup code isn't among it.
-    env = {name: value for name, value in os.environ.items() if name != "RELAY_SETUP_CODE"}
-    env |= {"WRANGLER_SEND_METRICS": "false", "WRANGLER_HIDE_BANNER": "true", "CI": "1", "NO_COLOR": "1"}
+    """Runs Cloudflare's own tool and returns what it printed."""
+    env = os.environ | {"WRANGLER_SEND_METRICS": "false", "WRANGLER_HIDE_BANNER": "true", "CI": "1", "NO_COLOR": "1"}
     done = subprocess.run([RELAY / "node_modules/.bin/wrangler", *args], cwd=RELAY, env=env, capture_output=True, text=True, timeout=300)
     if done.returncode != 0:
         if "workers.dev subdomain" in done.stdout + done.stderr:
             stop("This Cloudflare account has no address for its Workers yet. Open Workers & Pages in the Cloudflare dashboard once, then run this again.")
-        numbers = error_numbers(done.stdout + done.stderr)
-        stop(f"Failed to {step}. Cloudflare's error number: {', '.join(numbers) or 'none given'}")
+        print(done.stdout + done.stderr, flush=True)
+        stop(f"Could not {step}.")
     print(f"OK: {step}", flush=True)
     return done.stdout
 
@@ -86,27 +79,18 @@ def answers(address):
 
 
 def main():
-    missing = [name for name in SECRETS if not os.environ.get(name, "").strip()]
-    if missing:
-        print(f"::notice::The relay was not put online. These secrets aren't set: {', '.join(missing)}")
-        return
-    code = os.environ["RELAY_SETUP_CODE"].strip()
-    if len(code) < SHORTEST_CODE:
-        stop(f"RELAY_SETUP_CODE is too short. It needs at least {SHORTEST_CODE} characters.")
-
+    if os.environ.get("GITHUB_ACTIONS"):
+        stop("The logs there are public. Cloudflare runs this.")
     database = find_or_create("database", NAME, ["d1", "list", "--json"], ["d1", "create", NAME], "name", "uuid")
     sign_in = find_or_create("sign-in storage", KV_NAME, ["kv", "namespace", "list"], ["kv", "namespace", "create", KV_NAME], "title", "id")
 
-    # Git ignores both files, and they are gone when this ends.
-    with tempfile.NamedTemporaryFile("w", dir=RELAY, prefix="wrangler.local.", suffix=".json") as local, \
-            tempfile.NamedTemporaryFile("w", dir=RELAY, prefix="wrangler.local.", suffix=".secrets.json") as secrets:
+    # Git ignores this file, and it is gone when this ends.
+    with tempfile.NamedTemporaryFile("w", dir=RELAY, prefix="wrangler.local.", suffix=".json") as local:
         json.dump(config(database, sign_in), local)
         local.flush()
-        json.dump({"SETUP_CODE": code}, secrets)
-        secrets.flush()
         # The database first: the new relay may need columns that the old one ignores.
         wrangler("prepare the database", "d1", "migrations", "apply", "DB", "--remote", "-c", local.name)
-        output = wrangler("put the relay online", "deploy", "-c", local.name, "--secrets-file", secrets.name)
+        output = wrangler("put the relay online", "deploy", "-c", local.name)
 
     address = re.search(r"https://[\w.-]+\.workers\.dev", output)
     if not address:

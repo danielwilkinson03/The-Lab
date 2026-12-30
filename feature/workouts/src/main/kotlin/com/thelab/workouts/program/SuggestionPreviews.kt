@@ -72,11 +72,13 @@ fun SettingsPreviewText(change: ProposedChange.SetExercises, unit: WeightUnit) {
 
 internal fun settingsLines(now: ExerciseSettings, new: ExerciseSettings, unit: WeightUnit): List<Difference> {
     fun ExerciseSettings.max() = maxG?.let { "${unit.shownLoad(it).toPlainString()} ${unit.name.lowercase()}" } ?: "none"
+    fun ExerciseSettings.goal() = goal?.let { "${unit.shownLoad(it.weightG).toPlainString()} ${unit.name.lowercase()}" } ?: "none"
     fun ExerciseSettings.rest() = restS?.let(::timeText) ?: "as usual"
     fun ExerciseSettings.suggests() = if (suggest) "on" else "off"
     fun ExerciseSettings.rule() = progression?.text(unit) ?: "the usual rule"
     return listOf(
         Difference("Max for percentages", now.max(), new.max()),
+        Difference("Strength goal", now.goal(), new.goal()),
         Difference("Rest", now.rest(), new.rest()),
         Difference("Suggested weights", now.suggests(), new.suggests()),
         Difference("Next weights", now.rule(), new.rule()),

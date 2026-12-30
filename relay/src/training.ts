@@ -85,7 +85,7 @@ export function followChange(
 // ---- What is set for an exercise ----
 
 type Settings = RecordData['exercise_settings'];
-const USUAL: Settings = { rest_s: null, max_g: null, suggest: true, progression: null };
+const USUAL: Settings = { rest_s: null, max_g: null, suggest: true, progression: null, goal: null };
 export const proposedSettings = z.strictObject({
   type: z.literal('exercise_settings'),
   weight_unit: unit,
@@ -96,6 +96,7 @@ export const proposedSettings = z.strictObject({
         max: z.number().positive().max(1000).nullable().optional().describe('What percent_of_max in programs is taken of, such as a training max. null for none'),
         rest_seconds: z.int().min(0).max(86_400).nullable().optional().describe('null for the usual rest'),
         suggests_weights: z.boolean().optional().describe('Whether the app suggests the next weight'),
+        strength_goal: z.number().positive().max(1000).nullable().optional().describe('What the owner wants to lift once on this exercise. Lifting it counts from the day of approval. null for no goal'),
         next_weight_rule: proposedRule.nullable().optional().describe('null for the usual rule'),
       }),
     )
@@ -104,13 +105,17 @@ export const proposedSettings = z.strictObject({
     .describe('Leave a field out to keep it as it is. These hold for the exercise everywhere, unless a program says something else'),
 });
 
-export function settingsChange({ weight_unit, exercises: wanted }: z.infer<typeof proposedSettings>, saved: { id: string; data: string }[], exercises: Library): Change {
+/** The same weight again is the same goal, so what was lifted since still counts. */
+const newGoal = (g: number, was: Settings['goal'], today: string): Settings['goal'] =>
+  was?.weight_g === g ? was : { weight_g: Math.max(1, g), since: today };
+
+export function settingsChange({ weight_unit, exercises: wanted }: z.infer<typeof proposedSettings>, saved: { id: string; data: string }[], exercises: Library, today: string): Change {
   const current = new Map(saved.map(({ id, data }) => [id, JSON.parse(data) as Settings]));
   if (new Set(wanted.map((one) => one.exercise_id)).size < wanted.length) throw new Explain('An exercise is in there twice.');
   return {
     type: 'exercise_settings',
     data: {
-      exercises: wanted.map(({ exercise_id, max, rest_seconds, suggests_weights, next_weight_rule }) => {
+      exercises: wanted.map(({ exercise_id, max, rest_seconds, suggests_weights, strength_goal, next_weight_rule }) => {
         const exercise = exercises.get(exercise_id)?.exercise;
         if (!exercise) throw new Explain('There is no exercise with that exercise_id. Look it up with find_exercises.');
         const was = current.get(exercise_id) ?? USUAL;
@@ -119,6 +124,7 @@ export function settingsChange({ weight_unit, exercises: wanted }: z.infer<typeo
           max_g: max === undefined ? was.max_g : max && Math.max(1, gramsOf(max, weight_unit)),
           suggest: suggests_weights ?? was.suggest,
           progression: next_weight_rule === undefined ? was.progression : next_weight_rule && plannedRule(next_weight_rule, weight_unit),
+          goal: strength_goal === undefined ? was.goal : strength_goal === null ? null : newGoal(gramsOf(strength_goal, weight_unit), was.goal, today),
         };
         if (JSON.stringify(now) === JSON.stringify(was)) throw new Explain(`${exercise.name} is already like that. Leave it out.`);
         return { exercise_id, exercise, was, now };
@@ -134,6 +140,7 @@ export const showProposedSettings = ({ exercises }: ProposedSettings, unit: Weig
     max: now.max_g === null ? null : load(now.max_g, unit),
     rest_seconds: now.rest_s,
     suggests_weights: now.suggest,
+    strength_goal: now.goal && load(now.goal.weight_g, unit),
     next_weight_rule: now.progression && showRule(now.progression, unit),
   })),
 });

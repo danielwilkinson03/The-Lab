@@ -79,6 +79,16 @@ const goal = (changes: object = {}) => ({
   change: { type: 'goal', based_on_version: phase, phase: 'cut', weight_unit: 'lb', weekly_change: -1, goal_weight: 170, every_day: target, training_day: null, rest_day: null, ...changes },
 });
 const follow = (program_id: string | null) => ({ reason: 'You are away for a while.', change: { type: 'active_program', program_id } });
+const water = (changes: object = {}) => ({ reason: 'You said you drank a bottle.', change: { type: 'water_entry', eaten_at: '2031-04-05T21:10', name: 'Bottle', volume: 16.9, volume_unit: 'fl_oz', ...changes } });
+const waterGoal = (changes: object = {}) => ({ reason: 'You want to drink more.', change: { type: 'water_goal', based_on_version: null, a_day: 80, volume_unit: 'fl_oz', ...changes } });
+const salmon = {
+  type: 'planned_meal', planned_for: '2031-04-06T19:00',
+  foods: [
+    { name: 'Salmon, baked', brand: null, is_estimate: true, amount: 1, unit: 'fillet', weight_g: 170, energy_kcal: 350, protein_g: 38, carbs_g: 0, fat_g: 21, fiber_g: 0 },
+    { name: 'Rice, cooked', brand: null, is_estimate: true, amount: 1, unit: 'cup', weight_g: 158, energy_kcal: 205, protein_g: 4.3, carbs_g: 44.5, fat_g: 0.4, fiber_g: 0.6 },
+  ],
+};
+const dinner = (changes: object = {}) => ({ reason: 'You wanted salmon for dinner tonight.', change: { ...salmon, ...changes } });
 const waiting = async () => (await phone('GET', 'proposals')).body.proposals as any[];
 const answer = (id: string, status: string) =>
   phone('POST', 'proposals', { answers: [{ id, status, decided_at: '2031-04-06T08:00:00+02:00' }] });
@@ -103,7 +113,7 @@ test('proposals reach the phone as the app expects them, and the copy is untouch
   await call('propose_change', program());
   vi.advanceTimersByTime(1000);
   await call('propose_change', recipe());
-  for (const change of [follow('made-up-program-fixed'), once(), settings([{ exercise_id: 'std-barbell-squat', max: 325 }, { exercise_id: 'std-pull-up', rest_seconds: 90, next_weight_rule: { method: 'weight' } }]), goal(), meal()]) {
+  for (const change of [follow('made-up-program-fixed'), once(), settings([{ exercise_id: 'std-barbell-squat', max: 325 }, { exercise_id: 'std-pull-up', rest_seconds: 90, next_weight_rule: { method: 'weight' } }]), goal(), water(), waterGoal(), dinner(), meal()]) {
     vi.advanceTimersByTime(1000);
     expect((await call('propose_change', change)).proposal.status).toBe('waiting');
   }
@@ -499,7 +509,7 @@ test('switching programs is one small change', async () => {
 
 test('settings of exercises keep what is not mentioned, and can be suggested again after they were set back', async () => {
   const { proposal } = await call('propose_change', settings([{ exercise_id: 'std-barbell-squat', max: 325.5 }]));
-  expect(proposal.change).toEqual({ unit: 'lb', exercises: [{ name: 'Barbell squat', max: 325.5, rest_seconds: 180, suggests_weights: true, next_weight_rule: null }] });
+  expect(proposal.change).toEqual({ unit: 'lb', exercises: [{ name: 'Barbell squat', max: 325.5, rest_seconds: 180, suggests_weights: true, strength_goal: 360, next_weight_rule: null }] });
   const refused = async (...exercises: object[]) => (await call('propose_change', settings(exercises))).error as string;
   expect(await refused({ exercise_id: 'std-barbell-squat', max: 315 })).toContain('already like that');
   expect(await refused({ exercise_id: 'std-plank' })).toContain('already like that');
@@ -512,6 +522,52 @@ test('settings of exercises keep what is not mentioned, and can be suggested aga
   ({ call } = await claude((await signIn()).access_token));
   await sync(records, { to: records.length, time: '2031-04-06T09:00:00+02:00' });
   expect((await call('propose_change', again)).proposal.id).not.toBe(proposal.id);
+});
+
+test('a strength goal counts from today, and the same one again is not a change', async () => {
+  const refused = async (exercise: object) => (await call('propose_change', settings([exercise]))).error as string;
+  expect(await refused({ exercise_id: 'std-barbell-squat', strength_goal: 360 })).toContain('already like that');
+  await call('propose_change', settings([{ exercise_id: 'std-barbell-squat', strength_goal: null }, { exercise_id: 'std-pull-up', strength_goal: 45 }]));
+  const [squat, pullUp] = (await waiting())[0].change.exercises;
+  expect([squat.was.goal, squat.now.goal]).toEqual([{ weight_g: 163293, since: '2031-03-01' }, null]);
+  expect(pullUp.now).toEqual({ rest_s: null, max_g: null, suggest: true, progression: null, goal: { weight_g: 20412, since: '2031-04-06' } });
+});
+
+test('a meal can be planned from now to a week ahead, and is not eaten', async () => {
+  const refused = async (changes: object) => (await call('propose_change', dinner(changes))).error as string;
+  expect(await refused({ planned_for: '2031-04-05T19:00' })).toContain('is over');
+  expect(await refused({ planned_for: '2031-04-14T08:00' })).toContain('7 days ahead');
+  expect(await refused({ planned_for: '2031-04-31T08:00' })).toContain('not a real date');
+  expect(await refused({ planned_for: '2031-04-09T08:00', day: '2031-04-10' })).toContain('day before');
+  expect(await refused({ foods: [] })).toBeTruthy();
+  const { proposal } = await call('propose_change', dinner());
+  expect(proposal.change.total).toMatchObject({ energy_kcal: 555, protein_g: 42.3 });
+  expect((await call('get_meal_plan')).days).toEqual([]);
+
+  // Approved, but not in the copy yet: the same one again must not become a second dinner.
+  await answer(proposal.id, 'approved');
+  expect((await call('propose_change', dinner())).proposal.id).toBe(proposal.id);
+  const last = records.length;
+  const food = { kind: 'planned_food', id: `proposal-${proposal.id}-0`, deleted: false, data: onThePhone.proposals.find((p) => p.type === 'planned_meal')!.change.foods![0] };
+  await sync([...records, { ...food, rev: last + 1 }], { to: last + 1, time: '2031-04-06T09:00:00+02:00' });
+  vi.setSystemTime(new Date('2031-04-06T07:00:00Z'));
+  ({ call } = await claude((await signIn()).access_token));
+  expect((await call('propose_change', dinner())).proposal.id).toBe(proposal.id);
+  expect((await call('get_meal_plan')).days).toMatchObject([{ date: '2031-04-06', foods: [{ name: 'Salmon, baked' }] }]);
+  await sync([{ kind: food.kind, id: food.id, rev: last + 2, deleted: true }], { mode: 'changes', from: last + 1, to: last + 2, time: '2031-04-06T09:10:00+02:00' });
+  expect((await call('propose_change', dinner())).proposal.id).not.toBe(proposal.id);
+});
+
+test('water is suggested in the unit Claude names, and a goal needs the current one', async () => {
+  const { proposal } = await call('propose_change', water({ volume: 500, volume_unit: 'ml', name: null }));
+  expect(proposal.change).toMatchObject({ date: '2031-04-05', name: null, volume: { fl_oz: 16.9, ml: 500 } });
+  expect((await call('propose_change', water({ volume: 400 }))).error).toContain('up to 338.1 fl_oz');
+  expect((await call('propose_change', water({ eaten_at: '2031-04-08T10:00' }))).error).toContain('future');
+  expect((await call('propose_change', waterGoal({ based_on_version: 3 }))).error).toContain('get_water');
+  expect((await call('propose_change', waterGoal({ a_day: null }))).error).toContain('already like that');
+  await phone('PUT', 'sections', { ...ALL_ON, nutrition: false });
+  expect(await waiting()).toEqual([]);
+  expect((await call('propose_change', water())).error).toContain('switched off');
 });
 
 test('a phase goes the way its name says, and needs the current goal', async () => {
