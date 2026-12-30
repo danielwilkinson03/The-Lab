@@ -100,6 +100,7 @@ internal fun cardsOf(features: List<LabFeature>): List<TodayCard> = buildList {
         NextCard(features.filter { visibility.isShown(it.id) }, navigator)
     })
     features.forEach { addAll(it.todayCards) }
+    add(TodayCard("review.recap.today", "Your year in The Lab", "Your year or month to look back on. It shows when one just ended", Type.TRACKER, LabIcons.record, startsOn = true, part = RECAP_PART) { RecapTodayCard(it) })
     add(TodayCard("review.weekly.today", "Weekly review", "Your last week, and what to change", Type.TRACKER, R.drawable.ic_review, startsOn = true, part = WEEKLY_REVIEW_PART) { WeeklyReviewCard(it) })
     add(TodayCard(PATTERNS_PART.id, "What works for me", "What your better workouts and days have in common", Type.TRACKER, R.drawable.ic_patterns, startsOn = true, part = PATTERNS_PART) { PatternsCard(it) })
     // What kind of day it is has to be seen, so a running experiment is there without the card too.

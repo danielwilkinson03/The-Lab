@@ -57,7 +57,7 @@ fun SettingsScreen(features: List<LabFeature>, navigator: Navigator) {
                 }
             }
             val notifications = rememberNotificationPermission()
-            for (part in listOf(NEXT_PART, WEEKLY_REVIEW_PART, WEEK_TIPS_PART, WEEK_READY_PART, PATTERNS_PART, EXPERIMENTS_PART, EXPERIMENT_MORNING_PART, LIFE_PAUSE_PART, ASK_CLAUDE_PART, SHORTCUTS_PART)) {
+            for (part in listOf(NEXT_PART, WEEKLY_REVIEW_PART, WEEK_TIPS_PART, WEEK_READY_PART, RECAP_PART, PATTERNS_PART, EXPERIMENTS_PART, EXPERIMENT_MORNING_PART, LIFE_PAUSE_PART, ASK_CLAUDE_PART, SHORTCUTS_PART)) {
                 val outer = when (part) {
                     WEEK_TIPS_PART, WEEK_READY_PART -> WEEKLY_REVIEW_PART
                     EXPERIMENT_MORNING_PART -> EXPERIMENTS_PART

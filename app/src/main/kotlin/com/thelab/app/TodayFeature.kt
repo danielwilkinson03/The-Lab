@@ -53,6 +53,8 @@ class TodayFeature(private val features: List<LabFeature>) : LabFeature {
         entry<Experiments> { ExperimentsScreen(navigator) }
         entry<NewExperiment> { NewExperimentScreen(navigator) }
         entry<ExperimentResult> { ExperimentResultScreen(it, navigator) }
+        entry<RecapPage> { RecapScreen(it, navigator) }
+        entry<RecapList> { RecapListScreen(navigator) }
         entry<LifePausePage> { LifePauseScreen(navigator) }
         entry<Settings> { SettingsScreen(features, navigator) }
         entry<ImportHistory> { ImportScreen(navigator) }
