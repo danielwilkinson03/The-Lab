@@ -237,7 +237,7 @@ All in `LiftRecords.kt`. Nothing is saved: records are worked out from finished 
 - **After the set** there is a stamp until the next one, with a buzz at the moment it was logged. A set from the lock screen gets both if the app is opened within a minute. `Moments` remembers what was celebrated, so another page or a turned phone doesn't do it again.
 - When a set is several records, it shows the first of `Best`. Without "Estimated one-rep max", estimates are left out.
 - What there is to beat is read once for each exercise (`PastBests`), because the past doesn't change during a workout.
-- With the stamp there, "This set would be a record" and "min behind" wait for the next set. All the news about the last set together takes at most a part of the page and scrolls (`NextUp`), because with large text it once pushed the "Log" button off the screen. Put anything new there inside that part, and `RecordsTest` tries it with everything at once.
+- All the news about the last set together takes at most a part of the page and scrolls (`NextUp`), because with large text it once pushed the "Log" button off the screen. Put anything new there inside that part, by how much it matters for the next set. `RecordsTest` tries it with everything at once.
 - The part "Sound for a record" starts off. The clunk is worked out in `Clunk.kt`, has the volume of music, and doesn't stop music that is playing.
 - A phone on its side has room for the stamp or for the next record, so it shows the stamp during the rest.
 

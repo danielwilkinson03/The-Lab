@@ -279,15 +279,17 @@ private fun NextUp(record: Record<Workout>, unit: WeightUnit, records: RecordNew
     val log = rememberWorkoutLog()
     val workout = record.data
     val next = workout.nextSet
-    // One set can bring up all of this at once. It scrolls before it can push the button below it off the screen.
-    Column(Modifier.atMost(MOST_FOR_NEWS).verticalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
+    // One set can bring up all of this at once. It scrolls before it can push the button below it off the screen, so what
+    // matters most comes first, and anything new is seen from the top.
+    val scroll = rememberScrollState()
+    LaunchedEffect(records.set?.record?.now?.set?.id, log.lastChange, log.failure) { scroll.scrollTo(0) }
+    Column(Modifier.atMost(MOST_FOR_NEWS).verticalScroll(scroll), Arrangement.spacedBy(8.dp)) {
         UndoLine(record.id)
         RecordStamp(records.set, unit, onShare)
-        LastSetRir(record)
-        // Being late can wait until after the next set, and a record can't.
-        if (records.set == null) CatchUpLine(record)
         RestLine(record)
         next?.let { (exercise, _) -> AdjustLine(record, exercise) }
+        LastSetRir(record)
+        CatchUpLine(record)
     }
     if (next == null) {
         if (workout.exercises.isNotEmpty()) LabButton("Finish workout", onFinish)
@@ -308,7 +310,7 @@ private fun NextUp(record: Record<Workout>, unit: WeightUnit, records: RecordNew
         Column(Modifier.weight(1f), Arrangement.spacedBy(8.dp)) {
             PlatesLine(exercise, set.weightG, workout.gymId)
             LabHint("${exercise.exercise.name}, ${exercise.nameOf(set)}", Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-            if (records.set == null) WouldBeRecord(records.ahead, unit)
+            WouldBeRecord(records.ahead, unit, brief = records.set != null)
         }
         if (isShown(TAKEN_PART)) {
             TextButton(

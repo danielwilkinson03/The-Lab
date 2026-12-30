@@ -189,8 +189,11 @@ class RecordsTest {
         tap("Log 190 lb × 15")
         waitFor("New record")
         waitFor("Go on with")
-        // Those wait for the next set.
-        assertFalse(shows("min behind") || shows("would be a record"))
+        waitFor("min behind")
+        // What decides about the next set is in sight, and the rest is a swipe away.
+        listOf("New record", "Rest 2:0", "Go on with", "This set would be a record").forEach {
+            compose.onNode(hasText(it, substring = true), useUnmergedTree = true).assertIsDisplayed()
+        }
         picture("record-with-everything-$suffix")
         val screen = compose.onNode(isRoot()).fetchSemanticsNode().boundsInRoot
         val button = compose.onNode(hasText("Log 190 lb × 8") and hasClickAction()).assertIsDisplayed().fetchSemanticsNode()
