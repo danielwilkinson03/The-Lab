@@ -1,21 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.session.RecordsTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-30T03:56:09.781Z" hostname="runnervmdxvd2" time="20.702">
+<testsuite name="com.thelab.workouts.session.RecordsTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-30T04:40:24.391Z" hostname="ip-10-0-129-12" time="21.852">
   <properties/>
-  <testcase name="theClunkIsShortAndDoesNotDistort" classname="com.thelab.workouts.session.RecordsTest" time="0.037"/>
-  <testcase name="proppedUpOnItsSide" classname="com.thelab.workouts.session.RecordsTest" time="3.335"/>
-  <testcase name="turnedOffItSaysNothing" classname="com.thelab.workouts.session.RecordsTest" time="0.466"/>
-  <testcase name="aRecordIsCelebratedOnceAndNotHoursLater" classname="com.thelab.workouts.session.RecordsTest" time="0.025"/>
-  <testcase name="everyKindOfRecordReadsWell" classname="com.thelab.workouts.session.RecordsTest" time="0.048"/>
-  <testcase name="theLastSetGetsItsStampToo" classname="com.thelab.workouts.session.RecordsTest" time="3.188"/>
-  <testcase name="theStampLeavesRoomForTheRest" classname="com.thelab.workouts.session.RecordsTest" time="1.009"/>
-  <testcase name="dark" classname="com.thelab.workouts.session.RecordsTest" time="0.666"/>
-  <testcase name="light" classname="com.thelab.workouts.session.RecordsTest" time="0.739"/>
-  <testcase name="proppedUpWithLargeText" classname="com.thelab.workouts.session.RecordsTest" time="3.912"/>
-  <testcase name="theStampGoesWithTheNextSetAndWithUndo" classname="com.thelab.workouts.session.RecordsTest" time="1.929"/>
-  <testcase name="largeText" classname="com.thelab.workouts.session.RecordsTest" time="0.823"/>
-  <testcase name="proppedUpDark" classname="com.thelab.workouts.session.RecordsTest" time="3.55"/>
-  <testcase name="withoutEstimatesOnlyMoreWeightCounts" classname="com.thelab.workouts.session.RecordsTest" time="0.944"/>
-  <testcase name="theSoundIsOffUntilTurnedOn" classname="com.thelab.workouts.session.RecordsTest" time="0.026"/>
+  <testcase name="theClunkIsShortAndDoesNotDistort" classname="com.thelab.workouts.session.RecordsTest" time="0.032"/>
+  <testcase name="proppedUpOnItsSide" classname="com.thelab.workouts.session.RecordsTest" time="3.128"/>
+  <testcase name="turnedOffItSaysNothing" classname="com.thelab.workouts.session.RecordsTest" time="0.478"/>
+  <testcase name="aRecordIsCelebratedOnceAndNotHoursLater" classname="com.thelab.workouts.session.RecordsTest" time="0.023"/>
+  <testcase name="everyKindOfRecordReadsWell" classname="com.thelab.workouts.session.RecordsTest" time="0.034"/>
+  <testcase name="everythingAtOnceWithLargeText" classname="com.thelab.workouts.session.RecordsTest" time="0.721"/>
+  <testcase name="everythingAtOnceLeavesRoomForTheSets" classname="com.thelab.workouts.session.RecordsTest" time="0.56"/>
+  <testcase name="theLastSetGetsItsStampToo" classname="com.thelab.workouts.session.RecordsTest" time="3.167"/>
+  <testcase name="theStampLeavesRoomForTheRest" classname="com.thelab.workouts.session.RecordsTest" time="1.007"/>
+  <testcase name="dark" classname="com.thelab.workouts.session.RecordsTest" time="0.69"/>
+  <testcase name="light" classname="com.thelab.workouts.session.RecordsTest" time="0.675"/>
+  <testcase name="proppedUpWithLargeText" classname="com.thelab.workouts.session.RecordsTest" time="3.821"/>
+  <testcase name="theStampGoesWithTheNextSetAndWithUndo" classname="com.thelab.workouts.session.RecordsTest" time="2.017"/>
+  <testcase name="largeText" classname="com.thelab.workouts.session.RecordsTest" time="0.845"/>
+  <testcase name="proppedUpDark" classname="com.thelab.workouts.session.RecordsTest" time="3.676"/>
+  <testcase name="withoutEstimatesOnlyMoreWeightCounts" classname="com.thelab.workouts.session.RecordsTest" time="0.951"/>
+  <testcase name="theSoundIsOffUntilTurnedOn" classname="com.thelab.workouts.session.RecordsTest" time="0.023"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
@@ -23,9 +25,16 @@ System.logW: A resource failed to call close.
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
@@ -35,16 +44,22 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 ]]></system-err>
 </testsuite>

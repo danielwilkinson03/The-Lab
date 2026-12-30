@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.feeling.FeelingTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-30T03:53:59.105Z" hostname="runnervmdxvd2" time="8.606">
+<testsuite name="com.thelab.workouts.feeling.FeelingTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-30T04:37:13.707Z" hostname="ip-10-0-129-12" time="14.711">
   <properties/>
-  <testcase name="aGreatDayOnHoldIsNoReasonForMore" classname="com.thelab.workouts.feeling.FeelingTest" time="0.058"/>
-  <testcase name="itCanBeAnsweredAfterStartingButNotAfterTheFirstSet" classname="com.thelab.workouts.feeling.FeelingTest" time="2.35"/>
-  <testcase name="claudeHearsHowItFelt" classname="com.thelab.workouts.feeling.FeelingTest" time="0.031"/>
-  <testcase name="itCanBeHidden" classname="com.thelab.workouts.feeling.FeelingTest" time="0.519"/>
-  <testcase name="aGoodDayNamesARecordToTryAndChangesNothing" classname="com.thelab.workouts.feeling.FeelingTest" time="1.341"/>
-  <testcase name="dark" classname="com.thelab.workouts.feeling.FeelingTest" time="0.792"/>
-  <testcase name="light" classname="com.thelab.workouts.feeling.FeelingTest" time="1.165"/>
-  <testcase name="aSecondTapTakesAnAnswerBack" classname="com.thelab.workouts.feeling.FeelingTest" time="0.734"/>
-  <testcase name="largeText" classname="com.thelab.workouts.feeling.FeelingTest" time="0.841"/>
-  <testcase name="theClosestRecordIsFound" classname="com.thelab.workouts.feeling.FeelingTest" time="0.048"/>
-  <testcase name="aWorkoutForOneDayAsksToo" classname="com.thelab.workouts.feeling.FeelingTest" time="0.641"/>
-  <testcase name="afterTrainingItIsTooLateToAsk" classname="com.thelab.workouts.feeling.FeelingTest" time="0.083"/>
+  <testcase name="aGreatDayOnHoldIsNoReasonForMore" classname="com.thelab.workouts.feeling.FeelingTest" time="0.086"/>
+  <testcase name="itCanBeAnsweredAfterStartingButNotAfterTheFirstSet" classname="com.thelab.workouts.feeling.FeelingTest" time="4.309"/>
+  <testcase name="claudeHearsHowItFelt" classname="com.thelab.workouts.feeling.FeelingTest" time="0.098"/>
+  <testcase name="itCanBeHidden" classname="com.thelab.workouts.feeling.FeelingTest" time="0.959"/>
+  <testcase name="aGoodDayNamesARecordToTryAndChangesNothing" classname="com.thelab.workouts.feeling.FeelingTest" time="2.173"/>
+  <testcase name="dark" classname="com.thelab.workouts.feeling.FeelingTest" time="1.181"/>
+  <testcase name="light" classname="com.thelab.workouts.feeling.FeelingTest" time="1.815"/>
+  <testcase name="aSecondTapTakesAnAnswerBack" classname="com.thelab.workouts.feeling.FeelingTest" time="1.309"/>
+  <testcase name="largeText" classname="com.thelab.workouts.feeling.FeelingTest" time="1.424"/>
+  <testcase name="theClosestRecordIsFound" classname="com.thelab.workouts.feeling.FeelingTest" time="0.13"/>
+  <testcase name="aWorkoutForOneDayAsksToo" classname="com.thelab.workouts.feeling.FeelingTest" time="0.988"/>
+  <testcase name="afterTrainingItIsTooLateToAsk" classname="com.thelab.workouts.feeling.FeelingTest" time="0.228"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
@@ -24,12 +24,7 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 ]]></system-err>
 </testsuite>

@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.AutomaticScreenTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-30T03:49:53.851Z" hostname="runnervmdxvd2" time="13.649">
+<testsuite name="com.thelab.app.AutomaticScreenTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-30T04:37:28.375Z" hostname="ip-10-0-129-12" time="10.952">
   <properties/>
-  <testcase name="undoesTheNewestChange" classname="com.thelab.app.AutomaticScreenTest" time="4.206"/>
-  <testcase name="dark" classname="com.thelab.app.AutomaticScreenTest" time="3.365"/>
-  <testcase name="aLongListOpensInParts" classname="com.thelab.app.AutomaticScreenTest" time="3.599"/>
-  <testcase name="choosesWhatMayHappen" classname="com.thelab.app.AutomaticScreenTest" time="2.468"/>
+  <testcase name="undoesTheNewestChange" classname="com.thelab.app.AutomaticScreenTest" time="3.463"/>
+  <testcase name="dark" classname="com.thelab.app.AutomaticScreenTest" time="2.216"/>
+  <testcase name="aLongListOpensInParts" classname="com.thelab.app.AutomaticScreenTest" time="2.671"/>
+  <testcase name="choosesWhatMayHappen" classname="com.thelab.app.AutomaticScreenTest" time="2.59"/>
   <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
 </testsuite>

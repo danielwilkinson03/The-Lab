@@ -1,35 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.AppTest" tests="24" skipped="0" failures="0" errors="0" timestamp="2026-12-30T03:46:58.942Z" hostname="runnervmdxvd2" time="92.109">
+<testsuite name="com.thelab.app.AppTest" tests="24" skipped="0" failures="0" errors="0" timestamp="2026-12-30T04:35:46.274Z" hostname="ip-10-0-129-12" time="93.78">
   <properties/>
-  <testcase name="theVoiceIsPickedInSettingsWithAnExample" classname="com.thelab.app.AppTest" time="15.095"/>
-  <testcase name="largeTextStillFits" classname="com.thelab.app.AppTest" time="5.577"/>
-  <testcase name="aShortcutStartsOneWorkout" classname="com.thelab.app.AppTest" time="2.037"/>
-  <testcase name="savingAHabitClosesTheFormOnScreen" classname="com.thelab.app.AppTest" time="7.685"/>
-  <testcase name="everyTabOpensInDarkMode" classname="com.thelab.app.AppTest" time="4.255"/>
-  <testcase name="theWidgetsButtonForgetsTheDayChosenOnAPageLeftOpen" classname="com.thelab.app.AppTest" time="1.656"/>
-  <testcase name="aHalfTypedFoodIsNotLostByTappingTabsAndDeletingCanBeUndoneLater" classname="com.thelab.app.AppTest" time="12.763"/>
-  <testcase name="aBarcodeLeadsToLoggingItsFood" classname="com.thelab.app.AppTest" time="4.168"/>
-  <testcase name="theWidgetsButtonOpensAddFoodAndKeepsWhatWasOpen" classname="com.thelab.app.AppTest" time="2.517"/>
-  <testcase name="todayCardOpensItsTabAndBackReturns" classname="com.thelab.app.AppTest" time="1.696"/>
-  <testcase name="todayShowsWhatClaudeSuggestedOnlyWhileItWaits" classname="com.thelab.app.AppTest" time="2.449"/>
-  <testcase name="aLinkIsFollowedOnlyOnce" classname="com.thelab.app.AppTest" time="0.44"/>
-  <testcase name="doubleTappingTheGearOpensSettingsOnce" classname="com.thelab.app.AppTest" time="0.467"/>
-  <testcase name="aFoodTypedInsideARecipeAndTheRecipeAreBothKept" classname="com.thelab.app.AppTest" time="6.352"/>
-  <testcase name="everyTabOpens" classname="com.thelab.app.AppTest" time="3.866"/>
-  <testcase name="claudeConnectionOpensFromSettings" classname="com.thelab.app.AppTest" time="2.114"/>
-  <testcase name="aUsualMealTakesTwoTapsFromOpeningTheApp" classname="com.thelab.app.AppTest" time="1.874"/>
-  <testcase name="holdingTheIconOffersWhatTheAppShows" classname="com.thelab.app.AppTest" time="7.054"/>
-  <testcase name="hidingAFeatureIsRememberedAndCanBeUndone" classname="com.thelab.app.AppTest" time="4.361"/>
-  <testcase name="asksForNoUnexpectedPermissions" classname="com.thelab.app.AppTest" time="0.272"/>
-  <testcase name="aShortcutOpensTheNumberPadForTodaysWeight" classname="com.thelab.app.AppTest" time="0.537"/>
-  <testcase name="tabIsRememberedWhenAndroidRestartsTheScreen" classname="com.thelab.app.AppTest" time="0.594"/>
-  <testcase name="theAskClaudeButtonCanBeHiddenInSettings" classname="com.thelab.app.AppTest" time="3.125"/>
-  <testcase name="aShortcutOpensTheScannerOnTopOfTheFoodLog" classname="com.thelab.app.AppTest" time="0.307"/>
+  <testcase name="theVoiceIsPickedInSettingsWithAnExample" classname="com.thelab.app.AppTest" time="18.413"/>
+  <testcase name="largeTextStillFits" classname="com.thelab.app.AppTest" time="8.544"/>
+  <testcase name="aShortcutStartsOneWorkout" classname="com.thelab.app.AppTest" time="2.123"/>
+  <testcase name="savingAHabitClosesTheFormOnScreen" classname="com.thelab.app.AppTest" time="7.416"/>
+  <testcase name="everyTabOpensInDarkMode" classname="com.thelab.app.AppTest" time="4.475"/>
+  <testcase name="theWidgetsButtonForgetsTheDayChosenOnAPageLeftOpen" classname="com.thelab.app.AppTest" time="1.829"/>
+  <testcase name="aHalfTypedFoodIsNotLostByTappingTabsAndDeletingCanBeUndoneLater" classname="com.thelab.app.AppTest" time="11.502"/>
+  <testcase name="aBarcodeLeadsToLoggingItsFood" classname="com.thelab.app.AppTest" time="4.424"/>
+  <testcase name="theWidgetsButtonOpensAddFoodAndKeepsWhatWasOpen" classname="com.thelab.app.AppTest" time="2.266"/>
+  <testcase name="todayCardOpensItsTabAndBackReturns" classname="com.thelab.app.AppTest" time="1.339"/>
+  <testcase name="todayShowsWhatClaudeSuggestedOnlyWhileItWaits" classname="com.thelab.app.AppTest" time="1.75"/>
+  <testcase name="aLinkIsFollowedOnlyOnce" classname="com.thelab.app.AppTest" time="0.535"/>
+  <testcase name="doubleTappingTheGearOpensSettingsOnce" classname="com.thelab.app.AppTest" time="0.613"/>
+  <testcase name="aFoodTypedInsideARecipeAndTheRecipeAreBothKept" classname="com.thelab.app.AppTest" time="4.717"/>
+  <testcase name="everyTabOpens" classname="com.thelab.app.AppTest" time="3.842"/>
+  <testcase name="claudeConnectionOpensFromSettings" classname="com.thelab.app.AppTest" time="2.24"/>
+  <testcase name="aUsualMealTakesTwoTapsFromOpeningTheApp" classname="com.thelab.app.AppTest" time="1.953"/>
+  <testcase name="holdingTheIconOffersWhatTheAppShows" classname="com.thelab.app.AppTest" time="5.645"/>
+  <testcase name="hidingAFeatureIsRememberedAndCanBeUndone" classname="com.thelab.app.AppTest" time="4.346"/>
+  <testcase name="asksForNoUnexpectedPermissions" classname="com.thelab.app.AppTest" time="0.29"/>
+  <testcase name="aShortcutOpensTheNumberPadForTodaysWeight" classname="com.thelab.app.AppTest" time="0.522"/>
+  <testcase name="tabIsRememberedWhenAndroidRestartsTheScreen" classname="com.thelab.app.AppTest" time="0.554"/>
+  <testcase name="theAskClaudeButtonCanBeHiddenInSettings" classname="com.thelab.app.AppTest" time="2.715"/>
+  <testcase name="aShortcutOpensTheScannerOnTopOfTheFoodLog" classname="com.thelab.app.AppTest" time="0.287"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
