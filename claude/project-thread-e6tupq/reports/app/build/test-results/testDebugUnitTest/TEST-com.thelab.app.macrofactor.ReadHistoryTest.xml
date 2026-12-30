@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.app.macrofactor.ReadHistoryTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-30T15:39:19.369Z" hostname="ip-10-0-130-99" time="0.328">
+  <properties/>
+  <testcase name="turnsOfASupersetComeTogether" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.031"/>
+  <testcase name="asksForTheUnitWhenThereIsNone" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.015"/>
+  <testcase name="readsLengths" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.026"/>
+  <testcase name="readsWorkouts" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.032"/>
+  <testcase name="readsExercisesTheOwnerMade" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.02"/>
+  <testcase name="readsFood" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.025"/>
+  <testcase name="oneSheetCanHaveWeightAndDailyTotals" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.033"/>
+  <testcase name="readsWeight" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.026"/>
+  <testcase name="twoSidesThatDidTheSameAreOneSet" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.022"/>
+  <testcase name="plansAndEstimatesAreNotHistory" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.019"/>
+  <testcase name="badRowsAreReportedAndTheRestIsRead" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.011"/>
+  <testcase name="datesWithSlashesAreOnlyReadWhenTheyAreClear" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.009"/>
+  <testcase name="mergedCellsGoOnFromTheRowAbove" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.009"/>
+  <testcase name="otherFilesAreRefused" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.008"/>
+  <testcase name="readsCsvWithQuotesAndOtherWaysToWriteThings" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.015"/>
+  <testcase name="readsTheLayoutOfARealWorkoutLog" classname="com.thelab.app.macrofactor.ReadHistoryTest" time="0.013"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

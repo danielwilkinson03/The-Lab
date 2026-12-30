@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.food.label.TextReaderTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-30T15:36:42.106Z" hostname="ip-10-0-130-99" time="8.974">
+  <properties/>
+  <testcase name="anEmptyPictureSaysNothing" classname="com.thelab.food.label.TextReaderTest" time="0.961"/>
+  <testcase name="theReaderHasNowhereToReportTo" classname="com.thelab.food.label.TextReaderTest" time="0.239"/>
+  <testcase name="aLabelIsReadWhicheverWayItIsHeld" classname="com.thelab.food.label.TextReaderTest" time="7.764"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>
