@@ -40,11 +40,14 @@ import com.thelab.core.isShown
 import com.thelab.core.ui.LabCard
 import com.thelab.core.ui.LabHint
 import com.thelab.core.ui.LabIconButton
+import com.thelab.core.ui.LabIcons
 import com.thelab.core.ui.LabScreen
+import com.thelab.core.ui.LabSecondaryButton
 import com.thelab.food.library.Food
 import com.thelab.food.library.FoodLibrary
 import com.thelab.food.library.FoodOrigin
 import com.thelab.food.library.Portion
+import com.thelab.food.library.foodsListedIn
 import com.thelab.food.library.usualPortion
 import com.thelab.food.restaurants.Restaurants
 import kotlinx.coroutines.CancellationException
@@ -54,12 +57,14 @@ import kotlinx.coroutines.delay
  * Finds a food by name. Used for logging and for choosing a recipe's ingredients, so [onPick] decides what happens next.
  *
  * @param beforeTyping what to show while the search box is empty.
+ * @param onWholeMeal gets what was typed when it looks like several foods at once, which no single food matches.
  * @param bottom stays in view below the results, like the one of [LabScreen].
  */
 @Composable
 fun FoodSearchScreen(
     onBack: () -> Unit,
     onPick: (Food) -> Unit,
+    onWholeMeal: ((String) -> Unit)? = null,
     bottom: (@Composable ColumnScope.() -> Unit)? = null,
     beforeTyping: @Composable ColumnScope.() -> Unit = {},
 ) {
@@ -90,9 +95,14 @@ fun FoodSearchScreen(
             !FoodLibrary.isLongEnough(query) -> beforeTyping()
             shown is Answer.Waiting -> LabHint(PREPARING)
             shown is Answer.Failed -> CannotOpen(onRetry = { attempt++ })
-            shown is Answer.Found -> Results(shown) {
-                focus.clearFocus()
-                onPick(it)
+            shown is Answer.Found -> {
+                if (onWholeMeal != null && (!shown.matches.exact || shown.matches.foods.isEmpty()) && foodsListedIn(shown.query) > 1) {
+                    LabSecondaryButton("Log this as a whole meal", { focus.clearFocus(); onWholeMeal(shown.query.trim()) }, icon = LabIcons.note)
+                }
+                Results(shown) {
+                    focus.clearFocus()
+                    onPick(it)
+                }
             }
         }
     }
