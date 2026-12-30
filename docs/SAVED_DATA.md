@@ -36,7 +36,7 @@ store.watch { inForce(TARGETS, today)?.data }                     // a Flow that
 | Type | For | What it allows |
 |---|---|---|
 | `EntryKind` | Food entries, planned food, weigh-ins, custom foods, recipes, workouts, gyms, lighter weeks, coming back after time off, pauses, experiments | Add, change, delete, undo |
-| `DayKind` | One per day: trend, calories burned, a shift for a big day, a day marked partial or fasted | Set, clear |
+| `DayKind` | One per day: trend, calories burned, a shift for a big day, a day marked partial or fasted, how the owner felt before training | Set, clear |
 | `KeyedKind` | One per thing with an id of its own: exercises, settings per exercise, restaurant menus, and habit check-offs and amounts (habit id plus day) | Set, clear |
 | `VersionedKind` | Goals, targets, programs, habits | Add a version from a date, or cancel one that hasn't started. Never change one |
 | `SingleKind` | Preferences | Set |

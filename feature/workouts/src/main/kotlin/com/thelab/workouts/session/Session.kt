@@ -3,6 +3,7 @@ package com.thelab.workouts.session
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,6 +28,7 @@ import com.thelab.core.data.Reader
 import com.thelab.core.data.Record
 import com.thelab.core.data.Routine
 import com.thelab.core.data.WORKOUT
+import com.thelab.core.data.WeightUnit
 import com.thelab.core.data.Workout
 import com.thelab.core.data.activeProgram
 import com.thelab.core.data.doneSets
@@ -34,6 +36,7 @@ import com.thelab.core.data.hasLifting
 import com.thelab.core.data.isLighter
 import com.thelab.core.data.lifePause
 import com.thelab.core.data.oneTimeWorkouts
+import com.thelab.core.data.preferences
 import com.thelab.core.data.routinesFor
 import com.thelab.core.data.whileText
 import com.thelab.core.data.workoutInProgress
@@ -54,7 +57,16 @@ import com.thelab.workouts.WorkoutsHome
 import com.thelab.workouts.adjust.rememberSetNews
 import com.thelab.workouts.cardio.CARDIO_PART
 import com.thelab.workouts.cardio.PickCardio
+import com.thelab.workouts.easier.NOT_FEELING_IT_PART
 import com.thelab.workouts.easier.NotFeelingItButton
+import com.thelab.workouts.feeling.FEELING_PART
+import com.thelab.workouts.feeling.FeelingAdvice
+import com.thelab.workouts.feeling.FeelingQuestions
+import com.thelab.workouts.feeling.FeelingScreen
+import com.thelab.workouts.feeling.HowDoYouFeel
+import com.thelab.workouts.feeling.WayToEase
+import com.thelab.workouts.feeling.feelingAdvice
+import com.thelab.workouts.history.ESTIMATED_MAX_PART
 import com.thelab.workouts.library.ExerciseLibrary
 import com.thelab.workouts.library.ExercisePicker
 import com.thelab.workouts.library.FirstChoices
@@ -92,6 +104,7 @@ internal data class StartNow(val opened: Long) : NavKey
 internal fun EntryProviderScope<NavKey>.sessionScreens(navigator: Navigator) {
     entry<DoWorkout> { WorkoutScreen(it, navigator) }
     entry<PropUp> { PropUpScreen(it, navigator) }
+    entry<HowDoYouFeel> { FeelingScreen(it, navigator) }
     entry<FinishWorkout> { FinishScreen(it, navigator) }
     entry<PickExercise> { PickExerciseScreen(it, navigator) }
     entry<StartWorkout> { StartScreen(it, navigator) }
@@ -142,6 +155,14 @@ internal data class Day(
     val oneTimeToday = oneTime.filter { (_, _, planned) -> planned.day == today && (planned.routineId == null || done.none { it.routineId == planned.routineId }) }
 }
 
+private val Day.hasWorkout get() = (oneTimeToday.firstOrNull()?.data?.exercises ?: toDo.firstOrNull()?.exercises).orEmpty().isNotEmpty()
+
+/** The workout that the start button would start, without the changes the app makes at the start. */
+private fun Reader.firstWorkout(day: Day, library: ExerciseLibrary): Workout? {
+    val oneTime = day.oneTimeToday.firstOrNull()
+    return if (oneTime != null) newWorkout(oneTime.id, oneTime.data, now(), library) else day.toDo.firstOrNull()?.let { newWorkout(day.program?.programId, it, now(), library) }
+}
+
 internal fun Reader.dayOf(today: LocalDate): Day {
     val program = activeProgram(today)?.data
     val done = between(WORKOUT, today, today).map { it.data }.filter { it.endedAt != null && it.doneSets.isNotEmpty() }
@@ -160,10 +181,18 @@ private fun Workout.summary() = "$name done today: ${doneText()}" + lengthText()
 internal fun SessionCard(navigator: Navigator) {
     val log = rememberWorkoutLog()
     val today = rememberToday()
-    val saved = rememberSaved(today) { dayOf(today) }
+    val library = ExerciseLibrary.of(LocalContext.current)
+    val asks = isShown(FEELING_PART)
+    val estimates = isShown(ESTIMATED_MAX_PART)
+    val saved = rememberSaved(today, asks, estimates) {
+        val day = dayOf(today)
+        // After training, the answers would say how it went instead of how the owner felt before.
+        val advice = if (!asks || day.trained || day.goingOn != null || !day.hasWorkout) null else feelingAdvice(today, estimates) { firstWorkout(day, library) }
+        Triple(day, advice, preferences().weightUnit)
+    }
     val open = { id: String -> navigator.open(DoWorkout(id)) }
     DeletedLine()
-    val day = saved.value ?: return LabCard(title = "Workout", icon = R.drawable.ic_workouts) {
+    val (day, advice, unit) = saved.value ?: return LabCard(title = "Workout", icon = R.drawable.ic_workouts) {
         if (saved.unreadable) LabUnreadable()
         // Keeps the space while loading, so that the cards below don't move away from under a tap.
         else LabButton("Start a workout", onClick = {}, Modifier.padding(top = 8.dp).alpha(0f).clearAndSetSemantics {}, enabled = false)
@@ -184,10 +213,12 @@ internal fun SessionCard(navigator: Navigator) {
         day.done.forEach { LabHint(it.summary()) }
         if (oneTime != null) {
             LabHint(oneTime.data.exercises.contents())
+            if (advice != null) BeforeTraining(today, advice, oneTime.data.name, unit, if (isShown(NOT_FEELING_IT_PART)) WayToEase.ONCE_STARTED else WayToEase.NONE)
             LabButton("Start ${oneTime.data.name}", onClick = { log.startPlanned(oneTime.id, open) }, Modifier.padding(top = 8.dp))
         } else if (next != null) {
             day.pause?.let { LabHint("On hold ${it.reason.whileText}. This is where you go on.") }
             LabHint(next.contents())
+            if (advice != null) BeforeTraining(today, advice, next.name, unit, if (isShown(NOT_FEELING_IT_PART)) WayToEase.BUTTON_HERE else WayToEase.NONE)
             LabButton("Start ${next.name}", onClick = { log.start(day.program?.programId, next, then = open) }, Modifier.padding(top = 8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ShortOnTimeButton(day.program?.programId, next, navigator, Modifier.weight(1f))
@@ -199,6 +230,13 @@ internal fun SessionCard(navigator: Navigator) {
         if (day.program != null || day.oneTime.isNotEmpty()) LabSecondaryButton("Do something else", onClick = { navigator.open(StartWorkout) }, icon = LabIcons.swap)
         else LabButton("Start a workout", onClick = { log.start(null, null, then = open) }, Modifier.padding(top = 8.dp))
     }
+}
+
+/** "How do you feel?" above the start button. */
+@Composable
+private fun BeforeTraining(today: LocalDate, advice: FeelingAdvice, name: String, unit: WeightUnit, ease: WayToEase) {
+    Text("How do you feel?", Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleMedium)
+    FeelingQuestions(today, advice, name, unit, ease)
 }
 
 @Composable

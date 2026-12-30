@@ -87,6 +87,28 @@ class PatternsTest {
     }
 
     @Check
+    fun sleepIsComparedOnceItWasAnswered() = runBlocking {
+        val random = Random(2)
+        val slept = List(61) { random.nextInt(1, 6) }
+        assertTrue("without answers it isn't mentioned", lifting().run { unclear + waiting }.none { it is Factor.Slept })
+        fill(60, 0.0) { random.nextBoolean() }
+        store.edit {
+            for (n in 1..60) {
+                setFeeling(today.minusDays(2L * n), Feeling.Question.SLEEP, slept[n])
+                // What was logged without an answer about sleep says nothing about it.
+                if (n % 10 == 0) setFeeling(today.minusDays(2L * n), Feeling.Question.SLEEP, null)
+                val row = workout(today.minusDays(2L * n), if (slept[n] >= 4) 106.0 else 100.0, 3, hour = 19)
+                add(WORKOUT, row.copy(exercises = row.exercises.map { it.copy(exerciseId = "example-row") }))
+            }
+        }
+        val sleep = lifting().found.single { it.factor is Factor.Slept }
+        assertTrue(sleep.with)
+        assertTrue("split into two sides that are nearly equal", (sleep.factor as Factor.Slept).atLeast in 3..4)
+        assertTrue("days without an answer are on no side", sleep.better.of + sleep.other.of < lifting().compared)
+        assertTrue(lifting(PatternParts(feeling = false)).run { found.map { it.factor } + unclear + waiting }.none { it is Factor.Slept })
+    }
+
+    @Check
     fun nothingIsSaidTooEarly() {
         fill(14, 0.05) { it % 2 == 0 }
         val lifting = lifting()

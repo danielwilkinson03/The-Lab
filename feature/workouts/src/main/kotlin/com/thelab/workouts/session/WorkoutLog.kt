@@ -8,6 +8,7 @@ import com.thelab.core.OnePerApp
 import com.thelab.core.data.AutoMode
 import com.thelab.core.data.EASE_BACK_IN
 import com.thelab.core.data.Editor
+import com.thelab.core.data.Feeling
 import com.thelab.core.data.GYM
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.PLANNED_WORKOUT
@@ -24,6 +25,7 @@ import com.thelab.core.data.keepUsualWeights
 import com.thelab.core.data.modeOf
 import com.thelab.core.data.programs
 import com.thelab.core.data.saveProgram
+import com.thelab.core.data.setFeeling
 import com.thelab.core.data.startEasingBack
 import com.thelab.core.data.stopEasingBack
 import com.thelab.core.data.timeOff
@@ -209,6 +211,9 @@ class WorkoutLog internal constructor(
         val new = refilled(goingOn.data, change)
         if (new != goingOn.data) change(WORKOUT, goingOn.id, new)
     }
+
+    /** Saves an answer to "How do you feel?", or takes it back with `null`. */
+    internal fun feel(day: LocalDate, question: Feeling.Question, answer: Int?) = save<Unit>({}) { setFeeling(day, question, answer) }
 
     /** Takes away a workout that was planned for one day. */
     internal fun removePlanned(plannedId: String) = save<Unit>({}) { undo ->
