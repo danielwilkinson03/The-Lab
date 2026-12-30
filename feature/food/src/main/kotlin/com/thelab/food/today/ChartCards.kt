@@ -46,12 +46,15 @@ import com.thelab.food.photo.TypeMeal
 import com.thelab.food.restaurants.WhatToOrder
 import com.thelab.food.targets.TARGETS_PART
 import com.thelab.food.targets.TargetsHome
+import com.thelab.food.water.WATER_PART
+import com.thelab.food.water.WaterTodayCard
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.Locale
 
 internal val FOOD_TODAY_CARDS = listOf(
     TodayCard("food.today", "Food", "Calories, protein, carbs and fat left today", Type.TRACKER, R.drawable.ic_food, startsOn = true, whenOff = { FoodNews(it) }) { FoodTodayCards(it) },
+    TodayCard("food.water.today", "Water", "What you drank today, and your cups to log with one tap", Type.TRACKER, LabIcons.water, startsOn = true, part = WATER_PART) { WaterTodayCard(it) },
     TodayCard("food.calories.today", "Calories over time", "The last 30 days, next to your target", Type.CHART, LabIcons.chart) { EatenCard(Nutrient.ENERGY, it) },
     TodayCard("food.protein.today", "Protein over time", "The last 30 days, next to your target", Type.CHART, LabIcons.chart) { EatenCard(Nutrient.PROTEIN, it) },
     TodayCard("food.burned.today", "Calories burned over time", "The app's estimate for the last 90 days", Type.CHART, LabIcons.burned, part = TARGETS_PART) { BurnedCard(it) },
@@ -101,7 +104,7 @@ private fun EatenCard(nutrient: Nutrient, navigator: Navigator) {
         LabHint(picked?.let { day -> days.first { it.day == day }.describe(nutrient, goals, today) } ?: summary(days, nutrient, today))
         LabChart(
             dots = remember(known) { known.map { it.point(nutrient) } },
-            lines = remember(known, today) { known.filter { it.day < today && it.status != DayStatus.PARTIAL }.runs().map { run -> run.map { it.point(nutrient) } } },
+            lines = remember(known, today) { known.filter { it.day < today && it.status != DayStatus.PARTIAL }.runs { it.day }.map { run -> run.map { it.point(nutrient) } } },
             from = from,
             today = today,
             description = "Chart of ${known.size} days with food, from ${from.textWithin(today)} to today",
@@ -115,8 +118,8 @@ private fun EatenCard(nutrient: Nutrient, navigator: Navigator) {
 private fun FoodDay.point(nutrient: Nutrient) = ChartPoint(day, nutrient.shown(nutrient.of(totals)!!).toDouble())
 
 /** Splits days in order wherever one is missing in between. */
-private fun List<FoodDay>.runs(): List<List<FoodDay>> = buildList<MutableList<FoodDay>> {
-    for (day in this@runs) if (lastOrNull()?.last()?.day == day.day.minusDays(1)) last() += day else add(mutableListOf(day))
+internal fun <T> List<T>.runs(day: (T) -> LocalDate): List<List<T>> = buildList<MutableList<T>> {
+    for (one in this@runs) if (lastOrNull()?.last()?.let(day) == day(one).minusDays(1)) last() += one else add(mutableListOf(one))
 }
 
 private fun Nutrient.text(amount: BigDecimal) = "%,.${amount.scale()}f ${if (this == Nutrient.ENERGY) "kcal" else "g"}".format(Locale.US, amount)

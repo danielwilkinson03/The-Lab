@@ -13,9 +13,16 @@ import com.thelab.core.data.NUTRITION_DAY
 import com.thelab.core.data.NutritionDay
 import com.thelab.core.data.PLANNED_FOOD
 import com.thelab.core.data.Record
+import com.thelab.core.data.WATER_ENTRY
+import com.thelab.core.data.WATER_SETTINGS
+import com.thelab.core.data.WaterEntry
+import com.thelab.core.data.WaterSettings
 import com.thelab.core.data.automaticChanges
 import com.thelab.core.data.doWhenAsked
+import com.thelab.core.data.newId
+import com.thelab.core.data.setWaterGoal
 import com.thelab.core.data.undoAutomatic
+import com.thelab.core.data.waterSettings
 import com.thelab.food.library.Food
 import com.thelab.food.library.FoodLibrary
 import com.thelab.food.library.FoodOrigin
@@ -29,8 +36,11 @@ import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZonedDateTime
 
-/** What the last change to the log was, and how to take it back. [automatic] is its id in the list of automatic changes, if it is there. */
-class LastChange(val text: String, val automatic: String? = null, val revert: Editor.() -> Unit)
+/**
+ * What the last change to the log was, and how to take it back. [automatic] is its id in the list of automatic changes, if
+ * it is there. [ofWater] is for the water card on Today, which has its own Undo.
+ */
+class LastChange(val text: String, val automatic: String? = null, val ofWater: Boolean = false, val revert: Editor.() -> Unit)
 
 /**
  * Every change to the food log and the meal plan goes through here, so that each one can be undone from whichever screen comes
@@ -143,6 +153,35 @@ class FoodLog(private val store: LabStore, private val lookUp: suspend (String) 
     fun mark(day: LocalDate, status: NutritionDay.Status?) = save<Unit>("mark $day", {}) {
         if (status == null) clear(NUTRITION_DAY, day) else set(NUTRITION_DAY, NutritionDay(day, status))
         Unit to null
+    }
+
+    /** Every tap counts, however fast they come: two glasses are two taps. */
+    fun addWater(entry: WaterEntry, text: String) = save<Unit>("water ${newId()}", {}) {
+        val id = add(WATER_ENTRY, entry)
+        Unit to LastChange(text, ofWater = true) { delete(WATER_ENTRY, id) }
+    }
+
+    fun changeWater(old: Record<WaterEntry>, volumeUl: Long, text: String, then: () -> Unit) = save<Unit>("water ${old.id}", { then() }) {
+        // Deleted a moment ago, it stays deleted.
+        if (get(WATER_ENTRY, old.id) != null) change(WATER_ENTRY, old.id, old.data.copy(volumeUl = volumeUl))
+        Unit to LastChange(text, ofWater = true) { if (get(WATER_ENTRY, old.id) != null) change(WATER_ENTRY, old.id, old.data) }
+    }
+
+    fun deleteWater(old: Record<WaterEntry>, text: String, then: () -> Unit) = save<Unit>("water delete ${old.id}", { then() }) {
+        delete(WATER_ENTRY, old.id)
+        Unit to LastChange(text, ofWater = true) { if (get(WATER_ENTRY, old.id) == null) undoDelete(WATER_ENTRY, old) }
+    }
+
+    fun setWaterGoal(today: LocalDate, volumeUl: Long?, then: () -> Unit) = save<Unit>("water goal $volumeUl", { then() }) {
+        setWaterGoal(today, volumeUl)
+        Unit to null
+    }
+
+    /** Changes the cups or their unit. [change] gets what is saved by then, so quick taps, such as to move a cup up twice, build on each other. */
+    fun changeWaterSettings(text: String, then: () -> Unit = {}, change: (WaterSettings) -> WaterSettings) = save<Unit>("water ${newId()}", { then() }) {
+        val before = waterSettings()
+        set(WATER_SETTINGS, change(before))
+        Unit to LastChange(text, ofWater = true) { set(WATER_SETTINGS, before) }
     }
 
     fun undo() {

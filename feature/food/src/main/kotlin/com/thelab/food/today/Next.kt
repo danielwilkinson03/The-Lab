@@ -59,7 +59,8 @@ internal fun foodNextSteps(now: ZonedDateTime): NextSteps {
     val clock = LocalNow.current
     val today = now.toLocalDate()
     val planShown = isShown(PLAN_PART)
-    val justDone: (@Composable () -> Unit)? = if (log.lastChange == null && log.failure == null) null else ({ UndoLine() })
+    // Water has its own Undo on its card, so logging some must not make this one appear and push that card down.
+    val justDone: (@Composable () -> Unit)? = if ((log.lastChange?.ofWater ?: true) && log.failure == null) null else ({ UndoLine() })
     // Every half hour is a new question.
     val (food, failed) = watch("next-$today-${now.hour}-${now.minute / 30}-$planShown", {
         rev to Triple(

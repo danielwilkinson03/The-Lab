@@ -26,6 +26,7 @@ store.watch { inForce(TARGETS, today)?.data }                     // a Flow that
 - Food planned ahead is a `PLANNED_FOOD`: a `FoodEntry` under another kind, so nothing that adds up what was eaten can count it. Logging one adds a `FOOD_ENTRY` and deletes the plan in the same save. Never save a `FOOD_ENTRY` for something that wasn't eaten yet.
 - For what to eat on a day, ask `dayTargets` (`DayTargets.kt`), never the saved targets themselves. It picks the training or rest day targets when there are any, what holds the weight on a day in a pause, and adds what is saved for a big day either way.
 - A big day is a `TARGET_SHIFT` on each day of its week that differs, and the shifts add up to 0 (`BigDay.kt`). Plan one with `withBigDay` and `saveShifts`, which leave past days alone.
+- Water is a `WATER_ENTRY` for each drink, `WATER_GOAL` and `WATER_SETTINGS` (`Water.kt`), in thousandths of a milliliter. Read it with `waterDays` and `waterSettings`, change it through `FoodLog`, and compare it with the goal by `leftIn`, never by the saved numbers: each cup in ounces was rounded a little. It stays on the phone, because the relay doesn't know these kinds. Drinks in the food log don't count as water, so nothing is counted twice.
 - Whether everything is on hold comes from `lifePause()`, or `lifePauses()` for past days (`LifePauses.kt`). Turn it on with `startLifePause` and off with `endLifePause`. A `LIFE_PAUSE` is all that is saved: habits, targets and the program work out from it what they do, so nothing else is changed and nothing has to be brought back. Ask it in anything new that plans, reminds, or counts a day as missed.
 - Anything the app changes by itself goes through `doItself` or `doWhenAsked`, never a plain `edit`. See `docs/AUTOMATIONS.md`.
 - `preferences()` gives the saved units, or the usual ones for the phone's region until the owner has chosen.
@@ -35,11 +36,11 @@ store.watch { inForce(TARGETS, today)?.data }                     // a Flow that
 ## The five types of kind
 | Type | For | What it allows |
 |---|---|---|
-| `EntryKind` | Food entries, planned food, weigh-ins, custom foods, recipes, workouts, gyms, lighter weeks, coming back after time off, pauses, experiments | Add, change, delete, undo |
+| `EntryKind` | Food entries, planned food, water, weigh-ins, custom foods, recipes, workouts, gyms, lighter weeks, coming back after time off, pauses, experiments | Add, change, delete, undo |
 | `DayKind` | One per day: trend, calories burned, a shift for a big day, a day marked partial or fasted, how the owner felt before training | Set, clear |
 | `KeyedKind` | One per thing with an id of its own: exercises, settings per exercise, restaurant menus, and habit check-offs and amounts (habit id plus day) | Set, clear |
-| `VersionedKind` | Goals, targets, programs, habits | Add a version from a date, or cancel one that hasn't started. Never change one |
-| `SingleKind` | Preferences | Set |
+| `VersionedKind` | Goals, targets, programs, habits, the water goal | Add a version from a date, or cancel one that hasn't started. Never change one |
+| `SingleKind` | Preferences, the water unit and cups | Set |
 
 - A planned bulk and cut cycle is several `GOAL` versions with later dates. Switching phase today is one more version from today.
 - An import uses `addOnce` with an id worked out from the source, such as a hash of the row. Importing twice then adds nothing, and entries land by their own date.

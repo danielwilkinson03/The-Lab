@@ -90,7 +90,7 @@ class ArrangeTodayTest {
 
     private fun at(daysAgo: Int, hour: Int): OffsetDateTime = today.minusDays(daysAgo.toLong()).atTime(hour, 0).atZone(ZoneId.systemDefault()).toOffsetDateTime()
 
-    private val usual = listOf("What's next", "Food", "Weight", "Workouts", "Habits", "Your year in The Lab", "Weekly review", "What works for me", "Sick, traveling or swamped")
+    private val usual = listOf("What's next", "Food", "Water", "Weight", "Workouts", "Habits", "Your year in The Lab", "Weekly review", "What works for me", "Sick, traveling or swamped")
 
     private fun fill() = runBlocking {
         store.edit {
@@ -189,8 +189,8 @@ class ArrangeTodayTest {
         compose.onNodeWithText("Order").performClick()
         assertEquals(usual, rowsInOrder())
         compose.onNode(isRoot()).saveScreenshot("customize-today-order")
-        drag("Habits", -3f)
-        val moved = listOf("What's next", "Habits", "Food", "Weight", "Workouts") + usual.drop(5)
+        drag("Habits", -4f)
+        val moved = listOf("What's next", "Habits", "Food", "Water", "Weight", "Workouts") + usual.drop(6)
         assertEquals(moved, rowsInOrder())
         assertEquals(moved, saved())
         // Far past the end, it stays last.
@@ -210,7 +210,7 @@ class ArrangeTodayTest {
         val row = compose.onNode(hasText("Weight") and SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions)).fetchSemanticsNode()
         compose.runOnUiThread { row.config.getOrNull(SemanticsActions.CustomActions)!!.first { it.label == "Move up" }.action() }
         compose.waitForIdle()
-        assertEquals(listOf("What's next", "Weight", "Food"), saved().take(3))
+        assertEquals(listOf("What's next", "Food", "Weight", "Water"), saved().take(4))
     }
 
     @Test
@@ -221,9 +221,9 @@ class ArrangeTodayTest {
         visibility.setShown("weight", false)
         assertEquals(usual - "Weight", cards().map { it.label })
         layout.move(card("Workouts"), card("What's next"), FEATURES, visibility)
-        assertEquals(listOf("Workouts", "What's next", "Food", "Habits"), cards().map { it.label }.take(4))
+        assertEquals(listOf("Workouts", "What's next", "Food", "Water", "Habits"), cards().map { it.label }.take(5))
         visibility.setShown("weight", true)
-        assertEquals(listOf("Workouts", "What's next", "Weight", "Food", "Habits"), cards().map { it.label }.take(5))
+        assertEquals(listOf("Workouts", "What's next", "Food", "Weight", "Water", "Habits"), cards().map { it.label }.take(6))
     }
 
     @Test
