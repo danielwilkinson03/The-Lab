@@ -38,6 +38,7 @@ import com.thelab.core.ui.LabTheme
 import com.thelab.testing.PIXEL_9_PRO
 import kotlinx.serialization.Serializable
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -153,6 +154,15 @@ class LabShellTest {
         compose.onNodeWithContentDescription("Close menu").performClick()
         compose.onNodeWithText("Second home").assertIsDisplayed()
         compose.onNode(isSelectable()).assertDoesNotExist()
+    }
+
+    @Test
+    fun aSecondTapInTheSamePlaceClosesTheMenu() {
+        showWith(FeatureVisibility())
+        val open = compose.onNodeWithContentDescription("Menu").fetchSemanticsNode().boundsInRoot
+        openMenu()
+        val close = compose.onNodeWithContentDescription("Close menu").fetchSemanticsNode().boundsInRoot
+        assertTrue("$close is not where $open was", (open.center - close.center).getDistance() < 8f)
     }
 
     @Test
