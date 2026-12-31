@@ -159,6 +159,21 @@ def tap_until_gone(description, button):
     wait_for(description, is_gone)
 
 
+def pick(label):
+    """Taps a chip until it is picked. A tap while its page is still sliding in does nothing."""
+    def is_picked(found):
+        chips = [node for node in nodes() if "true" in (node.get("checked"), node.get("selected"))]
+        if any(part.get("text") == label for chip in chips for part in chip.iter("node")):
+            return True
+        chip = highest(label)(found)
+        if chip:
+            tap(chip)
+            time.sleep(1)
+        return False
+
+    wait_for(f"{label} is picked", is_picked)
+
+
 def tap_box(item):
     """Taps a text box and waits until it takes typing. Letters sent earlier than that get lost."""
     tap(item)
@@ -375,7 +390,7 @@ def main(apk, folder):
 
         tap(scroll_down_to("the exercise can be changed", lowest("Change this exercise")))
         wait_for("the form opens", highest_is("Change exercise"))
-        tap(wait_for("the equipment can be changed", highest("Kettlebell")))
+        pick("Kettlebell")
         tap(wait_for("the change can be saved", lowest("Save")))
         wait_for("its page opens again", lambda found: not has("Change exercise")(found))
         scroll_to("top")
