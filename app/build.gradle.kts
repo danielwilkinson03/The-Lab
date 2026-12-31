@@ -11,7 +11,8 @@ android {
         // The GitHub build passes the commit count, so every new version installs over the last one.
         val build = providers.gradleProperty("labBuild").orNull?.toInt()
         versionCode = build ?: 1
-        versionName = "0.1.${build ?: "dev"}"
+        // Such as 1.0 for an official release and 1.0.750 for a test version after it. The GitHub build decides which.
+        versionName = providers.gradleProperty("labVersion").orNull ?: "dev"
         // Real phones, and the simulated one that checks every build. Others would only make the app bigger.
         ndk.abiFilters += listOf("arm64-v8a", "x86_64")
     }

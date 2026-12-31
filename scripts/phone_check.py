@@ -944,7 +944,7 @@ def main(apk, folder):
 
     def widget_steps():
         """Puts the widget on the real Home Screen, compares its number with the food log, and uses its button."""
-        tap(wait_for("the widget can be added", lowest("Add the food widget")))
+        tap(scroll_down_to("the widget can be added", lowest("Add the food widget")))
         tap(wait_for("Android asks before adding it", lambda found: next((i for i in found if i[0].lower() in ("add to home screen", "add automatically")), None)))
         time.sleep(2)
         adb("shell", "input", "keyevent", "KEYCODE_HOME")
@@ -1048,8 +1048,7 @@ def main(apk, folder):
         # Plays it once. The steps after this need the app to still be there.
         tap(scroll_down_to("the sound for a record can be turned on", lowest("Sound for a record")))
         tap(scroll_down_to("the Habits switch is visible", highest("Habits")))
-        scroll_to("bottom")
-        tap(wait_for("the habits widget can be added", lowest("Add the habits widget")))
+        tap(scroll_down_to("the habits widget can be added", lowest("Add the habits widget")))
         tap(wait_for("Android asks before adding it", lambda found: next((i for i in found if i[0].lower() in ("add to home screen", "add automatically")), None)))
         time.sleep(2)
         tap_tab("Habits")
@@ -1392,7 +1391,6 @@ def main(apk, folder):
 
     tap(wait_for("the settings button is visible", described("Settings")))
     wait_for("Settings opens", highest_is("Settings"))
-    scroll_to("bottom")
     widget_steps()
     # After the widget, which is checked without targets.
     season_steps()
