@@ -1,16 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.macrofactor.ImportScreenTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-30T16:48:38.870Z" hostname="runnervmdxvd2" time="14.864">
+<testsuite name="com.thelab.app.macrofactor.ImportScreenTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-31T00:51:13.712Z" hostname="runnervmdxvd2" time="28.813">
   <properties/>
-  <testcase name="otherFilesAreExplained" classname="com.thelab.app.macrofactor.ImportScreenTest" time="2.791"/>
-  <testcase name="showsWhatWasFoundAndSavesItOnlyAfterYes" classname="com.thelab.app.macrofactor.ImportScreenTest" time="6.629"/>
-  <testcase name="theOwnerDecidesWhichWeightsAreCutInHalf" classname="com.thelab.app.macrofactor.ImportScreenTest" time="2.736"/>
-  <testcase name="eachPartCanBeLeftOut" classname="com.thelab.app.macrofactor.ImportScreenTest" time="2.697"/>
+  <testcase name="otherFilesAreExplained" classname="com.thelab.app.macrofactor.ImportScreenTest" time="4.578"/>
+  <testcase name="showsWhatWasFoundAndSavesItOnlyAfterYes" classname="com.thelab.app.macrofactor.ImportScreenTest" time="13.287"/>
+  <testcase name="theOwnerDecidesWhichWeightsAreCutInHalf" classname="com.thelab.app.macrofactor.ImportScreenTest" time="6.248"/>
+  <testcase name="eachPartCanBeLeftOut" classname="com.thelab.app.macrofactor.ImportScreenTest" time="4.693"/>
   <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
@@ -23,27 +20,9 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 ]]></system-err>

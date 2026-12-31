@@ -55,6 +55,20 @@ zxing-cpp = "3.2.2"
    MavenCentral dependency, and connects to the library every time, which
    makes it more flexible but also much slower.
 
+/home/runner/work/The-Lab/The-Lab/app/src/main/kotlin/com/thelab/app/ProposalsScreen.kt:246: Warning: Composable functions with a return type should start with a lowercase letter [ComposableNaming from androidx.compose.runtime]
+private fun MealTotal(entries: List<FoodEntry>): Nutrients {
+            ~~~~~~~~~
+
+   Explanation for issues of type "ComposableNaming":
+   @Composable functions without a return type should use similar naming to
+   classes, starting with an uppercase letter and ending with a noun.
+   @Composable functions with a return type should be treated as normal Kotlin
+   functions, starting with a lowercase letter.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.runtime
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
 /home/runner/work/The-Lab/The-Lab/app/src/main/AndroidManifest.xml:24: Warning: Fixed screen orientations will be ignored in most cases, starting from Android 16. Android is moving toward a model where apps are expected to adapt to various orientations, display sizes, and aspect ratios. [DiscouragedApi]
             android:screenOrientation="portrait"
             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -198,4 +212,4 @@ private class BackupModel(private val app: Context) : ViewModel() {
    </lint>
    ```
 
-0 errors, 23 warnings
+0 errors, 24 warnings

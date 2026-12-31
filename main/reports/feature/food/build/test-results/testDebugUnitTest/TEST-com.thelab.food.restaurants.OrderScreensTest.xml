@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.restaurants.OrderScreensTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-30T16:47:54.837Z" hostname="runnervmdxvd2" time="10.556">
+<testsuite name="com.thelab.food.restaurants.OrderScreensTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-31T00:49:03.961Z" hostname="runnervmdxvd2" time="18.359">
   <properties/>
-  <testcase name="theOrderCanBeSortedAndFoodLeftOut" classname="com.thelab.food.restaurants.OrderScreensTest" time="3.192"/>
-  <testcase name="aTypedNameLeadsToAnOrderThatOneTapLogs" classname="com.thelab.food.restaurants.OrderScreensTest" time="2.072"/>
-  <testcase name="theButtonsCanBeHidden" classname="com.thelab.food.restaurants.OrderScreensTest" time="0.179"/>
-  <testcase name="theTextForAPhotoAsksWhatToSwapAndSaysWhatIsLeft" classname="com.thelab.food.restaurants.OrderScreensTest" time="0.055"/>
-  <testcase name="aMenuCanBePhotographed" classname="com.thelab.food.restaurants.OrderScreensTest" time="0.804"/>
-  <testcase name="dark" classname="com.thelab.food.restaurants.OrderScreensTest" time="0.366"/>
-  <testcase name="withoutTargetsTheOrdersCanStillBeCompared" classname="com.thelab.food.restaurants.OrderScreensTest" time="0.359"/>
-  <testcase name="largeText" classname="com.thelab.food.restaurants.OrderScreensTest" time="1.249"/>
-  <testcase name="anotherDayIsPlannedInsteadOfLogged" classname="com.thelab.food.restaurants.OrderScreensTest" time="0.81"/>
-  <testcase name="aPlaceThatIsNotSavedIsAskedToClaude" classname="com.thelab.food.restaurants.OrderScreensTest" time="1.447"/>
+  <testcase name="theOrderCanBeSortedAndFoodLeftOut" classname="com.thelab.food.restaurants.OrderScreensTest" time="5.687"/>
+  <testcase name="aTypedNameLeadsToAnOrderThatOneTapLogs" classname="com.thelab.food.restaurants.OrderScreensTest" time="4.252"/>
+  <testcase name="theButtonsCanBeHidden" classname="com.thelab.food.restaurants.OrderScreensTest" time="0.277"/>
+  <testcase name="theTextForAPhotoAsksWhatToSwapAndSaysWhatIsLeft" classname="com.thelab.food.restaurants.OrderScreensTest" time="0.101"/>
+  <testcase name="aMenuCanBePhotographed" classname="com.thelab.food.restaurants.OrderScreensTest" time="2.046"/>
+  <testcase name="dark" classname="com.thelab.food.restaurants.OrderScreensTest" time="0.526"/>
+  <testcase name="withoutTargetsTheOrdersCanStillBeCompared" classname="com.thelab.food.restaurants.OrderScreensTest" time="0.563"/>
+  <testcase name="largeText" classname="com.thelab.food.restaurants.OrderScreensTest" time="0.858"/>
+  <testcase name="anotherDayIsPlannedInsteadOfLogged" classname="com.thelab.food.restaurants.OrderScreensTest" time="1.39"/>
+  <testcase name="aPlaceThatIsNotSavedIsAskedToClaude" classname="com.thelab.food.restaurants.OrderScreensTest" time="2.64"/>
   <system-out><![CDATA[Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
 ]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
@@ -30,16 +30,11 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 ]]></system-err>
 </testsuite>
