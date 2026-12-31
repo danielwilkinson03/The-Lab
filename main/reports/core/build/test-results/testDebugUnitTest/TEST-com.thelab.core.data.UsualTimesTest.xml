@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.core.data.UsualTimesTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-31T17:30:53.340Z" hostname="runnervmdxvd2" time="0.117">
+<testsuite name="com.thelab.core.data.UsualTimesTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-31T20:30:25.278Z" hostname="runnervmdxvd2" time="0.166">
   <properties/>
-  <testcase name="itFitsAroundItsTimeAndNotLongBeforeOrAfter" classname="com.thelab.core.data.UsualTimesTest" time="0.02"/>
-  <testcase name="theFirstGuessCountsOnlyUntilThereIsAHistory" classname="com.thelab.core.data.UsualTimesTest" time="0.026"/>
-  <testcase name="habitTimesComeFromTheTickAndNotFromDaysFilledInLater" classname="com.thelab.core.data.UsualTimesTest" time="0.039"/>
-  <testcase name="daysWithoutItMakeItLessLikely" classname="com.thelab.core.data.UsualTimesTest" time="0.017"/>
-  <testcase name="aNewRoutineTakesOverInAFewWeeks" classname="com.thelab.core.data.UsualTimesTest" time="0.009"/>
+  <testcase name="itFitsAroundItsTimeAndNotLongBeforeOrAfter" classname="com.thelab.core.data.UsualTimesTest" time="0.046"/>
+  <testcase name="theFirstGuessCountsOnlyUntilThereIsAHistory" classname="com.thelab.core.data.UsualTimesTest" time="0.022"/>
+  <testcase name="habitTimesComeFromTheTickAndNotFromDaysFilledInLater" classname="com.thelab.core.data.UsualTimesTest" time="0.049"/>
+  <testcase name="daysWithoutItMakeItLessLikely" classname="com.thelab.core.data.UsualTimesTest" time="0.025"/>
+  <testcase name="aNewRoutineTakesOverInAFewWeeks" classname="com.thelab.core.data.UsualTimesTest" time="0.012"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
