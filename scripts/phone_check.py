@@ -159,6 +159,20 @@ def tap_until_gone(description, button):
     wait_for(description, is_gone)
 
 
+def pick_file(name, result):
+    """Taps a file until [result] is on screen. Android's list can still be settling at first, and then it ignores a tap."""
+    def is_picked(found):
+        if result(found):
+            return True
+        listed = next((item for item in found if name in item[0]), None)
+        if listed:
+            tap(listed)
+            time.sleep(3)
+        return False
+
+    wait_for(f"{name} is picked", is_picked)
+
+
 def pick(label):
     """Taps a chip until it is picked. A tap while its page is still sliding in does nothing."""
     def is_picked(found):
@@ -884,12 +898,13 @@ def main(apk, folder):
         save_picture(pictures / "phone-backup-automatic.png")
         print("OK: the app saves a backup by itself")
         tap(scroll_down_to("the backup button is visible", button("Save to a file")))
-        tap(wait_for("Android asks where to save", button("Save")))
+        wait_for("Android asks where to save", button("Save"))
+        tap_until_gone("Android saves the file", button("Save"))
         scroll_down_to("the backup is saved", button("Backup saved and checked."))
         save_picture(pictures / "phone-backup.png")
         tap(scroll_down_to("the restore button is visible", button("Restore a backup")))
         tap(wait_for("the app asks which backup", button("Choose a file")))
-        tap(wait_for("the backup file is listed", has("the-lab-backup-")))
+        pick_file("the-lab-backup-", button("Restore"))
         tap(wait_for("the app asks before restoring", button("Restore")))
         scroll_down_to("the restore finishes", has("nothing to restore"))
         print("OK: a backup can be saved and restored")
@@ -902,14 +917,7 @@ def main(apk, folder):
             adb("push", str(export), "/sdcard/Download/made-up-export.csv")
         tap(scroll_down_to("the import is in Settings", lowest("MacroFactor history")))
         tap(wait_for("files can be chosen", lowest("Choose export files")))
-        # Android's list can still be settling when the file is first tapped, and then it ignores the tap.
-        imports, listed = lowest("Import 1 record"), has("made-up-export")
-        for _ in range(3):
-            found = wait_for("the export is listed", lambda now: imports(now) or listed(now))
-            if "made-up-export" not in found[0]:
-                break
-            tap(found)
-            time.sleep(3)
+        pick_file("made-up-export", lowest("Import 1 record"))
         tap(wait_for("the import shows what it found", lowest("Import 1 record")))
         wait_for("the import is saved", has("Imported 1 record."))
         save_picture(pictures / "phone-import.png")
@@ -1294,8 +1302,7 @@ def main(apk, folder):
         if not has(name)(screen()):
             tap(wait_for("its list of places can be opened", described("Show roots")))
             tap(wait_for("the downloads folder is listed", lowest("Downloads")))
-        tap(wait_for("the menu file is listed", has(name)))
-        wait_for("the menu is added", has("Added Testgrill."))
+        pick_file(name, has("Added Testgrill."))
         tap(wait_for("the restaurant is listed", lowest("Testgrill")))
         tap(wait_for("the bowl can be logged with one tap", described("Add Test bowl")))
         wait_for("the bowl is logged", described("Take back Test bowl"))

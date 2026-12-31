@@ -18,7 +18,7 @@ import sys
 import tempfile
 import time
 
-from phone_check import (PACKAGE, ScreenReader, adb, become_root, described, highest, highest_is, lowest, save_picture, screen, scroll_down_to, scroll_to,
+from phone_check import (PACKAGE, ScreenReader, adb, become_root, described, highest, highest_is, lowest, pick_file, save_picture, screen, scroll_down_to, scroll_to,
                          tap, tap_tab, wait_for)
 from update_check import DATA, ESTIMATES, compare, saved_on_phone
 
@@ -235,8 +235,7 @@ def restore(name, records, saved_at):
     if not has(name)(screen()):
         tap(wait_for("its list of places can be opened", described("Show roots")))
         tap(wait_for("the downloads folder is listed", lowest("Downloads")))
-    tap(wait_for("the backup file is listed", has(name)))
-    wait_for("the app says what is in it", has(f"{len(records):,} record"))
+    pick_file(name, has(f"{len(records):,} record"))
     started = time.time()
     tap(wait_for("the app asks before restoring", lowest("Restore")))
     scroll_down_to("the restore finishes", has("Restored. "))
