@@ -682,6 +682,9 @@ def main(apk, folder):
     picture("on-hold-food")
     open_tab("Today", lowest("I'm back"))
     tap(lowest("I'm back")(screen()))
+    wait_for("nothing is on hold", lambda found: bool(found) and not lowest("I'm back")(found))
+    # The numbers follow a moment later. A look on the way down that came too early would never see them.
+    scroll_to("top")
     # A rest day, with a little less for the big day on Saturday.
     scroll_down_to("Tuesday has its own targets again", has("2,450 kcal left"))
     picture("back")
