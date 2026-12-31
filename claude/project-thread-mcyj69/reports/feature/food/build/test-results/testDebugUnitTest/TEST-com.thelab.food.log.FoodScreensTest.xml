@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.food.log.FoodScreensTest" tests="41" skipped="0" failures="0" errors="0" timestamp="2026-12-31T18:49:30.226Z" hostname="runnervmdxvd2" time="157.758">
+  <properties/>
+  <testcase name="pickedFoodsMoveTogetherAndUndoPutsThemBack" classname="com.thelab.food.log.FoodScreensTest" time="7.185"/>
+  <testcase name="aVeryLongNameLeavesRoomForItsButton" classname="com.thelab.food.log.FoodScreensTest" time="1.981"/>
+  <testcase name="breakfastEatenEarlyIsNotOfferedAgain" classname="com.thelab.food.log.FoodScreensTest" time="0.854"/>
+  <testcase name="aRecipeChangedJustOnceInDark" classname="com.thelab.food.log.FoodScreensTest" time="10.888"/>
+  <testcase name="timelineLight" classname="com.thelab.food.log.FoodScreensTest" time="1.749"/>
+  <testcase name="emptyDaySaysNotLoggedUntilFasted" classname="com.thelab.food.log.FoodScreensTest" time="1.422"/>
+  <testcase name="doubleTapsLogOnceAndQuickTapsOnTwoFoodsLogBoth" classname="com.thelab.food.log.FoodScreensTest" time="1.374"/>
+  <testcase name="theUsualMealStaysWhileTheNextHalfHourIsRead" classname="com.thelab.food.log.FoodScreensTest" time="0.4"/>
+  <testcase name="fillLargeText" classname="com.thelab.food.log.FoodScreensTest" time="2.692"/>
+  <testcase name="aRecipeChangedJustOnceInLargeText" classname="com.thelab.food.log.FoodScreensTest" time="13.449"/>
+  <testcase name="askClaudeNeverCallsAnEmptyDayZero" classname="com.thelab.food.log.FoodScreensTest" time="0.664"/>
+  <testcase name="aFoodThatIsNotListedIsTypedInAndLogged" classname="com.thelab.food.log.FoodScreensTest" time="7.759"/>
+  <testcase name="fillDark" classname="com.thelab.food.log.FoodScreensTest" time="1.951"/>
+  <testcase name="anEmptyHourAddsFoodThereAndLaterTodayPlansIt" classname="com.thelab.food.log.FoodScreensTest" time="3.488"/>
+  <testcase name="zeroIsNotAnAmount" classname="com.thelab.food.log.FoodScreensTest" time="3.169"/>
+  <testcase name="oneTapFillsInWhatReachesATarget" classname="com.thelab.food.log.FoodScreensTest" time="3.453"/>
+  <testcase name="dark" classname="com.thelab.food.log.FoodScreensTest" time="1.6"/>
+  <testcase name="aPageLeftOpenOvernightMovesToTheNewDay" classname="com.thelab.food.log.FoodScreensTest" time="0.301"/>
+  <testcase name="light" classname="com.thelab.food.log.FoodScreensTest" time="1.419"/>
+  <testcase name="damagedDataIsExplained" classname="com.thelab.food.log.FoodScreensTest" time="0.121"/>
+  <testcase name="aWholeHourCanBePickedAndDeleted" classname="com.thelab.food.log.FoodScreensTest" time="3.175"/>
+  <testcase name="aRecipeChangedJustOnceKeepsTheSavedOne" classname="com.thelab.food.log.FoodScreensTest" time="12.995"/>
+  <testcase name="loggingAChangedRecipeAgainKeepsItsOwnNumbers" classname="com.thelab.food.log.FoodScreensTest" time="1.169"/>
+  <testcase name="quickAddWorksOutCaloriesAndCanBeChanged" classname="com.thelab.food.log.FoodScreensTest" time="19.612"/>
+  <testcase name="aSearchedFoodIsLoggedAndRemembersItsServing" classname="com.thelab.food.log.FoodScreensTest" time="9.332"/>
+  <testcase name="aUsualMealTakesOneTapAndUndoTakesItBack" classname="com.thelab.food.log.FoodScreensTest" time="1.699"/>
+  <testcase name="largeText" classname="com.thelab.food.log.FoodScreensTest" time="2.055"/>
+  <testcase name="aChangedRecipeCountsTheNextTimeButNotForWhatWasLogged" classname="com.thelab.food.log.FoodScreensTest" time="1.475"/>
+  <testcase name="severalUsualFoodsInARowEachWithOneTap" classname="com.thelab.food.log.FoodScreensTest" time="3.894"/>
+  <testcase name="timelineLargeText" classname="com.thelab.food.log.FoodScreensTest" time="3.217"/>
+  <testcase name="aNamedQuickAddCanBeLoggedAgainWithOtherNumbers" classname="com.thelab.food.log.FoodScreensTest" time="4.862"/>
+  <testcase name="theUsualMealOffersItsNotificationUntilThatIsAnswered" classname="com.thelab.food.log.FoodScreensTest" time="0.596"/>
+  <testcase name="correctingAPackagedFoodWhileLoggingItUsesTheNewNumbers" classname="com.thelab.food.log.FoodScreensTest" time="6.437"/>
+  <testcase name="aChangedRecipeIsNotLostByGoingBack" classname="com.thelab.food.log.FoodScreensTest" time="3.398"/>
+  <testcase name="timelineDark" classname="com.thelab.food.log.FoodScreensTest" time="1.452"/>
+  <testcase name="aUsualFoodWithAnotherAmount" classname="com.thelab.food.log.FoodScreensTest" time="4.751"/>
+  <testcase name="anEarlierDayCanBeReadMarkedAndCopiedFrom" classname="com.thelab.food.log.FoodScreensTest" time="2.786"/>
+  <testcase name="fillFollowsTheChosenDayAndCanBeHidden" classname="com.thelab.food.log.FoodScreensTest" time="0.206"/>
+  <testcase name="startingOverOrGoingBackLogsTheUsualRecipe" classname="com.thelab.food.log.FoodScreensTest" time="6.776"/>
+  <testcase name="askClaudeSharesTheNumbersOnThePage" classname="com.thelab.food.log.FoodScreensTest" time="0.652"/>
+  <testcase name="copyingYesterdayKeepsTheTimes" classname="com.thelab.food.log.FoodScreensTest" time="1.259"/>
+  <system-out><![CDATA[Roborazzi: It seems that there are multiple windows.We capture all windows using captureScreenRoboImage(). We can add a flag to disable this behavior so please let us know if you need it.
+]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

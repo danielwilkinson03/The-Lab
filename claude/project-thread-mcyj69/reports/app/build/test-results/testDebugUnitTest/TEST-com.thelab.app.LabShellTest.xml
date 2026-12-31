@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.app.LabShellTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-31T18:51:09.139Z" hostname="runnervmdxvd2" time="26.734">
+  <properties/>
+  <testcase name="aPartOfAFeatureCanBeHidden" classname="com.thelab.app.LabShellTest" time="3.354"/>
+  <testcase name="hidingTheOpenTabShowsTodayAndShowingItAgainKeepsHalfTypedText" classname="com.thelab.app.LabShellTest" time="2.837"/>
+  <testcase name="theMenuStaysOutOfTheWayUntilItsButtonIsTapped" classname="com.thelab.app.LabShellTest" time="1.1"/>
+  <testcase name="halfTypedTextSurvivesAndroidClosingTheApp" classname="com.thelab.app.LabShellTest" time="1.367"/>
+  <testcase name="theBackGestureOnlyClosesTheMenu" classname="com.thelab.app.LabShellTest" time="1.373"/>
+  <testcase name="aLinkToAHiddenFeatureStaysOnToday" classname="com.thelab.app.LabShellTest" time="0.146"/>
+  <testcase name="aSlowSaveClosesOnlyItsOwnScreen" classname="com.thelab.app.LabShellTest" time="1.513"/>
+  <testcase name="aToolInTheMenuOpensOnTopUnlessItIsHidden" classname="com.thelab.app.LabShellTest" time="2.153"/>
+  <testcase name="hidingEverythingStillLeavesAWayBack" classname="com.thelab.app.LabShellTest" time="2.608"/>
+  <testcase name="tappingTheOpenTabReturnsToItsFirstScreen" classname="com.thelab.app.LabShellTest" time="1.905"/>
+  <testcase name="halfTypedTextSurvivesSwitchingTabs" classname="com.thelab.app.LabShellTest" time="1.636"/>
+  <testcase name="aWholeScreenHasNoMenu" classname="com.thelab.app.LabShellTest" time="1.826"/>
+  <testcase name="screensChangeQuickly" classname="com.thelab.app.LabShellTest" time="2.786"/>
+  <testcase name="aSecondTapInTheSamePlaceClosesTheMenu" classname="com.thelab.app.LabShellTest" time="0.394"/>
+  <testcase name="aLinkFromAnotherFeatureOpensOnTopAndBackReturns" classname="com.thelab.app.LabShellTest" time="1.714"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

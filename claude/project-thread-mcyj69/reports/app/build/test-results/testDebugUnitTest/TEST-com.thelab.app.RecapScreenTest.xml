@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.thelab.app.RecapScreenTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-31T18:52:00.506Z" hostname="runnervmdxvd2" time="63.954">
+  <properties/>
+  <testcase name="largeTextStillFits" classname="com.thelab.app.RecapScreenTest" time="12.375"/>
+  <testcase name="itCanBeHidden" classname="com.thelab.app.RecapScreenTest" time="3.907"/>
+  <testcase name="todayShowsItOnlyWhenOneJustEndedWithSomethingInIt" classname="com.thelab.app.RecapScreenTest" time="1.377"/>
+  <testcase name="fewDaysSaySo" classname="com.thelab.app.RecapScreenTest" time="4.66"/>
+  <testcase name="threeYearsAreReadQuickly" classname="com.thelab.app.RecapScreenTest" time="1.107"/>
+  <testcase name="hiddenTabsAreLeftOut" classname="com.thelab.app.RecapScreenTest" time="4.661"/>
+  <testcase name="aCardGoesToFriends" classname="com.thelab.app.RecapScreenTest" time="7.232"/>
+  <testcase name="aYearIsTappedThrough" classname="com.thelab.app.RecapScreenTest" time="18.824"/>
+  <testcase name="friendsReadItInTheFirstPerson" classname="com.thelab.app.RecapScreenTest" time="0.508"/>
+  <testcase name="darkMode" classname="com.thelab.app.RecapScreenTest" time="9.289"/>
+  <system-out><![CDATA[A year after two others took 162 ms
+[Training, 152, workouts done, I trained in 45 of 50 weeks., The longest run was 12 weeks in a row.]
+  without weights: null
+[I moved, 2.2 million, pounds, About the weight of 5 empty jumbo jets.]
+  without weights: [Lifting, 1,976, sets done]
+[Cardio, 9 h 20 min, of cardio, In 28 workouts., I covered 52.2 mi.]
+  without weights: null
+[Biggest jump, +51.2 lb, on my Barbell squat max, Estimated, from 256.0 lb to 307.2 lb., Most of it came from April to May., Next: Bench press +21.1, Cable row +9.0.]
+  without weights: [Biggest jump, +20%, on my Barbell squat max, Most of it came from April to May., Next: Bench press +11.8%, Cable row +5.8%.]
+[Records, 114, new records, Most on Barbell squat (78), Bench press (22), Cable row (14).]
+  without weights: null
+[I kept a food log, 359, days logged]
+  without weights: null
+[Most logged food, Overnight oats, on 304 days, Then: Chicken, rice and vegetables on 292, Eggs on 274., I logged 4 different foods in all.]
+  without weights: null
+[My weight trend, +9.8 lb, From 174.2 lb on Jan 1 to 184.0 lb on Dec 30., I weighed in on 243 days.]
+  without weights: [Weigh-ins, 243, days on the scale]
+[My steadiest habit, Stretch, on 292 days, Then: Read 10 pages before going to bed on 183.]
+  without weights: null
+[My lifter type, The Metronome, I trained in 45 of 50 weeks.]
+  without weights: null
+]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>
