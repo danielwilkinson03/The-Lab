@@ -21,6 +21,8 @@ jobs:
     timeout-minutes: 20
     outputs:
       number: ${{ steps.number.outputs.number }}
+      version: ${{ steps.number.outputs.version }}
+      official: ${{ steps.number.outputs.official }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -35,10 +37,19 @@ jobs:
           job: app
       - uses: gradle/actions/wrapper-validation@d9d69bd53b82c40a04b07db222e699e178d0a04e # v6.5.0
       # The commit count only ever goes up on main, which is what Android needs to accept an update.
+      # The version in release/version.txt is an official release until it's published. What comes after is a test version.
       - id: number
-        run: echo "number=$(git rev-list --count HEAD)" >>"$GITHUB_OUTPUT"
+        run: |
+          number=$(git rev-list --count HEAD)
+          version=$(cat release/version.txt)
+          official=true
+          if git rev-parse --quiet --verify "refs/tags/v$version" >/dev/null; then
+            version=$version.$number
+            official=false
+          fi
+          printf '%s\n' "number=$number" "version=$version" "official=$official" | tee -a "$GITHUB_OUTPUT"
       - name: Build the installable app
-        run: ./gradlew :app:assembleRelease -PlabBuild=${{ steps.number.outputs.number }}
+        run: ./gradlew :app:assembleRelease -PlabBuild=${{ steps.number.outputs.number }} -PlabVersion=${{ steps.number.outputs.version }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: unsigned-app
@@ -145,8 +156,13 @@ jobs:
           path: pictures
 
   update:
-    name: Update the last published version without losing anything
+    name: Update the last ${{ matrix.from }} without losing anything
     needs: app
+    strategy:
+      fail-fast: false
+      matrix:
+        # The owner's phone goes from one test version to the next. Friends skip those, from one official release to the next.
+        from: [published version, official release]
     runs-on: ubuntu-24.04
     timeout-minutes: 75 # The published version's own script takes about 20 minutes, and may need three tries.
     steps:
@@ -160,16 +176,27 @@ jobs:
       - name: Check that lost records would be noticed
         run: python3 -m unittest discover scripts
       # The newest release this branch builds on. A newer one would have a higher number, and Android refuses to go back.
-      - name: Get the last published version
+      - name: Get the version to update from
         run: |
-          tag=$(git describe --tags --abbrev=0 --match 'v*' --exclude 'v0.1.${{ needs.app.outputs.number }}')
+          tag=$(git describe --tags --abbrev=0 --match 'v*' --exclude 'v${{ needs.app.outputs.version }}')
+          if [ "${{ matrix.from }}" = "official release" ]; then
+            official=v$(git show "$tag:release/version.txt" 2>/dev/null || true)
+            if [ "$official" = v ] || [ "$official" = "$tag" ]; then
+              echo "The last published version is the last official release, which the other job checks."
+              exit 0
+            fi
+            tag=$official
+          fi
           echo "Updating from $tag"
+          echo "FROM=$tag" >>"$GITHUB_ENV"
           curl -fsSL --retry 5 --retry-all-errors -o published.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/the-lab.apk"
           mkdir old && git archive "$tag" scripts | tar -x -C old
           scripts/sign_for_testing.sh published.apk old.apk
       - name: Start the simulated phone
+        if: env.FROM
         run: scripts/start_phone.sh
       - name: Log food and weight, update, and compare every record
+        if: env.FROM
         run: |
           scripts/sign_for_testing.sh app-release-unsigned.apk new.apk
           python3 -u scripts/update_check.py old.apk old/scripts/phone_check.py new.apk
@@ -250,7 +277,14 @@ jobs:
         env:
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
           GH_TOKEN: ${{ github.token }}
-          VERSION: 0.1.${{ needs.app.outputs.number }}
+          VERSION: ${{ needs.app.outputs.version }}
+          OFFICIAL: ${{ needs.app.outputs.official }}
         run: |
           scripts/sign_release.sh app-release-unsigned.apk the-lab.apk
-          gh release create "v$VERSION" the-lab.apk --target "$GITHUB_SHA" --title "The Lab $VERSION" --generate-notes
+          # Friends' download link always leads to the latest release, and GitHub never counts a pre-release as that.
+          if [ "$OFFICIAL" = true ]; then
+            kind=(--title "The Lab $VERSION" --notes-file release/notes.md --latest)
+          else
+            kind=(--title "The Lab $VERSION (test version)" --generate-notes --prerelease)
+          fi
+          gh release create "v$VERSION" the-lab.apk --target "$GITHUB_SHA" "${kind[@]}"

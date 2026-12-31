@@ -76,6 +76,10 @@ internal fun ClaudeConnectionScreen(model: ClaudeConnectionModel, onOpenSuggesti
                     "Claude can answer from your real numbers. The Lab keeps a private copy of what you choose in your own " +
                         "Cloudflare account, and Claude reads that copy. The original stays on this phone.",
                 )
+                LabHint(
+                    "This is optional, and everything you log works without it. Setting up a copy is technical, and each person needs " +
+                        "their own: never use someone else's setup line, or your data ends up in their account.",
+                )
                 SectionsCard(model.newSections, null) { model.newSections = it }
                 SetupCard(model, knownAddress = null)
             }

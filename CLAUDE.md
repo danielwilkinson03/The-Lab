@@ -81,8 +81,10 @@ Finished pull requests line up and are checked at the same time, instead of each
 - Push to a branch only when there is something to check. GitHub runs a limited number of jobs at once, and every push takes five.
 
 ## Releases
-- Every merge to `main` that passes is signed and published as a GitHub release. The phone installs it over the old version and keeps its data.
-- Before publishing, GitHub installs the new version over the last published one on a simulated phone and compares every saved record (`scripts/update_check.py`). It fails if anything logged is lost or changed; new fields and kinds are fine. Fix the app when it fails, not the check.
+- Friends install the app too, from the official releases. Every merge to `main` that passes is signed and published: as a test version (a GitHub pre-release such as 1.0.750) for the owner, or as an official release when `release/version.txt` names a version that isn't published yet. Both install over any older version and keep its data.
+- To make an official release, when the owner asks for one: raise `release/version.txt` (1.1, never a number used before), rewrite `release/notes.md` for friends in plain words, and merge. The download link in the README and the buttons in Settings (`UpdatesCard.kt`) always lead to the newest official release.
+- Friends skip the test versions, so a migration must work from every older version, not only the last one.
+- Before publishing, GitHub installs the new version over the last published one, and over the last official release, on a simulated phone and compares every saved record (`scripts/update_check.py`). It fails if anything logged is lost or changed; new fields and kinds are fine. Fix the app when it fails, not the check.
 - `scripts/phone_check.py` taps through the app and logs the data that the next version is tested with. When a feature saves something new, log one there.
 - `scripts/week_check.py` restores over a year of made-up history and uses the app for several days: midnight, automatic backups, a whole workout, targets by day, the weekly review, being stopped mid-use and coming back after two weeks off. When something depends on time or a long history, check it there.
 - Never change the `applicationId` or the signing key. Either one would force an uninstall, which erases everything logged.
