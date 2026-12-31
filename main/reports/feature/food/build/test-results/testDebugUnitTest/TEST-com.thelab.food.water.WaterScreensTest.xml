@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.water.WaterScreensTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-31T00:50:04.587Z" hostname="runnervmdxvd2" time="71.132">
+<testsuite name="com.thelab.food.water.WaterScreensTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-31T17:34:49.624Z" hostname="runnervmdxvd2" time="37.226">
   <properties/>
-  <testcase name="aGoalCanBeSetChangedAndRemoved" classname="com.thelab.food.water.WaterScreensTest" time="7.403"/>
-  <testcase name="aDoubleTapLogsATypedAmountOnceAndKeepsTheUndoOfARemovedCup" classname="com.thelab.food.water.WaterScreensTest" time="0.136"/>
-  <testcase name="aHalfTypedAmountIsDroppedWhenTheUnitChanges" classname="com.thelab.food.water.WaterScreensTest" time="2.734"/>
-  <testcase name="cupsCanBeAddedMovedChangedAndRemoved" classname="com.thelab.food.water.WaterScreensTest" time="11.169"/>
-  <testcase name="waterAndFoodEachKeepTheirUndo" classname="com.thelab.food.water.WaterScreensTest" time="1.413"/>
-  <testcase name="dark" classname="com.thelab.food.water.WaterScreensTest" time="6.804"/>
-  <testcase name="light" classname="com.thelab.food.water.WaterScreensTest" time="6.889"/>
-  <testcase name="aDrinkCanBeCorrectedAndDeleted" classname="com.thelab.food.water.WaterScreensTest" time="6.124"/>
-  <testcase name="oneTapOnTodayLogsACupAndUndoTakesItBack" classname="com.thelab.food.water.WaterScreensTest" time="1.406"/>
-  <testcase name="longAmountsInLargeTextStayOnOneLine" classname="com.thelab.food.water.WaterScreensTest" time="1.451"/>
-  <testcase name="largeText" classname="com.thelab.food.water.WaterScreensTest" time="6.856"/>
-  <testcase name="anotherAmountCanBeLoggedForAnEarlierDay" classname="com.thelab.food.water.WaterScreensTest" time="12.14"/>
-  <testcase name="whatClaudeGetsMatchesThePage" classname="com.thelab.food.water.WaterScreensTest" time="0.105"/>
-  <testcase name="ouncesAndMillilitersShowTheSameWater" classname="com.thelab.food.water.WaterScreensTest" time="1.569"/>
-  <testcase name="theFoodLogShowsTheDaysWaterAndHidingItTakesItAway" classname="com.thelab.food.water.WaterScreensTest" time="2.53"/>
-  <testcase name="quickTapsAllCount" classname="com.thelab.food.water.WaterScreensTest" time="2.378"/>
+  <testcase name="aGoalCanBeSetChangedAndRemoved" classname="com.thelab.food.water.WaterScreensTest" time="4.159"/>
+  <testcase name="aDoubleTapLogsATypedAmountOnceAndKeepsTheUndoOfARemovedCup" classname="com.thelab.food.water.WaterScreensTest" time="0.065"/>
+  <testcase name="aHalfTypedAmountIsDroppedWhenTheUnitChanges" classname="com.thelab.food.water.WaterScreensTest" time="0.96"/>
+  <testcase name="cupsCanBeAddedMovedChangedAndRemoved" classname="com.thelab.food.water.WaterScreensTest" time="5.472"/>
+  <testcase name="waterAndFoodEachKeepTheirUndo" classname="com.thelab.food.water.WaterScreensTest" time="0.764"/>
+  <testcase name="dark" classname="com.thelab.food.water.WaterScreensTest" time="3.07"/>
+  <testcase name="light" classname="com.thelab.food.water.WaterScreensTest" time="3.128"/>
+  <testcase name="aDrinkCanBeCorrectedAndDeleted" classname="com.thelab.food.water.WaterScreensTest" time="3.121"/>
+  <testcase name="oneTapOnTodayLogsACupAndUndoTakesItBack" classname="com.thelab.food.water.WaterScreensTest" time="0.873"/>
+  <testcase name="longAmountsInLargeTextStayOnOneLine" classname="com.thelab.food.water.WaterScreensTest" time="1.046"/>
+  <testcase name="largeText" classname="com.thelab.food.water.WaterScreensTest" time="4.121"/>
+  <testcase name="anotherAmountCanBeLoggedForAnEarlierDay" classname="com.thelab.food.water.WaterScreensTest" time="6.953"/>
+  <testcase name="whatClaudeGetsMatchesThePage" classname="com.thelab.food.water.WaterScreensTest" time="0.112"/>
+  <testcase name="ouncesAndMillilitersShowTheSameWater" classname="com.thelab.food.water.WaterScreensTest" time="0.592"/>
+  <testcase name="theFoodLogShowsTheDaysWaterAndHidingItTakesItAway" classname="com.thelab.food.water.WaterScreensTest" time="1.329"/>
+  <testcase name="quickTapsAllCount" classname="com.thelab.food.water.WaterScreensTest" time="1.441"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
@@ -70,10 +70,7 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
@@ -89,25 +86,6 @@ System.logW: A resource failed to call SQLiteConnectionPool.close.
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
 ]]></system-err>
 </testsuite>

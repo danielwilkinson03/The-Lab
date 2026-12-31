@@ -1,18 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.photo.TypeMealTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-31T00:48:53.644Z" hostname="runnervmdxvd2" time="10.037">
+<testsuite name="com.thelab.food.photo.TypeMealTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-31T17:34:10.739Z" hostname="runnervmdxvd2" time="6.766">
   <properties/>
-  <testcase name="leavingAsksOnlyWhenSomethingWasTyped" classname="com.thelab.food.photo.TypeMealTest" time="0.612"/>
-  <testcase name="itCanBeHidden" classname="com.thelab.food.photo.TypeMealTest" time="1.392"/>
-  <testcase name="theOwnersFoodsAreFoundInAMeal" classname="com.thelab.food.photo.TypeMealTest" time="0.117"/>
-  <testcase name="aMealTypedIntoTheSearchBoxCanGoToClaude" classname="com.thelab.food.photo.TypeMealTest" time="3.214"/>
-  <testcase name="darkWithLargeText" classname="com.thelab.food.photo.TypeMealTest" time="0.968"/>
-  <testcase name="aTypedMealIsSharedWithTheOwnersFoodInItAndNothingElse" classname="com.thelab.food.photo.TypeMealTest" time="3.508"/>
-  <testcase name="plannedFoodCantBeTyped" classname="com.thelab.food.photo.TypeMealTest" time="0.205"/>
+  <testcase name="leavingAsksOnlyWhenSomethingWasTyped" classname="com.thelab.food.photo.TypeMealTest" time="0.507"/>
+  <testcase name="itCanBeHidden" classname="com.thelab.food.photo.TypeMealTest" time="1.081"/>
+  <testcase name="theOwnersFoodsAreFoundInAMeal" classname="com.thelab.food.photo.TypeMealTest" time="0.13"/>
+  <testcase name="aMealTypedIntoTheSearchBoxCanGoToClaude" classname="com.thelab.food.photo.TypeMealTest" time="1.804"/>
+  <testcase name="darkWithLargeText" classname="com.thelab.food.photo.TypeMealTest" time="0.975"/>
+  <testcase name="aTypedMealIsSharedWithTheOwnersFoodInItAndNothingElse" classname="com.thelab.food.photo.TypeMealTest" time="2.103"/>
+  <testcase name="plannedFoodCantBeTyped" classname="com.thelab.food.photo.TypeMealTest" time="0.156"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
