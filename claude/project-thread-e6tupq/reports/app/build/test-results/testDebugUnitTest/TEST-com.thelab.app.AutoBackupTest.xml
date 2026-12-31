@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.AutoBackupTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-30T16:09:47.635Z" hostname="runnervmdxvd2" time="0.82">
+<testsuite name="com.thelab.app.AutoBackupTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-31T16:58:36.029Z" hostname="runnervmdxvd2" time="0.31">
   <properties/>
-  <testcase name="savesOnlyWhenSomethingChanged" classname="com.thelab.app.AutoBackupTest" time="0.638"/>
-  <testcase name="androidRunsItEvenWhenTheAppIsClosed" classname="com.thelab.app.AutoBackupTest" time="0.038"/>
-  <testcase name="warnsOnceADayFromTheSecondFailureUntilItWorks" classname="com.thelab.app.AutoBackupTest" time="0.14"/>
+  <testcase name="savesOnlyWhenSomethingChanged" classname="com.thelab.app.AutoBackupTest" time="0.141"/>
+  <testcase name="androidRunsItEvenWhenTheAppIsClosed" classname="com.thelab.app.AutoBackupTest" time="0.032"/>
+  <testcase name="warnsOnceADayFromTheSecondFailureUntilItWorks" classname="com.thelab.app.AutoBackupTest" time="0.125"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

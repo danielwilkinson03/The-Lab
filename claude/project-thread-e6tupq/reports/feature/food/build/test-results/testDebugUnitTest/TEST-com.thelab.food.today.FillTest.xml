@@ -1,12 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.food.today.FillTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-30T16:11:17.960Z" hostname="runnervmdxvd2" time="0.622">
+<testsuite name="com.thelab.food.today.FillTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-31T16:59:04.677Z" hostname="runnervmdxvd2" time="0.493">
   <properties/>
-  <testcase name="leavesOutWhatCannotBeFilled" classname="com.thelab.food.today.FillTest" time="0.006"/>
-  <testcase name="beforeAnythingIsLoggedTheWholeTargetIsLeft" classname="com.thelab.food.today.FillTest" time="0.001"/>
-  <testcase name="saysWhatItDoesToTheRestOfTheDay" classname="com.thelab.food.today.FillTest" time="0.001"/>
-  <testcase name="reachesProteinAndNeverGoesOverCaloriesOrCarbs" classname="com.thelab.food.today.FillTest" time="0.611"/>
+  <testcase name="leavesOutWhatCannotBeFilled" classname="com.thelab.food.today.FillTest" time="0.008"/>
+  <testcase name="beforeAnythingIsLoggedTheWholeTargetIsLeft" classname="com.thelab.food.today.FillTest" time="0.003"/>
+  <testcase name="saysWhatItDoesToTheRestOfTheDay" classname="com.thelab.food.today.FillTest" time="0.005"/>
+  <testcase name="reachesProteinAndNeverGoesOverCaloriesOrCarbs" classname="com.thelab.food.today.FillTest" time="0.472"/>
   <testcase name="usesGramsUnlessAnotherUnitIsChosen" classname="com.thelab.food.today.FillTest" time="0.0"/>
-  <testcase name="worksOutHowMuchReachesEachTarget" classname="com.thelab.food.today.FillTest" time="0.0"/>
+  <testcase name="worksOutHowMuchReachesEachTarget" classname="com.thelab.food.today.FillTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
 </testsuite>

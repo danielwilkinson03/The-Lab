@@ -1,24 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.clubs.ClubsTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-30T15:40:32.347Z" hostname="ip-10-0-130-99" time="19.363">
+<testsuite name="com.thelab.workouts.clubs.ClubsTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-31T17:01:31.411Z" hostname="runnervmdxvd2" time="26.973">
   <properties/>
-  <testcase name="anEstimateCountsAndSaysSo" classname="com.thelab.workouts.clubs.ClubsTest" time="0.178"/>
-  <testcase name="everyLiftIsInTheListAndCountsOnce" classname="com.thelab.workouts.clubs.ClubsTest" time="0.195"/>
-  <testcase name="hiddenClubsAreGoneFromTheOtherPagesToo" classname="com.thelab.workouts.clubs.ClubsTest" time="0.378"/>
-  <testcase name="hiddenClubsAreGone" classname="com.thelab.workouts.clubs.ClubsTest" time="0.299"/>
-  <testcase name="beforeTheFirstPlate" classname="com.thelab.workouts.clubs.ClubsTest" time="0.121"/>
-  <testcase name="dark" classname="com.thelab.workouts.clubs.ClubsTest" time="4.874"/>
-  <testcase name="light" classname="com.thelab.workouts.clubs.ClubsTest" time="4.849"/>
-  <testcase name="withoutEstimatesOnlyRealWeightsCount" classname="com.thelab.workouts.clubs.ClubsTest" time="0.376"/>
-  <testcase name="clubsArePlatesOnABar" classname="com.thelab.workouts.clubs.ClubsTest" time="0.113"/>
-  <testcase name="withoutHistoryThePageSaysHowItStarts" classname="com.thelab.workouts.clubs.ClubsTest" time="0.258"/>
-  <testcase name="largeText" classname="com.thelab.workouts.clubs.ClubsTest" time="6.409"/>
-  <testcase name="askClaudeSharesWhatIsOnThePage" classname="com.thelab.workouts.clubs.ClubsTest" time="0.439"/>
-  <testcase name="theFinishPageSaysWhichClubIsNew" classname="com.thelab.workouts.clubs.ClubsTest" time="0.464"/>
-  <testcase name="onlyAClubThatNoEarlierWorkoutReachedIsNew" classname="com.thelab.workouts.clubs.ClubsTest" time="0.194"/>
-  <testcase name="aClubStaysAndIsFromTheFirstTime" classname="com.thelab.workouts.clubs.ClubsTest" time="0.097"/>
-  <testcase name="warmUpsAndFailedSetsDontCount" classname="com.thelab.workouts.clubs.ClubsTest" time="0.097"/>
+  <testcase name="anEstimateCountsAndSaysSo" classname="com.thelab.workouts.clubs.ClubsTest" time="0.166"/>
+  <testcase name="everyLiftIsInTheListAndCountsOnce" classname="com.thelab.workouts.clubs.ClubsTest" time="0.157"/>
+  <testcase name="hiddenClubsAreGoneFromTheOtherPagesToo" classname="com.thelab.workouts.clubs.ClubsTest" time="0.363"/>
+  <testcase name="hiddenClubsAreGone" classname="com.thelab.workouts.clubs.ClubsTest" time="0.231"/>
+  <testcase name="beforeTheFirstPlate" classname="com.thelab.workouts.clubs.ClubsTest" time="0.131"/>
+  <testcase name="dark" classname="com.thelab.workouts.clubs.ClubsTest" time="7.062"/>
+  <testcase name="light" classname="com.thelab.workouts.clubs.ClubsTest" time="7.319"/>
+  <testcase name="withoutEstimatesOnlyRealWeightsCount" classname="com.thelab.workouts.clubs.ClubsTest" time="0.279"/>
+  <testcase name="clubsArePlatesOnABar" classname="com.thelab.workouts.clubs.ClubsTest" time="0.059"/>
+  <testcase name="withoutHistoryThePageSaysHowItStarts" classname="com.thelab.workouts.clubs.ClubsTest" time="0.145"/>
+  <testcase name="largeText" classname="com.thelab.workouts.clubs.ClubsTest" time="8.727"/>
+  <testcase name="askClaudeSharesWhatIsOnThePage" classname="com.thelab.workouts.clubs.ClubsTest" time="1.15"/>
+  <testcase name="theFinishPageSaysWhichClubIsNew" classname="com.thelab.workouts.clubs.ClubsTest" time="0.668"/>
+  <testcase name="onlyAClubThatNoEarlierWorkoutReachedIsNew" classname="com.thelab.workouts.clubs.ClubsTest" time="0.207"/>
+  <testcase name="aClubStaysAndIsFromTheFirstTime" classname="com.thelab.workouts.clubs.ClubsTest" time="0.147"/>
+  <testcase name="warmUpsAndFailedSetsDontCount" classname="com.thelab.workouts.clubs.ClubsTest" time="0.138"/>
   <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[System.logW: A resource failed to call close. 
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
@@ -71,12 +74,26 @@ System.logW: A resource failed to call close.
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 ]]></system-err>
 </testsuite>

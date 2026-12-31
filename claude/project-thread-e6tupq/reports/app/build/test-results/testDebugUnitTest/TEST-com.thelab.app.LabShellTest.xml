@@ -1,22 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.LabShellTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-30T16:09:26.453Z" hostname="runnervmdxvd2" time="30.391">
+<testsuite name="com.thelab.app.LabShellTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-31T16:58:44.861Z" hostname="runnervmdxvd2" time="32.359">
   <properties/>
-  <testcase name="aPartOfAFeatureCanBeHidden" classname="com.thelab.app.LabShellTest" time="4.391"/>
-  <testcase name="hidingTheOpenTabShowsTodayAndShowingItAgainKeepsHalfTypedText" classname="com.thelab.app.LabShellTest" time="2.977"/>
-  <testcase name="theMenuStaysOutOfTheWayUntilItsButtonIsTapped" classname="com.thelab.app.LabShellTest" time="1.068"/>
-  <testcase name="halfTypedTextSurvivesAndroidClosingTheApp" classname="com.thelab.app.LabShellTest" time="1.255"/>
-  <testcase name="theBackGestureOnlyClosesTheMenu" classname="com.thelab.app.LabShellTest" time="0.936"/>
-  <testcase name="aLinkToAHiddenFeatureStaysOnToday" classname="com.thelab.app.LabShellTest" time="0.159"/>
-  <testcase name="aSlowSaveClosesOnlyItsOwnScreen" classname="com.thelab.app.LabShellTest" time="2.481"/>
-  <testcase name="aToolInTheMenuOpensOnTopUnlessItIsHidden" classname="com.thelab.app.LabShellTest" time="2.381"/>
-  <testcase name="hidingEverythingStillLeavesAWayBack" classname="com.thelab.app.LabShellTest" time="2.615"/>
-  <testcase name="tappingTheOpenTabReturnsToItsFirstScreen" classname="com.thelab.app.LabShellTest" time="2.009"/>
-  <testcase name="halfTypedTextSurvivesSwitchingTabs" classname="com.thelab.app.LabShellTest" time="2.681"/>
-  <testcase name="aWholeScreenHasNoMenu" classname="com.thelab.app.LabShellTest" time="2.09"/>
-  <testcase name="screensChangeQuickly" classname="com.thelab.app.LabShellTest" time="3.293"/>
-  <testcase name="aLinkFromAnotherFeatureOpensOnTopAndBackReturns" classname="com.thelab.app.LabShellTest" time="2.039"/>
+  <testcase name="aPartOfAFeatureCanBeHidden" classname="com.thelab.app.LabShellTest" time="4.022"/>
+  <testcase name="hidingTheOpenTabShowsTodayAndShowingItAgainKeepsHalfTypedText" classname="com.thelab.app.LabShellTest" time="3.427"/>
+  <testcase name="theMenuStaysOutOfTheWayUntilItsButtonIsTapped" classname="com.thelab.app.LabShellTest" time="1.302"/>
+  <testcase name="halfTypedTextSurvivesAndroidClosingTheApp" classname="com.thelab.app.LabShellTest" time="1.332"/>
+  <testcase name="theBackGestureOnlyClosesTheMenu" classname="com.thelab.app.LabShellTest" time="1.191"/>
+  <testcase name="aLinkToAHiddenFeatureStaysOnToday" classname="com.thelab.app.LabShellTest" time="0.336"/>
+  <testcase name="aSlowSaveClosesOnlyItsOwnScreen" classname="com.thelab.app.LabShellTest" time="2.167"/>
+  <testcase name="aToolInTheMenuOpensOnTopUnlessItIsHidden" classname="com.thelab.app.LabShellTest" time="2.128"/>
+  <testcase name="hidingEverythingStillLeavesAWayBack" classname="com.thelab.app.LabShellTest" time="2.401"/>
+  <testcase name="tappingTheOpenTabReturnsToItsFirstScreen" classname="com.thelab.app.LabShellTest" time="1.865"/>
+  <testcase name="halfTypedTextSurvivesSwitchingTabs" classname="com.thelab.app.LabShellTest" time="2.655"/>
+  <testcase name="aWholeScreenHasNoMenu" classname="com.thelab.app.LabShellTest" time="2.023"/>
+  <testcase name="screensChangeQuickly" classname="com.thelab.app.LabShellTest" time="4.595"/>
+  <testcase name="aSecondTapInTheSamePlaceClosesTheMenu" classname="com.thelab.app.LabShellTest" time="0.426"/>
+  <testcase name="aLinkFromAnotherFeatureOpensOnTopAndBackReturns" classname="com.thelab.app.LabShellTest" time="2.459"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 

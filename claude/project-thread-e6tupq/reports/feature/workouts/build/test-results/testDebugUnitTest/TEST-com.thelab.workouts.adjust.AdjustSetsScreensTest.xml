@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.adjust.AdjustSetsScreensTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-30T15:40:03.040Z" hostname="ip-10-0-130-99" time="25.852">
+<testsuite name="com.thelab.workouts.adjust.AdjustSetsScreensTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-31T17:00:54.504Z" hostname="runnervmdxvd2" time="33.263">
   <properties/>
-  <testcase name="theWeeklySetsPageLeadsThere" classname="com.thelab.workouts.adjust.AdjustSetsScreensTest" time="6.381"/>
-  <testcase name="oneTapOnTheCardAndUndo" classname="com.thelab.workouts.adjust.AdjustSetsScreensTest" time="2.384"/>
-  <testcase name="dark" classname="com.thelab.workouts.adjust.AdjustSetsScreensTest" time="6.011"/>
-  <testcase name="offOrHiddenItSaysNothing" classname="com.thelab.workouts.adjust.AdjustSetsScreensTest" time="0.577"/>
-  <testcase name="light" classname="com.thelab.workouts.adjust.AdjustSetsScreensTest" time="5.298"/>
-  <testcase name="notThisWeekKeepsQuiet" classname="com.thelab.workouts.adjust.AdjustSetsScreensTest" time="4.219"/>
-  <testcase name="withDoItTheChangeIsAlreadyThere" classname="com.thelab.workouts.adjust.AdjustSetsScreensTest" time="0.532"/>
-  <testcase name="hiddenWithTheGoalsItChangesNothingByItself" classname="com.thelab.workouts.adjust.AdjustSetsScreensTest" time="0.429"/>
+  <testcase name="theWeeklySetsPageLeadsThere" classname="com.thelab.workouts.adjust.AdjustSetsScreensTest" time="9.21"/>
+  <testcase name="oneTapOnTheCardAndUndo" classname="com.thelab.workouts.adjust.AdjustSetsScreensTest" time="2.737"/>
+  <testcase name="dark" classname="com.thelab.workouts.adjust.AdjustSetsScreensTest" time="7.92"/>
+  <testcase name="offOrHiddenItSaysNothing" classname="com.thelab.workouts.adjust.AdjustSetsScreensTest" time="0.592"/>
+  <testcase name="light" classname="com.thelab.workouts.adjust.AdjustSetsScreensTest" time="6.547"/>
+  <testcase name="notThisWeekKeepsQuiet" classname="com.thelab.workouts.adjust.AdjustSetsScreensTest" time="4.915"/>
+  <testcase name="withDoItTheChangeIsAlreadyThere" classname="com.thelab.workouts.adjust.AdjustSetsScreensTest" time="0.559"/>
+  <testcase name="hiddenWithTheGoalsItChangesNothingByItself" classname="com.thelab.workouts.adjust.AdjustSetsScreensTest" time="0.759"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
 dalvik.system.CloseGuard$CloseGuardException: Explicit termination method 'close' not called
@@ -38,5 +38,13 @@ dalvik.system.CloseGuard$CloseGuardException: Explicit termination method 'close
 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:720)
 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:707)
 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
 ]]></system-err>
 </testsuite>

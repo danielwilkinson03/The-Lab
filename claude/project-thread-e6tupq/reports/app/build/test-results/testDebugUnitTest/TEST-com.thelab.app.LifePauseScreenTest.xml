@@ -1,20 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.app.LifePauseScreenTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-30T16:09:56.851Z" hostname="runnervmdxvd2" time="16.745">
+<testsuite name="com.thelab.app.LifePauseScreenTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-31T16:59:17.224Z" hostname="runnervmdxvd2" time="18.283">
   <properties/>
-  <testcase name="largeTextStillFits" classname="com.thelab.app.LifePauseScreenTest" time="1.99"/>
-  <testcase name="theSwitchCanBeHiddenButNotWhileItIsOn" classname="com.thelab.app.LifePauseScreenTest" time="2.569"/>
-  <testcase name="everyTabSaysSo" classname="com.thelab.app.LifePauseScreenTest" time="3.7"/>
-  <testcase name="comingBackKeepsTheDaysThatWereOnHold" classname="com.thelab.app.LifePauseScreenTest" time="1.553"/>
-  <testcase name="claudeGetsWhatThePageSays" classname="com.thelab.app.LifePauseScreenTest" time="3.615"/>
-  <testcase name="oneTapPutsEverythingOnHoldAndOneBringsItBack" classname="com.thelab.app.LifePauseScreenTest" time="3.305"/>
+  <testcase name="largeTextStillFits" classname="com.thelab.app.LifePauseScreenTest" time="2.486"/>
+  <testcase name="theSwitchCanBeHiddenButNotWhileItIsOn" classname="com.thelab.app.LifePauseScreenTest" time="3.561"/>
+  <testcase name="everyTabSaysSo" classname="com.thelab.app.LifePauseScreenTest" time="4.418"/>
+  <testcase name="comingBackKeepsTheDaysThatWereOnHold" classname="com.thelab.app.LifePauseScreenTest" time="1.635"/>
+  <testcase name="claudeGetsWhatThePageSays" classname="com.thelab.app.LifePauseScreenTest" time="3.165"/>
+  <testcase name="oneTapPutsEverythingOnHoldAndOneBringsItBack" classname="com.thelab.app.LifePauseScreenTest" time="3.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
-System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call SQLiteConnection.close. 
@@ -23,13 +20,11 @@ System.logW: A resource failed to call SQLiteConnection.close.
 System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
-System.logW: A resource failed to call SQLiteConnection.close. 
-System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 ]]></system-err>

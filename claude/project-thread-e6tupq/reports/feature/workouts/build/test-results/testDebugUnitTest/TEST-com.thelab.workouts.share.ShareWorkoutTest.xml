@@ -1,19 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.share.ShareWorkoutTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-30T15:43:53.084Z" hostname="ip-10-0-130-99" time="2.882">
+<testsuite name="com.thelab.workouts.share.ShareWorkoutTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-31T17:05:09.254Z" hostname="runnervmdxvd2" time="3.81">
   <properties/>
-  <testcase name="hiddenInSettingsItIsNowhere" classname="com.thelab.workouts.share.ShareWorkoutTest" time="0.168"/>
-  <testcase name="aRecordInAddedWeightNamesNoWeightWhenHidden" classname="com.thelab.workouts.share.ShareWorkoutTest" time="0.033"/>
-  <testcase name="aPastWorkoutLeadsThere" classname="com.thelab.workouts.share.ShareWorkoutTest" time="0.297"/>
-  <testcase name="aWorkoutAndItsRecordInWords" classname="com.thelab.workouts.share.ShareWorkoutTest" time="0.035"/>
-  <testcase name="twoRecordsInOneExerciseAreToldApart" classname="com.thelab.workouts.share.ShareWorkoutTest" time="0.542"/>
-  <testcase name="theStampLeadsToTheRecord" classname="com.thelab.workouts.share.ShareWorkoutTest" time="0.728"/>
-  <testcase name="aRunHasNoWeightToHide" classname="com.thelab.workouts.share.ShareWorkoutTest" time="0.039"/>
-  <testcase name="aForgottenWorkoutEndsAtItsLastSet" classname="com.thelab.workouts.share.ShareWorkoutTest" time="0.025"/>
-  <testcase name="theFinishPageLeadsToTheWorkout" classname="com.thelab.workouts.share.ShareWorkoutTest" time="0.551"/>
-  <testcase name="whatWasTypedOnTheFinishPageGoesAlong" classname="com.thelab.workouts.share.ShareWorkoutTest" time="0.461"/>
+  <testcase name="hiddenInSettingsItIsNowhere" classname="com.thelab.workouts.share.ShareWorkoutTest" time="0.216"/>
+  <testcase name="aRecordInAddedWeightNamesNoWeightWhenHidden" classname="com.thelab.workouts.share.ShareWorkoutTest" time="0.032"/>
+  <testcase name="aPastWorkoutLeadsThere" classname="com.thelab.workouts.share.ShareWorkoutTest" time="0.381"/>
+  <testcase name="aWorkoutAndItsRecordInWords" classname="com.thelab.workouts.share.ShareWorkoutTest" time="0.038"/>
+  <testcase name="twoRecordsInOneExerciseAreToldApart" classname="com.thelab.workouts.share.ShareWorkoutTest" time="0.703"/>
+  <testcase name="theStampLeadsToTheRecord" classname="com.thelab.workouts.share.ShareWorkoutTest" time="0.949"/>
+  <testcase name="aRunHasNoWeightToHide" classname="com.thelab.workouts.share.ShareWorkoutTest" time="0.045"/>
+  <testcase name="aForgottenWorkoutEndsAtItsLastSet" classname="com.thelab.workouts.share.ShareWorkoutTest" time="0.032"/>
+  <testcase name="theFinishPageLeadsToTheWorkout" classname="com.thelab.workouts.share.ShareWorkoutTest" time="0.709"/>
+  <testcase name="whatWasTypedOnTheFinishPageGoesAlong" classname="com.thelab.workouts.share.ShareWorkoutTest" time="0.701"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
 System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
 ]]></system-err>

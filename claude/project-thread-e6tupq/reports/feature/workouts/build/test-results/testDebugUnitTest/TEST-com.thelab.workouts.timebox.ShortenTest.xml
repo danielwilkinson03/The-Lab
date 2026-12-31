@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.thelab.workouts.timebox.ShortenTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-30T15:47:17.460Z" hostname="ip-10-0-130-99" time="0.058">
+<testsuite name="com.thelab.workouts.timebox.ShortenTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-31T17:08:24.079Z" hostname="runnervmdxvd2" time="0.082">
   <properties/>
-  <testcase name="twoExercisesWithPlatesOrTheSameMuscleAreNotPaired" classname="com.thelab.workouts.timebox.ShortenTest" time="0.005"/>
-  <testcase name="setsThatWereDoneStay" classname="com.thelab.workouts.timebox.ShortenTest" time="0.002"/>
+  <testcase name="twoExercisesWithPlatesOrTheSameMuscleAreNotPaired" classname="com.thelab.workouts.timebox.ShortenTest" time="0.006"/>
+  <testcase name="setsThatWereDoneStay" classname="com.thelab.workouts.timebox.ShortenTest" time="0.003"/>
   <testcase name="smallExercisesArePairedFirst" classname="com.thelab.workouts.timebox.ShortenTest" time="0.001"/>
-  <testcase name="aShorterTimeNeverTakesMoreThanItSaysAndKeepsTheMainLifts" classname="com.thelab.workouts.timebox.ShortenTest" time="0.047"/>
+  <testcase name="aShorterTimeNeverTakesMoreThanItSaysAndKeepsTheMainLifts" classname="com.thelab.workouts.timebox.ShortenTest" time="0.067"/>
   <testcase name="theFirstLiftForEachLargeMuscleIsAMainLift" classname="com.thelab.workouts.timebox.ShortenTest" time="0.0"/>
-  <testcase name="whatTheOwnerTurnsDownStays" classname="com.thelab.workouts.timebox.ShortenTest" time="0.002"/>
+  <testcase name="whatTheOwnerTurnsDownStays" classname="com.thelab.workouts.timebox.ShortenTest" time="0.003"/>
   <testcase name="theTimeIsSetsAndRests" classname="com.thelab.workouts.timebox.ShortenTest" time="0.0"/>
-  <testcase name="nothingChangesWhenItFits" classname="com.thelab.workouts.timebox.ShortenTest" time="0.001"/>
-  <testcase name="theHeaviestSetsStayWithTheirDropSets" classname="com.thelab.workouts.timebox.ShortenTest" time="0.0"/>
+  <testcase name="nothingChangesWhenItFits" classname="com.thelab.workouts.timebox.ShortenTest" time="0.0"/>
+  <testcase name="theHeaviestSetsStayWithTheirDropSets" classname="com.thelab.workouts.timebox.ShortenTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
