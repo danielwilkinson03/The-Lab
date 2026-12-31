@@ -163,7 +163,7 @@ After two weeks or more without a workout, weights can start lighter and build b
 - **When it is offered:** on the Workouts tab, and in a workout until its first set is done. With Do it, it starts together with the next workout. Either way "Use my usual weights" ends it, and that is remembered for this break.
 - **Afterwards** the first time back at the usual weight isn't heavier than before the break, and then the owner's rule goes on. `wayBack` leaves out the workouts on the way there, so `lastTime` and `suggestions` look past them. The check for stuck lifts, the pace of strength goals and "What works for me" look past those days.
 - **Together with the others:** "Not feeling it" takes its share off as well, and such a day is no step back up. A set with many reps is no reason for more weight in the sets left, because it was light on purpose. Weekly sets don't adjust until the way back is over.
-- Records and weekly sets still count the sets. The record stays on the phone: Claude sees the gap and the workouts themselves.
+- Records and weekly sets still count the sets. Claude sees the days and steps of the way back, so that it doesn't take them for lost strength.
 
 ## Body map
 A body from the front and the back (`body/`), colored by this week's sets or by how recovered each muscle is. It saves nothing; what was looked at last is a setting of the phone.
@@ -257,7 +257,7 @@ In `LiftGoals.kt`. Only the goal and the day it was set are saved. `progress` wo
 - **Pace** is a straight line through the best estimate of each of the last 12 weeks. It takes 4 weeks with an estimate, leaves out lighter weeks, and starts over after more than 4 weeks off.
 - **No date** when it isn't rising, when chance could explain the rise (less than twice its standard error), or when it is more than a year away. Say why instead of guessing.
 - Show weeks or months, never a day: it isn't that exact.
-- The goal isn't in the copy for Claude's relay. "Ask Claude" on the Strength goals page shares it.
+- The goal is in the copy for Claude's relay, and Claude can suggest one. The forecast isn't: "Ask Claude" on the Strength goals page shares it.
 
 ## Plate clubs
 In `clubs/Clubs.kt`. One plate is the bar with one 45 lb plate on each side (135 lb), or one of 20 kg (60 kg), and each club after that is one more on each side. Nothing is saved, so correcting an old set corrects the clubs too.
@@ -274,7 +274,7 @@ In `clubs/Clubs.kt`. One plate is the bar with one 45 lb plate on each side (135
 - They compare with the main muscle's sets only, like "Weekly sets" above. Sets as a helper stay a note beside it.
 - `plannedWeek` counts a program's sets in a week. Fixed days count by their days, and a block by its written weeks. Any other program that is next in line has no week, so each workout counts once, or at the "Workouts a week" the owner set with the goals.
 - Going over a goal is only said, never warned about. A week that isn't over yet says "to go", not "short".
-- Goals stay on the phone. Claude sees them only in what the owner shares with Ask Claude.
+- The goals are in the copy for Claude's relay, without the sets that the app added or took off.
 
 ## Weekly sets that adjust themselves
 `checkSets` in `adjust/AdjustSets.kt` decides, and `adjustSets` saves it. It is the automation `weekly-sets`, and starts on Ask me first. Only muscles with a goal change, once a week at most.

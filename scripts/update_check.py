@@ -35,6 +35,10 @@ REPAIRS = {
         'no_button = lambda found: next((i for i in found if i[0].startswith("Don") and "allow" in i[0]), None); '
         'wait_for("Android asks about notifications", no_button); '
         'wait_for("Android takes the no", lambda found: bool(found) and (not no_button(found) or bool(tap(no_button(found)) or time.sleep(1))))',
+    # v0.1.719 tapped Back only once, which does nothing while the page is still opening.
+    'wait_for("the food log is underneath", highest_is("Food"))':
+        'wait_for("the food log is underneath", lambda found: highest_is("Food")(found) or '
+        'bool(lowest("Find a food")(found) and (back := described("Back")(None)) and (tap(back) or time.sleep(1))))',
 }
 
 

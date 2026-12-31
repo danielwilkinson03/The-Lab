@@ -39,10 +39,15 @@ export type ProposedSettings = {
 export type ProposedGoal = Omit<RecordData['goal'], 'effective_from'> & { targets: Targets };
 /** Foods that were eaten together. The app adds each as its own `food_entry`, all in one save. */
 export type ProposedMeal = { foods: RecordData['food_entry'][] };
-/** What each type of proposal changes. The types are named after the kind of record they add, except for a meal. */
+/** Food for later, all for one time. The app adds each to the meal plan as its own `planned_food`. */
+export type ProposedPlan = { foods: RecordData['planned_food'][] };
+/** What each type of proposal changes. The types are named after the kind of record they add, except for the meals. */
 export type Change =
   | { type: 'food_entry'; data: RecordData['food_entry'] }
   | { type: 'meal'; data: ProposedMeal }
+  | { type: 'planned_meal'; data: ProposedPlan }
+  | { type: 'water_entry'; data: RecordData['water_entry'] }
+  | { type: 'water_goal'; data: Omit<RecordData['water_goal'], 'effective_from'> }
   | { type: 'recipe'; data: ProposedRecipe }
   | { type: 'targets'; data: Targets }
   | { type: 'habit'; data: ProposedHabit }
@@ -54,6 +59,9 @@ export type Change =
 export const SECTION_OF_CHANGE: Record<Change['type'], Section> = {
   food_entry: 'nutrition',
   meal: 'nutrition',
+  planned_meal: 'nutrition',
+  water_entry: 'nutrition',
+  water_goal: 'nutrition',
   recipe: 'nutrition',
   targets: 'goals',
   habit: 'habits',
@@ -91,16 +99,15 @@ export function localTime(at: number, offsetMinutes: number): string {
 export async function addProposal(env: Env, state: State, change: Change, reason: string, baseRev: number | null) {
   const now = Date.now();
   // An approved food that is no longer in the log was deleted, so it may be proposed again. Until a whole copy from
-  // after the approval has arrived, it may just not be here yet. Recipes never come back here, so one that was deleted
-  // looks like one that is still there. After that sync it may be proposed again, and the app says if it has one by that name.
-  // A meal counts as deleted once none of its foods are left.
+  // after the approval has arrived, it may just not be here yet. A meal counts as deleted once none of its foods are
+  // left, and a planned one also once it was eaten.
   // Settings of an exercise can have been set back by hand. A change that has a base_rev can't repeat, because that moved on.
   const same = `type = ?1 AND change = ?2 AND base_rev IS ?3 AND (
     (status = 'waiting' AND expires_at > ?4)
-    OR (status = 'approved' AND (type NOT IN ('food_entry', 'meal', 'recipe', 'planned_workout', 'exercise_settings')
-      OR EXISTS (SELECT 1 FROM records WHERE kind IN ('food_entry', 'planned_workout') AND kind = type AND id = 'proposal-' || proposals.id)
-      OR (type = 'meal' AND EXISTS (SELECT 1 FROM json_each(change, '$.foods') AS food
-        JOIN records ON records.kind = 'food_entry' AND records.id = 'proposal-' || proposals.id || '-' || food.key))
+    OR (status = 'approved' AND (type NOT IN ('food_entry', 'meal', 'planned_meal', 'water_entry', 'recipe', 'planned_workout', 'exercise_settings')
+      OR EXISTS (SELECT 1 FROM records WHERE kind IN ('food_entry', 'water_entry', 'recipe', 'planned_workout') AND kind = type AND id = 'proposal-' || proposals.id)
+      OR (type IN ('meal', 'planned_meal') AND EXISTS (SELECT 1 FROM json_each(change, '$.foods') AS food
+        JOIN records ON records.kind = CASE proposals.type WHEN 'meal' THEN 'food_entry' ELSE 'planned_food' END AND records.id = 'proposal-' || proposals.id || '-' || food.key))
       OR (SELECT complete = 0 OR unixepoch(data_as_of) <= unixepoch(proposals.decided_at) FROM state))))`;
   const what = [change.type, JSON.stringify(change.data), baseRev, now];
   const [added, found] = await env.DB.batch([

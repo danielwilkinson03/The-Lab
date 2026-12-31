@@ -738,13 +738,14 @@ def main(apk, folder):
         if phone_time() > ends - 2:
             raise SystemExit("FAILED: this check took too long to see the rest end with the screen off")
         time.sleep(max(0, ends + 5 - phone_time()))
-        alerts = [line for line in adb("logcat", "-d", "-b", "events", "-v", "epoch", "-s", "notification_alert").splitlines()
+        logged = adb("logcat", "-d", "-b", "events", "-v", "epoch", "-s", "notification_alert")
+        alerts = [line for line in logged.splitlines()
                   if PACKAGE in line and re.search(r",(1,\d|\d,1),\d", line)]  # Buzzed or beeped. Quiet ones are listed too.
         adb("shell", "dumpsys", "deviceidle", "unforce")
         adb("shell", "dumpsys", "battery", "reset")
         print("\n".join(alerts))
         if len(alerts) != 1:
-            raise SystemExit(f"FAILED: the end of the rest must sound or buzz exactly once. Notifications: {notifications()}")
+            raise SystemExit(f"FAILED: the end of the rest must sound or buzz exactly once. Android logged: {logged!r}. Notifications: {notifications()}")
         late = float(alerts[0].split()[0]) - ends
         if not -0.1 <= late <= 2:
             raise SystemExit(f"FAILED: the rest ended {late:.1f} seconds late")
@@ -953,7 +954,16 @@ def main(apk, folder):
         tap(wait_for("the widget has a button", described("Add food")))
         wait_for("the widget's button opens Add food", lowest("Quick add"))
         tap(wait_for("the back button is visible", described("Back")))
-        wait_for("the food log is underneath", highest_is("Food"))
+
+        def underneath(found):
+            """A tap while the page is still opening does nothing, so this taps Back until Add food is gone."""
+            button = described("Back")(None) if lowest("Find a food")(found) else None
+            if button:
+                tap(button)
+                time.sleep(1)
+            return highest_is("Food")(found)
+
+        wait_for("the food log is underneath", underneath)
         wait_for(f"the food log also says {number}", has(f"{number} kcal"))
         print("OK: the widget matches the food log, and its button opens Add food")
         tap_tab("Today")

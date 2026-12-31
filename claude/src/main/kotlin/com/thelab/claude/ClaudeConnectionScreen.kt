@@ -83,7 +83,7 @@ internal fun ClaudeConnectionScreen(model: ClaudeConnectionModel, onOpenSuggesti
                 StatusCard(model, now)
                 SectionsCard(now.sections, now.confirmed, model::setSections)
                 LabCard(title = "Claude's suggestions", icon = LabIcons.checklist, onClick = onOpenSuggestions) {
-                    LabHint("Claude can suggest a food entry, new targets, a habit or a change to your program. Nothing changes until you approve it.")
+                    LabHint("Claude can suggest food or water to log, meals for the days ahead, new targets, a habit or a change to your program. Nothing changes until you approve it.")
                     LabHint("It can also add a recipe: give it a link, a photo of a cookbook page or a pasted list.")
                 }
                 SignInCard(model, now)
@@ -107,7 +107,7 @@ internal fun ClaudeConnectionScreen(model: ClaudeConnectionModel, onOpenSuggesti
 @Composable
 private fun SectionsCard(sections: Sections, confirmed: Sections?, onChange: (Sections) -> Unit) {
     LabCard(title = "What Claude can read", icon = LabIcons.show) {
-        LabSwitchRow("Food", sections.nutrition, { onChange(sections.copy(nutrition = it)) }, description = "Meals, macros and calories burned")
+        LabSwitchRow("Food", sections.nutrition, { onChange(sections.copy(nutrition = it)) }, description = "Meals, macros, calories burned, water, planned meals, and your own foods and recipes")
         LabSwitchRow("Weight", sections.weight, { onChange(sections.copy(weight = it)) }, description = "Weigh-ins and the trend")
         LabSwitchRow("Goals", sections.goals, { onChange(sections.copy(goals = it)) }, description = "Bulk or cut phases and daily targets")
         LabSwitchRow(
@@ -116,7 +116,7 @@ private fun SectionsCard(sections: Sections, confirmed: Sections?, onChange: (Se
         )
         LabSwitchRow(
             "Workouts", sections.workouts, { onChange(sections.copy(workouts = it)) },
-            description = "Workouts, programs, lighter weeks, when things are on hold, your exercises and gyms",
+            description = "Workouts, programs, strength and set goals, lighter weeks, when things are on hold, your exercises and gyms",
         )
         val leaving = confirmed != null &&
             (confirmed.nutrition && !sections.nutrition || confirmed.weight && !sections.weight || confirmed.goals && !sections.goals ||
@@ -132,8 +132,8 @@ private fun SectionsCard(sections: Sections, confirmed: Sections?, onChange: (Se
 private fun SetupCard(model: ClaudeConnectionModel, knownAddress: String?) {
     LabCard(title = if (knownAddress == null) "Connect" else "Connect again", icon = LabIcons.link) {
         LabHint(
-            if (knownAddress == null) "You need the address of your private copy, from your Cloudflare account, and the setup code you made up for it."
-            else "Make up a new setup code, save it on GitHub as RELAY_SETUP_CODE, and run the Relay workflow there. Then type it here.",
+            if (knownAddress == null) "Paste the setup line for your private copy under Address. It fills in both fields."
+            else "Ask Claude, in your project for this app, for a new setup line. Paste it here.",
         )
         val ready = !model.busy && model.setupCode.isNotBlank() && (knownAddress != null || model.address.isNotBlank())
         val focus = LocalFocusManager.current
@@ -145,7 +145,7 @@ private fun SetupCard(model: ClaudeConnectionModel, knownAddress: String?) {
         if (knownAddress == null) {
             OutlinedTextField(
                 value = model.address,
-                onValueChange = { model.address = it },
+                onValueChange = model::typeAddress,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("Address") },
                 singleLine = true,
@@ -154,7 +154,7 @@ private fun SetupCard(model: ClaudeConnectionModel, knownAddress: String?) {
         }
         OutlinedTextField(
             value = model.setupCode,
-            onValueChange = { model.setupCode = it },
+            onValueChange = model::typeSetupCode,
             modifier = Modifier.fillMaxWidth(),
             label = { Text("Setup code") },
             singleLine = true,
@@ -300,7 +300,9 @@ internal class ClaudeConnectionModel(private val sync: ClaudeSync) : ViewModel()
 
     var newSections by mutableStateOf(Sections(nutrition = true, weight = true, goals = true, habits = true, workouts = true))
     var address by mutableStateOf("")
+        private set
     var setupCode by mutableStateOf("")
+        private set
     var busy by mutableStateOf(false)
         private set
     var message by mutableStateOf<String?>(null)
@@ -312,6 +314,17 @@ internal class ClaudeConnectionModel(private val sync: ClaudeSync) : ViewModel()
     var gettingCode by mutableStateOf(false)
         private set
     private var hidingCode: Job? = null
+
+    /** A setup line, `address#code`, fills in both. */
+    fun typeAddress(text: String) {
+        address = text.substringBefore('#')
+        if ('#' in text) setupCode = text.substringAfter('#').trim()
+    }
+
+    /** A code has no `#`, so what comes before one is the address of a setup line. The phone may know it already. */
+    fun typeSetupCode(text: String) {
+        if ('#' in text) typeAddress(text) else setupCode = text
+    }
 
     /** @param knownAddress the address to connect to again. Leave it out to use what was typed. */
     fun connect(knownAddress: String?) {
@@ -344,7 +357,7 @@ internal class ClaudeConnectionModel(private val sync: ClaudeSync) : ViewModel()
     } catch (e: RelayRefused) {
         when {
             e.code == "wrong_setup_code" -> "That setup code isn't right. Check it and try again."
-            e.code == "setup_code_used" -> "That setup code was already used. Save a new one on GitHub as RELAY_SETUP_CODE, and run the Relay workflow there."
+            e.code == "setup_code_used" -> "That setup code was already used. Ask Claude, in your project for this app, for a new setup line."
             e.status >= 500 -> explain(Problem.RELAY_FAILED)
             else -> explain(Problem.REFUSED)
         }

@@ -49,6 +49,9 @@ class ProposalsTest {
 
     private val twoDays = fromRelay.getValue("proposals").jsonArray[3].jsonObject.getValue("change").toString()
 
+    private fun change(id: String) =
+        fromRelay.getValue("proposals").jsonArray.map { it.jsonObject }.single { it.text("id") == "made-up-proposal-$id" }.getValue("change").toString()
+
     private fun sent(id: String, type: String, change: String, baseRev: Long? = null, at: String = "2031-04-05T09:00:00-05:00") =
         """{"id":"$id","type":"$type","change":$change,"reason":"Made-up reason","base_rev":$baseRev,"at":"$at"}"""
 
@@ -151,6 +154,61 @@ class ProposalsTest {
         val earlier = read { earlierProposals(AT, 20) }
         assertEquals(setOf("Made-up turkey chili", "Made-up TURKEY chili"), earlier.map { it.name }.toSet())
         assertTrue(earlier.all { it.subject == ProposalSubject.RECIPE })
+    }
+
+    /** In local time it is the evening before, so the day of the dinner is tomorrow. */
+    @Test
+    fun aPlannedDinnerIsPlannedOnceAndNotEaten() = runBlocking {
+        store.edit { add(PLANNED_FOOD, oats(name = "Planned before").copy(day = day("2031-04-06"), at = OffsetDateTime.parse("2031-04-06T08:00:00+02:00"))) }
+        val before = history()
+        receive(sent("plan-0001", "planned_meal", change("dinner")), sent("plan-0002", "planned_meal", change("dinner")))
+        assertEquals("nothing changes before yes", before, history())
+        val change = read { waitingProposals(AT) }.first().change as ProposedChange.PlanMeal
+        assertEquals(listOf("Salmon, baked", "Rice, cooked"), change.entries.map { it.name })
+        assertEquals(listOf("Planned before"), change.plannedAlready.map { it.name })
+
+        assertEquals(1, List(5) { async { store.approve("plan-0001", AT) } }.awaitAll().count { it })
+        val ids = List(2) { "proposal-plan-0001-$it" }
+        assertEquals(change.entries, read { ids.map { get(PLANNED_FOOD, it)!!.data } })
+        assertEquals(ids.toSet(), foodAddedBy("plan-0001", change).keys)
+        assertEquals("only the plan is new, and nothing was eaten", before, history().filter { it.id !in ids })
+
+        val dayAfter = AT.plusDays(2)
+        assertEquals(ProposedChange.OutOfDate(ProposalSubject.PLAN), read { waitingProposals(dayAfter) }.single().change)
+        assertFalse(store.approve("plan-0002", dayAfter))
+        assertEquals("Salmon, baked, Rice, cooked", read { earlierProposals(AT, 20) }.single().name)
+    }
+
+    @Test
+    fun waterIsAddedOnceAndNeverCountsAsFood() = runBlocking {
+        val before = history()
+        receive(sent("sips-0001", "water_entry", change("water")))
+        val change = read { waitingProposals(AT) }.single().change as ProposedChange.AddWater
+        assertEquals("nothing changes before yes", before, history())
+        assertEquals(499_793L, change.entry.volumeUl)
+        assertEquals(1, List(5) { async { store.approve("sips-0001", AT) } }.awaitAll().count { it })
+        assertEquals(change.entry, read { get(WATER_ENTRY, waterAddedBy("sips-0001")) }!!.data)
+        assertEquals(before, history().filter { it.id != waterAddedBy("sips-0001") })
+        assertEquals(499_793L, read { waterDays(change.entry.day, change.entry.day) }.single().totalUl)
+    }
+
+    @Test
+    fun aWaterGoalStartsTodayAndOnlyFitsTheOneItWasBasedOn() = runBlocking {
+        val before = history()
+        receive(sent("goal-0001", "water_goal", change("water-goal")), sent("goal-0002", "water_goal", """{"volume_ul":null}"""))
+        val change = read { waitingProposals(AT) }.first().change as ProposedChange.SetWaterGoal
+        assertNull(change.nowUl)
+        assertEquals(before, history())
+        assertTrue(store.approve("goal-0001", AT))
+        val now = read { inForce(WATER_GOAL, today) }!!
+        assertEquals(WaterGoal(today, 2_365_882), now.data)
+        assertNull("days before keep having none", read { inForce(WATER_GOAL, today.minusDays(1)) })
+        assertEquals("there is a goal now", ProposedChange.OutOfDate(ProposalSubject.WATER_GOAL), read { waitingProposals(AT) }.single().change)
+        assertFalse(store.approve("goal-0002", AT))
+
+        receive(sent("goal-0003", "water_goal", """{"volume_ul":null}""", now.rev))
+        assertTrue(store.approve("goal-0003", AT))
+        assertNull(read { inForce(WATER_GOAL, today) }?.data?.volumeUl)
     }
 
     @Test
@@ -388,6 +446,10 @@ class ProposalsTest {
             sent("meal-bad-1", "meal", "{\"foods\":[]}"),
             sent("meal-bad-2", "meal", breakfast.replace("\"day\":\"2031-04-05\",\"at\":\"2031-04-05T08:10:00+02:00\",\"name\":\"Butter\"", "\"day\":\"2031-04-04\",\"at\":\"2031-04-05T08:10:00+02:00\",\"name\":\"Butter\"")),
             sent("meal-bad-3", "meal", breakfast.replace("160000", "-160000")),
+            sent("plan-bad-1", "planned_meal", "{\"foods\":[]}"),
+            sent("plan-bad-2", "planned_meal", change("dinner").replace("350000", "-350000")),
+            sent("sips-bad-1", "water_entry", change("water").replace("499793", "0")),
+            sent("sips-bad-2", "water_goal", """{"volume_ul":-1}"""),
             sent("food-good-1", "food_entry", burrito),
         )
         assertNull(reply)

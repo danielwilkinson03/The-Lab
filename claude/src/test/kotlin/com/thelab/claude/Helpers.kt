@@ -24,9 +24,9 @@ val madeUpRecords: List<JsonObject> =
     Json.parseToJsonElement(object {}.javaClass.getResource("/records.json")!!.readText()).jsonArray.map { it.jsonObject }
 
 /** Puts them on the phone by restoring a backup, so they keep their ids and change numbers. */
-suspend fun LabStore.fillWithMadeUpData(withHabits: Boolean = false, withWorkouts: Boolean = false) {
+suspend fun LabStore.fillWithMadeUpData(withHabits: Boolean = false, withWorkouts: Boolean = false, withMore: Boolean = false) {
     fun saved(from: JsonObject, isOn: Boolean) = if (isOn) from.getValue("saved").jsonArray.map { it.jsonObject } else emptyList()
-    val records = madeUpRecords + saved(madeUpWorkouts, withWorkouts) + saved(madeUpHabits, withHabits)
+    val records = madeUpRecords + saved(madeUpWorkouts, withWorkouts) + saved(madeUpHabits, withHabits) + saved(madeUpMore, withMore)
     val rev = records.last().getValue("rev")
     val lines = listOf("""{"format":"the-lab-backup","data_version":1,"saved_at":"2031-04-06T00:30:00+02:00","rev":$rev,"records":${records.size}}""") +
         records.map { """{"kind":${it["kind"]},"id":${it["id"]},"rev":${it["rev"]},"saved_at":1,"data":${it["data"]}}""" }
@@ -43,6 +43,9 @@ val expectedHabits: JsonObject = madeUpHabits.getValue("sent").jsonObject
 
 /** `saved` is what the phone has, with the owner's notes. `sent` is what may leave it. */
 val madeUpWorkouts = Json.parseToJsonElement(object {}.javaClass.getResource("/workouts.json")!!.readText()).jsonObject
+
+/** Water, planned food, own foods, recipes and goals. Their change numbers follow those of the workouts, not of the habits. */
+val madeUpMore = Json.parseToJsonElement(object {}.javaClass.getResource("/more.json")!!.readText()).jsonObject
 
 fun weighIn(grams: Long) = WeighIn(LocalDate.parse("2031-04-05"), OffsetDateTime.parse("2031-04-05T06:45:00+02:00"), grams)
 

@@ -18,7 +18,7 @@ val FOOD_ENTRY = EntryKind("food_entry", FoodEntry.serializer(), FoodEntry::chec
 
 /**
  * Food the owner plans to eat, saved as the entry it becomes once eaten. It has a kind of its own, so that nothing
- * which adds up what was eaten can count it. Logging it adds a [FOOD_ENTRY] and deletes this. Stays on the phone.
+ * which adds up what was eaten can count it. Logging it adds a [FOOD_ENTRY] and deletes this.
  */
 val PLANNED_FOOD = EntryKind("planned_food", FoodEntry.serializer(), FoodEntry::check)
 

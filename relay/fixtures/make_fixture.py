@@ -369,8 +369,8 @@ def program(start, program_id, name, order, routines, cycle=1, cycle_start=None,
 save_lifting("exercise", FLY, EXERCISES[FLY])
 EXERCISES[PLANK] = exercise("Long plank", "abs", ["obliques", "glutes"], "bodyweight", "time")  # renamed by the owner
 save_lifting("exercise", PLANK, EXERCISES[PLANK])
-save_lifting("exercise_settings", SQUAT, {"note": "Made-up note: belt on the heavy ones", "rest_s": 180, "max_g": 142882, "suggest": True, "progression": None})
-save_lifting("exercise_settings", PLANK, {"note": None, "rest_s": None, "max_g": None, "suggest": False, "progression": None})
+save_lifting("exercise_settings", SQUAT, {"note": "Made-up note: belt on the heavy ones", "rest_s": 180, "max_g": 142882, "suggest": True, "progression": None, "goal": {"weight_g": 163293, "since": "2031-03-01"}})
+save_lifting("exercise_settings", PLANK, {"note": None, "rest_s": None, "max_g": None, "suggest": False, "progression": None, "goal": None})
 save_lifting("gym", "made-up-gym", {
     "name": "Made-up gym", "weight_unit": "lb", "bars": [{"name": "Bar", "equipment": "barbell", "weight_g": LB45}],
     "plates": [{"weight_g": LB45, "pairs": None}, {"weight_g": 11340, "pairs": 2}, {"weight_g": LB5, "pairs": 1}],

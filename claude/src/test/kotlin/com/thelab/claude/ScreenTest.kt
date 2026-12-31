@@ -105,6 +105,34 @@ class ScreenTest {
     }
 
     @Test
+    fun oneSetupLineFillsInBoth() {
+        show()
+        type("Address", "https://the-lab-relay.example.workers.dev#made-up-setup-code-0000000001")
+        compose.onNode(hasText("https://the-lab-relay.example.workers.dev") and hasSetTextAction()).assertExists()
+        picture("setup-line")
+        tap("Connect")
+        waitFor("Up to date.")
+        assertEquals("POST https://the-lab-relay.example.workers.dev/pair", sent.first())
+    }
+
+    @Test
+    fun aSetupLineAlsoWorksInTheOtherFieldAndWhenTheAddressIsKnown() {
+        val model = ClaudeConnectionModel(sync)
+        model.typeSetupCode(" https://relay.example#made-up-code \n")
+        assertEquals("https://relay.example" to "made-up-code", model.address.trim() to model.setupCode)
+        model.typeSetupCode("typed-code")
+        assertEquals("typed-code", model.setupCode)
+        model.typeAddress("https://other.example")
+        assertEquals("a line without a code leaves what was typed", "typed-code", model.setupCode)
+
+        show(connected.copy(phase = Phase.CUT_OFF))
+        type("Setup code", "https://relay.example#made-up-setup-code-0000000002")
+        tap("Connect")
+        waitFor("Up to date.")
+        assertEquals("POST https://relay.example/pair", sent.first())
+    }
+
+    @Test
     @Config(qualifiers = "+night")
     fun givesACodeToSignClaudeIn() {
         show(connected)

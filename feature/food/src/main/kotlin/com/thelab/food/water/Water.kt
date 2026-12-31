@@ -88,7 +88,7 @@ internal fun BigDecimal.grouped(): String = "%,.${scale().coerceAtLeast(0)}f".fo
 internal fun VolumeUnit.number(microliters: Long) = shown(microliters).grouped()
 
 /** Such as "16.9 oz". */
-internal fun VolumeUnit.text(microliters: Long) = "${number(microliters)} $label"
+fun VolumeUnit.text(microliters: Long) = "${number(microliters)} $label"
 
 /** Such as "24 / 64 oz", or "24 oz" without a goal. */
 internal fun WaterDay.amountText(unit: VolumeUnit) = goalUl?.let { "${unit.number(totalUl)} / ${unit.text(it)}" } ?: unit.text(totalUl)
@@ -98,7 +98,7 @@ internal fun WaterDay.leftText(unit: VolumeUnit) = leftIn(unit)?.let { if (it.si
 
 internal val WaterDay.share: Float get() = goalUl?.let { totalUl.toFloat() / it } ?: 0f
 
-internal fun WaterEntry.describe(unit: VolumeUnit) = listOfNotNull(name, unit.text(volumeUl)).joinToString(", ")
+fun WaterEntry.describe(unit: VolumeUnit) = listOfNotNull(name, unit.text(volumeUl)).joinToString(", ")
 
 /** Logs [cup] on [day], or now when that is `null`. */
 internal fun FoodLog.addCup(cup: WaterCup, day: LocalDate?, now: ZonedDateTime, unit: VolumeUnit) = addDrink(cup.name, cup.volumeUl, day, now, unit, newId())

@@ -10,7 +10,13 @@ export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDR
 sudo chmod 666 /dev/kvm
 mkdir -p "$ANDROID_AVD_HOME"
 echo "$ANDROID_HOME/platform-tools" >>"$GITHUB_PATH"
-(yes || true) | sdkmanager --install emulator "$IMAGE" >/dev/null
+# Google's download can arrive damaged. Start it afresh then, up to three times.
+for tries_left in 2 1 0; do
+  if (yes || true) | sdkmanager --install emulator "$IMAGE" >/dev/null; then break; fi
+  if [ "$tries_left" = 0 ]; then echo "FAILED: the simulated phone couldn't be downloaded"; exit 1; fi
+  rm -rf "$ANDROID_HOME/.temp" "$ANDROID_HOME/.downloadIntermediates"
+  sleep 10
+done
 echo no | avdmanager create avd --name pixel --package "$IMAGE"
 # The screen of a Pixel 9 Pro. The runner's tools are too old to know that phone by name.
 printf '%s\n' hw.lcd.width=1280 hw.lcd.height=2856 hw.lcd.density=480 hw.ramSize=4096 >>"$ANDROID_AVD_HOME/pixel.avd/config.ini"

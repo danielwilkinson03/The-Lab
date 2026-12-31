@@ -62,6 +62,19 @@ class SyncPiecesTest {
     }
 
     @Test
+    fun waterPlansOwnFoodsAndGoalsGoOutWithoutWhatOnlyThePhoneNeeds() {
+        val saved = madeUpMore.getValue("saved").jsonArray.map { it.jsonObject }
+        fun out(sections: Sections) = saved.map { RawRecord(it.text("kind"), it.text("id"), it.text("rev").toLong(), 0, it["data"].toString()).outgoing(sections) }
+        val sent = out(ALL_ON)
+        assertEquals(madeUpMore.getValue("sent").jsonArray.toList(), sent)
+        for (field in listOf("barcode", "food_id", "extra_sets", "made-up-flask")) {
+            assertTrue("$field is there to leave out", field in saved.toString())
+            assertFalse(field, field in sent.toString())
+        }
+        assertEquals("each follows its switch", setOf("set_goals", "ease_back"), out(ALL_ON.copy(nutrition = false)).filterNotNull().map { it.text("kind") }.toSet())
+    }
+
+    @Test
     fun habitsGoOutAsWorkedOutSeparately() = runBlocking {
         val store = LabStore.of(app)
         store.fillWithMadeUpData(withHabits = true)

@@ -44,6 +44,8 @@ data class Connection(
     val problem: Problem? = null,
     /** The phone's data was replaced from a backup, so the next sync must be a full one. */
     val startOver: Boolean = false,
+    /** The [SENT_KINDS] of the app that made the copy. After an update that sends more, everything goes once more. */
+    val kinds: Int = 1,
 ) {
     @Serializable
     enum class Phase {
@@ -56,7 +58,7 @@ data class Connection(
 }
 
 @Serializable
-data class RunningSync(val id: String, val full: Boolean, val from: Long, val to: Long)
+data class RunningSync(val id: String, val full: Boolean, val from: Long, val to: Long, val kinds: Int = 1)
 
 @Serializable
 enum class Problem {

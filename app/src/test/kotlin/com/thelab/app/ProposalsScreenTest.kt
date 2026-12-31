@@ -26,6 +26,7 @@ import com.thelab.core.data.Habit
 import com.thelab.core.data.LabStore
 import com.thelab.core.data.Muscle
 import com.thelab.core.data.Nutrients
+import com.thelab.core.data.PLANNED_FOOD
 import com.thelab.core.data.PROGRAM
 import com.thelab.core.data.PlannedExercise
 import com.thelab.core.data.PlannedSet
@@ -36,6 +37,8 @@ import com.thelab.core.data.SetType
 import com.thelab.core.data.TARGETS
 import com.thelab.core.data.Targets
 import com.thelab.core.data.Tracking
+import com.thelab.core.data.WATER_ENTRY
+import com.thelab.core.data.WATER_GOAL
 import com.thelab.core.data.Weekday
 import com.thelab.core.data.activeProgram
 import com.thelab.core.data.follow
@@ -385,6 +388,69 @@ class ProposalsScreenTest {
         aMealIsShownFoodByFood("dark-large-text")
     }
 
+    private fun forTomorrow(food: String) = food.replace("\"day\":\"2031-04-05\",\"at\":\"2031-04-05T08:10", "\"day\":\"2031-04-06\",\"at\":\"2031-04-06T19:00")
+
+    private val dinner get() = suggestion(
+        "plan-0001", "planned_meal", null, "You asked for a dinner that fits tomorrow. Both foods are ones you often log.",
+        """{"foods":[${forTomorrow(eaten("Salmon, baked", 1, "fillet", 350, 38, 0, 21, 0))},${forTomorrow(eaten("Rice, cooked", 1, "cup", 205, 4, 45, 0, 1, "claude"))}]}""",
+    )
+    private val bottle get() = suggestion("sips-0001", "water_entry", null, "You said you drank a bottle.", """{"day":"2031-04-05","at":"2031-04-05T11:10:00-05:00","name":"Bottle","volume_ul":499793}""")
+    private val waterGoal get() = suggestion("sips-0002", "water_goal", null, "You want to drink more.", """{"volume_ul":2365882}""")
+
+    private fun planned() = runBlocking { store.read { all(PLANNED_FOOD) } }.map { it.data.name }
+
+    private fun drinks() = runBlocking { store.read { all(WATER_ENTRY) } }.size
+
+    private fun aPlannedDinner(name: String) {
+        receive(dinner)
+        show()
+        waitFor("Add to your meal plan")
+        compose.onNodeWithText("Planned for Sun, Apr 6, 2031 at 7:00 PM").assertExists()
+        compose.onNodeWithText("nothing → 555 kcal").assertExists()
+        compose.onNode(isRoot()).saveScreenshot("suggestions-plan-$name")
+        assertEquals("nothing happens before yes", emptyList<String>(), planned())
+    }
+
+    @Test
+    fun aDinnerForTomorrowIsPlannedAndTakenBack() {
+        aPlannedDinner("light")
+        tapFirst("Approve")
+        compose.waitUntil(10_000) { planned() == listOf("Salmon, baked", "Rice, cooked") }
+        assertEquals("a plan isn't eaten yet", listOf("Rolled oats"), foods())
+        waitFor("Undo")
+        compose.onNode(isRoot()).saveScreenshot("suggestions-plan-approved")
+        compose.onNodeWithText("Undo").performClick()
+        compose.waitUntil(10_000) { planned().isEmpty() }
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun aPlannedDinnerFitsWithLargeText() {
+        RuntimeEnvironment.setFontScale(1.5f)
+        aPlannedDinner("dark-large-text")
+    }
+
+    @Test
+    fun waterAndItsGoalShowWhatChanges() {
+        receive(bottle, waterGoal)
+        show()
+        waitFor("Add to your water")
+        compose.onNodeWithText("nothing logged → 16.9 oz").assertExists()
+        compose.onNodeWithText("no goal → 80 oz").assertExists()
+        compose.onNode(isRoot()).saveScreenshot("suggestions-water")
+        assertEquals("nothing happens before yes", 0, drinks())
+        tapFirst("Approve")
+        compose.waitUntil(10_000) { drinks() == 1 }
+        waitFor("Undo")
+        compose.onNode(isRoot()).saveScreenshot("suggestions-water-approved")
+        compose.onNodeWithText("Undo").performClick()
+        compose.waitUntil(10_000) { drinks() == 0 }
+        tapFirst("Approve")
+        waitFor("Your new water goal starts today.")
+        assertEquals(2_365_882L, runBlocking { store.read { inForce(WATER_GOAL, today) } }!!.data.volumeUl)
+        assertEquals(listOf("Rolled oats"), foods())
+    }
+
     @Test
     fun aVeryLongNameIsShownWhole() {
         receive(burrito.replace("Made-up burrito", "Made-up burrito with everything on it ".repeat(2).trim() + " " + "x".repeat(24)))
@@ -465,13 +531,14 @@ class ProposalsScreenTest {
             suggestion(
                 "sett-0001", "exercise_settings", null, "You said the rests feel too long.",
                 """{"exercises":[{"exercise_id":"std-pull-up","exercise":$pullUp,"was":{"rest_s":120,"max_g":null,"suggest":true,"progression":null},
-                "now":{"rest_s":90,"max_g":20000,"suggest":true,"progression":{"method":"weight","step_g":null,"good_workouts":2,"bad_workouts":null,"back_off_tenths":100}}}]}""",
+                "now":{"rest_s":90,"max_g":20000,"suggest":true,"goal":{"weight_g":45359,"since":"2031-04-05"},"progression":{"method":"weight","step_g":null,"good_workouts":2,"bad_workouts":null,"back_off_tenths":100}}}]}""",
             ),
         )
         show()
         waitFor("Follow another program")
         compose.onNodeWithText("Instead of Upper lower, from today on. That one stays saved.").assertExists()
         compose.onNodeWithText("Rest: 2:00 → 1:30").assertExists()
+        compose.onNodeWithText("Strength goal: ", substring = true).assertExists()
         compose.onNodeWithText("Next weights: the usual rule → Adds", substring = true).assertExists()
         compose.onNodeWithText("Suggested weights", substring = true).assertDoesNotExist()
         compose.onNode(isRoot()).saveScreenshot("suggestions-follow-and-settings")

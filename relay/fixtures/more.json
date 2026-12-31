@@ -1,0 +1,535 @@
+{
+ "saved": [
+  {
+   "kind": "planned_food",
+   "id": "made-up-plan-breakfast",
+   "rev": 333,
+   "data": {
+    "day": "2031-04-07",
+    "at": "2031-04-07T08:00:00+02:00",
+    "name": "Made-up oats bowl",
+    "brand": null,
+    "source": "custom",
+    "amount": 1.0,
+    "unit": "bowl",
+    "weight_mg": 300000,
+    "energy_cal": 450000,
+    "protein_mg": 30000,
+    "carbs_mg": 50000,
+    "fat_mg": 12000,
+    "fiber_mg": null,
+    "food_id": "custom:made-up-own-oats"
+   }
+  },
+  {
+   "kind": "planned_food",
+   "id": "made-up-plan-old",
+   "rev": 334,
+   "data": {
+    "day": "2031-04-05",
+    "at": "2031-04-05T08:00:00+02:00",
+    "name": "Made-up forgotten bowl",
+    "brand": null,
+    "source": "custom",
+    "amount": 1.0,
+    "unit": "bowl",
+    "weight_mg": 300000,
+    "energy_cal": 450000,
+    "protein_mg": 30000,
+    "carbs_mg": 50000,
+    "fat_mg": 12000,
+    "fiber_mg": null,
+    "food_id": null
+   }
+  },
+  {
+   "kind": "custom_food",
+   "id": "made-up-own-bar",
+   "rev": 335,
+   "data": {
+    "name": "Made-up oat bar",
+    "brand": "Example Farm",
+    "barcode": "4006381333931",
+    "serving_name": "1 bar",
+    "serving_weight_mg": 45000,
+    "serving_volume_ul": null,
+    "nutrients": {
+     "energy_cal": 190000,
+     "protein_mg": 10000,
+     "carbs_mg": 22000,
+     "fat_mg": 6500,
+     "fiber_mg": 4000
+    }
+   }
+  },
+  {
+   "kind": "custom_food",
+   "id": "made-up-own-juice",
+   "rev": 336,
+   "data": {
+    "name": "Made-up carrot juice",
+    "brand": null,
+    "barcode": null,
+    "serving_name": "1 glass",
+    "serving_weight_mg": null,
+    "serving_volume_ul": 240000,
+    "nutrients": {
+     "energy_cal": 95000,
+     "protein_mg": null,
+     "carbs_mg": 22000,
+     "fat_mg": null,
+     "fiber_mg": null
+    }
+   }
+  },
+  {
+   "kind": "recipe",
+   "id": "made-up-own-soup",
+   "rev": 337,
+   "data": {
+    "name": "Made-up lentil soup",
+    "ingredients": [
+     {
+      "name": "Lentils, dry",
+      "brand": null,
+      "source": "usda",
+      "amount": 1.5,
+      "unit": "1 cup, whole",
+      "measure": "g",
+      "unit_size": 190.0,
+      "per": 100.0,
+      "nutrients": {
+       "energy_cal": 352000,
+       "protein_mg": 24600,
+       "carbs_mg": 63400,
+       "fat_mg": 1100,
+       "fiber_mg": 10700
+      }
+     },
+     {
+      "name": "Olive oil",
+      "brand": "Example Farm",
+      "source": "usda",
+      "amount": 14.0,
+      "unit": "g",
+      "measure": "g",
+      "unit_size": 1.0,
+      "per": 100.0,
+      "nutrients": {
+       "energy_cal": 884000,
+       "protein_mg": 0,
+       "carbs_mg": 0,
+       "fat_mg": 100000,
+       "fiber_mg": 0
+      }
+     }
+    ],
+    "cooked_weight_mg": 1400000,
+    "servings": 4.0
+   }
+  },
+  {
+   "kind": "water_goal",
+   "id": "made-up-water-goal-1",
+   "rev": 338,
+   "data": {
+    "effective_from": "2031-04-01",
+    "volume_ul": 1892706
+   }
+  },
+  {
+   "kind": "water_goal",
+   "id": "made-up-water-goal-2",
+   "rev": 339,
+   "data": {
+    "effective_from": "2031-04-04",
+    "volume_ul": 473176
+   }
+  },
+  {
+   "kind": "water_settings",
+   "id": "the-only-water_settings",
+   "rev": 340,
+   "data": {
+    "unit": "fl_oz",
+    "cups": [
+     {
+      "id": "first-glass",
+      "name": "Glass",
+      "volume_ul": 236588
+     },
+     {
+      "id": "made-up-flask",
+      "name": "Flask",
+      "volume_ul": 709765
+     }
+    ]
+   }
+  },
+  {
+   "kind": "water_entry",
+   "id": "made-up-drink-0",
+   "rev": 341,
+   "data": {
+    "day": "2031-04-03",
+    "at": "2031-04-03T09:00:00+02:00",
+    "name": "Glass",
+    "volume_ul": 236588
+   }
+  },
+  {
+   "kind": "water_entry",
+   "id": "made-up-drink-1",
+   "rev": 342,
+   "data": {
+    "day": "2031-04-03",
+    "at": "2031-04-03T13:00:00+02:00",
+    "name": "Flask",
+    "volume_ul": 709765
+   }
+  },
+  {
+   "kind": "water_entry",
+   "id": "made-up-drink-2",
+   "rev": 343,
+   "data": {
+    "day": "2031-04-04",
+    "at": "2031-04-04T09:00:00+02:00",
+    "name": "Glass",
+    "volume_ul": 236588
+   }
+  },
+  {
+   "kind": "water_entry",
+   "id": "made-up-drink-3",
+   "rev": 344,
+   "data": {
+    "day": "2031-04-04",
+    "at": "2031-04-04T15:00:00+02:00",
+    "name": "Glass",
+    "volume_ul": 236588
+   }
+  },
+  {
+   "kind": "water_entry",
+   "id": "made-up-drink-4",
+   "rev": 345,
+   "data": {
+    "day": "2031-04-06",
+    "at": "2031-04-06T00:10:00+02:00",
+    "name": null,
+    "volume_ul": 100000
+   }
+  },
+  {
+   "kind": "set_goals",
+   "id": "made-up-set-goals",
+   "rev": 346,
+   "data": {
+    "effective_from": "2031-04-01",
+    "goals": [
+     {
+      "muscles": [
+       "chest"
+      ],
+      "sets": 12
+     },
+     {
+      "muscles": [
+       "lats",
+       "upper_back"
+      ],
+      "sets": 16
+     }
+    ],
+    "workouts_a_week": 4,
+    "extra_sets": [
+     {
+      "plan_id": "made-up-plan-squat",
+      "exercise_id": "std-barbell-squat",
+      "sets": 1,
+      "planned_sets": 3
+     }
+    ]
+   }
+  },
+  {
+   "kind": "ease_back",
+   "id": "made-up-ease-back",
+   "rev": 347,
+   "data": {
+    "day": "2031-04-02",
+    "last_day": "2031-04-15",
+    "off_since": "2031-03-12",
+    "steps": 2
+   }
+  }
+ ],
+ "sent": [
+  {
+   "kind": "planned_food",
+   "id": "made-up-plan-breakfast",
+   "rev": 333,
+   "deleted": false,
+   "data": {
+    "day": "2031-04-07",
+    "at": "2031-04-07T08:00:00+02:00",
+    "name": "Made-up oats bowl",
+    "brand": null,
+    "source": "custom",
+    "amount": 1.0,
+    "unit": "bowl",
+    "weight_mg": 300000,
+    "energy_cal": 450000,
+    "protein_mg": 30000,
+    "carbs_mg": 50000,
+    "fat_mg": 12000,
+    "fiber_mg": null
+   }
+  },
+  {
+   "kind": "planned_food",
+   "id": "made-up-plan-old",
+   "rev": 334,
+   "deleted": false,
+   "data": {
+    "day": "2031-04-05",
+    "at": "2031-04-05T08:00:00+02:00",
+    "name": "Made-up forgotten bowl",
+    "brand": null,
+    "source": "custom",
+    "amount": 1.0,
+    "unit": "bowl",
+    "weight_mg": 300000,
+    "energy_cal": 450000,
+    "protein_mg": 30000,
+    "carbs_mg": 50000,
+    "fat_mg": 12000,
+    "fiber_mg": null
+   }
+  },
+  {
+   "kind": "custom_food",
+   "id": "made-up-own-bar",
+   "rev": 335,
+   "deleted": false,
+   "data": {
+    "name": "Made-up oat bar",
+    "brand": "Example Farm",
+    "serving_name": "1 bar",
+    "serving_weight_mg": 45000,
+    "serving_volume_ul": null,
+    "nutrients": {
+     "energy_cal": 190000,
+     "protein_mg": 10000,
+     "carbs_mg": 22000,
+     "fat_mg": 6500,
+     "fiber_mg": 4000
+    }
+   }
+  },
+  {
+   "kind": "custom_food",
+   "id": "made-up-own-juice",
+   "rev": 336,
+   "deleted": false,
+   "data": {
+    "name": "Made-up carrot juice",
+    "brand": null,
+    "serving_name": "1 glass",
+    "serving_weight_mg": null,
+    "serving_volume_ul": 240000,
+    "nutrients": {
+     "energy_cal": 95000,
+     "protein_mg": null,
+     "carbs_mg": 22000,
+     "fat_mg": null,
+     "fiber_mg": null
+    }
+   }
+  },
+  {
+   "kind": "recipe",
+   "id": "made-up-own-soup",
+   "rev": 337,
+   "deleted": false,
+   "data": {
+    "name": "Made-up lentil soup",
+    "ingredients": [
+     {
+      "name": "Lentils, dry",
+      "brand": null,
+      "source": "usda",
+      "amount": 1.5,
+      "unit": "1 cup, whole",
+      "measure": "g",
+      "unit_size": 190.0,
+      "per": 100.0,
+      "nutrients": {
+       "energy_cal": 352000,
+       "protein_mg": 24600,
+       "carbs_mg": 63400,
+       "fat_mg": 1100,
+       "fiber_mg": 10700
+      }
+     },
+     {
+      "name": "Olive oil",
+      "brand": "Example Farm",
+      "source": "usda",
+      "amount": 14.0,
+      "unit": "g",
+      "measure": "g",
+      "unit_size": 1.0,
+      "per": 100.0,
+      "nutrients": {
+       "energy_cal": 884000,
+       "protein_mg": 0,
+       "carbs_mg": 0,
+       "fat_mg": 100000,
+       "fiber_mg": 0
+      }
+     }
+    ],
+    "cooked_weight_mg": 1400000,
+    "servings": 4.0
+   }
+  },
+  {
+   "kind": "water_goal",
+   "id": "made-up-water-goal-1",
+   "rev": 338,
+   "deleted": false,
+   "data": {
+    "effective_from": "2031-04-01",
+    "volume_ul": 1892706
+   }
+  },
+  {
+   "kind": "water_goal",
+   "id": "made-up-water-goal-2",
+   "rev": 339,
+   "deleted": false,
+   "data": {
+    "effective_from": "2031-04-04",
+    "volume_ul": 473176
+   }
+  },
+  {
+   "kind": "water_settings",
+   "id": "the-only-water_settings",
+   "rev": 340,
+   "deleted": false,
+   "data": {
+    "unit": "fl_oz",
+    "cups": [
+     {
+      "name": "Glass",
+      "volume_ul": 236588
+     },
+     {
+      "name": "Flask",
+      "volume_ul": 709765
+     }
+    ]
+   }
+  },
+  {
+   "kind": "water_entry",
+   "id": "made-up-drink-0",
+   "rev": 341,
+   "deleted": false,
+   "data": {
+    "day": "2031-04-03",
+    "at": "2031-04-03T09:00:00+02:00",
+    "name": "Glass",
+    "volume_ul": 236588
+   }
+  },
+  {
+   "kind": "water_entry",
+   "id": "made-up-drink-1",
+   "rev": 342,
+   "deleted": false,
+   "data": {
+    "day": "2031-04-03",
+    "at": "2031-04-03T13:00:00+02:00",
+    "name": "Flask",
+    "volume_ul": 709765
+   }
+  },
+  {
+   "kind": "water_entry",
+   "id": "made-up-drink-2",
+   "rev": 343,
+   "deleted": false,
+   "data": {
+    "day": "2031-04-04",
+    "at": "2031-04-04T09:00:00+02:00",
+    "name": "Glass",
+    "volume_ul": 236588
+   }
+  },
+  {
+   "kind": "water_entry",
+   "id": "made-up-drink-3",
+   "rev": 344,
+   "deleted": false,
+   "data": {
+    "day": "2031-04-04",
+    "at": "2031-04-04T15:00:00+02:00",
+    "name": "Glass",
+    "volume_ul": 236588
+   }
+  },
+  {
+   "kind": "water_entry",
+   "id": "made-up-drink-4",
+   "rev": 345,
+   "deleted": false,
+   "data": {
+    "day": "2031-04-06",
+    "at": "2031-04-06T00:10:00+02:00",
+    "name": null,
+    "volume_ul": 100000
+   }
+  },
+  {
+   "kind": "set_goals",
+   "id": "made-up-set-goals",
+   "rev": 346,
+   "deleted": false,
+   "data": {
+    "effective_from": "2031-04-01",
+    "goals": [
+     {
+      "muscles": [
+       "chest"
+      ],
+      "sets": 12
+     },
+     {
+      "muscles": [
+       "lats",
+       "upper_back"
+      ],
+      "sets": 16
+     }
+    ],
+    "workouts_a_week": 4
+   }
+  },
+  {
+   "kind": "ease_back",
+   "id": "made-up-ease-back",
+   "rev": 347,
+   "deleted": false,
+   "data": {
+    "day": "2031-04-02",
+    "last_day": "2031-04-15",
+    "off_since": "2031-03-12",
+    "steps": 2
+   }
+  }
+ ]
+}
