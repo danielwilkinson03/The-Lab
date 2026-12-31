@@ -46,8 +46,8 @@ object LabMotion {
 
     private const val OLD_GONE_MILLIS = 50
 
-    /** The menu is pulled out from the right edge. Once something in it is picked it is gone at once, so nothing waits for it. */
-    val pullOut: EnterTransition get() = fadeIn(tween(QUICK_MILLIS)) + slideInHorizontally(tween(QUICK_MILLIS)) { width -> width / 4 }
+    /** The menu is pulled out from the left edge. Once something in it is picked it is gone at once, so nothing waits for it. */
+    val pullOut: EnterTransition get() = fadeIn(tween(QUICK_MILLIS)) + slideInHorizontally(tween(QUICK_MILLIS)) { width -> -width / 4 }
 
     val putAway: ExitTransition get() = fadeOut(tween(OLD_GONE_MILLIS))
 

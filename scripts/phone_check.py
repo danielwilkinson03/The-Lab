@@ -141,9 +141,9 @@ def open_menu():
 
 
 def tap_tab(name):
-    """Opens the menu and goes to one of its tabs. They are along the right edge, so the match furthest right is the tab."""
+    """Opens the menu and goes to one of its tabs. They are along the left edge, so the match furthest left is the tab."""
     open_menu()
-    tap(wait_for(f"the {name} tab is visible", lambda found: max((item for item in found if item[0] == name), key=lambda item: item[1], default=None)))
+    tap(wait_for(f"the {name} tab is visible", lambda found: min((item for item in found if item[0] == name), key=lambda item: item[1], default=None)))
     wait_for("the menu closes", lambda _: not described("Close menu")(None))
 
 

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -35,7 +36,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
@@ -44,12 +45,14 @@ import androidx.compose.ui.unit.sp
 import com.thelab.core.LabFeature
 import com.thelab.core.LabTool
 import com.thelab.core.LocalFeatureVisibility
+import com.thelab.core.R
 import com.thelab.core.ui.LabHued
+import com.thelab.core.ui.LabIconButton
 import com.thelab.core.ui.LabMotion
 import com.thelab.core.ui.LabTheme
 
 /**
- * The tabs of a notebook along the right edge, where a thumb reaches them, with the tools of the open tab next to them.
+ * The tabs of a notebook along the left edge, under the menu button, with the tools of the open tab next to them.
  * The page behind has the whole screen for itself until the menu button brings this out.
  */
 @Composable
@@ -65,35 +68,37 @@ internal fun LabMenu(
     BackHandler(isOpen, onClose)
     AnimatedVisibility(isOpen, enter = LabMotion.pullOut, exit = LabMotion.putAway) {
         Row(Modifier.fillMaxSize()) {
-            Box(
-                Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.7f))
-                    .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onClose)
-                    .semantics { contentDescription = "Close menu" },
-            )
+            Column(Modifier.width(TAB_OUT).fillMaxHeight().background(MaterialTheme.colorScheme.surfaceContainerLow).padding(padding).padding(bottom = 12.dp)) {
+                // Right where the page has its menu button, so that a second tap there puts the menu away.
+                Box(Modifier.padding(start = 4.dp, top = 16.dp, bottom = 6.dp).height(50.dp), contentAlignment = Alignment.Center) {
+                    LabIconButton(R.drawable.ic_menu, "Close menu", onClose)
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.Bottom)) {
+                    for (tab in tabs) {
+                        LabHued(tab.hue) {
+                            Tab(tab, isOpen = tab == current, Modifier.weight(1f, fill = false)) {
+                                onClose()
+                                onTab(tab)
+                            }
+                        }
+                    }
+                }
+            }
             LabHued(current.hue) {
                 Tools(current, padding) {
                     onClose()
                     onTool(it)
                 }
             }
-            Column(
-                // The page shows between the tabs as little as the scrim lets it, so that they stand out.
-                Modifier.width(TAB_OUT).fillMaxHeight().background(MaterialTheme.colorScheme.surfaceContainerLow).padding(padding).padding(vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.Bottom),
-                horizontalAlignment = Alignment.End,
-            ) {
-                for (tab in tabs) {
-                    LabHued(tab.hue) {
-                        Tab(tab, isOpen = tab == current, Modifier.weight(1f, fill = false)) {
-                            onClose()
-                            onTab(tab)
-                        }
-                    }
-                }
-            }
+            Box(
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.7f))
+                    .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onClose)
+                    // A screen reader has the button for this.
+                    .clearAndSetSemantics {},
+            )
         }
     }
 }
@@ -103,8 +108,7 @@ internal fun LabMenu(
 private fun Tools(tab: LabFeature, padding: PaddingValues, onTool: (LabTool) -> Unit) {
     val visibility = LocalFeatureVisibility.current
     Row(Modifier.width(272.dp).fillMaxHeight().background(MaterialTheme.colorScheme.surfaceContainerLow)) {
-        Box(Modifier.width(4.dp).fillMaxHeight().background(LabTheme.hue))
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(padding).padding(vertical = 16.dp)) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(padding).padding(vertical = 16.dp)) {
             Text(
                 tab.label,
                 Modifier.padding(start = 16.dp, bottom = 8.dp).semantics { heading() },
@@ -122,6 +126,7 @@ private fun Tools(tab: LabFeature, padding: PaddingValues, onTool: (LabTool) -> 
                 }
             }
         }
+        Box(Modifier.width(4.dp).fillMaxHeight().background(LabTheme.hue))
     }
 }
 
@@ -134,7 +139,7 @@ private fun Tab(tab: LabFeature, isOpen: Boolean, modifier: Modifier, onClick: (
             .width(if (isOpen) TAB_OUT else TAB_IN)
             .heightIn(max = 140.dp)
             .fillMaxHeight()
-            .background(LabTheme.hue, RoundedCornerShape(topStart = corners.topStart, bottomStart = corners.bottomStart, topEnd = NO_CORNER, bottomEnd = NO_CORNER))
+            .background(LabTheme.hue, RoundedCornerShape(topStart = NO_CORNER, bottomStart = NO_CORNER, topEnd = corners.topEnd, bottomEnd = corners.bottomEnd))
             .selectable(isOpen, role = Role.Tab, onClick = onClick)
             .padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
